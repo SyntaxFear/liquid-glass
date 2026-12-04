@@ -1,0 +1,200 @@
+'use client'
+
+// The plain parts the components share, so that a row, a label, a hairline or a mark is the same one
+// everywhere: classes, a few glyphs, and two hooks. No glass, no engine of its own.
+// Everything the visitor touches is glass (glass-button.tsx, glass-input.tsx, GlassCard…); what they
+// read lies on the page or on a surface in these words and colours. (Each constant is one literal:
+// Tailwind reads class names from the source as they are written.)
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+
+import { getGlassEngine, stepSpring, type Spring } from './engine'
+
+// ── Words ───────────────────────────────────────────────────────────────────
+
+/** Text on the page. (On glass it is the glass's own: `text-current`, by its tone.) */
+export const INK = 'text-neutral-900 dark:text-white'
+/** Text that steps back, on the page: a description, a unit, a date. 4.5:1 on a page and on a panel. */
+export const QUIET = 'text-neutral-600 dark:text-neutral-400'
+/** The same on glass, whose tone may not be the page's. */
+export const QUIET_ON_GLASS = 'opacity-70'
+/** The name over a field or a group of controls. */
+export const LABEL = 'text-sm font-medium text-neutral-900 dark:text-white'
+/** The quiet heading over a group of rows in a list that has opened. */
+export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none'
+
+// ── Focus ───────────────────────────────────────────────────────────────────
+
+/** The keyboard's ring, outside what it is on. */
+export const FOCUS = 'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]'
+/** The same inside its edge, where the outside is cut off (a row in a list that scrolls, a table's cell). */
+export const FOCUS_INSIDE = 'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF]'
+
+// ── Lines and fills ─────────────────────────────────────────────────────────
+
+/** A hairline drawn as an element, on the page or on glass. */
+export const LINE = 'bg-current/15'
+/** The edge of a plain panel or a cell. */
+export const EDGE = 'border-black/10 dark:border-white/15'
+/** A plain panel: what a table, a code block or a list of rows lies on where the page has nothing of its own. */
+export const PANEL = 'rounded-[20px] border border-black/10 bg-white dark:border-white/15 dark:bg-white/5'
+/** The soft fill of a quiet control that lies on a surface. */
+export const SOFT = 'bg-current/10 hover:bg-current/15'
+/** What a soft control does under a press. */
+export const PRESS = 'transition-[background-color,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100'
+
+// ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
+
+/** One row: 40 px, corners inside the surface's. The state of the pointer or the arrow keys is UI SDK's `data-highlighted`. */
+export const ROW =
+  'relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-current/10 [&_svg]:size-4 [&_svg]:shrink-0'
+/** The surface those rows lie on: `<GlassCard {...SURFACE_CARD} className={LIST_SURFACE} />`, or a GlassPopupSurface. */
+export const LIST_SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+
+// ── Motion ──────────────────────────────────────────────────────────────────
+
+/**
+ * How a small surface comes and goes beside its control (Tooltip's): up from 92% on Dialog's spring
+ * (omega 16, zeta 0.6), out of the control it belongs to, while it fades up; out to 97% and gone in
+ * 150 ms. It reads UI SDK's `data-starting-style`, `data-ending-style`, `data-instant` and `--transform-origin`.
+ */
+export const POP =
+  'origin-(--transform-origin) [transition:opacity_.2s_ease-out,scale_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] data-[starting-style]:scale-[0.92] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[ending-style]:[transition:opacity_.15s_cubic-bezier(0.23,1,0.32,1),scale_.15s_cubic-bezier(0.23,1,0.32,1)] data-[instant]:[transition:none]! motion-reduce:scale-100!'
+/** The same spring as a CSS timing function, for a move over 0.6 s of your own. */
+export const SPRING = 'linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)'
+/** A plain part that moves on the page: 250 ms, nothing under reduced motion. */
+export const EASE = 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
+
+// ── Colours ─────────────────────────────────────────────────────────────────
+
+export type GlassTone = 'neutral' | 'blue' | 'green' | 'orange' | 'red'
+/**
+ * Apple's system colours, as Dialog's buttons take them. `solid` is a fill with white words or a
+ * mark on it, `text` words in the colour (4.5:1), `wash` a quiet ground behind such words.
+ */
+export const TONE: Record<GlassTone, { solid: string; text: string; wash: string }> = {
+  neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white', wash: 'bg-neutral-900/8 dark:bg-white/10' },
+  blue: { solid: 'bg-[#0088ff] text-white dark:bg-[#0091ff]', text: 'text-blue-700 dark:text-blue-400', wash: 'bg-[#0088ff]/12 dark:bg-[#0091ff]/18' },
+  green: { solid: 'bg-[#34c759] text-white dark:bg-[#30d158]', text: 'text-green-800 dark:text-green-400', wash: 'bg-[#34c759]/15 dark:bg-[#30d158]/18' },
+  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-400', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
+  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-400', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
+}
+
+// ── Glyphs ──────────────────────────────────────────────────────────────────
+
+const GLYPHS = {
+  check: 'm5 12.5 4.5 4.5L19 7.5',
+  close: 'M6 6l12 12M18 6 6 18',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  search: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0m2 9-4-4',
+  'chevron-down': 'm6 9 6 6 6-6',
+  'chevron-up': 'm6 15 6-6 6 6',
+  'chevron-left': 'm15 6-6 6 6 6',
+  'chevron-right': 'm9 6 6 6-6 6',
+  'chevrons-up-down': 'm8 9.5 4-4 4 4M8 14.5l4 4 4-4',
+  'arrow-up': 'M12 19V5m-6 6 6-6 6 6',
+  'arrow-down': 'M12 5v14m-6-6 6 6 6-6',
+  more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+  copy: 'M9 11a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.5',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  play: 'M8 5.5v13l10.5-6.5z',
+  pause: 'M9 5.5v13M15 5.5v13',
+  info: 'M12 11v5.5m0-9h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  success: 'm8 12.3 2.8 2.8L16 9.6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  warning: 'M12 9v4.2m0 3.3h.01M10.4 4.3 2.9 17.2A1.9 1.9 0 0 0 4.5 20h15a1.9 1.9 0 0 0 1.6-2.8L13.6 4.3a1.9 1.9 0 0 0-3.2 0',
+  error: 'M12 7.5v5.2m0 3.3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+} as const
+
+export type GlyphName = keyof typeof GLYPHS
+
+/** The kit's few marks, drawn as Select's and Menu's are: one line, round ends. Your own icons are yours to bring. */
+export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; className?: string; strokeWidth?: number }) {
+  // (Dots are strokes of no length: they take a heavier pen. A direction turns with the text's.)
+  const dots = name === 'more' || name === 'grip'
+  const turns = name === 'chevron-left' || name === 'chevron-right' ? 'rtl:-scale-x-100' : ''
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${turns} ${className}`}>
+      <path d={GLYPHS[name]} />
+    </svg>
+  )
+}
+
+// ── Hooks ───────────────────────────────────────────────────────────────────
+
+/** A value that is yours (`value` given) or the component's own (`initial`, then what was chosen), as every control of the kit takes it. */
+export function useValue<T>(value: T | undefined, initial: T, onChange?: (value: T) => void) {
+  const [own, setOwn] = useState(initial)
+  const controlled = value !== undefined
+  const latest = useRef(onChange)
+  latest.current = onChange
+  const set = useCallback(
+    (next: T) => {
+      if (!controlled) setOwn(next)
+      latest.current?.(next)
+    },
+    [controlled],
+  )
+  return [controlled ? value : own, set] as const
+}
+
+/**
+ * The glass's edge following what is inside it: critically damped, within 2% of its place by 250 ms
+ * (Search's quick opening). It never swings: a line is written many times a minute.
+ */
+const GROW = { omega: Math.sqrt(545), zeta: 1 }
+
+/**
+ * A glass host whose height follows its content: what is `inside` has its new size at once and the
+ * host goes there on the engine's frame, before the glass draws, so the glass has the host's size of
+ * that same frame. The height stays written at rest: left to CSS, the host would be at its new size
+ * for a moment before the glass sets off. At once for the first size, a new width and reduced motion.
+ */
+export function useGrow(host: RefObject<HTMLElement | null>, inside: RefObject<HTMLElement | null>, on = true) {
+  useLayoutEffect(() => {
+    const el = host.current
+    const text = inside.current
+    if (!on || !el || !text) return
+    const spring: Spring = { x: 0, v: 0 }
+    let goal = 0
+    let width = 0
+    let release: (() => void) | null = null
+    const land = () => {
+      release?.()
+      release = null
+      spring.v = 0
+      el.style.height = `${goal}px`
+      el.dispatchEvent(new Event('glass-measure'))
+    }
+    const observer = new ResizeObserver(() => {
+      // (Out of sight it has no size: it keeps the one it had.)
+      if (!text.offsetHeight) return
+      const next = text.offsetHeight + el.offsetHeight - el.clientHeight
+      const from = goal
+      if (next === from && text.offsetWidth === width) return
+      const engine = getGlassEngine()
+      const still = !from || text.offsetWidth !== width || !engine || matchMedia('(prefers-reduced-motion: reduce)').matches
+      goal = next
+      width = text.offsetWidth
+      if (still) return land()
+      if (!release) spring.x = from
+      el.style.height = `${spring.x.toFixed(2)}px`
+      release ??= engine.drive((dt) => {
+        if (!release) return false
+        const moving = stepSpring(spring, goal, GROW, Math.min(dt, 1 / 30))
+        el.style.height = `${spring.x.toFixed(2)}px`
+        el.dispatchEvent(new Event('glass-measure'))
+        if (!moving) land()
+        return moving
+      })
+    })
+    observer.observe(text)
+    return () => {
+      observer.disconnect()
+      release?.()
+      release = null
+      el.style.height = ''
+    }
+  }, [host, inside, on])
+}

@@ -26,6 +26,7 @@ import { Children, type ComponentProps, type ReactElement, type ReactNode } from
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
+import { POP } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 
 export { createTooltipController } from '@ui-sdk/react/tooltip'
@@ -44,14 +45,6 @@ export type GlassTooltipContentProps = {
   children?: ReactNode
   className?: string
 } & Omit<ComponentProps<typeof TooltipContent>, 'children' | 'className' | 'render'>
-
-/**
- * In: up from 92% on Dialog's spring (omega 16, zeta 0.6), out of the control it belongs to, while
- * it fades up. Out: to 97% and gone in 150 ms. One that takes over from another is simply there.
- */
-// (One literal: Tailwind reads class names from the source as they are written.)
-const MOTION =
-  'origin-(--transform-origin) [transition:opacity_.2s_ease-out,scale_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] data-[starting-style]:scale-[0.92] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[ending-style]:[transition:opacity_.15s_cubic-bezier(0.23,1,0.32,1),scale_.15s_cubic-bezier(0.23,1,0.32,1)] data-[instant]:[transition:none]! motion-reduce:scale-100!'
 
 export function GlassTooltip(props: GlassTooltipProps) {
   return <Tooltip {...props} />
@@ -78,7 +71,7 @@ export function GlassTooltipContent({ children, className = '', sideOffset = 10,
       render={
         <GlassCard
           {...SURFACE_CARD}
-          className={`group/glass w-max max-w-[min(16rem,calc(100vw-1rem))] ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[16px]'} px-3 py-1.5 text-[13px] leading-5 font-medium text-pretty overflow-visible! outline-none ${MOTION} ${className}`}
+          className={`group/glass w-max max-w-[min(16rem,calc(100vw-1rem))] ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[16px]'} px-3 py-1.5 text-[13px] leading-5 font-medium text-pretty overflow-visible! outline-none ${POP} ${className}`}
         />
       }
       {...rest}
