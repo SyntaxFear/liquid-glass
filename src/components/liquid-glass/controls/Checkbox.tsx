@@ -225,9 +225,12 @@ export type CheckboxPlainProps = {
  */
 export function CheckboxPlain({ mixed = false, className = '', onChange, ref, ...rest }: CheckboxPlainProps) {
   const input = useRef<HTMLInputElement>(null)
-  // (The browser takes the line away on a press, whether or not the change is taken.)
+  // (The browser takes the line away on a press, whether or not the change is taken. And a form's reset puts a
+  // box back to where it began: one whose `checked` is yours is to stay as you say.)
   const line = () => {
-    if (input.current) input.current.indeterminate = mixed
+    if (!input.current) return
+    input.current.indeterminate = mixed
+    if (rest.checked !== undefined) input.current.defaultChecked = rest.checked
   }
   useLayoutEffect(line)
   useImperativeHandle(ref, () => input.current!, [])
@@ -248,7 +251,7 @@ export function CheckboxPlain({ mixed = false, className = '', onChange, ref, ..
         aria-hidden
         className="pointer-events-none absolute -inset-[1.8px] rounded-[6.5px] bg-[#cdcdd2] shadow-[inset_0_1px_1px_rgb(0_0_0/0.2),inset_1px_0_0.75px_rgb(200_222_255/0.85),inset_-1px_0_0.75px_rgb(255_255_255/0.85),inset_0_-1px_0.75px_rgb(255_255_255/0.5),inset_0_4px_4px_rgb(0_20_60/0.07),0_3px_4px_rgb(0_0_0/0.07)] dark:shadow-[inset_1px_0_0.75px_rgb(110_160_230/0.5),inset_-1px_0_0.75px_rgb(255_255_255/0.45),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_4px_4px_rgb(0_20_60/0.12)] transition-[background-color,scale] duration-150 peer-checked:bg-[#3291FF] peer-indeterminate:bg-[#3291FF] peer-enabled:peer-active:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3291FF] peer-disabled:opacity-40 motion-reduce:scale-100! dark:bg-[#1f2023]"
       />
-      <svg aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100">
+      <svg aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 size-full! opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100">
         <path d={mixed ? 'M28 50h44' : CHECK} />
       </svg>
     </span>

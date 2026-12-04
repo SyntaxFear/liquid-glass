@@ -126,7 +126,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
   const shape = useMemo(() => ({ density, variant, stickyHeader, stickyColumn, stack, caption }), [density, variant, stickyHeader, stickyColumn, stack, caption])
   // What scrolls is reached with the keyboard, and has the table's name.
   const [scrolls, setScrolls] = useState(false)
-  const [named, setNamed] = useState(false)
+  const [named, setNamed] = useState('')
 
   useLayoutEffect(() => {
     const el = box.current
@@ -164,7 +164,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       if (frost.current) frost.current.style.height = `${table.tHead?.offsetHeight ?? 0}px`
       if (edge.current) Object.assign(edge.current.style, { marginTop: `${table.tHead?.offsetTop ?? 0}px`, width: `${table.rows[0]?.cells[0]?.getBoundingClientRect().width ?? 0}px` })
       setScrolls(far > 0 || el.scrollHeight > el.clientHeight + 1)
-      setNamed(!!table.caption)
+      setNamed(table.caption?.id ?? '')
       onScroll()
     }
     const size = new ResizeObserver(measure)
@@ -179,7 +179,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const panel = variant === 'panel'
-  const name = rest['aria-labelledby'] ?? (named ? caption : undefined)
+  const name = rest['aria-labelledby'] ?? (named || undefined)
   const region = scrolls ? { tabIndex: 0, ...(name || rest['aria-label'] ? { role: 'region', 'aria-label': rest['aria-label'], 'aria-labelledby': name } : {}) } : {}
   return (
     <div className={`@container/table flex min-w-0 flex-col ${panel ? INK : ''} ${has('w') ? '' : 'w-full'} ${has('rounded') ? '' : 'rounded-[20px]'} ${className}`}>

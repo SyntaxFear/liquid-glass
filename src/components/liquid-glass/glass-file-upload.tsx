@@ -34,6 +34,7 @@ import { Progress } from './controls/Progress'
 import { PULL, SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { CLOSE, FOLD, GlassAlert, useFold } from './glass-alert'
 import { GlassButton } from './glass-button'
+import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, formatFileSize, useFileUrl } from './glass-file'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake } from './glass-input'
 import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
@@ -69,7 +70,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   shake?: boolean
   /** Which glass: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
   surface?: GlassSurface
-  /** The language of sizes and percentages. Default: the browser's. */
+  /** The language of sizes and percentages, as `en-GB`. Default: the page's (`<html lang>`). */
   locale?: string
   /** What the well says while files that fit are over it. Default `Let go to add`. */
   dropLabel?: string
@@ -308,6 +309,8 @@ type RowProps = {
   job?: Job
   /** Its buttons are in reach of Tab. */
   current: boolean
+  /** Nothing can be sent again or taken away. */
+  off: boolean
   words: Words
   onCurrent: (file: File) => void
   onRetry: (file: File) => void
@@ -316,7 +319,7 @@ type RowProps = {
 
 const percentOf = (share: number, locale?: string) => new Intl.NumberFormat(locale, { style: 'percent' }).format(share)
 
-const Row = memo(function Row({ file, gone, lands, job: given, current, words, onCurrent, onRetry, onGone }: RowProps) {
+const Row = memo(function Row({ file, gone, lands, job: given, current, off, words, onCurrent, onRetry, onGone }: RowProps) {
   const inner = useRef<HTMLDivElement>(null)
   const [landed, setLanded] = useState(!lands)
   useLayoutEffect(() => setLanded(true), [])
@@ -381,7 +384,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, words, o
                   <span dir="auto" className={`truncate ${TONE.red.text}`} title={job?.message}>
                     {job?.message ?? words.failedLabel}
                   </span>
-                  <Retry file={file} words={words} tabIndex={reach} onRetry={onRetry} />
+                  <Retry file={file} words={words} off={off} tabIndex={reach} onRetry={onRetry} />
                 </span>
               )}
             </div>
@@ -399,7 +402,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, words, o
 type Held = { file: File; gone: boolean; lands: boolean }
 
 /** The files as rows: one that comes unfolds and one that goes folds, so what is under them never jumps. */
-function Rows({ files, jobOf, words, onRetry }: { files: readonly File[]; jobOf: (file: File) => Job | undefined; words: Words; onRetry: (file: File) => void }) {
+function Rows({ files, jobOf, off, words, onRetry }: { files: readonly File[]; jobOf: (file: File) => Job | undefined; off: boolean; words: Words; onRetry: (file: File) => void }) {
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, files.length > 0)
   const [rows, setRows] = useState<{ files: readonly File[]; held: Held[] }>(() => ({ files, held: files.map((file) => ({ file, gone: false, lands: false })) }))
@@ -421,7 +424,7 @@ function Rows({ files, jobOf, words, onRetry }: { files: readonly File[]; jobOf:
     <div data-folded={folded ? '' : undefined} inert={folded} className={`mt-3 ${FOLD}`}>
       <div ref={inner} role="list" className="min-h-0">
         {rows.held.map(({ file, gone, lands }) => (
-          <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} words={words} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
+          <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} off={off} words={words} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
         ))}
       </div>
     </div>
@@ -439,17 +442,18 @@ const Mark = ({ path, pen = 1.8 }: { path: string; pen?: number }) => (
 )
 
 /** Sends a file again. (20 px to see, 44 to press.) It goes as it is pressed: the focus is the row's then, or the picture's. */
-function Retry({ file, words, tabIndex, onRetry }: { file: File; words: Words; tabIndex?: number; onRetry: (file: File) => void }) {
+function Retry({ file, words, off, tabIndex, onRetry }: { file: File; words: Words; off: boolean; tabIndex?: number; onRetry: (file: File) => void }) {
   return (
     <button
       type="button"
+      disabled={off}
       tabIndex={tabIndex}
       aria-label={`${words.retryLabel} ${file.name}`}
       onClick={({ currentTarget }) => {
         ;(currentTarget.closest<HTMLElement>('[data-glass-file]') ?? controlOf(currentTarget))?.focus()
         onRetry(file)
       }}
-      className={`relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 hover:underline ${TONE.blue.text} ${FOCUS}`}
+      className={`relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-40 ${TONE.blue.text} ${FOCUS}`}
     >
       {words.retryLabel}
     </button>
@@ -500,6 +504,8 @@ type InsideProps<Result> = Pick<GlassFileUploadProps<Result>, 'children' | 'hint
   words: Words
   wellClassName: string
   files: readonly File[]
+  /** By itself, by the Field or by the fieldset around it. */
+  off: boolean
   /** Files that fit are over it, or some that do not. */
   over: boolean
   refused: boolean
@@ -508,7 +514,7 @@ type InsideProps<Result> = Pick<GlassFileUploadProps<Result>, 'children' | 'hint
 }
 
 /** What stands in the drop zone: the control, what was left out, and the rows. */
-function Inside<Result>({ variant, size, children, hint, icon, src, list, one, upload, onUploaded, surface, dropLabel, refuseLabel, words, wellClassName, files, over, refused, left }: InsideProps<Result>) {
+function Inside<Result>({ variant, size, children, hint, icon, src, list, one, upload, onUploaded, surface, dropLabel, refuseLabel, words, wellClassName, files, off, over, refused, left }: InsideProps<Result>) {
   const s = SIZE[size]
   const id = useId()
   const moved = useRef<HTMLDivElement>(null)
@@ -535,7 +541,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
         </Avatar>
         {said && (
           <p id={id} role={left ? 'alert' : undefined} className={`mt-3 text-center text-[13px] leading-5 text-balance wrap-anywhere ${left || failed ? TONE.red.text : QUIET}`}>
-            {said} {!left && file && failed && <Retry file={file} words={words} onRetry={retry} />}
+            {said} {!left && file && failed && <Retry file={file} words={words} off={off} onRetry={retry} />}
           </p>
         )}
       </>
@@ -590,7 +596,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
         </div>
       )}
       {left}
-      {list && <Rows files={files} jobOf={jobOf} words={words} onRetry={retry} />}
+      {list && <Rows files={files} jobOf={jobOf} off={off} words={words} onRetry={retry} />}
     </>
   )
 }
@@ -682,7 +688,7 @@ export function GlassFileUpload<Result = unknown>({
   pasteTarget,
   shake = true,
   surface,
-  locale,
+  locale: ownLocale,
   dropLabel = 'Let go to add',
   refuseLabel = 'This cannot go here',
   rejectLabel,
@@ -700,8 +706,9 @@ export function GlassFileUpload<Result = unknown>({
   ref,
   ...rest
 }: GlassFileUploadProps<Result>) {
+  const locale = usePageLocale(ownLocale)
   const root = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => root.current as HTMLDivElement)
+  useImperativeHandle(ref, () => root.current as HTMLDivElement, [])
   useInputShake(root, shake)
   const well = () => root.current?.querySelector('[data-glass-host]')
   const avatar = variant === 'avatar'
@@ -716,7 +723,7 @@ export function GlassFileUpload<Result = unknown>({
     if (reason === 'file-too-large') return `${name} is larger than ${formatFileSize(maxSize ?? 0, locale)}.`
     if (reason === 'file-too-small') return `${name} is smaller than ${formatFileSize(minSize ?? 0, locale)}.`
     if (reason === 'too-many-files') return one || maxFiles === 1 ? `${name}: only one file goes here.` : `${name}: there is room for ${maxFiles} files.`
-    return reason
+    return `${name}: ${reason}`
   }
   const several = left.files.length > 1
   const closeLeft = () => {
@@ -763,11 +770,11 @@ export function GlassFileUpload<Result = unknown>({
       className={`${width} ${className}`}
       {...rest}
     >
-      {({ value: files }) => (
+      {({ value: files, disabled: off }) => (
         <FileInputDropzone target={dropTarget} pasteTarget={pasteTarget} className={`flex flex-col ${avatar ? 'items-center' : ''}`}>
           {({ dragAccept, dragReject }) => (
             <Inside<Result>
-              {...{ variant, size, children, hint, icon, src, list, one, upload, onUploaded, surface, dropLabel, refuseLabel, words, wellClassName, files }}
+              {...{ variant, size, children, hint, icon, src, list, one, upload, onUploaded, surface, dropLabel, refuseLabel, words, wellClassName, files, off }}
               over={dragAccept}
               refused={dragReject}
               left={avatar ? (left.open ? left.files.slice(0, 1).map(why) : undefined) : alert}

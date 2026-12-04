@@ -573,6 +573,10 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
     load,
     show,
     down,
+    /** Turned off while it is held: it goes back to where it belongs. */
+    drop: () => {
+      if (fingers.size) finish()
+    },
     /** One side of a free frame, by keys: `by` px on the stage. */
     nudge: ({ across, down }: Sides, by: number, event: Event) => {
       if (!crop) return
@@ -590,8 +594,9 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
       const [y, h] = pull(down, crop.y, crop.height, height)
       ask({ ...crop, x, y, width: w, height: h }, event)
     },
-    /** No picture: a new one is on its way. */
+    /** No picture: a new one is on its way. (A finger that is still down held the old one.) */
     clear: () => {
+      letGo()
       stop()
       crop = null
       natural = { width: 0, height: 0 }
@@ -690,12 +695,17 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
     if (there && crop) view.current?.show(crop)
   }, [there, crop, ratio, round])
 
+  useLayoutEffect(() => {
+    if (disabled) view.current?.drop()
+  }, [disabled])
+
   const most = crop ? Math.max(1, Math.min(maxZoom, (crop.width * zoom) / minWidth)) : maxZoom
   const text = crop && (positionLabel?.(crop) ?? `${crop.width} by ${crop.height} pixels, at ${crop.x}, ${crop.y}`)
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(stageClassName)
   const corners = round ? 'rounded-full' : 'rounded-[2px]'
   return (
-    <div data-glass-stage="" className={`relative bg-[#1c1d20] text-white ${has('rounded') ? '' : 'rounded-[28px]'} ${stageClassName}`}>
+    // (Dark whatever the page is, and so is what lies on it.)
+    <div data-glass-stage="" data-theme="dark" className={`relative bg-[#1c1d20] text-white ${has('rounded') ? '' : 'rounded-[28px]'} ${stageClassName}`}>
       <ImageCropperViewport
         ref={stage}
         onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {
@@ -749,9 +759,9 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
       {controls && (
         <div ref={tools} className={`absolute inset-x-3 bottom-3 flex items-center gap-4 transition-opacity duration-200 ${there ? '' : 'invisible opacity-0'}`}>
           <div className="flex min-w-0 flex-1 items-center gap-3 ps-2 *:last:shrink-0">
-            <Glyph name="minus" className="opacity-80" />
+            <Glyph name="minus" className={disabled ? 'opacity-30' : 'opacity-80'} />
             <RangeSlider label="" ariaLabel={zoomLabel} disabled={disabled} theme="dark" min={1} max={most} step={0.01} value={zoom} onChange={(value) => void control.setZoom(value)} showValue={false} />
-            <Glyph name="plus" className="opacity-80" />
+            <Glyph name="plus" className={disabled ? 'opacity-30' : 'opacity-80'} />
           </div>
           {/* (It pictures the stage it lies on, and that alone: in a dialog the page's own picture leaves the dialog out.) */}
           <GlassButtonGroup aria-label={`${rotateLabel}, ${flipLabel}`} disabled={disabled} backdrop="[data-glass-stage]">
