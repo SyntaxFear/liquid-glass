@@ -129,30 +129,14 @@ export function useGlassCap({
   return canvas
 }
 
-export function Checkbox({
-  checked = true,
-  onChange,
-  label = 'Remember this device',
-  description,
-  theme,
-  color,
-  shape = 'rounded',
-  size = 'md',
-  disabled = false,
-  name,
-  swell = 1.18,
-}: CheckboxProps) {
-  const id = useId()
-  const [on, setOn] = useSyncedState(checked, onChange)
-  const box = boxSizes[size]
-  const pressedRef = useRef(false)
-  const canvas = useGlassCap({
-    box,
-    radius: shape === 'circle' ? BOX / 2 : 30,
-    on,
-    pressed: () => pressedRef.current,
-    swell,
-    color,
+/** The corners of a box (× 1/100 of it). */
+const ROUND = 30
+
+/** A checkbox' box under its cap of glass, with the check that draws itself in: what goes in the button (GlassChoiceCard's too). */
+export function useCheckCap(cap: { box: number; radius?: number; on: boolean; pressed: () => boolean; swell: number; color?: string }) {
+  return useGlassCap({
+    radius: ROUND,
+    ...cap,
     drawMark(ctx, progress, cx, cy, b) {
       if (progress <= 0.02) return
       // The check stroke draws itself in as the fill arrives.
@@ -183,6 +167,26 @@ export function Checkbox({
       </svg>
     ),
   })
+}
+
+export function Checkbox({
+  checked = true,
+  onChange,
+  label = 'Remember this device',
+  description,
+  theme,
+  color,
+  shape = 'rounded',
+  size = 'md',
+  disabled = false,
+  name,
+  swell = 1.18,
+}: CheckboxProps) {
+  const id = useId()
+  const [on, setOn] = useSyncedState(checked, onChange)
+  const box = boxSizes[size]
+  const pressedRef = useRef(false)
+  const canvas = useCheckCap({ box, radius: shape === 'circle' ? BOX / 2 : ROUND, on, pressed: () => pressedRef.current, swell, color })
 
   return (
     <div data-theme={theme} className="inline-flex items-start gap-3">

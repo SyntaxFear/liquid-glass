@@ -155,7 +155,8 @@ export const SEGMENTS = 'flex h-full min-w-0 items-center font-medium tabular-nu
 /** A press beside the parts goes to the nearest one, which UI SDK's Date Input sees to; the group around it would send it to the first. */
 export const toNearest = (event: MouseEvent) => event.stopPropagation()
 
-const CAPSULE = `inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-40 ${PRESS} ${FOCUS}`
+/** A soft button on the pane, round at its ends. */
+export const CAPSULE = `inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-40 ${PRESS} ${FOCUS}`
 
 /** Buttons that choose at once, over the calendar. The one that is chosen is blue. */
 export function DatePresets({ presets }: { presets: { label: ReactNode; value: DatePickerValue }[] }) {
