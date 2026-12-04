@@ -101,6 +101,16 @@ const GLYPHS = {
   'chevrons-up-down': 'm8 9.5 4-4 4 4M8 14.5l4 4 4-4',
   'arrow-up': 'M12 19V5m-6 6 6-6 6 6',
   'arrow-down': 'M12 5v14m-6-6 6 6 6-6',
+  'arrow-left': 'M19 12H5m6-6-6 6 6 6',
+  'arrow-right': 'M5 12h14m-6-6 6 6-6 6',
+  calendar: 'M8 3v3.5M16 3v3.5M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2',
+  clock: 'M12 7.5V12l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  pencil: 'M5 19l1-4L16.2 4.8a2 2 0 0 1 3 3L9 18zM14.5 6.5l3 3',
+  trash: 'M4.5 7h15M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 11.2a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10.2 11v5M13.8 11v5',
+  download: 'M12 4v11m-5-5 5 5 5-5M5 19.5h14',
+  upload: 'M12 16V5m-5 5 5-5 5 5M5 19.5h14',
+  file: 'M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10zM13.5 3.5v5h5',
+  retry: 'M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 3v4h-4',
   more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
   copy: 'M9 11a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.5',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
@@ -118,7 +128,7 @@ export type GlyphName = keyof typeof GLYPHS
 export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; className?: string; strokeWidth?: number }) {
   // (Dots are strokes of no length: they take a heavier pen. A direction turns with the text's.)
   const dots = name === 'more' || name === 'grip'
-  const turns = name === 'chevron-left' || name === 'chevron-right' ? 'rtl:-scale-x-100' : ''
+  const turns = /-(left|right)$/.test(name) ? 'rtl:-scale-x-100' : ''
   const size = /(^|\s)!?size-/.test(className) ? '' : 'size-4'
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`${size} shrink-0 ${turns} ${className}`}>

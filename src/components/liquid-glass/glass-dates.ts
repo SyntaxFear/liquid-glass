@@ -1,0 +1,51 @@
+'use client'
+
+// What the kit's date components share. A day is a plain string, "2026-10-16", and a day with a time
+// "2026-10-16T09:00": what someone reads off their own wall. There is no Date in it and no time zone, so
+// nothing moves by a day between a server and a browser, or on the night the clocks change.
+// The arithmetic is UI SDK's and is not written again here: addDays, addMonths, daysBetween, startOfWeek,
+// firstDayOfWeek, monthGrid, formatDate… of `@ui-sdk/react/date` all take and give such strings, know the
+// leap years, and take a locale. Here is what a component needs besides: the language of the page, the day
+// it is, the number of a week, and the two halves of a day with a time.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { addDays, daysBetween, startOfWeek, todayDate } from '@ui-sdk/react/date'
+import { useSyncExternalStore } from 'react'
+
+const onPageLang = (change: () => void) => {
+  const watch = new MutationObserver(change)
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+  return () => watch.disconnect()
+}
+/** The language to write dates in: yours, else the page's (`<html lang>`, followed as it changes), else the browser's. English on the server and while hydrating. */
+export function usePageLocale(locale?: string): string {
+  return useSyncExternalStore(
+    onPageLang,
+    () => locale ?? (document.documentElement.lang || navigator.language),
+    () => locale ?? 'en-US',
+  )
+}
+
+const onReturn = (change: () => void) => {
+  document.addEventListener('visibilitychange', change)
+  return () => document.removeEventListener('visibilitychange', change)
+}
+/** Today, looked at again when the visitor comes back to the page. `null` on the server and while hydrating: its clock may be a day behind, and a page built last month a month. */
+export function useToday(timeZone?: string): string | null {
+  return useSyncExternalStore(
+    onReturn,
+    () => todayDate(timeZone),
+    () => null,
+  )
+}
+
+/** The ISO number of the week a day is in: weeks begin on Monday, and belong to the year their Thursday is in. */
+export function weekNumber(date: string): number {
+  const thursday = addDays(startOfWeek(date, 1), 3)
+  return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1
+}
+
+/** The day of "2026-10-16T09:00". */
+export const dayOf = (value: string | null | undefined) => value?.slice(0, 10) || null
+/** Its time, "09:00". */
+export const timeOf = (value: string | null | undefined) => value?.slice(11) || null
