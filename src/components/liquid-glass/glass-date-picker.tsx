@@ -1,0 +1,349 @@
+'use client'
+
+// GlassDatePicker — a date in a form: typed into its parts, or chosen in the calendar that swells out
+// of the field.
+//
+//   Due                                        press a part and type, or step it with ↑ and ↓;
+//   ( 10 / 16 / 2026               [▦] )       the button opens the calendar
+//   ( [Today] [Tomorrow] [Next Monday] )
+//   (  ‹       October 2026 ⌄       ›  )       GlassCalendar's months, with its marks and week numbers
+//   (            …                     )
+//   (  [ Clear ]        [ Today ]      )
+//
+//   <GlassDatePicker aria-label="Due" name="due" value={due} onValueChange={setDue} />
+//   <GlassDatePicker withTime min="2026-10-16T09:00" presets={[{ label: 'Tomorrow', value: (today) => addDays(today, 1) }]} />
+//
+// The value is a plain string, "2026-10-16", or "2026-10-16T09:00" with `withTime`: the day and the time
+// on the visitor's own wall, never a Date (see glass-dates.ts). It is what the form gets under `name`.
+// The parts stand in the order of the page's language. A GlassField around it gives it a label, and the
+// message when a date is missing, half typed, out of `min` and `max` or `unavailable`.
+// GlassDateReel is for a near date on wheels; this one is for any date, and for typing it.
+// DateSegments (the typed parts, of a time too), DatePresets, PANE and FOOT are what GlassDateRangePicker
+// is made of as well.
+// UI SDK owns the behaviour (Date Input: the typed parts, the form, the checks; Date Picker: the popup, its
+// focus, the calendar; ARIA); the kit's engine owns the material: the field is a GlassInputGroup, and the
+// calendar one body with it, as Select's list is. Needs @ui-sdk/core and @ui-sdk/react.
+// Without WebGL2 it is a plain frosted field and a plain frosted panel.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { datePattern, formatDate, todayDate } from '@ui-sdk/react/date'
+import { DateInput, DateInputSegment, createDateInputController, type DateInputSegmentData } from '@ui-sdk/react/date-input'
+import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
+import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+
+import type { GlassTempo } from './engine'
+import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
+import { dayOf, timeOf, usePageLocale } from './glass-dates'
+import type { GlassInputSize } from './glass-input'
+import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
+import { FOCUS, Glyph, PICKED, PRESS, SOFT, useValue } from './glass-parts'
+import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
+import type { GlassSurface } from './glass-surface'
+
+/** A press that chooses at once: `value` is a day, or says one from the day it is. */
+export type GlassDatePreset = { label: ReactNode; value: string | ((today: string) => string) }
+
+export type GlassDatePickerProps = {
+  /** The date, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`. `null` is none. Pass it to control the picker. */
+  value?: string | null
+  /** What it starts with when it keeps its own value, and goes back to when its form resets. */
+  defaultValue?: string | null
+  /** Runs with the new value: a date that is whole, or `null` while there is none. */
+  onValueChange?: (value: string | null) => void
+  /** Also a time: typed after the date, and on a row under the calendar, which then stays open. Default `false`. */
+  withTime?: boolean
+  /** With `withTime`: the time a day chosen in the calendar has until another is typed. Default `'09:00'`. */
+  defaultTime?: string
+  /** With a time: a 12 or 24 hour clock. Default: the language's. */
+  hourCycle?: 12 | 24
+  /** Buttons over the calendar that choose a day at once. */
+  presets?: GlassDatePreset[]
+  /** The earliest date that can be chosen, with a time or without. */
+  min?: string
+  /** The latest date that can be chosen. */
+  max?: string
+  /** 32, 40 or 48 px tall, as GlassInput. Default `md`. */
+  size?: GlassInputSize
+  disabled?: boolean
+  readOnly?: boolean
+  required?: boolean
+  /** The form gets the value under this name. Default: the name of the GlassField around it. */
+  name?: string
+  form?: string
+  /** The accessible name of the calendar and, with the chosen date after it, of the button that opens it. Default `'Choose a date'`. */
+  chooseLabel?: string
+  /** The button that chooses today. Default `'Today'`. */
+  todayLabel?: ReactNode
+  /** The button that takes the date away. Default `'Clear'`. */
+  clearLabel?: ReactNode
+  /** The words before the time under the calendar. Default `'Time'`. */
+  timeLabel?: string
+  /** Whether the calendar is open. Pass it to control it. */
+  open?: boolean
+  /** Whether it starts open. Default `false`. */
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Which glass the field is made of: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
+  surface?: GlassSurface
+  /** `quick`: it opens in 250 ms and shuts in 200. Default: the page's tempo (`setGlassTempo`), else `default`. */
+  tempo?: GlassTempo
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  /** Its width (`w-full`; 18rem by default) and its place. */
+  className?: string
+} & GlassCalendarLook &
+  Pick<DatePickerOptions, 'unavailable' | 'locale' | 'weekStartsOn' | 'showOutsideDays' | 'today' | 'timeZone'>
+
+// ── The parts ───────────────────────────────────────────────────────────────
+
+/**
+ * The parts of a date or a time, as UI SDK's Date Input and Time Input hand them to their children. Each
+ * is a field as wide as its digits, so nothing moves while it is typed. Empty, the parts of a date say what
+ * goes in them, in the letters of the language, small enough to stand in the same room.
+ */
+export function DateSegments({ segments, locale, time = false }: { segments: DateInputSegmentData[]; locale: string; time?: boolean }) {
+  const { fields, placeholder } = datePattern(locale)
+  const letters: string[] = placeholder.match(/\p{L}+/gu) ?? []
+  // (The two are one part with two names.)
+  const Segment = time ? (TimeInputSegment as typeof DateInputSegment) : DateInputSegment
+  const part = (segment: DateInputSegmentData) => {
+    if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-50 select-none" />
+    const hint = letters[(fields as string[]).indexOf(segment.type)]
+    const cell = 'rounded-md px-0.5 text-center [grid-area:1/1]'
+    return (
+      <span key={segment.key} className="inline-grid shrink-0">
+        <span aria-hidden className={`invisible whitespace-pre ${cell}`}>
+          {segment.type === 'dayPeriod' ? segment.text || '––' : segment.type === 'year' ? '0000' : '00'}
+        </span>
+        <span aria-hidden className={`invisible text-[0.75em] whitespace-pre ${cell}`}>
+          {hint}
+        </span>
+        <Segment
+          segment={segment}
+          render={(props) => <input {...props} placeholder={hint ?? props.placeholder} />}
+          className={`w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[0.75em]' : ''} placeholder:text-current/60 ${cell}`}
+        />
+      </span>
+    )
+  }
+  // In a text that runs right to left the date and the time each still read from the left, one after the other.
+  const past = (types: string) => segments.reduce((end, { type }, i) => (types.includes(type) ? i + 1 : end), 0)
+  const date = past('year month day')
+  const from = Math.max(date, segments.findIndex(({ type }) => type === 'hour'))
+  const to = Math.max(from, past('hour minute second'))
+  const run = (some: DateInputSegmentData[]) => (
+    <span dir="ltr" className="inline-flex items-center">
+      {some.map(part)}
+    </span>
+  )
+  return (
+    <>
+      {run(segments.slice(0, date))}
+      {segments.slice(date, from).map(part)}
+      {run(segments.slice(from, to))}
+      {segments.slice(to).map(part)}
+    </>
+  )
+}
+
+/** What a field of DateSegments has around them: a row as tall as the field, in digits of one width. */
+export const SEGMENTS = 'flex h-full min-w-0 items-center font-medium tabular-nums'
+
+/** A press beside the parts goes to the nearest one, which UI SDK's Date Input sees to; the group around it would send it to the first. */
+export const toNearest = (event: MouseEvent) => event.stopPropagation()
+
+const CAPSULE = `inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-40 ${PRESS} ${FOCUS}`
+
+/** Buttons that choose at once, over the calendar. The one that is chosen is blue. */
+export function DatePresets({ presets }: { presets: { label: ReactNode; value: DatePickerValue }[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5 pb-2">
+      {presets.map(({ label, value }, i) => (
+        <DatePickerPreset key={i} value={value} data-glass-pick="" className={({ selected }) => `h-8 px-3 text-[13px] ${CAPSULE} ${selected ? PICKED : SOFT}`}>
+          {label}
+        </DatePickerPreset>
+      ))}
+    </div>
+  )
+}
+
+/** A button under the calendar: 40 px, round in the pane's round corner. */
+export const FOOT = `h-10 flex-1 px-5 text-sm ${CAPSULE} ${SOFT}`
+
+/** The pane the calendar opens on, with its glass: DatePickerContent's props. */
+export const PANE = {
+  'data-glass-popup': '',
+  'data-glass-skip': '',
+  sideOffset: 12,
+  className: 'group/glass rounded-[32px] p-3 text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+} as const
+/** The turn a part of it arrives in. */
+export const turn = (i: number) => ({ 'data-glass-item': '', style: { '--glass-i': i } as CSSProperties })
+
+// ── The whole ───────────────────────────────────────────────────────────────
+
+export function GlassDatePicker({
+  value: given,
+  defaultValue,
+  onValueChange,
+  withTime = false,
+  defaultTime = '09:00',
+  hourCycle,
+  presets,
+  min,
+  max,
+  size = 'md',
+  disabled,
+  readOnly,
+  required,
+  name,
+  form,
+  chooseLabel = 'Choose a date',
+  todayLabel = 'Today',
+  clearLabel = 'Clear',
+  timeLabel = 'Time',
+  surface,
+  tempo,
+  marks,
+  weekNumbers,
+  weekLabel,
+  previousLabel,
+  nextLabel,
+  locale: ownLocale,
+  unavailable,
+  today,
+  className = '',
+  'aria-label': label,
+  'aria-labelledby': labelledBy,
+  ...options
+}: GlassDatePickerProps) {
+  const id = useId()
+  const locale = usePageLocale(ownLocale)
+  const popup = useGlassPopup({ surface, tempo })
+  const [field] = useState(createDateInputController)
+  const [picker] = useState(createDatePickerController)
+  const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
+  // The time a day gets: the one it has, or the last it had, or the first one said here before there was a day.
+  const [clock, setClock] = useState(defaultTime)
+  const time = timeOf(value) ?? clock
+  const day = dayOf(value)
+  const change = (next: string | null) => {
+    setClock(timeOf(next) ?? time)
+    setValue(next)
+  }
+  const choose = (next: string | null) => change(next && withTime ? `${next}T${time}` : next)
+  const now = today ?? todayDate(options.timeZone)
+  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-72'
+
+  return (
+    <DatePicker
+      {...options}
+      controller={picker}
+      value={day}
+      onValueChange={(next) => choose(next as string | null)}
+      // (The field below is what the form reads.)
+      name=""
+      min={dayOf(min) ?? undefined}
+      max={dayOf(max) ?? undefined}
+      unavailable={unavailable}
+      disabled={disabled}
+      readOnly={readOnly}
+      locale={locale}
+      today={today}
+      closeOnSelect={!withTime}
+      fixedWeeks
+      className={`max-w-full ${width} ${className}`}
+      onKeyDown={(event: KeyboardEvent) => {
+        // As a browser's own date field opens.
+        if (!event.altKey || event.key !== 'ArrowDown' || picker.isOpen() || disabled) return
+        event.preventDefault()
+        void picker.open()
+      }}
+    >
+      <GlassPopupContext.Provider value={popup}>
+        <GlassInputGroup size={size} surface={surface} data-date-field={id} className="w-full">
+          <DateInput
+            controller={field}
+            value={value}
+            defaultValue={given === undefined ? (defaultValue ?? null) : defaultValue}
+            onValueChange={change}
+            granularity={withTime ? 'minute' : 'day'}
+            hourCycle={hourCycle}
+            min={min}
+            max={max}
+            unavailable={unavailable}
+            locale={locale}
+            disabled={disabled}
+            readOnly={readOnly}
+            required={required}
+            name={name}
+            form={form}
+            aria-label={label}
+            aria-labelledby={labelledBy}
+            onClick={toNearest}
+            className={`-ms-0.5 flex-1 ${SEGMENTS}`}
+          >
+            {({ segments }) => <DateSegments segments={segments} locale={locale} />}
+          </DateInput>
+          <DatePickerTrigger aria-label={day ? `${chooseLabel}, ${formatDate(day, locale)}` : chooseLabel} render={<GlassInputGroupButton className="px-0" />}>
+            <Glyph name="calendar" />
+          </DatePickerTrigger>
+        </GlassInputGroup>
+      </GlassPopupContext.Provider>
+      <DatePickerContent {...PANE} anchor={`[data-date-field="${id}"]`} aria-label={chooseLabel}>
+        <GlassPopupSurface popup={popup} />
+        {/* (As wide as the calendar: more presets than fit go on a second line.) */}
+        <div data-glass-list="" className="w-min">
+          {presets && (
+            <div {...turn(0)}>
+              <DatePresets presets={presets.map((preset) => ({ label: preset.label, value: typeof preset.value === 'function' ? preset.value(now) : preset.value }))} />
+            </div>
+          )}
+          <div {...turn(1)}>
+            <GlassCalendarMonths value={day} control={picker} min={min} max={max} disabled={disabled} locale={locale} marks={marks} weekNumbers={weekNumbers} weekLabel={weekLabel} previousLabel={previousLabel} nextLabel={nextLabel} />
+          </div>
+          <div {...turn(2)} className="flex flex-col gap-2 pt-2">
+            {withTime && (
+              // (A field of its own: the one around the picker is the date's.)
+              <Field className="flex h-10 items-center justify-between rounded-full bg-current/5 ps-4 pe-3 text-[16px] sm:text-sm">
+                <FieldLabel className="font-medium">{timeLabel}</FieldLabel>
+                <TimeInput
+                  value={time}
+                  onValueChange={(next) => next && (day ? change(`${day}T${next}`) : setClock(next))}
+                  hourCycle={hourCycle}
+                  locale={locale}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                  name=""
+                  className={SEGMENTS}
+                >
+                  {({ segments }) => <DateSegments time segments={segments} locale={locale} />}
+                </TimeInput>
+              </Field>
+            )}
+            <div className="flex gap-2">
+              <DatePickerClear
+                data-glass-pick=""
+                className={FOOT}
+                onClick={() => {
+                  // (With no date yet, what was half typed goes.)
+                  if (!value) field.clear()
+                  picker.close()
+                }}
+              >
+                {clearLabel}
+              </DatePickerClear>
+              <DatePickerPreset value={now} data-glass-pick="" className={FOOT}>
+                {todayLabel}
+              </DatePickerPreset>
+            </div>
+          </div>
+        </div>
+      </DatePickerContent>
+    </DatePicker>
+  )
+}
+
+export default GlassDatePicker
