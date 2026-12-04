@@ -87,6 +87,8 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Summon | `GlassCommand` | The command palette: `GlassCommandDialog` falls in under ⌘K with a field over the commands, `GlassCommand` stands in the page. Groups, shortcuts, the ones run last, pages that slide in and can be fetched. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Point | `GlassContextMenu` | Menu's list where the right button was pressed (a long press, Shift+F10): the glass grows out of that very point and shrinks back into it, with a soft wash on what it is about. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Preside | `GlassMenubar` | File, Edit, View along the top of an app in one body of glass; the glass of the open menu travels along the bar with the pointer and takes each menu's size, and the bar folds into one menu where its words do not fit. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Reorder | `GlassSortableList` | Rows put in order by hand, in a list, a row or a grid, and from one list to another: the one that is lifted rises as a pane of glass while the others make room. Mouse, touch and keyboard. No packages. |
+| Board | `GlassKanban` | Cards in columns, moved from one to the next by hand: the one that is lifted is glass and leans as it goes. Counts with a limit, columns that fold and move, one column at a time on a phone. No packages. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

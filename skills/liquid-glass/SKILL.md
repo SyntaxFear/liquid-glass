@@ -85,6 +85,8 @@ One need, one component. They never overlap.
 | Summon | Everything the app can do, from the keyboard, under ⌘K | `GlassCommand` | `command` |
 | Point | What can be done with the thing under the pointer, on a right click or a long press | `GlassContextMenu` | `context-menu` |
 | Preside | All the commands of an app by kind, along its top: File, Edit, View | `GlassMenubar` | `menubar` |
+| Reorder | An order the visitor decides, or things that go from one list to another | `GlassSortableList` | `sortable-list` |
+| Board | Work that goes through stages: tasks, orders, applications | `GlassKanban` | `kanban` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -163,6 +165,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassCommand` | `glass-command` | `items` (`value`, `label`, `description`, `icon`, `group`, `keywords`, `shortcut`, `onSelect`, `disabled`; `items` or `loadItems(query, signal)` for a page), `onAction`, `recent` (values), `loadItems`, `label`, `placeholder`, `controller`; over the page: `GlassCommandDialog` with `shortcut` (`mod+k` by default) and a `GlassDialogTrigger` inside for a phone |
 | `GlassContextMenu` | `glass-context-menu` | `GlassContextMenuTrigger` (an area, or your own element with `asChild`; `disabled`), `GlassContextMenuContent` (`aria-label`), and in it the parts of `glass-menu`: `GlassMenuItem`, `GlassMenuCheckboxItem`, `GlassMenuRadioGroup`, `GlassMenuSub`…; give what it holds another way in too |
 | `GlassMenubar` | `glass-menubar` | `size`, `menuLabel`, `disabled`, `controller`; in it `GlassMenubarMenu` with a `GlassMenubarTrigger` (the word) and a `GlassMenubarContent`, which holds the parts of `glass-menu`; shortcuts are only written there, bind them with `useShortcut`; it folds by itself, so give it the width it may take |
+| `GlassSortableList` | `glass-sortable-list` | `items` (`value`, `label`, `description`, `icon`, `trailing`, `disabled`) / `defaultItems` / `onItemsChange(items, move)`, `layout` (`vertical`, `horizontal`, `grid`), `handle` (`start`, `end`, `own` with a `GlassSortableHandle` in the row, `false`: the whole row), `renderItem`, `itemClassName` (a row's corners and ground), `listClassName` (`grid-cols-3`, `gap-*`), `variant="bare"`, `announce`; several lists: `GlassSortableGroup` with `lists` / `onListsChange` round lists that say their `name`; name each with `aria-label` |
+| `GlassKanban` | `glass-kanban` | `columns` (`value`, `label`, `limit`), `cards` (`value`, `label`, `column`, `description`, `icon`, `trailing`) / `defaultCards` / `onCardsChange`, `onMove(value, { column, index }, from)` for a server, `renderCard`, `onAdd(column)`, `defaultColumns` or `onColumnsChange` to let columns move, `defaultCollapsed`, `className` (its height, `h-[30rem]` by default), `listClassName` (`px-6`); name it with `aria-label` |
 
 Every prop, with its default, is in `references/components.md`.
 

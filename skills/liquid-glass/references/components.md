@@ -6643,6 +6643,379 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/listbox
 
+# GlassSortableList
+
+> Rows put in order by hand. Take one by its handle and it rises as a pane of glass while the others make room; let go, and it settles into its place.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Building03Icon, Coffee01Icon, FerryBoatIcon, Restaurant01Icon, Sun03Icon, Train01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
+
+const day = [
+  { value: 'cafe', label: 'Café on the square', icon: <HugeiconsIcon icon={Coffee01Icon} />, trailing: '30 min' },
+  { value: 'tram', label: 'Tram 28', icon: <HugeiconsIcon icon={Train01Icon} />, trailing: '25 min' },
+  { value: 'tiles', label: 'Tile museum', icon: <HugeiconsIcon icon={Building03Icon} />, trailing: '1 h' },
+  { value: 'market', label: 'Fish market', icon: <HugeiconsIcon icon={Restaurant01Icon} />, trailing: '45 min' },
+  { value: 'ferry', label: 'Ferry to Cacilhas', icon: <HugeiconsIcon icon={FerryBoatIcon} />, trailing: '20 min' },
+  { value: 'sunset', label: 'Sunset at the pier', icon: <HugeiconsIcon icon={Sun03Icon} />, trailing: '1 h' },
+]
+
+// Take a stop by its grip: it rises as a pane of glass, the others make room, and it settles where you
+// let it go. On a phone, rest a finger on the grip first. From the keyboard: Tab to a grip, Space, the
+// arrow keys, Space again; Escape puts it back.
+export default function Demo() {
+  const [stops, setStops] = useState(day)
+  return <GlassSortableList aria-label="Stops of the day" items={stops} onItemsChange={setStops} className="max-w-80" />
+}
+```
+
+**Use it for**
+
+- An order that is the visitor's to decide: the stops of a day, what to do first, the pictures of an album.
+- Things that go from one list to another: to pack, packed.
+
+**Not for**
+
+- An order that follows from the data, by date or by price: use Data Table.
+- Work that moves through stages: use Kanban, which is made of these lists.
+- Things inside things: use Tree View.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sortable-list.json
+```
+
+## Usage
+
+```tsx
+import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
+
+const [stops, setStops] = useState([
+  { value: 'cafe', label: 'Café on the square', icon: <CoffeeIcon />, trailing: '30 min' },
+  { value: 'tram', label: 'Tram 28', icon: <TramIcon />, trailing: '25 min' },
+  { value: 'ferry', label: 'Ferry to Cacilhas', icon: <FerryIcon />, trailing: '20 min' },
+])
+
+<GlassSortableList
+  aria-label="Stops of the day"
+  items={stops}
+  onItemsChange={(next, move) => {
+    setStops(next)
+    save(move.value, move.to.index)
+  }}
+  className="max-w-80"
+/>
+```
+
+`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and so does the page. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.
+
+## Examples
+
+### A grid, taken anywhere
+
+```tsx
+import { useState } from 'react'
+
+import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
+
+const album = [
+  { value: 'pier', label: 'Pier at dusk', sky: 'bg-orange-300', shape: 'inset-x-0 bottom-0 h-2/5 bg-indigo-900', mark: 'top-[34%] left-1/2 size-8 -translate-x-1/2 rounded-full bg-rose-500' },
+  { value: 'tram', label: 'Tram', sky: 'bg-sky-200', shape: 'inset-x-0 bottom-0 h-1/4 bg-neutral-500', mark: 'bottom-[16%] left-1/2 h-10 w-14 -translate-x-1/2 rounded-lg bg-yellow-400' },
+  { value: 'tiles', label: 'Blue tiles', sky: 'bg-blue-100', shape: 'inset-y-0 left-1/2 w-1/2 bg-blue-600', mark: 'inset-0 m-auto size-9 rotate-45 rounded-sm bg-blue-400' },
+  { value: 'hill', label: 'Up the hill', sky: 'bg-cyan-200', shape: '-bottom-1/3 -left-1/4 size-32 rounded-full bg-emerald-600', mark: 'top-3 right-3 size-6 rounded-full bg-yellow-300' },
+  { value: 'lemon', label: 'Lemons', sky: 'bg-lime-200', shape: 'top-4 left-4 h-9 w-12 rounded-[50%] bg-yellow-400', mark: 'right-4 bottom-4 h-9 w-12 rounded-[50%] bg-yellow-500' },
+  { value: 'night', label: 'Last night', sky: 'bg-indigo-950', shape: 'inset-x-0 bottom-0 h-1/3 bg-indigo-800', mark: 'top-4 left-5 size-7 rounded-full bg-amber-100' },
+]
+
+// Without a handle the whole picture can be taken: drag one, and the others go round it, from line to
+// line. On a phone, rest a finger on it first; a finger that moves at once scrolls. With the keyboard
+// each picture is a stop of its own, and all four arrow keys move it.
+export default function Demo() {
+  const [pictures, setPictures] = useState(album)
+  return (
+    <GlassSortableList
+      aria-label="Album"
+      layout="grid"
+      items={pictures}
+      onItemsChange={setPictures}
+      className="max-w-96"
+      listClassName="grid-cols-3"
+      renderItem={({ label, sky, shape, mark }) => (
+        <figure className="p-1.5">
+          <div aria-hidden className={`relative aspect-square overflow-hidden rounded-lg ${sky}`}>
+            <span className={`absolute ${shape}`} />
+            <span className={`absolute ${mark}`} />
+          </div>
+          <figcaption className="truncate px-1 pt-1.5 text-center text-xs leading-4 font-medium">{label}</figcaption>
+        </figure>
+      )}
+    />
+  )
+}
+```
+
+`layout="grid"` runs from line to line, and `layout="horizontal"` side by side; neither has a handle unless you ask for one, and the whole row can be taken, but for the fields and the buttons in it. A mouse has to go 4 px first, so a click stays a click. `renderItem` draws what is in a row, and `itemClassName` gives a row corners and a ground of its own, which make way for the glass while it is lifted.
+
+### From one list to another
+
+```tsx
+import { useState } from 'react'
+
+import { GlassSortableGroup, GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
+
+const start = {
+  left: [
+    { value: 'passports', label: 'Passports' },
+    { value: 'charger', label: 'Phone charger' },
+    { value: 'coat', label: 'Rain coat' },
+    { value: 'book', label: 'A long book' },
+  ],
+  packed: [
+    { value: 'socks', label: 'Six pairs of socks' },
+    { value: 'soap', label: 'Soap' },
+  ],
+}
+
+// Take something from one list to the other: the panel it comes into grows for it and the one it leaves
+// closes behind it. From the keyboard, once a row is lifted, ← and → take it across (↑ and ↓ where the
+// lists stand one over the other).
+export default function Demo() {
+  const [lists, setLists] = useState(start)
+  return (
+    <div className="grid min-h-80 w-full max-w-lg content-start gap-6 sm:grid-cols-2 sm:gap-4">
+      <GlassSortableGroup lists={lists} onListsChange={setLists}>
+        {(['left', 'packed'] as const).map((name) => (
+          <section key={name} className="flex flex-col gap-2">
+            <h3 id={name} className="px-5 text-[13px] font-medium text-neutral-600 dark:text-neutral-400">
+              {name === 'left' ? 'To pack' : 'In the bag'}
+            </h3>
+            <GlassSortableList name={name} aria-labelledby={name} empty={name === 'left' ? 'All packed' : 'Nothing yet'} />
+          </section>
+        ))}
+      </GlassSortableGroup>
+    </div>
+  )
+}
+```
+
+A GlassSortableGroup holds the rows of several lists by name, and each list in it takes its own by its `name`. The group draws nothing: put the lists where you like. A row goes to the list the pointer is over, or nearest to. `onOverChange` says where it would go before it is let go of, for a count that goes along.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `{ value; label; description?; icon?; trailing?; disabled? }[]` | — | The rows, in order (controlled). Add fields of your own for `renderItem`. |
+| `defaultItems` | `item[]` | — | The rows at first, when the list keeps their order itself. |
+| `onItemsChange` | `(items, { value, from, to }) => void` | — | Called once a row is let go in a new place. `from` and `to` are `{ list, index }`, counted without the row that moved. Leave `items` as they were and it glides back. |
+| `layout` | `'vertical' \| 'horizontal' \| 'grid'` | `'vertical'` | How the rows run. |
+| `handle` | `'start' \| 'end' \| 'own' \| false` | `'end', or false` | Where the handle stands: `end` in a vertical list, else `false`, and the whole row can be taken. `own`: a GlassSortableHandle stands in what you draw. |
+| `renderItem` | `(item, index) => ReactNode` | — | What is in a row, in place of its icon, name and what is at its end. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel, or with nothing under it, for a card or a panel of yours. |
+| `empty` | `ReactNode` | `'Nothing here'` | Shown while there is nothing in it. A row can still be put there. |
+| `disabled` | `boolean` | `false` | Nothing can be lifted or put in. A single row takes `disabled` in its item: it stays put, and the others pass it. |
+| `handleLabel` | `string` | `'Move'` | What a screen reader says for a handle, before the row's name. |
+| `announce` | `{ help?; lift?; move?; drop?; cancel? }` | — | What a screen reader is told: `help` is a sentence, the others are functions of `{ label, position, total, list }`. English by default. |
+| `tilt` | `number` | `0` | How far a lifted row leans with its speed, in degrees. |
+| `className` | `string` | — | On the panel: its width, its corners, its height (`max-h-80`: it scrolls then). |
+| `listClassName / itemClassName` | `string` | — | On the list in it (`gap-*`, `grid-cols-*`), and on each row (`rounded-*`, `bg-*`, `border`). |
+| `name` | `string` | — | In a GlassSortableGroup: which of its lists this is. `items`, `announce` and `tilt` are the group's then. |
+| `…` | `ul props` | — | Every other native prop goes to the list: `aria-label`, `onScroll`… |
+| `GlassSortableGroup lists / defaultLists` | `Record<string, item[]>` | — | The rows of each list, by its name: yours to keep, or only at first. |
+| `GlassSortableGroup onListsChange` | `(lists, { value, from, to }) => void` | — | Called once a row is let go in a new place, with all the lists. |
+| `GlassSortableGroup onOverChange` | `({ value, from, to } \| null) => void` | — | Called while a row is in the hand, with where it would go now; with `null` once it is let go. |
+| `GlassSortableGroup announce / tilt` | `as above` | — | For all the lists in it. |
+| `GlassSortableHandle` | `button props` | — | The grip, for a row you draw yourself with `handle="own"`. Children take the grip's place. |
+
+## Accessibility
+
+- Every row has one button, its handle, named "Move" and the row. Where the whole row is taken by the pointer the button is still there for the keyboard, and shows only its ring.
+- Space or Enter lifts a row and lets it go, the arrow keys, Home and End move it, and Escape puts it back. In a group, the arrow keys go on into the list that lies that way. Leaving with Tab lets it go.
+- Lifting, every place on the way and letting go are read out (`announce`).
+- Not everyone can drag, and a touch screen has no arrow keys: offer "Move up" and "Move down" in a menu too, by changing `items`. The rows slide then as well.
+- With reduced motion a lifted row does not grow, and the others change places at once. Without WebGL2 the pane is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/sortable-list
+
+# GlassKanban
+
+> Cards in columns: what is to do, what is on its way, what is done. Take a card and it comes off the board as a pane of glass that leans as it goes; the column it is over makes room for it.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
+
+const columns = [
+  { value: 'todo', label: 'To do' },
+  { value: 'doing', label: 'Doing', limit: 2 },
+  { value: 'done', label: 'Done' },
+]
+const start = [
+  { value: 'ferry', label: 'Book the ferry', description: 'Friday, eight people, two bikes', column: 'todo' },
+  { value: 'tents', label: 'Borrow the big tent', description: 'Kofi has one', column: 'todo' },
+  { value: 'route', label: 'Draw the route', description: 'Not more than 20 km a day', column: 'todo' },
+  { value: 'menu', label: 'Menu for the first night', description: 'Priya does not eat fish', column: 'doing' },
+  { value: 'cabin', label: 'Ask about the cabin', column: 'doing' },
+  { value: 'days', label: 'Agree on the days', description: '12 to 16 June', column: 'done' },
+]
+
+// Take a card and carry it over: it comes off the board as glass, leans as it goes, and the column it
+// is over makes room and counts it already. A third card under Doing turns that count orange. From the
+// keyboard: Tab to a card, Space, the arrow keys, Space. The arrow in a header folds its column.
+export default function Demo() {
+  const [cards, setCards] = useState(start)
+  return (
+    // The board runs from one side of the stage to the other (`data-bleed`: the site's stages drop their side padding for it).
+    <div data-bleed className="w-full">
+      <GlassKanban aria-label="Trip to the island" columns={columns} cards={cards} onCardsChange={setCards} className="h-[24rem]" listClassName="px-6 sm:px-8" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Work that goes through stages, where it matters how much stands in each: tasks, orders, applications.
+- A plan a few people look at together and change by hand.
+
+**Not for**
+
+- One list to put in order, or two to pass things between: use Sortable List.
+- Many things with many values each, to sort and to filter: use Data Table.
+- The steps of one task: use Stepper.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/kanban.json
+```
+
+## Usage
+
+```tsx
+import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
+
+const [cards, setCards] = useState([
+  { value: 'ferry', label: 'Book the ferry', description: 'Friday, eight people', column: 'todo' },
+  { value: 'menu', label: 'Menu for the first night', column: 'doing' },
+])
+
+<GlassKanban
+  aria-label="Trip to the island"
+  columns={[
+    { value: 'todo', label: 'To do' },
+    { value: 'doing', label: 'Doing', limit: 2 },
+    { value: 'done', label: 'Done' },
+  ]}
+  cards={cards}
+  onCardsChange={setCards}
+  onMove={(card, to) => save(card, to.column, to.index)}
+/>
+```
+
+A card says which column it is in, and the order of `cards` is their order in each. `onCardsChange` gives them back after a move, and `onMove` only the one that moved, for your server. The board is 30rem tall unless you give it a height, and every column scrolls in it. Columns are 280 px; what does not fit scrolls sideways, and in a place as narrow as a phone the board goes column by column, also under a card that is held at its side.
+
+## Examples
+
+### Cards of your own
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
+
+const rooms = [
+  { value: 'later', label: 'For tomorrow' },
+  { value: 'new', label: 'New' },
+  { value: 'kitchen', label: 'In the kitchen', limit: 3 },
+  { value: 'ready', label: 'Ready' },
+]
+const start = [
+  { value: '418', label: 'Order 418', column: 'new', what: 'Two margheritas, one salad', who: 'Yuki Tanaka', due: '12:40' },
+  { value: '419', label: 'Order 419', column: 'new', what: 'Lasagne for six', who: 'Omar Haddad', due: '13:15', note: 'No nuts' },
+  { value: '415', label: 'Order 415', column: 'kitchen', what: 'Four soups of the day', who: 'Ana Beridze', due: '12:25', late: true },
+  { value: '416', label: 'Order 416', column: 'kitchen', what: 'One calzone', who: 'Kofi Mensah', due: '12:30' },
+  { value: '412', label: 'Order 412', column: 'ready', what: 'Tiramisu, eight pieces', who: 'Mateo Silva', due: '12:10' },
+  { value: '421', label: 'Order 421', column: 'later', what: 'Bread and olives', who: 'Priya Nair', due: '9:00' },
+]
+
+// Cards of your own (`renderCard`), a button in every header (`onAdd`) and columns that can be moved: take
+// one by its header. “For tomorrow” is folded: hold a card over it and it opens, or press its arrow.
+export default function Demo() {
+  const [orders, setOrders] = useState<((typeof start)[number] & { note?: string; late?: boolean })[]>(start)
+  const next = 1 + Math.max(...orders.map(({ value }) => Number(value)))
+  return (
+    <div data-bleed className="w-full">
+      <GlassKanban
+        aria-label="Orders at noon"
+        defaultColumns={rooms}
+        defaultCollapsed={['later']}
+        cards={orders}
+        onCardsChange={setOrders}
+        onAdd={(column) => setOrders([...orders, { value: String(next), label: `Order ${next}`, column, what: 'Soup and bread', who: 'Leilani Kahale', due: '13:30' }])}
+        addLabel="Add an order to"
+        renderCard={({ label, what, who, due, note, late }) => (
+          <div className="flex flex-col gap-2 p-3.5 text-sm leading-5">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{label}</span>
+              <span className={`text-[13px] tabular-nums ${late ? 'font-medium text-red-700 dark:text-red-400' : 'text-neutral-600 dark:text-neutral-400'}`}>{due}</span>
+            </div>
+            <p>{what}</p>
+            <div className="flex h-6 items-center gap-2 text-[13px]">
+              <GlassAvatar size="xs" name={who} aria-hidden />
+              <span className="min-w-0 truncate text-neutral-600 dark:text-neutral-400">{who}</span>
+              {note && (
+                <GlassChip size="sm" tone="orange" className="ms-auto">
+                  {note}
+                </GlassChip>
+              )}
+            </div>
+          </div>
+        )}
+        className="h-[27rem]"
+        listClassName="px-6 sm:px-8"
+      />
+    </div>
+  )
+}
+```
+
+`renderCard` draws what is on a card. With `onAdd` every header has a button that asks for a new one, and with `defaultColumns` (or `onColumnsChange`) a column can be taken by its header and moved. A folded column is a strip with its name and count; hold a card over it for a moment and it opens. A `limit` stops nobody: the count goes along with the card in your hand and turns orange past it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `{ value; label; limit? }[]` | — | The columns, in order. `limit` is how many cards one is meant to hold. |
+| `defaultColumns / onColumnsChange` | `column[] / (columns) => void` | — | Either lets the columns be moved: the board keeps their order, or you do. |
+| `cards` | `{ value; label; column; description?; icon?; trailing?; disabled? }[]` | — | The cards (controlled). Add fields of your own for `renderCard`. |
+| `defaultCards` | `card[]` | — | The cards at first, when the board keeps them itself. |
+| `onCardsChange` | `(cards) => void` | — | Called with the cards after a move. Leave them as they were and the card glides back. |
+| `onMove` | `(value, to, from) => void` | — | Called with the one card that moved; `to` and `from` are `{ column, index }`, counted without it. |
+| `renderCard` | `(card) => ReactNode` | — | What is on a card, in place of its icon, name and second line. |
+| `onAdd` | `(column) => void` | — | Gives every column a button for a new card. |
+| `collapsed / defaultCollapsed / onCollapsedChange` | `string[] / string[] / (collapsed) => void` | — | The columns that are folded: yours to control, or only at first. |
+| `empty` | `ReactNode` | `'No cards'` | Shown in a column with no cards. |
+| `disabled` | `boolean` | `false` | Nothing can be moved. |
+| `handleLabel / addLabel / foldLabel / unfoldLabel` | `string` | `'Move' / 'Add a card to' / 'Fold' / 'Unfold'` | What a screen reader says for each button, before the name of the card or the column. |
+| `countLabel` | `(count, limit?) => string` | `'3 of 2 cards'` | What a screen reader says for a column's count. |
+| `announce` | `{ help?; lift?; move?; drop?; cancel? }` | — | What a screen reader is told while something is moved, as Sortable List's. |
+| `className` | `string` | — | On the board: its height (`h-[30rem]` by default), its width. |
+| `listClassName` | `string` | — | On the row of columns: the room at its two ends (`px-6`), which scrolls along, and its gaps. |
+| `…` | `ul props` | — | Every other native prop goes to the row of columns: `aria-label`… |
+
+## Accessibility
+
+- Lists in a list, each with its name; a column's count is read as a sentence, with its limit.
+- Tab goes from card to card. Space lifts one, up and down move it in its column, left and right take it to the next, Space lets it go and Escape puts it back; each place is read out. A column that can be moved has the same button on its header.
+- Not everyone can drag, and a touch screen has no arrow keys: offer the columns in a menu on the card too, by changing its `column`.
+- With reduced motion a card does not grow or lean, and the others make room at once. Without WebGL2 the lifted card is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/kanban
+
 # GlassButtonGroup
 
 > Related actions in one body of glass. The buttons share a single lens: point at any of them and the whole body swells.

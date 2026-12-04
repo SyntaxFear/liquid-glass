@@ -479,6 +479,18 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-menubar.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'sortable-list',
+    title: 'GlassSortableList',
+    description: 'Reorder: rows put in order by hand, down a list, along a row or in a grid, and from one list to another; the one that is lifted rises as a pane of glass while the others make room, with the mouse, a finger or the keyboard, and what is at an edge scrolls. No packages.',
+    entries: [liquid('glass-sortable-list.tsx')],
+  },
+  {
+    name: 'kanban',
+    title: 'GlassKanban',
+    description: 'Board: cards in columns that are moved from one to the next by mouse, touch or keyboard, the lifted one a pane of glass that leans as it goes; counts with a limit that turns orange, columns that fold and can be moved, and one column at a time on a phone (GlassSortableList included). No packages.',
+    entries: [liquid('glass-kanban.tsx')],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -4547,6 +4559,219 @@ const [folder, setFolder] = useState<string | null>('inbox')
     ],
   },
   {
+    slug: 'sortable-list',
+    group: 'components',
+    title: t('Sortable List', 'Sortable List'),
+    name: 'GlassSortableList',
+    description: t(
+      'Rows put in order by hand. Take one by its handle and it rises as a pane of glass while the others make room; let go, and it settles into its place.',
+      'Elle sıraya konan satırlar. Birini tutamacından al: diğerleri yer açarken o, camdan bir levha olarak yükselir; bırak, yerine oturur.',
+    ),
+    verb: t('Reorder', 'Diz'),
+    signature: t('A plain list until you take a row: then that one is glass, and the rest make way for it.', 'Sen bir satırı alana kadar düz bir liste: sonra o satır cam olur, geri kalanı ona yol verir.'),
+    hero: 'glass-sortable-list-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An order that is the visitor\'s to decide: the stops of a day, what to do first, the pictures of an album.', 'Sırası ziyaretçiye kalmış şeyler: bir günün durakları, önce ne yapılacağı, bir albümün fotoğrafları.'),
+          t('Things that go from one list to another: to pack, packed.', 'Bir listeden diğerine geçen şeyler: hazırlanacaklar, çantadakiler.'),
+        ],
+        avoid: [
+          t('An order that follows from the data, by date or by price: use Data Table.', 'Tarih ya da fiyat gibi veriden gelen bir sıra: Data Table kullan.'),
+          t('Work that moves through stages: use Kanban, which is made of these lists.', 'Aşamalardan geçen işler: bu listelerden yapılmış Kanban\'ı kullan.'),
+          t('Things inside things: use Tree View.', 'İç içe şeyler: Tree View kullan.'),
+        ],
+      },
+      { type: 'install', item: 'sortable-list' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
+
+const [stops, setStops] = useState([
+  { value: 'cafe', label: 'Café on the square', icon: <CoffeeIcon />, trailing: '30 min' },
+  { value: 'tram', label: 'Tram 28', icon: <TramIcon />, trailing: '25 min' },
+  { value: 'ferry', label: 'Ferry to Cacilhas', icon: <FerryIcon />, trailing: '20 min' },
+])
+
+<GlassSortableList
+  aria-label="Stops of the day"
+  items={stops}
+  onItemsChange={(next, move) => {
+    setStops(next)
+    save(move.value, move.to.index)
+  }}
+  className="max-w-80"
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and so does the page. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.',
+          '`onItemsChange` satır bırakıldığında bir kez çalışır; satırları yeni sırasıyla ve bunu yapan tek hareketi verir. Fare bir satırı tutamacından hemen kaldırır; parmak önce saniyenin beşte biri kadar üstünde durur, böylece listenin üstünden geçen bir kaydırma yine kaydırır. Kenara yaklaşınca liste kayar, sayfa da. Sırayı başka yerden değiştirirsen satırlar yeni yerlerine yine kayarak gider. `defaultItems` ile sırayı liste kendisi tutar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-sortable-list-grid', title: t('A grid, taken anywhere', 'Her yerinden tutulan bir ızgara') },
+      {
+        type: 'p',
+        text: t(
+          '`layout="grid"` runs from line to line, and `layout="horizontal"` side by side; neither has a handle unless you ask for one, and the whole row can be taken, but for the fields and the buttons in it. A mouse has to go 4 px first, so a click stays a click. `renderItem` draws what is in a row, and `itemClassName` gives a row corners and a ground of its own, which make way for the glass while it is lifted.',
+          '`layout="grid"` satırdan satıra, `layout="horizontal"` yan yana dizilir; sen istemedikçe ikisinde de tutamaç yoktur ve satır, içindeki alanlar ve butonlar dışında her yerinden tutulur. Farenin önce 4 px gitmesi gerekir, böylece tıklama tıklama olarak kalır. `renderItem` satırın içindekini çizer; `itemClassName` satıra kendi köşelerini ve zeminini verir, satır kaldırılınca bunlar cama yer açar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-sortable-list-group', title: t('From one list to another', 'Bir listeden diğerine') },
+      {
+        type: 'p',
+        text: t(
+          'A GlassSortableGroup holds the rows of several lists by name, and each list in it takes its own by its `name`. The group draws nothing: put the lists where you like. A row goes to the list the pointer is over, or nearest to. `onOverChange` says where it would go before it is let go of, for a count that goes along.',
+          'GlassSortableGroup birkaç listenin satırlarını adlarıyla tutar; içindeki her liste kendininkileri `name` ile alır. Grup hiçbir şey çizmez: listeleri istediğin yere koy. Satır, işaretçinin üstünde olduğu ya da en yakın olduğu listeye gider. `onOverChange`, daha bırakılmadan nereye gideceğini söyler; onunla birlikte değişen bir sayı için.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: '{ value; label; description?; icon?; trailing?; disabled? }[]', description: t('The rows, in order (controlled). Add fields of your own for `renderItem`.', 'Satırlar, sırasıyla (kontrollü). `renderItem` için kendi alanlarını ekleyebilirsin.') },
+          { name: 'defaultItems', type: 'item[]', description: t('The rows at first, when the list keeps their order itself.', 'Sırayı liste kendisi tutarken baştaki satırlar.') },
+          { name: 'onItemsChange', type: '(items, { value, from, to }) => void', description: t('Called once a row is let go in a new place. `from` and `to` are `{ list, index }`, counted without the row that moved. Leave `items` as they were and it glides back.', 'Bir satır yeni bir yerde bırakıldığında çağrılır. `from` ve `to`, taşınan satır sayılmadan `{ list, index }` olur. `items` olduğu gibi kalırsa satır geri süzülür.') },
+          { name: 'layout', type: "'vertical' | 'horizontal' | 'grid'", default: "'vertical'", description: t('How the rows run.', 'Satırların nasıl dizildiği.') },
+          { name: 'handle', type: "'start' | 'end' | 'own' | false", default: "'end', or false", description: t('Where the handle stands: `end` in a vertical list, else `false`, and the whole row can be taken. `own`: a GlassSortableHandle stands in what you draw.', 'Tutamacın yeri: dikey listede `end`, diğerlerinde `false`, o zaman satırın tamamı tutulur. `own`: çizdiğin şeyin içinde bir GlassSortableHandle durur.') },
+          { name: 'renderItem', type: '(item, index) => ReactNode', description: t('What is in a row, in place of its icon, name and what is at its end.', 'Satırın içinde ne olduğu; ikonunun, adının ve sonundakinin yerine.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.', '32, 40 ya da 48 px satırlar; ikinci satırla 44, 52 ya da 60.') },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: t('On a plain panel, or with nothing under it, for a card or a panel of yours.', 'Düz bir panelin üzerinde ya da altında hiçbir şey olmadan, kendi kartın veya panelin için.') },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: t('Shown while there is nothing in it. A row can still be put there.', 'İçinde bir şey yokken görünür. Oraya yine de satır bırakılabilir.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be lifted or put in. A single row takes `disabled` in its item: it stays put, and the others pass it.', 'Hiçbir şey kaldırılamaz ya da bırakılamaz. Tek bir satır, öğesinde `disabled` alır: o kaldırılamaz, diğerleri yanından geçer.') },
+          { name: 'handleLabel', type: 'string', default: "'Move'", description: t('What a screen reader says for a handle, before the row\'s name.', 'Ekran okuyucunun tutamaç için, satırın adından önce söylediği.') },
+          { name: 'announce', type: '{ help?; lift?; move?; drop?; cancel? }', description: t('What a screen reader is told: `help` is a sentence, the others are functions of `{ label, position, total, list }`. English by default.', 'Ekran okuyucuya söylenenler: `help` bir cümle, diğerleri `{ label, position, total, list }` alan fonksiyonlar. Varsayılan İngilizce.') },
+          { name: 'tilt', type: 'number', default: '0', description: t('How far a lifted row leans with its speed, in degrees.', 'Kaldırılan satırın hızıyla ne kadar eğildiği, derece.') },
+          { name: 'className', type: 'string', description: t('On the panel: its width, its corners, its height (`max-h-80`: it scrolls then).', 'Panelin üzerinde: genişliği, köşeleri, yüksekliği (`max-h-80`: o zaman kayar).') },
+          { name: 'listClassName / itemClassName', type: 'string', description: t('On the list in it (`gap-*`, `grid-cols-*`), and on each row (`rounded-*`, `bg-*`, `border`).', 'İçindeki listenin üzerinde (`gap-*`, `grid-cols-*`) ve her satırın üzerinde (`rounded-*`, `bg-*`, `border`).') },
+          { name: 'name', type: 'string', description: t('In a GlassSortableGroup: which of its lists this is. `items`, `announce` and `tilt` are the group\'s then.', 'Bir GlassSortableGroup içinde: grubun hangi listesi olduğu. O zaman `items`, `announce` ve `tilt` grubundur.') },
+          { name: '…', type: 'ul props', description: t('Every other native prop goes to the list: `aria-label`, `onScroll`…', 'Diğer her yerel prop listeye gider: `aria-label`, `onScroll`…') },
+          { name: 'GlassSortableGroup lists / defaultLists', type: 'Record<string, item[]>', description: t('The rows of each list, by its name: yours to keep, or only at first.', 'Her listenin satırları, adıyla: senin kontrolünde ya da yalnızca başta.') },
+          { name: 'GlassSortableGroup onListsChange', type: '(lists, { value, from, to }) => void', description: t('Called once a row is let go in a new place, with all the lists.', 'Bir satır yeni bir yerde bırakıldığında, bütün listelerle çağrılır.') },
+          { name: 'GlassSortableGroup onOverChange', type: '({ value, from, to } | null) => void', description: t('Called while a row is in the hand, with where it would go now; with `null` once it is let go.', 'Satır eldeyken, şimdi nereye gideceğiyle çağrılır; bırakılınca `null` ile.') },
+          { name: 'GlassSortableGroup announce / tilt', type: 'as above', description: t('For all the lists in it.', 'İçindeki bütün listeler için.') },
+          { name: 'GlassSortableHandle', type: 'button props', description: t('The grip, for a row you draw yourself with `handle="own"`. Children take the grip\'s place.', '`handle="own"` ile kendin çizdiğin satır için tutamaç. İçine koyduğun, tutamacın simgesinin yerini alır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every row has one button, its handle, named "Move" and the row. Where the whole row is taken by the pointer the button is still there for the keyboard, and shows only its ring.', 'Her satırın bir butonu vardır: "Move" ve satırın adıyla adlandırılan tutamacı. Satırın tamamı işaretçiyle tutulduğunda buton klavye için yine oradadır, yalnızca halkası görünür.'),
+          t('Space or Enter lifts a row and lets it go, the arrow keys, Home and End move it, and Escape puts it back. In a group, the arrow keys go on into the list that lies that way. Leaving with Tab lets it go.', 'Space ya da Enter satırı kaldırır ve bırakır; ok tuşları, Home ve End taşır; Escape geri koyar. Bir grupta ok tuşları o yöndeki listeye geçer. Tab ile ayrılmak satırı bırakır.'),
+          t('Lifting, every place on the way and letting go are read out (`announce`).', 'Kaldırma, yoldaki her yer ve bırakma okunur (`announce`).'),
+          t('Not everyone can drag, and a touch screen has no arrow keys: offer "Move up" and "Move down" in a menu too, by changing `items`. The rows slide then as well.', 'Herkes sürükleyemez ve dokunmatik ekranda ok tuşu yoktur: `items`\'ı değiştirerek bir menüde "Yukarı taşı" ve "Aşağı taşı" da sun. Satırlar o zaman da kayar.'),
+          t('With reduced motion a lifted row does not grow, and the others change places at once. Without WebGL2 the pane is a plain frosted one.', 'Hareketi azalt açıksa kaldırılan satır büyümez, diğerleri hemen yer değiştirir. WebGL2 yoksa levha düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'kanban',
+    group: 'components',
+    title: t('Kanban', 'Kanban'),
+    name: 'GlassKanban',
+    description: t(
+      'Cards in columns: what is to do, what is on its way, what is done. Take a card and it comes off the board as a pane of glass that leans as it goes; the column it is over makes room for it.',
+      'Sütunlarda kartlar: yapılacaklar, yolda olanlar, bitenler. Bir kartı al, gittikçe eğilen camdan bir levha olarak panodan ayrılsın; üstünde olduğu sütun ona yer açar.',
+    ),
+    verb: t('Board', 'Panola'),
+    signature: t('Sortable List\'s hand over quiet columns: the card is glass while it travels, and plain again where it lands.', 'Sessiz sütunların üstünde Sortable List\'in eli: kart yol alırken cam, indiği yerde yine düzdür.'),
+    hero: 'glass-kanban-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Work that goes through stages, where it matters how much stands in each: tasks, orders, applications.', 'Aşamalardan geçen ve her aşamada ne kadar olduğunun önemli olduğu işler: görevler, siparişler, başvurular.'),
+          t('A plan a few people look at together and change by hand.', 'Birkaç kişinin birlikte bakıp elle değiştirdiği bir plan.'),
+        ],
+        avoid: [
+          t('One list to put in order, or two to pass things between: use Sortable List.', 'Sıraya konacak tek liste ya da aralarında bir şeyler geçen iki liste: Sortable List kullan.'),
+          t('Many things with many values each, to sort and to filter: use Data Table.', 'Her birinde çok değer olan, sıralanıp süzülecek çok şey: Data Table kullan.'),
+          t('The steps of one task: use Stepper.', 'Tek bir işin adımları: Stepper kullan.'),
+        ],
+      },
+      { type: 'install', item: 'kanban' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
+
+const [cards, setCards] = useState([
+  { value: 'ferry', label: 'Book the ferry', description: 'Friday, eight people', column: 'todo' },
+  { value: 'menu', label: 'Menu for the first night', column: 'doing' },
+])
+
+<GlassKanban
+  aria-label="Trip to the island"
+  columns={[
+    { value: 'todo', label: 'To do' },
+    { value: 'doing', label: 'Doing', limit: 2 },
+    { value: 'done', label: 'Done' },
+  ]}
+  cards={cards}
+  onCardsChange={setCards}
+  onMove={(card, to) => save(card, to.column, to.index)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A card says which column it is in, and the order of `cards` is their order in each. `onCardsChange` gives them back after a move, and `onMove` only the one that moved, for your server. The board is 30rem tall unless you give it a height, and every column scrolls in it. Columns are 280 px; what does not fit scrolls sideways, and in a place as narrow as a phone the board goes column by column, also under a card that is held at its side.',
+          'Bir kart hangi sütunda olduğunu söyler; `cards` sırası, her sütundaki sıradır. `onCardsChange` bir taşımadan sonra kartları geri verir, `onMove` ise sunucun için yalnızca taşınanı. Yükseklik vermezsen pano 30rem\'dir ve her sütun içinde kayar. Sütunlar 280 px\'tir; sığmayan yana doğru kayar ve telefon kadar dar bir yerde pano sütun sütun ilerler, kenarında bir kart tutulurken de.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-kanban-cards', title: t('Cards of your own', 'Kendi kartların') },
+      {
+        type: 'p',
+        text: t(
+          '`renderCard` draws what is on a card. With `onAdd` every header has a button that asks for a new one, and with `defaultColumns` (or `onColumnsChange`) a column can be taken by its header and moved. A folded column is a strip with its name and count; hold a card over it for a moment and it opens. A `limit` stops nobody: the count goes along with the card in your hand and turns orange past it.',
+          '`renderCard` kartın üstündekini çizer. `onAdd` ile her başlıkta yeni bir kart isteyen bir buton olur; `defaultColumns` (ya da `onColumnsChange`) ile bir sütun başlığından tutulup taşınabilir. Katlanmış bir sütun, adı ve sayısıyla bir şerittir; üstünde bir kartı bir an tutarsan açılır. `limit` kimseyi durdurmaz: sayı elindeki kartla birlikte değişir ve sınırı geçince turuncu olur.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'columns', type: '{ value; label; limit? }[]', description: t('The columns, in order. `limit` is how many cards one is meant to hold.', 'Sütunlar, sırasıyla. `limit`, birinin kaç kart tutması gerektiğidir.') },
+          { name: 'defaultColumns / onColumnsChange', type: 'column[] / (columns) => void', description: t('Either lets the columns be moved: the board keeps their order, or you do.', 'İkisi de sütunların taşınmasını sağlar: sıralarını pano tutar ya da sen tutarsın.') },
+          { name: 'cards', type: '{ value; label; column; description?; icon?; trailing?; disabled? }[]', description: t('The cards (controlled). Add fields of your own for `renderCard`.', 'Kartlar (kontrollü). `renderCard` için kendi alanlarını ekleyebilirsin.') },
+          { name: 'defaultCards', type: 'card[]', description: t('The cards at first, when the board keeps them itself.', 'Kartları pano kendisi tutarken baştakiler.') },
+          { name: 'onCardsChange', type: '(cards) => void', description: t('Called with the cards after a move. Leave them as they were and the card glides back.', 'Bir taşımadan sonra kartlarla çağrılır. Olduğu gibi bırakırsan kart geri süzülür.') },
+          { name: 'onMove', type: '(value, to, from) => void', description: t('Called with the one card that moved; `to` and `from` are `{ column, index }`, counted without it.', 'Taşınan tek kartla çağrılır; `to` ve `from`, o sayılmadan `{ column, index }` olur.') },
+          { name: 'renderCard', type: '(card) => ReactNode', description: t('What is on a card, in place of its icon, name and second line.', 'Kartın üstünde ne olduğu; ikonunun, adının ve ikinci satırının yerine.') },
+          { name: 'onAdd', type: '(column) => void', description: t('Gives every column a button for a new card.', 'Her sütuna yeni kart için bir buton verir.') },
+          { name: 'collapsed / defaultCollapsed / onCollapsedChange', type: 'string[] / string[] / (collapsed) => void', description: t('The columns that are folded: yours to control, or only at first.', 'Katlanmış sütunlar: senin kontrolünde ya da yalnızca başta.') },
+          { name: 'empty', type: 'ReactNode', default: "'No cards'", description: t('Shown in a column with no cards.', 'Kartı olmayan bir sütunda görünür.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be moved.', 'Hiçbir şey taşınamaz.') },
+          { name: 'handleLabel / addLabel / foldLabel / unfoldLabel', type: 'string', default: "'Move' / 'Add a card to' / 'Fold' / 'Unfold'", description: t('What a screen reader says for each button, before the name of the card or the column.', 'Ekran okuyucunun her buton için, kartın ya da sütunun adından önce söylediği.') },
+          { name: 'countLabel', type: '(count, limit?) => string', default: "'3 of 2 cards'", description: t('What a screen reader says for a column\'s count.', 'Ekran okuyucunun bir sütunun sayısı için söylediği.') },
+          { name: 'announce', type: '{ help?; lift?; move?; drop?; cancel? }', description: t('What a screen reader is told while something is moved, as Sortable List\'s.', 'Bir şey taşınırken ekran okuyucuya söylenenler, Sortable List\'teki gibi.') },
+          { name: 'className', type: 'string', description: t('On the board: its height (`h-[30rem]` by default), its width.', 'Panonun üzerinde: yüksekliği (varsayılan `h-[30rem]`), genişliği.') },
+          { name: 'listClassName', type: 'string', description: t('On the row of columns: the room at its two ends (`px-6`), which scrolls along, and its gaps.', 'Sütun sırasının üzerinde: iki ucundaki, birlikte kayan boşluk (`px-6`) ve araları.') },
+          { name: '…', type: 'ul props', description: t('Every other native prop goes to the row of columns: `aria-label`…', 'Diğer her yerel prop sütun sırasına gider: `aria-label`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Lists in a list, each with its name; a column\'s count is read as a sentence, with its limit.', 'Liste içinde listeler, her birinin adıyla; bir sütunun sayısı, sınırıyla birlikte cümle olarak okunur.'),
+          t('Tab goes from card to card. Space lifts one, up and down move it in its column, left and right take it to the next, Space lets it go and Escape puts it back; each place is read out. A column that can be moved has the same button on its header.', 'Tab karttan karta gider. Space birini kaldırır, yukarı ve aşağı sütununda taşır, sol ve sağ yandakine götürür, Space bırakır, Escape geri koyar; her yer okunur. Taşınabilen bir sütunun başlığında da aynı buton vardır.'),
+          t('Not everyone can drag, and a touch screen has no arrow keys: offer the columns in a menu on the card too, by changing its `column`.', 'Herkes sürükleyemez ve dokunmatik ekranda ok tuşu yoktur: kartın üstündeki bir menüde, `column`\'unu değiştirerek sütunları da sun.'),
+          t('With reduced motion a card does not grow or lean, and the others make room at once. Without WebGL2 the lifted card is a plain frosted one.', 'Hareketi azalt açıksa kart büyümez ve eğilmez, diğerleri hemen yer açar. WebGL2 yoksa kaldırılan kart düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'button-group',
     tempo: true,
     group: 'components',
@@ -8097,6 +8322,15 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.13.0',
+    date: '2026-12-24',
+    title: t('Sortable List and Kanban.', 'Sortable List ve Kanban.'),
+    changes: [
+      { kind: 'new', page: 'sortable-list', text: t('Sortable List puts rows in order by hand: take one and it rises as a pane of glass while the others make room, down a list, along a row or in a grid. `GlassSortableGroup` lets rows go from one list to another, and the keyboard does all of it too.', 'Sortable List satırları elle sıraya koyar: birini al, diğerleri yer açarken camdan bir levha olarak yükselsin; aşağı doğru bir listede, yan yana ya da bir ızgarada. `GlassSortableGroup` satırların bir listeden diğerine geçmesini sağlar; hepsi klavyeyle de yapılır.') },
+      { kind: 'new', page: 'kanban', text: t('Kanban is a board of cards in columns, on Sortable List: a card comes off it as glass, leans as it goes, and the column it is over makes room and counts it already. Columns fold, can be moved, and go one at a time on a phone.', 'Kanban, Sortable List üstünde, sütunlarda kartlardan bir pano: kart ondan cam olarak ayrılır, gittikçe eğilir; üstünde olduğu sütun yer açar ve onu şimdiden sayar. Sütunlar katlanır, taşınabilir ve telefonda birer birer ilerler.') },
+    ],
+  },
   {
     version: '4.12.0',
     date: '2026-12-24',
