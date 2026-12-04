@@ -10564,6 +10564,684 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/tooltip
 
+# GlassHoverCard
+
+> A look at what is behind a link before following it. Rest the pointer on the link and a small card of glass grows out of it, and stays while you are on it.
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+
+const crew = {
+  ana: { page: '#ana', name: 'Ana Beridze', role: 'Mountain guide', about: 'Grew up in Stepantsminda and has walked to the glacier more than two hundred times.', trips: 48, speaks: 'Georgian, English, French' },
+  kofi: { page: '#kofi', name: 'Kofi Mensah', role: 'Cook', about: 'Two pots, one fire, and nobody has gone to bed hungry yet.', trips: 31, speaks: 'English, Twi' },
+  yuki: { page: '#yuki', name: 'Yuki Tanaka', role: 'Photographer', about: 'Up before the sun. You get the pictures a week after the walk.', trips: 12, speaks: 'Japanese, English' },
+}
+type Person = (typeof crew)[keyof typeof crew]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const link = (person: Person) => (
+  <GlassHoverCardTrigger href={person.page} payload={person}>
+    {person.name.split(' ')[0]}
+  </GlassHoverCardTrigger>
+)
+
+// Rest the pointer on a name: a card grows out of it and says who that is, and stays while you are on
+// it. Go on to the next name: the same card travels there and takes the size of what it now says. Tab
+// opens it too, a moment after it reaches a name. Behind the text, only the Press demo's fine grid on
+// the page's own colour: plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl justify-center pt-10.5">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassHoverCard>
+        <p className="text-[17px] leading-7 text-neutral-900 dark:text-white">
+          To Kazbek on Friday, with {link(crew.ana)}, {link(crew.kofi)} and {link(crew.yuki)}.
+        </p>
+        <GlassHoverCardContent>
+          {({ name, role, about, trips, speaks }: Person) => (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <GlassAvatar aria-hidden name={name} size="lg" />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{name}</p>
+                  <p className="text-sm opacity-70">{role}</p>
+                </div>
+              </div>
+              <p className="text-sm">{about}</p>
+              <p className="text-[13px] opacity-70">
+                {trips} trips · {speaks}
+              </p>
+            </div>
+          )}
+        </GlassHoverCardContent>
+      </GlassHoverCard>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A link to a person, a place or a document that people often follow only to look, and come straight back.
+- What a row or a name has no room for, one glance away.
+
+**Not for**
+
+- What has to be found or pressed: use Popover. A touch screen has no pointer to rest.
+- The name of an icon, or a few words about a control: use Tooltip.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/hover-card.json
+```
+
+> The behaviour (the delay, the way from the link to the card, the placement, Escape) comes from UI SDK's Hover Card, so Hover Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+
+<GlassHoverCard>
+  <p>
+    With{' '}
+    {people.map((person) => (
+      <GlassHoverCardTrigger key={person.id} href={person.url} payload={person}>
+        {person.name}
+      </GlassHoverCardTrigger>
+    ))}
+  </p>
+  <GlassHoverCardContent>{(person: Person) => <Profile {...person} />}</GlassHoverCardContent>
+</GlassHoverCard>
+```
+
+The card opens once the pointer has rested on the link for 400 ms, on the spring every small surface has, and is gone 300 ms after the pointer has left both. On the way from the link to the card it stays. Links near each other share one card: give each its `payload` and write the content as a function of it, and the card goes to the next link within 250 ms and takes the size of what it now says, instead of closing and opening again. A card for a single link needs no `payload`: its content is plain children.
+
+## Examples
+
+### Beside a list
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+
+const guests = [
+  { id: 'mateo', name: 'Mateo Silva', trip: 'Tbilisi to Batumi', from: '4 Jun', nights: 7, paid: true, note: 'Allergic to walnuts. Asks for a room that faces the yard.' },
+  { id: 'farah', name: 'Farah Aziz', trip: 'Wine in Kakheti', from: '6 Jun', nights: 2, paid: false, note: 'Lands at 03:40.' },
+  { id: 'tomasz', name: 'Tomasz Nowak', trip: 'Kazbek on foot', from: '9 Jun', nights: 3, paid: true, note: 'Brings his own tent, and a dog who has been here before.' },
+  { id: 'leilani', name: 'Leilani Kahale', trip: 'Black Sea coast', from: '11 Jun', nights: 4, paid: false, note: 'Travels with her mother: ground floor, please.' },
+]
+type Guest = (typeof guests)[number]
+
+// The trigger is the whole row (`asChild` puts it on your own link), and the card opens beside it
+// (`side="right"`), so the rows under it stay free. Run the pointer down the list and the card goes
+// along; what a row has no room for is in it. Press a row and the link just works.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl pt-4 pb-20">
+      <GlassHoverCard>
+        <ul className="w-60 rounded-[20px] border border-black/10 bg-white p-1.5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+          {guests.map((guest) => (
+            <li key={guest.id}>
+              <GlassHoverCardTrigger asChild payload={guest}>
+                <a href={`#${guest.id}`} className="flex items-center gap-3 rounded-[14px] p-2 outline-none hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#3291FF] dark:hover:bg-white/8">
+                  <GlassAvatar aria-hidden name={guest.name} />
+                  <span className="text-sm font-medium">{guest.name}</span>
+                </a>
+              </GlassHoverCardTrigger>
+            </li>
+          ))}
+        </ul>
+        <GlassHoverCardContent side="right" align="start" sideOffset={14} className="w-64">
+          {({ trip, from, nights, paid, note }: Guest) => (
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 truncate font-semibold">{trip}</p>
+                <GlassChip size="sm" tone={paid ? 'green' : 'orange'} dot>
+                  {paid ? 'Paid' : 'Due'}
+                </GlassChip>
+              </div>
+              <p className="text-sm">{note}</p>
+              <p className="text-[13px] opacity-70">
+                {from} · {nights} nights
+              </p>
+            </div>
+          )}
+        </GlassHoverCardContent>
+      </GlassHoverCard>
+    </div>
+  )
+}
+```
+
+`asChild` puts the trigger on your own link, here a whole row, and `side="right"` opens the card beside the list, so that it never covers the next row.
+
+### Asked for when it opens
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+type Place = { title: string; about: string }
+const place: Place = {
+  title: 'The hut at 3,653 metres',
+  about: 'An old weather station under the glacier. Forty beds, one stove, and water from the snow. Nobody books: whoever comes first sleeps inside.',
+}
+
+/** The hut under the mountain, in flat shapes. */
+const Picture = () => (
+  <svg aria-hidden viewBox="0 0 256 112" preserveAspectRatio="xMidYMid slice" className="h-28 w-full rounded-[14px]">
+    <path fill="#bfe0f5" d="M0 0h256v112H0z" />
+    <path fill="#8ea6bb" d="M0 92 96 14l44 40 26-22 90 62v18H0z" />
+    <path fill="#fff" d="m96 14 30 27-14 5-14-7-15 9-9-16z" />
+    <path fill="#c8553d" d="M150 78h58l-8-14h-42z" />
+    <path fill="#f4ede1" d="M154 78h50v20h-50z" />
+    <path fill="#3b4a57" d="M172 84h12v14h-12z" />
+    <path fill="#fff" d="M0 98c60-8 170-8 256 0v14H0z" />
+  </svg>
+)
+
+/** What the card holds is made when it opens: this is the moment to ask for it. */
+function Preview() {
+  const [found, setFound] = useState<Place | null>(null)
+  useEffect(() => {
+    const id = setTimeout(() => setFound(place), 900)
+    return () => clearTimeout(id)
+  }, [])
+  return (
+    <GlassSkeleton loading={!found} lines={2} label="Loading the place" className="text-sm">
+      {found && (
+        <span className="flex flex-col gap-2">
+          <Picture />
+          <span className="mt-1 font-semibold">{found.title}</span>
+          <span>{found.about}</span>
+        </span>
+      )}
+    </GlassSkeleton>
+  )
+}
+
+// The card is asked for when it opens: two grey lines at first, then the page behind the link, and
+// the glass grows down around it. Nothing is fetched for a link that nobody rests on.
+export default function Demo() {
+  return (
+    <div className="flex h-[22rem] w-full max-w-md justify-center pt-10">
+      <GlassHoverCard>
+        <p className="text-[17px] leading-7 text-neutral-900 dark:text-white">
+          We sleep in <GlassHoverCardTrigger href="#hut">the old weather station</GlassHoverCardTrigger>.
+        </p>
+        <GlassHoverCardContent>
+          <Preview />
+        </GlassHoverCardContent>
+      </GlassHoverCard>
+    </div>
+  )
+}
+```
+
+What is in the card is made when it opens, so that is the moment to fetch it. The glass grows around whatever comes later.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassHoverCard delay` | `number` | `400` | How long the pointer rests on the link, or the keyboard's focus stays on it, before the card opens (ms). |
+| `GlassHoverCard closeDelay` | `number` | `300` | How long it waits before it closes once the pointer has left the link and the card (ms). |
+| `GlassHoverCard disabled` | `boolean` | `false` | The card does not open; the links still work. |
+| `GlassHoverCard controller` | `HoverCardController` | — | From `createHoverCardController()`: opens and closes the card from anywhere, and connects triggers that stand outside it. |
+| `GlassHoverCard …` | `UI SDK HoverCard` | — | `open`, `defaultOpen`, `onOpenChange`, `container`… The card stands in the page's `body` unless `container` says otherwise. |
+| `GlassHoverCardTrigger payload` | `Payload` | — | What the content is given while the card is open from this link. |
+| `GlassHoverCardTrigger asChild` | `boolean` | `false` | Puts it on your own element (a router's `<Link>`, a GlassButton) instead of a link of its own. |
+| `GlassHoverCardTrigger …` | `a props` | — | `href`, `target`, `onClick`… |
+| `GlassHoverCardContent children` | `ReactNode \| (payload) => ReactNode` | — | What the card shows; a function of the `payload` where several links share it. |
+| `GlassHoverCardContent side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The side it opens on. It flips when there is no room. |
+| `GlassHoverCardContent align` | `'start' \| 'center' \| 'end'` | `'center'` | How it lines up with the link along that side. |
+| `GlassHoverCardContent sideOffset` | `number` | `8` | The gap to the link, in px. |
+| `GlassHoverCardContent className` | `string` | — | On the card: its width (18rem by default) and its corners. |
+
+## Accessibility
+
+- The card opens when the keyboard's focus has rested on the link too; Tab goes on into it and out again, and Escape closes it.
+- On a touch screen nothing opens and the link just works. A screen reader is not told of the card, so whatever is in it has to be on the page behind the link as well.
+- With reduced motion it only fades and is at the next link at once; without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/hover-card
+
+# GlassPopconfirm
+
+> "Delete this row?", asked right where the button was pressed. The button unfolds into a small question with two answers and folds back once one is given.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { MailSend01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+/** Sends the letter. Yours asks a server. */
+const send = () => new Promise((done) => setTimeout(done, 1400))
+
+// Press it: the button unfolds into the question. The focus is on "Not yet", the answer that changes
+// nothing; Escape and a press outside are the same answer. Press Send and the question waits, with a
+// spinner in the answer, until the letter is out; then it folds back into the button, which says so.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the button: plain
+// DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [sent, setSent] = useState(false)
+  return (
+    <div className="relative isolate flex h-[20rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassPopconfirm
+        size="lg"
+        title={sent ? 'Send it once more?' : 'Send to all 214 guests?'}
+        description="They get the letter at once. It cannot be called back."
+        confirmLabel="Send"
+        cancelLabel="Not yet"
+        pendingLabel="Sending"
+        onConfirm={async () => {
+          await send()
+          setSent(true)
+        }}
+      >
+        <HugeiconsIcon icon={MailSend01Icon} />
+        {sent ? 'Letter sent' : 'Send the letter'}
+      </GlassPopconfirm>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A small action that is hard to take back and belongs to the thing beside it: delete a row, leave a trip, send a letter.
+- A row of a list or a table: the question stays with its row, and the page stays usable.
+
+**Not for**
+
+- A question that everything else has to wait for: use Dialog with `alert`.
+- What can be undone: do it at once and offer Undo in a Toast.
+- A step that should take effort, like closing an account: use Slide to Confirm.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popconfirm.json
+```
+
+> The behaviour (the top layer, the placement, the focus, Escape, the outside press and the ARIA) comes from UI SDK's Popover, so Popconfirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
+
+<GlassPopconfirm
+  title="Leave this trip?"
+  description="Your seat goes to the next in line."
+  confirmLabel="Leave"
+  cancelLabel="Stay"
+  tone="red"
+  onConfirm={() => leave(trip.id)}
+>
+  Leave trip
+</GlassPopconfirm>
+```
+
+The title asks, the button that does it answers with a verb, and the other one changes nothing: the focus starts there. Return a promise from `onConfirm` and the question stays open with a spinner in the answer until it settles; nothing closes it meanwhile. If the promise fails the question is still there, says `errorLabel` in place of its description, and can be answered again. The second half of a double click on the button answers nothing.
+
+## Examples
+
+### In the rows of a list
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon } from '@hugeicons/core-free-icons'
+
+import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
+
+const all = [
+  { id: 'hut', name: 'Hut on the glacier', note: '2 nights · $120' },
+  { id: 'jeep', name: 'Jeep to Stepantsminda', note: 'Friday, 06:00 · $80' },
+  { id: 'guide', name: 'Guide, Ana Beridze', note: '3 days · $300' },
+]
+
+/** Takes a booking back. The first try for the guide fails, as a server sometimes does. */
+let tries = 0
+const cancel = (id: string) => new Promise<void>((done, fail) => setTimeout(() => (id === 'guide' && !tries++ ? fail(new Error('No answer')) : done()), 1000))
+
+// Every row has the question on a button of its own (`asChild`), and it opens beside it, lined up with
+// the row's end. While the promise runs neither answer can be pressed. Remove the guide: the first try
+// fails, and the question says so and stays; the second works.
+export default function Demo() {
+  const [bookings, setBookings] = useState(all)
+  return (
+    <div className="flex min-h-[18rem] w-full max-w-md flex-col items-center gap-4">
+      <ul className="w-full divide-y divide-black/8 rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:divide-white/10 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+        {bookings.map(({ id, name, note }) => (
+          <li key={id} className="flex items-center gap-3 py-2.5 ps-4 pe-2.5">
+            <span className="min-w-0 flex-1 text-sm leading-5">
+              <span className="block truncate font-medium">{name}</span>
+              <span className="block text-neutral-600 dark:text-neutral-400">{note}</span>
+            </span>
+            <GlassPopconfirm
+              asChild
+              align="end"
+              tone="red"
+              title={`Remove “${name}”?`}
+              description="The place goes back on sale."
+              confirmLabel="Remove"
+              cancelLabel="Keep"
+              pendingLabel="Removing"
+              onConfirm={async () => {
+                await cancel(id)
+                setBookings((rows) => rows.filter((row) => row.id !== id))
+              }}
+            >
+              <button
+                type="button"
+                aria-label={`Remove ${name}`}
+                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-600 outline-none hover:bg-black/5 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-[#3291FF] data-[open]:bg-black/8 data-[open]:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/8 dark:hover:text-white dark:data-[open]:bg-white/12 dark:data-[open]:text-white [&_svg]:size-[18px]"
+              >
+                <HugeiconsIcon icon={Delete02Icon} />
+              </button>
+            </GlassPopconfirm>
+          </li>
+        ))}
+        {bookings.length === 0 && <li className="px-4 py-6 text-center text-sm text-neutral-600 dark:text-neutral-400">Nothing is booked.</li>}
+      </ul>
+      {bookings.length < all.length && (
+        <button
+          type="button"
+          onClick={() => setBookings(all)}
+          className="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium text-neutral-600 outline-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-[#3291FF] dark:text-neutral-400 dark:hover:text-white"
+        >
+          Put them back
+        </button>
+      )}
+    </div>
+  )
+}
+```
+
+`asChild` puts it on your own button, and the question opens beside that button on a card of its own. Nothing is drawn until it is asked, so every row of a long table can have one. `align="end"` lines it up with the end of the row, and what the row does when it is pressed is not set off by the answers.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | The question, in a few words. |
+| `description` | `ReactNode` | — | What the question cannot say: what is lost, who is told. |
+| `confirmLabel` | `ReactNode` | `'Confirm'` | The answer that does it: a verb. |
+| `cancelLabel` | `ReactNode` | `'Cancel'` | The answer that leaves everything as it is. |
+| `tone` | `'blue' \| 'red'` | `'blue'` | The colour of the answer that does it: `red` where something is destroyed. |
+| `onConfirm` | `() => unknown` | — | Does it. Return a promise and the question stays, busy, until it settles. |
+| `pendingLabel` | `string` | `'Loading'` | What a screen reader hears while the promise runs. Write it in the page's language. |
+| `errorLabel` | `ReactNode` | `'That did not work. Try again.'` | What the question says when the promise has failed. |
+| `asChild` | `boolean` | `false` | Puts it on the single child element, your own button; the question then opens beside it. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The glass button: 32, 40 or 48 px tall, as Button. |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Which way the question opens. It turns round when there is no room. |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | How it lines up with the button. |
+| `open / defaultOpen / onOpenChange` | `boolean / (open) => void` | — | Whether it is asked, when that is yours to keep, or at first; and the change. |
+| `disabled` | `boolean` | `false` | The button cannot be pressed. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the button is made of. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: it opens in 250 ms and shuts in 200. Left out: the page's tempo. |
+| `…` | `button props` | — | `aria-label`, `id`, `className` and every other button prop go to the button. |
+
+## Accessibility
+
+- A dialog named by its question and described by what is under it. The focus goes to the answer that changes nothing, Tab to the other; Escape and a press outside cancel, and the focus is back on the button.
+- Busy, the answers keep the focus they have, the one at work has `aria-busy`, and a status says `pendingLabel`. A failure is said at once.
+- If the row goes with its question, the focus is on the button that took its place.
+- With reduced motion it fades in where it is; without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/popconfirm
+
+# GlassTour
+
+> A walk through a new screen. The page dims except for a window over the one thing being shown, and a card of glass beside it says what it is. Next, and both travel to the next thing.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CompassIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+import { GlassTour, type GlassTourStep } from '@/components/liquid-glass/glass-tour'
+
+const trips = [
+  { id: 'kazbek', name: 'Kazbek on foot', guide: 'Ana Beridze', when: '9 Jun' },
+  { id: 'kakheti', name: 'Wine in Kakheti', guide: 'Mateo Silva', when: '12 Jun' },
+  { id: 'batumi', name: 'Tbilisi to Batumi', guide: 'Yuki Tanaka', when: '20 Jun' },
+  { id: 'svaneti', name: 'Svaneti towers', guide: 'Kwame Mensah', when: '1 Jul' },
+  { id: 'gudauri', name: 'Ski in Gudauri', guide: 'Ingrid Dahl', when: '14 Dec' },
+]
+
+const steps: GlassTourStep[] = [
+  { title: 'This is your season', content: 'Every trip you lead, in one place. Four things are worth knowing.' },
+  { target: '#tour-filters', title: 'Narrow it down', content: 'Press one or more, and only those trips stay in the list.' },
+  { target: '#tour-gudauri', title: 'The far ones are below', content: 'The list is in the order of the days. It goes on for as long as you have trips.', side: 'top' },
+  { target: '#tour-new', title: 'Plan another', content: 'A name and a day are enough to begin with. The rest can wait.', align: 'end' },
+]
+
+// Press "Show me around": the page dims, a card of glass says hello in the middle, and the dim closes
+// in. Next, and a window opens over the filters; it travels from thing to thing with the card beside
+// it, and scrolls the list on the way to the last trip. ← and → go back and on, Escape ends it.
+export default function Demo() {
+  const [touring, setTouring] = useState(false)
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-6">
+      <section className="w-full rounded-[24px] border border-black/10 bg-white p-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="ps-1 text-lg font-semibold tracking-tight">Trips</h3>
+          <GlassButton id="tour-new" size="sm" icon={<HugeiconsIcon icon={PlusSignIcon} />} iconPosition="start">
+            New trip
+          </GlassButton>
+        </div>
+        <GlassChipGroup id="tour-filters" aria-label="Filters" className="mt-3 w-fit">
+          <GlassChip defaultPressed>Mine</GlassChip>
+          <GlassChip defaultPressed={false}>On foot</GlassChip>
+          <GlassChip defaultPressed={false}>Full</GlassChip>
+        </GlassChipGroup>
+        <ul className="mt-3 h-44 overflow-y-auto">
+          {trips.map(({ id, name, guide, when }) => (
+            <li key={id} id={`tour-${id}`} className="flex items-center gap-3 rounded-xl p-2">
+              <GlassAvatar aria-hidden name={guide} />
+              <span className="min-w-0 flex-1 text-sm leading-5">
+                <span className="block truncate font-medium">{name}</span>
+                <span className="block truncate text-neutral-600 dark:text-neutral-400">{guide}</span>
+              </span>
+              <span className="text-[13px] text-neutral-600 tabular-nums dark:text-neutral-400">{when}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <GlassButton size="lg" icon={<HugeiconsIcon icon={CompassIcon} />} iconPosition="start" onClick={() => setTouring(true)}>
+        Show me around
+      </GlassButton>
+      <GlassTour steps={steps} open={touring} onOpenChange={setTouring} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- The first visit to a screen with three to five things that are not plain to see.
+- "Show me around" in a help menu, or what has moved after a redesign.
+
+**Not for**
+
+- One thing to point out: use Popover.
+- A form or a purchase in parts: use Stepper.
+- Explaining what a clearer label would say by itself: change the label.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tour.json
+```
+
+> The card's behaviour (the top layer, the focus, Escape and the ARIA) comes from UI SDK's Dialog, so Tour needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTour } from '@/components/liquid-glass/glass-tour'
+
+<GlassTour
+  storageKey="tour-2026"
+  steps={[
+    { title: 'Welcome aboard', content: 'Three things, half a minute.' },
+    { target: '#search', title: 'Find a trip', content: 'By place, guide or date.' },
+    { target: '#filters', title: 'Narrow it down', side: 'right' },
+    { target: '#new-trip', title: 'Your turn', content: 'Press it.', interactive: true },
+  ]}
+/>
+```
+
+A `target` is a selector, a ref or a function; a step without one stands in the middle of the screen. The window takes the target's own corners, a little larger, and what is out of sight is scrolled into view on the way, in the page and in whatever box it lies in. A target that is not on the page, or is hidden on this screen, is passed over and not counted. The card stands under the target or on the `side` you name, goes to another side where there is no room, and stays with its target through a scroll or a new size of the window.
+
+With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. Without it, open it yourself with `open` and `onOpenChange`.
+
+## Examples
+
+### Going on when the thing is pressed
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CompassIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassTour, type GlassTourStep } from '@/components/liquid-glass/glass-tour'
+
+const steps: GlassTourStep[] = [
+  { target: '#tour-day', title: 'Choose a day', content: 'Press one: it works while it is shown.', interactive: true },
+  { target: '#tour-seats', title: 'Seats on that day', content: 'They came with the day. Before it was chosen there was nothing here to show.' },
+]
+const days = [
+  { id: 'fri', name: 'Fri', date: 9, seats: 6 },
+  { id: 'sat', name: 'Sat', date: 10, seats: 2 },
+  { id: 'sun', name: 'Sun', date: 11, seats: 9 },
+]
+
+// The step is kept here (`step`), so the tour can wait for the thing itself: with `interactive` the days
+// can be pressed through the window, or reached with Tab, and a press on one goes on to its seats. They
+// are not on the page until then, and a step about something that is not there is not counted: before a
+// day is chosen the tour is one step long.
+export default function Demo() {
+  const [touring, setTouring] = useState(false)
+  const [step, setStep] = useState(0)
+  const [day, setDay] = useState<string | null>(null)
+  const seats = days.find(({ id }) => id === day)?.seats
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-8 pb-20">
+      <section className="flex h-44 w-full flex-col gap-3 rounded-[24px] border border-black/10 bg-white p-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+        <h3 className="ps-1 text-lg font-semibold tracking-tight">Wine in Kakheti</h3>
+        <div id="tour-day" role="group" aria-label="Day" className="flex gap-2 rounded-2xl">
+          {days.map(({ id, name, date }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={day === id}
+              onClick={() => {
+                setDay(id)
+                if (touring && step === 0) setStep(1)
+              }}
+              className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-black/5 text-sm outline-none hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-[#3291FF] aria-pressed:bg-[#1e6ef4] aria-pressed:text-white dark:bg-white/8 dark:hover:bg-white/12 dark:aria-pressed:bg-[#1e6ef4]"
+            >
+              {name} <b className="tabular-nums">{date}</b>
+            </button>
+          ))}
+        </div>
+        {seats && (
+          <p id="tour-seats" className="w-fit rounded-lg px-1 text-sm text-neutral-600 dark:text-neutral-400">
+            {seats} seats left, $140 each
+          </p>
+        )}
+      </section>
+      <GlassButton
+        size="lg"
+        icon={<HugeiconsIcon icon={CompassIcon} />}
+        iconPosition="start"
+        onClick={() => {
+          setDay(null)
+          setTouring(true)
+        }}
+      >
+        How do I book?
+      </GlassButton>
+      <GlassTour steps={steps} open={touring} onOpenChange={setTouring} step={step} onStepChange={setStep} />
+    </div>
+  )
+}
+```
+
+With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `steps` | `GlassTourStep[]` | — | The steps, in order. |
+| `GlassTourStep target` | `string \| RefObject \| () => Element` | — | What the step is about. Left out, the card stands in the middle of the screen. |
+| `GlassTourStep title` | `ReactNode` | — | What it is, in a few words. |
+| `GlassTourStep content` | `ReactNode` | — | What it is good for, in a sentence or two. |
+| `GlassTourStep side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The side of the target the card stands on. Where there is no room it goes to another. |
+| `GlassTourStep align` | `'start' \| 'center' \| 'end'` | `'center'` | How the card lines up with the target along that side. |
+| `GlassTourStep interactive` | `boolean` | `false` | The target can be used while it is shown. |
+| `GlassTourStep padding` | `number` | `8` | The room between the target and the edge of the window, in px. |
+| `open / defaultOpen / onOpenChange` | `boolean / (open) => void` | — | Whether it runs, when that is yours to keep, or once the page is there; and the change. |
+| `step / defaultStep / onStepChange` | `number / (step) => void` | `0` | Which step it is at, from 0, or the one it begins with; and the change. |
+| `storageKey` | `string` | — | Opens it by itself the first time, and remembers under this name, in this browser, that it was seen. |
+| `onFinish` | `() => void` | — | Runs when the last step is done, and not when the tour is skipped. |
+| `dim` | `number` | `0.4` | How dark the page goes around the window, 0–1. On a dark page 0.6. |
+| `nextLabel / backLabel / skipLabel / doneLabel` | `string` | `'Next' / 'Back' / 'Skip' / 'Done'` | What the buttons say. Write them in the page's language. |
+| `countLabel` | `(step, steps) => string` | `'2 of 5'` | What a screen reader says for the dots; past five steps it is written in their place. |
+| `className` | `string` | — | On the card: its width (22rem by default) and its corners. |
+
+## Accessibility
+
+- A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.
+- → and ← go on and back (turned round where the text runs right to left), Escape skips the tour. In a field inside the card the arrows move the caret.
+- On an `interactive` step Tab goes from the card into the target and back.
+- With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.
+
+Source: https://liquidglass.onemorethink.dev/docs/tour
+
 # GlassSearch
 
 > A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
