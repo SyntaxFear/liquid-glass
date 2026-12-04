@@ -54,7 +54,8 @@ export function GlassSeparator({ children, orientation = 'horizontal', variant =
   const rod = glass && <GlassLayer surface="liquid" tint={0.1} swell={false} optics={CLEAR} />
   const host = glass ? { 'data-glass-host': '' } : undefined
 
-  if (children === undefined || children === null) {
+  // (`{note && …}` may leave a `false`: that is no word.)
+  if (children == null || typeof children === 'boolean' || children === '') {
     return (
       <Separator orientation={orientation} decorative={decorative} className={`shrink-0 ${line} ${place} ${className}`} {...host} {...rest}>
         {rod}
@@ -67,7 +68,7 @@ export function GlassSeparator({ children, orientation = 'horizontal', variant =
       <Separator orientation={orientation} decorative={decorative} className={half} {...host}>
         {rod}
       </Separator>
-      <span className={`text-center text-balance [&_svg]:size-4 ${glass ? 'font-medium' : QUIET}`}>{children}</span>
+      <span className={`min-w-0 text-center text-balance wrap-anywhere [&_svg]:size-4 ${glass ? 'font-medium' : QUIET}`}>{children}</span>
       <span aria-hidden className={half} {...host}>
         {rod}
       </span>

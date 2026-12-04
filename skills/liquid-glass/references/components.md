@@ -1914,7 +1914,7 @@ The tones are Apple's system colours as a quiet ground, with words dark enough t
 | `removeLabel` | `string` | `'Remove'` | What a screen reader says for that button, before the chip's own words. Write it in the page's language. |
 | `tabStop` | `boolean` | `true` | Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or taken away. |
-| `className` | `string` | — | Corners or a colour of your own (`rounded-lg`, `bg-*`). |
+| `className` | `string` | — | Corners or a colour of your own (`rounded-lg`, `bg-*`). A chip that is on is always blue. |
 | `GlassChipGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default. |
 
 ## Accessibility
@@ -11756,7 +11756,7 @@ export default function Demo() {
 | `side` | `'top' \| 'bottom'` | `'top'` | The edge it stands at and slides out by. |
 | `sticky` | `boolean` | `true` | It stays at that edge of the window as the page scrolls. |
 | `dismissible` | `boolean` | `false` | Gives it a button that closes it. |
-| `storageKey` | `string` | — | Remembers under this name, in this browser, that it was closed. |
+| `storageKey` | `string` | — | Remembers under this name, in this browser, that it was closed. A new name shows it again; where `open` is yours, it is remembered once you have closed it. |
 | `open / defaultOpen` | `boolean` | `true` | Whether it is there: yours to keep, or only what it starts with. |
 | `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when it is closed with its button. |
 | `closeLabel / pauseLabel / playLabel` | `string` | `'Close' / 'Pause' / 'Play'` | What a screen reader says for its buttons. Write them in the page's language. |
