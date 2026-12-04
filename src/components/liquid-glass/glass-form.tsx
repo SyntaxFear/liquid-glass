@@ -1,0 +1,331 @@
+'use client'
+
+// GlassForm — a form that knows what is wrong with it, and says so once. Send it with a field that
+// fails its check, and the first such field has the caret, every one of them shakes, and each says
+// what it wants under itself. Send it whole, and the fields wait while the button says so.
+//
+//   <GlassForm
+//     onSubmit={async ({ email }: { email: string }) => {
+//       if (await taken(email)) return { email: 'That address has an account.' }
+//     }}
+//   >
+//     <GlassField name="email">
+//       <GlassFieldLabel>Email</GlassFieldLabel>
+//       <GlassInput type="email" required className="w-full" />
+//       <GlassFieldError match="valueMissing">Enter your email.</GlassFieldError>
+//     </GlassField>
+//     <GlassFormMessage sent="You are in." />
+//     <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+//   </GlassForm>
+//
+// `onSubmit` runs only once the browser finds every value right. It gets the values as a plain
+// object (a name that comes more than once is an array) and may return a Promise: until it settles
+// the fields are inert and a second submit does nothing. What it returns, or rejects with, as
+// `{ name: message }` stands under the GlassField of that name, which gets the focus; a message
+// for a name no field has, and a rejection that is an Error, go to GlassFormMessage. A new value
+// takes its field's message away.
+// `summary` is a heading: with it, everything that is wrong is also listed over the fields, each
+// line a way to its field. A long form wants it; a short one does not.
+//
+// GlassFormSubmit is a GlassButton that says how it goes (Save, Saving, Saved) and is as wide as
+// its longest word from the start; GlassFormReset puts the first values back; GlassFormMessage is
+// one line about the form as a whole. The Switch, Checkbox, RadioGroup and RangeSlider of the kit
+// hold their value themselves, and a reset leaves them: give them a new `key` in `onReset`.
+//
+// The browser owns the checks and the values, UI SDK's Field when a message shows and where the
+// focus goes; the kit owns what the form says while it is sent and after. Needs @ui-sdk/core and
+// @ui-sdk/react. Without WebGL2 only its buttons change: they are plain ones.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+
+import { GlassButton, type GlassButtonProps } from './glass-button'
+import { GlassFieldFormContext, fieldWidth } from './glass-field'
+import { GlassSwap, followGlass } from './glass-layer'
+import { FOCUS, Glyph, INK, PANEL, TONE } from './glass-parts'
+
+/** What a form holds: a string or a File for each name, an array where a name comes more than once. */
+export type GlassFormValues = Record<string, FormDataEntryValue | FormDataEntryValue[]>
+/** What is wrong, by the name of the field. */
+export type GlassFormErrors = Record<string, ReactNode>
+export type GlassFormState = 'idle' | 'pending' | 'sent'
+
+type Answer = void | GlassFormErrors
+
+export type GlassFormProps<Values extends object = GlassFormValues> = {
+  children?: ReactNode
+  /** Runs with the values once every check has passed. Return a Promise to keep the form pending; return (or reject with) `{ name: message }` to say what is wrong. Left out, the form is the browser's own (`action`, `method`). */
+  onSubmit?: (values: Values, event: FormEvent<HTMLFormElement>) => Answer | Promise<Answer>
+  /** Called with what `onSubmit` threw or rejected with, when that was not `{ name: message }`. */
+  onSubmitError?: (error: unknown) => void
+  /** A heading (`Check these fields`): with it, what is wrong is also listed over the fields. Write it in the page's language. */
+  summary?: ReactNode
+  className?: string
+} & Omit<FormHTMLAttributes<HTMLFormElement>, 'children' | 'className' | 'onSubmit'>
+
+export type GlassFormSubmitProps = {
+  /** What it says at rest. Default `'Submit'`. */
+  children?: string
+  /** What it says while the form is being sent. Default `'Sending'`. */
+  pendingLabel?: string
+  /** What it says once the form was sent, until a value changes. Default `'Sent'`. */
+  sentLabel?: string
+} & Omit<GlassButtonProps, 'children' | 'type' | 'asChild' | 'icon' | 'iconPosition'>
+
+export type GlassFormResetProps = Omit<GlassButtonProps, 'type' | 'asChild'>
+
+export type GlassFormMessageProps = {
+  /** A line of your own, in `tone`. Left out, the line says how the form stands. */
+  children?: ReactNode
+  /** The colour of your own line: `red` (default), read out at once, or `green`, read out when there is a pause. */
+  tone?: 'red' | 'green'
+  /** The line once the form was sent. Default: none. */
+  sent?: ReactNode
+  /** The line when the form could not be sent and nothing else says why. Default `'Something went wrong. Try again.'`. */
+  failed?: ReactNode
+  className?: string
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+
+type Status = { state: GlassFormState; /** What was said of the form as a whole. */ said: ReactNode; /** It could not be sent, and nothing said why. */ failed: boolean }
+const IDLE: Status = { state: 'idle', said: null, failed: false }
+const FormContext = createContext<Status>(IDLE)
+
+const FOCUSABLE = 'input:not([type=hidden]), textarea, select, button, [tabindex="0"]'
+/** Puts the focus on the control of this field: the one that is wrong, or what in it takes the focus (a radio of a group). */
+function focusField(field?: HTMLElement | null) {
+  const control = field?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? field
+  const target = control?.matches(FOCUSABLE) ? control : control?.querySelector<HTMLElement>(FOCUSABLE)
+  target?.focus()
+}
+const WRONG = '[data-slot="field"][data-invalid]'
+
+function valuesOf(form: HTMLFormElement) {
+  const data = new FormData(form)
+  const entry = (name: string) => {
+    const all = data.getAll(name)
+    return [name, all.length > 1 ? all : all[0]] as const
+  }
+  return Object.fromEntries(Array.from(new Set(data.keys()), entry))
+}
+
+/** `{ name: message }`, or null for anything else (an Error, a Response, nothing). */
+function errorsOf(answer: unknown): GlassFormErrors | null {
+  if (typeof answer !== 'object' || answer === null || Object.getPrototypeOf(answer) !== Object.prototype) return null
+  const said = Object.entries(answer).filter(([, message]) => message)
+  return said.length ? Object.fromEntries(said) : null
+}
+
+export function GlassForm<Values extends object = GlassFormValues>({ children, onSubmit, onSubmitError, onReset, onInput, summary, className = '', ...rest }: GlassFormProps<Values>) {
+  const [errors, setErrors] = useState<GlassFormErrors>({})
+  const [status, setStatus] = useState(IDLE)
+  const form = useRef<HTMLFormElement>(null)
+  // The submit that is running: its number, and 0 for none. A reset or an unmount drops its answer.
+  const running = useRef(0)
+  const count = useRef(0)
+  useEffect(() => () => void (running.current = 0), [])
+
+  const answer = (said: GlassFormErrors | null, failed = false) => {
+    running.current = 0
+    // What no field here is called is about the form.
+    const names = new Set(Array.from(form.current?.elements ?? [], (el) => el.getAttribute('name')))
+    const whole = said && Object.entries(said).filter(([name]) => !names.has(name))
+    setErrors(said ?? {})
+    setStatus({ state: said || failed ? 'idle' : 'sent', said: whole?.length ? whole.map(([name, message]) => <span key={name} className="block">{message}</span>) : null, failed })
+  }
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    // (A form in a dialog written inside this one sends its own.)
+    if (!onSubmit || event.target !== event.currentTarget) return
+    event.preventDefault()
+    if (running.current) return
+    const id = (running.current = ++count.current)
+    const refuse = (error: unknown) => {
+      if (id !== running.current) return
+      const said = errorsOf(error)
+      answer(said, !said)
+      if (!said) onSubmitError?.(error)
+    }
+    try {
+      const result = onSubmit(valuesOf(event.currentTarget) as Values, event)
+      if (typeof (result as { then?: unknown } | undefined)?.then !== 'function') return answer(errorsOf(result))
+      // The fields are about to refuse the focus: it waits on the button.
+      const { submitter } = event.nativeEvent as SubmitEvent
+      if (document.activeElement?.closest('[data-slot="field"]')) submitter?.focus({ preventScroll: true })
+      setErrors({})
+      setStatus({ ...IDLE, state: 'pending' })
+      void Promise.resolve(result).then((said) => id === running.current && answer(errorsOf(said)), refuse)
+    } catch (error) {
+      refuse(error)
+    }
+  }
+
+  // Messages from `onSubmit`: once they stand, the first field that has one gets the focus.
+  // (A message that was only taken away, by a new value, moves nothing.)
+  const had = useRef(errors)
+  useEffect(() => {
+    const more = Object.keys(errors).some((name) => errors[name] !== had.current[name])
+    had.current = errors
+    if (more) focusField(form.current?.querySelector<HTMLElement>(WRONG))
+  }, [errors])
+
+  const clear = useCallback((name: string) => setErrors(({ [name]: _, ...others }) => others), [])
+  const pending = status.state === 'pending'
+  const around = useMemo(() => ({ errors, pending, clear }), [errors, pending, clear])
+  return (
+    <form
+      ref={form}
+      aria-busy={pending || undefined}
+      onSubmit={submit}
+      onReset={(event) => {
+        onReset?.(event)
+        if (event.defaultPrevented || event.target !== event.currentTarget) return
+        running.current = 0
+        setErrors({})
+        setStatus(IDLE)
+      }}
+      onInput={(event) => {
+        onInput?.(event)
+        // What was sent is not what stands here any more.
+        if (status.state === 'sent') setStatus(IDLE)
+      }}
+      className={`flex ${fieldWidth(className)} flex-col gap-6 ${className}`}
+      {...rest}
+    >
+      <GlassFieldFormContext.Provider value={around}>
+        <FormContext.Provider value={status}>
+          {summary && <Summary heading={summary} />}
+          {children}
+        </FormContext.Provider>
+      </GlassFieldFormContext.Provider>
+    </form>
+  )
+}
+
+type Wrong = { field: HTMLElement; label: string; message: string }
+
+/** Everything that is wrong, over the fields. It reads what the fields say, so it never says anything else, and a line goes as its field is put right. */
+function Summary({ heading }: { heading: ReactNode }) {
+  const id = useId()
+  const box = useRef<HTMLDivElement>(null)
+  const [wrong, setWrong] = useState<Wrong[]>([])
+  useEffect(() => {
+    const form = box.current?.closest('form')
+    if (!form) return
+    const read = () => {
+      const next = Array.from(form.querySelectorAll<HTMLElement>(WRONG), (field) => ({
+        field,
+        // (The label's first part: the word after it, Optional, is not its name. A Checkbox brings a label of its own.)
+        label: (field.querySelector('label > :first-child') ?? field.querySelector('label'))?.textContent ?? '',
+        message: field.querySelector('[data-slot="field-error"]')?.textContent ?? field.querySelector<HTMLInputElement>(':invalid')?.validationMessage ?? '',
+      }))
+      setWrong((before) => (before.length === next.length && next.every((w, i) => w.field === before[i].field && w.message === before[i].message) ? before : next))
+    }
+    const watch = new MutationObserver(read)
+    watch.observe(form, { subtree: true, childList: true, characterData: true, attributeFilter: ['data-invalid'] })
+    return () => watch.disconnect()
+  }, [])
+  // It pushes the fields down, and their glass with them.
+  useLayoutEffect(() => {
+    const form = box.current?.closest('form')
+    if (form) followGlass(form)
+  }, [wrong.length])
+  return (
+    <div ref={box} role="group" aria-labelledby={id} hidden={!wrong.length} className={`px-5 py-4 text-sm leading-5 ${PANEL}`}>
+      <p id={id} className={`font-semibold ${INK}`}>
+        {heading}
+      </p>
+      <ul className="mt-1">
+        {wrong.map(({ field, label, message }, i) => (
+          <li key={i}>
+            <button type="button" onClick={() => focusField(field)} className={`cursor-pointer rounded-md py-0.5 text-start underline-offset-2 hover:underline ${TONE.red.text} ${FOCUS}`}>
+              {label && <span className="font-medium">{label}: </span>}
+              {message}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const Spinner = () => (
+  <svg data-glass-spin="" aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+  </svg>
+)
+
+/** What the button says: letter by letter, as every glass button's label changes. (An element of its own: the GlassSwap around a button's label sees it stay the same.) */
+function Words({ idle, pending, sent }: { idle: string; pending: string; sent: string }) {
+  const { state } = useContext(FormContext)
+  const row = 'col-start-1 row-start-1 inline-flex items-center gap-2'
+  return (
+    <span className="grid place-items-center">
+      {/* As wide as the longest of the three, so that nothing beside the button moves. */}
+      <span aria-hidden className={`invisible ${row}`}>{idle}</span>
+      <span aria-hidden className={`invisible ${row}`}><Spinner />{pending}</span>
+      <span aria-hidden className={`invisible ${row}`}><Spinner />{sent}</span>
+      <span className={row}>
+        <GlassSwap>
+          {state === 'pending' ? <Spinner /> : state === 'sent' ? <Glyph name="check" /> : null}
+          {state === 'pending' ? pending : state === 'sent' ? sent : idle}
+        </GlassSwap>
+      </span>
+    </span>
+  )
+}
+
+/** The button that sends the form: Apple's blue, unless you bring a `bg-*` of your own or `material="clear"`. */
+export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending', sentLabel = 'Sent', material = 'tinted', className = '', onClick, ...rest }: GlassFormSubmitProps) {
+  const { state } = useContext(FormContext)
+  const pending = state === 'pending'
+  const colour = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? TONE.blue.solid : ''
+  return (
+    <>
+      <GlassButton
+        type="submit"
+        material={material}
+        aria-busy={pending || undefined}
+        // (Pending it keeps the focus, and a press does nothing.)
+        onClick={(event, details) => (pending ? event.preventDefault() : onClick?.(event, details))}
+        className={`${colour} aria-busy:cursor-default ${className}`}
+        {...rest}
+      >
+        <Words idle={children} pending={pendingLabel} sent={sentLabel} />
+      </GlassButton>
+      <span role="status" className="sr-only">
+        {pending ? pendingLabel : state === 'sent' ? sentLabel : ''}
+      </span>
+    </>
+  )
+}
+
+/** Puts every field back to its first value and takes the messages away. */
+export function GlassFormReset({ children = 'Reset', disabled, ...rest }: GlassFormResetProps) {
+  const { state } = useContext(FormContext)
+  return (
+    <GlassButton type="reset" disabled={disabled || state === 'pending'} {...rest}>
+      {children}
+    </GlassButton>
+  )
+}
+
+/** One line about the form as a whole: that it was sent, or why it was not. It takes no room while it has nothing to say. */
+export function GlassFormMessage({ children, tone = 'red', sent, failed = 'Something went wrong. Try again.', className = '', ...rest }: GlassFormMessageProps) {
+  const status = useContext(FormContext)
+  const own = children !== undefined && children !== null && children !== false
+  const red = own ? tone === 'red' && children : (status.said ?? (status.failed && failed))
+  const green = own ? tone === 'green' && children : status.state === 'sent' && sent
+  // (Both are on the page from the start: a line that comes with its words in it may not be read out.)
+  return (
+    <div className={`text-sm leading-5 text-pretty ${red || green ? '' : 'sr-only'} ${className}`} {...rest}>
+      <p role="alert" className={TONE.red.text}>
+        {red && <span data-glass-in="" className="block">{red}</span>}
+      </p>
+      <p role="status" className={TONE.green.text}>
+        {green && <span data-glass-in="" className="block">{green}</span>}
+      </p>
+    </div>
+  )
+}
+
+export default GlassForm
