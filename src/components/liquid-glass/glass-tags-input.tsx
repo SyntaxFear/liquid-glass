@@ -124,7 +124,8 @@ export function GlassTagsInput({
   const full = max !== undefined && values.length >= max
   // (UI SDK asks for the list with every letter: it is there while it has something to show.)
   const [asked, setAsked] = useState(false)
-  const open = asked && !full && options.some(({ label }) => !text.trim() || matchRanges(label, text, 'contains').length > 0)
+  const shows = (typed: string) => !full && options.some(({ label }) => !typed.trim() || matchRanges(label, typed, 'contains').length > 0)
+  const open = asked && shows(text)
 
   const s = LINES[size]
   const lines = useRef<HTMLDivElement>(null)
@@ -297,7 +298,10 @@ export function GlassTagsInput({
         setText(next)
       }}
       open={open}
-      onOpenChange={setAsked}
+      onOpenChange={(next, details) => {
+        setAsked(next)
+        if (next && !shows(controller.getQuery())) details.cancel()
+      }}
       maxSelected={max}
       announcement={announcement}
       disabled={disabled}

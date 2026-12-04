@@ -12710,7 +12710,7 @@ A number that is too short or too long holds the form back, and `<GlassFieldErro
 | `value` | `string` | — | The number as E.164 has it (`+995555123456`), when it is yours to keep; an empty text for none. |
 | `defaultValue` | `string` | `''` | The number at first, when the field keeps it itself. |
 | `onValueChange` | `(value: string, details: { country: string; complete: boolean }) => void` | — | Called with the number as far as it is written, its country and whether it is as long as that country's numbers are. |
-| `defaultCountry` | `string` | `'US'` | The country it begins with, by its ISO code. Give the visitor's, if you know it; it may come late. |
+| `defaultCountry` | `string` | `'US'` | The country it begins with, by its ISO code. Give the visitor's, if you know it; it may come late. Without one it is the first of `countries` where the US is not among them. |
 | `onCountryChange` | `(country: string) => void` | — | Called with the ISO code when the country changes: chosen, or read off the number. |
 | `countries` | `string[]` | — | Only these countries, by their ISO codes. Default all. |
 | `locale` | `string` | — | The language of the countries' names, which are the browser's own. Default: the page's. |
@@ -13321,7 +13321,7 @@ const [html, setHtml] = useState('')
 <GlassRichText html={post.html} />
 ```
 
-The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.
+The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. Lists stay lists, out of Word and Google Docs too. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.
 
 Markdown takes shape as it is typed: `# `, `## `, `- `, `1. ` and `> ` at the start of a line, `**bold**`, `_italic_`, `~~struck out~~`, a word in backticks and `[words](address)`. Undo gives the marks back as they were written. An address pasted over some words makes them a link.
 

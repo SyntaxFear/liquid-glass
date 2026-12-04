@@ -23,7 +23,7 @@ export const Route = createFileRoute('/{-$locale}/popup-lab')({
   component: PopupLab,
 })
 
-type Kit = { Group: Pick<typeof KitGroup, 'GlassButtonGroup' | 'GlassButtonGroupItem'>; Menu: typeof KitMenu; Popover: typeof KitPopover; Select: typeof KitSelect }
+type Kit = { Group: Pick<typeof KitGroup, 'GlassButtonGroup' | 'GlassButtonGroupItem'>; Menu: typeof KitMenu; Popover: typeof KitPopover; Select: Pick<typeof KitSelect, 'GlassSelect'> }
 const KIT: Kit = { Group: KitGroup, Menu: KitMenu, Popover: KitPopover, Select: KitSelect }
 const LAB: Kit = { Group: LabGroup, Menu: LabMenu, Popover: LabPopover, Select: LabSelect }
 
