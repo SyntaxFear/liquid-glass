@@ -42,7 +42,7 @@
 
 import { FieldError } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -154,6 +154,9 @@ function springCurve({ bounce, visualDuration }: { bounce: number; visualDuratio
   return { ms: Math.round(seconds * 1000), easing: `linear(${points.join(', ')})` }
 }
 
+/** The field's own glass, for the field that is made of it too (GlassTextarea). */
+export const INPUT_GLASS = { tint: 0.74, blur: 3.5, optics: OPTICS, fallback }
+
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -164,6 +167,47 @@ function now(animation: Animation) {
   const time = document.timeline.currentTime
   if (time !== null) animation.startTime = time
   return animation
+}
+
+/**
+ * A value that fails its check shakes the field (INPUT_SHAKE): on a submit (`invalid`, also
+ * when it comes again for the same value) and when it is marked invalid. The two come together
+ * on a first submit: the second is let go if the shake has only just begun.
+ * Inside UI SDK's Field the whole Field shakes, its label and its message with the field, as the
+ * card around Lué's field does; alone, the field.
+ */
+export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolean) {
+  useEffect(() => {
+    const glass = host.current
+    const input = glass?.querySelector('input, textarea')
+    const el = glass?.closest<HTMLElement>('[data-slot="field"]') ?? glass
+    if (!el || !input || !shake) return
+    let running: Animation | undefined
+    const play = () => {
+      if (reduced()) return
+      if (running?.playState === 'running' && Number(running.currentTime ?? 0) < 60) return
+      running?.cancel()
+      running = now(
+        el.animate(
+          INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })),
+          { duration: INPUT_SHAKE.ms },
+        ),
+      )
+    }
+    let was = input.getAttribute('aria-invalid') === 'true'
+    const watch = new MutationObserver(() => {
+      const now = input.getAttribute('aria-invalid') === 'true'
+      if (now && !was) play()
+      was = now
+    })
+    watch.observe(input, { attributes: true, attributeFilter: ['aria-invalid'] })
+    input.addEventListener('invalid', play)
+    return () => {
+      watch.disconnect()
+      input.removeEventListener('invalid', play)
+      running?.cancel()
+    }
+  }, [host, shake])
 }
 
 const Cross = () => (
@@ -197,8 +241,8 @@ export function GlassInput({
   const s = sizes[size]
   // (A tint, a frost or optics of yours are those of `liquid`.)
   const made = useGlassSurface(surface, ownTint === undefined && ownBlur === undefined && !optics ? DEFAULT_SURFACE : 'liquid')
-  const tint = ownTint ?? 0.74
-  const blur = ownBlur ?? 3.5
+  const tint = ownTint ?? INPUT_GLASS.tint
+  const blur = ownBlur ?? INPUT_GLASS.blur
   const glass = useMemo<GlassOptics>(() => ({ ...OPTICS, ...optics, dark: { ...OPTICS.dark, ...optics?.dark } }), [optics])
   const [own] = useState(createInputController)
   const field = controller ?? own
@@ -214,43 +258,8 @@ export function GlassInput({
     field.focus()
   }
 
-  // A value that fails its check shakes the field (INPUT_SHAKE): on a submit (`invalid`, also
-  // when it comes again for the same value) and when it is marked invalid. The two come together
-  // on a first submit: the second is let go if the shake has only just begun.
-  // Inside UI SDK's Field the whole Field shakes, its label and its message with the field, as the
-  // card around Lué's field does; alone, the field.
   const host = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const glass = host.current
-    const input = glass?.querySelector('input')
-    const el = glass?.closest<HTMLElement>('[data-slot="field"]') ?? glass
-    if (!el || !input || !shake) return
-    let running: Animation | undefined
-    const play = () => {
-      if (reduced()) return
-      if (running?.playState === 'running' && Number(running.currentTime ?? 0) < 60) return
-      running?.cancel()
-      running = now(
-        el.animate(
-          INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })),
-          { duration: INPUT_SHAKE.ms },
-        ),
-      )
-    }
-    let was = input.getAttribute('aria-invalid') === 'true'
-    const watch = new MutationObserver(() => {
-      const now = input.getAttribute('aria-invalid') === 'true'
-      if (now && !was) play()
-      was = now
-    })
-    watch.observe(input, { attributes: true, attributeFilter: ['aria-invalid'] })
-    input.addEventListener('invalid', play)
-    return () => {
-      watch.disconnect()
-      input.removeEventListener('invalid', play)
-      running?.cancel()
-    }
-  }, [shake])
+  useInputShake(host, shake)
 
   // Your width, or 18rem.
   const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
