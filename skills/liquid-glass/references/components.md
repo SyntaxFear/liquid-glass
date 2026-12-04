@@ -7310,6 +7310,815 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/button-group
 
+# GlassToggle
+
+> A button that stays down: Pin, Mute, Favourite. Coloured glass floods it from where the press landed, and runs back out where you press it again.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { MicIcon, MicOff01Icon, PinIcon, StarIcon } from '@hugeicons/core-free-icons'
+
+import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press one near its edge: the colour runs in from that point, and the outline of the icon fills.
+// Press it again somewhere else, and it runs out there.
+// Behind them, the Press demo's fine grid on the page's own colour, centred on the row: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center gap-3">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassToggle size="lg" defaultPressed icon={<HugeiconsIcon icon={PinIcon} />} pressedIcon={<HugeiconsIcon icon={PinIcon} className="fill-current" />}>
+        Pin
+      </GlassToggle>
+      <GlassToggle size="lg" aria-label="Favourite" icon={<HugeiconsIcon icon={StarIcon} />} pressedIcon={<HugeiconsIcon icon={StarIcon} className="fill-current" />} />
+      <GlassToggle size="lg" tone="red" icon={<HugeiconsIcon icon={MicIcon} />} pressedIcon={<HugeiconsIcon icon={MicOff01Icon} />}>
+        Mute
+      </GlassToggle>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- The state of a tool, or of the thing beside it: muted, pinned, a favourite.
+- Something that takes effect at once and is as easily taken back.
+
+**Not for**
+
+- A setting in a list of settings: use Switch.
+- Several that belong together, such as bold and italic: use Toggle Group.
+- Something that happens and is over: use Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle.json
+```
+
+> The behaviour (the state, the keys, `aria-pressed`) comes from UI SDK's Toggle, so Toggle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+
+const [pinned, setPinned] = useState(false)
+
+<GlassToggle pressed={pinned} onPressedChange={setPinned} icon={<PinIcon />}>Pin</GlassToggle>
+
+<GlassToggle aria-label="Favourite" icon={<StarIcon />} pressedIcon={<StarIcon className="fill-current" />} />
+
+<GlassToggle tone="red" icon={<MicIcon />} pressedIcon={<MicOffIcon />}>Mute</GlassToggle>
+```
+
+It is a Button, with its sizes, its swell and its light. Pressed, a second glass in the colour of `tone` spreads over it in a circle from the point of the press, in 320 ms, and goes back into the point of the next press in 200; a key starts it from the middle. `pressedIcon` takes the place of `icon` as anything does that changes inside glass. With no word the button is a square for its icon.
+
+## Examples
+
+### Tones and sizes
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FavouriteIcon, FlashIcon, FlashOffIcon, MicIcon, MicOff01Icon, Moon02Icon, PinIcon, Wifi01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+
+// Top row: the five tones, each beside the thing it says. Middle: the four sizes, an icon alone and
+// with its word. Bottom: what cannot be pressed, off and on.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-8">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <GlassToggle defaultPressed icon={<HugeiconsIcon icon={PinIcon} />} pressedIcon={<HugeiconsIcon icon={PinIcon} className="fill-current" />}>
+          Pin
+        </GlassToggle>
+        <GlassToggle defaultPressed tone="green" icon={<HugeiconsIcon icon={Wifi01Icon} />}>
+          Online
+        </GlassToggle>
+        <GlassToggle defaultPressed tone="orange" icon={<HugeiconsIcon icon={FlashOffIcon} />} pressedIcon={<HugeiconsIcon icon={FlashIcon} className="fill-current" />}>
+          Flash
+        </GlassToggle>
+        <GlassToggle defaultPressed tone="red" icon={<HugeiconsIcon icon={MicIcon} />} pressedIcon={<HugeiconsIcon icon={MicOff01Icon} />}>
+          Mute
+        </GlassToggle>
+        <GlassToggle defaultPressed tone="neutral" icon={<HugeiconsIcon icon={Moon02Icon} />} pressedIcon={<HugeiconsIcon icon={Moon02Icon} className="fill-current" />}>
+          Quiet
+        </GlassToggle>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {(['sm', 'md', 'lg', 'xl'] as const).map((size) => (
+          <GlassToggle key={size} size={size} defaultPressed={size === 'lg'} aria-label={`Like, ${size}`} icon={<HugeiconsIcon icon={FavouriteIcon} />} pressedIcon={<HugeiconsIcon icon={FavouriteIcon} className="fill-current" />} />
+        ))}
+        <GlassToggle size="xl" icon={<HugeiconsIcon icon={FavouriteIcon} />} pressedIcon={<HugeiconsIcon icon={FavouriteIcon} className="fill-current" />}>
+          Like
+        </GlassToggle>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <GlassToggle disabled>Record</GlassToggle>
+        <GlassToggle disabled defaultPressed>
+          Shared
+        </GlassToggle>
+      </div>
+    </div>
+  )
+}
+```
+
+The words on each tone can be read: white on blue, red and black, near black on green and orange. Keep the tones for what they say, and give the button the same name in both states, Mute and not Unmute: a screen reader adds whether it is pressed.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pressed` | `boolean` | — | Whether it is pressed, when it is yours to keep. |
+| `defaultPressed` | `boolean` | `false` | Whether it is pressed at first, when it keeps that itself. |
+| `onPressedChange` | `(pressed, details) => void` | — | Runs with the new state. `details.cancel()` leaves it as it was. |
+| `icon` | `ReactNode` | — | An icon element. Alone, the button is square and needs an `aria-label`. |
+| `pressedIcon` | `ReactNode` | `icon` | The icon while it is pressed. |
+| `iconPosition` | `'start' \| 'end'` | `'start'` | The side of the word the icon stands on. |
+| `tone` | `'blue' \| 'green' \| 'orange' \| 'red' \| 'neutral'` | `'blue'` | The glass it takes while it is pressed. `neutral` is black on a light page and white on a dark one. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 32, 40, 48 or 64 px tall, as Button. |
+| `disabled` | `boolean` | `false` | Dimmed, and it keeps its state. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is while it is up. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | — | While it is up: how much tint covers what lies behind (0–1). |
+| `pull` | `boolean` | `true` | Held and dragged, it follows the pointer a little way, as Button does. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the icon changes in 250 ms. Left out: the page's tempo. |
+| `controller` | `ToggleController` | — | Presses it from anywhere; made with `createToggleController()`. |
+| `className` | `string` | — | On the button: a width or corners of your own. |
+| `…` | `button props` | — | Every other native prop goes to the button. |
+
+## Accessibility
+
+- A native button with `aria-pressed`: Space and Enter turn it.
+- An icon alone needs an `aria-label`, or a Tooltip with `type="label"` around it.
+- Pressed is not said by colour alone where `pressedIcon` has another shape: an outline that fills, a line through it.
+- With reduced motion the colour fades in where it stands; without WebGL2 it is a plain frosted button that fills with the flat colour.
+
+Source: https://liquidglass.onemorethink.dev/docs/toggle
+
+# GlassToggleGroup
+
+> Toggles that belong together, in one body of glass. Any number of them stay down, or one, or none; two that are pressed side by side become one shape.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBoldIcon, TextItalicIcon, TextUnderlineIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
+
+const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' }
+
+// A note and its two bars. In the first any number stay down: press Bold, then Italic beside it, and
+// their fills join into one shape. In the second there is one, or none: press it again to let it go.
+export default function Demo() {
+  const [style, setStyle] = useState(['bold'])
+  const [align, setAlign] = useState<keyof typeof ALIGN | null>('left')
+  const has = (name: string) => style.includes(name)
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-8">
+      <p
+        className={`w-full text-lg leading-7 text-pretty text-neutral-900 dark:text-white ${has('bold') ? 'font-semibold' : ''} ${has('italic') ? 'italic' : ''} ${has('underline') ? 'underline underline-offset-4' : ''} ${align ? ALIGN[align] : 'text-justify'}`}
+      >
+        Meet at the east gate at half past seven. Amara has the tickets, Joaquín brings the rope, and the bus back leaves at five.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <GlassToggleGroup multiple size="lg" aria-label="Style" value={style} onValueChange={setStyle}>
+          <GlassToggleGroupItem value="bold" aria-label="Bold" icon={<HugeiconsIcon icon={TextBoldIcon} />} />
+          <GlassToggleGroupItem value="italic" aria-label="Italic" icon={<HugeiconsIcon icon={TextItalicIcon} />} />
+          <GlassToggleGroupItem value="underline" aria-label="Underline" icon={<HugeiconsIcon icon={TextUnderlineIcon} />} />
+        </GlassToggleGroup>
+        <GlassToggleGroup size="lg" aria-label="Align" value={align} onValueChange={setAlign}>
+          <GlassToggleGroupItem value="left" aria-label="Left" icon={<HugeiconsIcon icon={TextAlignLeftIcon} />} />
+          <GlassToggleGroupItem value="center" aria-label="Centre" icon={<HugeiconsIcon icon={TextAlignCenterIcon} />} />
+          <GlassToggleGroupItem value="right" aria-label="Right" icon={<HugeiconsIcon icon={TextAlignRightIcon} />} />
+        </GlassToggleGroup>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- How something is set, where several go together: bold and italic, the layers of a map, the days of a week.
+- One of a few, or none of them: how a paragraph is aligned.
+
+**Not for**
+
+- Views of which one is always shown: use Tabs.
+- Actions that do not stay down: use Button Group.
+- An answer in a form: use Radio Group or Checkbox, which are sent with it.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle-group.json
+```
+
+> The behaviour (the value, the arrow keys, the one tab stop, ARIA) comes from UI SDK's Toggle Group, so Toggle Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
+
+const [style, setStyle] = useState(['bold'])
+const [align, setAlign] = useState<string | null>('left')
+
+<GlassToggleGroup multiple aria-label="Style" value={style} onValueChange={setStyle}>
+  <GlassToggleGroupItem value="bold" aria-label="Bold" icon={<BoldIcon />} />
+  <GlassToggleGroupItem value="italic" aria-label="Italic" icon={<ItalicIcon />} />
+</GlassToggleGroup>
+
+<GlassToggleGroup aria-label="Align" value={align} onValueChange={setAlign}>
+  <GlassToggleGroupItem value="left" aria-label="Left" icon={<AlignLeftIcon />} />
+  <GlassToggleGroupItem value="center" aria-label="Centre" icon={<AlignCenterIcon />} />
+</GlassToggleGroup>
+```
+
+With `multiple` the value is an array, in the order the items stand in; without it, one item's value, or `null` once it is pressed again (`deselectable={false}` keeps one down). The body is Button Group's: point at any item and all of it swells. A pressed item has a fill in the glass, which floods it from the press as Toggle's does. Two next to each other lose the corners that face each other, in a row and in a stack.
+
+## Examples
+
+### A stack, words, sizes
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { BicycleIcon, Building03Icon, Layers01Icon, TrafficLightIcon, Train01Icon, WalkingIcon } from '@hugeicons/core-free-icons'
+
+import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
+
+// Left: the layers of a map in a stack, and the map between them flat colour in plain DOM. Two that are
+// next to each other and on are one shape, down the stack too. Right: words, in the three sizes; the
+// last keeps one pressed (`deselectable={false}`).
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl flex-wrap items-center justify-center gap-10">
+      <div className="relative isolate h-64 w-72 overflow-hidden rounded-[28px] bg-[#dfe8d5] dark:bg-[#26301f]">
+        <span aria-hidden className="absolute inset-y-0 left-[38%] -z-10 w-9 bg-[#f7d774] dark:bg-[#8a6d1d]" />
+        <span aria-hidden className="absolute inset-x-0 top-[58%] -z-10 h-6 bg-white dark:bg-[#454a4d]" />
+        <span aria-hidden className="absolute top-0 right-0 -z-10 h-[48%] w-[44%] rounded-bl-[64px] bg-[#8fc7e8] dark:bg-[#1d4a66]" />
+        <span aria-hidden className="absolute bottom-6 left-6 -z-10 size-14 rounded-lg bg-[#c9d8b8] dark:bg-[#35452b]" />
+        <GlassToggleGroup multiple orientation="vertical" size="lg" aria-label="Layers" defaultValue={['transit', 'traffic']} className="absolute top-4 right-4">
+          <GlassToggleGroupItem value="terrain" aria-label="Terrain" icon={<HugeiconsIcon icon={Layers01Icon} />} />
+          <GlassToggleGroupItem value="transit" aria-label="Transit" icon={<HugeiconsIcon icon={Train01Icon} />} />
+          <GlassToggleGroupItem value="traffic" aria-label="Traffic" icon={<HugeiconsIcon icon={TrafficLightIcon} />} />
+          <GlassToggleGroupItem value="buildings" aria-label="Buildings" icon={<HugeiconsIcon icon={Building03Icon} />} />
+        </GlassToggleGroup>
+      </div>
+      <div className="flex flex-col items-start gap-4">
+        <GlassToggleGroup multiple size="sm" aria-label="Days" defaultValue={['tue', 'wed']} tone="green">
+          <GlassToggleGroupItem value="mon">Mon</GlassToggleGroupItem>
+          <GlassToggleGroupItem value="tue">Tue</GlassToggleGroupItem>
+          <GlassToggleGroupItem value="wed">Wed</GlassToggleGroupItem>
+        </GlassToggleGroup>
+        <GlassToggleGroup aria-label="Seat" defaultValue="window">
+          <GlassToggleGroupItem value="window">Window</GlassToggleGroupItem>
+          <GlassToggleGroupItem value="aisle">Aisle</GlassToggleGroupItem>
+        </GlassToggleGroup>
+        <GlassToggleGroup size="lg" aria-label="Travel by" defaultValue="walk" deselectable={false} tone="neutral">
+          <GlassToggleGroupItem value="walk" icon={<HugeiconsIcon icon={WalkingIcon} />}>
+            Walk
+          </GlassToggleGroupItem>
+          <GlassToggleGroupItem value="cycle" icon={<HugeiconsIcon icon={BicycleIcon} />}>
+            Cycle
+          </GlassToggleGroupItem>
+        </GlassToggleGroup>
+      </div>
+    </div>
+  )
+}
+```
+
+`orientation="vertical"` stacks them, and ↑ and ↓ move through them then. An item takes an `icon`, a word or both; a Tooltip can go round one that is an icon. In a Button Group of groups it stands as one more body, and the arrow keys go on into it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `multiple` | `boolean` | `false` | Several can be pressed at once: the value is then an array. |
+| `value` | `V \| null, V[]` | — | What is pressed, when it is yours to keep. `null`: none. |
+| `defaultValue` | `V \| null, V[]` | — | What is pressed at first, when the group keeps it itself. |
+| `onValueChange` | `(value) => void` | — | Runs with the new value. |
+| `deselectable` | `boolean` | `true` | Without `multiple`: whether pressing the pressed one lets it go. |
+| `tone` | `'blue' \| 'green' \| 'orange' \| 'red' \| 'neutral'` | `'blue'` | The colour of what is pressed, as Toggle's. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button Group's sizes: items of 28, 32 or 40 px. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or stacked. |
+| `disabled` | `boolean` | `false` | No item can be pressed. The arrow keys still reach them. |
+| `loop` | `boolean` | `true` | Whether the arrow keys go on from the last item to the first. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the body is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | — | How much tint covers what lies behind (0–1). |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: an icon changes in 250 ms. Left out: the page's tempo. |
+| `controller` | `ToggleGroupController` | — | Presses items from anywhere; made with `createToggleGroupController()`. |
+| `className` | `string` | — | On the body: its place, or corners of your own. |
+| `GlassToggleGroupItem value` | `string` | — | What it adds to the group's value. |
+| `GlassToggleGroupItem icon` | `ReactNode` | — | An icon before the word. Alone, the item is square and needs an `aria-label`. |
+| `GlassToggleGroupItem pressedIcon` | `ReactNode` | `icon` | The icon while it is pressed. |
+| `GlassToggleGroupItem disabled` | `boolean` | `false` | It cannot be pressed. |
+
+## Accessibility
+
+- A `group` of native buttons, each with `aria-pressed`. Give the group an `aria-label`.
+- One tab stop: the arrow keys (turned round in right-to-left text), Home and End move, Space and Enter press.
+- On a fill the focus ring lies inside it, in the colour of the words, so it is seen on blue too.
+- With reduced motion a fill fades in where it stands; without WebGL2 the body is a plain frosted pill.
+
+Source: https://liquidglass.onemorethink.dev/docs/toggle-group
+
+# GlassSplitButton
+
+> The usual action, and its variations behind a chevron. One body of glass with a hairline in it, and the list swells out of all of it.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, BellOffIcon, EyeIcon, SentIcon } from '@hugeicons/core-free-icons'
+
+import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+
+const actions = [
+  { value: 'now', label: 'Send', icon: <HugeiconsIcon icon={SentIcon} /> },
+  { value: 'morning', label: 'Send tomorrow at 9:00', icon: <HugeiconsIcon icon={AlarmClockIcon} /> },
+  { value: 'quiet', label: 'Send without a sound', icon: <HugeiconsIcon icon={BellOffIcon} /> },
+  { value: 'receipt', label: 'Send and ask for a receipt', icon: <HugeiconsIcon icon={EyeIcon} /> },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+/** Stands in for your request. */
+const send = () => new Promise((done) => setTimeout(done, 1600))
+
+// Press Send: it is busy until the message has gone. Press the chevron, and the other ways of sending
+// it come out of the whole button; a press on one of them does that one.
+// Behind it, the Press demo's fine grid on the page's own colour, centred on the glass: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[21rem] w-full max-w-xl justify-center pt-16">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassSplitButton size="lg" aria-label="Send" className="self-start" actions={actions} onAction={send} pendingLabel="Sending" menuLabel="Other ways to send" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- One action people almost always want, with a few variations of the same: send, send later, send quietly.
+- A way of doing something that is chosen once and then used again and again: squash and merge.
+
+**Not for**
+
+- Actions that have nothing to do with each other: use Button Group.
+- A button that only opens a list, with no usual action: use Dropdown Menu.
+- An action done once, whose success should show on the button: use Action Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/split-button.json
+```
+
+> The behaviour (the menu, its keys, the focus, ARIA) comes from UI SDK's Menu and Toolbar, so Split Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+
+<GlassSplitButton
+  aria-label="Send"
+  actions={[
+    { value: 'now', label: 'Send', icon: <SendIcon /> },
+    { value: 'morning', label: 'Send tomorrow at 9:00', icon: <ClockIcon /> },
+    { value: 'quiet', label: 'Send without a sound', icon: <BellOffIcon /> },
+  ]}
+  onAction={(value) => send(message, value)}
+  pendingLabel="Sending"
+  menuLabel="Other ways to send"
+/>
+```
+
+The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon's place, `pendingLabel` the label's, and neither part takes a press.
+
+## Examples
+
+### One that remembers
+
+```tsx
+import { useState } from 'react'
+
+import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+
+const ways = [
+  { value: 'merge', label: 'Merge', description: 'Keep all six commits, and add one that joins them.' },
+  { value: 'squash', label: 'Squash and merge', description: 'Put the six commits into one.' },
+  { value: 'rebase', label: 'Rebase and merge', description: 'Put the six commits on top of main, one by one.' },
+]
+
+const wait = () => new Promise((done) => setTimeout(done, 1400))
+
+// With `remember` the list only says what the button does: choose Squash and merge, and the button
+// takes its name; nothing is merged until you press it. The glass is tinted here, and so is its list.
+export default function Demo() {
+  const [merged, setMerged] = useState('')
+  return (
+    <div className="flex h-[21rem] w-full max-w-md flex-col items-center gap-4 pt-10">
+      <GlassSplitButton
+        remember
+        aria-label="Merge"
+        material="tinted"
+        className="bg-blue-600 text-white"
+        actions={ways}
+        pendingLabel="Merging"
+        menuLabel="How to merge"
+        onAction={async (value) => {
+          await wait()
+          setMerged(ways.find((way) => way.value === value)?.label ?? '')
+        }}
+      />
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">{merged ? `Done: ${merged}` : 'Amina approved these changes'}</p>
+    </div>
+  )
+}
+```
+
+With `remember` the list says which action the button does: choosing there changes the button, letter by letter, and does nothing yet, so a merge is never one slip away. `value` and `onValueChange` keep the choice where you want it, in the person's settings for instance. A `description` tells the rows apart. `material="tinted"` with a `bg-*` class colours the button, and the list with it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `actions` | `{ value; label; icon?; description?; destructive?; disabled? }[]` | — | The usual action first, then its variations. `destructive` makes a row red. |
+| `onAction` | `(value) => unknown` | — | Does the action with this value. Return a promise and the button is busy until it settles. |
+| `remember` | `boolean` | `false` | The list says which action the button does, and does none itself. |
+| `value` | `V` | — | With `remember`: the action the button does, when it is yours to keep. |
+| `defaultValue` | `V` | `actions[0].value` | With `remember`: the action it does at first. |
+| `onValueChange` | `(value) => void` | — | With `remember`: runs with the new choice. |
+| `pendingLabel` | `string` | — | What the button says while it is busy, and what a screen reader hears. Default: its label. |
+| `menuLabel` | `string` | `'More options'` | What a screen reader says for the chevron. Write it in the page's language. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Button Group. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | `tinted` takes the colour of the `bg-*` class in `className`. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | — | Clear glass: how much tint covers what lies behind (0–1). |
+| `disabled` | `boolean` | `false` | Neither part can be pressed. |
+| `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The side the list opens on. It flips when there is no room. |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | How the list lines up with the button. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the list opens in 250 ms and shuts in 200. Left out: the page's tempo. |
+| `className` | `string` | — | On the body: its place, its width, its colour with `tinted`. |
+
+## Accessibility
+
+- A toolbar of two buttons with one tab stop: ← and → go between them. Give it an `aria-label`.
+- The chevron is a menu button with a name of its own (`menuLabel`): ↓, Enter and Space open the list, Escape shuts it and the focus is back on the chevron. With `remember` its rows are radio items, and the one in use is checked.
+- Busy, the button keeps the focus, has `aria-busy`, and a status says `pendingLabel`.
+- Without WebGL2 it is a plain frosted pill and list.
+
+Source: https://liquidglass.onemorethink.dev/docs/split-button
+
+# GlassFloatingActionButton
+
+> The one main action of a screen, floating over it at a corner. With several, they bud off the button as droplets, one after another, and open into their words.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Camera01Icon, Location01Icon, Note01Icon, Wallet01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+
+const plan = [
+  { time: '07:40', what: 'Ferry to Naxos', where: 'Pier 7, seats 14 and 15' },
+  { time: '11:15', what: 'Keys from Eleni', where: 'Blue door, behind the bakery' },
+  { time: '13:00', what: 'Lunch at the harbour', where: 'Table for five, outside' },
+  { time: '16:30', what: 'Walk to Portara', where: 'Forty minutes, take water' },
+]
+
+// Press the button: the actions bud off it as droplets, one after another, and each opens into its
+// word where it comes to rest. The list behind can be used meanwhile; a press on it, or Escape, takes
+// them back in. From the keyboard ↑ opens them too, and moves through them.
+export default function Demo() {
+  const [added, setAdded] = useState('')
+  const add = (what: string) => () => setAdded(what)
+  return (
+    <div className="relative isolate h-[26rem] w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="px-5 pt-5 pb-3">
+        <h3 className="text-lg font-semibold">Saturday</h3>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">{added ? `${added} added` : 'Four things planned'}</p>
+      </div>
+      <ul>
+        {plan.map((item) => (
+          <li key={item.time} className="flex gap-4 px-5 py-3">
+            <span className="w-11 shrink-0 text-sm leading-6 text-neutral-600 tabular-nums dark:text-neutral-400">{item.time}</span>
+            <span>
+              <span className="block leading-6 font-medium">{item.what}</span>
+              <span className="block text-sm text-neutral-600 dark:text-neutral-400">{item.where}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <GlassFloatingActionButton
+        label="Add"
+        className="absolute"
+        material="tinted"
+        buttonClassName="bg-blue-600 text-white"
+        actions={[
+          { label: 'Photo', icon: <HugeiconsIcon icon={Camera01Icon} />, onSelect: add('Photo') },
+          { label: 'Note', icon: <HugeiconsIcon icon={Note01Icon} />, onSelect: add('Note') },
+          { label: 'Place', icon: <HugeiconsIcon icon={Location01Icon} />, onSelect: add('Place') },
+          { label: 'Expense', icon: <HugeiconsIcon icon={Wallet01Icon} />, onSelect: add('Expense') },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- What people come to a screen to do, whatever they have scrolled to: write, add, scan.
+- Two to five ways of the same: add a photo, a note, a place.
+
+**Not for**
+
+- Going from one part of an app to another: use Tab Bar.
+- An action that belongs to one part of the page: put a Button there.
+- More than one on a screen.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-action-button.json
+```
+
+> The button and the droplets are GlassButtons, so Floating Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+
+<GlassFloatingActionButton label="New trip" onClick={create} />
+
+<GlassFloatingActionButton
+  label="Add"
+  material="tinted"
+  buttonClassName="bg-blue-600 text-white"
+  actions={[
+    { label: 'Photo', icon: <CameraIcon />, onSelect: takePhoto },
+    { label: 'Note', icon: <NoteIcon />, onSelect: writeNote },
+    { label: 'Place', icon: <PinIcon />, onSelect: addPlace },
+  ]}
+/>
+```
+
+It stands 16 px from the end and the bottom of the screen, or further where a phone's home bar asks for it. The droplets are made of the button's glass: they leave it on the engine's spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. The page is not dimmed and can be used; a press on it takes them back in and does what it does.
+
+## Examples
+
+### With its word
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilEdit02Icon } from '@hugeicons/core-free-icons'
+
+import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+
+const mail = [
+  ['Ibrahim Sesay', 'The boat is ready', 'New rope, new lamp, and she no longer leaks.'],
+  ['Mei Tanaka', 'Photos from Sunday', 'Two hundred of them. Take the ones you like.'],
+  ['Library', 'Your book is due', 'Bring it back by Friday, or renew it once more.'],
+  ['Oskar Lind', 'Keys', 'They were in the other coat.'],
+  ['Farah Haddad', 'Menu for the 14th', 'Lentils first, then the fish. Is anyone allergic?'],
+  ['Town hall', 'Water off on Tuesday', 'From nine to noon, the whole street.'],
+  ['Joaquín Ruiz', 'Rope', 'Sixty metres will do, the thin one.'],
+  ['Amara Obi', 'Tickets', 'I have all five. Meet at the east gate.'],
+  ['Lucía Prado', 'Re: Kitchen', 'The green one, then. I will call the painter.'],
+]
+
+// Scroll the list down: the word folds away and leaves the button round. Scroll up a little, and it
+// is back. It is blue here (`material="tinted"`, and its colour in `buttonClassName`).
+export default function Demo() {
+  return (
+    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <ul tabIndex={0} aria-label="Inbox" className="h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF]">
+        {mail.map(([from, subject, text]) => (
+          <li key={from} className="px-5 py-3 text-sm leading-5">
+            <span className="block text-base leading-6 font-semibold">{from}</span>
+            <span className="block">{subject}</span>
+            <span className="block truncate text-neutral-600 dark:text-neutral-400">{text}</span>
+          </li>
+        ))}
+      </ul>
+      <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-blue-600 text-white" />
+    </div>
+  )
+}
+```
+
+`extended` shows the label. Scrolled down, whether it is the page or the box the button floats over, the word folds away and leaves a round button; scrolled up, or at the top, it is back. `className` is the button's place: `absolute` keeps it in a frame of your own, as here, and `bottom-24` lifts it over a tab bar. Its colour goes in `buttonClassName`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | What it does: its name, and what it shows when `extended`. |
+| `icon` | `ReactNode` | — | An icon element. Default: a plus, which turns into a cross. |
+| `onClick` | `(event) => unknown` | — | The action, where there is one. Return a promise and the button waits for it. |
+| `actions` | `{ label; icon; onSelect?; disabled? }[]` | — | Several actions in place of one, the first nearest to the button. |
+| `open` | `boolean` | — | Whether the actions are out, when it is yours to keep. |
+| `defaultOpen` | `boolean` | `false` | Whether they are out at first. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs as they come out and go back in. |
+| `extended` | `boolean` | `false` | Shows the label beside the icon. |
+| `foldOnScroll` | `boolean` | `true` | Whether that label folds away while one scrolls down. |
+| `size` | `'sm' \| 'md'` | `'md'` | 44 or 56 px. The actions are 40 or 48 px tall. |
+| `position` | `'bottom-end' \| 'bottom-center' \| 'bottom-start'` | `'bottom-end'` | Where it stands along the bottom edge. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | `tinted` takes the colour of the `bg-*` class in `buttonClassName`. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | — | Clear glass: how much tint covers what lies behind (0–1). |
+| `pull` | `boolean` | `true` | Held and dragged, it follows the pointer a little way, as Button does. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: an icon of yours changes in 250 ms. Left out: the page's tempo. |
+| `disabled` | `boolean` | `false` | It cannot be pressed. |
+| `className` | `string` | — | On its place: `bottom-24`, `absolute`, a margin. |
+| `buttonClassName` | `string` | — | On the glass, and that of the actions: its colour. |
+| `…` | `button props` | — | Every other native prop goes to the button. |
+
+## Accessibility
+
+- With `actions` it is a menu button: Enter, Space and ↑ let them out with the focus on the nearest, ↓ on the furthest. ↑ and ↓ move, Home and End go to the ends, Escape takes them in and gives the focus back.
+- Pressed with a pointer, the focus stays on the button. Tab leaves and shuts them.
+- The label is its name whether it shows or not.
+- With reduced motion, and without WebGL2, the actions fade in where they stand.
+
+Source: https://liquidglass.onemorethink.dev/docs/floating-action-button
+
+# GlassCopyButton
+
+> Copies a text and says so on itself: its two sheets give way to a check that draws itself in, and two seconds later they are back.
+
+```tsx
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press one: its two sheets give way to a check that draws itself in, the word follows letter by
+// letter, and two seconds later both are back. The button keeps its width all the while.
+// Behind them, the Press demo's fine grid on the page's own colour, centred on the row: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center gap-3">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassCopyButton size="lg" value="https://tide.app/i/7QK2" label="Copy link" copiedLabel="Copied" />
+      <GlassCopyButton size="lg" iconOnly value="https://tide.app/i/7QK2" label="Copy link" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A link, a code, an address: anything one would otherwise select by hand.
+- A booking number in a sentence, pressed where it stands.
+
+**Not for**
+
+- Sending something to someone: use Button with the system's share sheet.
+- Another action whose success should show on the button: use Action Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/copy-button.json
+```
+
+> The glass one is a GlassButton, so Copy Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+
+<GlassCopyButton value={url} label="Copy link" />
+
+<GlassCopyButton variant="soft" size="sm" value={code} />
+
+<p>
+  Your booking is <GlassCopyButton variant="text" value="NX-4821" />.
+</p>
+
+<GlassCopyButton value={() => fetchInvite()} label="Copy invite" />
+```
+
+The button has room for both words from the start, so nothing beside it moves. A `value` can be a function that is called on the press, and may return a promise: a spinner shows if it takes more than a moment. On a page without https, where the browser has no clipboard for you, it copies in the old way.
+
+## Examples
+
+### In a panel, in a sentence, and refused
+
+```tsx
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+
+const steps = 'ssh deck@harbour.local\ncd ~/tides && git pull\npnpm start --port 4100'
+
+/** Stands in for a request that is turned down. */
+const invite = () => new Promise<string>((_, refuse) => setTimeout(() => refuse(new Error('403')), 900))
+
+// Top: `soft` in the head of a panel. Middle: `text`, where the code itself is what you press.
+// Bottom: a value that is fetched when you press, and refused, so the button says that it has not
+// copied anything.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6 text-neutral-900 dark:text-white">
+      <div className="overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+        <div className="flex items-center justify-between py-2 ps-4 pe-2">
+          <span className="text-[13px] font-medium text-neutral-600 dark:text-neutral-400">start.sh</span>
+          <GlassCopyButton variant="soft" size="sm" value={steps} />
+        </div>
+        <pre className="overflow-x-auto px-4 pb-4 font-mono text-[13px] leading-6">{steps}</pre>
+      </div>
+      <p className="text-[15px] leading-6 text-pretty">
+        Your booking is <GlassCopyButton variant="text" value="NX-4821" className="font-mono" />. Show it to Eleni at the blue door, or give her your phone number, <GlassCopyButton variant="text" value="+306900000000">690 000 0000</GlassCopyButton>.
+      </p>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-[15px]">Invite for a guest</span>
+        <GlassCopyButton value={invite} label="Copy invite" errorLabel="Not allowed" />
+      </div>
+    </div>
+  )
+}
+```
+
+Inside something that is glass or a panel already, take `soft`: a quiet fill, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| (() => string \| Promise<string>)` | — | The text to copy, or a function that gives it when the button is pressed. |
+| `variant` | `'glass' \| 'soft' \| 'text'` | `'glass'` | On the page, inside another surface, or the text itself. |
+| `label` | `string` | `'Copy'` | What it says, and its name. |
+| `copiedLabel` | `string` | `'Copied'` | What it says once the text is copied. |
+| `errorLabel` | `string` | `'Not copied'` | What it says when it could not be. |
+| `iconOnly` | `boolean` | `false` | The icon alone, in a square; the labels are for a screen reader then. |
+| `children` | `ReactNode` | — | With `text`: the words to show, when they are not the value. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it. |
+| `resetAfter` | `number` | `2000` | How long it says so (ms). |
+| `onCopied` | `(text: string) => void` | — | Runs with the text once it is copied. |
+| `onCopyError` | `(error: unknown) => void` | — | Runs with the reason when it could not be. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | With `glass`: `tinted` takes the colour of your own `bg-*` class. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | With `glass`: which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | — | With `glass`: how much tint covers what lies behind (0–1). |
+| `pull` | `boolean` | `true` | With `glass`: held and dragged, it follows the pointer a little way. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the words change in 250 ms. Left out: the page's tempo. |
+| `className` | `string` | — | On the button. |
+| `…` | `button props` | — | Every other native prop goes to the button. A press you prevent in `onClick` copies nothing. |
+
+## Accessibility
+
+- A native button whose name stays `label`. What has happened is said once, politely, by a status beside it.
+- With `text` the name is the label and the text: "Copy NX-4821".
+- Give each its own label where several stand on a page: "Copy link", "Copy code".
+- With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.
+
+Source: https://liquidglass.onemorethink.dev/docs/copy-button
+
 # GlassDropdownMenu
 
 > A menu of actions that swells out of the control that opens it as one body of glass: a button of its own, or a whole Button Group.

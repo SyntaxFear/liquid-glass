@@ -89,6 +89,11 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Preside | `GlassMenubar` | File, Edit, View along the top of an app in one body of glass; the glass of the open menu travels along the bar with the pointer and takes each menu's size, and the bar folds into one menu where its words do not fit. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Reorder | `GlassSortableList` | Rows put in order by hand, in a list, a row or a grid, and from one list to another: the one that is lifted rises as a pane of glass while the others make room. Mouse, touch and keyboard. No packages. |
 | Board | `GlassKanban` | Cards in columns, moved from one to the next by hand: the one that is lifted is glass and leans as it goes. Counts with a limit, columns that fold and move, one column at a time on a phone. No packages. |
+| Pin | `GlassToggle` | A button that stays down. Coloured glass floods it from where the press landed and runs back out where it is pressed again; its icon changes with it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Mode | `GlassToggleGroup` | Toggles that belong together in one body of glass: one of them or none, or several with `multiple`. Two pressed side by side are one shape. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Split | `GlassSplitButton` | The usual action, and its variations behind a chevron, in one body of glass: the list swells out of all of it. Busy while your promise runs; with `remember` the chosen variation takes the button's place. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Float | `GlassFloatingActionButton` | The one main action of a screen, over it at a corner. Several `actions` bud off it as droplets, one after another, and open into their words; an `extended` label folds away while the page is scrolled down. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Copy | `GlassCopyButton` | Copies a text and says so on itself: a check draws in where the two sheets were, or it says that it could not. Glass, a soft fill inside another surface, or the text itself. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

@@ -491,6 +491,41 @@ const ITEMS: RegistryItem[] = [
     description: 'Board: cards in columns that are moved from one to the next by mouse, touch or keyboard, the lifted one a pane of glass that leans as it goes; counts with a limit that turns orange, columns that fold and can be moved, and one column at a time on a phone (GlassSortableList included). No packages.',
     entries: [liquid('glass-kanban.tsx')],
   },
+  {
+    name: 'toggle',
+    title: 'GlassToggle',
+    description: 'Pin: a button that stays down (Bold, Mute, Favourite), flooded with coloured glass from where the press landed, its icon changing with it. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-toggle.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'toggle-group',
+    title: 'GlassToggleGroup',
+    description: 'Mode: toggles that belong together in one body of glass, one or none (align) or several at once (bold and italic); two pressed side by side are one shape. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-toggle-group.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'split-button',
+    title: 'GlassSplitButton',
+    description: 'Split: the usual action, and its variations behind a chevron, in one body of glass out of which the list swells; busy while a promise runs, and with remember it does what was chosen last. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-split-button.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'floating-action-button',
+    title: 'GlassFloatingActionButton',
+    description: 'Float: the one main action of a screen, over it at a corner; its word folds away as the page is scrolled down, and several actions bud off it as droplets that open into their words. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-floating-action-button.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'copy-button',
+    title: 'GlassCopyButton',
+    description: 'Copy: copies a text and says so on itself, a check drawing itself in where the two sheets were, or that it could not; as glass, as a soft fill inside another surface, or as the text itself. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-copy-button.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -4932,6 +4967,516 @@ const [cards, setCards] = useState([
     ],
   },
   {
+    slug: 'toggle',
+    group: 'components',
+    title: t('Toggle', 'Toggle'),
+    name: 'GlassToggle',
+    description: t(
+      'A button that stays down: Pin, Mute, Favourite. Coloured glass floods it from where the press landed, and runs back out where you press it again.',
+      'Basılı kalan bir buton: Sabitle, Sessize al, Favori. Renkli cam onu bastığın yerden kaplar ve yeniden bastığın yerde çekilir.',
+    ),
+    verb: t('Pin', 'Sabitle'),
+    signature: t('Press it near an edge: the colour comes from there, and the outline of the icon fills.', 'Kenarına yakın bas: renk oradan gelir, ikonun çizgisinin içi dolar.'),
+    hero: 'glass-toggle-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The state of a tool, or of the thing beside it: muted, pinned, a favourite.', 'Bir aracın ya da yanındaki şeyin durumu: sessizde, sabitlenmiş, favori.'),
+          t('Something that takes effect at once and is as easily taken back.', 'Hemen etkili olan ve aynı kolaylıkla geri alınan bir şey.'),
+        ],
+        avoid: [
+          t('A setting in a list of settings: use Switch.', 'Bir ayar listesindeki bir ayar: Switch kullan.'),
+          t('Several that belong together, such as bold and italic: use Toggle Group.', 'Kalın ve italik gibi birbirine ait birkaç tane: Toggle Group kullan.'),
+          t('Something that happens and is over: use Button.', 'Olup biten bir şey: Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'toggle' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the state, the keys, `aria-pressed`) comes from UI SDK\'s Toggle, so Toggle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (durum, tuşlar, `aria-pressed`) UI SDK\'nın Toggle\'ından gelir; bu yüzden Toggle `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+
+const [pinned, setPinned] = useState(false)
+
+<GlassToggle pressed={pinned} onPressedChange={setPinned} icon={<PinIcon />}>Pin</GlassToggle>
+
+<GlassToggle aria-label="Favourite" icon={<StarIcon />} pressedIcon={<StarIcon className="fill-current" />} />
+
+<GlassToggle tone="red" icon={<MicIcon />} pressedIcon={<MicOffIcon />}>Mute</GlassToggle>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is a Button, with its sizes, its swell and its light. Pressed, a second glass in the colour of `tone` spreads over it in a circle from the point of the press, in 320 ms, and goes back into the point of the next press in 200; a key starts it from the middle. `pressedIcon` takes the place of `icon` as anything does that changes inside glass. With no word the button is a square for its icon.',
+          'O bir Button\'dır: boyutları, şişmesi ve ışığı onundur. Basılınca `tone` renginde ikinci bir cam, basış noktasından çember olarak 320 ms içinde yayılır ve bir sonraki basışın noktasına 200 ms içinde çekilir; bir tuş onu ortadan başlatır. `pressedIcon`, camın içinde değişen her şey gibi `icon`\'un yerini alır. Sözcüğü yoksa buton, ikonu için bir karedir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-toggle-tones', title: t('Tones and sizes', 'Tonlar ve boyutlar') },
+      {
+        type: 'p',
+        text: t(
+          'The words on each tone can be read: white on blue, red and black, near black on green and orange. Keep the tones for what they say, and give the button the same name in both states, Mute and not Unmute: a screen reader adds whether it is pressed.',
+          'Her tonun üstündeki yazı okunur: mavi, kırmızı ve siyahta beyaz, yeşil ve turuncuda siyaha yakın. Tonları söyledikleri şeye sakla ve butona iki durumda da aynı adı ver, Sessizi aç değil Sessize al: basılı olup olmadığını ekran okuyucu ekler.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'pressed', type: 'boolean', description: t('Whether it is pressed, when it is yours to keep.', 'Durumu sen tutuyorsan, basılı olup olmadığı.') },
+          { name: 'defaultPressed', type: 'boolean', default: 'false', description: t('Whether it is pressed at first, when it keeps that itself.', 'Durumunu kendisi tutarken başta basılı olup olmadığı.') },
+          { name: 'onPressedChange', type: '(pressed, details) => void', description: t('Runs with the new state. `details.cancel()` leaves it as it was.', 'Yeni durumla çalışır. `details.cancel()` onu olduğu gibi bırakır.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon element. Alone, the button is square and needs an `aria-label`.', 'Bir ikon öğesi. Tek başınaysa buton karedir ve bir `aria-label` ister.') },
+          { name: 'pressedIcon', type: 'ReactNode', default: 'icon', description: t('The icon while it is pressed.', 'Basılıyken görünen ikon.') },
+          { name: 'iconPosition', type: "'start' | 'end'", default: "'start'", description: t('The side of the word the icon stands on.', 'İkonun sözcüğün hangi yanında durduğu.') },
+          { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: t('The glass it takes while it is pressed. `neutral` is black on a light page and white on a dark one.', 'Basılıyken aldığı cam. `neutral`, açık sayfada siyah, koyu sayfada beyazdır.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('32, 40, 48 or 64 px tall, as Button.', 'Button gibi 32, 40, 48 ya da 64 px yükseklik.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed, and it keeps its state.', 'Soluktur ve durumunu korur.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass it is while it is up. Without it, the nearest `GlassSurfaceProvider` decides.', 'Basılı değilken hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', description: t('While it is up: how much tint covers what lies behind (0–1).', 'Basılı değilken: arkasındakini ne kadar ton örter (0–1).') },
+          { name: 'pull', type: 'boolean', default: 'true', description: t('Held and dragged, it follows the pointer a little way, as Button does.', 'Basılı tutulup çekilince Button gibi imleci biraz izler.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the icon changes in 250 ms. Left out: the page\'s tempo.', '`quick`: ikon 250 ms\'de değişir. Verilmezse sayfanın hızı.') },
+          { name: 'controller', type: 'ToggleController', description: t('Presses it from anywhere; made with `createToggleController()`.', 'Onu her yerden basar; `createToggleController()` ile yapılır.') },
+          { name: 'className', type: 'string', description: t('On the button: a width or corners of your own.', 'Butonun üzerinde: kendi genişliğin ya da köşelerin.') },
+          { name: '…', type: 'button props', description: t('Every other native prop goes to the button.', 'Diğer her yerel prop butona gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native button with `aria-pressed`: Space and Enter turn it.', '`aria-pressed` taşıyan yerel bir buton: Space ve Enter onu çevirir.'),
+          t('An icon alone needs an `aria-label`, or a Tooltip with `type="label"` around it.', 'Tek başına bir ikon, bir `aria-label` ya da çevresinde `type="label"` olan bir Tooltip ister.'),
+          t('Pressed is not said by colour alone where `pressedIcon` has another shape: an outline that fills, a line through it.', '`pressedIcon` başka bir biçimdeyse basılı olduğunu yalnız renk söylemez: içi dolan bir çizgi, üstünden geçen bir çizgi.'),
+          t('With reduced motion the colour fades in where it stands; without WebGL2 it is a plain frosted button that fills with the flat colour.', 'Hareketi azalt açıksa renk durduğu yerde belirir; WebGL2 yoksa düz renkle dolan, sade buzlu bir butondur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'toggle-group',
+    group: 'components',
+    title: t('Toggle Group', 'Toggle Group'),
+    name: 'GlassToggleGroup',
+    description: t(
+      'Toggles that belong together, in one body of glass. Any number of them stay down, or one, or none; two that are pressed side by side become one shape.',
+      'Birbirine ait toggle\'lar, tek bir cam gövdede. İstediğin kadarı, yalnızca biri ya da hiçbiri basılı kalır; yan yana basılı duran ikisi tek bir şekil olur.',
+    ),
+    verb: t('Mode', 'Kipe al'),
+    signature: t('Press Italic beside Bold, and the two fills join into one.', 'Kalın\'ın yanındaki İtalik\'e bas, iki dolgu birleşip tek olur.'),
+    hero: 'glass-toggle-group-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('How something is set, where several go together: bold and italic, the layers of a map, the days of a week.', 'Birkaçının birlikte olabildiği bir biçim: kalın ve italik, bir haritanın katmanları, haftanın günleri.'),
+          t('One of a few, or none of them: how a paragraph is aligned.', 'Birkaç seçenekten biri ya da hiçbiri: bir paragrafın hizası.'),
+        ],
+        avoid: [
+          t('Views of which one is always shown: use Tabs.', 'Biri hep görünen görünümler: Tabs kullan.'),
+          t('Actions that do not stay down: use Button Group.', 'Basılı kalmayan eylemler: Button Group kullan.'),
+          t('An answer in a form: use Radio Group or Checkbox, which are sent with it.', 'Bir formdaki cevap: onunla gönderilen Radio Group ya da Checkbox kullan.'),
+        ],
+      },
+      { type: 'install', item: 'toggle-group' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the value, the arrow keys, the one tab stop, ARIA) comes from UI SDK\'s Toggle Group, so Toggle Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (değer, ok tuşları, tek sekme durağı, ARIA) UI SDK\'nın Toggle Group\'undan gelir; bu yüzden Toggle Group `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
+
+const [style, setStyle] = useState(['bold'])
+const [align, setAlign] = useState<string | null>('left')
+
+<GlassToggleGroup multiple aria-label="Style" value={style} onValueChange={setStyle}>
+  <GlassToggleGroupItem value="bold" aria-label="Bold" icon={<BoldIcon />} />
+  <GlassToggleGroupItem value="italic" aria-label="Italic" icon={<ItalicIcon />} />
+</GlassToggleGroup>
+
+<GlassToggleGroup aria-label="Align" value={align} onValueChange={setAlign}>
+  <GlassToggleGroupItem value="left" aria-label="Left" icon={<AlignLeftIcon />} />
+  <GlassToggleGroupItem value="center" aria-label="Centre" icon={<AlignCenterIcon />} />
+</GlassToggleGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `multiple` the value is an array, in the order the items stand in; without it, one item\'s value, or `null` once it is pressed again (`deselectable={false}` keeps one down). The body is Button Group\'s: point at any item and all of it swells. A pressed item has a fill in the glass, which floods it from the press as Toggle\'s does. Two next to each other lose the corners that face each other, in a row and in a stack.',
+          '`multiple` ile değer, öğelerin durduğu sırayla bir dizidir; onsuz tek bir öğenin değeridir ya da ona yeniden basılınca `null` (`deselectable={false}` birini basılı tutar). Gövde Button Group\'unkidir: bir öğenin üstüne gel, hepsi birden şişer. Basılı öğenin camda bir dolgusu vardır ve Toggle\'daki gibi basış noktasından yayılır. Yan yana ikisi, birbirine bakan köşelerini kaybeder; sırada da, dikey dizilişte de.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-toggle-group-vertical', title: t('A stack, words, sizes', 'Dikey diziliş, sözcükler, boyutlar') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="vertical"` stacks them, and ↑ and ↓ move through them then. An item takes an `icon`, a word or both; a Tooltip can go round one that is an icon. In a Button Group of groups it stands as one more body, and the arrow keys go on into it.',
+          '`orientation="vertical"` onları üst üste dizer; o zaman ↑ ve ↓ gezdirir. Bir öğe bir `icon`, bir sözcük ya da ikisini birden alır; yalnızca ikon olanın çevresine bir Tooltip konabilir. Gruplardan oluşan bir Button Group içinde bir gövde daha olarak durur ve ok tuşları içine doğru devam eder.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('Several can be pressed at once: the value is then an array.', 'Aynı anda birkaçı basılı olabilir: değer o zaman bir dizidir.') },
+          { name: 'value', type: 'V | null, V[]', description: t('What is pressed, when it is yours to keep. `null`: none.', 'Sen tutuyorsan neyin basılı olduğu. `null`: hiçbiri.') },
+          { name: 'defaultValue', type: 'V | null, V[]', description: t('What is pressed at first, when the group keeps it itself.', 'Grup kendisi tutarken başta basılı olan.') },
+          { name: 'onValueChange', type: '(value) => void', description: t('Runs with the new value.', 'Yeni değerle çalışır.') },
+          { name: 'deselectable', type: 'boolean', default: 'true', description: t('Without `multiple`: whether pressing the pressed one lets it go.', '`multiple` yokken: basılı olana basmanın onu bırakıp bırakmadığı.') },
+          { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: t('The colour of what is pressed, as Toggle\'s.', 'Toggle\'daki gibi, basılı olanın rengi.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Button Group\'s sizes: items of 28, 32 or 40 px.', 'Button Group\'un boyutları: 28, 32 ya da 40 px öğeler.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side, or stacked.', 'Yan yana ya da üst üste.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('No item can be pressed. The arrow keys still reach them.', 'Hiçbir öğeye basılamaz. Ok tuşları yine ulaşır.') },
+          { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys go on from the last item to the first.', 'Ok tuşlarının son öğeden ilkine geçip geçmediği.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the body is. Without it, the nearest `GlassSurfaceProvider` decides.', 'Gövdenin hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', description: t('How much tint covers what lies behind (0–1).', 'Arkasındakini ne kadar ton örter (0–1).') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: an icon changes in 250 ms. Left out: the page\'s tempo.', '`quick`: bir ikon 250 ms\'de değişir. Verilmezse sayfanın hızı.') },
+          { name: 'controller', type: 'ToggleGroupController', description: t('Presses items from anywhere; made with `createToggleGroupController()`.', 'Öğeleri her yerden basar; `createToggleGroupController()` ile yapılır.') },
+          { name: 'className', type: 'string', description: t('On the body: its place, or corners of your own.', 'Gövdenin üzerinde: yeri ya da kendi köşelerin.') },
+          { name: 'GlassToggleGroupItem value', type: 'string', description: t('What it adds to the group\'s value.', 'Grubun değerine eklediği.') },
+          { name: 'GlassToggleGroupItem icon', type: 'ReactNode', description: t('An icon before the word. Alone, the item is square and needs an `aria-label`.', 'Sözcükten önce bir ikon. Tek başınaysa öğe karedir ve bir `aria-label` ister.') },
+          { name: 'GlassToggleGroupItem pressedIcon', type: 'ReactNode', default: 'icon', description: t('The icon while it is pressed.', 'Basılıyken görünen ikon.') },
+          { name: 'GlassToggleGroupItem disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed.', 'Ona basılamaz.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `group` of native buttons, each with `aria-pressed`. Give the group an `aria-label`.', 'Her biri `aria-pressed` taşıyan yerel butonlardan bir `group`. Gruba bir `aria-label` ver.'),
+          t('One tab stop: the arrow keys (turned round in right-to-left text), Home and End move, Space and Enter press.', 'Tek bir sekme durağı: ok tuşları (sağdan sola yazıda ters döner), Home ve End gezdirir, Space ve Enter basar.'),
+          t('On a fill the focus ring lies inside it, in the colour of the words, so it is seen on blue too.', 'Dolgunun üstünde odak halkası içeride, yazının rengindedir; böylece mavide de görünür.'),
+          t('With reduced motion a fill fades in where it stands; without WebGL2 the body is a plain frosted pill.', 'Hareketi azalt açıksa dolgu durduğu yerde belirir; WebGL2 yoksa gövde sade, buzlu bir haptır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'split-button',
+    group: 'components',
+    title: t('Split Button', 'Split Button'),
+    name: 'GlassSplitButton',
+    description: t(
+      'The usual action, and its variations behind a chevron. One body of glass with a hairline in it, and the list swells out of all of it.',
+      'Alışılmış eylem ve bir okun ardında onun çeşitleri. İçinden ince bir çizgi geçen tek bir cam gövde; liste onun tamamından şişerek çıkar.',
+    ),
+    verb: t('Split', 'Çatalla'),
+    signature: t('Press the long part and it is done; press the chevron and choose another way of doing it.', 'Uzun kısma bas, iş olur; oka bas, yapmanın başka bir yolunu seç.'),
+    hero: 'glass-split-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('One action people almost always want, with a few variations of the same: send, send later, send quietly.', 'İnsanların neredeyse hep istediği bir eylem ve aynısının birkaç çeşidi: gönder, sonra gönder, sessizce gönder.'),
+          t('A way of doing something that is chosen once and then used again and again: squash and merge.', 'Bir kez seçilip sonra tekrar tekrar kullanılan bir yapma biçimi: squash and merge.'),
+        ],
+        avoid: [
+          t('Actions that have nothing to do with each other: use Button Group.', 'Birbiriyle ilgisi olmayan eylemler: Button Group kullan.'),
+          t('A button that only opens a list, with no usual action: use Dropdown Menu.', 'Alışılmış bir eylemi olmayan, yalnızca liste açan bir buton: Dropdown Menu kullan.'),
+          t('An action done once, whose success should show on the button: use Action Button.', 'Bir kez yapılan ve başarısı butonda görünmesi gereken bir eylem: Action Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'split-button' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the menu, its keys, the focus, ARIA) comes from UI SDK\'s Menu and Toolbar, so Split Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (menü, tuşları, odak, ARIA) UI SDK\'nın Menu ve Toolbar\'ından gelir; bu yüzden Split Button `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+
+<GlassSplitButton
+  aria-label="Send"
+  actions={[
+    { value: 'now', label: 'Send', icon: <SendIcon /> },
+    { value: 'morning', label: 'Send tomorrow at 9:00', icon: <ClockIcon /> },
+    { value: 'quiet', label: 'Send without a sound', icon: <BellOffIcon /> },
+  ]}
+  onAction={(value) => send(message, value)}
+  pendingLabel="Sending"
+  menuLabel="Other ways to send"
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon\'s place, `pendingLabel` the label\'s, and neither part takes a press.',
+          '`actions` içindeki ilki alışılmış olandır ve butonda durur; ötekiler listededir ve birine basmak onu hemen yapar. `onAction`\'dan bir promise döndür, buton sonuçlanana kadar meşgul kalır: ikonun yerini dönen çizgiler, etiketin yerini `pendingLabel` alır ve iki kısım da basış kabul etmez.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-split-button-remember', title: t('One that remembers', 'Hatırlayan bir buton') },
+      {
+        type: 'p',
+        text: t(
+          'With `remember` the list says which action the button does: choosing there changes the button, letter by letter, and does nothing yet, so a merge is never one slip away. `value` and `onValueChange` keep the choice where you want it, in the person\'s settings for instance. A `description` tells the rows apart. `material="tinted"` with a `bg-*` class colours the button, and the list with it.',
+          '`remember` ile liste, butonun hangi eylemi yapacağını söyler: orada seçmek butonu harf harf değiştirir ve henüz bir şey yapmaz; böylece bir merge yanlış bir basış kadar yakın olmaz. `value` ve `onValueChange` seçimi istediğin yerde tutar, örneğin kişinin ayarlarında. `description` satırları birbirinden ayırır. Bir `bg-*` sınıfıyla birlikte `material="tinted"` butonu, onunla da listeyi boyar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'actions', type: '{ value; label; icon?; description?; destructive?; disabled? }[]', description: t('The usual action first, then its variations. `destructive` makes a row red.', 'Önce alışılmış eylem, sonra çeşitleri. `destructive` satırı kırmızı yapar.') },
+          { name: 'onAction', type: '(value) => unknown', description: t('Does the action with this value. Return a promise and the button is busy until it settles.', 'Bu değerdeki eylemi yapar. Promise döndürürsen buton sonuçlanana kadar meşgul kalır.') },
+          { name: 'remember', type: 'boolean', default: 'false', description: t('The list says which action the button does, and does none itself.', 'Liste butonun hangi eylemi yapacağını söyler, kendisi bir şey yapmaz.') },
+          { name: 'value', type: 'V', description: t('With `remember`: the action the button does, when it is yours to keep.', '`remember` ile: sen tutuyorsan butonun yaptığı eylem.') },
+          { name: 'defaultValue', type: 'V', default: 'actions[0].value', description: t('With `remember`: the action it does at first.', '`remember` ile: başta yaptığı eylem.') },
+          { name: 'onValueChange', type: '(value) => void', description: t('With `remember`: runs with the new choice.', '`remember` ile: yeni seçimle çalışır.') },
+          { name: 'pendingLabel', type: 'string', description: t('What the button says while it is busy, and what a screen reader hears. Default: its label.', 'Butonun meşgulken söylediği ve ekran okuyucunun duyduğu. Varsayılan: etiketi.') },
+          { name: 'menuLabel', type: 'string', default: "'More options'", description: t('What a screen reader says for the chevron. Write it in the page\'s language.', 'Ekran okuyucunun ok için söylediği. Sayfanın dilinde yaz.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Button Group.', 'Button Group gibi 32, 40 ya da 48 px yükseklik.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('`tinted` takes the colour of the `bg-*` class in `className`.', '`tinted`, `className` içindeki `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', description: t('Clear glass: how much tint covers what lies behind (0–1).', 'Berrak cam: arkasındakini ne kadar ton örter (0–1).') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Neither part can be pressed.', 'İki kısma da basılamaz.') },
+          { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: t('The side the list opens on. It flips when there is no room.', 'Listenin açıldığı yan. Yer yoksa karşıya geçer.') },
+          { name: 'align', type: "'start' | 'center' | 'end'", default: "'center'", description: t('How the list lines up with the button.', 'Listenin butonla nasıl hizalandığı.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the list opens in 250 ms and shuts in 200. Left out: the page\'s tempo.', '`quick`: liste 250 ms\'de açılır, 200 ms\'de kapanır. Verilmezse sayfanın hızı.') },
+          { name: 'className', type: 'string', description: t('On the body: its place, its width, its colour with `tinted`.', 'Gövdenin üzerinde: yeri, genişliği, `tinted` ile rengi.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A toolbar of two buttons with one tab stop: ← and → go between them. Give it an `aria-label`.', 'Tek sekme durağı olan, iki butonlu bir araç çubuğu: ← ve → aralarında gezdirir. Ona bir `aria-label` ver.'),
+          t('The chevron is a menu button with a name of its own (`menuLabel`): ↓, Enter and Space open the list, Escape shuts it and the focus is back on the chevron. With `remember` its rows are radio items, and the one in use is checked.', 'Ok, kendi adı olan (`menuLabel`) bir menü butonudur: ↓, Enter ve Space listeyi açar, Escape kapatır ve odak oka döner. `remember` ile satırlar radyo öğesidir; kullanılan işaretlidir.'),
+          t('Busy, the button keeps the focus, has `aria-busy`, and a status says `pendingLabel`.', 'Meşgulken buton odağı korur, `aria-busy` taşır ve bir durum mesajı `pendingLabel`\'ı söyler.'),
+          t('Without WebGL2 it is a plain frosted pill and list.', 'WebGL2 yoksa sade, buzlu bir hap ve listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'floating-action-button',
+    group: 'components',
+    title: t('Floating Action Button', 'Floating Action Button'),
+    name: 'GlassFloatingActionButton',
+    description: t(
+      'The one main action of a screen, floating over it at a corner. With several, they bud off the button as droplets, one after another, and open into their words.',
+      'Ekranın tek ana eylemi, onun üstünde bir köşede yüzer. Birkaç tane varsa butondan damla damla, birbiri ardına ayrılır ve sözcüklerine açılırlar.',
+    ),
+    verb: t('Float', 'Yüzdür'),
+    signature: t('Press the plus: it turns into a cross, and the actions come away from it like drops from a tap.', 'Artıya bas: çarpıya döner ve eylemler musluktan düşen damlalar gibi ondan ayrılır.'),
+    hero: 'glass-floating-action-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('What people come to a screen to do, whatever they have scrolled to: write, add, scan.', 'İnsanların, nereye kaydırmış olursa olsun, ekrana yapmaya geldiği şey: yaz, ekle, tara.'),
+          t('Two to five ways of the same: add a photo, a note, a place.', 'Aynı işin iki ila beş yolu: fotoğraf, not, yer ekle.'),
+        ],
+        avoid: [
+          t('Going from one part of an app to another: use Tab Bar.', 'Uygulamanın bir bölümünden ötekine gitmek: Tab Bar kullan.'),
+          t('An action that belongs to one part of the page: put a Button there.', 'Sayfanın tek bir kısmına ait bir eylem: oraya bir Button koy.'),
+          t('More than one on a screen.', 'Bir ekranda birden fazlası.'),
+        ],
+      },
+      { type: 'install', item: 'floating-action-button' },
+      {
+        type: 'note',
+        text: t(
+          'The button and the droplets are GlassButtons, so Floating Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Buton ve damlalar birer GlassButton\'dır; bu yüzden Floating Action Button `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+
+<GlassFloatingActionButton label="New trip" onClick={create} />
+
+<GlassFloatingActionButton
+  label="Add"
+  material="tinted"
+  buttonClassName="bg-blue-600 text-white"
+  actions={[
+    { label: 'Photo', icon: <CameraIcon />, onSelect: takePhoto },
+    { label: 'Note', icon: <NoteIcon />, onSelect: writeNote },
+    { label: 'Place', icon: <PinIcon />, onSelect: addPlace },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It stands 16 px from the end and the bottom of the screen, or further where a phone\'s home bar asks for it. The droplets are made of the button\'s glass: they leave it on the engine\'s spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. The page is not dimmed and can be used; a press on it takes them back in and does what it does.',
+          'Ekranın sonundan ve altından 16 px uzakta durur; telefonun ana ekran çubuğu isterse daha uzakta. Damlalar butonun camındandır: motorun damla yayıyla ayrılır, değdikleri sürece ona ve birbirlerine kaynaşmış kalır ve yerlerine yaklaşınca sözcüklerine açılırlar. En uzağa giden önce çıkar, böylece hiçbiri ötekinin önüne geçmez. Sayfa kararmaz ve kullanılabilir; sayfaya bir basış hem onları geri alır hem de işini yapar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-floating-action-button-extended', title: t('With its word', 'Sözcüğüyle') },
+      {
+        type: 'p',
+        text: t(
+          '`extended` shows the label. Scrolled down, whether it is the page or the box the button floats over, the word folds away and leaves a round button; scrolled up, or at the top, it is back. `className` is the button\'s place: `absolute` keeps it in a frame of your own, as here, and `bottom-24` lifts it over a tab bar. Its colour goes in `buttonClassName`.',
+          '`extended` etiketi gösterir. Aşağı kaydırınca, kayan ister sayfa ister butonun üstünde yüzdüğü kutu olsun, sözcük katlanır ve geriye yuvarlak bir buton kalır; yukarı kaydırınca ya da en üstte geri gelir. `className` butonun yeridir: `absolute` onu buradaki gibi kendi çerçevende tutar, `bottom-24` bir sekme çubuğunun üstüne kaldırır. Rengi `buttonClassName` içine yazılır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'label', type: 'string', description: t('What it does: its name, and what it shows when `extended`.', 'Ne yaptığı: adı ve `extended` iken gösterdiği.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon element. Default: a plus, which turns into a cross.', 'Bir ikon öğesi. Varsayılan: çarpıya dönen bir artı.') },
+          { name: 'onClick', type: '(event) => unknown', description: t('The action, where there is one. Return a promise and the button waits for it.', 'Tek eylem varsa o eylem. Promise döndürürsen buton onu bekler.') },
+          { name: 'actions', type: '{ label; icon; onSelect?; disabled? }[]', description: t('Several actions in place of one, the first nearest to the button.', 'Tek eylem yerine birkaçı; ilki butona en yakın olandır.') },
+          { name: 'open', type: 'boolean', description: t('Whether the actions are out, when it is yours to keep.', 'Sen tutuyorsan, eylemlerin dışarıda olup olmadığı.') },
+          { name: 'defaultOpen', type: 'boolean', default: 'false', description: t('Whether they are out at first.', 'Başta dışarıda olup olmadıkları.') },
+          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs as they come out and go back in.', 'Çıkarken ve geri girerken çalışır.') },
+          { name: 'extended', type: 'boolean', default: 'false', description: t('Shows the label beside the icon.', 'Etiketi ikonun yanında gösterir.') },
+          { name: 'foldOnScroll', type: 'boolean', default: 'true', description: t('Whether that label folds away while one scrolls down.', 'Aşağı kaydırırken o etiketin katlanıp katlanmadığı.') },
+          { name: 'size', type: "'sm' | 'md'", default: "'md'", description: t('44 or 56 px. The actions are 40 or 48 px tall.', '44 ya da 56 px. Eylemler 40 ya da 48 px yüksekliktedir.') },
+          { name: 'position', type: "'bottom-end' | 'bottom-center' | 'bottom-start'", default: "'bottom-end'", description: t('Where it stands along the bottom edge.', 'Alt kenar boyunca nerede durduğu.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('`tinted` takes the colour of the `bg-*` class in `buttonClassName`.', '`tinted`, `buttonClassName` içindeki `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', description: t('Clear glass: how much tint covers what lies behind (0–1).', 'Berrak cam: arkasındakini ne kadar ton örter (0–1).') },
+          { name: 'pull', type: 'boolean', default: 'true', description: t('Held and dragged, it follows the pointer a little way, as Button does.', 'Basılı tutulup çekilince Button gibi imleci biraz izler.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: an icon of yours changes in 250 ms. Left out: the page\'s tempo.', '`quick`: kendi ikonun 250 ms\'de değişir. Verilmezse sayfanın hızı.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed.', 'Ona basılamaz.') },
+          { name: 'className', type: 'string', description: t('On its place: `bottom-24`, `absolute`, a margin.', 'Yerinin üzerinde: `bottom-24`, `absolute`, bir kenar boşluğu.') },
+          { name: 'buttonClassName', type: 'string', description: t('On the glass, and that of the actions: its colour.', 'Camın ve eylemlerin camının üzerinde: rengi.') },
+          { name: '…', type: 'button props', description: t('Every other native prop goes to the button.', 'Diğer her yerel prop butona gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('With `actions` it is a menu button: Enter, Space and ↑ let them out with the focus on the nearest, ↓ on the furthest. ↑ and ↓ move, Home and End go to the ends, Escape takes them in and gives the focus back.', '`actions` ile bir menü butonudur: Enter, Space ve ↑ onları çıkarır ve odağı en yakındakine, ↓ en uzaktakine verir. ↑ ve ↓ gezdirir, Home ve End uçlara gider, Escape onları içeri alır ve odağı geri verir.'),
+          t('Pressed with a pointer, the focus stays on the button. Tab leaves and shuts them.', 'İşaretçiyle basılınca odak butonda kalır. Tab çıkar ve onları kapatır.'),
+          t('The label is its name whether it shows or not.', 'Etiket görünse de görünmese de butonun adıdır.'),
+          t('With reduced motion, and without WebGL2, the actions fade in where they stand.', 'Hareketi azalt açıksa ve WebGL2 yoksa eylemler durdukları yerde belirir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'copy-button',
+    group: 'components',
+    title: t('Copy Button', 'Copy Button'),
+    name: 'GlassCopyButton',
+    description: t(
+      'Copies a text and says so on itself: its two sheets give way to a check that draws itself in, and two seconds later they are back.',
+      'Bir metni kopyalar ve bunu kendi üstünde söyler: iki yaprağı, kendini çizen bir onay işaretine yer verir ve iki saniye sonra geri gelir.',
+    ),
+    verb: t('Copy', 'Kopyala'),
+    signature: t('Copied only when it was: if the text could not be copied, the button says that instead.', 'Yalnızca gerçekten kopyalanınca Kopyalandı der: metin kopyalanamadıysa buton onu söyler.'),
+    hero: 'glass-copy-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A link, a code, an address: anything one would otherwise select by hand.', 'Bir bağlantı, bir kod, bir adres: yoksa elle seçilecek her şey.'),
+          t('A booking number in a sentence, pressed where it stands.', 'Bir cümlenin içinde, durduğu yerde basılan bir rezervasyon numarası.'),
+        ],
+        avoid: [
+          t('Sending something to someone: use Button with the system\'s share sheet.', 'Birine bir şey göndermek: sistemin paylaşım sayfasıyla Button kullan.'),
+          t('Another action whose success should show on the button: use Action Button.', 'Başarısı butonda görünmesi gereken başka bir eylem: Action Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'copy-button' },
+      {
+        type: 'note',
+        text: t(
+          'The glass one is a GlassButton, so Copy Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Cam olanı bir GlassButton\'dır; bu yüzden Copy Button `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+
+<GlassCopyButton value={url} label="Copy link" />
+
+<GlassCopyButton variant="soft" size="sm" value={code} />
+
+<p>
+  Your booking is <GlassCopyButton variant="text" value="NX-4821" />.
+</p>
+
+<GlassCopyButton value={() => fetchInvite()} label="Copy invite" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The button has room for both words from the start, so nothing beside it moves. A `value` can be a function that is called on the press, and may return a promise: a spinner shows if it takes more than a moment. On a page without https, where the browser has no clipboard for you, it copies in the old way.',
+          'Butonun baştan iki sözcüğe de yeri vardır, böylece yanındaki hiçbir şey kıpırdamaz. `value`, basınca çağrılan bir fonksiyon olabilir ve promise döndürebilir: bir andan uzun sürerse dönen çizgiler görünür. Tarayıcının sana pano vermediği, https\'siz bir sayfada eski yolla kopyalar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-copy-button-places', title: t('In a panel, in a sentence, and refused', 'Bir panelde, bir cümlede ve reddedilince') },
+      {
+        type: 'p',
+        text: t(
+          'Inside something that is glass or a panel already, take `soft`: a quiet fill, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.',
+          'Zaten cam ya da panel olan bir şeyin içinde `soft` kullan: sakin bir dolgu, cam üstüne cam asla. `text`, metnin kendisini buton yapar; `children` onu kopyalanandan başka türlü gösterir, buradaki telefon numarası gibi. Değer alınamazsa ya da tarayıcı izin vermezse buton `errorLabel`\'ı söyler ve `onCopyError` nedenini alır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string | (() => string | Promise<string>)', description: t('The text to copy, or a function that gives it when the button is pressed.', 'Kopyalanacak metin ya da butona basılınca onu veren bir fonksiyon.') },
+          { name: 'variant', type: "'glass' | 'soft' | 'text'", default: "'glass'", description: t('On the page, inside another surface, or the text itself.', 'Sayfada, başka bir yüzeyin içinde ya da metnin kendisi.') },
+          { name: 'label', type: 'string', default: "'Copy'", description: t('What it says, and its name.', 'Söylediği ve adı.') },
+          { name: 'copiedLabel', type: 'string', default: "'Copied'", description: t('What it says once the text is copied.', 'Metin kopyalanınca söylediği.') },
+          { name: 'errorLabel', type: 'string', default: "'Not copied'", description: t('What it says when it could not be.', 'Kopyalanamayınca söylediği.') },
+          { name: 'iconOnly', type: 'boolean', default: 'false', description: t('The icon alone, in a square; the labels are for a screen reader then.', 'Kare içinde yalnızca ikon; etiketler o zaman ekran okuyucu içindir.') },
+          { name: 'children', type: 'ReactNode', description: t('With `text`: the words to show, when they are not the value.', '`text` ile: değerin kendisi değilse gösterilecek sözcükler.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it.', '32, 40 ya da 48 px yükseklik; `soft` 28, 32 ya da 40. `text` çevresindeki yazı kadardır.') },
+          { name: 'resetAfter', type: 'number', default: '2000', description: t('How long it says so (ms).', 'Bunu ne kadar süre söylediği (ms).') },
+          { name: 'onCopied', type: '(text: string) => void', description: t('Runs with the text once it is copied.', 'Metin kopyalanınca onunla çalışır.') },
+          { name: 'onCopyError', type: '(error: unknown) => void', description: t('Runs with the reason when it could not be.', 'Kopyalanamayınca nedeniyle çalışır.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('With `glass`: `tinted` takes the colour of your own `bg-*` class.', '`glass` ile: `tinted` kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('With `glass`: which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.', '`glass` ile: hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', description: t('With `glass`: how much tint covers what lies behind (0–1).', '`glass` ile: arkasındakini ne kadar ton örter (0–1).') },
+          { name: 'pull', type: 'boolean', default: 'true', description: t('With `glass`: held and dragged, it follows the pointer a little way.', '`glass` ile: basılı tutulup çekilince imleci biraz izler.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the words change in 250 ms. Left out: the page\'s tempo.', '`quick`: sözcükler 250 ms\'de değişir. Verilmezse sayfanın hızı.') },
+          { name: 'className', type: 'string', description: t('On the button.', 'Butonun üzerinde.') },
+          { name: '…', type: 'button props', description: t('Every other native prop goes to the button. A press you prevent in `onClick` copies nothing.', 'Diğer her yerel prop butona gider. `onClick` içinde engellediğin bir basış hiçbir şey kopyalamaz.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native button whose name stays `label`. What has happened is said once, politely, by a status beside it.', 'Adı hep `label` kalan yerel bir buton. Olan biten, yanındaki bir durum mesajıyla bir kez, sözü kesmeden söylenir.'),
+          t('With `text` the name is the label and the text: "Copy NX-4821".', '`text` ile ad, etiket ve metindir: "Copy NX-4821".'),
+          t('Give each its own label where several stand on a page: "Copy link", "Copy code".', 'Bir sayfada birkaç tane varsa her birine kendi etiketini ver: "Bağlantıyı kopyala", "Kodu kopyala".'),
+          t('With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.', 'Hareketi azalt açıksa onay işareti hemen oradadır; WebGL2 yoksa sade, buzlu bir butondur.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'dropdown-menu',
     tempo: true,
     group: 'components',
@@ -8322,6 +8867,53 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.14.0',
+    date: '2026-12-24',
+    title: t('Toggle, Toggle Group, Split Button, Floating Action Button and Copy Button.', 'Toggle, Toggle Group, Split Button, Floating Action Button ve Copy Button.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'toggle',
+        text: t(
+          'Toggle is a button that stays down. Coloured glass floods it from where the press landed, its icon fills, and the next press takes the colour back out at its own point.',
+          'Toggle, basılı kalan bir butondur. Renkli cam onu bastığın yerden kaplar, ikonunun içi dolar; bir sonraki basış rengi kendi noktasından geri alır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'toggle-group',
+        text: t(
+          'Toggle Group holds toggles that belong together in one body of glass: one of them, none, or several with `multiple`. Two pressed side by side join into one shape.',
+          'Toggle Group, birbirine ait toggle\'ları tek bir cam gövdede tutar: biri, hiçbiri ya da `multiple` ile birkaçı. Yan yana basılı duran ikisi tek bir şekilde birleşir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'split-button',
+        text: t(
+          'Split Button does the usual action, and lets the variations of it out of its whole body behind a chevron. With `remember` the one you choose there takes the button\'s place.',
+          'Split Button alışılmış eylemi yapar; çeşitlerini ise bir okun ardında bütün gövdesinden çıkarır. `remember` ile orada seçtiğin butonun yerine geçer.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'floating-action-button',
+        text: t(
+          'Floating Action Button is the one main action of a screen, over it at a corner. Several actions bud off it as droplets of its glass and open into their words; its own word folds away while the page is scrolled down.',
+          'Floating Action Button ekranın tek ana eylemidir ve onun üstünde bir köşede durur. Birkaç eylem, camından damlalar olarak ayrılır ve sözcüklerine açılır; kendi sözcüğü sayfa aşağı kaydırılırken katlanır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'copy-button',
+        text: t(
+          'Copy Button copies a text and says so on itself, or says that it could not. It is glass on the page, a soft fill inside another surface, or the text itself in a sentence.',
+          'Copy Button bir metni kopyalar ve bunu kendi üstünde söyler; kopyalayamadıysa onu söyler. Sayfada camdır, başka bir yüzeyin içinde sakin bir dolgu, bir cümlede ise metnin kendisi.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.13.0',
     date: '2026-12-24',
