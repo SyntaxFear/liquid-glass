@@ -43,19 +43,11 @@ const wellSizes = { sm: 18, md: 22, lg: 28 }
 /** The dot's radius (× the well). */
 const DOT = 0.19
 
-type ItemProps = { option: RadioOption; selected: boolean; disabled: boolean; well: number; color?: string; swell: number }
-
-/** One option: Checkbox's cap of glass over a round well, with a dot that grows in as it is chosen. */
-function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps) {
-  const id = useId()
-  const pressedRef = useRef(false)
-  const canvas = useGlassCap({
-    box: well,
+/** A radio's well under its cap of glass, with the dot that grows in: what goes in the button (GlassChoiceCard's too). */
+export function useRadioCap(cap: { box: number; on: boolean; pressed: () => boolean; swell: number; color?: string }) {
+  return useGlassCap({
+    ...cap,
     radius: 50,
-    on: selected,
-    pressed: () => pressedRef.current,
-    swell,
-    color,
     drawMark(ctx, progress, cx, cy, b) {
       if (progress <= 0.02) return
       ctx.beginPath()
@@ -69,6 +61,15 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
       </svg>
     ),
   })
+}
+
+type ItemProps = { option: RadioOption; selected: boolean; disabled: boolean; well: number; color?: string; swell: number }
+
+/** One option: Checkbox's cap of glass over a round well, with a dot that grows in as it is chosen. */
+function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps) {
+  const id = useId()
+  const pressedRef = useRef(false)
+  const canvas = useRadioCap({ box: well, on: selected, pressed: () => pressedRef.current, swell, color })
 
   return (
     <div className="inline-flex items-start gap-3">
