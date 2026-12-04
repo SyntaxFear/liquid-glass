@@ -94,6 +94,8 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Split | `GlassSplitButton` | The usual action, and its variations behind a chevron, in one body of glass: the list swells out of all of it. Busy while your promise runs; with `remember` the chosen variation takes the button's place. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Float | `GlassFloatingActionButton` | The one main action of a screen, over it at a corner. Several `actions` bud off it as droplets, one after another, and open into their words; an `extended` label folds away while the page is scrolled down. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Copy | `GlassCopyButton` | Copies a text and says so on itself: a check draws in where the two sheets were, or it says that it could not. Glass, a soft fill inside another surface, or the text itself. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Compose | `GlassRichTextEditor` | A text with headings, lists, quotes, links and marks, in Textarea's glass or on the page itself: a toolbar of glass, a bubble of tools over the selected words, Markdown as it is typed, clean HTML in and out; `GlassRichText` shows it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| React | `GlassEmojiPicker` | Every emoji by kind, search, skin tone and what is taken most, in a pane that swells out of a button; `GlassEmojiPanel` is the pane alone and `GlassReactionBar` six emoji in one pill of glass that swell under the pointer as in a dock. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

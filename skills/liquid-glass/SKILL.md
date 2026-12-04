@@ -92,6 +92,8 @@ One need, one component. They never overlap.
 | Split | One usual action with a few variations of the same: send, send later | `GlassSplitButton` | `split-button` |
 | Float | The one thing people come to a screen to do, always in reach at a corner, or two to five ways of it | `GlassFloatingActionButton` | `floating-action-button` |
 | Copy | A link, a code or an address to copy, with the result shown where it was pressed | `GlassCopyButton` | `copy-button` |
+| Compose | A text with form: a post, a report, a comment with links | `GlassRichTextEditor` | `rich-text-editor` |
+| React | An emoji for a text, a thing or a message | `GlassEmojiPicker`, `GlassReactionBar` | `emoji-picker` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -177,6 +179,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassSplitButton` | `glass-split-button` | `actions` (`{ value, label, icon?, description?, destructive?, disabled? }[]`, the usual one first), `onAction` (return a promise: busy meanwhile), `pendingLabel`, `menuLabel`, `remember` with `value` / `defaultValue` / `onValueChange` (the list then only chooses), `size`, `material`, `side`, `align`, an `aria-label` |
 | `GlassFloatingActionButton` | `glass-floating-action-button` | `label`, `icon`, `onClick`, or `actions` (`{ label, icon, onSelect?, disabled? }[]`) with `open` / `defaultOpen` / `onOpenChange`; `extended`, `foldOnScroll`, `size`, `position`, `material`; `className` is its place (`bottom-24`, `absolute`), `buttonClassName` its colour; one to a screen |
 | `GlassCopyButton` | `glass-copy-button` | `value` (a string, or a function that may return a promise), `variant` (`glass`, `soft` inside another surface, `text` in a sentence, with `children` to show it another way), `label`, `copiedLabel`, `errorLabel`, `iconOnly`, `size`, `resetAfter`, `onCopied`, `onCopyError` |
+| `GlassRichTextEditor` | `glass-rich-text-editor` | `value` / `defaultValue` / `onValueChange` (HTML, `''` when empty), `variant="plain"` for a page without glass under the text, `toolbar` (`false`, or your own row of `GlassRichTextEditorTool` in a GlassButtonGroup; `useGlassRichTextEditor()` for your own button: `insertText`, `run`), `bubble`, `maxLength` (with a count), `rows` / `maxRows`, `size`, `readOnly`, `labels`; in a GlassField or with an `aria-label`. Show saved HTML with `<GlassRichText html>`, which cleans it: never with `dangerouslySetInnerHTML` |
+| `GlassEmojiPicker` | `glass-emoji-picker` | `onEmojiSelect(emoji, { name })`, children (what the button shows) or `asChild` (your own button), `closeOnSelect`, `tone` / `defaultTone` / `onToneChange` (0 to 5), `storageKey` (`null` keeps nothing), `frequent`, `finalFocus`, `size`, `labels`; `GlassEmojiPanel` is the pane without its button; `GlassReactionBar`: `value` / `onValueChange` (`string` or `null`), `emojis`, `more={false}`, `size` |
 
 Every prop, with its default, is in `references/components.md`.
 
