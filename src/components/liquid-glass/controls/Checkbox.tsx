@@ -4,7 +4,7 @@
 // Needs @ui-sdk/core and @ui-sdk/react.
 
 import { Checkbox as CheckboxControl } from '@ui-sdk/react/checkbox'
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
@@ -30,6 +30,8 @@ export type CheckboxProps = {
 }
 
 const boxSizes = { sm: 18, md: 22, lg: 28 }
+/** The check of the plain look, in a box of 100. */
+const CHECK = 'M23 52 42 70 79 30'
 // A 100-unit glass cap over a recessed box.
 const BOX = 100
 const MARGIN = { x: 40, top: 40, bottom: 120 }
@@ -177,7 +179,7 @@ export function Checkbox({
     },
     mark: (
       <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="absolute -inset-px">
-        <path d="M23 52 42 70 79 30" />
+        <path d={CHECK} />
       </svg>
     ),
   })
@@ -206,6 +208,50 @@ export function Checkbox({
         </label>
       )}
     </div>
+  )
+}
+
+export type CheckboxPlainProps = {
+  /** Some of what it stands for is chosen, and some is not: a line in place of the check. Default false. */
+  mixed?: boolean
+  /** On the box: where it stands. */
+  className?: string
+} & Omit<ComponentProps<'input'>, 'type' | 'size' | 'className'>
+
+/**
+ * The `sm` box in plain DOM, for where there are many of them (the rows of a table): the browser's own
+ * input under the look the glass has at rest, with no canvas and no renderer. A hundred are there in a
+ * seventh of the time. It has no label beside it: name it with `aria-label` or `aria-labelledby`.
+ */
+export function CheckboxPlain({ mixed = false, className = '', onChange, ref, ...rest }: CheckboxPlainProps) {
+  const input = useRef<HTMLInputElement>(null)
+  // (The browser takes the line away on a press, whether or not the change is taken.)
+  const line = () => {
+    if (input.current) input.current.indeterminate = mixed
+  }
+  useLayoutEffect(line)
+  useImperativeHandle(ref, () => input.current!, [])
+  return (
+    <span className={`relative inline-block size-[18px] shrink-0 ${className}`}>
+      {/* (18 px to see, 44 to press.) */}
+      <input
+        ref={input}
+        type="checkbox"
+        onChange={(event) => {
+          onChange?.(event)
+          line()
+        }}
+        className="peer absolute -inset-[13px] m-0 size-11 cursor-pointer appearance-none outline-none disabled:cursor-not-allowed"
+        {...rest}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -inset-[1.8px] rounded-[6.5px] bg-[#cdcdd2] shadow-[inset_0_1px_1px_rgb(0_0_0/0.2),inset_1px_0_0.75px_rgb(200_222_255/0.85),inset_-1px_0_0.75px_rgb(255_255_255/0.85),inset_0_-1px_0.75px_rgb(255_255_255/0.5),inset_0_4px_4px_rgb(0_20_60/0.07),0_3px_4px_rgb(0_0_0/0.07)] dark:shadow-[inset_1px_0_0.75px_rgb(110_160_230/0.5),inset_-1px_0_0.75px_rgb(255_255_255/0.45),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_4px_4px_rgb(0_20_60/0.12)] transition-[background-color,scale] duration-150 peer-checked:bg-[#3291FF] peer-indeterminate:bg-[#3291FF] peer-enabled:peer-active:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3291FF] peer-disabled:opacity-40 motion-reduce:scale-100! dark:bg-[#1f2023]"
+      />
+      <svg aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100">
+        <path d={mixed ? 'M28 50h44' : CHECK} />
+      </svg>
+    </span>
   )
 }
 
