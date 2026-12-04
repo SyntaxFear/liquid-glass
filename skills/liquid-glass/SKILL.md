@@ -51,6 +51,10 @@ One need, one component. They never overlap.
 | Arrive | News that asks nothing, or offers one way back (saved, sent, Undo), and the outcome of something that took a moment | `GlassToaster` | `toast` |
 | Spin | A date or a time that is near and roughly known (send later, a reminder, a booking in the next weeks), on wheels | `GlassDateReel` | `date-reel` |
 | Turn | The one step that changes the whole screen (sign in, pay, open the product): the page turns behind a band of colour | `sweepPage` | `sweep` |
+| Trace | Where a page is among pages inside each other (folders, a shop, documentation) | `GlassBreadcrumb` | `breadcrumb` |
+| Page | The pages of a long list or table | `GlassPagination` | `pagination` |
+| Advance | A task in a few parts done in order (a checkout, a setup), or how far an order has come | `GlassStepper` | `stepper` |
+| Wait | Work that cannot say how far it has come: beside a word, in a row, or one large wait | `GlassSpinner` | `spinner` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -95,6 +99,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassToaster` | `glass-toast` | `GlassToaster` once near the root (`side`, `align`, `maxVisible`, `gather`, `title`, `labels`, `expanded`, `toaster`), then `toast()`, `toast.success` / `.info` / `.warning` / `.error` / `.loading`, `toast.promise()`, `toast.update()`, `toast.dismiss()`; `createToaster()`; for a toast of your own: `GlassToast` (`icon`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose` |
 | `GlassDateReel` | `glass-date-reel` | `mode` (`datetime`, `date`, `time`), `value` / `defaultValue` / `onValueChange` (ISO strings), `min`, `max`, `minuteStep`, `hourCycle`, `locale`, `unavailable`, `controller`, `name`; a Field's label or `aria-label` names it |
 | `sweepPage` | `glass-sweep` | A function: `sweepPage({ ...sweepFrom(control), work, change })` returns `false` when nothing can play (then call `change` yourself); `from` (`top`, `bottom`, `left`, `right`, `center`), `colors` (four hex from the back of the band's wake to its front: deep, vivid, light, pale; or `null`, the kit's palette); `pullPage(slider)` before a Slide to Confirm's sweep; defaults on `SWEEP` |
+| `GlassBreadcrumb` | `glass-breadcrumb` | `maxItems`, `variant` (`plain`, `glass`), `size`, `moreLabel`; `GlassBreadcrumbItem` (`href`, `icon`, `asChild` for a router's link); the last item is the page itself |
+| `GlassPagination` | `glass-pagination` | `pages` or `total` and `pageSize`, `page`, `defaultPage`, `onPageChange`, `getHref` (real links), `siblings`, `size`, `summary`, `pageLabel` |
+| `GlassStepper` | `glass-stepper` | `steps` (`value`, `label`, `description`, `done`, `error`, `disabled`), `value`, `onValueChange`, `orientation`, `linear`, `size`, `color`; `GlassStepperPanel` (`value`, `keepMounted`), `GlassStepperNext` (`onClick` may return `false` to stay) and `GlassStepperPrevious` (GlassButtons) |
+| `GlassSpinner` | `glass-spinner` | `variant` (`strokes`, `drop`), `size` (`xs` to `xl`), `label`, `showLabel`, `delay` |
 
 Every prop, with its default, is in `references/components.md`.
 
