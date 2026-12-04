@@ -26,6 +26,7 @@ import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { Glyph } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { COVERED, LABEL_OVER_TEXT } from './glass-tabs'
 
 export { createPaginationController } from '@ui-sdk/react/pagination'
 
@@ -64,10 +65,12 @@ const sizes: Record<GlassPaginationSize, { font: string; body: string; page: str
  * it, and the words between the arrows from it on.
  */
 const STEPS: [number, string, string][] = [
-  [420, '@max-[419px]:hidden', '@min-[420px]:sr-only'],
-  [520, '@max-[519px]:hidden', '@min-[520px]:sr-only'],
-  [640, '@max-[639px]:hidden', '@min-[640px]:sr-only'],
-  [800, '@max-[799px]:hidden', '@min-[800px]:sr-only'],
+  [420, '@max-[420px]:hidden', '@min-[420px]:sr-only'],
+  [520, '@max-[520px]:hidden', '@min-[520px]:sr-only'],
+  [640, '@max-[640px]:hidden', '@min-[640px]:sr-only'],
+  [800, '@max-[800px]:hidden', '@min-[800px]:sr-only'],
+  [1024, '@max-[1024px]:hidden', '@min-[1024px]:sr-only'],
+  [1280, '@max-[1280px]:hidden', '@min-[1280px]:sr-only'],
 ]
 
 /** The track the lens travels on is lit by the lens, not by the press under it, as in Tabs. */
@@ -103,7 +106,7 @@ function useSlide(items: PaginationState['items']) {
 }
 
 /** The numbers, in their body of glass. */
-function Pages({ state, size, surface, pageLabel, className }: { state: PaginationState; size: GlassPaginationSize; surface: GlassSurface; pageLabel: (page: number) => string; className: string }) {
+function Pages({ state, size, surface, disabled, pageLabel, className }: { state: PaginationState; size: GlassPaginationSize; surface: GlassSurface; disabled?: boolean; pageLabel: (page: number) => string; className: string }) {
   const list = useSlide(state.items)
   const frosted = surface !== 'liquid'
   // One slot for all: a circle, or as wide as the last page's number and the room at its sides.
@@ -111,11 +114,11 @@ function Pages({ state, size, surface, pageLabel, className }: { state: Paginati
   return (
     <div
       data-glass-host=""
-      className={`relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70' : 'bg-black/[0.05] dark:bg-white/[0.08]'} ${className}`}
+      className={`relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70' : `bg-black/[0.05] dark:bg-white/[0.08] ${COVERED}`} ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={surface} swell={false} optics={TRACK} />}
-      <GlassLens value={state.page} orientation="horizontal" options="[data-glass-page]" surface={surface} />
+      <GlassLens value={state.page} orientation="horizontal" disabled={disabled} options="[data-glass-page]" surface={surface} />
       <PaginationList ref={list} className="flex items-center gap-1">
         {state.items.map((item) => (
           <PaginationItem key={item} className="flex shrink-0 justify-center" style={slot}>
@@ -124,8 +127,12 @@ function Pages({ state, size, surface, pageLabel, className }: { state: Paginati
                 page={item}
                 aria-label={pageLabel(item)}
                 data-glass-page={item}
-                className={`relative inline-flex w-full cursor-pointer items-center justify-center rounded-full tabular-nums outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] aria-disabled:cursor-not-allowed ${sizes[size].page} ${
-                  frosted || item === state.page ? 'text-neutral-900 dark:text-white' : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                className={`relative inline-flex w-full cursor-pointer items-center justify-center rounded-full tabular-nums transition-colors duration-200 outline-none select-none [[data-glass-moving]_&]:transition-none focus-visible:ring-2 focus-visible:ring-[#3291FF] aria-disabled:cursor-not-allowed ${sizes[size].page} ${
+                  frosted
+                    ? 'text-neutral-900 dark:text-white'
+                    : item === state.page
+                    ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-600 dark:[[data-glass-traveling]_&]:text-neutral-400'
+                    : `text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ${LABEL_OVER_TEXT}`
                 }`}
               >
                 {item === state.page && (
@@ -188,13 +195,13 @@ export function GlassPagination({
         return (
           <>
             <PaginationPrevious render={button(previousLabel, 'chevron-left')} />
-            <Pages state={state} size={size} surface={surface} pageLabel={pageLabel} className={numbers} />
-            {/* As wide as its longest, so the arrows stand still. */}
-            <span className={`grid px-2 text-center font-medium text-neutral-900 tabular-nums dark:text-white ${s.font} ${words}`}>
-              <span aria-hidden className="invisible col-start-1 row-start-1">
+            <Pages state={state} size={size} surface={surface} disabled={options.disabled} pageLabel={pageLabel} className={numbers} />
+            {/* As wide as its longest, so the arrows stand still. (Each in the direction of its own words: "4 of 12" is English on an Arabic page too.) */}
+            <span className={`grid px-2 text-center font-medium text-neutral-900 tabular-nums group-data-[disabled]/pages:opacity-40 dark:text-white ${s.font} ${words}`}>
+              <span aria-hidden dir="auto" className="invisible col-start-1 row-start-1">
                 {summary(state.pageCount, state.pageCount)}
               </span>
-              <span aria-live="polite" className="col-start-1 row-start-1">
+              <span aria-live="polite" dir="auto" className="col-start-1 row-start-1">
                 {summary(state.page, state.pageCount)}
               </span>
             </span>

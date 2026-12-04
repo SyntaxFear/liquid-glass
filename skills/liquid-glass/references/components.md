@@ -784,6 +784,7 @@ Where the page has text behind the track, the track covers it and the labels tur
 | `highlightClassName` | `string` | `'bg-white dark:bg-neutral-700'` | Classes of the resting pill; its background is the lens colour. |
 | `GlassLens value` | `string \| number \| null` | — | Your own markup: the selected value; any change moves the lens. |
 | `GlassLens orientation` | `'horizontal' \| 'vertical'` | — | Drag axis. Omit to follow `aria-orientation` or the options' layout. |
+| `GlassLens options` | `string` | `'[role="radio"], [role="tab"]'` | CSS selector of the options, where they are neither radios nor tabs. |
 | `GlassLens disabled` | `boolean` | `false` | No lens; the highlight simply jumps. |
 
 ## Accessibility
@@ -1245,7 +1246,7 @@ With `getHref` the numbers and the arrows are real links: they open in a new tab
 
 - A `nav` named Pagination (`aria-label` renames it) with a list of pages; the current one is marked `aria-current="page"`, and the gaps are not read.
 - Each page is a stop of the Tab key. The focus stays on the page it was on while the row moves, and on an arrow that has come to its end.
-- With reduced motion, or without WebGL2, the pill jumps to the new page and nothing slides.
+- With reduced motion the pill jumps to the new page and nothing slides. Without WebGL2 only the pill jumps.
 
 Source: https://liquidglass.onemorethink.dev/docs/pagination
 
@@ -1438,13 +1439,13 @@ With a `value` and no `onValueChange` nothing can be pressed: it shows how far a
 | `errorLabel` | `string` | `'Needs attention'` | Read out after the name of a step with an `error`. |
 | `GlassStepperPanel value` | `string` | — | The step it belongs to: it shows while that one is current. |
 | `GlassStepperPanel keepMounted` | `boolean` | `true` | Keeps it in the page while another step is current, with what was written in it. |
-| `GlassStepperNext` | `GlassButton props` | — | On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). Says Next unless you write something else in it. |
+| `GlassStepperNext` | `GlassButton props` | — | On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). On the last step `type="submit"` sends the form. Says Next unless you write something else in it. |
 | `GlassStepperPrevious` | `GlassButton props` | — | Back to the step before. Says Back unless you write something else in it. |
 
 ## Accessibility
 
 - An ordered list, named with `aria-label`; the current step is marked `aria-current="step"`, and a done one says so after its name.
-- A step that can be pressed is a button in the Tab order; the others are not stops. The new step's name is read out when it changes, and Next and Back keep the focus at their ends.
+- A step that can be pressed is a button in the Tab order; the others are not stops. The new step's name is read out when it changes, Next and Back keep the focus at their ends, and inside a panel they hand it to the panel that opens.
 - In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.
 - With reduced motion the check, the fill and the panels are there at once. Without WebGL2 the wells and the tube are plain CSS.
 
@@ -5407,6 +5408,7 @@ Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any co
 | `GlassMenuContent sideOffset` | `number` | `8` | The gap between the button and the menu, in px. |
 | `GlassMenuItem onSelect` | `() => void` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open). |
 | `GlassMenuItem destructive / disabled` | `boolean` | `false` | `destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it. |
+| `GlassMenuItem asChild` | `boolean` | `false` | Puts the item on your own element: a link, a router's `<Link>`. |
 | `GlassMenuItem shortcut` | `string` | — | The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them. |
 | `GlassMenuCheckboxItem value` | `string` | — | Names the option (required). |
 | `GlassMenuCheckboxItem checked / defaultChecked / onCheckedChange` | `boolean / boolean / (checked: boolean) => void` | — | The option's state, yours or its own. A check shows at its end while it is on. |
