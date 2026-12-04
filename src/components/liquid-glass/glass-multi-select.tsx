@@ -80,13 +80,13 @@ export type GlassMultiSelectProps<V extends string = string> = {
  * along its own, and an input as tall as they are. A field with none is as tall as an input, its
  * text where an input's is.
  */
-const LINES: Record<GlassInputSize, { chip: GlassChipSize; box: string; input: string }> = {
+export const LINES: Record<GlassInputSize, { chip: GlassChipSize; box: string; input: string }> = {
   sm: { chip: 'sm', box: 'min-h-[30px] py-[3px] has-[[data-glass-chip]]:-ms-[9px]', input: 'h-6' },
   md: { chip: 'md', box: 'min-h-[38px] py-[5px] has-[[data-glass-chip]]:-ms-[11px]', input: 'h-7' },
   lg: { chip: 'lg', box: 'min-h-[46px] py-[7px] has-[[data-glass-chip]]:-ms-[11px]', input: 'h-8' },
 }
 /** A chip that the next press of a key acts on: marked by Backspace, or reached with the arrow keys. */
-const MARKED = 'bg-[#1e6ef4]! text-white!'
+export const MARKED = 'bg-[#1e6ef4]! text-white!'
 const REACHED = 'has-[>span:focus]:bg-[#1e6ef4]! has-[>span:focus]:text-white! [&>span]:outline-none'
 
 const NONE: never[] = []
