@@ -136,10 +136,19 @@ export function GlassOtpInput({
   useInputShake(root, shake)
   const cells = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-glass-host]') ?? [])]
 
-  // Wrong: the whole code is taken, and what is written next takes its place.
+  // Wrong: the whole code is taken, and what is written next takes its place. One that was left by then (your
+  // field was off while the code was looked at) is taken as somebody comes back to it.
   useEffect(() => {
     const input = root.current?.querySelector('input')
-    if (invalid && input && input === document.activeElement) input.select()
+    if (!invalid || !input) return
+    const take = () => input.select()
+    if (input === document.activeElement) return take()
+    input.addEventListener('focus', take)
+    input.addEventListener('click', take, { once: true })
+    return () => {
+      input.removeEventListener('focus', take)
+      input.removeEventListener('click', take)
+    }
   }, [invalid])
 
   // Right: a light in each cell, one after another.

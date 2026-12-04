@@ -73,6 +73,37 @@ const matched = (text: string, query: string) => {
   return ranges.length ? matchSegments(text, ranges).map((s, i) => (s.match ? s.text : <span key={i} className="opacity-60">{s.text}</span>)) : text
 }
 
+/**
+ * For the `ref` of a list in a GlassPopup. UI SDK brings the row that is chosen, and the one the keys go to,
+ * into sight in a list that scrolls. While ours swells out of its control it does not scroll yet
+ * (`data-glass-arriving`), and under a finger UI SDK looks for no row at all: so it is done here as the list
+ * opens, and until it is all in. (Its rows rise into place: with `overflow-anchor: none`, or Firefox scrolls after them.)
+ */
+export function rowInSight(list: HTMLElement | null) {
+  if (!list) return
+  const arriving = () => !!list.closest('[data-glass-arriving]')
+  const show = () => {
+    const row = list.querySelector<HTMLElement>('[data-highlighted]') ?? (list.getAttribute('aria-multiselectable') === 'true' ? null : list.querySelector<HTMLElement>('[aria-selected=true]'))
+    // (One the pointer rests on is in sight, and stays under it.)
+    if (!row || row.matches('[data-highlighted]:hover')) return
+    const top = row.offsetTop - (row.offsetParent === list ? 0 : list.offsetTop)
+    list.scrollTop = Math.min(top, Math.max(list.scrollTop, top + row.offsetHeight - list.clientHeight))
+  }
+  // (It has no height until it opens.)
+  let tall = 0
+  const opens = new ResizeObserver(() => {
+    if (list.clientHeight && (!tall || arriving())) show()
+    tall = list.clientHeight
+  })
+  opens.observe(list)
+  const keys = new MutationObserver(() => arriving() && show())
+  keys.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-highlighted'] })
+  return () => {
+    opens.disconnect()
+    keys.disconnect()
+  }
+}
+
 export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, name, tempo, surface, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo, surface })
   const controlled = value !== undefined ? { value } : {}
@@ -115,7 +146,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
     else runs.push({ group: o.group, from: search ? i + 1 : i, options: [o] })
   })
   const list = (
-    <SelectList className={`max-h-72 overflow-y-auto rounded-[18px] outline-none${search ? ' overscroll-contain' : ''}`}>
+    <SelectList ref={rowInSight} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none${search ? ' overscroll-contain' : ''}`}>
       {runs.map(({ group, from, options }) =>
         group ? (
           <SelectGroup key={`${group} ${options[0].value}`}>

@@ -54,7 +54,7 @@ export type GlassPhoneInputProps = {
   defaultValue?: string
   /** Runs with the number as far as it is written, always with its plus and code, and with its country and whether it is complete. */
   onValueChange?: (value: string, details: GlassPhoneDetails) => void
-  /** The country it begins with, by its ISO code. Give the visitor's, if you know it. Default `US`. */
+  /** The country it begins with, by its ISO code. Give the visitor's, if you know it. Default `US`, or the first of `countries` where that is not one of them. */
   defaultCountry?: string
   /** Runs with the ISO code of the country when that changes: chosen, or read off the number. */
   onCountryChange?: (country: string) => void
@@ -128,9 +128,9 @@ export function GlassPhoneInput({
   value,
   defaultValue = '',
   onValueChange,
-  defaultCountry = 'US',
-  onCountryChange,
   countries,
+  defaultCountry = countries?.length && !countries.includes('US') ? countries[0] : 'US',
+  onCountryChange,
   locale: ownLocale,
   countryLabel = 'Country',
   searchLabel = 'Search countries',
@@ -251,7 +251,6 @@ export function GlassPhoneInput({
   const { code, dial } = held.country
   const abroad = held.plus !== undefined
   const [query, setQuery] = useState('')
-  const head = useRef<HTMLDivElement>(null)
 
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
@@ -266,13 +265,7 @@ export function GlassPhoneInput({
       onOpenChange={(open, details) => {
         if (readOnly) return details.cancel()
         // Chosen, the number is what comes next.
-        if (!open) return void (details.reason === 'item-press' && setTimeout(() => input.current?.focus({ preventScroll: true })))
-        // It opens at the country there is. (UI SDK looks for a list that scrolls, and while it swells out of the field it does not.)
-        setTimeout(() => {
-          const rows = head.current?.parentElement?.querySelector<HTMLElement>('[role=listbox]')
-          const row = rows?.querySelector<HTMLElement>('[aria-selected=true]')
-          if (rows && row) rows.scrollTop = row.offsetTop - rows.offsetTop - (rows.clientHeight - row.offsetHeight) / 2
-        })
+        if (!open && details.reason === 'item-press') setTimeout(() => input.current?.focus({ preventScroll: true }))
       }}
       onQueryChange={setQuery}
       filter={found}
@@ -288,7 +281,7 @@ export function GlassPhoneInput({
         tempo={tempo}
         surface={surface}
         header={
-          <div ref={head} data-glass-item="" style={{ '--glass-i': 0 } as CSSProperties}>
+          <div data-glass-item="" style={{ '--glass-i': 0 } as CSSProperties}>
             <div className="flex h-10 items-center gap-2.5 px-3.5">
               <Glyph name="search" className="opacity-60" />
               <SelectInput aria-label={searchLabel} placeholder={searchLabel} autoCorrect="off" className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-[15px]" />

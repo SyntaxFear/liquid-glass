@@ -270,7 +270,7 @@ export function GlassPasswordInput({
   const turn = useRef<Turn | null>(null)
   useEffect(() => () => turn.current?.stop(), [])
 
-  const level = strength ? Math.min(4, Math.max(0, Math.round(score(text)))) : 0
+  const level = strength ? Math.min(4, Math.max(0, Math.round(score(text)) || 0)) : 0
   const word = level ? strengthLabels[level - 1] : ''
   // Said once the typing pauses, and only when it is another one.
   const [said, setSaid] = useState('')

@@ -32,6 +32,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProp
 import type { GlassTempo } from './engine'
 import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
+import { rowInSight } from './glass-select'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
 
@@ -319,7 +320,7 @@ export function GlassFieldList({
             <GlassPopupSurface popup={popup} />
             <Held open={state.open} onSide={setHeld}>
               {header}
-              <List className="max-h-72 min-h-0 overflow-y-auto overscroll-contain rounded-[18px] outline-none">
+              <List ref={rowInSight} className="max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none">
                 {first}
                 {rows(state)}
                 {last}

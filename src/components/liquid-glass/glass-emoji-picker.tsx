@@ -284,7 +284,7 @@ function recall(key: string | null): Kept {
     return {}
   }
 }
-const ranked = ({ used }: Kept) => Object.entries(used && typeof used === 'object' ? used : {}).sort(([, a], [, b]) => b[0] - a[0] || b[1] - a[1])
+const ranked = ({ used }: Kept) => Object.entries(used && typeof used === 'object' ? used : {}).filter(([, use]) => Array.isArray(use)).sort(([, a], [, b]) => b[0] - a[0] || b[1] - a[1])
 const remember = (key: string | null, change: (kept: Kept) => Kept) => {
   if (key) createLocalStorage(key).set(JSON.stringify(change(recall(key))))
 }
@@ -401,7 +401,7 @@ function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageK
     const used = ranked(kept).map(([emoji]) => emoji)
     setFirst([...new Set([...used, ...frequent])])
     if (defaultTone === undefined) setOwnTone(([1, 2, 3, 4, 5] as const).find((one) => one === kept.tone) ?? 0)
-  }, [storageKey])
+  }, [storageKey, frequent.join()])
 
   // (The server cannot know what the visitor's system draws.)
   const all = useSyncExternalStore(never, drawable, () => emojis().all)

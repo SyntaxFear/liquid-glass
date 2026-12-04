@@ -185,11 +185,11 @@ const PROSE = [
   '[&_a]:text-blue-700 [&_a]:py-[2px] [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-2 dark:[&_a]:text-blue-400 group-data-[glass-tone=dark]/glass:[&_a]:text-blue-400 group-data-[glass-tone=light]/glass:[&_a]:text-blue-700',
 ].join(' ')
 
-/** The room round the text (px), and the row of tools over it. */
-const SIZE: Record<GlassInputSize, { room: number; tools: 'sm' | 'md'; item: string; inset: string }> = {
-  sm: { room: 10, tools: 'sm', item: 'w-7', inset: 'px-3' },
-  md: { room: 12, tools: 'md', item: 'w-8', inset: 'px-4' },
-  lg: { room: 16, tools: 'md', item: 'w-8', inset: 'px-[18px]' },
+/** The room above and below the text and beside it, as in GlassTextarea, and the row of tools over it. */
+const SIZE: Record<GlassInputSize, { room: string; tools: 'sm' | 'md'; item: string; inset: string }> = {
+  sm: { room: '[--room:3px] sm:[--room:5px]', tools: 'sm', item: 'w-7', inset: 'px-3' },
+  md: { room: '[--room:7px] sm:[--room:9px]', tools: 'md', item: 'w-8', inset: 'px-4' },
+  lg: { room: '[--room:11px]', tools: 'md', item: 'w-8', inset: 'px-[18px]' },
 }
 
 /** The glass is shaded as a field of three lines is, however long the text: its rim, its bend and its shadow would grow with it. */
@@ -532,7 +532,8 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
         sideOffset={under ? 14 : 8}
         initialFocus="none"
         finalFocus="none"
-        render={<GlassCard {...SURFACE_CARD} className={`group/glass w-max max-w-[calc(100vw-1rem)] rounded-full p-1 overflow-visible! outline-none ${POP}`} />}
+        // (UI SDK names it after the button that opens it, too, and there is none.)
+        render={({ 'aria-labelledby': _, ...own }: ComponentProps<'div'>) => <GlassCard {...own} {...SURFACE_CARD} className={`group/glass w-max max-w-[calc(100vw-1rem)] rounded-full p-1 overflow-visible! outline-none ${POP}`} />}
       >
         <span ref={inner} aria-hidden className="hidden" />
         {linking ? (
@@ -644,31 +645,38 @@ export function GlassRichTextEditor({
       editable: () => !latest.current.still && !sent.current?.matches(':disabled'),
       maxLength: () => latest.current.maxLength,
       onLink: () => setLinking(true),
-      onChange(html) {
-        if (sent.current) sent.current.value = html
+      onChange() {
+        send()
         tellForm(sent.current, 'input')
-        latest.current.onValueChange?.(html)
+        latest.current.onValueChange?.(editor.html())
         // A value of yours that did not take the change: the text is what the value says.
-        if (latest.current.value === undefined) return
-        setTimeout(() => {
-          const { value: now } = latest.current
-          if (now !== undefined && now !== editor.source()) editor.load(now)
-        })
+        if (latest.current.value !== undefined) setTimeout(follow)
       },
     }),
   )
-  useLayoutEffect(() => {
-    if (value !== undefined && value !== editor.source()) editor.load(value)
-    if (sent.current && value !== undefined) sent.current.value = editor.html()
-  }, [editor, value])
+  /** The form's field has the text as it is now. */
+  const send = () => {
+    if (sent.current) sent.current.value = editor.html()
+  }
+  /** The text is what your value says. */
+  const follow = () => {
+    const { value: now } = latest.current
+    if (now !== undefined && now !== editor.source()) editor.load(now)
+    send()
+  }
+  useLayoutEffect(follow, [editor, value])
   useLayoutEffect(() => (text.current ? editor.bind(text.current) : undefined), [editor])
 
   // A form that resets puts back what it began with.
   useEffect(() => {
     const onReset = (event: Event) => {
-      if (event.target !== sent.current?.form || latest.current.value !== undefined) return
+      if (event.target !== sent.current?.form) return
       // (Somebody may still stop it.)
-      setTimeout(() => event.defaultPrevented || editor.load(latest.current.defaultValue))
+      setTimeout(() => {
+        if (event.defaultPrevented) return
+        if (latest.current.value === undefined) editor.load(latest.current.defaultValue)
+        follow()
+      })
     }
     document.addEventListener('reset', onReset, true)
     return () => document.removeEventListener('reset', onReset, true)
@@ -724,8 +732,8 @@ export function GlassRichTextEditor({
       dangerouslySetInnerHTML={first}
       data-placeholder={placeholder}
       data-empty={empty ? '' : undefined}
-      style={{ minHeight: `calc(${rows}lh + ${2 * s.room}px)`, maxHeight: maxRows ? `calc(${Math.max(rows, maxRows)}lh + ${2 * s.room}px)` : undefined, paddingBlock: s.room, ...style }}
-      className={`relative w-full whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${TEXTAREA_SIZES[size].text} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto overscroll-contain' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
+      style={{ minHeight: `calc(${rows}lh + 2 * var(--room))`, maxHeight: maxRows ? `calc(${Math.max(rows, maxRows)}lh + 2 * var(--room))` : undefined, ...style }}
+      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto overscroll-contain' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
     />
   )
   const under = counts && <Count id={`${madeId}-count`} most={maxLength} className={glass ? `pb-2.5 ${s.inset} ${QUIET_ON_GLASS}` : `pt-1 ${QUIET}`} />
@@ -740,6 +748,8 @@ export function GlassRichTextEditor({
       defaultValue={first.sent}
       aria-hidden
       tabIndex={-1}
+      // (One line: broken at one pixel, a long text would take 40 ms of every key.)
+      wrap="off"
       onFocus={() => editor.focus()}
       className="pointer-events-none absolute bottom-0 left-1/2 size-px resize-none opacity-0"
     />
