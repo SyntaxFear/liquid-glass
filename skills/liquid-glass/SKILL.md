@@ -71,6 +71,9 @@ One need, one component. They never overlap.
 | Pick | One value out of a long list, found by typing; options from a server | `GlassCombobox` | `combobox` |
 | Collect | Several values out of a list, kept in one field | `GlassMultiSelect` | `multi-select` |
 | List | A choice that stays in view: folders in a sidebar, a two-pane picker | `GlassListbox` | `listbox` |
+| Date | Choosing days where a month is in view: one, several, a range, with marks under them | `GlassCalendar` | `calendar` |
+| Set | A date in a form (typed or picked), with a time or without | `GlassDatePicker` | `date-picker` |
+| Span | From one day to another: a stay, a trip, the period of a report | `GlassDateRangePicker` | `date-range-picker` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -135,6 +138,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassCombobox` | `glass-combobox` | `options` (`value`, `label`, `description`, `icon`, `group`, `keywords`, `disabled`) or `loadOptions(query, signal)`, `value` / `onValueChange` (`null` for none), `allowCustom`, `empty`, `clearLabel`, `size`; name it with `GlassField` or `aria-label`. A field of your own with a list: `GlassFieldList` and `useFieldOptions` (`glass-field-list`) |
 | `GlassMultiSelect` | `glass-multi-select` | `options` or `loadOptions` as `GlassCombobox`, `value` / `onValueChange` (an array), `selectAll`, `max` (`maxLabel`), `summary` (a count in place of the chips), `size`; name it with `GlassField` or `aria-label` |
 | `GlassListbox` | `glass-listbox` | `options` (`value`, `label`, `description`, `icon`, `trailing`, `group`, `disabled`), `value` / `onValueChange` (`null` for none, an array with `multiple`), `activation="manual"` for a list to tick, `size`, `variant="glass"`; name it with `aria-label`; its height is a class (`h-80`) |
+| `GlassCalendar` | `glass-calendar` | `mode` (`single`, `multiple`, `range`), `value` as `"2026-10-16"` strings, `months`, `min`, `max`, `unavailable`, `minDays`, `marks` (`{ date, tone, label }`), `weekNumbers`, `variant="plain"` inside another surface; date helpers in `glass-dates` and `@ui-sdk/react/date` |
+| `GlassDatePicker` | `glass-date-picker` | `value` (`"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`), `presets` (`{ label, value: (today) => day }`), `min`, `max`, `unavailable`, `name`, `size`, Calendar's `marks` and `weekNumbers`; label and errors by `GlassField` |
+| `GlassDateRangePicker` | `glass-date-range-picker` | `value` (`["2026-10-16", "2026-10-20"]` or `null`), `presets` (`{ label, value: (today) => [first, last] }`), `minDays`, `maxDays`, `min`, `max`, `unavailable`, `nights`, `startName` and `endName`, `months` |
 
 Every prop, with its default, is in `references/components.md`.
 
