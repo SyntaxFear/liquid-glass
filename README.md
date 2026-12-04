@@ -78,6 +78,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Span | `GlassDateRangePicker` | From one day to another in one field, typed or chosen in two months side by side; a band stretches from the first day to the pointer. Presets, limits, a count of nights, and a sheet on a phone. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Tabulate | `GlassTable` | Figures in rows and columns on a plain panel: a header of frosted glass the rows go under, a first column that stays, fades where there is more at the side, and rows that become cards in a narrow place. No packages. |
 | Sort | `GlassDataTable` | A table that works, from a list of columns and your rows: sorting (Shift for several columns) with rows that slide to their places, a filter, a column menu, rows to choose with a bar of actions, pages, rows that open, columns to resize, loading and empty; `manual` for a server. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Mix | `GlassColorPicker` | A colour chosen by hand: an area, a hue and an opacity track whose thumbs are drops of clear glass, a field in hex, rgb or hsl, the browser's pipette and your own swatches, in a pane that swells out of a button; `GlassColorPanel` is the pane alone. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Rate | `GlassRating` | A row of stars to give, whole or half, that fill up to the pointer and swell when pressed; `readOnly` shows any score exactly, with `4.3 (128)` beside it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Branch | `GlassTreeView` | Folders or an outline: rows that open by height, a highlight that slides as Listbox's, one or several chosen or boxes to tick, items fetched as a folder opens, rows to drag and to rename in place. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

@@ -2942,6 +2942,293 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 
 Source: https://liquidglass.onemorethink.dev/docs/table
 
+# GlassTreeView
+
+> Things inside things: the folders of a project, the parts of an outline. Folders open by height under a chevron that turns, and a flat highlight slides to the row you choose.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { File01Icon, Folder01Icon, FolderOpenIcon, Image01Icon, Pdf01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+const folder = { icon: <HugeiconsIcon icon={Folder01Icon} />, openIcon: <HugeiconsIcon icon={FolderOpenIcon} /> }
+const pdf = <HugeiconsIcon icon={Pdf01Icon} />
+const image = <HugeiconsIcon icon={Image01Icon} />
+const text = <HugeiconsIcon icon={File01Icon} />
+
+const files = [
+  {
+    value: 'lisbon',
+    label: 'Lisbon',
+    ...folder,
+    children: [
+      {
+        value: 'tickets',
+        label: 'Tickets',
+        ...folder,
+        children: [
+          { value: 'outbound', label: 'Outbound.pdf', icon: pdf },
+          { value: 'return', label: 'Return.pdf', icon: pdf },
+        ],
+      },
+      {
+        value: 'photos',
+        label: 'Photos',
+        ...folder,
+        trailing: 3,
+        children: [
+          { value: 'tram', label: 'Tram 28.jpg', icon: image },
+          { value: 'pier', label: 'Pier at dusk.jpg', icon: image },
+          { value: 'tiles', label: 'Blue tiles.jpg', icon: image },
+        ],
+      },
+      { value: 'packing', label: 'Packing list.md', icon: text },
+    ],
+  },
+  {
+    value: 'porto',
+    label: 'Porto',
+    ...folder,
+    children: [
+      { value: 'cellars', label: 'Cellars to visit.md', icon: text },
+      { value: 'bridge', label: 'Bridge.jpg', icon: image },
+    ],
+  },
+  { value: 'budget', label: 'Budget.md', icon: text },
+]
+
+// Press a folder: its chevron turns, what is in it comes out from under it, and the highlight slides
+// over. From the keyboard, ↑ and ↓ go from row to row, → opens a folder and ← shuts it, and typing
+// "bu" goes to Budget.
+export default function Demo() {
+  return <GlassTreeView aria-label="Trips" items={files} defaultExpanded={['lisbon', 'tickets']} defaultValue="outbound" className="h-88 w-64" />
+}
+```
+
+**Use it for**
+
+- Files in folders, the chapters of a book, the teams of a company: things that hold others.
+- Ticking whole groups at once and taking a few out again.
+
+**Not for**
+
+- One level only: use Listbox.
+- Rows with several values each: use Table.
+- Text that folds away under its heading: use Accordion.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tree-view.json
+```
+
+> The behaviour (the keys, typing to an item, what is open, chosen and half on, the loading, focus, ARIA) comes from UI SDK's Tree, so Tree View needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+const [file, setFile] = useState<string | null>('budget')
+
+<GlassTreeView
+  aria-label="Files"
+  items={[
+    {
+      value: 'trip',
+      label: 'Trip to Lisbon',
+      icon: <FolderIcon />,
+      openIcon: <FolderOpenIcon />,
+      children: [
+        { value: 'packing', label: 'Packing list', icon: <FileIcon /> },
+        { value: 'budget', label: 'Budget', icon: <FileIcon />, trailing: 3 },
+      ],
+    },
+  ]}
+  defaultExpanded={['trip']}
+  value={file}
+  onValueChange={setFile}
+  className="h-80 w-64"
+/>
+```
+
+An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens it, and its chevron only opens it. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.
+
+## Examples
+
+### Move and rename
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTreeView, moveTreeItem, renameTreeItem } from '@/components/liquid-glass/glass-tree-view'
+
+const outline = [
+  {
+    value: 'opening',
+    label: 'Opening',
+    children: [
+      { value: 'harbour', label: 'The harbour at five' },
+      { value: 'letter', label: 'A letter nobody signed' },
+    ],
+  },
+  {
+    value: 'crossing',
+    label: 'The crossing',
+    children: [
+      { value: 'storm', label: 'Storm' },
+      { value: 'radio', label: 'What the radio said' },
+    ],
+  },
+  { value: 'ending', label: 'Ending', children: [] },
+  { value: 'cut', label: 'Scenes cut for now' },
+]
+
+// Drag a row (on a phone, hold it first): the line says where it would land, and further left it goes a
+// level out; over the middle of a folder it goes into it. From the keyboard, Alt and Shift with the arrow
+// keys move it, and F2 writes a new name. The button does it too, for those who have no F2.
+export default function Demo() {
+  const [items, setItems] = useState(outline)
+  const [scene, setScene] = useState<string | null>('letter')
+  const [renaming, setRenaming] = useState<string | null>(null)
+  return (
+    <div className="flex w-full max-w-72 flex-col items-center gap-4">
+      <GlassTreeView
+        aria-label="Outline"
+        items={items}
+        value={scene}
+        onValueChange={setScene}
+        defaultExpanded={['opening', 'crossing']}
+        onMove={(value, to) => setItems(moveTreeItem(items, value, to))}
+        onRename={(value, label) => setItems(renameTreeItem(items, value, label))}
+        renaming={renaming}
+        onRenamingChange={setRenaming}
+        className="h-80"
+      />
+      <GlassButton size="sm" disabled={!scene} onClick={() => setRenaming(scene)}>
+        Rename
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+With `onMove` a row can be dragged; on a touch screen it is held first. A line says where it would land, a ring that it goes into a folder, and a shut folder opens if you wait over it. The items stay yours: `moveTreeItem` and `renameTreeItem` hand them back changed. One row moves at a time, with all that is in it.
+
+### Boxes to tick
+
+```tsx
+import { useState } from 'react'
+
+import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+const rooms = [
+  {
+    value: 'kitchen',
+    label: 'Kitchen',
+    children: [
+      { value: 'walls', label: 'Paint the walls', trailing: '6 h' },
+      { value: 'tiles', label: 'New tiles', trailing: '2 days' },
+      { value: 'sink', label: 'Change the sink', trailing: '3 h' },
+    ],
+  },
+  {
+    value: 'bathroom',
+    label: 'Bathroom',
+    children: [
+      { value: 'mirror', label: 'Hang the mirror', trailing: '1 h' },
+      { value: 'shower', label: 'Seal the shower', trailing: '2 h' },
+    ],
+  },
+  { value: 'balcony', label: 'Oil the balcony floor', trailing: '4 h' },
+]
+
+// `checkboxes` puts a box before each row. A press on a folder's box ticks all that is in it, and it is
+// half on while only some of it is. The value lists what is ticked and holds nothing else: here, the jobs.
+export default function Demo() {
+  const [jobs, setJobs] = useState(['walls', 'sink', 'balcony'])
+  return (
+    <div className="flex w-full max-w-72 flex-col gap-3">
+      <GlassTreeView aria-label="Jobs" multiple checkboxes items={rooms} value={jobs} onValueChange={setJobs} defaultExpanded={['kitchen', 'bathroom']} />
+      <p aria-live="polite" className="px-5 text-[13px] text-neutral-600 dark:text-neutral-400">
+        {jobs.length ? `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} for this month` : 'Nothing for this month'}
+      </p>
+    </div>
+  )
+}
+```
+
+`multiple` with `checkboxes`: a folder's box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others.
+
+### Fetched as it opens
+
+```tsx
+import { useRef } from 'react'
+
+import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+const offices = [
+  { value: 'lagos', label: 'Lagos', trailing: 'Two teams', children: [] },
+  { value: 'osaka', label: 'Osaka', trailing: 'One team', children: [] },
+  { value: 'tbilisi', label: 'Tbilisi', trailing: 'New', children: [] },
+]
+const people: Record<string, string[]> = { lagos: ['Design', 'Support'], osaka: ['Hardware'], tbilisi: [], Design: ['Amara Okafor', 'Tunde Bello'], Support: ['Ngozi Eze'], Hardware: ['Haruto Sato', 'Yui Mori'] }
+
+// What is in a folder is fetched the first time it opens (here it takes a second): press Lagos, then
+// Design. Osaka fails once: it says so, and the next press tries again. In Tbilisi there is nobody yet.
+export default function Demo() {
+  const failed = useRef(false)
+  const load = async (value: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    if (value === 'osaka' && !failed.current) {
+      failed.current = true
+      throw new Error('Offline')
+    }
+    return people[value].map((label) => ({ value: label, label, ...(people[label] && { children: [] }) }))
+  }
+  return <GlassTreeView aria-label="Offices" items={offices} loadChildren={load} empty="Nobody yet" size="md" className="h-88 w-72" />
+}
+```
+
+`loadChildren` runs the first time an empty folder opens. Give its items back and the tree keeps them, or put them in `items` yourself (do that where they can also be moved or renamed). If it fails, the row says so and the next press tries again.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `{ value; label; icon?; openIcon?; trailing?; children?; disabled? }[]` | — | The items, in order, each with what is in it. `openIcon` takes the icon's place while the folder is open; `trailing` is quiet text at the row's end. |
+| `multiple` | `boolean` | `false` | Several can be chosen: the value is then an array. |
+| `checkboxes` | `boolean` | `false` | With `multiple`: a box to tick before each item. |
+| `value` | `string \| null, or string[]` | — | What is chosen (controlled). `null`: nothing. |
+| `defaultValue` | `string \| null, or string[]` | — | What is chosen at first, when the tree keeps it itself. |
+| `onValueChange` | `(value) => void` | — | Called with the new value. |
+| `activation` | `'automatic' \| 'manual'` | `'automatic'` | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away. |
+| `expanded / defaultExpanded / onExpandedChange` | `string[] / string[] / (expanded) => void` | — | The folders that are open: yours to control, or only at first. |
+| `loadChildren` | `(value, { signal }) => Promise<items \| void>` | — | Fetches what is in an empty folder, the first time it opens. `signal` aborts if it is shut again meanwhile. |
+| `onMove` | `(value, { parent, index }) => void` | — | Lets the rows be moved, and is called with where one is to go: into which folder (`null`: none), and its place there. |
+| `onRename` | `(value, label) => void` | — | Lets the items be renamed with F2, and is called with the new name. |
+| `renaming / onRenamingChange` | `string \| null / (value) => void` | — | The item whose name is being written, to begin it from a menu or a button of yours. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | Rows of 32, 40 or 48 px. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel on the page, or a pane of glass over what lies behind it. |
+| `empty` | `ReactNode` | `'Empty'` | Shown in an open folder with nothing in it, and in a tree with no items. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `controller` | `TreeController` | — | `createTreeController()`: `expandAll`, `collapseAll`, `reveal(value)`… from elsewhere. |
+| `renameLabel / errorLabel` | `string` | `'Name' / 'Not loaded'` | The accessible name of the field a name is written in, and the words beside a folder that could not be fetched. |
+| `moveLabel` | `(label, { parent, position, total }) => string` | `'Storm, 2 of 5 in The crossing'` | What a screen reader hears once an item has moved. |
+| `announcement` | `({ type, value, label }) => string \| null` | — | What a screen reader hears when a folder opens, shuts, loads or fails to: a few English words by default. |
+| `className` | `string` | — | On the panel: its width (that of what it stands in by default), its height, its corners. |
+| `…` | `div props` | — | Every other native prop goes to the tree: `aria-label`, `onDoubleClick`… |
+
+## Accessibility
+
+- The WAI-ARIA tree pattern: each item says its level, its place, and whether it is open and chosen or ticked. Name the tree with an `aria-label`.
+- One tab stop. Up and down go from row to row, right opens a folder and then goes into it, left shuts it or goes out; Home, End, typing the first letters, and `*` to open all beside it. Space ticks a box.
+- What can be dragged can be moved with Alt and Shift and the arrow keys: up and down among its own and past them, left out of the folder, right into the one above. F2 renames; Enter keeps the name and Escape does not.
+- A touch screen has no F2, and not everyone can drag: offer both in a menu too, with `renaming` and `moveTreeItem`.
+- With reduced motion folders open at once and no row or highlight travels. Without WebGL2 the glass is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/tree-view
+
 # GlassDataTable
 
 > A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.
@@ -3680,6 +3967,386 @@ export default function Demo() {
 - Without WebGL2 it is a plain track with a white thumb.
 
 Source: https://liquidglass.onemorethink.dev/docs/slider
+
+# GlassColorPicker
+
+> A colour chosen by hand: a button that shows it, and a pane with the area, the hue and the opacity, whose thumbs are drops of clear glass that show the colour under them larger.
+
+```tsx
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const swatches = [
+  { value: '#ff383c', label: 'Red' },
+  { value: '#ff8d28', label: 'Orange' },
+  { value: '#ffcc00', label: 'Yellow' },
+  { value: '#34c759', label: 'Green' },
+  { value: '#00c3d0', label: 'Teal' },
+  { value: '#0088ff', label: 'Blue' },
+  { value: '#6155f5', label: 'Indigo' },
+  { value: '#ff2d55', label: 'Pink' },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press the button: the pane swells out of it. Drag the drop over the colours: it is clear glass, and
+// shows the one under it larger. The button at the end of the field writes the same colour as hex, rgb or
+// hsl. Behind it, only the Press demo's fine grid on the page's own colour, centred on the button: plain
+// DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="flex h-[31rem] w-full max-w-xl justify-center pt-20">
+      <div className="relative isolate h-fit w-68 max-w-full">
+        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+          {Array.from({ length: COLS * ROWS }, (_, i) => (
+            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+            </span>
+          ))}
+        </div>
+        <GlassField name="color">
+          <GlassFieldLabel>Colour of the label</GlassFieldLabel>
+          <GlassColorPicker size="lg" defaultValue="#6155f5" swatches={swatches} className="w-full" />
+        </GlassField>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Any colour will do: a label, a brand, a drawing, a chart.
+- Somebody has the code of a colour and wants to paste it.
+
+**Not for**
+
+- Only a few colours are allowed: use Radio Group, or Select with their names.
+- One value on a scale, like the brightness of a lamp: use Slider.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/color-picker.json
+```
+
+> The behaviour (the drag, the keys on each axis, the pipette, the swatches, the pane, the form, ARIA) comes from UI SDK's Color Picker and Popover, so Color Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+
+const [color, setColor] = useState('#1e6ef4')
+
+<GlassColorPicker
+  aria-label="Label colour"
+  value={color}
+  onValueChange={setColor}
+  swatches={['#ff383c', '#ffcc00', { value: '#34c759', label: 'Grass' }]}
+/>
+```
+
+Give it any CSS colour; it answers in hex, `#1e6ef4`, or `#1e6ef4cc` when the colour is not opaque. The field in the pane writes the same colour as hex, rgb or hsl, and takes whatever is pasted into it: a name, `oklch(…)`, or bare numbers. To keep it in another form, use `formatColor(parseColor(color)!, 'oklch')` of `@ui-sdk/react/color`.
+
+## Examples
+
+### The pane alone
+
+```tsx
+import { contrastRatio, parseColor } from '@ui-sdk/react/color'
+import { useState } from 'react'
+
+import { GlassColorPanel } from '@/components/liquid-glass/glass-color-picker'
+
+/** Black or white, whichever is easier to read on the colour. */
+const inkOn = (color: string) => (contrastRatio(parseColor(color)!, parseColor('#fff')!) >= 4.5 ? '#fff' : '#000')
+
+// GlassColorPanel is the pane alone, always open. `onValueChange` runs while the drop moves, so the tag
+// takes each colour on the way. With `alpha={false}` the value is always six digits.
+export default function Demo() {
+  const [color, setColor] = useState('#0a7a5a')
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 sm:flex-row sm:gap-12">
+      <div className="flex h-60 w-40 flex-col items-center justify-between rounded-3xl px-5 pt-5 pb-6" style={{ backgroundColor: color, color: inkOn(color) }}>
+        <span aria-hidden className="size-6 rounded-full bg-stage" />
+        <span className="flex flex-col items-center gap-1">
+          <span className="text-3xl font-semibold tracking-tight">TBS</span>
+          <span className="text-sm font-medium">Tbilisi</span>
+        </span>
+        <span className="text-[13px] font-medium">Ines Carvalho</span>
+      </div>
+      <GlassColorPanel aria-label="Colour of the tag" alpha={false} value={color} onValueChange={setColor} />
+    </div>
+  )
+}
+```
+
+GlassColorPanel is the same pane, always open in the page, for an editor or a sidebar. `onValueChange` runs all the while a drop moves, so what it colours changes with it. `alpha={false}` takes the opacity away.
+
+### In a row of settings
+
+```tsx
+import { useState } from 'react'
+
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const parts = [
+  { name: 'paper', label: 'Paper', at: '#fdf3e1' },
+  { name: 'ribbon', label: 'Ribbon', at: '#ff8d28' },
+  { name: 'ink', label: 'Ink', at: '#40231a' },
+]
+
+// `showValue={false}` leaves only the disc, for a row of settings. `onValueCommit` runs once a drop is let
+// go: here it writes when the card was last saved. Each colour goes with the form under its field's name.
+export default function Demo() {
+  const [colors, setColors] = useState<Record<string, string>>(Object.fromEntries(parts.map(({ name, at }) => [name, at])))
+  const [saved, setSaved] = useState(0)
+  return (
+    <form className="flex w-full max-w-lg flex-col items-center gap-8 sm:flex-row sm:gap-12">
+      <div className="relative flex h-48 w-64 shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-3xl" style={{ backgroundColor: colors.paper, color: colors.ink }}>
+        <span aria-hidden className="absolute inset-y-0 start-8 w-4" style={{ backgroundColor: colors.ribbon }} />
+        <span className="ps-8 text-xl font-semibold">Mei turns forty</span>
+        <span className="ps-8 text-sm font-medium">Saturday, 7 pm</span>
+      </div>
+      <div className="flex w-full max-w-56 flex-col gap-3">
+        {parts.map(({ name, label }) => (
+          <GlassField key={name} name={name} orientation="horizontal">
+            <GlassFieldLabel>{label}</GlassFieldLabel>
+            <GlassColorPicker showValue={false} chooseLabel={label} value={colors[name]} onValueChange={(next) => setColors((all) => ({ ...all, [name]: next }))} onValueCommit={() => setSaved((n) => n + 1)} />
+          </GlassField>
+        ))}
+        <p aria-live="polite" className="text-[13px] text-neutral-600 dark:text-neutral-400">
+          {saved ? `Saved, ${saved === 1 ? 'once' : `${saved} times`}` : 'Nothing changed yet'}
+        </p>
+      </div>
+    </form>
+  )
+}
+```
+
+With `showValue={false}` the button is only the disc. `onValueCommit` runs once, when a drop is let go or a colour is taken: save there, not on every step of a drag.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | The colour, in any CSS form (controlled). |
+| `defaultValue` | `string` | `'#0088ff'` | The colour at first, when the picker keeps it itself; a form's reset goes back to it. |
+| `onValueChange` | `(value: string) => void` | — | Called with the new colour, in hex, all the while it changes. |
+| `onValueCommit` | `(value: string) => void` | — | Called once a drop is let go, a key pressed, a swatch or a written colour taken. |
+| `alpha` | `boolean` | `true` | Whether the colour can be less than opaque. `false`: no second track, and always six digits. |
+| `swatches` | `(string \| { value; label })[]` | — | Colours of your own, under the field. Without a `label` a screen reader hears a few English words that describe the colour. |
+| `format` | `'hex' \| 'rgb' \| 'hsl'` | `'hex'` | How the field writes the colour at first; its button changes it. The value stays hex. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `readOnly` | `boolean` | `false` | It can be read and copied, and not changed. |
+| `name` | `string` | — | Submits the colour with the form under this name; a GlassField's `name` does it too. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `areaLabel / hueLabel / alphaLabel` | `string` | `'Saturation and brightness' / 'Hue' / 'Opacity'` | The accessible names of the three drops. |
+| `valueLabel / formatLabel` | `string` | `'Color' / 'Format'` | The accessible names of the field and of the button at its end. |
+| `pickLabel / swatchesLabel` | `string` | `'Pick from the screen' / 'Swatches'` | The accessible names of the pipette and of your own colours. |
+| `GlassColorPicker size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. |
+| `GlassColorPicker showValue` | `boolean` | `true` | Writes the colour beside its disc; without it the button is a disc itself. |
+| `GlassColorPicker chooseLabel` | `string` | `'Choose a color'` | The accessible name of the button, with the colour after it, and of the pane, where no `aria-label` says it. |
+| `GlassColorPicker open / defaultOpen / onOpenChange` | `boolean / boolean / (open) => void` | — | Whether the pane is open: yours to control, or only at first. |
+| `GlassColorPicker surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the button is made of. |
+| `GlassColorPicker tempo` | `'default' \| 'quick'` | — | `quick`: it opens in 250 ms and shuts in 200. |
+| `className` | `string` | — | On the button, or on the pane of GlassColorPanel: its width, its corners, its place. |
+
+## Accessibility
+
+- Each drop is a slider with a name and a value. Arrow keys move it by one, with Shift by ten; Page Up and Page Down go a tenth of the way, Home and End to the ends. On the area, left and right change the saturation, up and down the brightness.
+- In the field Enter takes what is written and Escape puts the old colour back. What is no colour shakes the field and is put back too.
+- Escape shuts the pane and the focus returns to the button, whose name says the colour.
+- The pipette is there only where the browser has one (Chrome and Edge on a computer). A colour is never the only sign of something: write its name beside what it marks.
+- With reduced motion the drops are where they belong at once. Without WebGL2 they are plain rings and the pane is frosted.
+
+Source: https://liquidglass.onemorethink.dev/docs/color-picker
+
+# GlassRating
+
+> A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring while a soft light runs over the ones before it.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassRating } from '@/components/liquid-glass/glass-rating'
+
+const words = ['Tap a star', 'Would not go again', 'Not for me', 'It was fine', 'Very good', 'One of the best']
+
+// Move along the stars and they fill up to the pointer. Press one: it swells and settles, and a light
+// runs over the ones before it. Press the same one again to take the score away. With the keyboard, Tab
+// goes to the row and the arrow keys give a star more or less.
+export default function Demo() {
+  const [stars, setStars] = useState<number | null>(4)
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <span className="text-[17px] font-semibold text-neutral-900 dark:text-white">How was the night train?</span>
+      <GlassRating size="lg" aria-label="The night train" value={stars} onValueChange={setStars} />
+      <span aria-live="polite" className="text-sm text-neutral-600 dark:text-neutral-400">
+        {words[stars ?? 0]}
+      </span>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Asking how good something was: a meal, a ride, an answer.
+- Showing what many people gave it, beside its name.
+
+**Not for**
+
+- A value on a scale that is no judgement, like a volume: use Slider.
+- Yes or no, liked or not: use a Button that stays down, or Switch.
+- How far something has come: use Progress.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/rating.json
+```
+
+> The behaviour (a radio for each star or half star, the arrow keys, the form, ARIA) comes from UI SDK's Rating, so Rating needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassRating } from '@/components/liquid-glass/glass-rating'
+
+const [stars, setStars] = useState<number | null>(null)
+
+<GlassRating aria-label="Your rating" value={stars} onValueChange={setStars} />
+<GlassRating readOnly value={4.3} count={128} />
+```
+
+The value is a number, or `null` while there is none. The same star pressed again takes the score away; `clearable={false}` keeps it. It is plain and not glass, since it is mostly read.
+
+## Examples
+
+### Shown in a list
+
+```tsx
+import { GlassRating } from '@/components/liquid-glass/glass-rating'
+
+const hotels = [
+  { name: 'Hotel Aurora', place: 'By the old harbour', stars: 4.3, count: 128 },
+  { name: 'The Linden', place: 'Two streets from the station', stars: 3.8, count: 2041 },
+  { name: 'Casa Mirto', place: 'Up on the hill', stars: 4.9, count: 36 },
+]
+
+// `readOnly` shows any score to its last fraction, and is one image to a screen reader. `count` writes
+// the figure and how many have rated after the stars, in the language of the page.
+export default function Demo() {
+  return (
+    <ul className="w-full max-w-md divide-y divide-black/10 rounded-[20px] border border-black/10 bg-white px-5 dark:divide-white/12 dark:border-white/12 dark:bg-[#1c1d20]">
+      {hotels.map(({ name, place, stars, count }) => (
+        <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-4">
+          <span className="flex flex-col">
+            <span className="text-[15px] font-medium text-neutral-900 dark:text-white">{name}</span>
+            <span className="text-[13px] text-neutral-600 dark:text-neutral-400">{place}</span>
+          </span>
+          <GlassRating readOnly size="sm" value={stars} count={count} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+With `readOnly` it shows any score to its last fraction. `count` writes the figure and how many have rated after it, as the language of the page writes numbers.
+
+### Halves, hearts and a form
+
+```tsx
+import { FavouriteIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassRating } from '@/components/liquid-glass/glass-rating'
+
+// In a GlassField each row is named by its label. `allowHalf` splits a star in two, `icon` and `tone` make
+// it something else, and one that is `required` keeps the form until it has a score: press Send at once.
+export default function Demo() {
+  const [sent, setSent] = useState('')
+  return (
+    <form
+      className="flex w-72 max-w-full flex-col gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        setSent(`Food ${data.get('food')}, service ${data.get('service') ?? 'none'}, again ${data.get('again') ?? 'none'}`)
+      }}
+    >
+      <GlassField name="food">
+        <GlassFieldLabel>The food</GlassFieldLabel>
+        <GlassRating required />
+        <GlassFieldError match="valueMissing">Give it a star or more.</GlassFieldError>
+      </GlassField>
+      <GlassField name="service">
+        <GlassFieldLabel>The service</GlassFieldLabel>
+        <GlassRating allowHalf defaultValue={3.5} />
+        <GlassFieldHint>Half a star counts too.</GlassFieldHint>
+      </GlassField>
+      <GlassField name="again">
+        <GlassFieldLabel>Would you come again?</GlassFieldLabel>
+        <GlassRating max={3} tone="red" icon={<HugeiconsIcon icon={FavouriteIcon} />} valueLabel={(value, max) => `${value} of ${max} hearts`} />
+      </GlassField>
+      <div className="flex min-h-10 items-center justify-between gap-4">
+        <span aria-live="polite" className="text-[13px] text-neutral-600 dark:text-neutral-400">
+          {sent}
+        </span>
+        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          Send
+        </GlassButton>
+      </div>
+    </form>
+  )
+}
+```
+
+In a GlassField the label names the row and a missing score is said under it. `icon` takes any svg that is drawn in the text's colour: an outline where the row is empty, filled with the `tone` where it is full.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | — | The score (controlled). `null`: none yet. |
+| `defaultValue` | `number \| null` | `null` | The score at first, when the row keeps it itself. |
+| `onValueChange` | `(value: number \| null) => void` | — | Called with the new score, or `null` when it is taken away. |
+| `max` | `number` | `5` | How many stars there are. |
+| `allowHalf` | `boolean` | `false` | A press on the first half of a star gives half of it. |
+| `clearable` | `boolean` | `true, false when required` | The same star pressed again takes the score away. |
+| `readOnly` | `boolean` | `false` | Only shows the score. |
+| `count` | `number` | — | How many have rated: writes `4.3 (128)` after the stars. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Stars of 16, 24 or 32 px. |
+| `icon` | `ReactNode` | — | An svg in place of the star. |
+| `tone` | `'yellow' \| 'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'yellow'` | The colour of what is full. On a light page a darker line round it keeps it in sight. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `required` | `boolean` | `false` | The form is not sent without a score. |
+| `name` | `string` | — | Submits the score with the form under this name; a GlassField's `name` does it too. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `valueLabel` | `(value, max) => string` | `'4 of 5 stars'` | What a score is called, for each star and for a row that is only shown. |
+| `countLabel` | `(count) => string` | `'128 ratings'` | What a screen reader says for `count`. |
+| `className` | `string` | — | On the whole of it: its place, and the size of the figures. |
+| `…` | `div props` | — | Every other native prop goes to the row: `aria-label`, `id`… |
+
+## Accessibility
+
+- To give a score it is a radio group: one tab stop, the arrow keys give a star (or half of one) more or less, and Space on the score you have takes it away. Name it with an `aria-label` or a GlassField's label.
+- Shown, it is one image with the score as its name; an `aria-label` of yours is read before it.
+- There is no gap between two stars to press into, and each reaches 10 px above and below itself. On a phone, take `md` or `lg`.
+- With reduced motion no star swells and no light runs.
+
+Source: https://liquidglass.onemorethink.dev/docs/rating
 
 # Switch
 
