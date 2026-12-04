@@ -159,7 +159,8 @@ export function GlassMultiSelect<V extends string = string>({
           onRemove={readOnly ? undefined : () => remove(v)}
           removeLabel={removeLabel}
           tabStop={false}
-          className={`${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
+          // (A field that is off dims as a whole.)
+          className={`opacity-100! ${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
         >
           {label(v)}
         </GlassChip>

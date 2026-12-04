@@ -23,7 +23,7 @@
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, TONE, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, PICKED, TONE, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassChipSize = 'sm' | 'md' | 'lg'
@@ -68,13 +68,13 @@ export type GlassChipGroupProps = {
  * `shift` is how far the word steps aside for the check: the room at both ends is then the same as
  * before, seen with the eye. A chip that can be taken away keeps room for the button (`end`).
  */
-const SIZE: Record<GlassChipSize, { box: string; pad: string; tight: string; end: string; dot: string; check: string; shift: string; close: string }> = {
-  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5! start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
-  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-3', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-3! start-1', shift: 'translate-x-1.5 rtl:-translate-x-1.5', close: 'end-1.5' },
-  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5! start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
+const SIZE: Record<GlassChipSize, { box: string; pad: string; tight: string; end: string; dot: string; check: string; at: string; shift: string; close: string }> = {
+  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5!', at: 'start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
+  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-3', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-3!', at: 'start-1', shift: 'translate-x-1.5 rtl:-translate-x-1.5', close: 'end-1.5' },
+  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5!', at: 'start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
 }
-/** Apple's system blue where it carries small white words, 4.6:1 (TONE's own carries a mark). */
-const ON = 'data-on:bg-[#1e6ef4] data-on:text-white'
+/** The colours in a `className`: they are the chip's while it is off, and give way to `PICKED`. */
+const COLOURS = /(^|\s)(\S+:)?!?(bg|text)-(?!\[?\d|xs|sm|base|lg|xl)\S+/g
 
 const Size = createContext<GlassChipSize>('md')
 
@@ -88,13 +88,14 @@ export function GlassChip(props: GlassChipProps) {
   const id = useId()
   const s = SIZE[size]
   const filters = turns(props)
+  const lit = filters && on
   // (A chip with a press of your own, like one that opens a list, is a button too.)
   const Main = filters || onClick ? 'button' : 'span'
   const lead = dot ? <span className={`rounded-full ${s.dot} ${TONE[tone].solid}`} /> : icon
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const check = (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className={`absolute ${lead ? 'inset-0 m-auto' : 'inset-y-0 my-auto'} opacity-0 transition-opacity duration-100 group-data-on/chip:opacity-100 ${s.check}`}>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className={`absolute ${lead ? '-inset-2 m-auto' : `inset-y-0 my-auto ${s.at}`} opacity-0 transition-opacity duration-100 group-data-on/chip:opacity-100 ${s.check}`}>
       <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset] [stroke-dashoffset:1] group-data-on/chip:[stroke-dashoffset:0] ${EASE}`} />
     </svg>
   )
@@ -109,7 +110,7 @@ export function GlassChip(props: GlassChipProps) {
           </span>
         )}
         {filters && !lead && check}
-        <span id={id} className={`truncate transition-[translate] ${EASE} ${filters && !lead && on ? s.shift : ''}`}>
+        <span id={id} className={`truncate transition-[translate] ${EASE} ${lit && !lead ? s.shift : ''}`}>
           {children}
         </span>
       </>
@@ -123,9 +124,9 @@ export function GlassChip(props: GlassChipProps) {
   return (
     <span
       data-glass-chip=""
-      data-on={filters && on ? '' : undefined}
+      data-on={lit ? '' : undefined}
       onKeyDown={onRemove && !disabled ? removes : undefined}
-      className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale] motion-reduce:scale-100! ${EASE} ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text} ${ON} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} ${disabled ? 'opacity-40' : ''} ${className}`}
+      className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale] motion-reduce:scale-100! ${EASE} ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? PICKED : `${has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
     >
       {Main === 'button' ? (
         <button

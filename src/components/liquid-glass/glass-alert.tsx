@@ -195,8 +195,9 @@ export function GlassAlert({
 
 /** A button in an alert: a soft pill in the colour of the words around it. A press lights the glass where it lands. */
 export function GlassAlertAction({ children, asChild = false, className = '', ...rest }: GlassAlertActionProps) {
-  // (32 px to see, 44 to press.)
-  const look = `relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap select-none before:absolute before:inset-x-0 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${SOFT} ${PRESS} ${FOCUS}`
+  const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
+  // (32 px to see, 44 to press. A colour of yours takes the place of the soft fill.)
+  const look = `relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap select-none before:absolute before:inset-x-0 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${/(^|\s)!?bg-/.test(own) ? '' : SOFT} ${PRESS} ${FOCUS}`
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
     return cloneElement(child, { ...rest, 'data-glass-pick': '', className: `${look} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)

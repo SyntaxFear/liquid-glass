@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { CLOSE, FOLD, GlassAlertAction, useFold, useWritten, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, PICKED, TONE, useValue, type GlassTone } from './glass-parts'
+import { Glyph, PICKED, TONE, type GlassTone } from './glass-parts'
 
 export type GlassBannerMessage = {
   /** What it says: one line. */
@@ -148,7 +148,21 @@ export function GlassBanner({
   ...rest
 }: GlassBannerProps) {
   const kept = useSyncExternalStore(never, () => isKept(storageKey), () => false)
-  const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  // (Closed is closed for this news: news with a key of its own begins anew.)
+  const [own, setOwn] = useState({ key: storageKey, open: defaultOpen })
+  const open = given ?? (own.key === storageKey ? own.open : defaultOpen)
+  const asked = useRef(false)
+  const close = () => {
+    asked.current = true
+    setOwn({ key: storageKey, open: false })
+    onOpenChange?.(false)
+  }
+  // It is remembered once it has closed: where `open` is yours, you may have said no.
+  useEffect(() => {
+    if (open || !asked.current) return
+    asked.current = false
+    if (storageKey) keep(storageKey)
+  }, [open, storageKey])
   const lines = messages ?? [{ text: children, action }]
   const shown = open && !kept && lines.length > 0
   const inner = useRef<HTMLDivElement>(null)
@@ -187,15 +201,7 @@ export function GlassBanner({
         ))}
       </List>
       {dismissible ? (
-        <button
-          type="button"
-          aria-label={closeLabel}
-          onClick={() => {
-            if (storageKey) keep(storageKey)
-            setOpen(false)
-          }}
-          className={button}
-        >
+        <button type="button" aria-label={closeLabel} onClick={close} className={button}>
           <Glyph name="close" strokeWidth={2.4} className="size-3.5!" />
         </button>
       ) : (
