@@ -403,6 +403,19 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-date-range-picker.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'table',
+    title: 'GlassTable',
+    description: 'Tabulate: figures in rows and columns on a plain panel, with a frosted header the rows go under, a first column that stays, fades at the sides, and rows that become cards in a narrow place. No packages.',
+    entries: [liquid('glass-table.tsx')],
+  },
+  {
+    name: 'data-table',
+    title: 'GlassDataTable',
+    description: 'Sort: a table that works, from a list of columns and your rows: sorting by one column or several with rows that slide to their places, a filter, a column menu, rows to choose with a bar of actions, pages, rows that open, columns to resize, loading and empty. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-data-table.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2220,6 +2233,265 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
           t('A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).', 'Sade bir `<div>`: kart tek bir şeyi temsil ediyorsa adlandır (`role="group"` ve bir `aria-label`).'),
           t('The glass canvas is `aria-hidden`; only your content is read.', 'Cam tuvali `aria-hidden`; yalnız senin içeriğin okunur.'),
           t('Content that moves behind it should respect reduced motion: the rows above stop.', 'Arkasında hareket eden içerik hareketi azalt tercihine uymalı: yukarıdaki sıralar durur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'table',
+    group: 'components',
+    title: t('Table', 'Table'),
+    name: 'GlassTable',
+    description: t(
+      'Figures in rows and columns, plain and quiet. Only what the rows go under is glass: a header that stays at the top while they scroll.',
+      'Satırlarda ve sütunlarda rakamlar, sade ve sakin. Yalnızca satırların altından geçtiği şey camdır: kaydırırken üstte kalan başlık.',
+    ),
+    verb: t('Tabulate', 'Çizelgele'),
+    signature: t('Rows that go by under a header of frosted glass; in a narrow place each one is a card.', 'Buzlu camdan bir başlığın altından geçen satırlar; dar bir yerde her biri bir kart.'),
+    hero: 'glass-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Things of one kind with the same facts about each: bookings, prices, results.', 'Her biri hakkında aynı bilgiler olan aynı türden şeyler: rezervasyonlar, fiyatlar, sonuçlar.'),
+          t('Figures that are compared down a column.', 'Bir sütun boyunca karşılaştırılan rakamlar.'),
+        ],
+        avoid: [
+          t('Rows to sort, filter, choose or page through: use Data Table, which is made of these parts.', 'Sıralanacak, süzülecek, seçilecek ya da sayfalanacak satırlar: bu parçalardan yapılmış Data Table\'ı kullan.'),
+          t('The facts about one thing: use Description List.', 'Tek bir şeyin bilgileri: Description List kullan.'),
+          t('Laying out a page: a table says to a screen reader that it is one.', 'Sayfa düzeni kurmak: tablo, ekran okuyucuya tablo olduğunu söyler.'),
+        ],
+      },
+      { type: 'install', item: 'table' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTable, GlassTableBody, GlassTableCaption, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+
+<GlassTable stickyHeader className="max-h-96">
+  <GlassTableCaption>Paid in December</GlassTableCaption>
+  <GlassTableHeader>
+    <GlassTableRow>
+      <GlassTableHead>Guest</GlassTableHead>
+      <GlassTableHead numeric>Total</GlassTableHead>
+    </GlassTableRow>
+  </GlassTableHeader>
+  <GlassTableBody>
+    {bookings.map((b) => (
+      <GlassTableRow key={b.id} selected={b.id === current}>
+        <GlassTableCell>{b.guest}</GlassTableCell>
+        <GlassTableCell numeric>{b.total}</GlassTableCell>
+      </GlassTableRow>
+    ))}
+  </GlassTableBody>
+</GlassTable>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The parts are the table\'s own elements (`table`, `thead`, `tr`, `td`), and every native prop goes to them. `numeric` puts figures at the end of their column in digits of one width, so they line up. A row is 44 px, or as tall as what is in it; a control of 32 px fits. Text stays on one line; let it wrap with `whitespace-normal` on the cell.',
+          'Parçalar tablonun kendi elemanlarıdır (`table`, `thead`, `tr`, `td`) ve her yerel prop onlara gider. `numeric`, rakamları eşit genişlikte basamaklarla sütunun sonuna koyar; böylece alt alta gelirler. Bir satır 44 px\'tir ya da içindeki kadar yüksektir; 32 px\'lik bir kontrol sığar. Yazı tek satırda kalır; hücreye `whitespace-normal` vererek alt satıra geçmesine izin ver.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The header stays inside the table\'s own box, so `stickyHeader` needs a height there (`max-h-96`). At rest it is plain; once rows are under it, it is frosted. The frost is CSS, one pane for the whole row, and nothing in the table is drawn by the engine: long tables cost no more than their rows.',
+          'Başlık tablonun kendi kutusunda kalır; bu yüzden `stickyHeader` orada bir yükseklik ister (`max-h-96`). Dururken düzdür; altına satır girince buzlanır. Buz CSS\'tir, bütün satır için tek parçadır ve tabloda motorun çizdiği hiçbir şey yoktur: uzun tablolar satırlarından fazlasına mal olmaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-table-columns', title: t('More columns than room', 'Yerden çok sütun') },
+      {
+        type: 'p',
+        text: t(
+          'A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its shadow comes only once something is under it.',
+          'Yerinden geniş bir tablo yana kayar ve devamı olan yanda silikleşir. `stickyColumn` ilk sütunu yerinde tutar; gölgesi ancak altına bir şey girince gelir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-table-stack', title: t('Rows as cards', 'Kart olan satırlar') },
+      {
+        type: 'p',
+        text: t(
+          'With `stack` every row is a card in a place narrower than 520 px: the first cell is its title, and the others stand on a line each beside their `label`. It goes by the width of the place, not of the window, and works before the script does.',
+          '`stack` ile 520 px\'ten dar bir yerde her satır bir karttır: ilk hücre başlığıdır, diğerleri `label`larının yanında birer satırda durur. Pencerenin değil yerin genişliğine bakar ve betik yüklenmeden de çalışır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'density', type: '\'compact\' | \'default\' | \'relaxed\'', default: '\'default\'', description: t('Rows of 36, 44 or 52 px.', '36, 44 ya da 52 px\'lik satırlar.') },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: t('On a plain panel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`.', 'Kendi düz panelinde ya da altında hiçbir şey olmadan ve çevresindeki yazının renginde, kendi kartın ya da panelin için. Kayan bir `bare` tabloya üstünde durduğu rengi söyle: `[--glass-table-ground:#f7f7f8]`.') },
+          { name: 'stickyHeader', type: 'boolean', default: 'false', description: t('The header stays at the top of the table\'s box, frosted while rows are under it. Give the box a height.', 'Başlık tablonun kutusunun üstünde kalır, altında satır varken buzludur. Kutuya bir yükseklik ver.') },
+          { name: 'stickyColumn', type: 'boolean', default: 'false', description: t('The first column stays at its side while the others go by under it.', 'Diğerleri altından geçerken ilk sütun yanında kalır.') },
+          { name: 'stack', type: 'boolean', default: 'false', description: t('In a place narrower than 520 px every row is a card, and the header is only read out.', '520 px\'ten dar bir yerde her satır bir karttır ve başlık yalnızca ekran okuyucuya okunur.') },
+          { name: 'className', type: 'string', description: t('On the table\'s box: its width (that of its place by default), its height, its corners (`rounded-*`).', 'Tablonun kutusunda: genişliği (varsayılan, durduğu yerinki), yüksekliği, köşeleri (`rounded-*`).') },
+          { name: 'GlassTableRow selected', type: 'boolean', description: t('It is chosen: a wash of blue, and a screen reader says so.', 'Seçilidir: mavi bir zemin alır ve ekran okuyucu bunu söyler.') },
+          { name: 'GlassTableHead numeric', type: 'boolean', default: 'false', description: t('Over a column of figures: at its end, as they are.', 'Rakam sütununun üstünde: onlar gibi sonda.') },
+          { name: 'GlassTableHead scope', type: '\'col\' | \'row\'', default: '\'col\'', description: t('`row` for the first cell of a row of the body, where it names the row.', 'Gövdedeki bir satıra ad veren ilk hücre için `row`.') },
+          { name: 'GlassTableCell numeric', type: 'boolean', default: 'false', description: t('A figure: at the end of the column, its digits as wide as each other.', 'Bir rakam: sütunun sonunda, basamakları eşit genişlikte.') },
+          { name: 'GlassTableCell label', type: 'string', description: t('The name of its column, shown beside it where `stack` has made the row a card.', 'Sütununun adı; `stack` satırı karta çevirdiğinde yanında görünür.') },
+          { name: 'GlassTableCaption, Header, Body, Footer', type: 'native props', description: t('`<caption>` (the table\'s name, over it; under it with `caption-bottom`), `<thead>`, `<tbody>` and `<tfoot>` (totals, a little heavier).', '`<caption>` (tablonun adı, üstünde; `caption-bottom` ile altında), `<thead>`, `<tbody>` ve `<tfoot>` (toplamlar, biraz daha kalın).') },
+          { name: '…', type: 'table props', description: t('Every other native prop goes to the `<table>`: `aria-label`, `id`, `ref`…', 'Diğer her yerel prop `<table>`\'a gider: `aria-label`, `id`, `ref`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is a real table: a screen reader reads each cell with its column. As cards too: the roles are written out there.', 'Gerçek bir tablodur: ekran okuyucu her hücreyi sütunuyla okur. Kart olduğunda da: roller orada ayrıca yazılıdır.'),
+          t('A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.', 'Kayan bir tabloya Tab ile ulaşılır ve ok tuşlarıyla kaydırılır. Ona bir `GlassTableCaption` ya da `aria-label` ver: o yerin de adıdır.'),
+          t('The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.', 'Seçili satırın zemini tek işaret olmasın: bir hücrede de söyle ya da Data Table gibi bir onay kutusu kullan.'),
+          t('With reduced motion only the frost and the shadow fade in. It needs no WebGL2.', 'Hareketi azalt açıksa yalnızca buz ve gölge belirir. WebGL2 gerekmez.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'data-table',
+    group: 'components',
+    title: t('Data Table', 'Data Table'),
+    name: 'GlassDataTable',
+    description: t(
+      'A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.',
+      'Çalışan bir tablo: sırala, içinde bir şey ara, sayfalarını çevir, satır seç ve onlarla bir şey yap. Sütunların ne olduğunu söyle ve satırları ver.',
+    ),
+    verb: t('Sort', 'Sırala'),
+    signature: t('Rows that slide to their new places, and a bar of glass that comes with the first one you choose.', 'Yeni yerlerine kayan satırlar ve ilk seçtiğinle birlikte gelen camdan bir çubuk.'),
+    hero: 'glass-data-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A list people work with: orders, guests, files, members of a team.', 'İnsanların üzerinde çalıştığı bir liste: siparişler, konuklar, dosyalar, ekip üyeleri.'),
+          t('More rows than fit, on this page or on your server.', 'Bu sayfada ya da sunucunda, sığmayacak kadar çok satır.'),
+        ],
+        avoid: [
+          t('A few rows that are only read: use Table.', 'Yalnızca okunan birkaç satır: Table kullan.'),
+          t('Choosing one thing from a list: use Listbox or Combobox.', 'Bir listeden tek bir şey seçmek: Listbox ya da Combobox kullan.'),
+          t('Conditions built up piece by piece: put Filters over it.', 'Parça parça kurulan koşullar: üstüne Filters koy.'),
+        ],
+      },
+      { type: 'install', item: 'data-table' },
+      {
+        type: 'note',
+        text: t(
+          'The filter field, the column menu and the pages are Input, Menu and Pagination, built on UI SDK, so Data Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No table library is used.',
+          'Süzme alanı, sütun menüsü ve sayfalar UI SDK üzerine kurulu Input, Menu ve Pagination\'dır; bu yüzden Data Table `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir. Hiçbir tablo kütüphanesi kullanılmaz.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+
+const columns: GlassDataTableColumn<Order>[] = [
+  { accessor: 'customer', header: 'Customer', sortable: true },
+  { accessor: 'placed', header: 'Placed', sortable: true, hideable: true, cell: (order) => day(order.placed) },
+  { accessor: 'total', header: 'Total', sortable: true, align: 'end', cell: (order) => money(order.total) },
+]
+
+<GlassDataTable
+  aria-label="Orders"
+  columns={columns}
+  data={orders}
+  filterable
+  selectable
+  selectionActions={(ids, clear) => (
+    <GlassButtonGroupItem onClick={() => archive(ids).then(clear)}>Archive</GlassButtonGroupItem>
+  )}
+  pageSize={10}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is as plain as Table until you ask for more, one prop each. A press on a column\'s name sorts by it, a second turns the order round, a third lets go; with Shift the column is added to those the rows are sorted by already. Numbers and dates go by size, text by the alphabet of `locale`, and what is empty stands last either way. Rows that change places slide there in 250 ms.',
+          'Sen fazlasını isteyene dek Table kadar sadedir; her şey tek bir prop\'tur. Bir sütunun adına basmak ona göre sıralar, ikinci basış sırayı çevirir, üçüncüsü bırakır; Shift ile sütun, satırların zaten sıralandığı sütunlara eklenir. Sayılar ve tarihler büyüklüğe, yazılar `locale` alfabesine göre dizilir; boş olan her iki yönde de sonda durur. Yer değiştiren satırlar oraya 250 ms\'de kayar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.',
+          'İlk seçilen satırla birlikte, satır sayısının durduğu yere camdan bir çubuk gelir; bu yüzden onun için hiçbir şey kıpırdamaz. Uzun bir tablonun sonu görünmezken pencerenin altında, satırların üstünde süzülür. Başlıktaki onay kutusu görünen satırları seçer. Seçilen, başka sayfalarda ve süzgeç altında da seçili kalır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-data-table-detail', title: t('Rows that open, columns to pull', 'Açılan satırlar, çekilen sütunlar') },
+      {
+        type: 'p',
+        text: t(
+          '`detail` is what a row opens on. With `resizable` the line at the end of a column\'s name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.',
+          '`detail`, bir satırın açıldığında gösterdiği şeydir. `resizable` ile sütun adının sonundaki çizgi onu genişletir ya da daraltır; ilk dokunuştan sonra her sütun genişliğini korur, son sütun yer açar. Çift tıklama bir sütuna ilk genişliğini geri verir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-data-table-server', title: t('Rows from your server', 'Sunucundan gelen satırlar') },
+      {
+        type: 'p',
+        text: t(
+          'With `manual` nothing is sorted, filtered or cut here. Ask your server from `onSortChange`, `onFilterChange` and `onPageChange`, and give the table one page of rows, the `total` and `loading`. A new order or a new filter asks for page 1 by itself.',
+          '`manual` ile burada hiçbir şey sıralanmaz, süzülmez ya da kesilmez. Sunucuna `onSortChange`, `onFilterChange` ve `onPageChange` içinden sor; tabloya bir sayfalık satır, `total` ve `loading` ver. Yeni bir sıra ya da yeni bir süzgeç kendiliğinden 1. sayfayı ister.',
+        ),
+      },
+      { type: 'demo', id: 'glass-data-table-long', title: t('A hundred rows', 'Yüz satır') },
+      {
+        type: 'p',
+        text: t(
+          'The whole has a height here, and the rows scroll in it under the header and beside the first column. No row holds any glass: the checkboxes are plain copies of Checkbox, and only the rows in sight are moved when the order changes. For thousands of rows give a `pageSize`: every row of a page is in the document.',
+          'Burada bütünün bir yüksekliği var; satırlar içinde, başlığın altından ve ilk sütunun yanından kayar. Hiçbir satırda cam yoktur: onay kutuları Checkbox\'ın düz kopyalarıdır ve sıra değişince yalnızca görünen satırlar hareket eder. Binlerce satır için bir `pageSize` ver: bir sayfanın her satırı belgededir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'columns', type: 'GlassDataTableColumn<Row>[]', description: t('The columns, in order (below). Keep the array the same between renders, outside the component or in `useMemo`.', 'Sırayla sütunlar (aşağıda). Diziyi çizimler arasında aynı tut: bileşenin dışında ya da `useMemo` içinde.') },
+          { name: 'data', type: 'Row[]', description: t('The rows.', 'Satırlar.') },
+          { name: 'rowId', type: '(row, index) => string', default: 'row.id', description: t('What tells a row from the others for good. Without an `id`, its place in `data`.', 'Bir satırı diğerlerinden kalıcı olarak ayıran şey. `id` yoksa `data` içindeki yeri.') },
+          { name: 'sort / defaultSort / onSortChange', type: '{ id: string; desc: boolean }[]', description: t('What the rows are sorted by, the first thing first.', 'Satırların neye göre sıralandığı; en önemlisi başta.') },
+          { name: 'filterable', type: 'boolean', default: 'false', description: t('A field over the table: only rows that have every word in it, in a column that shows, stay. It looks at the values, not at what `cell` makes of them.', 'Tablonun üstünde bir alan: yalnızca, görünen bir sütunda her sözcüğü geçen satırlar kalır. `cell`in çizdiğine değil, değerlere bakar.') },
+          { name: 'filter / defaultFilter / onFilterChange', type: 'string', description: t('What is written in it.', 'İçinde yazan.') },
+          { name: 'selectable', type: 'boolean', default: 'false', description: t('A checkbox before each row and one in the header. Shift takes every row from the last one pressed.', 'Her satırın başında ve başlıkta bir onay kutusu. Shift, son basılandan buraya kadar her satırı alır.') },
+          { name: 'selected / defaultSelected / onSelectedChange', type: 'string[]', description: t('The ids of the chosen rows.', 'Seçili satırların id\'leri.') },
+          { name: 'selectionActions', type: '(ids, clear) => ReactNode', description: t('What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`.', 'Onlarla ne yapılabileceği: çubuktaki `GlassButtonGroupItem`ler. Telefonda onlara `reveal` ile bir ikon ver.') },
+          { name: 'pageSize', type: 'number', description: t('How many rows a page holds. Without it they are all on one.', 'Bir sayfadaki satır sayısı. Yoksa hepsi tek sayfadadır.') },
+          { name: 'page / defaultPage / onPageChange', type: 'number', default: '1', description: t('The page that shows. A new order or filter goes back to 1.', 'Görünen sayfa. Yeni bir sıra ya da süzgeç 1\'e döner.') },
+          { name: 'hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange', type: 'string[]', description: t('The ids of the columns that are hidden.', 'Gizli sütunların id\'leri.') },
+          { name: 'detail', type: '(row) => ReactNode', description: t('What a row opens on, under it. It gives every row a button.', 'Bir satırın altında açılan şey. Her satıra bir düğme verir.') },
+          { name: 'resizable', type: 'boolean', default: 'false', description: t('The columns can be made wider and narrower by their edge.', 'Sütunlar kenarlarından genişletilip daraltılabilir.') },
+          { name: 'onColumnResize', type: '(id, width) => void', description: t('Runs when one has been, with its new width in px.', 'Biri değişince, px olarak yeni genişliğiyle çağrılır.') },
+          { name: 'loading', type: 'boolean', default: 'false', description: t('The rows are on their way: skeletons where there are none yet; those that are there step back.', 'Satırlar yolda: henüz yoksa iskeletler durur, varsa geri çekilirler.') },
+          { name: 'empty', type: 'ReactNode', description: t('Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`.', 'Hiç satır yokken görünür: `size="sm"` bir `GlassEmptyState`.') },
+          { name: 'manual', type: 'boolean', default: 'false', description: t('The rows come sorted, filtered and cut to one page already, by your server.', 'Satırlar sunucundan sıralanmış, süzülmüş ve tek sayfaya kesilmiş gelir.') },
+          { name: 'total', type: 'number', description: t('With `manual`: how many rows there are on all pages.', '`manual` ile: bütün sayfalardaki satır sayısı.') },
+          { name: 'toolbar', type: 'ReactNode', description: t('Controls of your own, between the filter and the column menu.', 'Süzgeç ile sütun menüsü arasında kendi kontrollerin.') },
+          { name: 'labels', type: 'Partial<GlassDataTableLabels>', description: t('The table\'s own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.', 'Tablonun kendi sözleri, senin dilinde: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.') },
+          { name: 'locale', type: 'string', default: '\'en\'', description: t('The language whose alphabet sorts text.', 'Yazıları alfabesine göre sıralayan dil.') },
+          { name: 'className', type: 'string', description: t('On the whole: its width and its height (`max-h-120`), in which the rows scroll.', 'Bütünün üzerinde: genişliği ve satırların içinde kaydığı yüksekliği (`max-h-120`).') },
+          { name: '…', type: 'GlassTable', description: t('`density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`.', '`density`, `stickyHeader`, `stickyColumn`, `stack` (başlık o zaman sıralayan bir satır olarak kalır), `variant` ve `<table>`\'ın `aria-label` gibi yerel prop\'ları.') },
+          { name: 'column accessor', type: 'keyof Row | (row) => unknown', description: t('What its cells hold. Sorting and the filter go by it.', 'Hücrelerinin tuttuğu değer. Sıralama ve süzgeç buna bakar.') },
+          { name: 'column header', type: 'string', description: t('Its name, over the column, in the menu and beside the value in a card.', 'Adı: sütunun üstünde, menüde ve kartta değerin yanında.') },
+          { name: 'column cell', type: '(row) => ReactNode', description: t('How a cell shows it. By default the value as text.', 'Bir hücrenin onu nasıl gösterdiği. Varsayılan olarak değer, yazı olarak.') },
+          { name: 'column sortable', type: 'boolean | (a, b) => number', default: 'false', description: t('The rows can be sorted by it, by the value or in an order of your own.', 'Satırlar ona göre sıralanabilir: değere göre ya da senin verdiğin sırayla.') },
+          { name: 'column align', type: '\'start\' | \'center\' | \'end\'', default: '\'start\'', description: t('`end` is for figures: they stand digit under digit.', '`end` rakamlar içindir: basamaklar alt alta gelir.') },
+          { name: 'column width', type: 'number', description: t('How wide it is at first, in px.', 'Başta kaç px geniş olduğu.') },
+          { name: 'column hideable', type: 'boolean', default: 'false', description: t('It can be hidden in the column menu, which is there as soon as one column can.', 'Sütun menüsünden gizlenebilir; tek bir sütun bile gizlenebiliyorsa menü oradadır.') },
+          { name: 'column id', type: 'string', description: t('What `sort` and `hiddenColumns` call it. By default the accessor\'s name, or the header.', '`sort` ve `hiddenColumns` içindeki adı. Varsayılan olarak accessor\'ın adı ya da başlık.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A real table. A column\'s name is a button, and `aria-sort` says which one the rows are sorted by; with Shift, Enter and Space add a column too.', 'Gerçek bir tablodur. Sütun adı bir düğmedir; `aria-sort` satırların hangisine göre sıralı olduğunu söyler. Shift ile Enter ve Space de sütun ekler.'),
+          t('Every checkbox and every button that opens a row is named after its row, by what the first cell says.', 'Her onay kutusu ve satır açan her düğme, ilk hücrenin söylediğiyle satırının adını taşır.'),
+          t('A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.', 'Ekran okuyucu kaç satırın seçildiğini ve süzgecin kaçını bıraktığını duyar. Çubuk giderken içindeki odak başlıktaki onay kutusuna geçer.'),
+          t('A column\'s edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.', 'Sütun kenarı bir ayırıcıdır: ok tuşları 10 px, Shift ile 50 px kaydırır; Escape çekilmekte olanı geri koyar.'),
+          t('With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.', 'Hareketi azalt açıksa satırlar hemen yer değiştirir ve çubuk yalnızca solar; WebGL2 yoksa cam parçalar düz ve buzludur.'),
         ],
       },
     ],
@@ -6636,6 +6908,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.8.0',
+    date: '2026-12-24',
+    title: t('Table and Data Table.', 'Table ve Data Table.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'table',
+        text: t(
+          'Table sets figures in rows and columns, plain and quiet: the rows go by under a header of frosted glass, the first column can stay at its side, and in a narrow place every row is a card.',
+          'Table rakamları satırlara ve sütunlara, sade ve sakin dizer: satırlar buzlu camdan bir başlığın altından geçer, ilk sütun yerinde kalabilir ve dar bir yerde her satır bir kart olur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'data-table',
+        text: t(
+          'Data Table is a Table that works: press a column\'s name and the rows slide to their new places, filter them, turn their pages, choose some and a bar of glass says what can be done with them.',
+          'Data Table çalışan bir Table\'dır: bir sütunun adına bas, satırlar yeni yerlerine kayar; onları süz, sayfalarını çevir, birkaçını seç, camdan bir çubuk onlarla ne yapılabileceğini söyler.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.7.0',
     date: '2026-12-24',

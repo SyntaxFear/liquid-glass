@@ -74,6 +74,8 @@ One need, one component. They never overlap.
 | Date | Choosing days where a month is in view: one, several, a range, with marks under them | `GlassCalendar` | `calendar` |
 | Set | A date in a form (typed or picked), with a time or without | `GlassDatePicker` | `date-picker` |
 | Span | From one day to another: a stay, a trip, the period of a report | `GlassDateRangePicker` | `date-range-picker` |
+| Tabulate | Figures or facts to read in rows and columns | `GlassTable` | `table` |
+| Sort | Rows to sort, filter, choose, open or page through | `GlassDataTable` | `data-table` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -141,6 +143,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassCalendar` | `glass-calendar` | `mode` (`single`, `multiple`, `range`), `value` as `"2026-10-16"` strings, `months`, `min`, `max`, `unavailable`, `minDays`, `marks` (`{ date, tone, label }`), `weekNumbers`, `variant="plain"` inside another surface; date helpers in `glass-dates` and `@ui-sdk/react/date` |
 | `GlassDatePicker` | `glass-date-picker` | `value` (`"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`), `presets` (`{ label, value: (today) => day }`), `min`, `max`, `unavailable`, `name`, `size`, Calendar's `marks` and `weekNumbers`; label and errors by `GlassField` |
 | `GlassDateRangePicker` | `glass-date-range-picker` | `value` (`["2026-10-16", "2026-10-20"]` or `null`), `presets` (`{ label, value: (today) => [first, last] }`), `minDays`, `maxDays`, `min`, `max`, `unavailable`, `nights`, `startName` and `endName`, `months` |
+| `GlassTable` | `glass-table` | `GlassTableHeader`, `Body`, `Footer`, `Row` (`selected`), `Head` (`numeric`, `scope`), `Cell` (`numeric`, `label`), `Caption`; on the table `density` (`compact` 36, `default` 44, `relaxed` 52 px), `variant` (`panel`, `bare`), `stickyHeader` (give it a height: `max-h-96`), `stickyColumn`, `stack` (cards under 520 px, give each cell a `label`) |
+| `GlassDataTable` | `glass-data-table` | `columns` (`accessor`, `header`, `cell`, `sortable`, `align`, `width`, `hideable`, `id`; keep the array the same between renders), `data`, `rowId`; one prop each: `filterable`, `selectable` with `selectionActions(ids, clear)` (GlassButtonGroupItems), `pageSize`, `resizable`, `detail(row)`; state yours or its own: `sort`, `filter`, `page`, `selected`, `hiddenColumns` (`default…`, `on…Change`); `loading`, `empty`, `manual` + `total`, `toolbar`, `labels`, `locale`; and GlassTable's `density`, `stickyHeader`, `stickyColumn`, `stack` |
 
 Every prop, with its default, is in `references/components.md`.
 

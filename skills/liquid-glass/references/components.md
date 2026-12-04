@@ -2693,6 +2693,609 @@ By default the card is `frosted`: what lies behind it is blurred and drawn towar
 
 Source: https://liquidglass.onemorethink.dev/docs/card
 
+# GlassTable
+
+> Figures in rows and columns, plain and quiet. Only what the rows go under is glass: a header that stays at the top while they scroll.
+
+```tsx
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassTable, GlassTableBody, GlassTableCell, GlassTableFooter, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+
+const bookings = [
+  { guest: 'Ana Beridze', trip: 'Kazbek on foot', nights: 3, total: 640, tone: 'green', status: 'Paid' },
+  { guest: 'Mateo Silva', trip: 'Tbilisi to Batumi', nights: 7, total: 1480, tone: 'green', status: 'Paid' },
+  { guest: 'Yuki Tanaka', trip: 'Wine in Kakheti', nights: 2, total: 390, tone: 'orange', status: 'Due' },
+  { guest: 'Kwame Mensah', trip: 'Svaneti towers', nights: 5, total: 1120, tone: 'green', status: 'Paid' },
+  { guest: 'Ingrid Dahl', trip: 'Ski in Gudauri', nights: 6, total: 1965, tone: 'red', status: 'Late' },
+  { guest: 'Farah Aziz', trip: 'Tbilisi weekend', nights: 2, total: 310, tone: 'green', status: 'Paid' },
+  { guest: 'Leilani Kahale', trip: 'Black Sea coast', nights: 4, total: 725, tone: 'orange', status: 'Due' },
+  { guest: 'Tomasz Nowak', trip: 'Kazbek on foot', nights: 3, total: 640, tone: 'green', status: 'Paid' },
+  { guest: 'Chidi Okafor', trip: 'Wine in Kakheti', nights: 2, total: 390, tone: 'green', status: 'Paid' },
+  { guest: 'Lucía Ortega', trip: 'Svaneti towers', nights: 5, total: 1120, tone: 'orange', status: 'Due' },
+] as const
+
+// Scroll the rows: they go by under the header, which is frosted glass from the moment something is
+// under it. Figures stand at the end of their column, digit under digit. The box has a height
+// (`max-h-88`); without one the table is as long as its rows.
+export default function Demo() {
+  return (
+    <GlassTable stickyHeader className="max-h-88 max-w-2xl" aria-label="Bookings">
+      <GlassTableHeader>
+        <GlassTableRow>
+          <GlassTableHead>Guest</GlassTableHead>
+          <GlassTableHead>Trip</GlassTableHead>
+          <GlassTableHead>Status</GlassTableHead>
+          <GlassTableHead numeric>Nights</GlassTableHead>
+          <GlassTableHead numeric>Total</GlassTableHead>
+        </GlassTableRow>
+      </GlassTableHeader>
+      <GlassTableBody>
+        {bookings.map(({ guest, trip, nights, total, tone, status }) => (
+          <GlassTableRow key={guest}>
+            <GlassTableCell className="font-medium">{guest}</GlassTableCell>
+            <GlassTableCell>{trip}</GlassTableCell>
+            <GlassTableCell>
+              <GlassChip size="sm" tone={tone} dot>
+                {status}
+              </GlassChip>
+            </GlassTableCell>
+            <GlassTableCell numeric>{nights}</GlassTableCell>
+            <GlassTableCell numeric>${total.toLocaleString('en')}</GlassTableCell>
+          </GlassTableRow>
+        ))}
+      </GlassTableBody>
+      <GlassTableFooter>
+        <GlassTableRow>
+          <GlassTableCell colSpan={3}>10 bookings</GlassTableCell>
+          <GlassTableCell numeric>{bookings.reduce((sum, { nights }) => sum + nights, 0)}</GlassTableCell>
+          <GlassTableCell numeric>${bookings.reduce((sum, { total }) => sum + total, 0).toLocaleString('en')}</GlassTableCell>
+        </GlassTableRow>
+      </GlassTableFooter>
+    </GlassTable>
+  )
+}
+```
+
+**Use it for**
+
+- Things of one kind with the same facts about each: bookings, prices, results.
+- Figures that are compared down a column.
+
+**Not for**
+
+- Rows to sort, filter, choose or page through: use Data Table, which is made of these parts.
+- The facts about one thing: use Description List.
+- Laying out a page: a table says to a screen reader that it is one.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/table.json
+```
+
+## Usage
+
+```tsx
+import { GlassTable, GlassTableBody, GlassTableCaption, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+
+<GlassTable stickyHeader className="max-h-96">
+  <GlassTableCaption>Paid in December</GlassTableCaption>
+  <GlassTableHeader>
+    <GlassTableRow>
+      <GlassTableHead>Guest</GlassTableHead>
+      <GlassTableHead numeric>Total</GlassTableHead>
+    </GlassTableRow>
+  </GlassTableHeader>
+  <GlassTableBody>
+    {bookings.map((b) => (
+      <GlassTableRow key={b.id} selected={b.id === current}>
+        <GlassTableCell>{b.guest}</GlassTableCell>
+        <GlassTableCell numeric>{b.total}</GlassTableCell>
+      </GlassTableRow>
+    ))}
+  </GlassTableBody>
+</GlassTable>
+```
+
+The parts are the table's own elements (`table`, `thead`, `tr`, `td`), and every native prop goes to them. `numeric` puts figures at the end of their column in digits of one width, so they line up. A row is 44 px, or as tall as what is in it; a control of 32 px fits. Text stays on one line; let it wrap with `whitespace-normal` on the cell.
+
+The header stays inside the table's own box, so `stickyHeader` needs a height there (`max-h-96`). At rest it is plain; once rows are under it, it is frosted. The frost is CSS, one pane for the whole row, and nothing in the table is drawn by the engine: long tables cost no more than their rows.
+
+## Examples
+
+### More columns than room
+
+```tsx
+import { GlassTable, GlassTableBody, GlassTableCaption, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const cities = [
+  { city: 'Tbilisi', highs: [7, 9, 14, 19, 24, 29, 32, 32, 27, 21, 13, 9] },
+  { city: 'Lisbon', highs: [15, 16, 18, 20, 22, 26, 28, 28, 27, 23, 18, 15] },
+  { city: 'Reykjavík', highs: [3, 3, 4, 7, 10, 13, 15, 14, 11, 7, 4, 3] },
+  { city: 'Kyoto', highs: [9, 10, 14, 20, 25, 28, 32, 34, 29, 23, 17, 12] },
+  { city: 'Nairobi', highs: [26, 27, 27, 25, 24, 23, 22, 23, 26, 26, 24, 25] },
+  { city: 'Oaxaca', highs: [27, 29, 31, 33, 32, 29, 28, 28, 27, 27, 27, 26] },
+]
+
+// More columns than there is room for: scroll sideways. The table fades out where there is more, and
+// the first column (`stickyColumn`) stays, with a shadow at its edge once the others are under it.
+// The keyboard reaches the box too: Tab to it, then the arrow keys.
+export default function Demo() {
+  return (
+    <GlassTable stickyColumn density="compact" className="max-w-xl">
+      <GlassTableCaption>The usual high of the day, in °C</GlassTableCaption>
+      <GlassTableHeader>
+        <GlassTableRow>
+          <GlassTableHead>City</GlassTableHead>
+          {months.map((month) => (
+            <GlassTableHead key={month} numeric>
+              {month}
+            </GlassTableHead>
+          ))}
+        </GlassTableRow>
+      </GlassTableHeader>
+      <GlassTableBody>
+        {cities.map(({ city, highs }) => (
+          <GlassTableRow key={city}>
+            <GlassTableHead scope="row">{city}</GlassTableHead>
+            {highs.map((high, i) => (
+              <GlassTableCell key={months[i]} numeric>
+                {high}
+              </GlassTableCell>
+            ))}
+          </GlassTableRow>
+        ))}
+      </GlassTableBody>
+    </GlassTable>
+  )
+}
+```
+
+A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its shadow comes only once something is under it.
+
+### Rows as cards
+
+```tsx
+import { useState } from 'react'
+
+import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+
+const legs = [
+  { leg: 'Tbilisi to Kutaisi', by: 'Train, 5 h 20', leaves: '09:00', price: '$9' },
+  { leg: 'Kutaisi to Mestia', by: 'Minibus, 4 h 30', leaves: '15:15', price: '$18' },
+  { leg: 'Mestia to Ushguli', by: 'Jeep, 2 h', leaves: '08:30', price: '$74' },
+]
+
+// In a place narrower than 520 px every row is a card, and each cell stands on a line beside the name
+// of its column (`label`). Choose Page and it is a table again. It is the place that counts, not the
+// window: a narrow panel on a wide screen does the same.
+export default function Demo() {
+  const [place, setPlace] = useState('phone')
+  return (
+    <div className="flex min-h-[35rem] w-full flex-col items-center gap-6">
+      <GlassTabs
+        aria-label="The place it stands in"
+        value={place}
+        onValueChange={setPlace}
+        options={[
+          { value: 'page', label: 'Page' },
+          { value: 'phone', label: 'Phone' },
+        ]}
+      />
+      <div className={place === 'page' ? 'w-full max-w-xl' : 'w-full max-w-80'}>
+        <GlassTable stack aria-label="The way to Ushguli">
+          <GlassTableHeader>
+            <GlassTableRow>
+              <GlassTableHead>Leg</GlassTableHead>
+              <GlassTableHead>By</GlassTableHead>
+              <GlassTableHead numeric>Leaves</GlassTableHead>
+              <GlassTableHead numeric>Price</GlassTableHead>
+            </GlassTableRow>
+          </GlassTableHeader>
+          <GlassTableBody>
+            {legs.map(({ leg, by, leaves, price }) => (
+              <GlassTableRow key={leg}>
+                <GlassTableCell className="font-medium">{leg}</GlassTableCell>
+                <GlassTableCell label="By">{by}</GlassTableCell>
+                <GlassTableCell label="Leaves" numeric>
+                  {leaves}
+                </GlassTableCell>
+                <GlassTableCell label="Price" numeric>
+                  {price}
+                </GlassTableCell>
+              </GlassTableRow>
+            ))}
+          </GlassTableBody>
+        </GlassTable>
+      </div>
+    </div>
+  )
+}
+```
+
+With `stack` every row is a card in a place narrower than 520 px: the first cell is its title, and the others stand on a line each beside their `label`. It goes by the width of the place, not of the window, and works before the script does.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `density` | `'compact' \| 'default' \| 'relaxed'` | `'default'` | Rows of 36, 44 or 52 px. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`. |
+| `stickyHeader` | `boolean` | `false` | The header stays at the top of the table's box, frosted while rows are under it. Give the box a height. |
+| `stickyColumn` | `boolean` | `false` | The first column stays at its side while the others go by under it. |
+| `stack` | `boolean` | `false` | In a place narrower than 520 px every row is a card, and the header is only read out. |
+| `className` | `string` | — | On the table's box: its width (that of its place by default), its height, its corners (`rounded-*`). |
+| `GlassTableRow selected` | `boolean` | — | It is chosen: a wash of blue, and a screen reader says so. |
+| `GlassTableHead numeric` | `boolean` | `false` | Over a column of figures: at its end, as they are. |
+| `GlassTableHead scope` | `'col' \| 'row'` | `'col'` | `row` for the first cell of a row of the body, where it names the row. |
+| `GlassTableCell numeric` | `boolean` | `false` | A figure: at the end of the column, its digits as wide as each other. |
+| `GlassTableCell label` | `string` | — | The name of its column, shown beside it where `stack` has made the row a card. |
+| `GlassTableCaption, Header, Body, Footer` | `native props` | — | `<caption>` (the table's name, over it; under it with `caption-bottom`), `<thead>`, `<tbody>` and `<tfoot>` (totals, a little heavier). |
+| `…` | `table props` | — | Every other native prop goes to the `<table>`: `aria-label`, `id`, `ref`… |
+
+## Accessibility
+
+- It is a real table: a screen reader reads each cell with its column. As cards too: the roles are written out there.
+- A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.
+- The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.
+- With reduced motion only the frost and the shadow fade in. It needs no WebGL2.
+
+Source: https://liquidglass.onemorethink.dev/docs/table
+
+# GlassDataTable
+
+> A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, MailSend02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+
+type Order = { id: string; customer: string; placed: string; status: 'Paid' | 'Due' | 'Late'; total: number }
+
+const customers = ['Ana Beridze', 'Mateo Silva', 'Yuki Tanaka', 'Kwame Mensah', 'Ingrid Dahl', 'Farah Aziz', 'Leilani Kahale', 'Tomasz Nowak', 'Chidi Okafor', 'Lucía Ortega', 'Giorgi Lomidze', 'Mei Chen']
+const start: Order[] = Array.from({ length: 34 }, (_, i) => ({
+  id: String(4134 - i),
+  customer: customers[(i * 7) % customers.length],
+  placed: new Date(Date.UTC(2026, 11, 22 - Math.floor(i / 2))).toISOString().slice(0, 10),
+  status: (['Paid', 'Paid', 'Due', 'Paid', 'Late'] as const)[(i * 3) % 5],
+  total: 24 + ((i * 137) % 860),
+}))
+
+const TONE = { Paid: 'green', Due: 'orange', Late: 'red' } as const
+const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+const columns: GlassDataTableColumn<Order>[] = [
+  { accessor: 'customer', header: 'Customer', sortable: true, cell: ({ customer }) => <span className="font-medium">{customer}</span> },
+  { accessor: 'id', header: 'Order', sortable: true, hideable: true },
+  { accessor: 'placed', header: 'Placed', sortable: true, hideable: true, cell: ({ placed }) => day.format(new Date(placed)) },
+  {
+    accessor: 'status',
+    header: 'Status',
+    sortable: true,
+    hideable: true,
+    cell: ({ status }) => (
+      <GlassChip size="sm" tone={TONE[status]} dot>
+        {status}
+      </GlassChip>
+    ),
+  },
+  { accessor: 'total', header: 'Total', sortable: true, align: 'end', cell: ({ total }) => `$${total}.00` },
+]
+
+// Press a column's name: the rows slide to their new places, and a second press turns the order round.
+// With Shift a second column is added. Choose a few rows (Shift takes all between) and what can be done
+// with them comes up under the table. The filter finds words in any column that shows: try “mei paid”.
+export default function Demo() {
+  const [orders, setOrders] = useState(start)
+  return (
+    <div className="flex min-h-[29rem] w-full max-w-2xl items-start">
+      <GlassDataTable
+        aria-label="Orders"
+        columns={columns}
+        data={orders}
+        filterable
+        selectable
+        pageSize={7}
+        defaultSort={[{ id: 'placed', desc: true }]}
+        selectionActions={(selected, clear) => (
+          <>
+            <GlassButtonGroupItem reveal="Remind" className="sm:[--glass-open:1]" onClick={clear}>
+              <HugeiconsIcon icon={MailSend02Icon} />
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem
+              reveal="Delete"
+              className="sm:[--glass-open:1]"
+              onClick={() => {
+                setOrders(orders.filter(({ id }) => !selected.includes(id)))
+                clear()
+              }}
+            >
+              <HugeiconsIcon icon={Delete02Icon} />
+            </GlassButtonGroupItem>
+          </>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A list people work with: orders, guests, files, members of a team.
+- More rows than fit, on this page or on your server.
+
+**Not for**
+
+- A few rows that are only read: use Table.
+- Choosing one thing from a list: use Listbox or Combobox.
+- Conditions built up piece by piece: put Filters over it.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
+```
+
+> The filter field, the column menu and the pages are Input, Menu and Pagination, built on UI SDK, so Data Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No table library is used.
+
+## Usage
+
+```tsx
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+
+const columns: GlassDataTableColumn<Order>[] = [
+  { accessor: 'customer', header: 'Customer', sortable: true },
+  { accessor: 'placed', header: 'Placed', sortable: true, hideable: true, cell: (order) => day(order.placed) },
+  { accessor: 'total', header: 'Total', sortable: true, align: 'end', cell: (order) => money(order.total) },
+]
+
+<GlassDataTable
+  aria-label="Orders"
+  columns={columns}
+  data={orders}
+  filterable
+  selectable
+  selectionActions={(ids, clear) => (
+    <GlassButtonGroupItem onClick={() => archive(ids).then(clear)}>Archive</GlassButtonGroupItem>
+  )}
+  pageSize={10}
+/>
+```
+
+It is as plain as Table until you ask for more, one prop each. A press on a column's name sorts by it, a second turns the order round, a third lets go; with Shift the column is added to those the rows are sorted by already. Numbers and dates go by size, text by the alphabet of `locale`, and what is empty stands last either way. Rows that change places slide there in 250 ms.
+
+With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.
+
+## Examples
+
+### Rows that open, columns to pull
+
+```tsx
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+
+type Trip = { id: string; trip: string; guide: string; days: number; price: number; about: string; meet: string }
+
+const trips: Trip[] = [
+  { id: 'kazbek', trip: 'Kazbek on foot', guide: 'Nino Beridze', days: 3, price: 340, about: 'By jeep to Stepantsminda, then on foot to the glacier and back over the Arsha pass, with two nights in a hut.', meet: '07:30, Didube station' },
+  { id: 'kakheti', trip: 'Wine in Kakheti', guide: 'Sandro Kiknadze', days: 2, price: 190, about: 'Three family cellars, a lunch at one of them, and a night in Sighnaghi over the Alazani valley.', meet: '09:00, Isani metro' },
+  { id: 'svaneti', trip: 'Svaneti towers', guide: 'Mariam Pirveli', days: 5, price: 620, about: 'Mestia, the Chalaadi glacier and the towers of Ushguli, by minibus and on foot.', meet: '06:45, Tbilisi central station' },
+  { id: 'coast', trip: 'Black Sea coast', guide: 'Levan Abashidze', days: 4, price: 410, about: 'Batumi, the botanical garden and the beaches to the south of it, with a day to do nothing.', meet: '08:00, Tbilisi central station' },
+  { id: 'vardzia', trip: 'Caves of Vardzia', guide: 'Nino Beridze', days: 1, price: 85, about: 'The cave city and the fortress of Rabati, there and back in a long day.', meet: '07:00, Rustaveli 12' },
+]
+
+const columns: GlassDataTableColumn<Trip>[] = [
+  { accessor: 'trip', header: 'Trip', sortable: true, cell: ({ trip }) => <span className="font-medium">{trip}</span> },
+  { accessor: 'guide', header: 'Guide', sortable: true },
+  { accessor: 'days', header: 'Days', sortable: true, align: 'end' },
+  { accessor: 'price', header: 'Price', sortable: true, align: 'end', cell: ({ price }) => `$${price}` },
+]
+
+// Every row has more to say (`detail`): its arrow opens it, and what is under it makes room. Pull the
+// line at the end of a column's name to make the column wider (`resizable`); from the keyboard, reach
+// the line with Tab and use the arrow keys. A double click gives it its first width back.
+export default function Demo() {
+  return (
+    <div className="flex min-h-[25rem] w-full max-w-2xl items-start">
+      <GlassDataTable
+        aria-label="Trips"
+        columns={columns}
+        data={trips}
+        resizable
+        detail={({ about, meet }) => (
+          <div className="flex max-w-md flex-col gap-1 ps-7 text-neutral-600 dark:text-neutral-400">
+            <p className="text-pretty">{about}</p>
+            <p>Meet at {meet}</p>
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+`detail` is what a row opens on. With `resizable` the line at the end of a column's name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.
+
+### Rows from your server
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassDataTable, type GlassDataTableColumn, type GlassDataTableSort } from '@/components/liquid-glass/glass-data-table'
+
+type Station = { id: string; station: string; country: string; height: number; high: number }
+
+const places = [
+  ['Mestia', 'Georgia', 1500], ['Gudauri', 'Georgia', 2196], ['Zermatt', 'Switzerland', 1608], ['Cusco', 'Peru', 3399], ['Leh', 'India', 3500], ['Bergen', 'Norway', 12],
+  ['Oaxaca', 'Mexico', 1555], ['Nairobi', 'Kenya', 1795], ['Kyoto', 'Japan', 50], ['Lisbon', 'Portugal', 45], ['Batumi', 'Georgia', 10], ['Reykjavík', 'Iceland', 25],
+  ['Quito', 'Ecuador', 2850], ['Zakopane', 'Poland', 838], ['Lagos', 'Nigeria', 41], ['Tromsø', 'Norway', 10],
+] as const
+const stations: Station[] = places.map(([station, country, height], i) => ({ id: station, station, country, height, high: 31 - Math.round(height / 180) - (i % 4) * 2 }))
+
+type Ask = { sort: GlassDataTableSort[]; filter: string; page: number }
+const SIZE = 5
+
+/** What a server does: it looks, sorts and cuts, and takes a while. */
+const ask = ({ sort: [by], filter, page }: Ask) =>
+  new Promise<{ rows: Station[]; total: number }>((answer) => {
+    const found = stations.filter(({ station, country }) => `${station} ${country}`.toLowerCase().includes(filter.trim().toLowerCase()))
+    if (by) found.sort((a, b) => (a[by.id as keyof Station] < b[by.id as keyof Station] ? -1 : 1) * (by.desc ? -1 : 1))
+    setTimeout(() => answer({ rows: found.slice((page - 1) * SIZE, page * SIZE), total: found.length }), 900)
+  })
+
+const columns: GlassDataTableColumn<Station>[] = [
+  { accessor: 'station', header: 'Station', sortable: true, cell: ({ station }) => <span className="font-medium">{station}</span> },
+  { accessor: 'country', header: 'Country', sortable: true },
+  { accessor: 'height', header: 'Height', sortable: true, align: 'end', cell: ({ height }) => `${height} m` },
+  { accessor: 'high', header: 'High', sortable: true, align: 'end', cell: ({ high }) => `${high} °C` },
+]
+
+// With `manual` the table asks and your server answers: here after nearly a second. Skeletons stand in
+// for the first rows; later the rows that are there step back until the new ones have come. On a
+// phone every row is a card (`stack`), and the line over them sorts.
+export default function Demo() {
+  const [query, setQuery] = useState<Ask>({ sort: [], filter: '', page: 1 })
+  const [answer, setAnswer] = useState<{ to: Ask; rows: Station[]; total: number } | null>(null)
+  useEffect(() => {
+    let late = false
+    ask(query).then((result) => late || setAnswer({ to: query, ...result }))
+    return () => {
+      late = true
+    }
+  }, [query])
+  return (
+    <div className="flex min-h-[23rem] w-full max-w-2xl items-start">
+      <GlassDataTable
+        aria-label="Weather stations"
+        columns={columns}
+        data={answer?.rows ?? []}
+        total={answer?.total}
+        loading={answer?.to !== query}
+        manual
+        filterable
+        stack
+        pageSize={SIZE}
+        sort={query.sort}
+        onSortChange={(sort) => setQuery((before) => ({ ...before, sort }))}
+        filter={query.filter}
+        onFilterChange={(filter) => setQuery((before) => ({ ...before, filter }))}
+        page={query.page}
+        onPageChange={(page) => setQuery((before) => ({ ...before, page }))}
+      />
+    </div>
+  )
+}
+```
+
+With `manual` nothing is sorted, filtered or cut here. Ask your server from `onSortChange`, `onFilterChange` and `onPageChange`, and give the table one page of rows, the `total` and `loading`. A new order or a new filter asks for page 1 by itself.
+
+### A hundred rows
+
+```tsx
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+
+type Bean = { id: string; lot: string; farm: string; country: string; height: number; picked: string; bags: number; score: number; price: number }
+
+const farms = ['La Palma', 'Gedeb', 'Finca Luna', 'Kiambu Hill', 'Santa Rosa', 'Aricha', 'Monte Verde']
+const countries = ['Colombia', 'Ethiopia', 'Guatemala', 'Kenya', 'Peru', 'Rwanda']
+const months = ['Jan', 'Feb', 'Mar', 'Oct', 'Nov', 'Dec']
+const beans: Bean[] = Array.from({ length: 100 }, (_, i) => ({
+  id: String(i),
+  lot: `Lot ${200 + ((i * 37) % 100)}`,
+  farm: farms[(i * 3) % farms.length],
+  country: countries[(i * 5) % countries.length],
+  height: 1100 + ((i * 71) % 1000),
+  picked: months[(i * 7) % months.length],
+  bags: 4 + ((i * 13) % 60),
+  score: 80 + ((i * 11) % 100) / 10,
+  price: 4 + ((i * 17) % 90) / 10,
+}))
+
+const columns: GlassDataTableColumn<Bean>[] = [
+  { accessor: 'lot', header: 'Lot', sortable: true, cell: ({ lot }) => <span className="font-medium">{lot}</span> },
+  { accessor: 'farm', header: 'Farm', sortable: true, hideable: true },
+  { accessor: 'country', header: 'Country', sortable: true, hideable: true },
+  { accessor: 'height', header: 'Height', sortable: true, hideable: true, align: 'end', cell: ({ height }) => `${height} m` },
+  { accessor: 'picked', header: 'Picked', sortable: (a, b) => months.indexOf(a.picked) - months.indexOf(b.picked), hideable: true },
+  { accessor: 'bags', header: 'Bags', sortable: true, hideable: true, align: 'end' },
+  { accessor: 'score', header: 'Score', sortable: true, hideable: true, align: 'end', cell: ({ score }) => score.toFixed(1) },
+  { accessor: 'price', header: 'Price', sortable: true, align: 'end', cell: ({ price }) => `$${price.toFixed(2)}` },
+]
+
+// A hundred rows in a box of its own height (`max-h-*`): the header and the first column stay while the
+// rest goes by under them. The months sort by the harvest, not by the alphabet: `sortable` takes an
+// order of your own.
+export default function Demo() {
+  return (
+    <GlassDataTable
+      aria-label="Coffee lots"
+      columns={columns}
+      data={beans}
+      stickyHeader
+      stickyColumn
+      density="compact"
+      filterable
+      selectable
+      selectionActions={(_, clear) => <GlassButtonGroupItem onClick={clear}>Order samples</GlassButtonGroupItem>}
+      className="max-h-[28rem] max-w-2xl"
+    />
+  )
+}
+```
+
+The whole has a height here, and the rows scroll in it under the header and beside the first column. No row holds any glass: the checkboxes are plain copies of Checkbox, and only the rows in sight are moved when the order changes. For thousands of rows give a `pageSize`: every row of a page is in the document.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `GlassDataTableColumn<Row>[]` | — | The columns, in order (below). Keep the array the same between renders, outside the component or in `useMemo`. |
+| `data` | `Row[]` | — | The rows. |
+| `rowId` | `(row, index) => string` | `row.id` | What tells a row from the others for good. Without an `id`, its place in `data`. |
+| `sort / defaultSort / onSortChange` | `{ id: string; desc: boolean }[]` | — | What the rows are sorted by, the first thing first. |
+| `filterable` | `boolean` | `false` | A field over the table: only rows that have every word in it, in a column that shows, stay. It looks at the values, not at what `cell` makes of them. |
+| `filter / defaultFilter / onFilterChange` | `string` | — | What is written in it. |
+| `selectable` | `boolean` | `false` | A checkbox before each row and one in the header. Shift takes every row from the last one pressed. |
+| `selected / defaultSelected / onSelectedChange` | `string[]` | — | The ids of the chosen rows. |
+| `selectionActions` | `(ids, clear) => ReactNode` | — | What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`. |
+| `pageSize` | `number` | — | How many rows a page holds. Without it they are all on one. |
+| `page / defaultPage / onPageChange` | `number` | `1` | The page that shows. A new order or filter goes back to 1. |
+| `hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange` | `string[]` | — | The ids of the columns that are hidden. |
+| `detail` | `(row) => ReactNode` | — | What a row opens on, under it. It gives every row a button. |
+| `resizable` | `boolean` | `false` | The columns can be made wider and narrower by their edge. |
+| `onColumnResize` | `(id, width) => void` | — | Runs when one has been, with its new width in px. |
+| `loading` | `boolean` | `false` | The rows are on their way: skeletons where there are none yet; those that are there step back. |
+| `empty` | `ReactNode` | — | Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`. |
+| `manual` | `boolean` | `false` | The rows come sorted, filtered and cut to one page already, by your server. |
+| `total` | `number` | — | With `manual`: how many rows there are on all pages. |
+| `toolbar` | `ReactNode` | — | Controls of your own, between the filter and the column menu. |
+| `labels` | `Partial<GlassDataTableLabels>` | — | The table's own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`. |
+| `locale` | `string` | `'en'` | The language whose alphabet sorts text. |
+| `className` | `string` | — | On the whole: its width and its height (`max-h-120`), in which the rows scroll. |
+| `…` | `GlassTable` | — | `density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`. |
+| `column accessor` | `keyof Row \| (row) => unknown` | — | What its cells hold. Sorting and the filter go by it. |
+| `column header` | `string` | — | Its name, over the column, in the menu and beside the value in a card. |
+| `column cell` | `(row) => ReactNode` | — | How a cell shows it. By default the value as text. |
+| `column sortable` | `boolean \| (a, b) => number` | `false` | The rows can be sorted by it, by the value or in an order of your own. |
+| `column align` | `'start' \| 'center' \| 'end'` | `'start'` | `end` is for figures: they stand digit under digit. |
+| `column width` | `number` | — | How wide it is at first, in px. |
+| `column hideable` | `boolean` | `false` | It can be hidden in the column menu, which is there as soon as one column can. |
+| `column id` | `string` | — | What `sort` and `hiddenColumns` call it. By default the accessor's name, or the header. |
+
+## Accessibility
+
+- A real table. A column's name is a button, and `aria-sort` says which one the rows are sorted by; with Shift, Enter and Space add a column too.
+- Every checkbox and every button that opens a row is named after its row, by what the first cell says.
+- A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.
+- A column's edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.
+- With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.
+
+Source: https://liquidglass.onemorethink.dev/docs/data-table
+
 # GlassSeparator
 
 > A hairline between two things, across or upright, with a word or an icon in its middle if you give it one. Over a picture it can be a thin rod of clear glass.

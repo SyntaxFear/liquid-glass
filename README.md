@@ -76,6 +76,8 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Date | `GlassCalendar` | A month of days on a pane of glass: one, several or a range of them, on a blue disc that travels to the next day. The months slide by, and the title opens the months and the years. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Set | `GlassDatePicker` | A date in a form: typed part by part in the order of the language, or chosen in the calendar that swells out of the field. With a time, presets, limits and days that cannot be chosen. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Span | `GlassDateRangePicker` | From one day to another in one field, typed or chosen in two months side by side; a band stretches from the first day to the pointer. Presets, limits, a count of nights, and a sheet on a phone. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Tabulate | `GlassTable` | Figures in rows and columns on a plain panel: a header of frosted glass the rows go under, a first column that stays, fades where there is more at the side, and rows that become cards in a narrow place. No packages. |
+| Sort | `GlassDataTable` | A table that works, from a list of columns and your rows: sorting (Shift for several columns) with rows that slide to their places, a filter, a column menu, rows to choose with a bar of actions, pages, rows that open, columns to resize, loading and empty; `manual` for a server. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
