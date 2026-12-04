@@ -80,6 +80,8 @@ type Column = {
   total: number
   dir: number
   start: number
+  /** Milliseconds it takes for one number. */
+  pace: number
   /** Went on from a drum that was already turning: no wait, no easing in, a steady speed. */
   carried: boolean
   landAt?: number
@@ -104,6 +106,12 @@ function bezier([x1, y1, x2, y2]: readonly [number, number, number, number]) {
   }
 }
 const ease = bezier(REEL.ease)
+/** The share of its time at which a roll has come this far. */
+function shareAt(way: number) {
+  let share = 0
+  while (share < 1 && ease(share) < way) share += 0.01
+  return share
+}
 function smooth(x: number) {
   x = Math.max(0, Math.min(1, x))
   return x * x * (3 - 2 * x)
@@ -146,7 +154,7 @@ function buildColumns(el: HTMLElement, str: string) {
       cells.push(cell)
     }
     el.appendChild(col)
-    cols.push({ cells, digit: +ch, pos: +ch, from: +ch, total: 0, dir: 1, start: 0, carried: false, done: true })
+    cols.push({ cells, digit: +ch, pos: +ch, from: +ch, total: 0, dir: 1, start: 0, pace: REEL.stepDur, carried: false, done: true })
   }
   return cols
 }
@@ -206,7 +214,7 @@ function step(c: Column, t: number, o: Tokens) {
   const local = t - c.start
   if (local <= 0) return true
   // Time per number is fixed, so a longer roll takes longer.
-  const share = c.total > 0 ? local / (c.total * REEL.stepDur) : 1
+  const share = c.total > 0 ? local / (c.total * c.pace) : 1
   const left = c.total * (1 - (c.carried ? Math.min(1, share) : ease(share)))
   const pos = c.from + c.dir * (c.total - left)
   c.pos = pos
@@ -254,19 +262,25 @@ function step(c: Column, t: number, o: Tokens) {
 
 export type GlassCounterProps = {
   value: number
-  /** The drum turns the way the value went (a slider). Without it, always onward (a counter). */
-  follow?: boolean
+  /** The drum turns the way the value went (a slider). Without it, always onward (a counter). `near`: each drum the shorter way round (a clock, whose tens go from 0 to 5). */
+  follow?: boolean | 'near'
   /** As Intl.NumberFormat takes them. */
   locales?: Intl.LocalesArgument
   format?: Intl.NumberFormatOptions
   /** What it says, already written: by a field that formats its own number (GlassNumberInput). Default: `value`, by `locales` and `format`. */
   text?: string
+  /** How long it takes from the first drum setting off to the last standing still, in ms: the drums turn slower or faster for it. Default: each at its own pace, 130 ms a number. */
+  duration?: number
+  /** Runs once the drums stand still on a number that has changed. */
+  onRest?: () => void
   className?: string
 }
 
-export function GlassCounter({ value, follow = false, locales, format, text: written, className }: GlassCounterProps) {
+export function GlassCounter({ value, follow = false, locales, format, text: written, duration, onRest, className }: GlassCounterProps) {
   const text = written ?? new Intl.NumberFormat(locales, format).format(value)
   const reel = useRef<HTMLSpanElement>(null)
+  const rested = useRef(onRest)
+  rested.current = onRest
   // What React itself puts in the reel, once: the number as plain text, there before any script. The drums take its place and React never writes there again.
   const first = useRef(text).current
   const state = useRef<{ text: string; value: number; cols: Column[] | null; raf: number }>({ text, value, cols: null, raf: 0 })
@@ -283,13 +297,14 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
     cancelAnimationFrame(s.raf)
     const before = s.cols
     const cols = buildColumns(el, text)
-    const dir = follow && value < s.value ? -1 : 1
+    const dir = follow === true && value < s.value ? -1 : 1
     const oldDigits = s.text.replace(/\D/g, '')
     s.cols = cols
     s.text = text
     s.value = value
     if (!before || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       cols.forEach((c) => rest(c, c.digit))
+      if (before) rested.current?.()
       return
     }
     const em = parseFloat(getComputedStyle(el).fontSize) || 16
@@ -302,16 +317,16 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       c.carried = !!was && !was.done
       // Still on its way to the same digit (another column changed): it goes on exactly as it was.
       if (was && c.carried && was.digit === c.digit && was.start <= now) {
-        Object.assign(c, { from: was.from, total: was.total, dir: was.dir, start: was.start, carried: was.carried, landAt: was.landAt, landFrom: was.landFrom, done: false })
+        Object.assign(c, { from: was.from, total: was.total, dir: was.dir, start: was.start, pace: was.pace, carried: was.carried, landAt: was.landAt, landFrom: was.landFrom, done: false })
         step(c, now, o)
         return
       }
       c.from = c.carried ? (((was.pos % 10) + 10) % 10) : +(oldDigits[oldDigits.length - 1 - fromEnd] ?? 0)
-      c.dir = dir
-      c.total = (((c.digit - c.from) * dir) % 10 + 10) % 10
+      c.dir = follow === 'near' && (c.digit - c.from + 10) % 10 > 5 ? -1 : dir
+      c.total = (((c.digit - c.from) * c.dir) % 10 + 10) % 10
       // A drum caught a hair past its digit goes back to it, not all the way round.
       if (c.carried && c.total > 9.5) {
-        c.dir = -dir
+        c.dir = -c.dir
         c.total = 10 - c.total
       }
       c.start = c.carried ? now : now + i * REEL.stagger
@@ -320,14 +335,26 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       else if (c.carried) step(c, now + 0.01, o)
       else rest(c, c.from)
     })
+    if (duration) {
+      // (The landing begins a little before a drum has come round, and keeps its own time.)
+      const landing = REEL.anticDur + REEL.landDur
+      const moving = cols.filter((c) => !c.done && !c.carried)
+      const rolls = Math.max(1, ...moving.map((c) => c.start - now + c.total * c.pace * shareAt(1 - LAND_AT / c.total)))
+      const slower = Math.max(0.25, (duration - landing) / rolls)
+      for (const c of moving) {
+        c.start = now + (c.start - now) * slower
+        c.pace *= slower
+      }
+    }
     const tick = () => {
       const t = performance.now()
       let running = false
       for (const c of cols) if (step(c, t, o)) running = true
       if (running) s.raf = requestAnimationFrame(tick)
+      else rested.current?.()
     }
     tick()
-  }, [text, value, follow])
+  }, [text, value, follow, duration])
 
   useEffect(() => () => cancelAnimationFrame(state.current.raf), [])
 
