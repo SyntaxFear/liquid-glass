@@ -40,6 +40,7 @@
 // ARIA); the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted list.
 
+import { isApple } from '@ui-sdk/core/renderer'
 import {
   Menu,
   MenuCheckboxItem,
@@ -59,7 +60,8 @@ import {
   type MenuProps,
   type MenuSubProps,
 } from '@ui-sdk/react/menu'
-import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
+import { Children, createContext, useContext, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
@@ -162,13 +164,21 @@ export function GlassMenuContent({
   )
 }
 
+/** The keys of the item around, as they are written on the visitor's keyboard. */
+const Keys = createContext('')
+const noChange = () => () => {}
+
 /** An action. Pressing it runs `onSelect` and closes the menu. `destructive` paints it red. */
-export function GlassMenuItem({ children, asChild = false, className = '', ...rest }: GlassMenuItemProps) {
+export function GlassMenuItem({ children, asChild = false, shortcut, className = '', ...rest }: GlassMenuItemProps) {
   const own = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : undefined
+  const apple = useSyncExternalStore(noChange, isApple, () => false)
   return (
-    <MenuItem render={own} className={`${ROW} data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
-      {own ? own.props.children : children}
-    </MenuItem>
+    // (Not UI SDK's own `shortcut`: that one also writes the keys at the end by itself, in no style and beside the GlassMenuShortcut.)
+    <Keys.Provider value={shortcut ? formatShortcut(shortcut, apple) : ''}>
+      <MenuItem render={own} aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut, apple) : undefined} className={`${ROW} data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
+        {own ? own.props.children : children}
+      </MenuItem>
+    </Keys.Provider>
   )
 }
 
@@ -177,7 +187,7 @@ export function GlassMenuCheckboxItem({ children, className = '', ...rest }: Gla
   return (
     <MenuCheckboxItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>
       {children}
-      <MenuItemIndicator className="ml-auto pl-4">
+      <MenuItemIndicator className="ms-auto ps-4">
         <svg {...icon} strokeWidth={2.4}>
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
@@ -196,7 +206,7 @@ export function GlassMenuRadioItem({ children, className = '', ...rest }: GlassM
   return (
     <MenuRadioItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>
       {children}
-      <MenuItemIndicator className="ml-auto pl-4">
+      <MenuItemIndicator className="ms-auto ps-4">
         <span aria-hidden className="block size-2 rounded-full bg-current" />
       </MenuItemIndicator>
     </MenuRadioItem>
@@ -213,9 +223,14 @@ export function GlassMenuLabel({ className = '', ...rest }: { className?: string
   return <MenuGroupLabel className={`px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none ${className}`} {...rest} />
 }
 
-/** The keys of an item's shortcut, at its end: `⌘S`. */
-export function GlassMenuShortcut({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof MenuShortcut>, 'className' | 'render'>) {
-  return <MenuShortcut className={`ml-auto pl-6 text-[13px] font-normal tracking-wide opacity-50 ${className}`} {...rest} />
+/** The keys of its item's `shortcut`, at the item's end: `⌘S`, or `Ctrl+S`. With children it says those. */
+export function GlassMenuShortcut({ children, className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof MenuShortcut>, 'className' | 'render'>) {
+  const keys = useContext(Keys)
+  return (
+    <MenuShortcut className={`ms-auto ps-6 text-[13px] font-normal tracking-wide opacity-50 ${className}`} {...rest}>
+      {children ?? keys}
+    </MenuShortcut>
+  )
 }
 
 /** A hairline between items. */
@@ -233,7 +248,7 @@ export function GlassMenuSubTrigger({ children, className = '', ...rest }: Glass
   return (
     <MenuSubTrigger data-glass-item="" className={`${ROW} data-[open]:bg-current/10 ${className}`} {...rest}>
       {children}
-      <svg {...icon} className="ml-auto opacity-50 rtl:-scale-x-100">
+      <svg {...icon} className="ms-auto opacity-50 rtl:-scale-x-100">
         <path d="M9 6l6 6-6 6" />
       </svg>
     </MenuSubTrigger>

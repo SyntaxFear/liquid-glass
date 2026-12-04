@@ -36,6 +36,8 @@ export function tickFormat(ticks: number[], step: number): Intl.NumberFormatOpti
 // ── The axis of what they are of ────────────────────────────────────────────
 
 const DAY = 864e5
+/** The calendars that have the months of a written day. In another (the Persian one) a month would be named where it does not begin: there the names are Gregorian too, as in GlassCalendar. */
+const MONTHS = /^(gregory|iso8601|buddhist|japanese|roc)$/
 /** A day as the kit writes it, with a time or without: "2026-10-16", "2026-10-16T09:00". */
 const WRITTEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/
 
@@ -58,7 +60,9 @@ export function timeWords(times: number[], locale: string, utc: boolean): TimeWo
   for (let i = 1; i < times.length; i++) gap = Math.min(gap, Math.abs(times[i] - times[i - 1]) || Infinity)
   const span = Math.abs(times[times.length - 1] - times[0])
   const write = (options: Intl.DateTimeFormatOptions) => {
-    const { format } = new Intl.DateTimeFormat(locale, { ...options, timeZone: utc ? 'UTC' : undefined })
+    const all = { ...options, timeZone: utc ? 'UTC' : undefined }
+    const own = new Intl.DateTimeFormat(locale, all)
+    const { format } = MONTHS.test(own.resolvedOptions().calendar) ? own : new Intl.DateTimeFormat(locale, { ...all, calendar: 'gregory' })
     return (time: number) => format(time)
   }
   const read = (time: number) => {

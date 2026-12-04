@@ -217,24 +217,24 @@ function useShared(lists: Lists, change: (lists: Lists, move: GlassSortableMove)
   const does = useRef<SortableDoes>(null as unknown as SortableDoes)
   const [sortable] = useState(() => createSortable(() => does.current))
   const words = { ...ANNOUNCE, ...announce }
-  const home = useRef<SortablePlace>(null as unknown as SortablePlace)
   const say = (what: 'lift' | 'move' | 'drop' | 'cancel', value: string, { list, index }: SortablePlace) => {
     const item = Object.values(lists).flat().find((one) => one.value === value)
+    // (Taken away while it was held: there is nothing to say of it.)
+    if (!item) return
     const others = (lists[list] ?? []).filter((one) => one.value !== value).length
-    extras.current?.say(words[what]({ label: item?.label ?? '', position: index + 1, total: others + 1, list: Object.keys(lists).length > 1 ? nameOf(sortable.element(list)) : undefined }))
+    extras.current?.say(words[what]({ label: item.label, position: index + 1, total: others + 1, list: Object.keys(lists).length > 1 ? nameOf(sortable.element(list)) : undefined }))
   }
   does.current = {
     tilt,
     pane: () => extras.current?.pane() ?? null,
     onLift: (value, at) => {
       extras.current?.lift(true)
-      home.current = at
       say('lift', value, at)
       onOverChange?.({ value, from: at, to: at })
     },
-    onOver: (value, to) => {
+    onOver: (value, to, from) => {
       say('move', value, to)
-      onOverChange?.({ value, from: home.current, to })
+      onOverChange?.({ value, from, to })
     },
     onDrop: (value, to, from) => {
       say('drop', value, to)
@@ -343,6 +343,10 @@ function SortableRows<T extends GlassSortableItem>({
   const how = useRef<SortableHow>({ layout })
   how.current = { layout, handle: !!handle, disabled }
   useLayoutEffect(() => sortable.join(name, list.current!, () => how.current), [sortable, name])
+  // Turned off while a row is held: it goes back.
+  useLayoutEffect(() => {
+    if (disabled) sortable.check()
+  }, [sortable, disabled])
   const panel = variant === 'panel'
   const tall = has('h-|max-h-|size-|flex-1|grow', className)
   // A row that comes from another list, or goes to one: the panel's edge goes along with the rows.
