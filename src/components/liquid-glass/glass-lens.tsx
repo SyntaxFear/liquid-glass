@@ -165,11 +165,13 @@ export type GlassLensProps = {
   /** Drag axis. Omit to follow `aria-orientation` / `data-orientation` on the container, or the options' layout. */
   orientation?: 'horizontal' | 'vertical'
   disabled?: boolean
+  /** CSS selector of the options, where they are neither radios nor tabs (GlassPagination's links). Default `[role="radio"], [role="tab"]`. */
+  options?: string
   /** Which glass (see glass-surface.tsx). With `frosted` and `hybrid` the track is a GlassLayer of that surface; the `frosted` lens bends as GlassTabBar's does, the `hybrid` one is the kit's own clear lens. Default: the nearest GlassSurfaceProvider's, else `liquid`. */
   surface?: GlassSurface
 }
 
-export function GlassLens({ value, orientation, disabled = false, surface: ownSurface }: GlassLensProps) {
+export function GlassLens({ value, orientation, disabled = false, options: choices = '[role="radio"], [role="tab"]', surface: ownSurface }: GlassLensProps) {
   const glass = useGlassSurface(ownSurface)
   /** The track is glass of its own (a GlassLayer): the lens bends it and the page behind it. */
   const overGlass = glass !== 'liquid'
@@ -242,7 +244,7 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       mx.v = my.v = mw.v = mh.v = mr.v = 0
     }
     const options = () =>
-      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].map((el) => {
+      [...root.querySelectorAll<HTMLElement>(choices)].map((el) => {
         const a = root.getBoundingClientRect()
         const b = el.getBoundingClientRect()
         return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
@@ -647,7 +649,7 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
     const onDown = (e: PointerEvent) => {
       byKey = false
       if (e.button !== 0 || finger !== -1 || reduced.matches || !target || !view.visible) return
-      const option = e.target instanceof Element ? e.target.closest('[role="radio"], [role="tab"]') : null
+      const option = e.target instanceof Element ? e.target.closest(choices) : null
       if (!option) return
       clearTimeout(holdTimer)
       clearTimeout(graceTimer)
@@ -739,7 +741,7 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled, orientation, glass])
+  }, [disabled, orientation, glass, choices])
 
   useEffect(() => {
     syncRef.current?.(true)

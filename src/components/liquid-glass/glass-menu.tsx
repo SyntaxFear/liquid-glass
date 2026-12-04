@@ -82,7 +82,11 @@ export type GlassMenuTriggerProps = {
 
 export type GlassMenuContentProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<typeof MenuContent>, 'children' | 'className' | 'render'>
 
-export type GlassMenuItemProps = { className?: string } & Omit<ComponentProps<typeof MenuItem>, 'className' | 'render'>
+export type GlassMenuItemProps = {
+  /** Render the item on the single child element (a link, a router's `<Link>`), which then keeps its own `href`. */
+  asChild?: boolean
+  className?: string
+} & Omit<ComponentProps<typeof MenuItem>, 'className' | 'render'>
 
 export type GlassMenuCheckboxItemProps = { children?: ReactNode; className?: string } & Omit<ComponentProps<typeof MenuCheckboxItem>, 'children' | 'className' | 'render'>
 
@@ -144,8 +148,13 @@ export function GlassMenuContent({ children, className = '', side = 'bottom', al
 }
 
 /** An action. Pressing it runs `onSelect` and closes the menu. `destructive` paints it red. */
-export function GlassMenuItem({ className = '', ...rest }: GlassMenuItemProps) {
-  return <MenuItem className={`${ROW} data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest} />
+export function GlassMenuItem({ children, asChild = false, className = '', ...rest }: GlassMenuItemProps) {
+  const own = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : undefined
+  return (
+    <MenuItem render={own} className={`${ROW} data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
+      {own ? own.props.children : children}
+    </MenuItem>
+  )
 }
 
 /** An option that is on or off: `checked` / `defaultChecked` / `onCheckedChange`. The menu stays open unless `closeOnSelect`. */
