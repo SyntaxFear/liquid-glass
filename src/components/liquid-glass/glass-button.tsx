@@ -23,7 +23,7 @@ import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, type GlassLayerProps, type GlassMaterial } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
@@ -42,6 +42,8 @@ export type GlassButtonProps = {
   tint?: number
   /** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
   pull?: boolean
+  /** Room in its picture of the page (px), for a button that floats over a page that scrolls under it (see GlassLayer's). Default 0. */
+  slack?: GlassLayerProps['slack']
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
   asChild?: boolean
   /** `quick`: a label or an icon that changes comes in over 250 ms instead of about 400 (Emil Kowalski's timings). Default: the page's tempo (`setGlassTempo`), else `default`. */
@@ -65,6 +67,8 @@ const fallback: Record<GlassMaterial, string> = {
 }
 /** Clear glass before it draws, for another part that is one of the row (GlassBreadcrumb's body). */
 export const BUTTON_FALLBACK = fallback.clear
+/** A button that is an icon alone: as wide as it is tall (GlassToggle, GlassCopyButton). */
+export const BUTTON_SQUARE: Record<GlassButtonSize, string> = { sm: 'w-8 px-0!', md: 'w-10 px-0!', lg: 'w-12 px-0!', xl: 'w-16 px-0!' }
 
 export function GlassButton({
   children,
@@ -75,6 +79,7 @@ export function GlassButton({
   iconPosition = 'end',
   tint,
   pull = true,
+  slack,
   asChild = false,
   tempo,
   className = '',
@@ -91,7 +96,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} surface={glass} tint={tint} pull={pull} />
+      <GlassLayer material={material} surface={glass} tint={tint} pull={pull} slack={slack} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>

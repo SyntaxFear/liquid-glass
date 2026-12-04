@@ -298,4 +298,7 @@ export function GlassButtonGroupText({ children, className = '', ...rest }: { ch
   )
 }
 
+/** The body's room and corners, an item's size and the shadow of a stack, for another row of the kind (GlassToggleGroup). */
+export { bodies as GROUP_BODIES, items as GROUP_ITEMS, STACKED as GROUP_STACKED }
+
 export default GlassButtonGroup
