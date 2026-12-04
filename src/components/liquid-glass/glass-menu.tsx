@@ -100,6 +100,9 @@ const ROW =
 /** The surface's own words: the menu's, and a submenu's. */
 const SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
+/** For a menu that may be longer than the room it has (`className` of its content): it scrolls inside its glass. */
+export const MENU_SCROLLS = 'flex max-h-[max(var(--available-height),11rem)] flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] [&>[data-glass-list]>*]:shrink-0'
+
 const icon = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
 export function GlassMenu({ children, tempo, surface, ...options }: GlassMenuProps) {
@@ -132,11 +135,23 @@ export function GlassMenuTrigger({ children, asChild = false, className = '', ..
 }
 
 /** The menu. `side` (default `bottom`) and `align` (default `start`) say where it lies against its button; it flips when there is no room. */
-export function GlassMenuContent({ children, className = '', side = 'bottom', align = 'start', sideOffset = 8, ...rest }: GlassMenuContentProps) {
+export function GlassMenuContent({
+  children,
+  className = '',
+  side = 'bottom',
+  align = 'start',
+  sideOffset = 8,
+  behind,
+  ...rest
+}: GlassMenuContentProps & {
+  /** What stands in the surface beside the list, neither cut nor moved with it: the point a GlassContextMenu's glass grows out of. */
+  behind?: ReactNode
+}) {
   const popup = useContext(GlassPopupContext)
   return (
     <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${SURFACE} ${className}`} {...rest}>
       {popup && <GlassPopupSurface popup={popup} />}
+      {behind}
       {/* A submenu inside is a surface of its own, not this menu's. */}
       <GlassPopupContext.Provider value={null}>
         <div data-glass-list="" className="flex flex-col">
