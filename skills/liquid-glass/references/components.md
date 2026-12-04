@@ -921,6 +921,535 @@ The panels come before the bar in the page, and `className` places the bar: pinn
 
 Source: https://liquidglass.onemorethink.dev/docs/tab-bar
 
+# GlassBreadcrumb
+
+> Where this page is: a link for each level above it, and the page itself last. Where there is no room, the levels in the middle fold into three dots that open as a menu.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Luggage01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+
+const levels = ['Trips', 'Georgia', 'Kazbegi', 'Hikes']
+
+// The way down to this page, a link for each level and the page itself last. On a phone there is no
+// room for all of it: the levels in the middle fold into three dots, whose glass grows into a menu
+// with the same links.
+export default function Demo() {
+  return (
+    <div className="flex h-[18rem] w-full max-w-lg flex-col justify-center">
+      <GlassBreadcrumb>
+        {levels.map((name, i) => (
+          <GlassBreadcrumbItem key={name} href={`#${name.toLowerCase()}`} icon={i === 0 && <HugeiconsIcon icon={Luggage01Icon} />}>
+            {name}
+          </GlassBreadcrumbItem>
+        ))}
+        <GlassBreadcrumbItem>Gergeti Church</GlassBreadcrumbItem>
+      </GlassBreadcrumb>
+      <h3 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white">Gergeti Church</h3>
+      <p className="mt-1.5 text-sm leading-6 text-pretty text-neutral-600 dark:text-neutral-400">6 km there and back, 420 m up. Tamar and Kwame leave from the square at 8:30, before the clouds come in.</p>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Pages that lie inside each other, three levels deep or more: folders, a shop, documentation.
+- A page people reach from a search or a link, with no idea what is above it.
+
+**Not for**
+
+- The main sections of an app: use Tab Bar.
+- The steps of a task, done in order: use Stepper.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/breadcrumb.json
+```
+
+## Usage
+
+```tsx
+import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+
+<GlassBreadcrumb>
+  <GlassBreadcrumbItem href="/trips" icon={<Luggage />}>Trips</GlassBreadcrumbItem>
+  <GlassBreadcrumbItem href="/trips/georgia">Georgia</GlassBreadcrumbItem>
+  <GlassBreadcrumbItem asChild>
+    <Link to="/trips/georgia/kazbegi">Kazbegi</Link>
+  </GlassBreadcrumbItem>
+  <GlassBreadcrumbItem>Gergeti Church</GlassBreadcrumbItem>
+</GlassBreadcrumb>
+```
+
+The trail measures itself against the box it stands in, before the first paint and whenever that box or a name changes. The levels nearest the top fold first; the first and the last always stay, and a name with no room even then is cut short. The three dots are a Menu, so the trail needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.
+
+## Examples
+
+### Less room
+
+```tsx
+import { useState } from 'react'
+
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+
+const levels = ['Home', 'Clients', 'Studio Amara', 'Photos']
+
+// Drag the slider: the panel gets narrower, and the levels fold one by one from the top, never the
+// first or the last. The second trail shows three at the most (`maxItems`), however much room it has.
+export default function Demo() {
+  const [width, setWidth] = useState(92)
+  return (
+    <div className="flex w-full min-h-[13rem] max-w-lg flex-col items-center justify-center gap-8">
+      <div className="flex flex-col gap-1 rounded-[20px] border border-black/10 bg-white p-4 dark:border-white/15 dark:bg-neutral-900" style={{ width: `${width}%` }}>
+        {[undefined, 3].map((most) => (
+          <GlassBreadcrumb key={most ?? 'all'} aria-label={most ? 'At most three' : 'As many as fit'} maxItems={most}>
+            {levels.map((name) => (
+              <GlassBreadcrumbItem key={name} href={`#${name.toLowerCase().replace(/ /g, '-')}`}>
+                {name}
+              </GlassBreadcrumbItem>
+            ))}
+            <GlassBreadcrumbItem>Cover</GlassBreadcrumbItem>
+          </GlassBreadcrumb>
+        ))}
+      </div>
+      <div className="w-full max-w-64">
+        <RangeSlider label="Width" showValue={false} min={45} max={100} value={width} onChange={setWidth} />
+      </div>
+    </div>
+  )
+}
+```
+
+Drag the slider and the levels fold one by one. `maxItems` is a fixed limit instead: the most levels shown, wherever the trail stands.
+
+### In glass
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Folder01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// The whole trail in one clear body, for a page whose content runs on behind it. With levels folded
+// the three dots grow all of that glass into the menu. Behind it, only the Press demo's fine grid on
+// the page's own colour: plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl flex-col items-center justify-center gap-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassBreadcrumb variant="glass" aria-label="Folder" className="justify-center">
+        <GlassBreadcrumbItem href="#files" icon={<HugeiconsIcon icon={Folder01Icon} />}>
+          Files
+        </GlassBreadcrumbItem>
+        <GlassBreadcrumbItem href="#contracts">Contracts</GlassBreadcrumbItem>
+        <GlassBreadcrumbItem>2027</GlassBreadcrumbItem>
+      </GlassBreadcrumb>
+      <GlassBreadcrumb variant="glass" aria-label="Folder, folded" maxItems={2} className="justify-center">
+        <GlassBreadcrumbItem href="#files" icon={<HugeiconsIcon icon={Folder01Icon} />}>
+          Files
+        </GlassBreadcrumbItem>
+        <GlassBreadcrumbItem href="#contracts">Contracts</GlassBreadcrumbItem>
+        <GlassBreadcrumbItem href="#2027">2027</GlassBreadcrumbItem>
+        <GlassBreadcrumbItem href="#leases">Leases</GlassBreadcrumbItem>
+        <GlassBreadcrumbItem>Office in Batumi</GlassBreadcrumbItem>
+      </GlassBreadcrumb>
+    </div>
+  )
+}
+```
+
+`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, all of that glass grows into the menu and comes back.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `maxItems` | `number` | — | The most levels shown at once, the first and the last always among them (2 at least). Without it, as many as fit. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | Words on the page, or the whole trail in one clear body. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Its text, 13, 14 or 15 px; in glass the body is 32, 40 or 48 px tall. |
+| `moreLabel` | `string` | `'Show more'` | The accessible name of the three dots. Write it in the page's language. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the body and the three dots are. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the trail: its width (all there is by default), or `justify-center`. |
+| `GlassBreadcrumbItem href` | `string` | — | Where the level leads. Without it, it is plain words, as the page itself usually is. |
+| `GlassBreadcrumbItem icon` | `ReactNode` | — | An icon before the name. |
+| `GlassBreadcrumbItem asChild` | `boolean` | `false` | Puts the level on your own element: a router's `<Link>`. |
+
+## Accessibility
+
+- A `nav` named Breadcrumb (`aria-label` renames it) around an ordered list; the last level is marked `aria-current="page"`, and the chevrons are not read.
+- Folded levels are the same links in the menu: arrow keys move, Enter follows one, Escape closes it and gives the focus back to the dots.
+- Right to left the trail and its chevrons turn round. Without WebGL2 the glass is a plain frosted pill.
+
+Source: https://liquidglass.onemorethink.dev/docs/breadcrumb
+
+# GlassPagination
+
+> The pages of a list: their numbers in one body of glass, the current one under a lens that travels to the next, and a round button at each side to go back and on.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press a number, or drag the lens to it: it travels there as clear glass and settles. Go on with the
+// arrow and the row keeps its width: the numbers go by under the current one. On a phone there is only
+// "3 of 12" between the arrows. Behind it, only the Press demo's fine grid on the page's own colour:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [page, setPage] = useState(3)
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassPagination pages={12} page={page} onPageChange={setPage} size="lg" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A long list or table shown a part at a time, where people want to come back to the same place.
+- Pages with an address of their own: `getHref` makes the numbers links.
+
+**Not for**
+
+- Steps in an order: use Stepper.
+- Two to five views of the same thing: use Tabs.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/pagination.json
+```
+
+> The behaviour (which pages show, the links, the focus that stays on its page and the ARIA) comes from UI SDK's Pagination, so Pagination needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
+
+const [page, setPage] = useState(1)
+
+<GlassPagination total={118} pageSize={10} page={page} onPageChange={setPage} />
+```
+
+Every number, and every gap, has a slot of one size, as wide as the last page's number, so the row never changes its width. In a long list the current page stays in the middle slot, and the numbers go by under it. The numbers show in a container of 420 px and up (more where there are more or longer ones); in a narrower one it says "4 of 12" between the arrows.
+
+## Examples
+
+### Under a list, with links
+
+```tsx
+import { useState } from 'react'
+
+import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
+
+const names = ['Amara Obi', 'Mateo Ruiz', 'Yuki Tanaka', 'Tamar Beridze', 'Kwame Mensah', 'Ingrid Dahl', 'Farah Aziz', 'Leilani Kahale']
+const SIZE = 4
+const TOTAL = 118
+
+const order = (i: number) => ({ id: 4118 - i, name: names[(i * 5) % names.length], total: 24 + ((i * 37) % 180) })
+
+// Under a list: give it how many things there are and how many a page holds. The numbers are links
+// (`getHref`), so a page can be opened in a new tab; here a press is kept on this one.
+export default function Demo() {
+  const [page, setPage] = useState(12)
+  const from = (page - 1) * SIZE
+  const orders = Array.from({ length: Math.min(SIZE, TOTAL - from) }, (_, i) => order(from + i))
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-5">
+      <ul className="h-[177px] text-sm">
+        {orders.map(({ id, name, total }) => (
+          <li key={id} className="flex h-11 items-center gap-4 border-b border-black/10 px-1 last:border-0 dark:border-white/15">
+            <span className="w-12 text-neutral-600 tabular-nums dark:text-neutral-400">{id}</span>
+            <span className="min-w-0 flex-1 truncate font-medium text-neutral-900 dark:text-white">{name}</span>
+            <span className="text-neutral-900 tabular-nums dark:text-white">${total}.00</span>
+          </li>
+        ))}
+      </ul>
+      <GlassPagination
+        total={TOTAL}
+        pageSize={SIZE}
+        page={page}
+        getHref={(to) => `?orders=${to}`}
+        onPageChange={(to, { event }) => {
+          event?.preventDefault()
+          setPage(to)
+        }}
+        aria-label="Orders"
+      />
+    </div>
+  )
+}
+```
+
+With `getHref` the numbers and the arrows are real links: they open in a new tab and work before the script does. A router takes a press over in `onPageChange`, with `details.event.preventDefault()`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pages` | `number` | — | How many pages there are. Or give `total` and `pageSize`. |
+| `total` | `number` | — | How many things the list has. |
+| `pageSize` | `number` | `10` | How many of them a page holds. |
+| `page` | `number` | — | The current page, from 1. |
+| `defaultPage` | `number` | `1` | The page it starts on, when it keeps its own. |
+| `onPageChange` | `(page, details) => void` | — | Called with the new page. `details.cancel()` keeps the old one. |
+| `getHref` | `(page: number) => string` | — | The address of a page: the numbers and the arrows are links then. |
+| `siblings` | `number` | `1` | How many pages show on each side of the current one. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The height of the row: 32, 40 or 48 px. |
+| `disabled` | `boolean` | `false` | Stops every page and both arrows. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Tabs. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `summary` | `(page, pages) => string` | `4 of 12` | The words between the arrows where the numbers have no room, also read out when the page changes. |
+| `pageLabel` | `(page: number) => string` | `Page 4` | The accessible name of a page. |
+| `previousLabel` | `string` | `'Previous page'` | The accessible name of the button that goes back. |
+| `nextLabel` | `string` | `'Next page'` | The accessible name of the button that goes on. |
+| `className` | `string` | — | Where the row stands in its container (`justify-end`; in the middle by default) and the container's width. |
+| `…` | `UI SDK Pagination` | — | `boundaries`, `controller`, and the props of a `nav`. |
+
+## Accessibility
+
+- A `nav` named Pagination (`aria-label` renames it) with a list of pages; the current one is marked `aria-current="page"`, and the gaps are not read.
+- Each page is a stop of the Tab key. The focus stays on the page it was on while the row moves, and on an arrow that has come to its end.
+- With reduced motion, or without WebGL2, the pill jumps to the new page and nothing slides.
+
+Source: https://liquidglass.onemorethink.dev/docs/pagination
+
+# GlassStepper
+
+> The steps of a longer task, and where in it you are. Go on, and a check draws itself in the step you leave while a tube fills up to the next one.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassStepper, GlassStepperNext, GlassStepperPrevious } from '@/components/liquid-glass/glass-stepper'
+
+const names = ['Address', 'Delivery', 'Payment', 'Review']
+
+// Press Next: the check draws itself, the tube fills, and the next step lights as the fill gets there.
+// Press a step that is done to go back to it. On the last one Next places the order, which finishes
+// it too (`done`). On a phone only the current step has its name.
+export default function Demo() {
+  const [step, setStep] = useState('Delivery')
+  const [placed, setPlaced] = useState(false)
+  const last = step === 'Review'
+  return (
+    <GlassStepper
+      aria-label="Checkout"
+      steps={names.map((name) => ({ value: name, label: name, done: placed || undefined }))}
+      value={step}
+      onValueChange={(next) => {
+        setStep(next)
+        setPlaced(false)
+      }}
+      className="max-w-xl"
+    >
+      <div className="mt-10 flex justify-center gap-3">
+        <GlassStepperPrevious />
+        <GlassStepperNext onClick={last ? () => setPlaced(true) : undefined}>{placed ? 'Order placed' : last ? 'Place order' : 'Next'}</GlassStepperNext>
+      </div>
+    </GlassStepper>
+  )
+}
+```
+
+**Use it for**
+
+- A task in three to six parts, done in order: a checkout, a setup, a long form.
+- Something that moves on by itself through known stages: an order on its way.
+
+**Not for**
+
+- Work that is measured, not counted in parts: use Progress.
+- Views that can be looked at in any order: use Tabs.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/stepper.json
+```
+
+## Usage
+
+```tsx
+import { GlassStepper, GlassStepperNext, GlassStepperPanel, GlassStepperPrevious } from '@/components/liquid-glass/glass-stepper'
+
+const steps = [
+  { value: 'address', label: 'Address' },
+  { value: 'payment', label: 'Payment', description: 'Card or cash' },
+  { value: 'review', label: 'Review' },
+]
+
+<GlassStepper steps={steps} value={step} onValueChange={setStep} aria-label="Checkout">
+  <GlassStepperPanel value="address">…</GlassStepperPanel>
+  <GlassStepperPanel value="payment">…</GlassStepperPanel>
+  <GlassStepperPanel value="review">…</GlassStepperPanel>
+  <GlassStepperPrevious />
+  <GlassStepperNext onClick={() => form.validate(step)} />
+</GlassStepper>
+```
+
+Every step before the current one is done, and a done step can be pressed to go back to it; those ahead are reached with Next, unless `linear={false}`. Where it is not so simple, a step says so itself with `done`, `error` or `disabled`. The `onClick` of `GlassStepperNext` runs first: return `false`, or a Promise of it, and the step stays. On the last step it runs alone, so that is the place to finish. Next and Back are GlassButtons, which need UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.
+
+## Examples
+
+### Vertical, with content under each step
+
+```tsx
+import { useState } from 'react'
+
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassStepper, GlassStepperNext, GlassStepperPanel, GlassStepperPrevious } from '@/components/liquid-glass/glass-stepper'
+
+const steps = [
+  { value: 'name', label: 'Name the team', description: 'It can be changed later' },
+  { value: 'people', label: 'Invite people', description: 'They get an email' },
+  { value: 'start', label: 'First project' },
+]
+
+// Each panel opens under its own step, and the tube beside it grows with it. Next waits for a name:
+// its `onClick` returns `false` while there is none.
+export default function Demo() {
+  const [name, setName] = useState('')
+  const [missing, setMissing] = useState(false)
+  return (
+    <div className="flex min-h-[23rem] w-full max-w-sm flex-col">
+      <GlassStepper aria-label="New team" orientation="vertical" steps={steps.map((step) => ({ ...step, error: step.value === 'name' && missing }))}>
+        <GlassStepperPanel value="name" className="flex flex-col items-start gap-4">
+          <GlassInput
+            aria-label="Team name"
+            placeholder="Studio Amara"
+            className="w-full"
+            value={name}
+            onValueChange={(next) => {
+              setName(next)
+              setMissing(false)
+            }}
+          />
+          <GlassStepperNext
+            size="sm"
+            onClick={() => {
+              setMissing(!name.trim())
+              return !!name.trim()
+            }}
+          />
+        </GlassStepperPanel>
+        <GlassStepperPanel value="people" className="flex flex-col items-start gap-4">
+          <GlassInput aria-label="Email" type="email" placeholder="yuki@example.com" className="w-full" />
+          <div className="flex gap-2">
+            <GlassStepperPrevious size="sm" />
+            <GlassStepperNext size="sm">Invite</GlassStepperNext>
+          </div>
+        </GlassStepperPanel>
+        <GlassStepperPanel value="start" className="flex flex-col items-start gap-4">
+          <p className="text-sm leading-5 text-neutral-600 dark:text-neutral-400">{name.trim() || 'The team'} is ready. Start with an empty project, or bring one along.</p>
+          <GlassStepperPrevious size="sm" />
+        </GlassStepperPanel>
+      </GlassStepper>
+    </div>
+  )
+}
+```
+
+With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.
+
+### Only to read
+
+```tsx
+import { GlassStepper } from '@/components/liquid-glass/glass-stepper'
+
+// Nothing to press: with a `value` and no `onValueChange` it only shows how far a thing has come. A
+// step with an `error` asks to be looked at again.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-12">
+      <GlassStepper
+        aria-label="Order 4118"
+        value="way"
+        color="#34a853"
+        steps={[
+          { value: 'packed', label: 'Packed', description: 'Mon 9:12' },
+          { value: 'way', label: 'On its way', description: 'With Kwame' },
+          { value: 'home', label: 'At the door', description: 'Today by 6' },
+        ]}
+      />
+      <GlassStepper
+        aria-label="Order 4121"
+        size="sm"
+        value="customs"
+        steps={[
+          { value: 'packed', label: 'Packed' },
+          { value: 'customs', label: 'Customs', description: 'A form is missing', error: true },
+          { value: 'way', label: 'On its way' },
+          { value: 'home', label: 'At the door' },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+With a `value` and no `onValueChange` nothing can be pressed: it shows how far an order has come. An `error` turns the step's well red.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `steps` | `{ value, label, description?, done?, error?, disabled? }[]` | — | The steps, in order. `done` overrules "every step before the current one", `error` asks to look at it again, and a `disabled` step is passed over. |
+| `value / defaultValue` | `string` | — | The current step, or the one it starts on (the first by default). |
+| `onValueChange` | `(value) => void` | — | Called with the step that was pressed, or gone to with Next and Back. With a `value` and without it, nothing can be pressed. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or under each other with each step's panel under it. |
+| `linear` | `boolean` | `true` | The steps ahead cannot be pressed: they are reached with Next. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Wells of 24, 28 or 36 px. |
+| `color` | `string` | `'#3291FF'` | The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable. |
+| `doneLabel` | `string` | `'Completed'` | Read out after the name of a done step. |
+| `errorLabel` | `string` | `'Needs attention'` | Read out after the name of a step with an `error`. |
+| `GlassStepperPanel value` | `string` | — | The step it belongs to: it shows while that one is current. |
+| `GlassStepperPanel keepMounted` | `boolean` | `true` | Keeps it in the page while another step is current, with what was written in it. |
+| `GlassStepperNext` | `GlassButton props` | — | On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). Says Next unless you write something else in it. |
+| `GlassStepperPrevious` | `GlassButton props` | — | Back to the step before. Says Back unless you write something else in it. |
+
+## Accessibility
+
+- An ordered list, named with `aria-label`; the current step is marked `aria-current="step"`, and a done one says so after its name.
+- A step that can be pressed is a button in the Tab order; the others are not stops. The new step's name is read out when it changes, and Next and Back keep the focus at their ends.
+- In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.
+- With reduced motion the check, the fill and the panels are there at once. Without WebGL2 the wells and the tube are plain CSS.
+
+Source: https://liquidglass.onemorethink.dev/docs/stepper
+
 # GlassBadge
 
 > A small glass badge with its text flowing through the lens.
@@ -2153,6 +2682,131 @@ export default function Demo() {
 - Without WebGL2 it is the same track and fill in plain CSS.
 
 Source: https://liquidglass.onemorethink.dev/docs/progress
+
+# GlassSpinner
+
+> Work of unknown length, small: eight strokes that fade round in the colour of the text beside them. For the one large wait of a page, a droplet of glass that runs round a ring.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Tick02Icon } from '@hugeicons/core-free-icons'
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+
+const files = ['Contract, signed.pdf', 'Kazbegi, day 3.jpg', 'Budget 2027.numbers']
+
+// Eight strokes that fade round beside each file on its way, in the colour of the text; a check takes
+// its place. Press the button to send them again.
+export default function Demo() {
+  const [sent, setSent] = useState(0)
+  useEffect(() => {
+    if (sent === files.length) return
+    const id = setTimeout(() => setSent(sent + 1), sent ? 1400 : 2600)
+    return () => clearTimeout(id)
+  }, [sent])
+  return (
+    <div className="flex w-full max-w-xs flex-col items-center gap-7">
+      <ul className="w-full text-sm font-medium text-neutral-900 dark:text-white">
+        {files.map((name, i) => (
+          <li key={name} className="flex h-11 items-center justify-between gap-4 border-b border-black/10 px-1 last:border-0 dark:border-white/15">
+            <span className="truncate">{name}</span>
+            {i < sent ? <HugeiconsIcon icon={Tick02Icon} aria-label="Sent" className="size-5 text-green-700 dark:text-green-400" /> : <GlassSpinner label={`Sending ${name}`} className="text-neutral-600 dark:text-neutral-400" />}
+          </li>
+        ))}
+      </ul>
+      <GlassButton onClick={() => setSent(0)}>Send again</GlassButton>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A second or more of work that cannot say how far it has come: a search, a save, a row on its way.
+- A whole page or board that is opening: `variant="drop"`, once on the page.
+
+**Not for**
+
+- Work that knows how far it has come, or a long wait across a form: use Progress.
+- A button that is busy: use Action Button.
+- Work that is over in a moment: show nothing, or give it a `delay`.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/spinner.json
+```
+
+## Usage
+
+```tsx
+import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+
+<GlassSpinner />
+<GlassSpinner size="sm" label="Looking for flights" showLabel />
+<GlassSpinner delay={400} />
+<GlassSpinner variant="drop" label="Opening the board" showLabel />
+```
+
+The strokes are CSS alone and take the colour of the text around them, so a text colour class colours them. They turn on a layer of their own and keep turning while the page is busy. With a `delay` nothing shows, and nothing is said, for work that is quicker than that; the room is kept, so nothing moves when it does.
+
+## Examples
+
+### Sizes, colours and words
+
+```tsx
+import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
+
+// 12 to 32 px, in the colour of the text around it, and beside its words (`showLabel`).
+export default function Demo() {
+  return (
+    <div className="flex flex-col items-center gap-10 text-neutral-900 dark:text-white">
+      <div className="flex items-center gap-8">
+        {sizes.map((size) => (
+          <GlassSpinner key={size} size={size} />
+        ))}
+      </div>
+      <GlassSpinner size="sm" label="Looking for flights to Tbilisi" showLabel className="text-sm text-neutral-600 dark:text-neutral-400" />
+      <GlassSpinner size="sm" label="Taking the payment" showLabel className="text-sm font-medium text-blue-700 dark:text-blue-400" />
+    </div>
+  )
+}
+```
+
+### A droplet
+
+```tsx
+import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+
+// For the one large wait of a page: a droplet of glass runs round the ring, gathers at the top and is
+// drawn out as it falls. It bends the ring as it goes.
+export default function Demo() {
+  return <GlassSpinner variant="drop" size="xl" label="Opening the board" showLabel className="text-sm font-medium text-neutral-900 dark:text-white" />
+}
+```
+
+The droplet is the kit's glass: it bends the ring and the page under it, slows down and gathers at the top, and stretches with its own speed on the way round. It is drawn on every frame while it is on screen, so a page has one.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'strokes' \| 'drop'` | `'strokes'` | Eight strokes, for a line of text, a field or a row; or a droplet of glass on a ring, for one large wait. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Strokes of 12, 16, 20, 24 or 32 px; the droplet's ring is 32, 48, 64, 80 or 96 px. |
+| `label` | `string` | `'Loading'` | What a screen reader says. An empty string leaves it out, where the words are on the page already. |
+| `showLabel` | `boolean` | `false` | Shows the label: beside the strokes, under the ring. |
+| `delay` | `number` | `0` | How long it waits before it shows, in ms. |
+| `className` | `string` | — | On the whole of it: a text colour, a text size for the label. |
+
+## Accessibility
+
+- A `status` that says its label once it shows. Say what is being waited for: "Looking for flights" tells more than "Loading".
+- With reduced motion nothing turns or runs: the strokes and the droplet stand still and breathe in opacity.
+- Without WebGL2 the droplet is a plain frosted one on the same ring.
+
+Source: https://liquidglass.onemorethink.dev/docs/spinner
 
 # GlassSelect
 
