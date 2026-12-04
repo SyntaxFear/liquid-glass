@@ -87,15 +87,15 @@ const SOLID: Record<GlassTone, string> = {
 /** It pictures this much more of the page above and below itself, and reads from that as the page goes by. */
 const SLACK = { y: 128, fixedWidth: true }
 
-/** What is kept in the browser. Where it keeps nothing (a private window), the banner comes back. */
-const isKept = (key?: string) => {
+/** What is kept in the browser (GlassTour's too). Where it keeps nothing (a private window), the banner comes back. */
+export const isKept = (key?: string) => {
   try {
     return !!key && localStorage.getItem(key) === 'closed'
   } catch {
     return false
   }
 }
-const keep = (key: string) => {
+export const keep = (key: string) => {
   try {
     localStorage.setItem(key, 'closed')
   } catch {}

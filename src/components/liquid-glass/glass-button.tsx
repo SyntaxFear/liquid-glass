@@ -67,6 +67,8 @@ const fallback: Record<GlassMaterial, string> = {
 }
 /** Clear glass before it draws, for another part that is one of the row (GlassBreadcrumb's body). */
 export const BUTTON_FALLBACK = fallback.clear
+/** Its heights, room and words, for a control that is one and opens a popup of its own (GlassPopconfirm). */
+export const BUTTON_SIZES = sizes
 /** A button that is an icon alone: as wide as it is tall (GlassToggle, GlassCopyButton). */
 export const BUTTON_SQUARE: Record<GlassButtonSize, string> = { sm: 'w-8 px-0!', md: 'w-10 px-0!', lg: 'w-12 px-0!', xl: 'w-16 px-0!' }
 
