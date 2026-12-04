@@ -1888,6 +1888,206 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/breadcrumb
 
+# GlassTableOfContents
+
+> The headings of a long page beside its text, with a bar of blue that covers every one in view. On a phone it is a floating pill of glass that says where you are and opens into the list.
+
+```tsx
+import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+
+const PARTS = [
+  { title: 'Getting there', text: ['The night train leaves Tbilisi at nine and is by the sea before breakfast. Take the lower berth: the window is yours in the morning.', 'By car it is five hours, six with the stop for bread in Surami, which nobody has ever managed to skip.'] },
+  { title: 'Where to sleep', text: ['Two parts of town, and they have little to do with each other. Choose by the hour you get up.'] },
+  { title: 'In the old town', level: 3, text: ['Wooden balconies, cats, a bakery under every second window. It is quiet by eleven and awake by six.', 'Ask for a room at the back. The front ones look at the square, and the square looks back.'] },
+  { title: 'By the sea', level: 3, text: ['New towers with lifts and a view to Turkey. The beach is stones, so bring shoes you can swim in.'] },
+  { title: 'What to eat', text: ['A boat of bread with an egg in it, once. After that, fish: the market behind the port fries what you buy for a few coins.', 'The sour plum sauce goes with everything, coffee aside.'] },
+  { title: 'When it rains', text: ['It will. The botanical garden is better in the rain, the cable car is not, and the museum of stones is warm.'] },
+]
+
+// Scroll the text: the blue bar slides along the list and stretches over every heading in view. Press a
+// heading to go there; the focus goes with you, so Tab carries on from that part of the text.
+// The headings are found: `from` says where the text is. On a phone the same list is a pill that floats
+// over the text, says which part you are in, and opens into the list.
+export default function Demo() {
+  return (
+    <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20]">
+      <div className="flex gap-8">
+        <div className="min-w-0 flex-1">
+          <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
+          <article id="batumi" className="pt-2 pb-10 sm:pt-6 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+            {PARTS.map(({ title, level = 2, text }) => {
+              const Heading = level === 2 ? 'h2' : 'h3'
+              return (
+                <section key={title} className="mb-6">
+                  <Heading className={`scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 dark:text-white ${level === 2 ? 'text-xl leading-7' : 'text-[17px] leading-6'}`}>
+                    {title}
+                  </Heading>
+                  {text.map((line) => (
+                    <p key={line} className="mt-2">
+                      {line}
+                    </p>
+                  ))}
+                </section>
+              )
+            })}
+          </article>
+        </div>
+        <GlassTableOfContents from="#batumi" hash={false} className="w-44 max-sm:hidden" />
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A long text that people look things up in: documentation, a guide, terms, a recipe.
+- Three headings or more, further apart than one screen.
+
+**Not for**
+
+- Going between pages: use Breadcrumb, Sidebar or Navigation Menu.
+- Parts of which only one is shown at a time: use Tabs or Accordion.
+- Steps that are done in order: use Stepper.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/table-of-contents.json
+```
+
+> The list, the reading and the jump are the kit's own. The pill is Popover, so Table of Contents needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+
+<div className="flex gap-12">
+  <div className="min-w-0 flex-1">
+    {/* On a phone: a pill that floats over the text. */}
+    <GlassTableOfContents variant="pill" className="lg:hidden" />
+    <article>
+      {/* The jump stops this far under the top: clear of a header, or of the pill. */}
+      <h2 className="scroll-mt-20">Getting there</h2>
+      …
+    </article>
+  </div>
+  {/* On a wide screen: the list beside it. */}
+  <GlassTableOfContents className="top-24 w-56 max-lg:hidden" />
+</div>
+```
+
+The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: 'sea', label: 'By the sea', level: 3 }]}`.
+
+A press goes there smoothly, stops where the heading's `scroll-margin-top` says, puts the heading in the address and moves the focus to it. The heading that is being read is blue. Near the end of the page, where the last ones can no longer reach the top, they still take their turn. It follows a text that scrolls in a box of its own as well as the page.
+
+## Examples
+
+### On a phone
+
+```tsx
+import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+
+const STEPS = [
+  { title: 'The dough', text: 'Flour, water, salt and a spoon of yoghurt. Knead it for ten minutes, until it stops arguing, and leave it under a cloth for an hour.', tone: 'bg-amber-200 dark:bg-amber-900' },
+  { title: 'The filling', text: 'Beef and pork, an onion chopped finer than you think, caraway, black pepper. Then water, a little at a time: that is where the soup comes from.', tone: 'bg-rose-200 dark:bg-rose-900' },
+  { title: 'Folding', text: 'A thin round, a spoon in the middle, and pleats all the way round. Nineteen is the number people quote. Eleven hold just as well.', tone: 'bg-sky-200 dark:bg-sky-900' },
+  { title: 'Boiling', text: 'Eight at a time in a wide pot, stirred once so that none settles. They come up, and four minutes later they are ready.', tone: 'bg-teal-200 dark:bg-teal-900' },
+  { title: 'Eating', text: 'With your hands, upside down, by the knot. Bite a corner, drink the soup, then the rest. The knot stays on the plate: it is how you count.', tone: 'bg-violet-200 dark:bg-violet-900' },
+]
+
+// The pill floats over a recipe on a phone. Scroll: it says which step you are at, and the ring fills as
+// you read. Press it and it opens into the list; press a step and the page goes there, stopping
+// clear of the pill (`scroll-mt-20` on the headings).
+export default function Demo() {
+  return (
+    <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[28px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
+      <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+        {STEPS.map(({ title, text, tone }) => (
+          <section key={title} className="mb-8">
+            <h2 className="scroll-mt-20 text-xl leading-7 font-semibold text-neutral-900 dark:text-white">{title}</h2>
+            <div aria-hidden className={`mt-3 h-28 rounded-2xl ${tone}`} />
+            <p className="mt-3">{text}</p>
+          </section>
+        ))}
+      </article>
+    </div>
+  )
+}
+```
+
+The pill keeps its width whatever the heading, so it is calm while the page goes by. The ring fills as the text is read (`progress`).
+
+### Longer than its place
+
+```tsx
+import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+
+const DAYS = ['Tbilisi', 'Mtskheta', 'Gori', 'Kutaisi', 'Mestia', 'Ushguli', 'Zugdidi', 'Batumi', 'Akhaltsikhe', 'Vardzia', 'Borjomi', 'Telavi']
+const HOURS = ['Morning', 'Evening']
+const chapters = DAYS.flatMap((town, day) => [
+  { id: `day-${day + 1}`, label: `Day ${day + 1}, ${town}`, level: 2 },
+  ...HOURS.map((hour) => ({ id: `day-${day + 1}-${hour.toLowerCase()}`, label: hour, level: 3 })),
+])
+
+// A list longer than its place (`max-h-*`) scrolls by itself and keeps the part you are reading in
+// sight. Here the headings are given (`items`), so they are in the page a server sends, and the ring
+// beside the name says how much of the page is behind you (`progress`).
+export default function Demo() {
+  return (
+    <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 sm:px-7 dark:border-white/12 dark:bg-[#1c1d20]">
+      <div className="flex gap-6 sm:gap-8">
+        <article id="itinerary" className="min-w-0 flex-1 pt-6 pb-10">
+          {chapters.map(({ id, label, level }, i) => {
+            const Heading = level === 2 ? 'h2' : 'h3'
+            return (
+              <section key={id} className="mb-6">
+                <Heading id={id} className={`scroll-mt-6 text-pretty text-neutral-900 dark:text-white ${level === 2 ? 'text-lg leading-6 font-semibold' : 'text-[15px] leading-5 font-medium'}`}>
+                  {label}
+                </Heading>
+                {/* (Lines in place of the words.) */}
+                <div aria-hidden className="mt-3 space-y-2.5">
+                  {[100, 92, 97, 60].slice(0, 2 + (i % 3)).map((width, line) => (
+                    <span key={line} className="block h-2 rounded-full bg-black/8 dark:bg-white/10" style={{ width: `${width}%` }} />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </article>
+        <GlassTableOfContents items={chapters} from="#itinerary" label="The trip" progress size="sm" hash={false} className="max-h-[21rem] w-36 sm:w-44" />
+      </div>
+    </div>
+  )
+}
+```
+
+With a `max-h-*` a long list scrolls by itself, and the heading being read stays in sight.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `from` | `string \| RefObject<HTMLElement>` | `'article'` | Where the text is: a CSS selector or a ref. Its headings are found there, and `progress` goes by it. |
+| `levels` | `number[]` | `[2, 3]` | Which headings are found. Keep the array the same between renders. |
+| `items` | `{ id: string; label: string; level?: number }[]` | — | The headings, in order, instead of finding them. `level` is 2 for an h2; a deeper one stands under the one before it. |
+| `variant` | `'rail' \| 'pill'` | `'rail'` | A list beside the text, or one floating pill of glass that opens into it. |
+| `label` | `string` | `'On this page'` | Its name, over the list and for a screen reader. |
+| `progress` | `boolean` | — | A ring that fills as the text is read. Default: in the pill. |
+| `hash` | `boolean` | `true` | Puts the heading you go to in the address, as a link does. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The text of the list (13, 14 or 15 px), and the pill's height: 32, 40 or 48 px. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the pill is; its list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On its place: it is `sticky`, so `top-24` is how far from the top it stays; its width (the pill's is `w-64`); or `fixed`, `static`. With a `max-h-*` a long list scrolls. |
+
+## Accessibility
+
+- A `nav` with lists in lists, as deep as the headings are; each is a real link, so it can be opened in a new tab or copied. The one being read has `aria-current="location"`.
+- After a jump the focus is on the heading: a screen reader reads on from there, and so does Tab.
+- The pill says its name and the heading, and opens a dialog with the list, the focus on the heading being read. Escape closes it and puts the focus back.
+- With reduced motion the page and the bar are there at once; without WebGL2 the pill is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/table-of-contents
+
 # GlassPagination
 
 > The pages of a list: their numbers in one body of glass, the current one under a lens that travels to the next, and a round button at each side to go back and on.
@@ -9029,6 +9229,549 @@ export default function Demo() {
 - Without WebGL2 it keeps its plain CSS colour.
 
 Source: https://liquidglass.onemorethink.dev/docs/button-group
+
+# GlassToolbar
+
+> The tools of an editor in one row: buttons, toggles, a choice of style, a menu. It measures the room it has, and what does not fit folds into a menu behind three dots, the least important first.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Image01Icon, Link01Icon, Redo03Icon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBoldIcon, TextItalicIcon, TextUnderlineIcon, Undo03Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarSelect, GlassToolbarToggle, GlassToolbarToggleGroup } from '@/components/liquid-glass/glass-toolbar'
+
+const styles = [
+  { value: 'title', label: 'Title' },
+  { value: 'heading', label: 'Heading' },
+  { value: 'body', label: 'Body' },
+] as const
+const SIZE = { title: 'text-[22px] leading-7 tracking-tight', heading: 'text-lg leading-6', body: 'text-[15px] leading-6' }
+const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' }
+
+type Look = { style: keyof typeof SIZE; bold: boolean; italic: boolean; underline: boolean; align: keyof typeof ALIGN }
+
+const lines = [
+  'The night train leaves Tbilisi at nine and is by the sea before breakfast. Take the lower berth: the window is yours in the morning.',
+  'Amara has the tickets, Joaquín brings the coffee, and the flat on Rustaveli Street has room for five.',
+  'On Friday we walk up to the fort. It is an hour each way and there is no shade after ten, so we start early.',
+  'The market is on the way back. Aiko wants the sour plums; everybody else wants the bread.',
+]
+
+// The bar floats over the page it writes in, and the lines go by under its glass. Change the first
+// paragraph: its style, its weight, its side. Undo takes the last change back. Rest the pointer on a
+// tool for its name and its keys. On a phone what does not fit is behind the three dots.
+export default function Demo() {
+  const [past, setPast] = useState<Look[]>([])
+  const [next, setNext] = useState<Look[]>([])
+  const [look, setLook] = useState<Look>({ style: 'body', bold: true, italic: false, underline: false, align: 'left' })
+  const change = (part: Partial<Look>) => {
+    setPast([...past, look])
+    setNext([])
+    setLook({ ...look, ...part })
+  }
+  const undo = () => {
+    setNext([look, ...next])
+    setLook(past[past.length - 1])
+    setPast(past.slice(0, -1))
+  }
+  const redo = () => {
+    setPast([...past, look])
+    setLook(next[0])
+    setNext(next.slice(1))
+  }
+  return (
+    <div className="relative h-72 w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div tabIndex={0} role="region" aria-label="Note" className="h-full space-y-4 overflow-y-auto px-6 pt-6 pb-24 text-[15px] leading-6 text-pretty outline-none">
+        <p className={`${SIZE[look.style]} ${ALIGN[look.align]} ${look.bold ? 'font-semibold' : ''} ${look.italic ? 'italic' : ''} ${look.underline ? 'underline underline-offset-4' : ''}`}>{lines[0]}</p>
+        {lines.slice(1).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
+      <GlassToolbar aria-label="Text" slack={{ y: 64 }} className="absolute inset-x-4 bottom-4 w-auto justify-items-center">
+        <GlassToolbarGroup label="History">
+          <GlassToolbarButton label="Undo" icon={<HugeiconsIcon icon={Undo03Icon} />} shortcut="mod+z" disabled={!past.length} onSelect={undo} />
+          <GlassToolbarButton label="Redo" icon={<HugeiconsIcon icon={Redo03Icon} />} shortcut="mod+shift+z" disabled={!next.length} onSelect={redo} />
+        </GlassToolbarGroup>
+        <GlassToolbarSelect priority={2} label="Style" options={styles} value={look.style} onValueChange={(style) => change({ style })} />
+        <GlassToolbarGroup priority={3} label="Letters">
+          <GlassToolbarToggle label="Bold" icon={<HugeiconsIcon icon={TextBoldIcon} />} shortcut="mod+b" pressed={look.bold} onPressedChange={(bold) => change({ bold })} />
+          <GlassToolbarToggle label="Italic" icon={<HugeiconsIcon icon={TextItalicIcon} />} shortcut="mod+i" pressed={look.italic} onPressedChange={(italic) => change({ italic })} />
+          <GlassToolbarToggle label="Underline" icon={<HugeiconsIcon icon={TextUnderlineIcon} />} shortcut="mod+u" pressed={look.underline} onPressedChange={(underline) => change({ underline })} />
+        </GlassToolbarGroup>
+        <GlassToolbarToggleGroup priority={1} label="Align" deselectable={false} value={look.align} onValueChange={(align) => align && change({ align })}>
+          <GlassToolbarToggle value="left" label="Left" icon={<HugeiconsIcon icon={TextAlignLeftIcon} />} />
+          <GlassToolbarToggle value="center" label="Centre" icon={<HugeiconsIcon icon={TextAlignCenterIcon} />} />
+          <GlassToolbarToggle value="right" label="Right" icon={<HugeiconsIcon icon={TextAlignRightIcon} />} />
+        </GlassToolbarToggleGroup>
+        <GlassToolbarGroup label="Insert">
+          <GlassToolbarButton label="Link" icon={<HugeiconsIcon icon={Link01Icon} />} shortcut="mod+k" />
+          <GlassToolbarButton label="Picture" icon={<HugeiconsIcon icon={Image01Icon} />} />
+        </GlassToolbarGroup>
+      </GlassToolbar>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- An editor or a board: many small tools in groups, used again and again while the work stays in view.
+- A row of actions that has to fit a phone and a wide window with the same code.
+
+**Not for**
+
+- Two to five actions on one thing: use Button Group.
+- All the commands of an app by kind: use Menubar, with a Toolbar under it for the usual ones.
+- What can be done with chosen rows: use Action Bar.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toolbar.json
+```
+
+> The behaviour (one tab stop, the arrow keys, toggles, menus, tooltips, focus, ARIA) comes from UI SDK's Toolbar, Toggle, Menu and Tooltip, so Toolbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { useShortcut } from '@ui-sdk/react/shortcuts'
+import {
+  GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarSelect, GlassToolbarToggle, GlassToolbarToggleGroup,
+} from '@/components/liquid-glass/glass-toolbar'
+
+// A toolbar only writes its shortcuts down: bind them where the action is.
+useShortcut('mod+z', undo)
+
+<GlassToolbar aria-label="Text">
+  <GlassToolbarGroup label="History">
+    <GlassToolbarButton label="Undo" icon={<UndoIcon />} shortcut="mod+z" onSelect={undo} />
+    <GlassToolbarButton label="Redo" icon={<RedoIcon />} shortcut="mod+shift+z" onSelect={redo} />
+  </GlassToolbarGroup>
+  <GlassToolbarSelect priority={2} label="Style" options={styles} value={style} onValueChange={setStyle} />
+  <GlassToolbarGroup priority={3} label="Letters">
+    <GlassToolbarToggle label="Bold" icon={<BoldIcon />} shortcut="mod+b" pressed={bold} onPressedChange={setBold} />
+    <GlassToolbarToggle label="Italic" icon={<ItalicIcon />} shortcut="mod+i" pressed={italic} onPressedChange={setItalic} />
+  </GlassToolbarGroup>
+  <GlassToolbarToggleGroup priority={1} label="Align" value={align} onValueChange={setAlign}>
+    <GlassToolbarToggle value="left" label="Left" icon={<AlignLeftIcon />} />
+    <GlassToolbarToggle value="center" label="Centre" icon={<AlignCenterIcon />} />
+  </GlassToolbarToggleGroup>
+</GlassToolbar>
+```
+
+What stands directly in the bar folds as a whole: the lowest `priority` first, and of equals the last. A tool that keeps its own state (`defaultPressed`, `defaultValue`) keeps it as it folds and comes back, and so does the focus. In the bar a tool is its icon, and its name and keys come in a tooltip; `showLabel` writes the name too. By itself the bar is one body of glass that floats over the page. Over a page that scrolls under it, give it `slack={{ y: 64 }}`.
+
+In a text editor give the bar `onMouseDown={(event) => event.preventDefault()}`: a press on a tool then leaves the caret and the selection where they are.
+
+## Examples
+
+### Less and less room
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, Clock01Icon, Delete02Icon, Flag02Icon, MailOpenIcon, Tag01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
+
+// Drag the slider: the window gets narrower, and the groups fold into the three dots, the least
+// important first (`priority`). Archive and Delete go last. The bar is `plain`: a row along the top of
+// what it is for, each group a body by itself, and the dots' glass is what grows into the menu.
+export default function Demo() {
+  const [width, setWidth] = useState(100)
+  return (
+    <div className="flex min-h-[26rem] w-full max-w-xl flex-col items-center gap-6">
+      <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]" style={{ width: `${width}%` }}>
+        <GlassToolbar variant="plain" aria-label="Message" className="bg-sky-300 px-3 pt-3 pb-8 dark:bg-sky-900">
+          <GlassToolbarGroup priority={3} label="Message">
+            <GlassToolbarButton label="Archive" icon={<HugeiconsIcon icon={ArchiveIcon} />} showLabel shortcut="e" />
+            <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} shortcut="mod+backspace" destructive />
+          </GlassToolbarGroup>
+          <GlassToolbarGroup priority={1} label="Later">
+            <GlassToolbarButton label="Snooze" icon={<HugeiconsIcon icon={Clock01Icon} />} shortcut="h" />
+            <GlassToolbarButton label="Mark as unread" icon={<HugeiconsIcon icon={MailOpenIcon} />} shortcut="shift+u" />
+            <GlassToolbarButton label="Flag" icon={<HugeiconsIcon icon={Flag02Icon} />} />
+          </GlassToolbarGroup>
+          <GlassToolbarMenu priority={2} label="Label" icon={<HugeiconsIcon icon={Tag01Icon} />} showLabel>
+            <GlassMenuItem>Travel</GlassMenuItem>
+            <GlassMenuItem>Receipts</GlassMenuItem>
+            <GlassMenuItem>Family</GlassMenuItem>
+          </GlassToolbarMenu>
+          <GlassToolbarGroup label="Share" className="ms-auto">
+            <GlassToolbarButton label="Invite" icon={<HugeiconsIcon icon={UserAdd01Icon} />} showLabel />
+          </GlassToolbarGroup>
+        </GlassToolbar>
+        <div className="p-5 text-neutral-900 dark:text-white">
+          <p className="text-[15px] font-medium">Keys for the flat</p>
+          <p className="mt-1 text-sm text-pretty text-neutral-600 dark:text-neutral-400">Come any time after four. The keys are with Nino in the shop downstairs, and the heating takes an hour to notice you.</p>
+        </div>
+      </div>
+      <div className="w-full max-w-64">
+        <RangeSlider label="Width" showValue={false} min={52} max={100} value={width} onChange={setWidth} />
+      </div>
+    </div>
+  )
+}
+```
+
+`variant="plain"` is a row along the top of what it is for: the bar itself is nothing, and each group is a body of glass, as nested Button Groups are. It is as wide as its place, so `ms-auto` on a group sends it to the far end. A `GlassToolbarMenu` opens a menu of its own, and is a submenu where it has folded.
+
+### Down the side
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleIcon, GridIcon, PaintBoardIcon, RotateClockwiseIcon, SquareIcon, TriangleIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassMenuRadioGroup, GlassMenuRadioItem } from '@/components/liquid-glass/glass-menu'
+import { GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarMenu, GlassToolbarToggle, GlassToolbarToggleGroup } from '@/components/liquid-glass/glass-toolbar'
+
+const COLOURS = { Coral: '#ff6b5e', Saffron: '#f5a524', Lagoon: '#12a594' }
+const SHAPES = { circle: 'M50 4a46 46 0 1 1 0 92a46 46 0 1 1 0-92z', square: 'M12 12h76v76H12z', triangle: 'M50 8 96 90H4z' }
+
+// Down the side of a board, at `size="lg"`. One shape is always chosen (`deselectable={false}`), the
+// colours are in a menu that opens beside the bar, and the grid is a tool that is on or off. The tools
+// keep to one tab stop: the up and down arrows go along them.
+export default function Demo() {
+  const [shape, setShape] = useState<keyof typeof SHAPES>('circle')
+  const [colour, setColour] = useState<keyof typeof COLOURS>('Coral')
+  const [turn, setTurn] = useState(0)
+  const [grid, setGrid] = useState(true)
+  return (
+    <div className="relative flex h-80 w-full max-w-lg items-center justify-center overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      {grid && (
+        <div aria-hidden className="absolute -inset-px grid grid-cols-[repeat(auto-fill,32px)]">
+          {Array.from({ length: 160 }, (_, i) => (
+            <span key={i} className="size-8 border-e border-b border-black/8 dark:border-white/8" />
+          ))}
+        </div>
+      )}
+      <svg viewBox="0 0 100 100" role="img" aria-label={`${colour} ${shape}`} className="relative size-40 transition-[rotate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none" style={{ rotate: `${turn * 45}deg` }}>
+        <path d={SHAPES[shape]} fill={COLOURS[colour]} />
+      </svg>
+      <GlassToolbar aria-label="Board" orientation="vertical" size="lg" className="absolute start-3 top-3 h-[calc(100%-1.5rem)] content-center">
+        <GlassToolbarToggleGroup priority={1} label="Shape" deselectable={false} value={shape} onValueChange={(next) => next && setShape(next)}>
+          <GlassToolbarToggle value="circle" label="Circle" icon={<HugeiconsIcon icon={CircleIcon} />} />
+          <GlassToolbarToggle value="square" label="Square" icon={<HugeiconsIcon icon={SquareIcon} />} />
+          <GlassToolbarToggle value="triangle" label="Triangle" icon={<HugeiconsIcon icon={TriangleIcon} />} />
+        </GlassToolbarToggleGroup>
+        <GlassToolbarGroup label="Board">
+          <GlassToolbarMenu label="Colour" icon={<HugeiconsIcon icon={PaintBoardIcon} />}>
+            <GlassMenuRadioGroup value={colour} onValueChange={(next) => setColour(next as keyof typeof COLOURS)}>
+              {Object.entries(COLOURS).map(([name, hex]) => (
+                <GlassMenuRadioItem key={name} value={name}>
+                  <span aria-hidden className="size-4 rounded-full" style={{ background: hex }} />
+                  {name}
+                </GlassMenuRadioItem>
+              ))}
+            </GlassMenuRadioGroup>
+          </GlassToolbarMenu>
+          <GlassToolbarButton label="Turn" icon={<HugeiconsIcon icon={RotateClockwiseIcon} />} shortcut="r" onSelect={() => setTurn(turn + 1)} />
+          <GlassToolbarToggle label="Grid" icon={<HugeiconsIcon icon={GridIcon} />} pressed={grid} onPressedChange={setGrid} />
+        </GlassToolbarGroup>
+      </GlassToolbar>
+    </div>
+  )
+}
+```
+
+With `orientation="vertical"` it folds by its height, and menus and tooltips open beside it. Give a select or a menu an `icon` there: it shows that alone.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'glass' \| 'plain'` | `'glass'` | One floating body of glass, or a row as wide as its place in which each group is a body by itself. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The height of all of it: 32, 40 or 48 px, as Button Group. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Across, or down the side of what it is for. |
+| `tone` | `'blue' \| 'neutral' \| 'green' \| 'orange' \| 'red'` | `'blue'` | The colour of a tool that is on, as Toggle's. |
+| `aria-label` | `string` | `'Tools'` | Names the bar for a screen reader. |
+| `moreLabel` | `string` | `'More tools'` | What a screen reader says for the three dots, and their tooltip. |
+| `disabled` | `boolean` | `false` | No tool can be used. They can still be reached. |
+| `loop` | `boolean` | `true` | Whether the arrow keys go round from the last tool to the first. |
+| `controller` | `ToolbarController` | — | `createToolbarController()`: puts the focus on the bar from outside, for Alt+F10. |
+| `slack` | `number \| { x?: number; y?: number }` | `0` | `glass`: room in its picture of the page (px), for a bar that stays while the page scrolls under it. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: what opens and what changes in it takes 250 ms. Left out: the page's tempo. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the room it stands in (`w-full` by default, `h-full` down a side): it folds where it does not fit in it. `justify-items-center` puts it in the middle. |
+| `priority` | `number` | `0` | On whatever stands directly in the bar, a component of your own too: how long it stays. The lowest folds first; `Infinity` never does. What is not one of these parts (a field, faces) never folds. |
+| `GlassToolbarGroup label` | `string` | — | What its tools are for: for a screen reader, and over their rows in the menu. |
+| `GlassToolbarGroup disabled` | `boolean` | `false` | None of its tools can be used. |
+| `GlassToolbarButton label / icon / shortcut` | `string / ReactNode / string` | — | Its name, its icon, and the keys that do the same (`mod+z`): shown, not bound. A toggle takes them too, a select and a menu the first two. |
+| `GlassToolbarButton showLabel` | `boolean` | — | Writes the name in the bar, beside the icon. Default: where there is no icon. |
+| `GlassToolbarButton onSelect` | `() => void` | — | Runs when it is chosen, in the bar or in the menu. |
+| `GlassToolbarButton destructive` | `boolean` | `false` | Red, for what cannot be undone. |
+| `GlassToolbarButton disabled` | `boolean` | `false` | It cannot be used; the arrow keys still reach it. Every tool takes it. |
+| `GlassToolbarButton asChild` | `boolean` | `false` | Renders it on your own link, empty: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`. |
+| `GlassToolbarToggle pressed / defaultPressed / onPressedChange` | `boolean / boolean / (pressed: boolean) => void` | — | By itself: whether it is on, yours to keep or its own. |
+| `GlassToolbarToggle value` | `string` | — | In a `GlassToolbarToggleGroup`: what it adds to the group's value. |
+| `GlassToolbarToggleGroup value / defaultValue / onValueChange` | `string \| null (string[] with multiple)` | — | What is on, yours to keep or its own. |
+| `GlassToolbarToggleGroup multiple` | `boolean` | `false` | Several can be on at once: the value is then an array. |
+| `GlassToolbarToggleGroup deselectable` | `boolean` | `true` | Without `multiple`: whether pressing the one that is on lets it go. |
+| `GlassToolbarSelect options` | `{ value, label, icon?, disabled? }[]` | — | What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves. |
+| `GlassToolbarSelect value / defaultValue / onValueChange` | `string \| null` | — | The chosen one, yours to keep or its own. With none it shows its `label`. |
+| `GlassToolbarMenu children` | `ReactNode` | — | Menu's parts: items, checkboxes, radios, groups. See its page. |
+
+## Accessibility
+
+- The WAI-ARIA toolbar pattern: one tab stop for all of it, entered again where it was left. ← and → (↑ and ↓ down a side, turned round where the text runs right to left), Home and End go along the tools.
+- Every tool has its `label` as its name; a select says its name and what is chosen. A toggle says whether it is on, in the bar and as a row of the menu.
+- When a tool that has the focus folds, the three dots have it; when the dots go, the last tool does. A disabled tool can still be reached.
+- With reduced motion menus are there at once and the colour of a toggle fades in; without WebGL2 it is a plain frosted bar.
+
+Source: https://liquidglass.onemorethink.dev/docs/toolbar
+
+# GlassActionBar
+
+> What can be done with the things that are chosen. While there are any, a pill of glass stands at the foot of the window: how many, the actions, and a cross that lets them all go.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, Delete02Icon, FolderTransferIcon, Tag01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { CheckboxPlain } from '@/components/liquid-glass/controls/Checkbox'
+import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { GlassToolbarButton, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
+
+const LETTERS = [
+  { id: 'keys', from: 'Nino Kapanadze', about: 'The keys are in the shop downstairs' },
+  { id: 'boat', from: 'Mateus Rocha', about: 'Boat on Saturday, if the wind is kind' },
+  { id: 'proof', from: 'Aiko Tanaka', about: 'Second proof of the poster' },
+  { id: 'bill', from: 'Lena Fischer', about: 'Your part of the dinner' },
+  { id: 'fort', from: 'Amara Okafor', about: 'The fort opens at eight, not nine' },
+  { id: 'chair', from: 'Joaquín Vidal', about: 'Is the green chair still for sale?' },
+  { id: 'choir', from: 'Ingrid Dahl', about: 'Choir moved to Thursday' },
+  { id: 'plums', from: 'Tariq Aziz', about: 'Sour plums, three jars' },
+]
+
+// Tick another letter and the bar counts it. Let them go with the cross or Escape, then tick one again:
+// the bar comes up from under the edge. It floats over the rows while there are more below, and
+// scrolled to the end it stands under the last one. On a phone what has no room is behind the dots.
+export default function Demo() {
+  const [letters, setLetters] = useState(LETTERS)
+  const [chosen, setChosen] = useState(['boat', 'proof'])
+  const remove = () => {
+    setLetters(letters.length === chosen.length ? LETTERS : letters.filter((letter) => !chosen.includes(letter.id)))
+    setChosen([])
+  }
+  return (
+    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 dark:border-white/12 dark:bg-[#1c1d20]">
+      <ul aria-label="Letters">
+        {letters.map(({ id, from, about }) => (
+          <li key={id} className="border-b border-black/8 last:border-0 dark:border-white/10">
+            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 has-checked:bg-[#0088ff]/8">
+              <CheckboxPlain checked={chosen.includes(id)} onChange={() => setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id])} />
+              <span className="min-w-0">
+                <span className="block text-[15px] leading-5 font-medium text-neutral-900 dark:text-white">{from}</span>
+                <span className="block truncate text-sm text-neutral-600 dark:text-neutral-400">{about}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+        <GlassToolbarButton priority={1} label="Archive" icon={<HugeiconsIcon icon={ArchiveIcon} />} onSelect={remove} />
+        <GlassToolbarMenu label="Move" icon={<HugeiconsIcon icon={FolderTransferIcon} />}>
+          <GlassMenuItem onSelect={remove}>Travel</GlassMenuItem>
+          <GlassMenuItem onSelect={remove}>Work</GlassMenuItem>
+          <GlassMenuItem onSelect={remove}>Family</GlassMenuItem>
+        </GlassToolbarMenu>
+        <GlassToolbarButton label="Add a label" icon={<HugeiconsIcon icon={Tag01Icon} />} onSelect={() => setChosen([])} />
+        <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={remove} />
+      </GlassActionBar>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A list, a grid or a board where several things can be chosen and then moved, sent or deleted together.
+- Changes that are not saved yet: how many, and Save beside them.
+
+**Not for**
+
+- A table: Data Table has a bar of its own.
+- Tools that are there all the time: use Toolbar.
+- The one main action of a screen: use Floating Action Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-bar.json
+```
+
+> Coming and going, the count, Escape and the focus are the kit's own. The actions are Toolbar's, whose keys, menus and tooltips come from UI SDK, so Action Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
+import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
+
+<main>
+  <LetterList chosen={chosen} onChange={setChosen} />
+  {/* Last in what scrolls, and always in the page: the count says when it is there. */}
+  <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+    <GlassToolbarButton priority={1} label="Archive" icon={<ArchiveIcon />} onSelect={archive} />
+    <GlassToolbarButton label="Delete" icon={<TrashIcon />} destructive onSelect={remove} />
+  </GlassActionBar>
+</main>
+```
+
+It comes up from under the edge on Sheet's spring and is gone in 150 ms; turned round half way it goes on from where it is. Write it last in what scrolls, the page or a box of its own: it floats at the foot of the window while the end of the list is out of sight, and stands under the last row once it is not. Until it is there it takes no room. For the foot of the window wherever it is written, over whatever is there: `className="fixed inset-x-0"`.
+
+## Examples
+
+### Over pictures, with groups
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Copy01Icon, Delete02Icon, FavouriteIcon, FolderAddIcon, Share08Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
+import { GlassToolbarButton, GlassToolbarGroup, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
+
+const PHOTOS = [
+  { name: 'Harbour', sky: '#8ecdf0', land: '#1d5f8a' },
+  { name: 'Dunes', sky: '#ffd9a0', land: '#d9803a' },
+  { name: 'Vineyard', sky: '#cfe8b5', land: '#4d7a37' },
+  { name: 'Evening', sky: '#f6a58a', land: '#5a3557' },
+  { name: 'Lagoon', sky: '#b7ecdf', land: '#12846f' },
+  { name: 'Snow', sky: '#dfe6ee', land: '#8b9db3' },
+  { name: 'Quarry', sky: '#f3d3c2', land: '#a14a34' },
+  { name: 'Night', sky: '#27324f', land: '#0f1626' },
+  { name: 'Meadow', sky: '#c9efff', land: '#5fa84a' },
+]
+
+// Press a few pictures. The bar is glass, so they show through as they go by under it. Sharing is the
+// last to fold (`priority`): on a phone the rest is behind the three dots, each with its word. Two of
+// the actions are off while more than one picture is chosen.
+export default function Demo() {
+  const [chosen, setChosen] = useState<string[]>(['Dunes'])
+  const many = chosen.length > 1
+  return (
+    <div className="h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20]">
+      <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {PHOTOS.map(({ name, sky, land }) => {
+          const on = chosen.includes(name)
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={on}
+              aria-label={name}
+              onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
+              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
+              style={{ background: sky }}
+            >
+              <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
+              {on && (
+                <span className="absolute end-2 top-2 grid size-6 place-items-center rounded-full bg-[#0088ff] text-white">
+                  <Glyph name="check" className="size-3.5" />
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+        <GlassToolbarButton priority={2} label="Share" icon={<HugeiconsIcon icon={Share08Icon} />} />
+        <GlassToolbarMenu priority={1} label="Add to an album" icon={<HugeiconsIcon icon={FolderAddIcon} />}>
+          <GlassMenuItem>Georgia in May</GlassMenuItem>
+          <GlassMenuItem>Favourites</GlassMenuItem>
+          <GlassMenuItem>New album…</GlassMenuItem>
+        </GlassToolbarMenu>
+        <GlassToolbarGroup label="Picture">
+          <GlassToolbarButton label="Use as the cover" icon={<HugeiconsIcon icon={FavouriteIcon} />} disabled={many} />
+          <GlassToolbarButton label="Copy" icon={<HugeiconsIcon icon={Copy01Icon} />} disabled={many} />
+          <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={() => setChosen([])} />
+        </GlassToolbarGroup>
+      </GlassActionBar>
+    </div>
+  )
+}
+```
+
+The actions are Toolbar's parts: buttons, menus, groups. What has no room folds behind the three dots, the lowest `priority` first; the count and the cross always stay.
+
+### Changes that are not saved
+
+```tsx
+import { useState } from 'react'
+
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
+import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
+
+const SETTINGS = [
+  { id: 'arrivals', name: 'Arrivals', about: 'When somebody lands or checks in' },
+  { id: 'costs', name: 'Costs', about: 'When a payment is added or split' },
+  { id: 'plans', name: 'Plans', about: 'When a day of the trip changes' },
+  { id: 'digest', name: 'Weekly letter', about: 'Everything at once, on Sunday evening' },
+]
+const SAVED = { arrivals: true, costs: true, plans: false, digest: false } as Record<string, boolean>
+
+// Turn something on or off: the bar counts what is not saved yet, in your words (`selectedLabel`), and
+// it has no cross, because these are kept or put back, not let go. Turn it back and the bar goes.
+export default function Demo() {
+  const [saved, setSaved] = useState(SAVED)
+  const [now, setNow] = useState<typeof SAVED>({ ...SAVED, plans: true })
+  const changed = SETTINGS.filter(({ id }) => now[id] !== saved[id]).length
+  return (
+    <div className="flex min-h-96 w-full max-w-md flex-col">
+      <div className="rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+        {SETTINGS.map(({ id, name, about }) => (
+          <GlassField key={id} orientation="horizontal" name={id} className="border-b border-black/8 px-5 py-3 last:border-0 dark:border-white/10">
+            <GlassFieldLabel>{name}</GlassFieldLabel>
+            <GlassFieldHint>{about}</GlassFieldHint>
+            <Switch label="" checked={now[id]} onChange={(on) => setNow({ ...now, [id]: on })} />
+          </GlassField>
+        ))}
+      </div>
+      <GlassActionBar count={changed} selectedLabel={(n) => (n === 1 ? '1 change' : `${n} changes`)} size="md">
+        <GlassToolbarButton label="Put back" onSelect={() => setNow(saved)} />
+        <GlassToolbarButton priority={1} label="Save" onSelect={() => setSaved(now)} />
+      </GlassActionBar>
+    </div>
+  )
+}
+```
+
+`selectedLabel` writes the count in your words, and its figure rolls to the next one. Without `onClear` there is no cross and Escape does nothing.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` | — | How many are chosen. |
+| `children` | `ReactNode` | — | What can be done: Toolbar's parts. See its page. |
+| `onClear` | `() => void` | — | Lets them all go: with it the bar has a cross, and Escape does the same. |
+| `open` | `boolean` | — | Whether it is there. Default: while `count` is not 0. |
+| `selectedLabel` | `(count: number) => string` | `'3 selected'` | What it says, for its count. |
+| `clearLabel` | `string` | `'Clear the selection'` | What a screen reader says for the cross, and its tooltip. |
+| `moreLabel` | `string` | `'More actions'` | The same for the three dots. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'lg'` | 32, 40 or 48 px tall. At `lg` the actions are 40 px: enough for a thumb. |
+| `disabled` | `boolean` | `false` | No action can be used, while one of them is at work. |
+| `tone` | `'blue' \| 'neutral' \| 'green' \| 'orange' \| 'red'` | `'blue'` | The colour of a toggle in it that is on. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: its menus open in 250 ms. Left out: the page's tempo. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`. |
+
+## Accessibility
+
+- The count is announced as it changes, and names the bar, which is one toolbar: one tab stop, and the arrow keys between the actions. The focus stays where it is as it comes.
+- Escape lets go, unless it belongs to something else: a menu that is open, a dialog over the page, a field one is writing in. In a dialog the first Escape lets go and the next closes the dialog.
+- When it goes with the focus in it, the focus is back where it came from, or, if that was deleted, on the first control that is left around it.
+- With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted pill.
+
+Source: https://liquidglass.onemorethink.dev/docs/action-bar
 
 # GlassToggle
 

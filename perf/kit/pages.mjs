@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'action-bar', steps: [tap('[aria-label="Clear the selection"]'), ['wait', 700], tap('input[type=checkbox]')], after: 1500 },
+  { slug: 'toolbar', steps: [tap('[aria-haspopup=menu]'), ['wait', 1200], tap('[role^=menuitem]', { page: true })], after: 1500 },
   { slug: 'navigation-menu', steps: [tap('button[aria-expanded]', { text: 'Travel' }), ['wait', 1200], tap('button[aria-expanded]', { text: 'Learn' }), ['wait', 900]] },
   { slug: 'sidebar', steps: [tap('button[aria-label="Toggle sidebar"]'), ['wait', 1400], ['key', 'Escape']], after: 900 },
   { slug: 'navbar', steps: [tap('button[aria-label=Menu]'), ['wait', 1400], ['key', 'Escape']], after: 900 },

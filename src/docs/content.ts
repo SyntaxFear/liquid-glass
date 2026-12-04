@@ -680,6 +680,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-navigation-menu.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'toolbar',
+    title: 'GlassToolbar',
+    description: 'Equip: the tools of an editor in one row (buttons, toggles, a select, menus, in groups), with one tab stop, a shared tooltip and one size; it measures its room and folds what does not fit into a menu behind three dots, by priority; one floating body of glass or a body for each group, across or down a side (GlassButtonGroup, GlassToggleGroup, GlassMenu and GlassTooltip included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-toolbar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'action-bar',
+    title: 'GlassActionBar',
+    description: 'Act on: what can be done with the chosen things, in a floating pill of glass that comes up from under the edge while there are any: the count on rolling digits, the actions (GlassToolbar\'s parts, folding by priority), a cross; Escape lets go, the focus goes back; at the end of the page it stands under the last row (GlassToolbar and GlassCounter included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-action-bar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'table-of-contents',
+    title: 'GlassTableOfContents',
+    description: 'Follow: the headings of a long page beside its text, found by themselves or given, with a bar of blue that slides and stretches over every heading in view; a press goes there smoothly with the focus and the address; an optional ring of progress; on phones a floating pill of glass that says where you are and opens into the list (GlassPopover included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-table-of-contents.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2067,6 +2088,118 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
           t('A `nav` named Breadcrumb (`aria-label` renames it) around an ordered list; the last level is marked `aria-current="page"`, and the chevrons are not read.', 'Sıralı bir listeyi saran, adı Breadcrumb olan bir `nav` (`aria-label` adını değiştirir); son düzey `aria-current="page"` ile işaretlenir, oklar okunmaz.'),
           t('Folded levels are the same links in the menu: arrow keys move, Enter follows one, Escape closes it and gives the focus back to the dots.', 'Katlanan düzeyler menüde aynı bağlantılardır: ok tuşları gezer, Enter birini izler, Escape menüyü kapatır ve odağı noktalara geri verir.'),
           t('Right to left the trail and its chevrons turn round. Without WebGL2 the glass is a plain frosted pill.', 'Sağdan sola yazılan dillerde yol ve okları döner. WebGL2 yoksa cam düz, buzlu bir haptır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'table-of-contents',
+    group: 'components',
+    title: t('Table of Contents', 'Table of Contents'),
+    name: 'GlassTableOfContents',
+    description: t(
+      'The headings of a long page beside its text, with a bar of blue that covers every one in view. On a phone it is a floating pill of glass that says where you are and opens into the list.',
+      'Uzun bir sayfanın başlıkları metnin yanında; mavi bir çubuk görünen başlıkların hepsini kaplar. Telefonda ise nerede olduğunu söyleyen ve listeye açılan, yüzen bir cam haptır.',
+    ),
+    verb: t('Follow', 'Takip et'),
+    signature: t('The bar slides and stretches with the page: as long as what you see, not a dot on one line.', 'Çubuk sayfayla kayar ve uzar: tek satırda bir nokta değil, gördüğün kadar uzun.'),
+    hero: 'glass-table-of-contents-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A long text that people look things up in: documentation, a guide, terms, a recipe.', 'İnsanların içinde bir şey aradığı uzun bir metin: belgeler, bir rehber, şartlar, bir tarif.'),
+          t('Three headings or more, further apart than one screen.', 'Bir ekrandan daha aralıklı, üç ya da daha çok başlık.'),
+        ],
+        avoid: [
+          t('Going between pages: use Breadcrumb, Sidebar or Navigation Menu.', 'Sayfalar arasında gezmek: Breadcrumb, Sidebar ya da Navigation Menu kullan.'),
+          t('Parts of which only one is shown at a time: use Tabs or Accordion.', 'Aynı anda yalnızca biri gösterilen bölümler: Tabs ya da Accordion kullan.'),
+          t('Steps that are done in order: use Stepper.', 'Sırayla yapılan adımlar: Stepper kullan.'),
+        ],
+      },
+      { type: 'install', item: 'table-of-contents' },
+      {
+        type: 'note',
+        text: t(
+          'The list, the reading and the jump are the kit\'s own. The pill is Popover, so Table of Contents needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Liste, okumanın izlenmesi ve başlığa gidiş kitin kendisinindir. Hap ise Popover\'dır; bu yüzden Table of Contents `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'page.tsx',
+        code: `import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+
+<div className="flex gap-12">
+  <div className="min-w-0 flex-1">
+    {/* On a phone: a pill that floats over the text. */}
+    <GlassTableOfContents variant="pill" className="lg:hidden" />
+    <article>
+      {/* The jump stops this far under the top: clear of a header, or of the pill. */}
+      <h2 className="scroll-mt-20">Getting there</h2>
+      …
+    </article>
+  </div>
+  {/* On a wide screen: the list beside it. */}
+  <GlassTableOfContents className="top-24 w-56 max-lg:hidden" />
+</div>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
+          '`article` içindeki h2 ve h3\'ler tarayıcıda bulunur, `id`\'si olmayana verilir ve değiştikçe izlenir. `from` bakılacak başka bir yer, `levels` başka başlıklardır. Liste sunucunun gönderdiği sayfada olsun istersen başlıkları kendin ver: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A press goes there smoothly, stops where the heading\'s `scroll-margin-top` says, puts the heading in the address and moves the focus to it. The heading that is being read is blue. Near the end of the page, where the last ones can no longer reach the top, they still take their turn. It follows a text that scrolls in a box of its own as well as the page.',
+          'Basınca oraya yumuşakça gider, başlığın `scroll-margin-top` değerinin söylediği yerde durur, başlığı adrese yazar ve odağı ona taşır. Okunmakta olan başlık mavidir. Sayfanın sonuna doğru, son başlıklar artık tepeye ulaşamazken bile sıraları gelir. Sayfayı olduğu gibi, kendi kutusunda kayan bir metni de izler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-table-of-contents-pill', title: t('On a phone', 'Telefonda') },
+      {
+        type: 'p',
+        text: t(
+          'The pill keeps its width whatever the heading, so it is calm while the page goes by. The ring fills as the text is read (`progress`).',
+          'Hap, başlık ne olursa olsun genişliğini korur; sayfa kayarken sakindir. Halka metin okundukça dolar (`progress`).',
+        ),
+      },
+      { type: 'demo', id: 'glass-table-of-contents-long', title: t('Longer than its place', 'Yerinden uzun') },
+      {
+        type: 'p',
+        text: t(
+          'With a `max-h-*` a long list scrolls by itself, and the heading being read stays in sight.',
+          '`max-h-*` verilince uzun bir liste kendi içinde kayar ve okunmakta olan başlık hep görünür.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'from', type: 'string | RefObject<HTMLElement>', default: "'article'", description: t('Where the text is: a CSS selector or a ref. Its headings are found there, and `progress` goes by it.', 'Metnin yeri: bir CSS seçicisi ya da ref. Başlıklar orada bulunur, `progress` ona göre gider.') },
+          { name: 'levels', type: 'number[]', default: '[2, 3]', description: t('Which headings are found. Keep the array the same between renders.', 'Hangi başlıkların bulunduğu. Dizi render\'lar arasında aynı kalsın.') },
+          { name: 'items', type: '{ id: string; label: string; level?: number }[]', description: t('The headings, in order, instead of finding them. `level` is 2 for an h2; a deeper one stands under the one before it.', 'Bulunmaları yerine, sırayla başlıklar. `level` bir h2 için 2\'dir; daha derin olan, öncekinin altında durur.') },
+          { name: 'variant', type: "'rail' | 'pill'", default: "'rail'", description: t('A list beside the text, or one floating pill of glass that opens into it.', 'Metnin yanında bir liste ya da listeye açılan, yüzen tek bir cam hap.') },
+          { name: 'label', type: 'string', default: "'On this page'", description: t('Its name, over the list and for a screen reader.', 'Adı: listenin üstünde ve ekran okuyucu için.') },
+          { name: 'progress', type: 'boolean', description: t('A ring that fills as the text is read. Default: in the pill.', 'Metin okundukça dolan bir halka. Varsayılan: hapta var.') },
+          { name: 'hash', type: 'boolean', default: 'true', description: t('Puts the heading you go to in the address, as a link does.', 'Gittiğin başlığı, bir bağlantı gibi adrese yazar.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The text of the list (13, 14 or 15 px), and the pill\'s height: 32, 40 or 48 px.', 'Listenin yazısı (13, 14 ya da 15 px) ve hapın yüksekliği: 32, 40 ya da 48 px.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the pill is; its list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hapın hangi cam olduğu; listesi hep buzludur. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On its place: it is `sticky`, so `top-24` is how far from the top it stays; its width (the pill\'s is `w-64`); or `fixed`, `static`. With a `max-h-*` a long list scrolls.', 'Yerinin üzerinde: `sticky` durur, yani `top-24` tepeden ne kadar uzakta kaldığıdır; genişliği (hapınki `w-64`); ya da `fixed`, `static`. `max-h-*` ile uzun bir liste kayar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `nav` with lists in lists, as deep as the headings are; each is a real link, so it can be opened in a new tab or copied. The one being read has `aria-current="location"`.', 'Başlıklar kadar derin, iç içe listeli bir `nav`; her biri gerçek bir bağlantıdır, yeni sekmede açılabilir ya da kopyalanabilir. Okunmakta olan `aria-current="location"` taşır.'),
+          t('After a jump the focus is on the heading: a screen reader reads on from there, and so does Tab.', 'Gidişten sonra odak başlıktadır: ekran okuyucu oradan okumaya, Tab oradan ilerlemeye devam eder.'),
+          t('The pill says its name and the heading, and opens a dialog with the list, the focus on the heading being read. Escape closes it and puts the focus back.', 'Hap adını ve başlığı söyler; odak okunmakta olan başlıkta olacak şekilde listeyi bir iletişim kutusunda açar. Escape onu kapatır ve odağı geri koyar.'),
+          t('With reduced motion the page and the bar are there at once; without WebGL2 the pill is a plain frosted one.', 'Hareketi azalt açıksa sayfa ve çubuk anında oradadır; WebGL2 yoksa hap düz ve buzludur.'),
         ],
       },
     ],
@@ -5930,6 +6063,252 @@ const [cards, setCards] = useState([
           t('Every item is a real `<button>`: Enter and Space press it. A disabled item keeps its place among the arrow keys with `aria-disabled`, so a screen reader still finds it.', 'Her öğe gerçek bir `<button>`: Enter ve Space basar. Devre dışı bir öğe `aria-disabled` ile ok tuşlarının yolunda kalır; ekran okuyucu onu yine bulur.'),
           t('Icon-only items need an `aria-label`. Separators are `role="separator"`.', 'Yalnız ikonlu öğeler `aria-label` ister. Ayraçlar `role="separator"` taşır.'),
           t('Without WebGL2 it keeps its plain CSS colour.', 'WebGL2 yoksa düz CSS rengini korur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'toolbar',
+    tempo: true,
+    group: 'components',
+    title: t('Toolbar', 'Toolbar'),
+    name: 'GlassToolbar',
+    description: t(
+      'The tools of an editor in one row: buttons, toggles, a choice of style, a menu. It measures the room it has, and what does not fit folds into a menu behind three dots, the least important first.',
+      'Bir düzenleyicinin araçları tek sırada: butonlar, toggle\'lar, stil seçimi, menü. Kendine ayrılan yeri ölçer; sığmayanlar, en az önemli olandan başlayarak üç noktanın arkasındaki bir menüye katlanır.',
+    ),
+    verb: t('Equip', 'Donat'),
+    signature: t('Each tool is written once: an icon in the bar, a row with its word and its keys in the menu.', 'Her araç bir kez yazılır: çubukta bir ikon, menüde sözcüğü ve tuşlarıyla bir satır.'),
+    hero: 'glass-toolbar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An editor or a board: many small tools in groups, used again and again while the work stays in view.', 'Bir düzenleyici ya da pano: iş göz önündeyken tekrar tekrar kullanılan, gruplar hâlinde birçok küçük araç.'),
+          t('A row of actions that has to fit a phone and a wide window with the same code.', 'Aynı kodla hem telefona hem geniş bir pencereye sığması gereken bir eylem sırası.'),
+        ],
+        avoid: [
+          t('Two to five actions on one thing: use Button Group.', 'Tek bir şey üzerinde iki ila beş eylem: Button Group kullan.'),
+          t('All the commands of an app by kind: use Menubar, with a Toolbar under it for the usual ones.', 'Bir uygulamanın türlerine göre tüm komutları: Menubar kullan, sık kullanılanlar için altına bir Toolbar koy.'),
+          t('What can be done with chosen rows: use Action Bar.', 'Seçilen satırlarla yapılabilecekler: Action Bar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'toolbar' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (one tab stop, the arrow keys, toggles, menus, tooltips, focus, ARIA) comes from UI SDK\'s Toolbar, Toggle, Menu and Tooltip, so Toolbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tek sekme durağı, ok tuşları, toggle\'lar, menüler, ipuçları, odak, ARIA) UI SDK\'nın Toolbar, Toggle, Menu ve Tooltip\'inden gelir; bu yüzden Toolbar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useShortcut } from '@ui-sdk/react/shortcuts'
+import {
+  GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarSelect, GlassToolbarToggle, GlassToolbarToggleGroup,
+} from '@/components/liquid-glass/glass-toolbar'
+
+// A toolbar only writes its shortcuts down: bind them where the action is.
+useShortcut('mod+z', undo)
+
+<GlassToolbar aria-label="Text">
+  <GlassToolbarGroup label="History">
+    <GlassToolbarButton label="Undo" icon={<UndoIcon />} shortcut="mod+z" onSelect={undo} />
+    <GlassToolbarButton label="Redo" icon={<RedoIcon />} shortcut="mod+shift+z" onSelect={redo} />
+  </GlassToolbarGroup>
+  <GlassToolbarSelect priority={2} label="Style" options={styles} value={style} onValueChange={setStyle} />
+  <GlassToolbarGroup priority={3} label="Letters">
+    <GlassToolbarToggle label="Bold" icon={<BoldIcon />} shortcut="mod+b" pressed={bold} onPressedChange={setBold} />
+    <GlassToolbarToggle label="Italic" icon={<ItalicIcon />} shortcut="mod+i" pressed={italic} onPressedChange={setItalic} />
+  </GlassToolbarGroup>
+  <GlassToolbarToggleGroup priority={1} label="Align" value={align} onValueChange={setAlign}>
+    <GlassToolbarToggle value="left" label="Left" icon={<AlignLeftIcon />} />
+    <GlassToolbarToggle value="center" label="Centre" icon={<AlignCenterIcon />} />
+  </GlassToolbarToggleGroup>
+</GlassToolbar>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'What stands directly in the bar folds as a whole: the lowest `priority` first, and of equals the last. A tool that keeps its own state (`defaultPressed`, `defaultValue`) keeps it as it folds and comes back, and so does the focus. In the bar a tool is its icon, and its name and keys come in a tooltip; `showLabel` writes the name too. By itself the bar is one body of glass that floats over the page. Over a page that scrolls under it, give it `slack={{ y: 64 }}`.',
+          'Doğrudan çubukta duran her şey bütün olarak katlanır: önce en düşük `priority`, eşitlerde sonuncusu. Kendi durumunu tutan bir araç (`defaultPressed`, `defaultValue`) katlanıp geri gelirken onu korur; odak da öyle. Çubukta araç bir ikondur, adı ve tuşları ipucunda çıkar; `showLabel` adı da yazar. Çubuk varsayılan olarak sayfanın üstünde yüzen tek bir cam gövdedir. Altından sayfa kayıyorsa `slack={{ y: 64 }}` ver.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'In a text editor give the bar `onMouseDown={(event) => event.preventDefault()}`: a press on a tool then leaves the caret and the selection where they are.',
+          'Bir metin düzenleyicide çubuğa `onMouseDown={(event) => event.preventDefault()}` ver: bir araca basmak imleci ve seçimi olduğu yerde bırakır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-toolbar-fold', title: t('Less and less room', 'Gittikçe daralan yer') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="plain"` is a row along the top of what it is for: the bar itself is nothing, and each group is a body of glass, as nested Button Groups are. It is as wide as its place, so `ms-auto` on a group sends it to the far end. A `GlassToolbarMenu` opens a menu of its own, and is a submenu where it has folded.',
+          '`variant="plain"`, ait olduğu şeyin tepesi boyunca uzanan bir sıradır: çubuğun kendisi yoktur ve her grup, iç içe Button Group\'lar gibi, ayrı bir cam gövdedir. Yeri kadar geniştir; bu yüzden bir gruptaki `ms-auto` onu öteki uca gönderir. `GlassToolbarMenu` kendi menüsünü açar, katlandığında bir alt menü olur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-toolbar-vertical', title: t('Down the side', 'Yan kenar boyunca') },
+      {
+        type: 'p',
+        text: t(
+          'With `orientation="vertical"` it folds by its height, and menus and tooltips open beside it. Give a select or a menu an `icon` there: it shows that alone.',
+          '`orientation="vertical"` ile yüksekliğine göre katlanır; menüler ve ipuçları yanında açılır. Orada bir seçime ya da menüye `icon` ver: yalnızca onu gösterir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: t('One floating body of glass, or a row as wide as its place in which each group is a body by itself.', 'Yüzen tek bir cam gövde ya da yeri kadar geniş, her grubu ayrı bir gövde olan bir sıra.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The height of all of it: 32, 40 or 48 px, as Button Group.', 'Hepsinin yüksekliği: 32, 40 ya da 48 px, Button Group gibi.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Across, or down the side of what it is for.', 'Enine ya da ait olduğu şeyin yanı boyunca.') },
+          { name: 'tone', type: "'blue' | 'neutral' | 'green' | 'orange' | 'red'", default: "'blue'", description: t('The colour of a tool that is on, as Toggle\'s.', 'Açık olan aracın rengi, Toggle\'daki gibi.') },
+          { name: 'aria-label', type: 'string', default: "'Tools'", description: t('Names the bar for a screen reader.', 'Çubuğa ekran okuyucu için ad verir.') },
+          { name: 'moreLabel', type: 'string', default: "'More tools'", description: t('What a screen reader says for the three dots, and their tooltip.', 'Ekran okuyucunun üç nokta için söylediği ve ipuçlarında yazan söz.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('No tool can be used. They can still be reached.', 'Hiçbir araç kullanılamaz. Yine de ulaşılabilirler.') },
+          { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys go round from the last tool to the first.', 'Ok tuşlarının son araçtan ilkine dönüp dönmediği.') },
+          { name: 'controller', type: 'ToolbarController', description: t('`createToolbarController()`: puts the focus on the bar from outside, for Alt+F10.', '`createToolbarController()`: odağı dışarıdan çubuğa koyar, örneğin Alt+F10 için.') },
+          { name: 'slack', type: 'number | { x?: number; y?: number }', default: '0', description: t('`glass`: room in its picture of the page (px), for a bar that stays while the page scrolls under it.', '`glass`: sayfa altından kayarken yerinde duran bir çubuk için sayfa resmindeki pay (px).') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: what opens and what changes in it takes 250 ms. Left out: the page\'s tempo.', '`quick`: içinde açılan ve değişen her şey 250 ms sürer. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the room it stands in (`w-full` by default, `h-full` down a side): it folds where it does not fit in it. `justify-items-center` puts it in the middle.', 'İçinde durduğu yerin üzerinde (varsayılan `w-full`, yan kenarda `h-full`): sığmadığı yerde katlanır. `justify-items-center` onu ortaya alır.') },
+          { name: 'priority', type: 'number', default: '0', description: t('On whatever stands directly in the bar, a component of your own too: how long it stays. The lowest folds first; `Infinity` never does. What is not one of these parts (a field, faces) never folds.', 'Doğrudan çubukta duran her şeyin, kendi bileşeninin de üzerinde: ne kadar kaldığı. En düşük olan önce katlanır; `Infinity` hiç katlanmaz. Bu parçalardan olmayan (bir alan, yüzler) hiç katlanmaz.') },
+          { name: 'GlassToolbarGroup label', type: 'string', description: t('What its tools are for: for a screen reader, and over their rows in the menu.', 'Araçlarının ne için olduğu: ekran okuyucu için ve menüde satırlarının üstünde.') },
+          { name: 'GlassToolbarGroup disabled', type: 'boolean', default: 'false', description: t('None of its tools can be used.', 'Araçlarının hiçbiri kullanılamaz.') },
+          { name: 'GlassToolbarButton label / icon / shortcut', type: 'string / ReactNode / string', description: t('Its name, its icon, and the keys that do the same (`mod+z`): shown, not bound. A toggle takes them too, a select and a menu the first two.', 'Adı, ikonu ve aynı işi yapan tuşlar (`mod+z`): gösterilir, bağlanmaz. Toggle da bunları alır; seçim ve menü ilk ikisini.') },
+          { name: 'GlassToolbarButton showLabel', type: 'boolean', description: t('Writes the name in the bar, beside the icon. Default: where there is no icon.', 'Adı çubukta, ikonun yanında yazar. Varsayılan: ikon yoksa.') },
+          { name: 'GlassToolbarButton onSelect', type: '() => void', description: t('Runs when it is chosen, in the bar or in the menu.', 'Çubukta ya da menüde seçilince çalışır.') },
+          { name: 'GlassToolbarButton destructive', type: 'boolean', default: 'false', description: t('Red, for what cannot be undone.', 'Kırmızı: geri alınamayan işler için.') },
+          { name: 'GlassToolbarButton disabled', type: 'boolean', default: 'false', description: t('It cannot be used; the arrow keys still reach it. Every tool takes it.', 'Kullanılamaz; ok tuşları yine ulaşır. Her araç bunu alır.') },
+          { name: 'GlassToolbarButton asChild', type: 'boolean', default: 'false', description: t('Renders it on your own link, empty: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`.', 'Onu kendi boş bağlantına koyar: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`.') },
+          { name: 'GlassToolbarToggle pressed / defaultPressed / onPressedChange', type: 'boolean / boolean / (pressed: boolean) => void', description: t('By itself: whether it is on, yours to keep or its own.', 'Tek başına: açık olup olmadığı, sende ya da kendinde.') },
+          { name: 'GlassToolbarToggle value', type: 'string', description: t('In a `GlassToolbarToggleGroup`: what it adds to the group\'s value.', 'Bir `GlassToolbarToggleGroup` içinde: grubun değerine eklediği.') },
+          { name: 'GlassToolbarToggleGroup value / defaultValue / onValueChange', type: 'string | null (string[] with multiple)', description: t('What is on, yours to keep or its own.', 'Açık olan, sende ya da kendinde.') },
+          { name: 'GlassToolbarToggleGroup multiple', type: 'boolean', default: 'false', description: t('Several can be on at once: the value is then an array.', 'Birkaçı aynı anda açık olabilir: değer o zaman bir dizidir.') },
+          { name: 'GlassToolbarToggleGroup deselectable', type: 'boolean', default: 'true', description: t('Without `multiple`: whether pressing the one that is on lets it go.', '`multiple` yokken: açık olana basmanın onu bırakıp bırakmadığı.') },
+          { name: 'GlassToolbarSelect options', type: '{ value, label, icon?, disabled? }[]', description: t('What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves.', 'Seçilebilecekler. Çubuk seçileni gösterir ve en uzunu için yer tutar; böylece yanındaki hiçbir şey kımıldamaz.') },
+          { name: 'GlassToolbarSelect value / defaultValue / onValueChange', type: 'string | null', description: t('The chosen one, yours to keep or its own. With none it shows its `label`.', 'Seçilen, sende ya da kendinde. Seçilen yoksa `label` görünür.') },
+          { name: 'GlassToolbarMenu children', type: 'ReactNode', description: t('Menu\'s parts: items, checkboxes, radios, groups. See its page.', 'Menu\'nün parçaları: öğeler, onay kutuları, radyolar, gruplar. Sayfasına bak.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The WAI-ARIA toolbar pattern: one tab stop for all of it, entered again where it was left. ← and → (↑ and ↓ down a side, turned round where the text runs right to left), Home and End go along the tools.', 'WAI-ARIA toolbar kalıbı: hepsi için tek sekme durağı, bırakıldığı yerden yeniden girilir. ← ve → (yan kenarda ↑ ve ↓; metin sağdan sola akıyorsa tersi), Home ve End araçlar arasında gezer.'),
+          t('Every tool has its `label` as its name; a select says its name and what is chosen. A toggle says whether it is on, in the bar and as a row of the menu.', 'Her aracın adı `label`\'ıdır; bir seçim adını ve seçileni söyler. Toggle, çubukta da menü satırıyken de açık olup olmadığını söyler.'),
+          t('When a tool that has the focus folds, the three dots have it; when the dots go, the last tool does. A disabled tool can still be reached.', 'Odağın üzerinde olduğu araç katlanınca odak üç noktaya, noktalar gidince son araca geçer. Devre dışı bir araca yine ulaşılabilir.'),
+          t('With reduced motion menus are there at once and the colour of a toggle fades in; without WebGL2 it is a plain frosted bar.', 'Hareketi azalt açıksa menüler anında oradadır ve toggle\'ın rengi belirerek gelir; WebGL2 yoksa düz, buzlu bir çubuktur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'action-bar',
+    tempo: true,
+    group: 'components',
+    title: t('Action Bar', 'Action Bar'),
+    name: 'GlassActionBar',
+    description: t(
+      'What can be done with the things that are chosen. While there are any, a pill of glass stands at the foot of the window: how many, the actions, and a cross that lets them all go.',
+      'Seçilenlerle neler yapılabileceği. Seçili bir şey oldukça pencerenin dibinde camdan bir hap durur: kaç tane oldukları, eylemler ve hepsini bırakan bir çarpı.',
+    ),
+    verb: t('Act on', 'İşle'),
+    signature: t('Tick a row and the bar comes up from under the edge; at the end of the list it stands under the last row, and covers none.', 'Bir satırı işaretle, çubuk kenarın altından çıkar; listenin sonunda son satırın altında durur ve hiçbirini örtmez.'),
+    hero: 'glass-action-bar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A list, a grid or a board where several things can be chosen and then moved, sent or deleted together.', 'Birkaç şeyin seçilip birlikte taşındığı, gönderildiği ya da silindiği bir liste, ızgara ya da pano.'),
+          t('Changes that are not saved yet: how many, and Save beside them.', 'Henüz kaydedilmemiş değişiklikler: kaç tane oldukları ve yanlarında Save.'),
+        ],
+        avoid: [
+          t('A table: Data Table has a bar of its own.', 'Bir tablo: Data Table\'ın kendi çubuğu vardır.'),
+          t('Tools that are there all the time: use Toolbar.', 'Hep orada olan araçlar: Toolbar kullan.'),
+          t('The one main action of a screen: use Floating Action Button.', 'Bir ekranın tek ana eylemi: Floating Action Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'action-bar' },
+      {
+        type: 'note',
+        text: t(
+          'Coming and going, the count, Escape and the focus are the kit\'s own. The actions are Toolbar\'s, whose keys, menus and tooltips come from UI SDK, so Action Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Geliş gidiş, sayı, Escape ve odak kitin kendisinindir. Eylemler Toolbar\'ındır; onun tuşları, menüleri ve ipuçları UI SDK\'dan gelir, bu yüzden Action Bar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'letters.tsx',
+        code: `import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
+import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
+
+<main>
+  <LetterList chosen={chosen} onChange={setChosen} />
+  {/* Last in what scrolls, and always in the page: the count says when it is there. */}
+  <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+    <GlassToolbarButton priority={1} label="Archive" icon={<ArchiveIcon />} onSelect={archive} />
+    <GlassToolbarButton label="Delete" icon={<TrashIcon />} destructive onSelect={remove} />
+  </GlassActionBar>
+</main>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It comes up from under the edge on Sheet\'s spring and is gone in 150 ms; turned round half way it goes on from where it is. Write it last in what scrolls, the page or a box of its own: it floats at the foot of the window while the end of the list is out of sight, and stands under the last row once it is not. Until it is there it takes no room. For the foot of the window wherever it is written, over whatever is there: `className="fixed inset-x-0"`.',
+          'Sheet\'in yayıyla kenarın altından çıkar ve 150 ms\'de gider; yarı yolda geri çevrilirse bulunduğu yerden devam eder. Onu kayan şeyin, sayfanın ya da kendi kutusunun en sonuna yaz: listenin sonu görünmezken pencerenin dibinde yüzer, görününce son satırın altında durur. Orada değilken yer kaplamaz. Nereye yazılırsa yazılsın, altında ne olursa olsun pencerenin dibi için: `className="fixed inset-x-0"`.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-action-bar-photos', title: t('Over pictures, with groups', 'Resimlerin üstünde, gruplarla') },
+      {
+        type: 'p',
+        text: t(
+          'The actions are Toolbar\'s parts: buttons, menus, groups. What has no room folds behind the three dots, the lowest `priority` first; the count and the cross always stay.',
+          'Eylemler Toolbar\'ın parçalarıdır: butonlar, menüler, gruplar. Yeri olmayanlar, en düşük `priority`\'den başlayarak üç noktanın arkasına katlanır; sayı ve çarpı hep kalır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-action-bar-changes', title: t('Changes that are not saved', 'Kaydedilmemiş değişiklikler') },
+      {
+        type: 'p',
+        text: t(
+          '`selectedLabel` writes the count in your words, and its figure rolls to the next one. Without `onClear` there is no cross and Escape does nothing.',
+          '`selectedLabel` sayıyı senin sözcüklerinle yazar; rakamı bir sonrakine yuvarlanır. `onClear` verilmezse çarpı yoktur ve Escape bir şey yapmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'count', type: 'number', description: t('How many are chosen.', 'Kaç tanesinin seçili olduğu.') },
+          { name: 'children', type: 'ReactNode', description: t('What can be done: Toolbar\'s parts. See its page.', 'Yapılabilecekler: Toolbar\'ın parçaları. Sayfasına bak.') },
+          { name: 'onClear', type: '() => void', description: t('Lets them all go: with it the bar has a cross, and Escape does the same.', 'Hepsini bırakır: verilirse çubuğun bir çarpısı olur ve Escape aynısını yapar.') },
+          { name: 'open', type: 'boolean', description: t('Whether it is there. Default: while `count` is not 0.', 'Orada olup olmadığı. Varsayılan: `count` 0 olmadıkça.') },
+          { name: 'selectedLabel', type: '(count: number) => string', default: "'3 selected'", description: t('What it says, for its count.', 'Sayısı için söylediği.') },
+          { name: 'clearLabel', type: 'string', default: "'Clear the selection'", description: t('What a screen reader says for the cross, and its tooltip.', 'Ekran okuyucunun çarpı için söylediği ve ipucunda yazan söz.') },
+          { name: 'moreLabel', type: 'string', default: "'More actions'", description: t('The same for the three dots.', 'Üç nokta için aynısı.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'lg'", description: t('32, 40 or 48 px tall. At `lg` the actions are 40 px: enough for a thumb.', '32, 40 ya da 48 px yükseklik. `lg` iken eylemler 40 px\'tir: başparmağa yeter.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('No action can be used, while one of them is at work.', 'Hiçbir eylem kullanılamaz; örneğin biri sürerken.') },
+          { name: 'tone', type: "'blue' | 'neutral' | 'green' | 'orange' | 'red'", default: "'blue'", description: t('The colour of a toggle in it that is on.', 'İçindeki açık bir toggle\'ın rengi.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: its menus open in 250 ms. Left out: the page\'s tempo.', '`quick`: menüleri 250 ms\'de açılır. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`.', 'Yerinin üzerinde: kenardan başka bir uzaklık (`bottom-24`, bir sekme çubuğunun üstü) ya da `fixed inset-x-0`.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The count is announced as it changes, and names the bar, which is one toolbar: one tab stop, and the arrow keys between the actions. The focus stays where it is as it comes.', 'Sayı değiştikçe duyurulur ve çubuğa ad verir; çubuk tek bir toolbar\'dır: tek sekme durağı, eylemler arasında ok tuşları. Çubuk gelirken odak yerinde kalır.'),
+          t('Escape lets go, unless it belongs to something else: a menu that is open, a dialog over the page, a field one is writing in. In a dialog the first Escape lets go and the next closes the dialog.', 'Escape seçimi bırakır; başka bir şeye aitse bırakmaz: açık bir menü, sayfanın üstündeki bir iletişim kutusu, içine yazılan bir alan. Bir iletişim kutusunun içinde ilk Escape seçimi bırakır, sonraki kutuyu kapatır.'),
+          t('When it goes with the focus in it, the focus is back where it came from, or, if that was deleted, on the first control that is left around it.', 'Odak içindeyken giderse odak geldiği yere, orası silindiyse çevresinde kalan ilk kontrole döner.'),
+          t('With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted pill.', 'Hareketi azalt açıksa durduğu yerde belirir; WebGL2 yoksa düz, buzlu bir haptır.'),
         ],
       },
     ],
@@ -11475,6 +11854,16 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.22.0',
+    date: '2026-12-24',
+    title: t('Toolbar, Action Bar and Table of Contents.', 'Toolbar, Action Bar ve Table of Contents.'),
+    changes: [
+      { kind: 'new', page: 'toolbar', text: t('Toolbar puts the tools of an editor in one row and measures the room it has: what does not fit folds into a menu behind three dots, the lowest `priority` first, each tool with its word and its keys.', 'Toolbar bir düzenleyicinin araçlarını tek sıraya koyar ve yerini ölçer: sığmayanlar, en düşük `priority`\'den başlayarak, her biri sözcüğü ve tuşlarıyla üç noktanın arkasındaki bir menüye katlanır.') },
+      { kind: 'new', page: 'action-bar', text: t('Action Bar says how many things are chosen and what can be done with them, in a pill of glass that comes up from the foot of the window. Escape or its cross lets them go, and at the end of the page it stands under the last row.', 'Action Bar kaç şeyin seçili olduğunu ve onlarla ne yapılabileceğini, pencerenin dibinden çıkan camdan bir hapta söyler. Escape ya da çarpısı onları bırakır; sayfanın sonunda son satırın altında durur.') },
+      { kind: 'new', page: 'table-of-contents', text: t('Table of Contents finds the headings of a long page and follows the reading: a blue bar slides and stretches over every heading in view. On a phone it is a floating pill of glass that opens into the list.', 'Table of Contents uzun bir sayfanın başlıklarını bulur ve okumayı izler: mavi bir çubuk, görünen başlıkların üstünde kayar ve uzar. Telefonda, listeye açılan yüzen bir cam haptır.') },
+    ],
+  },
   {
     version: '4.21.0',
     date: '2026-12-24',
