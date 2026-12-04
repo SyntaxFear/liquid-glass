@@ -10,7 +10,8 @@
 //   <GlassNumberInput aria-label="Weight" layout="stacked" format={{ style: 'unit', unit: 'kilogram' }} />
 //
 // While nobody writes in it the figure is GlassCounter's drums, which turn the way the value went.
-// Put the caret in it and it is a plain field, with the text selected, ready for another number.
+// Put the caret in it and it is a plain field; reached with Tab, its text is selected, ready for
+// another number.
 // A step from the arrow keys (Shift or Page Up and Down: ten steps; Alt: a tenth), from the wheel while
 // the field has the focus, or from a button brings the drums back. At `min` or `max` a further step
 // gives the field a small nudge, Input's shake at half its width, and it stops there; so does a
@@ -169,7 +170,7 @@ export function GlassNumberInput({
         // (At an end it says so but is not turned off: a press there is answered by the nudge.)
         render={({ disabled: spent, ...props }, state) => {
           const off = turnedOff || (spent && !state.atBound)
-          return split ? <GlassInputGroupButton {...props} disabled={off} className="px-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-40" /> : <button {...props} disabled={off} className={halves[way]} />
+          return split ? <GlassInputGroupButton {...props} disabled={off} className="px-0" /> : <button {...props} disabled={off} className={halves[way]} />
         }}
         // (Before UI SDK steps and puts the focus in the field.)
         onPointerDownCapture={() => {
@@ -178,6 +179,7 @@ export function GlassNumberInput({
           if (atEnd(way)) nudge()
         }}
         onPointerUp={release}
+        onPointerCancel={release}
       >
         <Glyph name={glyph} />
       </Step>
@@ -214,8 +216,9 @@ export function GlassNumberInput({
           setMode('drums')
         }}
         render={({ defaultValue: text, ...props }, state) => (
-          // (A number reads from the left in every language, its drums too; it still stands at the field's start. The input is one line tall, so that
-          // no browser sets its text a pixel off theirs; a press over or under it is the group's, and goes to it.)
+          // (A number reads from the left in every language, in the input as on the drums; it still stands at the field's start, and one too long for
+          // the field is cut at the same end by both. The input is one line tall, so that no browser sets its text a pixel off theirs; a press over
+          // or under it is the group's, and goes to it.)
           <span dir="ltr" className="relative flex h-full min-w-0 flex-1 items-center tabular-nums">
             <input
               {...props}
@@ -224,7 +227,7 @@ export function GlassNumberInput({
             />
             {/* The drums, letter for letter over the field's own text: on its line, not on their 1.2em. */}
             {state.value !== null && (
-              <Drums value={state.value} onValue={meet} className={`[&_.t-reel]:[--reel-cell:1lh]! pointer-events-none absolute inset-0 flex items-center overflow-clip font-medium whitespace-nowrap ${split ? 'justify-center' : 'rtl:justify-end'} ${still ? '' : 'opacity-0'}`}>
+              <Drums value={state.value} onValue={meet} className={`[&_.t-reel]:[--reel-cell:1lh]! pointer-events-none absolute inset-0 flex items-center overflow-clip font-medium whitespace-nowrap ${split ? 'justify-center-safe' : 'rtl:justify-end-safe'} ${still ? '' : 'opacity-0'}`}>
                 <GlassCounter key={written} value={state.value} text={text} follow />
               </Drums>
             )}

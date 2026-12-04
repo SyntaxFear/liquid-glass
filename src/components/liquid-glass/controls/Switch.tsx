@@ -10,7 +10,7 @@ import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
-import { focusRing, useSyncedState, type Theme } from './shared'
+import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 
 export type SwitchProps = {
   checked?: boolean
@@ -122,7 +122,8 @@ export function Switch({
 
   const localX = (e: PointerEvent<HTMLButtonElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || e.button !== 0 || drag.current) return
+    // (Also off by the field or the fieldset around it: a pointer reaches a button that is.)
+    if (e.currentTarget.matches(':disabled') || e.button !== 0 || drag.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
     sim.current.pressed = true
     drag.current = { id: e.pointerId, startX: localX(e), startPos: on ? 1 : 0, moved: false, trail: [{ x: localX(e), t: e.timeStamp }] }
@@ -156,6 +157,7 @@ export function Switch({
     s.dragPos = null
     pointerToggled.current = true
     setOn(next)
+    if (next !== on) tellForm(e.currentTarget.parentElement?.querySelector('[data-slot="switch-input"]') ?? e.currentTarget, 'input', 'change')
   }
 
   const control = (
@@ -207,7 +209,7 @@ export function Switch({
   return (
     <div data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
       {control}
-      <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none">
+      <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40">
         <span className="text-[13px] font-medium text-neutral-900 dark:text-white">{label}</span>
         {description && <span className="text-[12px] text-neutral-500">{description}</span>}
       </label>

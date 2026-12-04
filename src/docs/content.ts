@@ -2904,8 +2904,8 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
       {
         type: 'p',
         text: t(
-          '`onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus; a new value takes its message away. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.',
-          '`onSubmit` yalnızca bütün denetimler geçince çalışır. Değerleri düz bir nesne olarak alır: her ad için bir dize ya da `File`, bir ad birden çok kez geçiyorsa bir dizi. Bir Promise döndürürsen form o sonuçlanana kadar bekler: alanlar etkisizdir ve ikinci bir gönderim hiçbir şey yapmaz. `{ ad: mesaj }` döndür ya da onunla reddet; her mesaj o adı taşıyan `GlassField`\'ın altında durur, ilki odağı alır; yeni bir değer mesajını götürür. Fırlatılan başka her şey `onSubmitError`\'a gider ve `GlassFormMessage` işin olmadığını söyler.',
+          '`onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once, and the button that was pressed if it has a `name`. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus, unless the user has gone on to another part of the page; a new value takes its message away. A message for any other name stands in `GlassFormMessage`. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.',
+          '`onSubmit` yalnızca bütün denetimler geçince çalışır. Değerleri düz bir nesne olarak alır: her ad için bir dize ya da `File`, bir ad birden çok kez geçiyorsa bir dizi; `name`\'i varsa basılan buton da içindedir. Bir Promise döndürürsen form o sonuçlanana kadar bekler: alanlar etkisizdir ve ikinci bir gönderim hiçbir şey yapmaz. `{ ad: mesaj }` döndür ya da onunla reddet; her mesaj o adı taşıyan `GlassField`\'ın altında durur, kullanıcı sayfanın başka bir yerine geçmediyse ilki odağı alır; yeni bir değer mesajını götürür. Başka bir adın mesajı `GlassFormMessage`\'da durur. Fırlatılan başka her şey `onSubmitError`\'a gider ve `GlassFormMessage` işin olmadığını söyler.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -6725,6 +6725,46 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'form', text: t('Form goes to the first field that is wrong, waits while `onSubmit` runs, and puts the messages it returns under their fields. Its button says Save, Saving and Saved without changing its width.', 'Form ilk yanlış alana gider, `onSubmit` çalışırken bekler ve döndürdüğü mesajları alanlarının altına koyar. Butonu genişliği değişmeden Kaydet, Kaydediliyor ve Kaydedildi der.') },
       { kind: 'new', page: 'input-group', text: t('Input Group holds an input and the controls that belong to it in one body of Input\'s glass: a Copy button, a unit whose list swells out of the field, a textarea with its bar underneath.', 'Input Group, bir input\'u ve ona ait kontrolleri Input\'un camından tek bir gövdede tutar: bir Kopyala düğmesi, listesi alandan şişerek çıkan bir birim, çubuğu altında duran bir textarea.') },
       { kind: 'new', page: 'number-input', text: t('Number Input steps a number with a minus and a plus in one field of glass, its figure rolling the way it goes, and reads what is typed in the page\'s own format: a currency, a unit, a percent.', 'Number Input, bir sayıyı tek bir cam alandaki eksi ve artıyla adımlar; rakamı gittiği yöne döner. Yazılanı sayfanın kendi biçiminde okur: para birimi, birim, yüzde.') },
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'Under a Field that is disabled the clear button is off and melted in, and a field that is put in anew still shakes.',
+          'Kapalı bir Field\'ın altında temizleme butonu da kapalı ve erimiş durur; yeniden konan bir alan da sallanmaya devam eder.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'Switch follows a disabled Field or fieldset, and tells the form around it when it is flipped.',
+          'Switch, kapalı bir Field ya da fieldset\'e uyar; çevrilince çevresindeki forma haber verir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'RangeSlider and its value can be named by a Field (`label={null}`). It follows a disabled Field or fieldset, tells the form of a change, and its digits keep their order on a right-to-left page.',
+          'RangeSlider ve değeri bir Field ile adlandırılabilir (`label={null}`). Kapalı bir Field ya da fieldset\'e uyar, değişikliği forma bildirir, sağdan sola bir sayfada rakamlarının sırası korunur.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'radio-group',
+        text: t(
+          'Radio Group and Checkbox dim with a disabled Field or fieldset, and a Field can name the group (`label={null}`).',
+          'Radio Group ve Checkbox, kapalı bir Field ya da fieldset ile birlikte solar; grubu bir Field adlandırabilir (`label={null}`).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'date-reel',
+        text: t(
+          'Date Reel tells the form around it of a change.',
+          'Date Reel, değişikliği çevresindeki forma bildirir.',
+        ),
+      },
     ],
   },
   {
