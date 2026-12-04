@@ -336,7 +336,8 @@ export function GlassInput({
       {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
       {clearable && (
         <>
-          <GlassInputRoom size={size} out={out} className="-ml-2" />
+          {/* (GlassLayer lets the droplet out on the right, whichever way the text runs: there the room stands first.) */}
+          <GlassInputRoom size={size} out={out} className="-ml-2 rtl:order-first" />
           {/* The glass draws the droplet at the host's outer end; the button sits inside its border, so
               it is moved out by the clear look's 1px border to keep the cross at the droplet's centre. */}
           <GlassInputDroplet size={size} out={out} aria-label={clearLabel} onClick={clear} className={`top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'}`} />

@@ -31,11 +31,12 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
-import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
+import { tellForm } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
-import { dayOf, timeOf, usePageLocale } from './glass-dates'
+import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { FOCUS, Glyph, PICKED, PRESS, SOFT, useValue } from './glass-parts'
@@ -177,8 +178,31 @@ export const PANE = {
   'data-glass-popup': '',
   'data-glass-skip': '',
   sideOffset: 12,
-  className: 'group/glass rounded-[32px] p-3 text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  className: 'group/glass flex max-h-[max(var(--available-height),15rem)] flex-col rounded-[32px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
 } as const
+/** What stands on it: as wide as the calendar (more presets than fit go on a second line), and it scrolls where the window has less room than it is tall, as on a phone in a dialog. */
+export const INSIDE = 'min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3'
+/**
+ * UI SDK's date parts tell the form around them nothing of a change: it is told here, of what the
+ * visitor types or chooses. (Not of what your code sets or a reset puts back, as with every control.)
+ */
+export const tellOf = (root: RefObject<HTMLElement | null>, { reason }: { reason: string }) => {
+  if (!['imperative', 'reset', 'restore'].includes(reason)) tellForm(root.current?.querySelector('input[type="hidden"]:not([name=""])') ?? root.current, 'input', 'change')
+}
+/** A form that resets puts back what the picker began with (`back`; null where the value is yours alone). UI SDK does it for a value it keeps itself, and here the typed parts and the calendar share one. */
+export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null) {
+  const latest = useRef(back)
+  latest.current = back
+  useEffect(() => {
+    const onReset = (event: Event) => {
+      if (event.target !== root.current?.querySelector('input')?.form) return
+      // (Somebody may still stop it.)
+      setTimeout(() => event.defaultPrevented || latest.current?.())
+    }
+    document.addEventListener('reset', onReset, true)
+    return () => document.removeEventListener('reset', onReset, true)
+  }, [root])
+}
 /** The turn a part of it arrives in. */
 export const turn = (i: number) => ({ 'data-glass-item': '', style: { '--glass-i': i } as CSSProperties })
 
@@ -220,6 +244,7 @@ export function GlassDatePicker({
   ...options
 }: GlassDatePickerProps) {
   const id = useId()
+  const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
   const popup = useGlassPopup({ surface, tempo })
   const [field] = useState(createDateInputController)
@@ -227,22 +252,36 @@ export function GlassDatePicker({
   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
   // The time a day gets: the one it has, or the last it had, or the first one said here before there was a day.
   const [clock, setClock] = useState(defaultTime)
-  const time = timeOf(value) ?? clock
+  const time = value ? (timeOf(value) ?? '00:00') : clock
   const day = dayOf(value)
-  const change = (next: string | null) => {
+  // (Within `min` and `max` on their own days: what the calendar offers is never refused.)
+  const timeOn = (date: string) => {
+    const [first, last] = [min, max].map((end) => (dayOf(end) === date ? timeOf(end) : null))
+    return first && time < first ? first : last && time > last ? last : time
+  }
+  const change = (next: string | null, details: { reason: string }) => {
     setClock(timeOf(next) ?? time)
     setValue(next)
+    tellOf(root, details)
   }
-  const choose = (next: string | null) => change(next && withTime ? `${next}T${time}` : next)
+  const first = defaultValue ?? null
+  useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
+    // (With no date, what was half typed goes.)
+    if (!value) field.clear()
+    if (value === first) return
+    setClock(timeOf(first) ?? time)
+    setValue(first)
+  })
   const now = today ?? todayDate(options.timeZone)
   const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-72'
 
   return (
     <DatePicker
       {...options}
+      ref={root}
       controller={picker}
       value={day}
-      onValueChange={(next) => choose(next as string | null)}
+      onValueChange={(next, details) => change(next && withTime ? `${next as string}T${timeOn(next as string)}` : (next as string | null), details)}
       // (The field below is what the form reads.)
       name=""
       min={dayOf(min) ?? undefined}
@@ -251,6 +290,7 @@ export function GlassDatePicker({
       disabled={disabled}
       readOnly={readOnly}
       locale={locale}
+      weekdayFormat={weekdaysOf(locale)}
       today={today}
       closeOnSelect={!withTime}
       fixedWeeks
@@ -267,7 +307,6 @@ export function GlassDatePicker({
           <DateInput
             controller={field}
             value={value}
-            defaultValue={given === undefined ? (defaultValue ?? null) : defaultValue}
             onValueChange={change}
             granularity={withTime ? 'minute' : 'day'}
             hourCycle={hourCycle}
@@ -294,8 +333,7 @@ export function GlassDatePicker({
       </GlassPopupContext.Provider>
       <DatePickerContent {...PANE} anchor={`[data-date-field="${id}"]`} aria-label={chooseLabel}>
         <GlassPopupSurface popup={popup} />
-        {/* (As wide as the calendar: more presets than fit go on a second line.) */}
-        <div data-glass-list="" className="w-min">
+        <div data-glass-list="" className={INSIDE}>
           {presets && (
             <div {...turn(0)}>
               <DatePresets presets={presets.map((preset) => ({ label: preset.label, value: typeof preset.value === 'function' ? preset.value(now) : preset.value }))} />
@@ -311,7 +349,7 @@ export function GlassDatePicker({
                 <FieldLabel className="font-medium">{timeLabel}</FieldLabel>
                 <TimeInput
                   value={time}
-                  onValueChange={(next) => next && (day ? change(`${day}T${next}`) : setClock(next))}
+                  onValueChange={(next, details) => next && (day ? change(`${day}T${next}`, details) : setClock(next))}
                   hourCycle={hourCycle}
                   locale={locale}
                   disabled={disabled}

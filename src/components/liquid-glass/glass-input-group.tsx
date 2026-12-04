@@ -131,7 +131,9 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
   // Round a textarea the glass follows the lines; round an input there is nothing to follow.
   useGrow(host, inside)
 
-  const drop = droplet ? (droplet.out ? 'apart' : 'merged') : 'none'
+  // (Off, there is nothing to press.)
+  const out = !!droplet?.out && !off
+  const drop = droplet ? (out ? 'apart' : 'merged') : 'none'
   // Your width, or 18rem; your corners, or an input's.
   const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : TEXTAREA_SIZES[size].corners
@@ -150,11 +152,11 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
           <GroupContext.Provider value={group}>
             {children}
           </GroupContext.Provider>
-          {droplet && <GlassInputRoom size={size} out={droplet.out} className="-ms-2" />}
+          {droplet && <GlassInputRoom size={size} out={out} className={popup ? '-ms-2' : '-ml-2 rtl:order-first'} />}
         </div>
       </div>
-      {/* (Centred by its margins: under a list the glass moves what is in it by `translate`.) */}
-      {droplet && <GlassInputDroplet size={size} className="inset-y-0 -end-px my-auto" {...droplet} />}
+      {/* (Centred by its margins: under a list the glass moves what is in it by `translate`. GlassPopupAnchor lets it out at the text's end, GlassLayer on the right.) */}
+      {droplet && <GlassInputDroplet size={size} className={`inset-y-0 my-auto ${popup ? '-end-px' : '-right-px'}`} {...droplet} out={out} />}
     </InputGroup>
   )
 }
