@@ -14745,6 +14745,452 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 
 Source: https://liquidglass.onemorethink.dev/docs/dialog
 
+# GlassLightbox
+
+> Pictures looked at closely. The thumbnail itself flies up to the middle of the screen while the page goes dark and out of focus behind it; put back, it flies home.
+
+```tsx
+import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
+
+/** A flat picture where you would have a photo. */
+const picture = (width: number, height: number, shapes: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width * 10}" height="${height * 10}" viewBox="0 0 ${width} ${height}">${shapes}</svg>`)}`
+
+const trip = [
+  {
+    alt: 'A road over a mountain pass',
+    caption: 'The pass above Kazbegi, an hour before the snow.',
+    src: picture(180, 120, '<path fill="#bfe0ea" d="M0 0h180v120H0z"/><circle cx="142" cy="28" r="11" fill="#fff4d2"/><path fill="#8fb3c4" d="m0 74 34-38 24 24 30-42 38 46 22-18 32 30v44H0z"/><path fill="#fff" d="m34 36 10 10-7 2-5-4-6 5-4-1zM88 18l14 17-9-2-6 5-7-6-5 4z"/><path fill="#5d8a6b" d="M0 84c30-14 62-8 90 0s60 8 90-4v40H0z"/><path fill="#41684f" d="M0 98c40-8 80 2 110 6s50 0 70-6v22H0z"/><path fill="#e9e2d0" d="M70 120c8-10 34-12 34-20s-28-7-28-13 16-6 24-7l3 1c-6 2-16 3-16 6s30 4 30 13-26 12-28 20z"/><path fill="#c8553d" d="M92 95h11v5H92zm2-4h7v4h-7z"/>'),
+  },
+  {
+    alt: 'A red and white lighthouse',
+    src: picture(100, 140, '<path fill="#f7c59f" d="M0 0h100v140H0z"/><path fill="#fbe0c3" d="M0 52h100v30H0z"/><path fill="#2f6f8f" d="M0 92h100v48H0z"/><path fill="#4487a5" d="M0 99h100v3H0zm0 12h100v3H0z"/><path fill="#4b3b47" d="M22 140c2-20 12-32 30-32s30 14 34 32z"/><path fill="#fff" d="M43 44h16l6 66H37z"/><path fill="#c8402f" d="m41.700 58 18.600 0 1.300 14H40.400zM39 86h24l1.400 14H37.800z"/><path fill="#2b2b33" d="M40 40h22v5H40z"/><path fill="#fff4d2" d="M45 29h12v11H45z"/><path fill="#c8402f" d="m43 29 8-9 8 9z"/><path fill="#fff" d="M74 30c4-5 8-3 9 0 2-3 6-4 8 0-4-1-7 0-8 3-2-3-5-4-9-3z"/>'),
+  },
+  {
+    alt: 'Three houses on a street',
+    caption: 'Lunch was in the red one.',
+    src: picture(160, 120, '<path fill="#a9d6e5" d="M0 0h160v120H0z"/><path fill="#fdf6ea" d="M18 22a8 8 0 0 1 15-3 6 6 0 0 1 9 5 5 5 0 0 1-2 9H16a6 6 0 0 1 2-11zm96-8a7 7 0 0 1 13-2 6 6 0 0 1 8 5 4 4 0 0 1-1 8h-22a5 5 0 0 1 2-11z"/><path fill="#d9a441" d="M8 52h44v52H8z"/><path fill="#c8553d" d="M52 40h50v64H52z"/><path fill="#588b8b" d="M102 48h46v56h-46z"/><path fill="#8a5a1c" d="m4 52 26-16 26 16z"/><path fill="#7d2f20" d="M48 40h58v5H48z"/><path fill="#2f5454" d="m98 48 27-14 27 14z"/><path fill="#fdf6ea" d="M16 60h10v13H16zm18 0h10v13H34zm26-9h9v12h-9zm17 0h9v12h-9zm17 0h5v12h-5zM60 70h9v12h-9zm34 0h5v12h-5zM110 56h10v13h-10zm20 0h10v13h-10z"/><path fill="#3a2417" d="M25 84h12v20H25zm50-14h13v34H75zm43 14h14v20h-14z"/><path fill="#6b7f5a" d="M0 104h160v16H0z"/><path fill="#8fa678" d="M0 104h160v3H0z"/>'),
+  },
+  {
+    alt: 'A tent under the stars',
+    caption: 'No signal until Sunday.',
+    src: picture(120, 120, '<path fill="#1f2a4d" d="M0 0h120v120H0z"/><path fill="#2c3a66" d="m0 78 26-30 18 18 24-32 26 34 26-20v72H0z"/><circle cx="92" cy="24" r="9" fill="#fdf0c8"/><circle cx="96" cy="21" r="8" fill="#1f2a4d"/><path fill="#fdf0c8" d="M18 18h2v2h-2zm22 10h2v2h-2zm18-16h2v2h-2zm14 20h2v2h-2zm-42-2h1v1h-1zm76 14h2v2h-2zM8 38h2v2H8z"/><path fill="#16321f" d="M0 88h120v32H0z"/><path fill="#e7a13a" d="m60 60 30 38H30z"/><path fill="#b9762a" d="m60 60 30 38H72z"/><path fill="#fdf0c8" d="m56 74 9 24H48z"/>'),
+  },
+  {
+    alt: 'Fruit on a market stall',
+    src: picture(160, 110, '<path fill="#f3ead7" d="M0 0h160v110H0z"/><path fill="#c8553d" d="M0 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0z"/><path fill="#fff" d="M20 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0zm40 0h20v26a10 10 0 0 1-20 0z"/><path fill="#8a5a1c" d="M8 76h144v34H8z"/><path fill="#a8712b" d="M8 76h46v34H8zm98 0h46v34h-46z"/><g fill="#e7863a"><circle cx="20" cy="72" r="8"/><circle cx="35" cy="71" r="8"/><circle cx="28" cy="61" r="8"/></g><g fill="#7a9e3f"><circle cx="68" cy="72" r="8"/><circle cx="83" cy="72" r="8"/><circle cx="76" cy="61" r="8"/><circle cx="96" cy="71" r="7"/></g><g fill="#b83b4b"><circle cx="118" cy="72" r="7"/><circle cx="131" cy="72" r="7"/><circle cx="144" cy="72" r="7"/><circle cx="125" cy="62" r="7"/><circle cx="138" cy="62" r="7"/></g>'),
+  },
+  {
+    alt: 'A boat in a bay, in the evening',
+    caption: 'The last evening, from the pier at Batumi.',
+    src: picture(200, 110, '<path fill="#f6b38b" d="M0 0h200v110H0z"/><path fill="#f9cba0" d="M0 32h200v38H0z"/><circle cx="146" cy="38" r="13" fill="#fff1c9"/><path fill="#b0607a" d="m0 62 32-24 22 16 26-23 38 32 28-14 54 21v20H0z"/><path fill="#2f6f8f" d="M0 70h200v40H0z"/><path fill="#3f86a6" d="M0 78h200v4H0zm0 14h200v4H0z"/><path fill="#fff1c9" d="M128 74h36v2h-36zm6 6h24v2h-24zm-4 7h32v2h-32z"/><path fill="#fdf6ea" d="M72 48v34h22c-2-15-10-28-22-34zm-3 8v26H54c1-11 7-21 15-26z"/><path fill="#c8402f" d="M50 85h50c-3 7-8 9-13 9H61c-6 0-10-4-11-9z"/>'),
+  },
+]
+
+// Press a picture: it flies up out of its own box while the page goes dark behind it. Swipe or use the
+// arrow keys for the next one, zoom with the wheel, two fingers or a double press, and pull it down or
+// press Escape to put it back: it flies home to its place, or to the one you went on to.
+export default function Demo() {
+  return (
+    <GlassLightbox>
+      <div className="grid w-full max-w-lg grid-cols-3 gap-2 sm:gap-3">
+        {trip.map((shot) => (
+          <GlassLightboxImage key={shot.alt} {...shot} className="aspect-square" />
+        ))}
+      </div>
+    </GlassLightbox>
+  )
+}
+```
+
+**Use it for**
+
+- Pictures that are small on the page and worth a closer look: a gallery, a product, a post.
+- Going through a set of them without leaving the page.
+- A video that plays over the page (`video`).
+
+**Not for**
+
+- Two versions of one picture: use Compare Slider.
+- Choosing the part of a picture that shows: use Image Cropper.
+- Words, a form or a question over the page: use Dialog.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/lightbox.json
+```
+
+> The top layer, the inert page, the focus and Escape come from UI SDK's Dialog, so Lightbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
+
+<GlassLightbox>
+  <div className="grid grid-cols-3 gap-2">
+    {photos.map((photo) => (
+      <GlassLightboxImage
+        key={photo.id}
+        src={photo.large}
+        thumbnail={photo.small}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt}
+        caption={photo.caption}
+        className="aspect-square"
+      />
+    ))}
+  </div>
+</GlassLightbox>
+```
+
+The pictures stand anywhere inside GlassLightbox, in a layout of your own, and are browsed in the order of the page. Swipe or press an arrow for the next one; two fingers, the wheel or a double press zoom, and past the edge or the last zoom the picture gives a little and comes back. Pull it down, press beside it or press Escape, and it flies home, to the thumbnail of the picture you went on to, which is brought into view. The controls are buttons of clear glass over the picture; they go after three seconds in which nothing moves.
+
+With `thumbnail` the page only loads the small file, and the large one is fetched once it is opened: the small one flies up and stands in for it until then. Give the large picture's `width` and `height` when the thumbnail is cut to another shape.
+
+## Examples
+
+### A few of many, with a download
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Download04Icon, Link01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassLightbox, GlassLightboxAction, GlassLightboxImage, type GlassLightboxPicture } from '@/components/liquid-glass/glass-lightbox'
+
+/** A flat picture where you would have a photo: a chair, in the colours it is sold in. */
+const chair = (wall: string, floor: string, seat: string, side: string, wood: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1200" viewBox="0 0 150 120"><path fill="${wall}" d="M0 0h150v120H0z"/><path fill="${floor}" d="M0 88h150v32H0z"/><path fill="${wood}" d="m46 78-6 32h5l8-32zm52 0 8 32h5l-6-32zM56 78l-2 20h4l3-20zm34 0 3 20h4l-2-20z"/><path fill="${seat}" d="M48 22c0-6 4-9 10-9h34c6 0 10 3 10 9l3 42H45z"/><path fill="${side}" d="M36 48c6-2 11 1 12 8l1 10h52l1-10c1-7 6-10 12-8l-5 28c-1 5-4 8-9 8H50c-5 0-8-3-9-8z"/></svg>`,
+  )}`
+
+const views = [
+  { alt: 'The chair in red', caption: 'Brick, in wool.', src: chair('#e9e2d6', '#cdbfa8', '#c8553d', '#a9442f', '#6b4a2b') },
+  { alt: 'The chair in green', caption: 'Moss, in wool.', src: chair('#e4e8dd', '#c3c9b2', '#5d8a6b', '#47705a', '#6b4a2b') },
+  { alt: 'The chair in yellow', caption: 'Straw, in linen.', src: chair('#dfe6ea', '#b9c6cc', '#d9a441', '#b9862c', '#4a3524') },
+  { alt: 'The chair in blue', caption: 'Dusk, in linen.', src: chair('#efe3dc', '#d4beb1', '#3f6f9f', '#315a83', '#8a5a1c') },
+  { alt: 'The chair in dark grey', caption: 'Slate, in wool.', src: chair('#e6e6e8', '#c5c5ca', '#4a4d57', '#393b44', '#8a5a1c') },
+]
+
+/** What stands beside Close, for the picture that is open. */
+function Actions({ src, alt }: GlassLightboxPicture) {
+  const [copied, setCopied] = useState('')
+  const copy = async () => {
+    await navigator.clipboard.writeText(`https://example.com/chair#${alt.split(' ').at(-1)}`)
+    setCopied(src)
+  }
+  return (
+    <>
+      <GlassLightboxAction label="Copy link" onClick={copy}>
+        <HugeiconsIcon icon={copied === src ? Tick02Icon : Link01Icon} />
+      </GlassLightboxAction>
+      <GlassLightboxAction label="Download" asChild>
+        <a href={src} download={`${alt}.svg`}>
+          <HugeiconsIcon icon={Download04Icon} />
+        </a>
+      </GlassLightboxAction>
+    </>
+  )
+}
+
+// Three of five pictures stand on the page. The third has a number over it, and the two after it have no
+// place of their own: go on to them, close, and they sink away where they are instead of flying home.
+export default function Demo() {
+  return (
+    <GlassLightbox actions={(picture) => <Actions {...picture} />}>
+      <div className="grid w-full max-w-md grid-cols-3 grid-rows-2 gap-2">
+        <GlassLightboxImage {...views[0]} className="col-span-2 row-span-2 aspect-square" />
+        <GlassLightboxImage {...views[1]} />
+        <GlassLightboxImage {...views[2]}>
+          <img src={views[2].src} alt={views[2].alt} className="size-full object-cover" />
+          <span className="absolute inset-0 grid place-items-center bg-black/55 text-lg font-semibold text-white">+{views.length - 3}</span>
+        </GlassLightboxImage>
+        {views.slice(3).map((view) => (
+          <GlassLightboxImage key={view.alt} {...view} className="hidden" />
+        ))}
+      </div>
+    </GlassLightbox>
+  )
+}
+```
+
+`actions` stand beside the button that closes it, each a `GlassLightboxAction`; a function is given the picture that is open. A thumbnail can be anything with an `<img>` in it (`children`), and a picture with no place on the page (`className="hidden"`) is still part of the set.
+
+### A video
+
+```tsx
+import { useState } from 'react'
+
+import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
+
+const SEA = '<path fill="#f6b38b" d="M0 0h160v90H0z"/><path fill="#f9cba0" d="M0 30h160v28H0z"/><circle cx="118" cy="34" r="10" fill="#fff1c9"/>'
+const BOAT = '<path fill="#fdf6ea" d="M62 28v30h20c-2-14-10-25-20-30zm-3 7v23H46c1-10 6-18 13-23z"/><path fill="#c8402f" d="M42 61h46c-3 7-8 9-12 9H52c-5 0-9-4-10-9z"/>'
+const WAVES = '<path fill="#2f6f8f" d="M-20 64c10-4 10 4 20 0s10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0 10 4 20 0v40H-20z"/>'
+
+/** The still: a flat picture where you would have the first frame. */
+const still = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 160 90">${SEA}${BOAT}${WAVES}</svg>`)}`
+
+/** Where you would have `<video src="/boat.mp4" controls autoPlay />`: the same picture, moving. */
+function Player() {
+  const [plays, setPlays] = useState(true)
+  const state = plays ? '' : '[animation-play-state:paused]!'
+  return (
+    <div className="relative overflow-hidden">
+      <style>{'@keyframes boat{50%{transform:translateY(3px) rotate(3deg)}}@keyframes waves{to{transform:translateX(20px)}}'}</style>
+      <svg viewBox="0 0 160 90" aria-label="A boat on the waves" role="img" className="size-full">
+        <g dangerouslySetInnerHTML={{ __html: SEA }} />
+        <g className={`origin-[64px_66px] motion-safe:[animation:boat_3s_ease-in-out_infinite] ${state}`} dangerouslySetInnerHTML={{ __html: BOAT }} />
+        <g className={`motion-safe:[animation:waves_2.4s_linear_infinite] ${state}`} dangerouslySetInnerHTML={{ __html: WAVES }} />
+      </svg>
+      <button type="button" aria-label={plays ? 'Pause' : 'Play'} onClick={() => setPlays(!plays)} className="absolute bottom-3 left-3 grid size-11 cursor-pointer place-items-center rounded-full bg-black/55 text-white">
+        <Glyph name={plays ? 'pause' : 'play'} className="size-5" />
+      </button>
+    </div>
+  )
+}
+
+// The thumbnail is a still. It flies up like any picture, and the player takes its place once it has
+// landed; closed, the still flies home. The controls go away after three seconds, the player stays.
+export default function Demo() {
+  return (
+    <GlassLightbox label="Video">
+      <GlassLightboxImage src={still} alt="A boat on the waves" caption="Off Batumi, twelve seconds." video={<Player />} className="aspect-video w-full max-w-sm" />
+    </GlassLightbox>
+  )
+}
+```
+
+`video` is a `<video>` or a player of yours: it takes the picture's place once that has landed, and the picture is its still. Its own controls stay its own: a swipe begins anywhere but in the 72 px at its foot (Firefox keeps every press on a native player to itself: there the buttons and the keys go on).
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassLightbox open / defaultOpen / onOpenChange` | `boolean / boolean / (open, details) => void` | — | As on Dialog. The reason is `swipe` when the picture was pulled down. |
+| `GlassLightbox index / defaultIndex / onIndexChange` | `number / number / (index: number) => void` | `0` | Which picture is open, in the order of the page. |
+| `GlassLightbox actions` | `ReactNode \| (({ src, alt, index }) => ReactNode)` | — | Beside the button that closes it: GlassLightboxActions. |
+| `GlassLightbox strip` | `boolean` | `true` | The row of thumbnails at the foot, where there is more than one picture. |
+| `GlassLightbox maxZoom` | `number` | `4` | How far it zooms in: 1 is the whole picture on the screen. |
+| `GlassLightbox dim` | `number` | `0.72` | How dark the page goes (0–1). White words stand on it: keep it over 0.6. |
+| `GlassLightbox label` | `string` | `'Pictures'` | What a screen reader says for the whole of it. |
+| `GlassLightbox counterLabel` | `(position: number, count: number) => string` | — | Which one of them it is, shown at the top and read out. Default `2 of 6`. |
+| `GlassLightbox closeLabel / previousLabel / nextLabel` | `string` | `'Close' / 'Previous' / 'Next'` | The names of the buttons, in the page's language. |
+| `GlassLightbox loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While a large picture is on its way, and in place of one that cannot be shown. |
+| `GlassLightbox className` | `string` | — | On what opens over the page. |
+| `GlassLightboxImage src` | `string` | — | The picture, as large as you have it. |
+| `GlassLightboxImage alt` | `string` | — | What it shows. The thumbnail is a button of this name. |
+| `GlassLightboxImage thumbnail` | `string` | `src` | A smaller file for the page. |
+| `GlassLightboxImage caption` | `ReactNode` | — | A line or two under the open picture. A long one scrolls. |
+| `GlassLightboxImage width / height` | `number` | — | The large picture's own size: its shape, before it has arrived. |
+| `GlassLightboxImage video` | `ReactNode` | — | A `<video>` or a player that takes the picture's place. It is not zoomed. |
+| `GlassLightboxImage children` | `ReactNode` | — | What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it. |
+| `GlassLightboxImage className` | `string` | — | On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default). |
+| `GlassLightboxAction label` | `string` | — | Its name. The rest is GlassButton's: `onClick`, `asChild` for a link, `icon`. |
+
+## Accessibility
+
+- A `dialog`: the page behind it is inert, the focus stays in it and goes back to the thumbnail of the picture that was open last. Each new picture is read out with its number.
+- Everything a hand does has a key: ← and → (turned round where the text runs right to left), Home and End, + and − to zoom, 0 for the whole of it. Zoomed in, the arrow keys move the picture, and Page Up and Page Down go on.
+- The controls never go from under the keyboard or the pointer, and a tap brings them back.
+- With reduced motion pictures fade in and out where they stand. Without WebGL2 the buttons are frosted and CSS moves the picture.
+
+Source: https://liquidglass.onemorethink.dev/docs/lightbox
+
+# GlassCompareSlider
+
+> Two versions of a picture, one under the other, parted by a line that is moved by a round lens of clear glass.
+
+```tsx
+import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
+
+/** A flat picture where you would have a photo: the same bay, at noon and in the evening. */
+const bay = (sky: string, haze: string, sun: string, far: string, near: string, sea: string, light: string, sail: string, hull: string, houses: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 180 120"><path fill="${sky}" d="M0 0h180v120H0z"/><path fill="${haze}" d="M0 36h180v38H0z"/><circle cx="132" cy="38" r="13" fill="${sun}"/><path fill="${far}" d="m0 66 28-26 20 17 22-24 34 33 24-15 52 22v20H0z"/><path fill="${near}" d="m0 78 24-16 26 14 30-18 28 20z"/><path fill="${houses}" d="M12 66h7v10h-7zm10-4h6v14h-6zm9 5h7v9h-7z"/><path fill="${sea}" d="M0 74h180v46H0z"/><path fill="${light}" d="M112 80h38v2h-38zm6 7h26v2h-26zm-4 8h34v2h-34zM16 92h30v2H16zm12 10h24v2H28z"/><path fill="${sail}" d="M70 54v34h22c-2-15-10-28-22-34zm-3 8v26H53c1-11 6-20 14-26z"/><path fill="${hull}" d="M49 91h49c-3 7-8 9-13 9H60c-6 0-10-4-11-9z"/></svg>`,
+  )}`
+
+const noon = bay('#8fcbe8', '#c4e6f2', '#fff7dc', '#8aa88f', '#5d8a6b', '#2b8fb8', '#8fd3e8', '#ffffff', '#d9483a', '#fdf6ea')
+const evening = bay('#4b3b73', '#e88a6a', '#ffe2a8', '#7b3f5e', '#4a2b4d', '#1f3f66', '#f2a878', '#f7d9c0', '#8a2f38', '#ffd27a')
+
+// Drag the lens, or anywhere on the picture: the line goes after your hand, and the lens bends the two
+// pictures and the line between them. Before and After go as the line comes near. The first time it is
+// seen, the lens swings a little by itself. The arrow keys move it too.
+export default function Demo() {
+  return (
+    <GlassCompareSlider
+      before={<img src={noon} alt="A boat in a bay, at noon" />}
+      after={<img src={evening} alt="The same bay, in the evening" />}
+      beforeLabel="Noon"
+      afterLabel="Evening"
+      className="aspect-[3/2] max-w-xl"
+    />
+  )
+}
+```
+
+**Use it for**
+
+- Before and after: a photo and its edit, a place then and now, a render and the real thing.
+- Two versions that differ in detail, where one beside the other would hide it: light and dark, two maps.
+
+**Not for**
+
+- Pictures that are not of the same thing: use Lightbox.
+- Choosing one of two: use Tabs or Switch.
+- A number: use Slider.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/compare-slider.json
+```
+
+> The keys and the ARIA come from UI SDK's Slider, so Compare Slider needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
+
+<GlassCompareSlider
+  before={<img src="/raw.jpg" alt="The bay as it was shot" />}
+  after={<img src="/graded.jpg" alt="The same, graded" />}
+  className="aspect-[3/2]"
+/>
+```
+
+Drag the lens, or anywhere on the picture: the line goes after the hand. Each side is cut at the line and never laid out again, so what is in it does not move. Before and After stand in their corners and fade as the line comes near them. The first time it is seen the lens gives one small swing, to say that it can be moved; `nudge={false}` leaves it still.
+
+## Examples
+
+### Not a picture, and only pointed at
+
+```tsx
+import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
+
+const days = [
+  { day: 'Mon', from: 12, to: 19 },
+  { day: 'Tue', from: 11, to: 21 },
+  { day: 'Wed', from: 14, to: 24 },
+  { day: 'Thu', from: 13, to: 18 },
+]
+
+/** One page, in two sets of colours. */
+function Page({ dark = false }: { dark?: boolean }) {
+  const ink = dark ? 'bg-[#1c1d20] text-white' : 'bg-white text-neutral-900'
+  const quiet = dark ? 'text-neutral-400' : 'text-neutral-600'
+  return (
+    <div className={`flex h-full flex-col gap-5 p-6 sm:p-8 ${ink}`}>
+      <div className="flex items-end justify-between">
+        <div>
+          <p className="text-lg font-semibold">Tbilisi</p>
+          <p className={`text-sm ${quiet}`}>Clear until the evening</p>
+        </div>
+        <p className="text-4xl font-semibold tabular-nums">19°</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        {days.map(({ day, from, to }) => (
+          <div key={day} className="flex items-center gap-3 text-sm">
+            <span className="w-9 font-medium">{day}</span>
+            <span className={`w-7 text-end tabular-nums ${quiet}`}>{from}°</span>
+            <span className={`relative h-1.5 flex-1 rounded-full ${dark ? 'bg-white/12' : 'bg-black/8'}`}>
+              <span className={`absolute inset-y-0 rounded-full ${dark ? 'bg-[#ff9230]' : 'bg-[#ff8d28]'}`} style={{ left: `${(from - 8) * 5}%`, right: `${(28 - to) * 5}%` }} />
+            </span>
+            <span className="w-7 tabular-nums">{to}°</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Not a picture: the same card twice, in light and in dark. With `follow` the line goes with the pointer
+// and nothing has to be pressed; a finger still drags it.
+export default function Demo() {
+  return <GlassCompareSlider follow before={<Page />} after={<Page dark />} beforeLabel="Light" afterLabel="Dark" label="Light and dark" className="h-80 max-w-md" />
+}
+```
+
+`before` and `after` take anything that is only looked at: they get the same box. With `follow` the line goes with a pointer that is over it, with nothing pressed; a finger drags it as before.
+
+### Up and down, and set from outside
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
+
+/** A flat plan where you would have an aerial photo: a riverside, before the park and with it. */
+const plan = (ground: string, paths: string, extra: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 120 120"><path fill="${ground}" d="M0 0h120v120H0z"/><path fill="#6fb3cf" d="M70 0c-6 26 16 40 10 62s-20 34-12 58h28c-8-24 8-36 14-58S92 28 100 0z"/><path fill="none" stroke="${paths}" stroke-width="5" d="M0 30h73M0 88h70M34 0v120M88 62h32"/>${extra}</svg>`,
+  )}`
+
+const yard = plan(
+  '#d8d3c8',
+  '#b7b0a3',
+  '<path fill="#a59d8f" d="M6 38h22v18H6zm34 0h26v14H40zm0 20h16v22H40zM6 62h14v18H6zm2-54h18v14H8zm34 0h20v14H42z"/><path fill="#8d8577" d="M6 38h22v4H6zm34 0h26v4H40zm0 20h16v4H40zM6 62h14v4H6zm2-54h18v4H8zm34 0h20v4H42zm62 14h12v20h-12zm0 56h12v26h-12z"/>',
+)
+const park = plan(
+  '#a9c98f',
+  '#efe6cf',
+  '<path fill="#efe6cf" d="M58 70a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/><path fill="#6fb3cf" d="M53 70a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/><g fill="#5d8a4f"><circle cx="12" cy="44" r="5"/><circle cx="23" cy="50" r="6"/><circle cx="10" cy="56" r="4"/><circle cx="44" cy="42" r="5"/><circle cx="58" cy="46" r="6"/><circle cx="12" cy="70" r="6"/><circle cx="24" cy="78" r="5"/><circle cx="14" cy="14" r="6"/><circle cx="26" cy="20" r="4"/><circle cx="46" cy="14" r="6"/><circle cx="60" cy="20" r="5"/><circle cx="14" cy="102" r="6"/><circle cx="26" cy="108" r="5"/><circle cx="48" cy="104" r="6"/><circle cx="108" cy="24" r="6"/><circle cx="114" cy="40" r="4"/><circle cx="106" cy="84" r="5"/><circle cx="114" cy="98" r="6"/></g>',
+)
+
+// The line goes up and down. The buttons set the value from outside, and the line glides there; the
+// words go as it comes near them.
+export default function Demo() {
+  const [value, setValue] = useState(45)
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-5">
+      <GlassCompareSlider
+        orientation="vertical"
+        value={value}
+        onValueChange={setValue}
+        before={<img src={yard} alt="The riverside with its warehouses" />}
+        after={<img src={park} alt="The same place as a park" />}
+        beforeLabel="2019"
+        afterLabel="Today"
+        className="aspect-square"
+      />
+      <div className="flex gap-3">
+        <GlassButton onClick={() => setValue(100)}>2019</GlassButton>
+        <GlassButton onClick={() => setValue(0)}>Today</GlassButton>
+      </div>
+    </div>
+  )
+}
+```
+
+`value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `before / after` | `ReactNode` | — | The two versions: pictures, videos, or anything that is only looked at. `before` is on the side where the text starts, or on top. |
+| `value / defaultValue` | `number` | `50` | How much of `before` shows, from 0 to 100, when it is yours to keep, or at first. |
+| `onValueChange` | `(value: number) => void` | — | Called with the new value, all the while it moves. |
+| `onValueCommit` | `(value: number) => void` | — | Called once with the value it is left at. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or one over the other. |
+| `follow` | `boolean` | `false` | The line goes with a pointer that is only over it. |
+| `nudge` | `boolean` | `true` | The small swing the first time it is seen. |
+| `live` | `boolean` | `false` | What moves under the lens moves in it too: for videos. It is then drawn on every frame. |
+| `beforeLabel / afterLabel` | `ReactNode` | `'Before' / 'After'` | The words in the two corners; `null` for none. |
+| `label` | `string` | `'Compare'` | What a screen reader says for the lens. |
+| `disabled` | `boolean` | `false` | It cannot be moved. |
+| `className` | `string` | — | On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). |
+
+## Accessibility
+
+- A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Page Down ten, Home and End to the ends. It is read as a percentage of `before`.
+- Both versions are in the page for a screen reader: give each picture an `alt` that says how it differs.
+- On a touch screen the page still scrolls under a finger that goes the other way.
+- With reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens is a frosted disc.
+
+Source: https://liquidglass.onemorethink.dev/docs/compare-slider
+
 # GlassSheet
 
 > A pane of glass pulled in from an edge of the screen while the page dims and waits. Drag it and it follows; throw it, and it goes.
@@ -14922,6 +15368,264 @@ export default function Demo() {
 - With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.
 
 Source: https://liquidglass.onemorethink.dev/docs/sheet
+
+# GlassFloatingWindow
+
+> A small window that stays over the page while you go on working in it: drag it, throw it to a corner, pull its edges, or fold it into a pill.
+
+```tsx
+import { useState } from 'react'
+
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
+
+const colours = ['#0a84ff', '#30d158', '#ffd60a', '#ff9f0a', '#ff375f', '#bf5af2']
+
+// An editor in a frame, with its inspector over the canvas. Drag it by its title bar and let go: it
+// glides on and stops at the edge. Pull a side to size it; the minus folds it into a pill in its corner,
+// and a press on the pill opens it again. The canvas stays in use all the while. (`inline` keeps the
+// window in this frame; without it, it floats over the whole page.)
+export default function Demo() {
+  const [colour, setColour] = useState(colours[0])
+  const [size, setSize] = useState(56)
+  const [corner, setCorner] = useState(24)
+  return (
+    <div className="relative isolate h-[30rem] w-full max-w-2xl overflow-clip rounded-[28px] bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
+      <div aria-hidden className="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-3 p-5 opacity-90">
+        <span className="col-span-2 row-span-2 rounded-2xl bg-[#ff6b3d]" />
+        <span className="col-span-4 rounded-2xl bg-[#ffd60a]" />
+        <span className="col-span-3 rounded-2xl bg-[#64d2ff]" />
+        <span className="row-span-3 rounded-2xl bg-[#ff375f]" />
+        <span className="col-span-3 row-span-2 rounded-2xl bg-[#30d158]" />
+        <span className="col-span-2 row-span-2 rounded-2xl bg-[#bf5af2]" />
+      </div>
+      <div className="absolute inset-0 grid place-items-center">
+        <span className="shadow-lg transition-[border-radius] duration-150" style={{ width: `${size * 3}px`, height: `${size * 2}px`, background: colour, borderRadius: corner }} />
+      </div>
+      <GlassFloatingWindow inline title="Shape" corner="top-end" width={260}>
+        <div className="flex flex-col gap-4">
+          <div role="group" aria-label="Colour" className="flex justify-between">
+            {colours.map((one) => (
+              <button
+                key={one}
+                type="button"
+                aria-label={one}
+                aria-pressed={one === colour}
+                onClick={() => setColour(one)}
+                className="size-7 cursor-pointer rounded-full outline-2 outline-offset-2 outline-transparent outline-solid focus-visible:outline-[#3291FF] aria-pressed:outline-current"
+                style={{ background: one }}
+              />
+            ))}
+          </div>
+          <RangeSlider label="Size" value={size} onChange={setSize} min={24} max={100} size="sm" />
+          <RangeSlider label="Corners" value={corner} onChange={setCorner} max={64} size="sm" />
+        </div>
+      </GlassFloatingWindow>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Something you keep at hand while you use the page: an inspector, a list of layers, notes.
+- Something that goes on meanwhile: a call, a video, an upload.
+
+**Not for**
+
+- A question that has to be answered: use Dialog.
+- Something done beside the page and then put away: use Sheet.
+- A little more about one control: use Popover.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-window.json
+```
+
+> The behaviour is written here: UI SDK has no such part. The window stands on Dialog's glass, though, so Floating Window needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
+
+<GlassFloatingWindow title="Layer" corner="top-end" storageKey="inspector">
+  <Inspector />
+</GlassFloatingWindow>
+```
+
+It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it glides on and stops 16 px from the edge of the screen, or, with `snap`, goes to the nearest corner. The minus folds it into a pill in its own corner. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.
+
+On a screen (or, with `inline`, in a box) under 480 px wide it stands at the foot, as a Sheet does: pull it down and it folds. The pills then lie side by side under what is open.
+
+## Examples
+
+### A call, over the whole page
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Call02Icon, CallEnd01Icon, Mic01Icon, MicOff01Icon } from '@hugeicons/core-free-icons'
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
+
+/** Where you would have the other side's `<video>`: Amina, in flat shapes. */
+function Face() {
+  return (
+    <svg viewBox="0 0 160 100" role="img" aria-label="Amina" className="block w-full">
+      <path fill="#7fb7be" d="M0 0h160v100H0z" />
+      <path fill="#d3f3ee" d="M104 10h44v48h-44z" />
+      <path fill="#7fb7be" d="M124 10h4v48h-4zm-20 22h44v4h-44z" />
+      <path fill="#dacc3e" d="M34 100c0-20 14-30 34-30s34 10 34 30z" />
+      <path fill="#3b2a26" d="M44 48c0-18 10-28 24-28s24 10 24 28v22c0 6-48 6-48 0z" />
+      <path fill="#b9785a" d="M61 60h14v14c0 6-14 6-14 0z" />
+      <path fill="#cf8d6c" d="M54 44c0-10 5-14 14-14s14 4 14 14c0 14-5 23-14 23s-14-9-14-23z" />
+      <path fill="#3b2a26" d="M52 44c0-12 6-18 16-18s16 6 16 18c-6-2-12-6-15-11-3 5-10 9-17 11z" />
+      <path fill="none" stroke="#7d4a35" strokeWidth="1.6" strokeLinecap="round" d="M63 56c3 3 7 3 10 0" />
+    </svg>
+  )
+}
+
+const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
+// Start the call: its window stands over the page, in the corner it was left in the last time, and the
+// page stays in use. Throw it: with `snap` it goes to the nearest corner. Fold it, and the pill says how
+// long the call has been. On a phone it stands at the foot.
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    if (!open) return setSeconds(0)
+    const timer = setInterval(() => setSeconds((was) => was + 1), 1000)
+    return () => clearInterval(timer)
+  }, [open])
+  return (
+    <div className="flex h-40 items-center justify-center">
+      <GlassButton size="lg" icon={<HugeiconsIcon icon={Call02Icon} />} iconPosition="start" disabled={open} onClick={() => setOpen(true)}>
+        Call Amina
+      </GlassButton>
+      <GlassFloatingWindow
+        open={open}
+        onOpenChange={setOpen}
+        title={
+          <>
+            Amina <span className="ms-1 font-normal tabular-nums opacity-70">{time(seconds)}</span>
+          </>
+        }
+        snap
+        resizable={false}
+        width={280}
+        storageKey="call-window"
+        closeLabel="Hang up"
+        bodyClassName="p-0"
+      >
+        <Face />
+        <div className="flex justify-center gap-3 py-3">
+          <button
+            type="button"
+            aria-label="Microphone"
+            aria-pressed={!muted}
+            onClick={() => setMuted(!muted)}
+            className="grid size-11 cursor-pointer place-items-center rounded-full bg-current/10 hover:bg-current/15 [&_svg]:size-5"
+          >
+            <HugeiconsIcon icon={muted ? MicOff01Icon : Mic01Icon} />
+          </button>
+          <button type="button" aria-label="End call" onClick={() => setOpen(false)} className="grid size-11 cursor-pointer place-items-center rounded-full bg-[#e0202a] text-white hover:brightness-95 [&_svg]:size-5">
+            <HugeiconsIcon icon={CallEnd01Icon} />
+          </button>
+        </div>
+      </GlassFloatingWindow>
+    </div>
+  )
+}
+```
+
+`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.
+
+### Several, in a frame
+
+```tsx
+import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
+
+const layers = ['Sun', 'Mountains', 'Sea', 'Boat']
+const notes = [
+  { who: 'Mateo', text: 'Move the boat a little to the left?' },
+  { who: 'Yuki', text: 'The sun could be lower.' },
+]
+
+// Three windows in one frame: the one you press comes to the front. The arrow keys move the one whose
+// title bar has the focus, with Shift they size it, and Enter takes it to the next corner.
+export default function Demo() {
+  return (
+    <div className="relative isolate h-[30rem] w-full max-w-2xl overflow-clip rounded-[28px] bg-[#f9cba0] text-neutral-900">
+      <div aria-hidden className="absolute inset-0">
+        <span className="absolute top-[18%] left-[62%] size-28 rounded-full bg-[#fff1c9]" />
+        <span className="absolute top-[42%] left-0 h-[30%] w-[46%] rounded-t-[90px] bg-[#b0607a]" />
+        <span className="absolute top-[48%] left-[36%] h-[24%] w-[64%] rounded-t-[70px] bg-[#7b3f5e]" />
+        <span className="absolute inset-x-0 top-[62%] bottom-0 bg-[#2f6f8f]" />
+        <span className="absolute inset-x-0 top-[70%] h-2 bg-[#4487a5]" />
+        <span className="absolute inset-x-0 top-[84%] h-2 bg-[#4487a5]" />
+        <span className="absolute top-[64%] left-[42%] h-10 w-36 rounded-b-full bg-[#c8402f]" />
+        <span className="absolute top-[40%] left-[52%] h-28 w-16 rounded-tr-full bg-[#fdf6ea]" />
+      </div>
+      <GlassFloatingWindow inline title="Layers" corner="top-start" width={200} minWidth={160}>
+        <ul className="flex flex-col gap-2.5">
+          {layers.map((layer) => (
+            <li key={layer}>{layer}</li>
+          ))}
+        </ul>
+      </GlassFloatingWindow>
+      <GlassFloatingWindow inline title="Notes" corner="bottom-end" width={260}>
+        <ul className="flex flex-col gap-3 leading-5">
+          {notes.map(({ who, text }) => (
+            <li key={who}>
+              <span className="font-semibold">{who}</span>
+              <br />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </GlassFloatingWindow>
+      <GlassFloatingWindow inline title="History" corner="bottom-start" defaultMinimized width={220}>
+        <p className="leading-5">12 changes since this morning, the last one 4 minutes ago.</p>
+      </GlassFloatingWindow>
+    </div>
+  )
+}
+```
+
+With `inline` a window stays inside the positioned box around it: an editor's canvas, an app preview. Clip that box (`overflow-clip`), since the glass is drawn a little past the window's edge.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | What it is, in a word or two: it names the window and its pill. |
+| `icon` | `ReactNode` | — | An icon before the title. |
+| `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | `defaultOpen: true` | Whether it is there. It is closed with its button or Escape. |
+| `minimized / defaultMinimized / onMinimizedChange` | `boolean / boolean / (minimized: boolean) => void` | `false` | Whether it is folded into its pill. |
+| `corner` | `'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `'bottom-end'` | Where it stands at first. |
+| `snap` | `boolean` | `false` | Let go of, it goes to the nearest corner. |
+| `resizable` | `boolean` | `true` | Whether its edges can be pulled. |
+| `width / height` | `number` | `320 / auto` | Its size at first, in px. Without a height it is as tall as what it holds. |
+| `minWidth / minHeight` | `number` | `220 / 140` | The smallest it can be pulled, in px. |
+| `storageKey` | `string` | — | Remembers its place, its size and whether it is folded, in this browser, under this name. |
+| `inline` | `boolean` | `false` | Keeps it inside the positioned box around it instead of over the page. |
+| `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | Its glass, as on Dialog. |
+| `moveLabel / moveHint` | `string` | `'Move' / 'Arrow keys move it…'` | What a screen reader says for the title bar: before the title, and how to move it by keys. |
+| `minimizeLabel / closeLabel` | `string` | `'Minimize' / 'Close'` | The names of the two buttons, in the page's language. |
+| `className` | `string` | — | On the window: its layer (`z-*`; 50 and up by default, the one in use on top). |
+| `bodyClassName` | `string` | — | On what holds your content: its padding. |
+
+## Accessibility
+
+- A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.
+- The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.
+- Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it.
+- With reduced motion it is in its new place at once. Without WebGL2 it is a plain frosted panel that moves the same.
+
+Source: https://liquidglass.onemorethink.dev/docs/floating-window
 
 # GlassAccordion
 

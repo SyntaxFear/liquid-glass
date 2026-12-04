@@ -638,6 +638,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-tour.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'lightbox',
+    title: 'GlassLightbox',
+    description: 'Enlarge: pictures looked at closely; the thumbnail itself flies up out of its own box while the page goes dark, swipe or arrows for the next, pinch, wheel or a double press to zoom, pulled down it flies home; captions, a strip of thumbnails, room for a download and a video. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-lightbox.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'floating-window',
+    title: 'GlassFloatingWindow',
+    description: 'Hover: a small window that stays over the page while it is in use; dragged by its title bar and thrown, to the nearest corner with snap, sized by its edges, folded into a pill, the one in use in front, its place remembered; on a phone it stands at the foot. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-floating-window.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'compare-slider',
+    title: 'GlassCompareSlider',
+    description: 'Reveal: two versions of a picture (or of anything that is only looked at) under one another, parted by a line that a round lens of clear glass moves; drag anywhere or only point, across or up and down, with labels that fade as the line nears. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-compare-slider.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -9149,6 +9170,231 @@ async function remove() {
     ],
   },
   {
+    slug: 'lightbox',
+    group: 'components',
+    title: t('Lightbox', 'Lightbox'),
+    name: 'GlassLightbox',
+    description: t(
+      'Pictures looked at closely. The thumbnail itself flies up to the middle of the screen while the page goes dark and out of focus behind it; put back, it flies home.',
+      'Yakından bakılan resimler. Küçük resmin kendisi ekranın ortasına uçar, arkasındaki sayfa kararır ve bulanıklaşır; geri konunca yerine döner.',
+    ),
+    verb: t('Enlarge', 'Büyüt'),
+    signature: t('A picture leaves its place on the page, with its own corners, and is put back there by hand.', 'Bir resim, kendi köşeleriyle sayfadaki yerinden çıkar ve elle oraya geri konur.'),
+    hero: 'glass-lightbox-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Pictures that are small on the page and worth a closer look: a gallery, a product, a post.', 'Sayfada küçük duran ve yakından bakmaya değen resimler: bir galeri, bir ürün, bir gönderi.'),
+          t('Going through a set of them without leaving the page.', 'Sayfadan ayrılmadan bir dizi resmi gezmek.'),
+          t('A video that plays over the page (`video`).', 'Sayfanın üstünde oynayan bir video (`video`).'),
+        ],
+        avoid: [
+          t('Two versions of one picture: use Compare Slider.', 'Bir resmin iki hali: Compare Slider kullan.'),
+          t('Choosing the part of a picture that shows: use Image Cropper.', 'Resmin görünecek kısmını seçmek: Image Cropper kullan.'),
+          t('Words, a form or a question over the page: use Dialog.', 'Sayfanın üstünde yazı, form ya da soru: Dialog kullan.'),
+        ],
+      },
+      { type: 'install', item: 'lightbox' },
+      {
+        type: 'note',
+        text: t(
+          'The top layer, the inert page, the focus and Escape come from UI SDK\'s Dialog, so Lightbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Üst katman, etkisizleşen sayfa, odak ve Escape UI SDK\'nın Dialog\'undan gelir; bu yüzden Lightbox `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
+
+<GlassLightbox>
+  <div className="grid grid-cols-3 gap-2">
+    {photos.map((photo) => (
+      <GlassLightboxImage
+        key={photo.id}
+        src={photo.large}
+        thumbnail={photo.small}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt}
+        caption={photo.caption}
+        className="aspect-square"
+      />
+    ))}
+  </div>
+</GlassLightbox>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The pictures stand anywhere inside GlassLightbox, in a layout of your own, and are browsed in the order of the page. Swipe or press an arrow for the next one; two fingers, the wheel or a double press zoom, and past the edge or the last zoom the picture gives a little and comes back. Pull it down, press beside it or press Escape, and it flies home, to the thumbnail of the picture you went on to, which is brought into view. The controls are buttons of clear glass over the picture; they go after three seconds in which nothing moves.',
+          'Resimler GlassLightbox\'ın içinde, kendi düzeninde, istediğin yerde durur ve sayfadaki sırayla gezilir. Sonraki için kaydır ya da bir ok tuşuna bas; iki parmak, tekerlek ya da çift basış yakınlaştırır; kenarı ya da son yakınlığı aşınca resim biraz esner ve geri gelir. Aşağı çek, yanına bas ya da Escape\'e bas: yerine, geçtiğin resmin küçük haline uçar; o da görünür alana getirilir. Kontroller resmin üstünde berrak camdan butonlardır; üç saniye hiçbir şey kıpırdamazsa kaybolurlar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `thumbnail` the page only loads the small file, and the large one is fetched once it is opened: the small one flies up and stands in for it until then. Give the large picture\'s `width` and `height` when the thumbnail is cut to another shape.',
+          '`thumbnail` ile sayfa yalnızca küçük dosyayı yükler; büyüğü açılınca indirilir, o ana kadar yerinde küçüğü uçar ve durur. Küçük resim başka bir biçimde kesilmişse büyüğün `width` ve `height` değerlerini ver.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-lightbox-actions', title: t('A few of many, with a download', 'Birçoğundan birkaçı, indirme butonuyla') },
+      {
+        type: 'p',
+        text: t(
+          '`actions` stand beside the button that closes it, each a `GlassLightboxAction`; a function is given the picture that is open. A thumbnail can be anything with an `<img>` in it (`children`), and a picture with no place on the page (`className="hidden"`) is still part of the set.',
+          '`actions` kapatma butonunun yanında durur; her biri bir `GlassLightboxAction`\'dır ve bir fonksiyona o an açık olan resim verilir. Küçük resim, içinde bir `<img>` olan herhangi bir şey olabilir (`children`); sayfada yeri olmayan bir resim de (`className="hidden"`) dizinin parçasıdır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-lightbox-video', title: t('A video', 'Bir video') },
+      {
+        type: 'p',
+        text: t(
+          '`video` is a `<video>` or a player of yours: it takes the picture\'s place once that has landed, and the picture is its still. Its own controls stay its own: a swipe begins anywhere but in the 72 px at its foot (Firefox keeps every press on a native player to itself: there the buttons and the keys go on).',
+          '`video`, bir `<video>` ya da kendi oynatıcındır: resim yerine oturunca onun yerini alır, resim de kapağıdır. Oynatıcının kontrolleri kendinde kalır: kaydırma, altındaki 72 px dışında her yerden başlar (Firefox yerel oynatıcıya her basışı kendine saklar: orada butonlar ve tuşlar sonrakine geçirir).',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassLightbox open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open, details) => void', description: t('As on Dialog. The reason is `swipe` when the picture was pulled down.', 'Dialog\'daki gibi. Resim aşağı çekildiyse neden `swipe`\'tır.') },
+          { name: 'GlassLightbox index / defaultIndex / onIndexChange', type: 'number / number / (index: number) => void', default: '0', description: t('Which picture is open, in the order of the page.', 'Sayfadaki sırayla hangi resmin açık olduğu.') },
+          { name: 'GlassLightbox actions', type: 'ReactNode | (({ src, alt, index }) => ReactNode)', description: t('Beside the button that closes it: GlassLightboxActions.', 'Kapatma butonunun yanında: GlassLightboxAction\'lar.') },
+          { name: 'GlassLightbox strip', type: 'boolean', default: 'true', description: t('The row of thumbnails at the foot, where there is more than one picture.', 'Birden çok resim varsa alttaki küçük resim sırası.') },
+          { name: 'GlassLightbox maxZoom', type: 'number', default: '4', description: t('How far it zooms in: 1 is the whole picture on the screen.', 'Ne kadar yakınlaştığı: 1, resmin tamamının ekranda olmasıdır.') },
+          { name: 'GlassLightbox dim', type: 'number', default: '0.72', description: t('How dark the page goes (0–1). White words stand on it: keep it over 0.6.', 'Sayfanın ne kadar karardığı (0–1). Üstünde beyaz yazı durur: 0.6\'nın üstünde tut.') },
+          { name: 'GlassLightbox label', type: 'string', default: '\'Pictures\'', description: t('What a screen reader says for the whole of it.', 'Ekran okuyucunun bütünü için söylediği.') },
+          { name: 'GlassLightbox counterLabel', type: '(position: number, count: number) => string', description: t('Which one of them it is, shown at the top and read out. Default `2 of 6`.', 'Kaçıncı resim olduğu; üstte görünür ve okunur. Varsayılan `2 of 6`.') },
+          { name: 'GlassLightbox closeLabel / previousLabel / nextLabel', type: 'string', default: '\'Close\' / \'Previous\' / \'Next\'', description: t('The names of the buttons, in the page\'s language.', 'Butonların adları, sayfanın dilinde.') },
+          { name: 'GlassLightbox loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'This picture cannot be shown\'', description: t('While a large picture is on its way, and in place of one that cannot be shown.', 'Büyük bir resim yoldayken ve gösterilemeyen bir resmin yerinde.') },
+          { name: 'GlassLightbox className', type: 'string', description: t('On what opens over the page.', 'Sayfanın üstünde açılanda.') },
+          { name: 'GlassLightboxImage src', type: 'string', description: t('The picture, as large as you have it.', 'Resim, elindeki en büyük haliyle.') },
+          { name: 'GlassLightboxImage alt', type: 'string', description: t('What it shows. The thumbnail is a button of this name.', 'Ne gösterdiği. Küçük resim bu adda bir butondur.') },
+          { name: 'GlassLightboxImage thumbnail', type: 'string', default: 'src', description: t('A smaller file for the page.', 'Sayfa için daha küçük bir dosya.') },
+          { name: 'GlassLightboxImage caption', type: 'ReactNode', description: t('A line or two under the open picture. A long one scrolls.', 'Açık resmin altında bir iki satır. Uzunu kayar.') },
+          { name: 'GlassLightboxImage width / height', type: 'number', description: t('The large picture\'s own size: its shape, before it has arrived.', 'Büyük resmin kendi boyutu: gelmeden önceki biçimi.') },
+          { name: 'GlassLightboxImage video', type: 'ReactNode', description: t('A `<video>` or a player that takes the picture\'s place. It is not zoomed.', 'Resmin yerini alan bir `<video>` ya da oynatıcı. Yakınlaştırılmaz.') },
+          { name: 'GlassLightboxImage children', type: 'ReactNode', description: t('What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it.', 'Sayfada düz `<img>` yerine duran. Resim, içindeki ilk `<img>`\'den uçar.') },
+          { name: 'GlassLightboxImage className', type: 'string', description: t('On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default).', 'Küçük resimde: boyutu (`aspect-square`, `h-40`) ve köşeleri (varsayılan `rounded-2xl`).') },
+          { name: 'GlassLightboxAction label', type: 'string', description: t('Its name. The rest is GlassButton\'s: `onClick`, `asChild` for a link, `icon`.', 'Adı. Gerisi GlassButton\'ındır: `onClick`, bağlantı için `asChild`, `icon`.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `dialog`: the page behind it is inert, the focus stays in it and goes back to the thumbnail of the picture that was open last. Each new picture is read out with its number.', 'Bir `dialog`: arkasındaki sayfa etkisizdir, odak içinde kalır ve en son açık olan resmin küçük haline döner. Her yeni resim numarasıyla okunur.'),
+          t('Everything a hand does has a key: ← and → (turned round where the text runs right to left), Home and End, + and − to zoom, 0 for the whole of it. Zoomed in, the arrow keys move the picture, and Page Up and Page Down go on.', 'Elle yapılan her şeyin bir tuşu vardır: ← ve → (sağdan sola yazılan sayfada ters döner), Home ve End, yakınlaştırmak için + ve −, tamamı için 0. Yakınken ok tuşları resmi kaydırır, Page Up ve Page Down sonrakine geçer.'),
+          t('The controls never go from under the keyboard or the pointer, and a tap brings them back.', 'Kontroller klavye ya da işaretçi üzerlerindeyken kaybolmaz; bir dokunuş onları geri getirir.'),
+          t('With reduced motion pictures fade in and out where they stand. Without WebGL2 the buttons are frosted and CSS moves the picture.', 'Hareketi azalt açıksa resimler durdukları yerde belirir ve solar. WebGL2 yoksa butonlar buzludur ve resmi CSS hareket ettirir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'compare-slider',
+    group: 'components',
+    title: t('Compare Slider', 'Compare Slider'),
+    name: 'GlassCompareSlider',
+    description: t(
+      'Two versions of a picture, one under the other, parted by a line that is moved by a round lens of clear glass.',
+      'Bir resmin üst üste iki hali; aralarındaki çizgiyi berrak camdan yuvarlak bir mercek hareket ettirir.',
+    ),
+    verb: t('Reveal', 'Ortaya çıkar'),
+    signature: t('The lens bends both pictures and the line between them as it goes over the place where they meet.', 'Mercek, birleştikleri yerin üstünden geçerken iki resmi ve aralarındaki çizgiyi büker.'),
+    hero: 'glass-compare-slider-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Before and after: a photo and its edit, a place then and now, a render and the real thing.', 'Öncesi ve sonrası: bir fotoğraf ve düzenlenmiş hali, bir yerin eskisi ve bugünü, bir çizim ve gerçeği.'),
+          t('Two versions that differ in detail, where one beside the other would hide it: light and dark, two maps.', 'Yan yana dururken farkı kaybolan, ayrıntıda ayrılan iki hal: açık ve koyu, iki harita.'),
+        ],
+        avoid: [
+          t('Pictures that are not of the same thing: use Lightbox.', 'Aynı şeyin olmayan resimler: Lightbox kullan.'),
+          t('Choosing one of two: use Tabs or Switch.', 'İkisinden birini seçmek: Tabs ya da Switch kullan.'),
+          t('A number: use Slider.', 'Bir sayı: Slider kullan.'),
+        ],
+      },
+      { type: 'install', item: 'compare-slider' },
+      {
+        type: 'note',
+        text: t(
+          'The keys and the ARIA come from UI SDK\'s Slider, so Compare Slider needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Tuşlar ve ARIA UI SDK\'nın Slider\'ından gelir; bu yüzden Compare Slider `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
+
+<GlassCompareSlider
+  before={<img src="/raw.jpg" alt="The bay as it was shot" />}
+  after={<img src="/graded.jpg" alt="The same, graded" />}
+  className="aspect-[3/2]"
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Drag the lens, or anywhere on the picture: the line goes after the hand. Each side is cut at the line and never laid out again, so what is in it does not move. Before and After stand in their corners and fade as the line comes near them. The first time it is seen the lens gives one small swing, to say that it can be moved; `nudge={false}` leaves it still.',
+          'Merceği ya da resmin herhangi bir yerini sürükle: çizgi elinin ardından gelir. Her yan çizgide kesilir ve yeniden yerleştirilmez; içindekiler kımıldamaz. Before ve After köşelerinde durur ve çizgi yaklaşınca solar. İlk görüldüğünde mercek, hareket ettirilebildiğini söylemek için bir kez hafifçe sallanır; `nudge={false}` onu yerinde bırakır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-compare-slider-follow', title: t('Not a picture, and only pointed at', 'Resim değil ve yalnızca işaret edilen') },
+      {
+        type: 'p',
+        text: t(
+          '`before` and `after` take anything that is only looked at: they get the same box. With `follow` the line goes with a pointer that is over it, with nothing pressed; a finger drags it as before.',
+          '`before` ve `after`, yalnızca bakılan her şeyi alır: ikisine de aynı kutu verilir. `follow` ile çizgi, hiçbir şeye basılmadan üstündeki işaretçiyle gider; parmak yine sürükler.',
+        ),
+      },
+      { type: 'demo', id: 'glass-compare-slider-vertical', title: t('Up and down, and set from outside', 'Yukarı aşağı ve dışarıdan ayarlanan') },
+      {
+        type: 'p',
+        text: t(
+          '`value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.',
+          '`value`, `before`\'un ne kadarının göründüğüdür: 0\'dan 100\'e. Kendin ayarlarsan çizgi oraya süzülür. İki video için `live` ekle; mercek onları hareket halinde gösterir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'before / after', type: 'ReactNode', description: t('The two versions: pictures, videos, or anything that is only looked at. `before` is on the side where the text starts, or on top.', 'İki hali: resimler, videolar ya da yalnızca bakılan herhangi bir şey. `before` yazının başladığı yandadır ya da üsttedir.') },
+          { name: 'value / defaultValue', type: 'number', default: '50', description: t('How much of `before` shows, from 0 to 100, when it is yours to keep, or at first.', '`before`\'un ne kadarının göründüğü, 0\'dan 100\'e; sen tutuyorsan ya da başta.') },
+          { name: 'onValueChange', type: '(value: number) => void', description: t('Called with the new value, all the while it moves.', 'Hareket ettiği sürece yeni değerle çağrılır.') },
+          { name: 'onValueCommit', type: '(value: number) => void', description: t('Called once with the value it is left at.', 'Bırakıldığı değerle bir kez çağrılır.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side, or one over the other.', 'Yan yana ya da üst üste.') },
+          { name: 'follow', type: 'boolean', default: 'false', description: t('The line goes with a pointer that is only over it.', 'Çizgi, yalnızca üstünde duran bir işaretçiyle gider.') },
+          { name: 'nudge', type: 'boolean', default: 'true', description: t('The small swing the first time it is seen.', 'İlk görüldüğündeki hafif sallanma.') },
+          { name: 'live', type: 'boolean', default: 'false', description: t('What moves under the lens moves in it too: for videos. It is then drawn on every frame.', 'Merceğin altında hareket eden, içinde de hareket eder: videolar için. O zaman her karede çizilir.') },
+          { name: 'beforeLabel / afterLabel', type: 'ReactNode', default: "'Before' / 'After'", description: t('The words in the two corners; `null` for none.', 'İki köşedeki sözcükler; istemezsen `null`.') },
+          { name: 'label', type: 'string', default: "'Compare'", description: t('What a screen reader says for the lens.', 'Ekran okuyucunun mercek için söylediği.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be moved.', 'Hareket ettirilemez.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).', 'Tamamında: biçimi (`aspect-video`, `h-80`) ve köşeleri (varsayılan `rounded-3xl`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Page Down ten, Home and End to the ends. It is read as a percentage of `before`.', 'İşi yerel bir range girişi yapar, yani hiçbir şey sürükleme istemez: ok tuşları bir adım, Page Up ve Page Down on adım, Home ve End uçlara gider. `before`\'un yüzdesi olarak okunur.'),
+          t('Both versions are in the page for a screen reader: give each picture an `alt` that says how it differs.', 'Ekran okuyucu için iki hal de sayfadadır: her resme, farkını söyleyen bir `alt` ver.'),
+          t('On a touch screen the page still scrolls under a finger that goes the other way.', 'Dokunmatik ekranda, öteki yönde giden bir parmağın altında sayfa yine kayar.'),
+          t('With reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens is a frosted disc.', 'Hareketi azalt açıksa çizgi konulduğu yere hemen geçer ve hiçbir şey sallanmaz. WebGL2 yoksa mercek buzlu bir disktir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'sheet',
     group: 'components',
     title: t('Sheet', 'Sheet'),
@@ -9241,6 +9487,114 @@ async function remove() {
           t('Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.', 'Sürüklemek tek yol değildir: Escape, dışarı basmak ve bir `GlassSheetClose` da onu kapatır.'),
           t('With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.', 'Duraklar varsa tutamaç bir düğmedir: basmak sonrakine geçer; ok tuşları, Home ve End seçer.'),
           t('With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa durduğu yerde solarak gelir; WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'floating-window',
+    group: 'components',
+    title: t('Floating Window', 'Floating Window'),
+    name: 'GlassFloatingWindow',
+    description: t(
+      'A small window that stays over the page while you go on working in it: drag it, throw it to a corner, pull its edges, or fold it into a pill.',
+      'Sen çalışmaya devam ederken sayfanın üstünde duran küçük bir pencere: sürükle, bir köşeye fırlat, kenarlarından çek ya da bir hapa katla.',
+    ),
+    verb: t('Hover', 'Süzül'),
+    signature: t('Dialog\'s pane, let loose: it glides where you throw it and folds into its own corner.', 'Dialog\'un paneli, serbest: fırlattığın yere süzülür ve kendi köşesine katlanır.'),
+    hero: 'glass-floating-window-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Something you keep at hand while you use the page: an inspector, a list of layers, notes.', 'Sayfayı kullanırken elinin altında tuttuğun bir şey: bir denetçi, bir katman listesi, notlar.'),
+          t('Something that goes on meanwhile: a call, a video, an upload.', 'Bu sırada süren bir şey: bir arama, bir video, bir yükleme.'),
+        ],
+        avoid: [
+          t('A question that has to be answered: use Dialog.', 'Yanıtlanması gereken bir soru: Dialog kullan.'),
+          t('Something done beside the page and then put away: use Sheet.', 'Sayfanın yanında yapılıp sonra kaldırılan bir şey: Sheet kullan.'),
+          t('A little more about one control: use Popover.', 'Tek bir kontrol hakkında biraz daha fazlası: Popover kullan.'),
+        ],
+      },
+      { type: 'install', item: 'floating-window' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour is written here: UI SDK has no such part. The window stands on Dialog\'s glass, though, so Floating Window needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış burada yazılmıştır: UI SDK\'da böyle bir parça yoktur. Yine de pencere Dialog\'un camına dayanır; bu yüzden Floating Window `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
+
+<GlassFloatingWindow title="Layer" corner="top-end" storageKey="inspector">
+  <Inspector />
+</GlassFloatingWindow>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it glides on and stops 16 px from the edge of the screen, or, with `snap`, goes to the nearest corner. The minus folds it into a pill in its own corner. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.',
+          'Baştan ya da `open` dediğinde oradadır ve odağı almaz: sayfa kullanımda kalır. Başlık çubuğundan sürükle ve bırak: süzülmeye devam eder ve ekranın kenarına 16 px kala durur; `snap` ile en yakın köşeye gider. Eksi işareti onu kendi köşesinde bir hapa katlar. Kenarlarından çekilene kadar içindekiler kadar uzundur, ekran değişince köşesinde kalır ve hiçbir zaman kenarı aşmaz. Birden çoksa kullandığın öndedir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'On a screen (or, with `inline`, in a box) under 480 px wide it stands at the foot, as a Sheet does: pull it down and it folds. The pills then lie side by side under what is open.',
+          '480 px\'ten dar bir ekranda (`inline` ile bir kutuda) Sheet gibi altta durur: aşağı çekince katlanır. Haplar o zaman açık olanın altında yan yana dizilir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-floating-window-call', title: t('A call, over the whole page', 'Bütün sayfanın üstünde bir arama') },
+      {
+        type: 'p',
+        text: t(
+          '`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.',
+          '`snap` onu köşelerde tutar; `storageKey` hangisinde olduğunu bu tarayıcıda hatırlar. `bodyClassName="p-0"` bir resmin onu doldurmasını sağlar. Başlık her şey olabilir: katlanınca hap onu göstermeye devam eder.',
+        ),
+      },
+      { type: 'demo', id: 'glass-floating-window-several', title: t('Several, in a frame', 'Bir çerçevede birkaç tane') },
+      {
+        type: 'p',
+        text: t(
+          'With `inline` a window stays inside the positioned box around it: an editor\'s canvas, an app preview. Clip that box (`overflow-clip`), since the glass is drawn a little past the window\'s edge.',
+          '`inline` ile pencere, çevresindeki konumlandırılmış kutunun içinde kalır: bir editörün tuvali, bir uygulama önizlemesi. O kutuyu kırp (`overflow-clip`), çünkü cam pencerenin kenarını biraz aşarak çizilir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: t('What it is, in a word or two: it names the window and its pill.', 'Ne olduğu, bir iki sözcükle: pencereye ve hapına ad verir.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon before the title.', 'Başlıktan önce bir ikon.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', default: 'defaultOpen: true', description: t('Whether it is there. It is closed with its button or Escape.', 'Orada olup olmadığı. Butonuyla ya da Escape ile kapanır.') },
+          { name: 'minimized / defaultMinimized / onMinimizedChange', type: 'boolean / boolean / (minimized: boolean) => void', default: 'false', description: t('Whether it is folded into its pill.', 'Hapına katlanmış olup olmadığı.') },
+          { name: 'corner', type: "'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'", default: "'bottom-end'", description: t('Where it stands at first.', 'Başta durduğu yer.') },
+          { name: 'snap', type: 'boolean', default: 'false', description: t('Let go of, it goes to the nearest corner.', 'Bırakılınca en yakın köşeye gider.') },
+          { name: 'resizable', type: 'boolean', default: 'true', description: t('Whether its edges can be pulled.', 'Kenarlarının çekilip çekilemeyeceği.') },
+          { name: 'width / height', type: 'number', default: '320 / auto', description: t('Its size at first, in px. Without a height it is as tall as what it holds.', 'Baştaki boyutu, px. Yükseklik verilmezse içindekiler kadar uzundur.') },
+          { name: 'minWidth / minHeight', type: 'number', default: '220 / 140', description: t('The smallest it can be pulled, in px.', 'Çekilebileceği en küçük boyut, px.') },
+          { name: 'storageKey', type: 'string', description: t('Remembers its place, its size and whether it is folded, in this browser, under this name.', 'Yerini, boyutunu ve katlı olup olmadığını bu tarayıcıda bu adla hatırlar.') },
+          { name: 'inline', type: 'boolean', default: 'false', description: t('Keeps it inside the positioned box around it instead of over the page.', 'Sayfanın üstü yerine, çevresindeki konumlandırılmış kutunun içinde tutar.') },
+          { name: 'tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('Its glass, as on Dialog.', 'Camı, Dialog\'daki gibi.') },
+          { name: 'moveLabel / moveHint', type: 'string', default: "'Move' / 'Arrow keys move it…'", description: t('What a screen reader says for the title bar: before the title, and how to move it by keys.', 'Ekran okuyucunun başlık çubuğu için söyledikleri: başlıktan önce ve tuşlarla nasıl taşınacağı.') },
+          { name: 'minimizeLabel / closeLabel', type: 'string', default: "'Minimize' / 'Close'", description: t('The names of the two buttons, in the page\'s language.', 'İki butonun adları, sayfanın dilinde.') },
+          { name: 'className', type: 'string', description: t('On the window: its layer (`z-*`; 50 and up by default, the one in use on top).', 'Pencerede: katmanı (`z-*`; varsayılan 50 ve üstü, kullanılan en üstte).') },
+          { name: 'bodyClassName', type: 'string', description: t('On what holds your content: its padding.', 'İçeriğini tutanda: iç boşluğu.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.', 'Adını başlığından alan, modal olmayan bir `dialog`: sayfa kullanımda kalır ve pencere açılınca odağı almaz. Kapanınca ya da katlanınca odağı devreder.'),
+          t('The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.', 'Başlık çubuğu bir butondur: ok tuşları pencereyi 16 px taşır (`snap` ile o yandaki köşeye), Shift ile boyutlandırır, Enter sonraki köşeye götürür; katlanmış hali olan hap da bir butondur. Hiçbir şey sürükleme istemez.'),
+          t('Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it.', 'Sürüklerken Escape onu eski yerine koyar; yoksa odağın içinde olduğu pencereyi, içinde açılmış olanlardan sonra kapatır.'),
+          t('With reduced motion it is in its new place at once. Without WebGL2 it is a plain frosted panel that moves the same.', 'Hareketi azalt açıksa yeni yerine hemen geçer. WebGL2 yoksa aynı şekilde hareket eden düz, buzlu bir paneldir.'),
         ],
       },
     ],
@@ -10730,6 +11084,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.20.0',
+    date: '2026-12-24',
+    title: t('Lightbox, Floating Window and Compare Slider.', 'Lightbox, Floating Window ve Compare Slider.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'lightbox',
+        text: t(
+          'Lightbox takes a picture off the page to look at it closely: the thumbnail itself flies up while the page goes dark. Swipe for the next, zoom with two fingers, the wheel or a double press, and pull it down to put it back.',
+          'Lightbox bir resmi yakından bakman için sayfadan alır: küçük resmin kendisi uçar, sayfa kararır. Sonraki için kaydır, iki parmakla, tekerlekle ya da çift basışla yakınlaştır, geri koymak için aşağı çek.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'floating-window',
+        text: t(
+          'Floating Window stays over the page while you go on working in it. Throw it and it glides, or goes to the nearest corner with `snap`; pull its edges, fold it into a pill, and `storageKey` remembers where it was.',
+          'Floating Window, sen çalışırken sayfanın üstünde durur. Fırlat, süzülür ya da `snap` ile en yakın köşeye gider; kenarlarından çek, bir hapa katla; `storageKey` nerede olduğunu hatırlar.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'compare-slider',
+        text: t(
+          'Compare Slider lays two versions of a picture under one another and parts them with a line; a round lens of clear glass moves it and bends both. Drag anywhere, or only point with `follow`.',
+          'Compare Slider bir resmin iki halini üst üste koyar ve bir çizgiyle ayırır; çizgiyi berrak camdan yuvarlak bir mercek hareket ettirir ve ikisini de büker. Her yerinden sürükle ya da `follow` ile yalnızca işaret et.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.19.0',
     date: '2026-12-24',

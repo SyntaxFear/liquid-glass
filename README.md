@@ -110,6 +110,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Peek | `GlassHoverCard` | What is behind a link before you follow it: rest the pointer on it and a card of glass grows out, stays while you are on it, and travels to the next link that shares it. On a touch screen the link just works. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Make sure | `GlassPopconfirm` | "Delete this row?", asked where the button was pressed: the button unfolds into a small question with two answers. Busy while your promise runs, still there when it fails; `asChild` puts it on your own button. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Guide | `GlassTour` | A walk through a new screen: the page dims except for a window that travels from thing to thing, scrolling each into view, and a card of the dialog's glass beside it says what it is for. `storageKey` shows it once. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Enlarge | `GlassLightbox` | Pictures looked at closely: the thumbnail itself flies up while the page goes dark, swipe, zoom, pull down to put it back; captions, a strip of thumbnails, room for a download and a video. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Hover | `GlassFloatingWindow` | A small window that stays over the page while it is in use: dragged, thrown to a corner, sized by its edges, folded into a pill, its place remembered. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Reveal | `GlassCompareSlider` | Two versions of a picture under one another, parted by a line that a round lens of clear glass moves; drag anywhere or only point. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
