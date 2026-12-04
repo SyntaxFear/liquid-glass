@@ -38,6 +38,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Unfold | `GlassPopover` | Small surface its button unfolds into, right where the button is. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Grow | `GlassMenu` | Menu its button grows into, on any side, with submenus, checkbox and radio items, groups and shortcuts. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Rise | `GlassDialog` | Pane of frosted glass that rises over the whole page while the page dims and waits. Forms, `inline` for a frame, a controller to open it from anywhere, `alert` for a question that must be answered. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Pull | `GlassSheet` | Pane of the dialog's glass pulled in from any edge of the screen while the page dims and waits. It follows the finger, goes when it is thrown, and can rest on the way (`snapPoints`). Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Part | `GlassAccordion` | Block of glass tiles that part to let one open: the tile steps away, its corners round, and its height springs open a little past its size while the answer clears from a blur. One or several open. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Arrive | `GlassToaster` | Toasts of frosted glass. The page leans in towards the place where one is about to stand, it comes up out of it, and a ripple runs out as the page lets go. They pile up behind the newest; a press opens the pile into a list under a header of glass buttons that shows less or clears it, and each is swiped away. `toast()` from anywhere, types, promises, actions. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Spin | `GlassDateReel` | Date and time picker of wheels that turn like a drum: flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK's Date Input, so the keyboard, typing and the form work as in any date field. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
@@ -45,9 +46,13 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Slide | `RangeSlider` | Range slider whose glass pill opens into a wide lens that bends the track while it is held. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Flip | `Switch` | On/off switch whose knob swells into clear glass as it crosses the track. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Tick | `Checkbox` | Checkbox under a cap of clear glass, at rest too. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Choose | `RadioGroup` | One answer out of a few, each a round well under the checkbox's cap of clear glass. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Fill | `Progress` | Progress bar in a clear glass tube, whose fill springs to each new value; `indeterminate` runs a stretch of colour through it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Find | `GlassSearch` | Search field that looks in several layers at once: left empty, its layers bud off its end as droplets; typed in, it grows down into its results. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Type | `GlassInput` | Text field of frosted glass whose clear button pinches off its end as a droplet while there is text and melts back in when there is none. A value that fails its check shakes the field, and its message rises in under it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Write | `GlassTextarea` | The input's glass for more than one line: it stretches down as lines are written, and scrolls past the last it has room for. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Stretch | `GlassSelect` | Select whose list swells out of its button as one body of glass, on a neck that stretches and snaps. Ships `GlassPopup` for your own menu or popover. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Whisper | `GlassTooltip` | A few words on a small pane of glass that grows out of the control under the pointer, with its shortcut. Along a row the next ones are there at once. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

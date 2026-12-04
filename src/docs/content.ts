@@ -139,7 +139,10 @@ const ITEMS: RegistryItem[] = [
   // The controls below are drawn by their own renderer (controls/glass), plain WebGL2 like the engine; their behaviour is UI SDK's.
   { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
-  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
+  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'radio-group', title: 'RadioGroup', description: 'Choose: one answer out of a few, each a round well under Checkbox\'s cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RadioGroup.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'progress', title: 'Progress', description: 'Fill: a progress bar inside a clear glass tube, whose fill springs to each new value; without a value a stretch of colour runs through it. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Progress.tsx')], dependencies: ['@ui-sdk/core'] },
+  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
   {
     name: 'select',
     title: 'GlassSelect',
@@ -169,6 +172,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'tooltip',
+    title: 'GlassTooltip',
+    description: 'Whisper: a few words on a small pane of glass that grows out of the control they are about, with the next one along a row there at once (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-tooltip.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'search',
     title: 'GlassSearch',
     description: 'Find: a search field that looks in several layers at once, lets them bud off its end as droplets when it is left empty, and grows down into its results. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -183,10 +193,24 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'textarea',
+    title: 'GlassTextarea',
+    description: 'Write: a field of Input\'s glass for more than one line, that stretches down with each new line and scrolls past the last it has room for (GlassInput and GlassInputError included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-textarea.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'dialog',
     title: 'GlassDialog',
     description: 'Rise: a pane of frosted glass that rises over the whole page while the page dims and waits, as a dialog or an alert dialog that asks a question (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-dialog.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'sheet',
+    title: 'GlassSheet',
+    description: 'Pull: a pane of Dialog\'s glass pulled in from an edge of the screen while the page dims, dragged and thrown back out by hand, with places to rest on the way (GlassDialog and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-sheet.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
   {
@@ -1451,6 +1475,7 @@ const [tab, setTab] = useState('home')
           { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('`liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız `liquid`: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
           { name: 'blur', type: 'number', default: '3', description: t('`liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız `liquid`: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
+          { name: 'slack', type: 'number | { x?, y?, fixedWidth? }', default: '0', description: t('For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes.', 'Duran bir sayfanın üstünde hareket eden kart için: sayfanın resmini kendinden kaç px geniş aldığı; böylece giderken tek bir resimden okur.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the `<div>` (`role`, `aria-label`, `onClick`…).', '`<div>`\'e aktarılır (`role`, `aria-label`, `onClick`…).') },
         ],
@@ -1656,7 +1681,7 @@ const [on, setOn] = useState(false)
         ],
         avoid: [
           t('A setting that takes effect at once: use Switch.', 'Hemen etkili olan bir ayar: Switch kullan.'),
-          t('One choice out of several: use Tabs.', 'Birkaç seçenekten biri: Tabs kullan.'),
+          t('One choice out of several: use Radio Group.', 'Birkaç seçenekten biri: Radio Group kullan.'),
         ],
       },
       { type: 'install', item: 'checkbox' },
@@ -1711,6 +1736,166 @@ const [remember, setRemember] = useState(true)
           t('The `label` is a real `<label>` tied to the button.', '`label`, butona bağlı gerçek bir `<label>` öğesidir.'),
           t('With reduced motion the mark and the cap change without springs.', 'Hareketi azalt açıksa işaret ve kapak yaysız değişir.'),
           t('Without WebGL2 it is a plain box with its mark.', 'WebGL2 yoksa işaretiyle düz bir kutudur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'radio-group',
+    group: 'components',
+    title: t('Radio Group', 'Radio Group'),
+    name: 'RadioGroup',
+    description: t(
+      'One answer out of a few, all of them in view. Each option is a round well under a cap of clear glass; choose one and its dot grows in as the last one\'s goes.',
+      'Hepsi göz önünde duran birkaç seçenekten tek bir yanıt. Her seçenek, berrak bir cam kapağın altındaki yuvarlak bir yuvadır; birini seçince noktası büyüyerek gelir, öncekininki gider.',
+    ),
+    verb: t('Choose', 'Seç'),
+    signature: t('Checkbox\'s glass, one answer at a time: a dot grows in beneath the cap as the last one leaves.', 'Checkbox\'ın camı, her seferinde tek yanıt: önceki giderken kapağın altında yeni bir nokta büyür.'),
+    hero: 'radio-group',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('One answer out of two to six, each worth reading before choosing.', 'İki ila altı seçenekten, seçmeden önce okunmaya değer tek bir yanıt.'),
+          t('A choice that is submitted with a form: a plan, a delivery, a way to pay.', 'Formla birlikte gönderilen bir seçim: plan, teslimat, ödeme yolu.'),
+        ],
+        avoid: [
+          t('Any number of answers: use Checkbox.', 'İstenen sayıda yanıt: Checkbox kullan.'),
+          t('Switching the view beside it at once: use Tabs.', 'Yanındaki görünümü hemen değiştirmek: Tabs kullan.'),
+          t('A long list, or no room for one: use Select.', 'Uzun bir liste ya da ona yer olmaması: Select kullan.'),
+        ],
+      },
+      { type: 'install', item: 'radio-group' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+
+const [plan, setPlan] = useState('pro')
+
+<RadioGroup
+  label="Plan"
+  value={plan}
+  onChange={setPlan}
+  options={[
+    { value: 'free', label: 'Free', description: 'For personal projects' },
+    { value: 'pro', label: 'Pro', description: 'For a small team' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Checkbox; the install command adds it at the exact version this was built on.',
+          'Checkbox gibi UI SDK gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`); kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'radio-group-row', title: t('In a row, in a colour', 'Yan yana ve renkli') },
+      {
+        type: 'p',
+        text: t(
+          'Short answers stand side by side with `direction="horizontal"`. `color` is the chosen one\'s well; the dot stays white.',
+          'Kısa yanıtlar `direction="horizontal"` ile yan yana durur. `color` seçili olanın yuvasını boyar; nokta beyaz kalır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: '{ value, label, description?, disabled? }[]', description: t('The answers, in reading order.', 'Yanıtlar, okuma sırasıyla.') },
+          { name: 'value', type: 'string', default: 'the first option', description: t('The value of the chosen answer.', 'Seçili yanıtın değeri.') },
+          { name: 'onChange', type: '(value: string) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'label', type: 'string', default: '\'Appearance\'', description: t('Names the group, over its answers. An empty string leaves it out; name the group with `ariaLabel` then.', 'Grubun adı, yanıtların üstünde. Boş dize onu kaldırır; o zaman gruba `ariaLabel` ile ad ver.') },
+          { name: 'ariaLabel', type: 'string', description: t('The group\'s name for a screen reader where there is no `label`.', '`label` yoksa grubun ekran okuyucudaki adı.') },
+          { name: 'direction', type: '\'vertical\' | \'horizontal\'', default: '\'vertical\'', description: t('One under the other, or side by side.', 'Alt alta ya da yan yana.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Well size 18, 22 or 28 px, as Checkbox\'s.', 'Yuva boyutu 18, 22 ya da 28 px; Checkbox\'ınkiler gibi.') },
+          { name: 'color', type: 'string', default: '\'#3291FF\'', description: t('The well of the chosen answer: a hex, `rgb()` or named colour, not a CSS variable.', 'Seçili yanıtın yuvası: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
+          { name: 'name', type: 'string', description: t('Submits the value with the form around it under this name.', 'Değeri çevresindeki formla bu adla gönderir.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Blocks every answer; an option\'s own `disabled` blocks that one.', 'Bütün yanıtları kapatır; bir seçeneğin kendi `disabled`\'ı yalnız onu kapatır.') },
+          { name: 'swell', type: 'number', default: '1.18', description: t('How far the cap swells while pressed.', 'Basılıyken kapağın ne kadar şiştiği.') },
+          { name: 'theme', type: '\'light\' | \'dark\'', description: t('Overrides the page\'s theme for this one.', 'Yalnız bunun için sayfanın temasını geçersiz kılar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `radiogroup` named by its label, with one tab stop; the arrow keys move between the answers and choose.', 'Adını etiketinden alan, tek sekme durağı olan bir `radiogroup`; ok tuşları yanıtlar arasında gezer ve seçer.'),
+          t('Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.', 'Her yanıt, adını metninden, açıklamasını ikinci satırından alan bir radyodur; metne basmak da onu seçer.'),
+          t('With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.', 'Hareketi azalt açıksa nokta doğrudan yerindedir; WebGL2 yoksa yuvalar düz CSS\'tir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'progress',
+    group: 'components',
+    title: t('Progress', 'Progress'),
+    name: 'Progress',
+    description: t(
+      'A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.',
+      'Berrak bir cam tüpün içindeki ilerleme çubuğu. Dolgusu her yeni değere yaylanır; henüz değer yokken tüpün içinden bir renk parçası geçer.',
+    ),
+    verb: t('Fill', 'Dol'),
+    signature: t('Slider\'s track in a tube of glass: it fills as the work gets done.', 'Slider\'ın rayı bir cam tüpün içinde: iş ilerledikçe dolar.'),
+    hero: 'progress',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Work that takes a few seconds or more, and says how far it has come: an upload, an export.', 'Birkaç saniye ya da daha uzun süren ve ne kadar ilerlediğini söyleyen bir iş: yükleme, dışa aktarma.'),
+          t('The same work before it knows: `indeterminate`.', 'Aynı işin, henüz bilmediği hâli: `indeterminate`.'),
+        ],
+        avoid: [
+          t('A value someone sets: use Slider.', 'Birinin ayarladığı bir değer: Slider kullan.'),
+          t('A button that is busy for a moment: use Action Button.', 'Kısa süre meşgul olan bir buton: Action Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'progress' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { Progress } from '@/components/liquid-glass/controls/Progress'
+
+<Progress label="Uploading" value={sent} max={total} />
+<Progress label="Preparing" indeterminate />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Slider; the install command adds it at the exact version this was built on.',
+          'Slider gibi UI SDK gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`); kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'progress-colors', title: t('Sizes and colours', 'Boyutlar ve renkler') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number', default: '64', description: t('How far the work has come, from 0 to `max`.', 'İşin ne kadar ilerlediği, 0 ile `max` arasında.') },
+          { name: 'max', type: 'number', default: '100', description: t('The value when it is done.', 'İş bittiğindeki değer.') },
+          { name: 'indeterminate', type: 'boolean', default: 'false', description: t('Under way, but how far is unknown: a stretch of colour runs through the tube.', 'İş sürüyor ama ne kadar ilerlediği bilinmiyor: tüpten bir renk parçası geçer.') },
+          { name: 'label', type: 'string', default: '\'Uploading\'', description: t('Names the bar, over its start. An empty string leaves it out; name the bar with `ariaLabel` then.', 'Çubuğun adı, başlangıcının üstünde. Boş dize onu kaldırır; o zaman çubuğa `ariaLabel` ile ad ver.') },
+          { name: 'ariaLabel', type: 'string', description: t('The bar\'s name for a screen reader where there is no `label`.', '`label` yoksa çubuğun ekran okuyucudaki adı.') },
+          { name: 'showValue', type: 'boolean', default: 'true', description: t('The percentage over its end, on drums that roll to it.', 'Sonunun üstünde, dönerek gelen basamaklarla yüzde.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Track height 6, 10 or 16 px.', 'Ray yüksekliği 6, 10 ya da 16 px.') },
+          { name: 'color', type: 'string', default: '\'#3291FF\'', description: t('The filled part: a hex, `rgb()` or named colour, not a CSS variable.', 'Dolu kısım: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
+          { name: 'tube', type: 'boolean', default: 'true', description: t('The glass tube around the track; `false` leaves the track alone.', 'Rayın çevresindeki cam tüp; `false` rayı yalnız bırakır.') },
+          { name: 'fillBounce', type: 'number', default: '0.15', description: t('How far the fill runs past its value before it settles (0 = not at all).', 'Dolgunun yerine oturmadan önce değerini ne kadar geçtiği (0 = hiç).') },
+          { name: 'theme', type: '\'light\' | \'dark\'', description: t('Overrides the page\'s theme for this one.', 'Yalnız bunun için sayfanın temasını geçersiz kılar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.', 'Adını etiketinden alan ve yüzdesini okuyan bir `progressbar`; belirsizken değeri olmadığını söyler.'),
+          t('With reduced motion the fill takes its value at once and the running stretch stands still in the middle.', 'Hareketi azalt açıksa dolgu değerini hemen alır, geçen renk parçası ortada durur.'),
+          t('Without WebGL2 it is the same track and fill in plain CSS.', 'WebGL2 yoksa aynı ray ve dolgu düz CSS\'tir.'),
         ],
       },
     ],
@@ -2442,6 +2627,96 @@ const popup = useGlassPopup({ opening: 'morph' })
     ],
   },
   {
+    slug: 'tooltip',
+    group: 'components',
+    title: t('Tooltip', 'Tooltip'),
+    name: 'GlassTooltip',
+    description: t(
+      'A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.',
+      'İlgili kontrolün yanında, küçük bir cam parçasının üstünde birkaç sözcük. İşaretçiyi üstünde beklet ya da Tab ile ulaş, içinden büyüyerek çıkar.',
+    ),
+    verb: t('Whisper', 'Fısılda'),
+    signature: t('Words that grow out of a control when the pointer rests on it; along a row, the next ones are there at once.', 'İşaretçi üstünde durunca kontrolden büyüyen sözcükler; bir sıra boyunca sonrakiler hemen oradadır.'),
+    hero: 'glass-tooltip-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Naming a button that is only an icon, with its keyboard shortcut.', 'Yalnızca ikondan oluşan bir butona, klavye kısayoluyla birlikte ad vermek.'),
+          t('A short addition that the page reads well without.', 'Sayfanın onsuz da rahat okunduğu kısa bir ek.'),
+        ],
+        avoid: [
+          t('Anything to press, or more than two lines: use Popover.', 'Basılacak bir şey ya da iki satırdan fazlası: Popover kullan.'),
+          t('What has to be known: write it on the page. A touch screen has no pointer to rest.', 'Bilinmesi gereken şey: sayfaya yaz. Dokunmatik ekranda bekletilecek bir işaretçi yoktur.'),
+        ],
+      },
+      { type: 'install', item: 'tooltip' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the delay, the group, the placement, Escape and the ARIA) comes from UI SDK\'s Tooltip, so Tooltip needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (gecikme, grup, yerleşim, Escape ve ARIA) UI SDK\'nın Tooltip\'inden gelir; bu yüzden Tooltip `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
+
+<GlassTooltip shortcut="mod+k" type="label">
+  <GlassTooltipTrigger asChild>
+    <GlassButton className="w-10 !px-0" aria-label="Search"><SearchIcon /></GlassButton>
+  </GlassTooltipTrigger>
+  <GlassTooltipContent>
+    Search
+    <GlassTooltipShortcut />
+  </GlassTooltipContent>
+</GlassTooltip>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The words come out of the control on Dialog\'s spring, from 92% of their size to a little past it, then settled, and leave in 150 ms. Once one is open, the next along the row is there at once, with no motion, so a toolbar reads as one tooltip that follows the pointer. The pane is the glass of every surface that opens over the page.',
+          'Sözcükler kontrolden Dialog\'un yayıyla çıkar: boyutunun %92\'sinden biraz ötesine, sonra yerine; ve 150 ms\'de gider. Biri açıkken sıradaki, hareketsiz, hemen oradadır; böylece bir araç çubuğu işaretçiyi izleyen tek bir ipucu gibi okunur. Cam, sayfanın üstüne açılan her yüzeyin camıdır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-tooltip-sides', title: t('On every side', 'Her yanda') },
+      {
+        type: 'p',
+        text: t(
+          '`side` is where it opens; it flips when there is no room. With `toggleable` a press opens it too, for an info button on a touch screen.',
+          '`side` açıldığı yandır; yer yoksa karşıya geçer. `toggleable` ile basınca da açılır: dokunmatik ekrandaki bir bilgi butonu için.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassTooltip delay', type: 'number', default: '600', description: t('How long the pointer rests on the control before it opens (ms). Keyboard focus opens it at once.', 'Açılmadan önce işaretçinin kontrolün üstünde beklediği süre (ms). Klavye odağı hemen açar.') },
+          { name: 'GlassTooltip type', type: '\'label\' | \'description\'', description: t('Whether it names the control or adds to its name. By default it names one that has no name of its own.', 'Kontrole ad mı verdiği, adına ek mi yaptığı. Varsayılan olarak kendi adı olmayana ad verir.') },
+          { name: 'GlassTooltip shortcut', type: 'string', description: t('The keys that do the same, like `mod+k`: `GlassTooltipShortcut` shows them. It does not bind them.', 'Aynı işi yapan tuşlar, `mod+k` gibi: `GlassTooltipShortcut` gösterir. Tuşları bağlamaz.') },
+          { name: 'GlassTooltip toggleable', type: 'boolean', default: 'false', description: t('A press on the control opens and closes it.', 'Kontrole basmak onu açar ve kapatır.') },
+          { name: 'GlassTooltip …', type: 'UI SDK Tooltip', description: t('`open`, `defaultOpen`, `onOpenChange`, `closeDelay`, `disabled`, `closeOnPress`, `controller`…', '`open`, `defaultOpen`, `onOpenChange`, `closeDelay`, `disabled`, `closeOnPress`, `controller`…') },
+          { name: 'GlassTooltipTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element instead of a GlassButton.', 'Bir GlassButton yerine kendi elemanına koyar.') },
+          { name: 'GlassTooltipContent side', type: '\'top\' | \'right\' | \'bottom\' | \'left\'', default: '\'top\'', description: t('The side it opens on.', 'Açıldığı yan.') },
+          { name: 'GlassTooltipContent align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: t('How it lines up with the control along that side.', 'O yan boyunca kontrolle nasıl hizalandığı.') },
+          { name: 'GlassTooltipContent sideOffset', type: 'number', default: '10', description: t('The gap to the control, in px: it clears a button that swells.', 'Kontrolle arasındaki boşluk, px: şişen bir butondan uzak durur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It opens on keyboard focus, closes with Escape, and stays while the pointer is on it.', 'Klavye odağıyla açılır, Escape ile kapanır, işaretçi üstündeyken kalır.'),
+          t('It names or describes its control for a screen reader; give an icon button an `aria-label` as well.', 'Kontrolüne ekran okuyucu için ad ya da açıklama verir; ikon butonuna bir `aria-label` da ver.'),
+          t('With reduced motion it only fades, and without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa yalnızca solar; WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'search',
     tempo: true,
     group: 'components',
@@ -2601,7 +2876,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         avoid: [
           t('Looking in several kinds of things at once, with results: use Search.', 'Aynı anda birkaç türde arayıp sonuç göstermek: Search kullan.'),
           t('Choosing from a known list: use Select.', 'Bilinen bir listeden seçmek: Select kullan.'),
-          t('Long text over several lines: a textarea.', 'Birkaç satıra yayılan uzun metin: bir textarea.'),
+          t('Long text over several lines: use Textarea.', 'Birkaç satıra yayılan uzun metin: Textarea kullan.'),
         ],
       },
       { type: 'install', item: 'input' },
@@ -2678,6 +2953,99 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           t('A failed check marks the input `aria-invalid`, describes it with the message (UI SDK\'s FieldError) and moves the focus to it. The pill is a picture of that message, hidden from screen readers, and the message stays after the pill has gone.', 'Başarısız bir kontrol input\'u `aria-invalid` olarak işaretler, onu mesajla (UI SDK\'nın FieldError\'ı) açıklar ve odağı ona taşır. Hap, o mesajın ekran okuyuculardan gizli bir resmidir; hap gittikten sonra mesaj yerinde kalır.'),
           t('With reduced motion the cross and the pill fade in and out, and the field does not shake; the droplet\'s own motion is the engine\'s, which reduced motion stills.', 'Hareketi azalt açıksa çarpı ve hap yalnızca solarak gelir ve gider, alan sallanmaz; damlanın kendi hareketi motorundur ve hareketi azalt onu durdurur.'),
           t('Without WebGL2 it is a plain frosted field with a clear button at its end.', 'WebGL2 yoksa ucunda temizle düğmesi olan düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'textarea',
+    group: 'components',
+    title: t('Textarea', 'Textarea'),
+    name: 'GlassTextarea',
+    description: t(
+      'A field of frosted glass for more than one line. Write, and the glass stretches down to make room for each new line; past the last it has room for, the text scrolls.',
+      'Birden çok satır için buzlu camdan bir alan. Yazdıkça cam her yeni satıra yer açmak için aşağı esner; yeri dolunca metin kayar.',
+    ),
+    verb: t('Write', 'Karala'),
+    signature: t('Input\'s glass for longer text: its lower edge follows the lines as they are written.', 'Daha uzun metin için Input\'un camı: alt kenarı yazılan satırları izler.'),
+    hero: 'glass-textarea-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Text of a sentence or more: a note, a message, a description.', 'Bir cümle ya da daha uzun metin: not, mesaj, açıklama.'),
+          t('A message box that starts as one line and grows (`rows={1}`).', 'Tek satırla başlayıp büyüyen bir mesaj kutusu (`rows={1}`).'),
+        ],
+        avoid: [
+          t('Short text on one line: use Input.', 'Tek satırlık kısa metin: Input kullan.'),
+          t('Looking for something: use Search.', 'Bir şey aramak: Search kullan.'),
+        ],
+      },
+      { type: 'install', item: 'textarea' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the native field, its size, the form and UI SDK\'s Field) comes from UI SDK\'s Textarea, so Textarea needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel alan, boyutu, form ve UI SDK\'nın Field\'ı) UI SDK\'nın Textarea\'sından gelir; bu yüzden Textarea `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassInputError } from '@/components/liquid-glass/glass-input'
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+
+<Field name="note">
+  <FieldLabel>Note for the driver</FieldLabel>
+  <GlassTextarea required rows={3} maxRows={8} />
+  <GlassInputError match="valueMissing">Write a note first.</GlassInputError>
+</Field>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Its glass, text and corners are Input\'s, so the two stand in one form as one material, and one line of it is exactly as tall as an Input of the same `size`. The text has its new line at once and the glass follows within 250 ms, without a swing: a line is written many times a minute. A value that fails its check shakes the field, and `GlassInputError` is its message, as with Input.',
+          'Camı, yazısı ve köşeleri Input\'unkidir; ikisi bir formda tek bir malzeme olarak durur ve tek satırı aynı `size`\'daki bir Input ile tam aynı yüksekliktedir. Metin yeni satırına hemen kavuşur, cam 250 ms içinde, salınmadan izler: bir satır dakikada defalarca yazılır. Kontrolden geçemeyen bir değer alanı sallar; mesajı Input\'taki gibi `GlassInputError`\'dır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-textarea-message', title: t('A message box', 'Mesaj kutusu') },
+      {
+        type: 'p',
+        text: t(
+          '`submitShortcut="enter"` sends with Enter and leaves Shift+Enter for a new line; `mod+enter` is the other way round.',
+          '`submitShortcut="enter"` Enter ile gönderir, yeni satırı Shift+Enter\'a bırakır; `mod+enter` bunun tersidir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'rows', type: 'number', default: '3', description: t('The lines it has room for while empty.', 'Boşken yeri olan satır sayısı.') },
+          { name: 'maxRows', type: 'number', default: '8', description: t('The lines it grows to; past them the text scrolls.', 'Büyüdüğü en çok satır; sonrasında metin kayar.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Input\'s sizes: one line is 32, 40 or 48 px tall.', 'Input\'un boyutları: tek satır 32, 40 ya da 48 px yüksekliktedir.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check, as Input does.', 'Değer kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'value / defaultValue / onValueChange', type: 'UI SDK Textarea', description: t('The value, for a controlled field, or the one it starts with; and the change, with its reason.', 'Kontrollü alan için değer ya da başladığı değer; ve değişiklik, nedeniyle birlikte.') },
+          { name: 'controller', type: 'InputController', description: t('From `createInputController()`: reads, writes, clears and focuses the field from anywhere.', '`createInputController()` ile: alanı her yerden okur, yazar, temizler ve odaklar.') },
+          { name: 'submitShortcut', type: '\'enter\' | \'mod+enter\'', description: t('Which keys submit. Without it, Enter always starts a new line.', 'Hangi tuşların gönderdiği. Verilmezse Enter hep yeni satır açar.') },
+          { name: 'onSubmit', type: '(value: string, details) => void', description: t('Runs on that shortcut. Without it, the shortcut submits the form around the field.', 'O kısayolda çalışır. Verilmezse kısayol alanın çevresindeki formu gönderir.') },
+          { name: 'material', type: '\'clear\' | \'tinted\'', default: '\'clear\'', description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
+          { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem), köşeleri ve renkli cam için `bg-*`\'ı.') },
+          { name: '…', type: 'textarea props', description: t('Every native textarea prop goes to the textarea: `name`, `placeholder`, `required`, `maxLength`, `disabled`, `readOnly`…', 'Her yerel textarea prop\'u textarea\'ya gider: `name`, `placeholder`, `required`, `maxLength`, `disabled`, `readOnly`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native `<textarea>`: editing, selection, spell checking and the form behave as they always do. Name it with a Field\'s label or `aria-label`.', 'Yerel bir `<textarea>`: düzenleme, seçim, yazım denetimi ve form her zamanki gibi çalışır. Ona bir Field etiketiyle ya da `aria-label` ile ad ver.'),
+          t('A failed check marks it `aria-invalid`, describes it with the message and moves the focus to it.', 'Başarısız bir kontrol onu `aria-invalid` olarak işaretler, mesajla açıklar ve odağı ona taşır.'),
+          t('With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa cam yeni yüksekliğini hemen alır ve alan sallanmaz; WebGL2 yoksa düz, buzlu bir alandır.'),
         ],
       },
     ],
@@ -2903,6 +3271,103 @@ async function remove() {
           t('Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.', 'Escape, dışarı basma ve her Close parçası onu kapatır; odak tetikleyiciye ya da önceden neredeyse oraya döner. Uyarı dialog\'unu dışarı basmak kapatmaz.'),
           t('An icon-only trigger or Close part needs an `aria-label`.', 'Yalnız ikonlu tetikleyici ya da Close parçası `aria-label` ister.'),
           t('With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa pano yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sheet',
+    group: 'components',
+    title: t('Sheet', 'Sheet'),
+    name: 'GlassSheet',
+    description: t(
+      'A pane of glass pulled in from an edge of the screen while the page dims and waits. Drag it and it follows; throw it, and it goes.',
+      'Sayfa kararıp beklerken ekranın bir kenarından çekilen cam bir parça. Sürükle, izler; fırlat, gider.',
+    ),
+    verb: t('Pull', 'Çek'),
+    signature: t('Dialog\'s pane, from the edge of the screen: it comes in a little past its place, and is pushed back out by hand.', 'Dialog\'un paneli, ekranın kenarından: yerini biraz geçerek gelir ve elle geri itilir.'),
+    hero: 'glass-sheet-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Something done beside the page and then put away: sharing, filters, a cart.', 'Sayfanın yanında yapılıp sonra kaldırılan bir şey: paylaşma, filtreler, sepet.'),
+          t('The details of one row, or a long list, without leaving the page.', 'Sayfadan ayrılmadan bir satırın ayrıntıları ya da uzun bir liste.'),
+          t('A phone, where a pane near the thumb is easier to reach than one in the middle.', 'Başparmağa yakın bir panelin ortadakinden daha kolay ulaşıldığı telefon.'),
+        ],
+        avoid: [
+          t('A question that has to be answered: use Dialog with `alert`.', 'Yanıtlanması gereken bir soru: `alert` ile Dialog kullan.'),
+          t('A few plain actions: use Dropdown Menu or Menu.', 'Birkaç düz eylem: Dropdown Menu ya da Menu kullan.'),
+        ],
+      },
+      { type: 'install', item: 'sheet' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the drag, the throw, the snap points, the top layer, the inert page, the focus trap, Escape and the ARIA) comes from UI SDK\'s Drawer, so Sheet needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (sürükleme, fırlatma, duraklar, üst katman, etkisizleşen sayfa, odak tuzağı, Escape ve ARIA) UI SDK\'nın Drawer\'ından gelir; bu yüzden Sheet `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSheet, GlassSheetBody, GlassSheetClose, GlassSheetContent, GlassSheetFooter, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+
+<GlassSheet side="right">
+  <GlassSheetTrigger>Filters</GlassSheetTrigger>
+  <GlassSheetContent>
+    <GlassSheetTitle>Filters</GlassSheetTitle>
+    <GlassSheetBody>…</GlassSheetBody>
+    <GlassSheetFooter>
+      <GlassSheetClose>Clear</GlassSheetClose>
+      <GlassSheetClose variant="solid" onClick={apply}>Apply</GlassSheetClose>
+    </GlassSheetFooter>
+  </GlassSheetContent>
+</GlassSheet>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The pane is Dialog\'s: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit\'s press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet.',
+          'Panel Dialog\'unkidir: camı, köşeleri, başlığı ve düğmeleri aynıdır ve ekranın kenarlarından 8 px içeride durur. Kitin basma yayıyla, yerini yaklaşık %1 geçecek kadar sönümlenmiş hareket eder. Parmağın altında sürüklendikçe gider, yerinin ötesinde direnir; kenara yakın bırakılınca ya da fırlatılınca çıkar ve karartı onunla gider. Uzun içerik kayan bir `GlassSheetBody`\'ye konur; en üstündeyken çekmeye devam etmek paneli hareket ettirir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-sheet-sides', title: t('From the side, and in two steps', 'Yandan ve iki adımda') },
+      {
+        type: 'p',
+        text: t(
+          '`snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them.',
+          '`snapPoints` yol üstündeki duraklardır: ekranın bir payı, px ya da `"content"`. Tutamaç o zaman duraklar arasında geçen bir düğmedir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassSheet side', type: '\'bottom\' | \'top\' | \'left\' | \'right\' | \'start\' | \'end\'', default: '\'bottom\'', description: t('The edge it comes from.', 'Geldiği kenar.') },
+          { name: 'GlassSheet snapPoints', type: '(number | string)[]', description: t('Places it can rest, from its edge: a share of the screen up to 1, px, or `"content"`.', 'Kenarından itibaren durabildiği yerler: 1\'e kadar ekranın payı, px ya da `"content"`.') },
+          { name: 'GlassSheet open / defaultOpen / onOpenChange', type: 'UI SDK Drawer', description: t('As on Dialog. The reason is `swipe` when it was dragged out.', 'Dialog\'daki gibi. Sürüklenerek çıkarıldıysa neden `swipe`\'tır.') },
+          { name: 'GlassSheet dismissible', type: 'boolean', default: 'true', description: t('Whether Escape, a press outside and a throw can close it.', 'Escape\'in, dışarı basmanın ve fırlatmanın onu kapatıp kapatamayacağı.') },
+          { name: 'GlassSheet modal', type: 'boolean | \'trap-focus\'', default: 'true', description: t('`false` leaves the page as it is and usable beside the sheet.', '`false` sayfayı olduğu gibi, panelin yanında kullanılır bırakır.') },
+          { name: 'GlassSheet driver', type: '\'pointer\' | \'scroll-snap\' | \'auto\'', default: '\'pointer\'', description: t('What moves it. `pointer` is the same motion on every device.', 'Onu neyin hareket ettirdiği. `pointer` her cihazda aynı harekettir.') },
+          { name: 'GlassSheetContent grabber', type: 'boolean', default: 'top and bottom', description: t('The bar at the edge that says the pane can be pulled.', 'Panelin çekilebildiğini söyleyen, kenardaki çubuk.') },
+          { name: 'GlassSheetContent grabberLabel', type: 'string', default: '\'Resize\'', description: t('The grabber\'s name where it is a button (`snapPoints`). Write it in the page\'s language.', 'Tutamacın, düğme olduğundaki (`snapPoints`) adı. Sayfanın dilinde yaz.') },
+          { name: 'GlassSheetContent dim', type: 'number', default: '0.3', description: t('How dark the page goes behind it (0–1).', 'Arkasındaki sayfanın ne kadar karardığı (0–1).') },
+          { name: 'GlassSheetContent tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The pane\'s glass, as on Dialog.', 'Panelin camı, Dialog\'daki gibi.') },
+          { name: 'GlassSheetTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element instead of a GlassButton.', 'Bir GlassButton yerine kendi elemanına koyar.') },
+          { name: 'GlassSheetClose variant', type: '\'quiet\' | \'solid\' | \'destructive\'', default: '\'quiet\'', description: t('Dialog\'s buttons: Cancel, the main action, an answer that destroys something.', 'Dialog\'un düğmeleri: Vazgeç, asıl eylem, bir şeyi yok eden yanıt.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `dialog` named by its title: the page behind is inert, focus moves in, stays in, and goes back to the button after.', 'Adını başlığından alan bir `dialog`: arkadaki sayfa etkisizdir, odak içeri girer, içeride kalır ve sonra düğmeye döner.'),
+          t('Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.', 'Sürüklemek tek yol değildir: Escape, dışarı basmak ve bir `GlassSheetClose` da onu kapatır.'),
+          t('With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.', 'Duraklar varsa tutamaç bir düğmedir: basmak sonrakine geçer; ok tuşları, Home ve End seçer.'),
+          t('With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa durduğu yerde solarak gelir; WebGL2 yoksa düz, buzlu bir paneldir.'),
         ],
       },
     ],
@@ -3680,6 +4145,61 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.1.0',
+    date: '2026-12-24',
+    title: t('Radio Group, Textarea, Tooltip, Sheet and Progress.', 'Radio Group, Textarea, Tooltip, Sheet ve Progress.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'radio-group',
+        text: t(
+          'Radio Group is one answer out of a few: each a round well under Checkbox\'s cap of glass, whose dot grows in as the last one\'s goes. One tab stop, and the arrow keys choose.',
+          'Radio Group, birkaç seçenekten tek bir yanıttır: her biri Checkbox\'ın cam kapağının altındaki yuvarlak bir yuva; önceki giderken noktası büyüyerek gelir. Tek sekme durağı vardır, ok tuşları seçer.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'textarea',
+        text: t(
+          'Textarea is Input\'s glass for more than one line. It stretches down as lines are written, up to `maxRows`, and shakes and shows its message as Input does.',
+          'Textarea, birden çok satır için Input\'un camıdır. Satırlar yazıldıkça `maxRows`\'a kadar aşağı esner; Input gibi sallanır ve mesajını gösterir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'tooltip',
+        text: t(
+          'Tooltip grows a few words out of the control under the pointer, with its shortcut. Along a row, the next ones are there at once.',
+          'Tooltip, işaretçinin altındaki kontrolden, kısayoluyla birlikte birkaç sözcük çıkarır. Bir sıra boyunca sonrakiler hemen oradadır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'sheet',
+        text: t(
+          'Sheet pulls Dialog\'s pane in from any edge of the screen. Drag it, throw it, or give it places to rest on the way with `snapPoints`.',
+          'Sheet, Dialog\'un panelini ekranın istediğin kenarından çeker. Sürükle, fırlat ya da `snapPoints` ile yolda duracağı yerler ver.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'progress',
+        text: t(
+          'Progress is a bar in a clear glass tube. Its fill springs to each new value; `indeterminate` runs a stretch of colour through it.',
+          'Progress, berrak bir cam tüpün içindeki çubuktur. Dolgusu her yeni değere yaylanır; `indeterminate` tüpten bir renk parçası geçirir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card takes `slack`: one that you move over a still page reads from one picture of it as it goes, as Sheet\'s pane does.',
+          'Card artık `slack` alıyor: duran bir sayfanın üstünde hareket ettirdiğin kart, Sheet\'in paneli gibi, giderken sayfanın tek bir resminden okur.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.0.1',
     date: '2026-12-23',
