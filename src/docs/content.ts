@@ -5063,7 +5063,7 @@ const [stops, setStops] = useState([
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.', '32, 40 ya da 48 px satırlar; ikinci satırla 44, 52 ya da 60.') },
           { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: t('On a plain panel, or with nothing under it, for a card or a panel of yours.', 'Düz bir panelin üzerinde ya da altında hiçbir şey olmadan, kendi kartın veya panelin için.') },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: t('Shown while there is nothing in it. A row can still be put there.', 'İçinde bir şey yokken görünür. Oraya yine de satır bırakılabilir.') },
-          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be lifted or put in. A single row takes `disabled` in its item: it stays put, and the others pass it.', 'Hiçbir şey kaldırılamaz ya da bırakılamaz. Tek bir satır, öğesinde `disabled` alır: o kaldırılamaz, diğerleri yanından geçer.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be lifted or put in, and a row that is held goes back. A single row takes `disabled` in its item: it stays put, and the others pass it.', 'Hiçbir şey kaldırılamaz ya da bırakılamaz; elde tutulan satır yerine döner. Tek bir satır, öğesinde `disabled` alır: o kaldırılamaz, diğerleri yanından geçer.') },
           { name: 'handleLabel', type: 'string', default: "'Move'", description: t('What a screen reader says for a handle, before the row\'s name.', 'Ekran okuyucunun tutamaç için, satırın adından önce söylediği.') },
           { name: 'announce', type: '{ help?; lift?; move?; drop?; cancel? }', description: t('What a screen reader is told: `help` is a sentence, the others are functions of `{ label, position, total, list }`. English by default.', 'Ekran okuyucuya söylenenler: `help` bir cümle, diğerleri `{ label, position, total, list }` alan fonksiyonlar. Varsayılan İngilizce.') },
           { name: 'tilt', type: 'number', default: '0', description: t('How far a lifted row leans with its speed, in degrees.', 'Kaldırılan satırın hızıyla ne kadar eğildiği, derece.') },
@@ -6377,7 +6377,7 @@ import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/gla
       {
         type: 'list',
         items: [
-          t('Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name.', 'Shift+F10 ya da menü tuşu, odağın bulunduğu şeyde, odak ilk öğede olacak şekilde açar. Onu odak alan bir şeye koy (bir düğmede ya da bağlantıda `asChild`) ya da alana `tabIndex={0}` ve bir ad ver.'),
+          t('Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name. A Mac has no such key: what the menu holds must be somewhere else too.', 'Shift+F10 ya da menü tuşu, odağın bulunduğu şeyde, odak ilk öğede olacak şekilde açar. Onu odak alan bir şeye koy (bir düğmede ya da bağlantıda `asChild`) ya da alana `tabIndex={0}` ve bir ad ver. Mac\'te böyle bir tuş yoktur: menüdekiler başka bir yerde de bulunmalı.'),
           t('Inside, the keys are Menu\'s: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.', 'İçeride tuşlar Menu\'nünkilerdir: oklar, Home ve End, harfle atlama, Enter ya da Boşluk, Escape. Odak bulunduğu yere döner.'),
           t('A finger presses and holds. While it does, the text under it is not selected.', 'Parmak basılı tutar. Bu sırada altındaki metin seçilmez.'),
           t('Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.', 'Klavyeyle açılınca ve hareketi azalt açıksa anında gelir ve gider. WebGL2 yoksa düz, buzlu bir listedir.'),
@@ -10125,6 +10125,14 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'command', text: t('Command is the whole app under ⌘K: a pane of glass falls in with the caret in its field, a few letters find a command and Enter runs it. Commands can have pages of their own, fetched as you type, and the palette can stand in the page too.', 'Command, ⌘K\'nin altındaki bütün uygulamadır: imleci alanında hazır bir cam yukarıdan iner, birkaç harf komutu bulur, Enter çalıştırır. Komutların, yazdıkça getirilen kendi sayfaları olabilir; palet sayfanın içinde de durabilir.') },
       { kind: 'new', page: 'context-menu', text: t('Context Menu grows out of the very point you press with the right button, or press and hold, on the same spring as Menu, and holds Menu\'s own items, options and submenus.', 'Context Menu, sağ tuşla bastığın ya da basılı tuttuğun noktadan, Menu ile aynı yayla büyür; içinde Menu\'nün kendi öğeleri, seçenekleri ve alt menüleri durur.') },
       { kind: 'new', page: 'menubar', text: t('Menubar puts File, Edit and View in one body of glass: open a menu and move along the bar, and its glass travels with you and takes the size of each menu. Where the words do not fit it folds into one menu.', 'Menubar; File, Edit ve View\'i tek bir cam gövdeye koyar: bir menü aç ve çubuk boyunca ilerle, camı seninle yol alır ve her menünün boyutuna bürünür. Sözcükler sığmayınca tek bir menüye katlanır.') },
+      {
+        kind: 'fixed',
+        page: 'menu',
+        text: t(
+          'Shortcuts stand quiet at the end of their row, once, also right to left.',
+          'Kısayollar satırın sonunda, soluk ve bir kez durur; sağdan sola da.',
+        ),
+      },
     ],
   },
   {
