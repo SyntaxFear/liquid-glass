@@ -361,6 +361,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-empty-state.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'combobox',
+    title: 'GlassCombobox',
+    description: 'Pick: a field you type in to find one value in a long list, which swells out of the field\'s glass and narrows as you write; options may be fetched as you type, and a droplet clears the field (GlassFieldList, the list that opens out of any field, GlassInputGroup and GlassPopup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-combobox.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'multi-select',
+    title: 'GlassMultiSelect',
+    description: 'Collect: a field that collects several values out of a list; each becomes a chip, the glass grows line by line, and the list stays open while you choose (GlassCombobox, GlassFieldList, GlassChip and GlassInputGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-multi-select.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'listbox',
+    title: 'GlassListbox',
+    description: 'List: a list of choices that is always in view, one or several, whose flat highlight slides to the row you choose; a plain panel, or a pane of glass over a map (GlassCard included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-listbox.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -1764,6 +1785,7 @@ const steps = [
           { name: 'onPressedChange', type: '(pressed: boolean) => void', description: t('Runs with the new state when it is pressed.', 'Basılınca yeni durumla çalışır.') },
           { name: 'onRemove', type: '() => void', description: t('Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed.', 'Ona kendisini kaldıran bir buton ekler; o butona, Delete\'e ya da Backspace\'e basılınca çalışır.') },
           { name: 'removeLabel', type: 'string', default: '\'Remove\'', description: t('What a screen reader says for that button, before the chip\'s own words. Write it in the page\'s language.', 'Ekran okuyucunun o buton için, chip\'in kendi sözcüklerinden önce söylediği. Sayfanın dilinde yaz.') },
+          { name: 'GlassChip tabStop', type: 'boolean', default: 'true', description: t('Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.', 'Tab\'ın kaldırma butonuna ulaşıp ulaşmadığı. Çipleri için kendi tuşları olan bir alanda `false`.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed or taken away.', 'Basılamaz ve kaldırılamaz.') },
           { name: 'className', type: 'string', description: t('Corners or a colour of your own (`rounded-lg`, `bg-*`).', 'Kendi köşelerin ya da rengin (`rounded-lg`, `bg-*`).') },
           { name: 'GlassChipGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default.', 'İçindeki chip\'lerin boyutu. Aralarındaki boşluğu `className`\'indeki `gap-*` belirler, varsayılan 8 px.') },
@@ -3287,6 +3309,400 @@ const popup = useGlassPopup()
     ],
   },
   {
+    slug: 'combobox',
+    tempo: true,
+    group: 'components',
+    title: t('Combobox', 'Combobox'),
+    name: 'GlassCombobox',
+    description: t(
+      'A field you type in to find one value in a long list. The list swells out of the field\'s glass, narrows as you write, and the letters that match stand out.',
+      'Uzun bir listeden tek bir değer bulmak için içine yazdığın bir alan. Liste alanın camından şişerek çıkar, sen yazdıkça daralır ve eşleşen harfler öne çıkar.',
+    ),
+    verb: t('Pick', 'Ayıkla'),
+    signature: t('Input\'s field and Select\'s list in one: what you type sorts through the options, and the caret never leaves the field.', 'Input\'un alanı ile Select\'in listesi bir arada: yazdığın seçenekleri ayıklar, imleç alandan hiç ayrılmaz.'),
+    hero: 'glass-combobox-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('One value out of many that people know by name: a city, a person, a product.', 'İnsanların adıyla bildiği pek çok değerden biri: bir şehir, bir kişi, bir ürün.'),
+          t('Options that live on a server and are fetched as you type: `loadOptions`.', 'Sunucuda duran ve yazdıkça getirilen seçenekler: `loadOptions`.'),
+          t('A list that is nearly complete, where a word of one\'s own must be possible: `allowCustom`.', 'Neredeyse tam olan ama kişinin kendi sözcüğüne de yer vermesi gereken bir liste: `allowCustom`.'),
+        ],
+        avoid: [
+          t('A dozen options or fewer: use Select, which needs no keyboard.', 'Bir düzine ya da daha az seçenek: klavye istemeyen Select kullan.'),
+          t('Several values at once: use Multi Select.', 'Aynı anda birden çok değer: Multi Select kullan.'),
+          t('Finding a thing to open rather than a value to keep: use Search.', 'Saklanacak bir değer değil, açılacak bir şey aramak: Search kullan.'),
+        ],
+      },
+      { type: 'install', item: 'combobox' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK\'s Combobox, so Combobox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (ok tuşları, süzme, form, konumlandırma, ARIA) UI SDK\'nın Combobox\'ından gelir; bu yüzden Combobox `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const [airport, setAirport] = useState<string | null>(null)
+
+<GlassField name="to">
+  <GlassFieldLabel>Flying to</GlassFieldLabel>
+  <GlassCombobox
+    options={[
+      { value: 'LIS', label: 'Lisbon', description: 'LIS, Humberto Delgado' },
+      { value: 'OSL', label: 'Oslo', description: 'OSL, Gardermoen' },
+    ]}
+    value={airport}
+    onValueChange={setAirport}
+    placeholder="City or airport"
+    className="w-full"
+  />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The glass, the text and the sizes are Input\'s, and so is the clear button, a droplet that pinches off the field\'s end while there is text. The list is Select\'s: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser\'s language. Text that nobody chose goes back to the last choice when the field is left.',
+          'Camı, yazısı ve boyutları Input\'unkidir; temizle düğmesi de öyle: yazı varken alanın ucundan kopan bir damla. Liste Select\'inkidir: esneyip kopan bir boyunla bütün alandan şişerek çıkar. Yazarak açıldığında doğrudan yerindedir, çünkü bir tuşa günde defalarca basılır. Bir seçenek adıyla, ikinci satırıyla, grubuyla ve `keywords` ile bulunur; büyük küçük harf ve aksan, tarayıcının dilinin kurallarıyla karşılaştırılır. Kimsenin seçmediği metin, alandan çıkılınca son seçime geri döner.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-combobox-async', title: t('Fetched as you type', 'Yazdıkça getirilen') },
+      {
+        type: 'p',
+        text: t(
+          '`loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.',
+          '`loadOptions(query, signal)`, yazma duraklayınca çağrılır; metin değişince `signal` iptal edilir: onu `fetch`\'e ver. Yanıt gelene kadar bir önceki yanıt, hâlâ eşleşenleri göstermeyi sürdürür; böylece Enter eşleşmeyen bir seçeneği asla almaz. Bir hata listede yazar; Retry ya da Enter yeniden sorar. Yanında `options` da verirsen liste onlarla başlar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-combobox-custom', title: t('A word of your own', 'Kendi sözcüğün') },
+      {
+        type: 'p',
+        text: t(
+          'With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. The icon of what is chosen stands in the field.',
+          '`allowCustom` ile, o adda bir seçenek yoksa listenin sonundaki bir satır metni yazıldığı gibi alır. Değer o zaman metnin kendisidir: bir dahaki sefere orada bulmak için onu seçeneklerine ekle. Seçilenin ikonu alanda durur.',
+        ),
+      },
+      h('Your own field with a list', 'Listesi olan kendi alanın'),
+      {
+        type: 'p',
+        text: t(
+          'What opens the list out of a field ships with it: `GlassFieldList` goes around a `GlassInputGroup`, inside UI SDK\'s Combobox, and `useFieldOptions` turns options, or a function that fetches them, into what the two take.',
+          'Bir alandan liste çıkaran parça onunla birlikte gelir: `GlassFieldList`, UI SDK\'nın Combobox\'ının içinde bir `GlassInputGroup`\'u sarar; `useFieldOptions` ise seçenekleri ya da onları getiren bir fonksiyonu ikisinin beklediği hâle getirir.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'your-field.tsx',
+        code: `import { Combobox, ComboboxInput } from '@ui-sdk/react/combobox'
+import { GlassFieldList, useFieldOptions } from '@/components/liquid-glass/glass-field-list'
+import { GlassInputGroup, GlassInputGroupText, INPUT_TEXT } from '@/components/liquid-glass/glass-input-group'
+
+const list = useFieldOptions(options, loadOptions)
+
+<Combobox {...list.root} name="ticker">
+  <GlassFieldList query={list.query} onRetry={list.reload}>
+    <GlassInputGroup {...list.field}>
+      <GlassInputGroupText>NYSE</GlassInputGroupText>
+      <ComboboxInput {...list.input} aria-label="Ticker" className={\`h-full flex-1 \${INPUT_TEXT}\`} />
+    </GlassInputGroup>
+  </GlassFieldList>
+</Combobox>`,
+      },
+      {
+        type: 'list',
+        items: [
+          t('`first` and `last` are rows of your own among the options (UI SDK\'s select-all and create parts, with the class `LIST_ROW`); `header` and `footer` stand still over and under them.', '`first` ve `last` seçeneklerin arasındaki kendi satırlarındır (UI SDK\'nın tümünü seç ve oluştur parçaları, `LIST_ROW` sınıfıyla); `header` ve `footer` onların üstünde ve altında sabit durur.'),
+          t('`parts` puts it on another list of UI SDK\'s: Select, for a button in the field that opens it, or TriggerMenu, for @ and / in a text.', '`parts` onu UI SDK\'nın başka bir listesine koyar: alandaki bir düğmenin açtığı liste için Select, metindeki @ ve / için TriggerMenu.'),
+          t('`side="top"` opens it over the field, for a box at the bottom of the screen.', '`side="top"` listeyi alanın üstünde açar; ekranın altındaki bir kutu için.'),
+        ],
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; disabled? }[]', description: t('The choices, in order. Those with the same `group`, next to each other, stand under its name.', 'Seçenekler, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır.') },
+          { name: 'loadOptions', type: '(query: string, signal: AbortSignal) => Promise<Option[]>', description: t('Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens.', 'Yazılan için seçenekleri getirir. `options` yoksa liste açılırken boş metinle de çağrılır.') },
+          { name: 'value', type: 'string | null', description: t('The chosen value (controlled). `null`: none.', 'Seçili değer (kontrollü). `null`: yok.') },
+          { name: 'defaultValue', type: 'string | null', description: t('The value chosen at first, when the field keeps it itself.', 'Alan kendi değerini tutarken başta seçili olan.') },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value, `null` when it is cleared.', 'Yeni değerle çağrılır; temizlenince `null` ile.') },
+          { name: 'allowCustom', type: 'boolean', default: 'false', description: t('A row at the end takes the text as it is, when no option has that name.', 'O adda bir seçenek yoksa sondaki bir satır metni olduğu gibi alır.') },
+          { name: 'customLabel', type: '(text: string) => string', default: "'Add “…”'", description: t('The words of that row.', 'O satırın yazısı.') },
+          { name: 'start', type: 'ReactNode', description: t('An icon before the text. The chosen option\'s own takes its place.', 'Yazıdan önce bir ikon. Seçilen seçeneğin kendi ikonu onun yerine geçer.') },
+          { name: 'clearable', type: 'boolean', default: 'true', description: t('A clear button that pinches off the field\'s end while there is text.', 'Yazı varken alanın ucundan kopan bir temizle düğmesi.') },
+          { name: 'clearLabel', type: 'string', default: "'Clear'", description: t('The clear button\'s accessible name.', 'Temizle düğmesinin erişilebilir adı.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches.', 'Hiçbir şey eşleşmediğinde görünür.') },
+          { name: 'loadingLabel', type: 'string', default: "'Loading'", description: t('Beside the spinner while options are fetched.', 'Seçenekler getirilirken dönen çizgilerin yanında yazar.') },
+          { name: 'errorLabel', type: 'string', default: "'Could not load'", description: t('What the list says when fetching them failed.', 'Getirme başarısız olunca listede yazan.') },
+          { name: 'retryLabel', type: 'string', default: "'Retry'", description: t('The button that asks again.', 'Yeniden soran düğme.') },
+          { name: 'announcement', type: '(change) => string | null', description: t('What a screen reader hears as the list changes, in your language; UI SDK\'s own option. Default its English words (`3 results`).', 'Liste değişirken ekran okuyucunun duyduğu, kendi dilinde; UI SDK\'nın kendi seçeneği. Varsayılan onun İngilizce sözleri (`3 results`).') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Input.', '32, 40 ya da 48 px yükseklik, Input gibi.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It keeps its value and does not open.', 'Değerini korur ve açılmaz.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without a value.', 'Değer olmadan form gönderilmez.') },
+          { name: 'name', type: 'string', description: t('Submits the value under this name; a GlassField\'s `name` does it too.', 'Değeri formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check, as Input does.', 'Değer kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: liste 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the field is made of, as on Input; the list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi camdan yapıldığı, Input\'taki gibi; liste hep buzludur. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and its corners.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçindeki yerel input\'un üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native prop goes to the input: `placeholder`, `aria-label`, `autoFocus`, `onBlur`…', 'Diğer her yerel prop input\'a gider: `placeholder`, `aria-label`, `autoFocus`, `onBlur`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField\'s label or an `aria-label`.', 'WAI-ARIA combobox kalıbı: alanla aynı adı taşıyan bir `listbox` açan, `role="combobox"` olan bir input. Ona bir GlassField etiketiyle ya da `aria-label` ile ad ver.'),
+          t('↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted option, Escape shuts the list and puts the last choice back, Tab moves on. Disabled options are skipped.', '↓ ve ↑ listeyi açar ve imleç alanda kalırken içinde gezer; Enter vurgulanan seçeneği alır, Escape listeyi kapatıp son seçimi geri koyar, Tab ilerler. Devre dışı seçenekler atlanır.'),
+          t('How many options are left, that nothing matches, and that fetching failed are announced; after a failure, Enter asks again.', 'Kaç seçenek kaldığı, hiçbir şeyin eşleşmediği ve getirmenin başarısız olduğu duyurulur; hatadan sonra Enter yeniden sorar.'),
+          t('With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.', 'Hareketi azalt açıksa liste anında gelir ve gider, damla yol almaz; WebGL2 yoksa düz, buzlu bir alan ve listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'multi-select',
+    tempo: true,
+    group: 'components',
+    title: t('Multi Select', 'Multi Select'),
+    name: 'GlassMultiSelect',
+    description: t(
+      'A field that collects several values out of a list. Each one becomes a chip before the caret, and when a line is full the glass grows down by another.',
+      'Bir listeden birden çok değer toplayan bir alan. Her biri imlecin önünde bir çipe dönüşür; satır dolunca cam aşağı doğru bir satır daha büyür.',
+    ),
+    verb: t('Collect', 'Biriktir'),
+    signature: t('The list stays open while you choose, and the field keeps what you chose in sight.', 'Sen seçerken liste açık kalır, alan da seçtiklerini göz önünde tutar.'),
+    hero: 'glass-multi-select-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Several values out of a known list: teams, languages, stops of a trip.', 'Bilinen bir listeden birden çok değer: ekipler, diller, bir gezinin durakları.'),
+          t('A filter in a narrow row, with `summary`: a count in place of the chips.', 'Dar bir satırdaki bir filtre, `summary` ile: çiplerin yerine bir sayı.'),
+        ],
+        avoid: [
+          t('One value: use Combobox, or Select for a short list.', 'Tek değer: Combobox, kısa bir liste için Select kullan.'),
+          t('Words that are in no list: use Tags Input.', 'Hiçbir listede olmayan sözcükler: Tags Input kullan.'),
+          t('A few choices that fit on the page: use Checkbox or a row of Chips.', 'Sayfaya sığan birkaç seçenek: Checkbox ya da bir sıra Chip kullan.'),
+        ],
+      },
+      { type: 'install', item: 'multi-select' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the values, the keys of the list and of the chips, the form, positioning, ARIA) comes from UI SDK\'s Combobox, so Multi Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (değerler, listenin ve çiplerin tuşları, form, konumlandırma, ARIA) UI SDK\'nın Combobox\'ından gelir; bu yüzden Multi Select `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+
+const [teams, setTeams] = useState<string[]>(['guides'])
+
+<GlassField name="teams">
+  <GlassFieldLabel>Share with</GlassFieldLabel>
+  <GlassMultiSelect
+    options={[
+      { value: 'bookings', label: 'Bookings' },
+      { value: 'guides', label: 'Guides' },
+      { value: 'support', label: 'Support' },
+    ]}
+    value={teams}
+    onValueChange={setTeams}
+    placeholder="Add teams"
+    selectAll
+    className="w-full"
+  />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.',
+          'Çok değer için Combobox\'tır: aynı alan, aynı liste, aynı `options` ve `loadOptions`. Bir basış satırı alır ya da geri verir; hangilerinin alındığını bir onay işareti söyler. Boş alanda Backspace sonuncuyu iki basışta geri alır: ilki çipini maviye çevirir, ikincisi kaldırır; böylece hiçbir şey yanlışlıkla gitmez. `selectAll`, seçeneklerin üstüne hepsini ya da yazılanla eşleşenleri alan bir satır koyar. Formda her değer `name` ile gönderilir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-multi-select-limits', title: t('A limit, and a count', 'Bir sınır ve bir sayı') },
+      {
+        type: 'p',
+        text: t(
+          '`max` stops at a number: the other rows dim and the list says why, in the words of `maxLabel`. `summary` keeps the field one line tall for good, with a count in place of the chips: use it where a field that grows would push the page about.',
+          '`max` bir sayıda durur: öteki satırlar solar ve liste nedenini `maxLabel` ile söyler. `summary`, çiplerin yerine bir sayı koyup alanı hep tek satır tutar: büyüyen bir alanın sayfayı iteceği yerde kullan.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; disabled? }[]', description: t('The choices, in order, as on Combobox. An option\'s icon stands in its chip too.', 'Seçenekler, sırasıyla, Combobox\'taki gibi. Bir seçeneğin ikonu çipinde de durur.') },
+          { name: 'loadOptions', type: '(query: string, signal: AbortSignal) => Promise<Option[]>', description: t('Fetches the choices for what is typed, as on Combobox.', 'Yazılan için seçenekleri getirir, Combobox\'taki gibi.') },
+          { name: 'value', type: 'string[]', description: t('The chosen values (controlled), in the order they were chosen.', 'Seçili değerler (kontrollü), seçildikleri sırayla.') },
+          { name: 'defaultValue', type: 'string[]', description: t('The values chosen at first, when the field keeps them itself.', 'Alan kendi değerlerini tutarken başta seçili olanlar.') },
+          { name: 'onValueChange', type: '(value: string[]) => void', description: t('Called with the new values.', 'Yeni değerlerle çağrılır.') },
+          { name: 'selectAll', type: 'boolean', default: 'false', description: t('A row over the options that takes them all, or those that match, and gives them back.', 'Seçeneklerin üstünde, hepsini ya da eşleşenleri alan ve geri veren bir satır.') },
+          { name: 'selectAllLabel', type: 'string', default: "'Select all'", description: t('The words of that row.', 'O satırın yazısı.') },
+          { name: 'max', type: 'number', description: t('How many can be chosen at most.', 'En çok kaç tane seçilebileceği.') },
+          { name: 'maxLabel', type: '(max: number) => string', default: "'No more than …'", description: t('What the list says once they are.', 'Sınıra gelince listede yazan.') },
+          { name: 'summary', type: 'boolean | ((count: number) => string)', default: 'false', description: t('One line of text in place of the chips. `true` says `3 selected`; a function says it in your words.', 'Çiplerin yerine tek satır yazı. `true` İngilizce `3 selected` der; bir fonksiyon kendi sözlerinle söyler.') },
+          { name: 'removeLabel', type: 'string', default: "'Remove'", description: t('What a screen reader says for a chip\'s button, before the chip\'s own words.', 'Ekran okuyucunun, çipin kendi sözlerinden önce düğmesi için söylediği.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches.', 'Hiçbir şey eşleşmediğinde görünür.') },
+          { name: 'loadingLabel', type: 'string', default: "'Loading'", description: t('Beside the spinner while options are fetched.', 'Seçenekler getirilirken dönen çizgilerin yanında yazar.') },
+          { name: 'errorLabel', type: 'string', default: "'Could not load'", description: t('What the list says when fetching them failed.', 'Getirme başarısız olunca listede yazan.') },
+          { name: 'retryLabel', type: 'string', default: "'Retry'", description: t('The button that asks again.', 'Yeniden soran düğme.') },
+          { name: 'announcement', type: '(change) => string | null', description: t('What a screen reader hears as the list changes and a chip goes, in your language; UI SDK\'s own option. Default its English words.', 'Liste değişirken ve bir çip giderken ekran okuyucunun duyduğu, kendi dilinde; UI SDK\'nın kendi seçeneği. Varsayılan onun İngilizce sözleri.') },
+          { name: 'placeholder', type: 'string', description: t('Shown while nothing is chosen.', 'Hiçbir şey seçili değilken görünür.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('One line is 32, 40 or 48 px tall, as Input; the chips follow.', 'Tek satır 32, 40 ya da 48 px yüksekliktedir, Input gibi; çipler ona uyar.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It keeps its values and does not open.', 'Değerlerini korur ve açılmaz.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without a value.', 'Değer olmadan form gönderilmez.') },
+          { name: 'name', type: 'string', description: t('Submits each value under this name; a GlassField\'s `name` does it too.', 'Her değeri formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check, as Input does.', 'Değer kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: liste 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi camdan yapıldığı, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and its corners.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçindeki yerel input\'un üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native prop goes to the input: `aria-label`, `autoFocus`, `onBlur`…', 'Diğer her yerel prop input\'a gider: `aria-label`, `autoFocus`, `onBlur`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A combobox whose `listbox` takes several, named by a GlassField\'s label or an `aria-label`; each row says whether it is taken.', 'Birden çok seçim alan bir `listbox` açan bir combobox; adını bir GlassField etiketinden ya da `aria-label`\'dan alır, her satır alınıp alınmadığını söyler.'),
+          t('↓ and ↑ move through the list, Enter takes the highlighted row or gives it back, Escape shuts the list. ← from the start of the field goes to the chips, where Delete removes the one it is on; in right-to-left text it is →.', '↓ ve ↑ listede gezer, Enter vurgulanan satırı alır ya da geri verir, Escape listeyi kapatır. Alanın başındayken ← çiplere geçer; orada Delete üzerinde durduğunu kaldırır. Sağdan sola yazıda bu tuş →\'dur.'),
+          t('The field is one tab stop however many chips it holds. The chip that Backspace marks is announced before it goes.', 'Kaç çip tutarsa tutsun alan tek bir sekme durağıdır. Backspace\'in işaretlediği çip, gitmeden önce duyurulur.'),
+          t('With reduced motion the glass has its new line at once and chips come and go where they stand; without WebGL2 it is a plain frosted field and list.', 'Hareketi azalt açıksa cam yeni satırına hemen kavuşur, çipler durdukları yerde gelir ve gider; WebGL2 yoksa düz, buzlu bir alan ve listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'listbox',
+    group: 'components',
+    title: t('Listbox', 'Listbox'),
+    name: 'GlassListbox',
+    description: t(
+      'A list of choices that is always in view: the folders of a sidebar, the two panes of a picker. A flat highlight lies on the chosen row and slides to the next one.',
+      'Hep göz önünde duran bir seçenek listesi: bir kenar çubuğunun klasörleri, iki bölmeli bir seçici. Seçili satırın üzerinde düz bir vurgu durur ve bir sonrakine kayar.',
+    ),
+    verb: t('List', 'Listele'),
+    signature: t('Menu\'s rows, there to stay: nothing opens, and the choice is where you left it.', 'Menu\'nün satırları, bu kez kalıcı: hiçbir şey açılmaz, seçim bıraktığın yerdedir.'),
+    hero: 'glass-listbox-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A choice that decides what the rest of the screen shows: a folder, a chapter, a conversation.', 'Ekranın kalanında ne görüneceğini belirleyen bir seçim: bir klasör, bir bölüm, bir konuşma.'),
+          t('Picking several rows as in a file list, to do something with them.', 'Bir dosya listesindeki gibi birkaç satır seçip onlarla bir şey yapmak.'),
+        ],
+        avoid: [
+          t('A choice in a form that can stay folded away: use Select.', 'Bir formda, katlanıp gizli kalabilecek bir seçim: Select kullan.'),
+          t('Things inside things: use Tree View.', 'İç içe şeyler: Tree View kullan.'),
+          t('Actions rather than a choice: use Menu.', 'Seçim değil eylemler: Menu kullan.'),
+        ],
+      },
+      { type: 'install', item: 'listbox' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the keys, the ranges, typing to an option, focus, the form, ARIA) comes from UI SDK\'s Listbox, so Listbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tuşlar, aralıklar, yazarak bir seçeneğe gitme, odak, form, ARIA) UI SDK\'nın Listbox\'ından gelir; bu yüzden Listbox `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
+
+const [folder, setFolder] = useState<string | null>('inbox')
+
+<GlassListbox
+  aria-label="Folders"
+  options={[
+    { value: 'inbox', label: 'Inbox', icon: <InboxIcon />, trailing: 12 },
+    { value: 'drafts', label: 'Drafts', icon: <PencilIcon />, trailing: 3 },
+    { value: 'sent', label: 'Sent', icon: <SentIcon /> },
+  ]}
+  value={folder}
+  onValueChange={setFolder}
+  className="h-80 w-64"
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is a plain panel, since it is mostly read. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.',
+          'Düz bir paneldir, çünkü en çok okunur. Vurgu, seçtiğin satıra kayan, onu birkaç piksel geçip oturan tek bir düz elemandır; bir ok tuşu basılı tutulursa seçimin ardından acele eder. Aynı `group` seçenekleri onun adının altında durur ve onlar kayarken ad göz önünde kalır: listeye bir yükseklik ver, `h-80` ya da `max-h-80`.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-listbox-multiple', title: t('Several at once', 'Aynı anda birkaçı') },
+      {
+        type: 'p',
+        text: t(
+          'With `multiple` it works as a file list does: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it, and rows next to each other are one shape. On a touch screen a tap adds and takes away. For a list to tick, `activation="manual"` does that with every press, and the arrow keys only move.',
+          '`multiple` ile bir dosya listesi gibi çalışır: bir basış yalnız onu alır, ⌘ ya da Ctrl ekler ve çıkarır, Shift oraya kadar hepsini alır; yan yana satırlar tek bir şekil olur. Dokunmatik ekranda her dokunuş ekler ve çıkarır. İşaretlenecek bir liste için `activation="manual"` bunu her basışta yapar, ok tuşları yalnızca gezer.',
+        ),
+      },
+      { type: 'demo', id: 'glass-listbox-glass', title: t('Over a map', 'Bir haritanın üzerinde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="glass"` is for a list that lies over something: a pane of the glass that everything opening over the page is made of.',
+          '`variant="glass"` bir şeyin üzerinde duran liste içindir: sayfanın üzerinde açılan her şeyin yapıldığı camdan bir levha.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: '{ value; label; description?; icon?; trailing?; group?; disabled? }[]', description: t('The choices, in order. `trailing` is quiet text at the row\'s end: a count, a date.', 'Seçenekler, sırasıyla. `trailing` satırın sonundaki sessiz yazıdır: bir sayı, bir tarih.') },
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('Several can be chosen: the value is then an array.', 'Birden çok seçilebilir: değer o zaman bir dizidir.') },
+          { name: 'value', type: 'string | null, or string[]', description: t('What is chosen (controlled). `null`: nothing.', 'Seçili olan (kontrollü). `null`: hiçbir şey.') },
+          { name: 'defaultValue', type: 'string | null, or string[]', description: t('What is chosen at first, when the list keeps it itself.', 'Liste seçimini kendi tutarken başta seçili olan.') },
+          { name: 'onValueChange', type: '(value) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'activation', type: "'automatic' | 'manual'", default: "'automatic'", description: t('`automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.', '`automatic`: ok tuşları gezerken seçer, `multiple` ile bir basış yalnız onu alır. `manual`: yalnızca gezerler; Space, Enter ya da bir basış seçer, `multiple` ile ekler ya da çıkarır.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.', '32, 40 ya da 48 px satırlar; ikinci satırla 44, 52 ya da 60.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('A panel on the page, or a pane of glass over what lies behind it.', 'Sayfada bir panel ya da arkasındakinin üzerinde camdan bir levha.') },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: t('Shown while there are no options.', 'Hiç seçenek yokken görünür.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It can be moved through and not changed.', 'İçinde gezilir ama değiştirilemez.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without a value.', 'Değer olmadan form gönderilmez.') },
+          { name: 'name', type: 'string', description: t('Submits the value, or each of them, under this name; a GlassField\'s `name` does it too.', 'Değeri ya da her birini formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'className', type: 'string', description: t('On the panel: its width (that of what it stands in by default), its height, its corners.', 'Panelin üzerinde: genişliği (varsayılan, içinde durduğu yerinki), yüksekliği, köşeleri.') },
+          { name: '…', type: 'div props', description: t('Every other native prop goes to the list: `aria-label`, `onDoubleClick`…', 'Diğer her yerel prop listeye gider: `aria-label`, `onDoubleClick`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The WAI-ARIA listbox pattern: a `listbox` of `option`s in named groups. Name it with an `aria-label` or a GlassField\'s label.', 'WAI-ARIA listbox kalıbı: adlandırılmış gruplar içinde `option`lardan oluşan bir `listbox`. Ona `aria-label` ile ya da bir GlassField etiketiyle ad ver.'),
+          t('One tab stop. Arrow keys, Home, End, Page Up and Page Down move, typing goes to the option that begins so, and disabled ones are skipped. With `multiple`, Shift with an arrow key reaches on and ⌘A or Ctrl+A takes all.', 'Tek sekme durağı. Ok tuşları, Home, End, Page Up ve Page Down gezer; yazmak öyle başlayan seçeneğe gider, devre dışı olanlar atlanır. `multiple` ile Shift ve ok tuşu seçimi uzatır, ⌘A ya da Ctrl+A hepsini alır.'),
+          t('What `trailing` holds is only read: put nothing to press in a row.', '`trailing` içindeki yalnızca okunur: bir satıra basılacak bir şey koyma.'),
+          t('With reduced motion the highlight does not travel. Without WebGL2 the glass is a plain frosted panel.', 'Hareketi azalt açıksa vurgu yol almaz. WebGL2 yoksa cam, düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'button-group',
     tempo: true,
     group: 'components',
@@ -4281,6 +4697,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           { name: 'GlassInputGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('32, 40 or 48 px tall, as Input. What is in it follows.', '32, 40 ya da 48 px yükseklik, Input gibi. İçindekiler ona uyar.') },
           { name: 'GlassInputGroup disabled', type: 'boolean', default: 'false', description: t('Turns off the input and every button in it.', 'Input\'u ve içindeki bütün düğmeleri kapatır.') },
           { name: 'GlassInputGroup shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check, as Input does.', 'Değer kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'GlassInputGroup droplet', type: 'object', description: t('A clear button that pinches off the group\'s end as a droplet, as Input\'s: `out` while there is something to clear, and the button\'s own props (`onClick`, an `aria-label`).', 'Grubun ucundan Input\'unki gibi damla olarak kopan bir temizleme butonu: temizlenecek bir şey varken `out`, ve butonun kendi prop\'ları (`onClick`, bir `aria-label`).') },
           { name: 'GlassInputGroup material', type: '\'clear\' | \'tinted\'', default: '\'clear\'', description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
           { name: 'GlassInputGroup surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. Under a menu, the menu\'s own `surface` does.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler. Bir menünün altındaysa menünün `surface`\'i belirler.') },
           { name: 'GlassInputGroup className', type: 'string', description: t('On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem), köşeleri ve renkli cam için `bg-*`\'ı.') },
@@ -5872,6 +6289,16 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.6.0',
+    date: '2026-12-24',
+    title: t('Combobox, Multi Select and Listbox.', 'Combobox, Multi Select ve Listbox.'),
+    changes: [
+      { kind: 'new', page: 'combobox', text: t('Combobox is a field you type in to find one value in a long list: the list swells out of the field, the letters that match stand out, and the options can be fetched as you type. The part that opens a list out of a field, `GlassFieldList`, is yours to build on.', 'Combobox, uzun bir listeden tek bir değer bulmak için içine yazdığın bir alandır: liste alandan şişerek çıkar, eşleşen harfler öne çıkar ve seçenekler yazdıkça getirilebilir. Bir alandan liste çıkaran parça, `GlassFieldList`, üzerine kurman için sende.') },
+      { kind: 'new', page: 'multi-select', text: t('Multi Select collects several values out of a list: they stand in the field as chips, the glass grows by a line when one is full, and the list stays open while you choose. `max` sets a limit, `summary` keeps the field one line tall.', 'Multi Select bir listeden birden çok değer toplar: değerler alanda çip olarak durur, satır dolunca cam bir satır büyür ve sen seçerken liste açık kalır. `max` bir sınır koyar, `summary` alanı tek satır tutar.') },
+      { kind: 'new', page: 'listbox', text: t('Listbox is a list of choices that is always in view, for a sidebar or a two-pane picker: a flat highlight slides to the row you choose, and with `multiple` it works as a file list does.', 'Listbox, bir kenar çubuğu ya da iki bölmeli bir seçici için hep göz önünde duran bir seçenek listesidir: düz bir vurgu seçtiğin satıra kayar, `multiple` ile bir dosya listesi gibi çalışır.') },
+    ],
+  },
   {
     version: '4.5.0',
     date: '2026-12-24',

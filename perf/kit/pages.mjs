@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'multi-select', steps: [tap('input[role=combobox]'), ['wait', 1200], ['type', 'kit'], ['key', 'Enter'], ['wait', 500], ['type', 'sup'], ['key', 'Enter'], ['wait', 700], ['key', 'Escape']], after: 900 },
+  { slug: 'combobox', steps: [tap('input[role=combobox]'), ['wait', 1200], ['type', 'lis'], ['wait', 700], ['key', 'Enter'], ['wait', 900]] },
   { slug: 'empty-state', steps: [tap('button', { text: 'Plan a trip' }), ['wait', 1200]] },
   { slug: 'banner', steps: [tap('button[aria-label="Close"]'), ['wait', 500], tap('button', { text: 'Show the banner again' }), ['wait', 500]] },
   { slug: 'alert', steps: [tap('button', { text: 'Move to 9:55' }), ['wait', 400], tap('button[aria-label="Close"]'), ['wait', 500]] },

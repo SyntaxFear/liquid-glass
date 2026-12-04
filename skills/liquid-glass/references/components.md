@@ -1912,6 +1912,7 @@ The tones are Apple's system colours as a quiet ground, with words dark enough t
 | `onPressedChange` | `(pressed: boolean) => void` | — | Runs with the new state when it is pressed. |
 | `onRemove` | `() => void` | — | Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed. |
 | `removeLabel` | `string` | `'Remove'` | What a screen reader says for that button, before the chip's own words. Write it in the page's language. |
+| `GlassChip tabStop` | `boolean` | `true` | Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or taken away. |
 | `className` | `string` | — | Corners or a colour of your own (`rounded-lg`, `bg-*`). |
 | `GlassChipGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default. |
@@ -4436,6 +4437,619 @@ const popup = useGlassPopup()
 
 Source: https://liquidglass.onemorethink.dev/docs/select
 
+# GlassCombobox
+
+> A field you type in to find one value in a long list. The list swells out of the field's glass, narrows as you write, and the letters that match stand out.
+
+```tsx
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const airports = [
+  { value: 'AMS', label: 'Amsterdam', description: 'AMS, Schiphol' },
+  { value: 'ATH', label: 'Athens', description: 'ATH, Eleftherios Venizelos' },
+  { value: 'BCN', label: 'Barcelona', description: 'BCN, El Prat' },
+  { value: 'CPH', label: 'Copenhagen', description: 'CPH, Kastrup' },
+  { value: 'DUB', label: 'Dublin', description: 'DUB, Collinstown' },
+  { value: 'IST', label: 'İstanbul', description: 'IST, Arnavutköy' },
+  { value: 'LIS', label: 'Lisbon', description: 'LIS, Humberto Delgado' },
+  { value: 'OSL', label: 'Oslo', description: 'OSL, Gardermoen' },
+  { value: 'TBS', label: 'Tbilisi', description: 'TBS, Shota Rustaveli' },
+  { value: 'VIE', label: 'Vienna', description: 'VIE, Schwechat' },
+]
+
+const COLS = 13
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press the field and the whole list swells out of it. Type "lis": the letters that match stand
+// out, in a name or in the line under it, and Enter takes the first. The cross that has pinched off
+// the field's end empties it.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[30rem] w-full max-w-xl items-start justify-center pt-8">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassField name="to" className="w-72">
+        <GlassFieldLabel>Flying to</GlassFieldLabel>
+        <GlassCombobox size="lg" options={airports} placeholder="City or airport" empty="No airport found" clearLabel="Clear airport" className="w-full" />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- One value out of many that people know by name: a city, a person, a product.
+- Options that live on a server and are fetched as you type: `loadOptions`.
+- A list that is nearly complete, where a word of one's own must be possible: `allowCustom`.
+
+**Not for**
+
+- A dozen options or fewer: use Select, which needs no keyboard.
+- Several values at once: use Multi Select.
+- Finding a thing to open rather than a value to keep: use Search.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/combobox.json
+```
+
+> The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK's Combobox, so Combobox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const [airport, setAirport] = useState<string | null>(null)
+
+<GlassField name="to">
+  <GlassFieldLabel>Flying to</GlassFieldLabel>
+  <GlassCombobox
+    options={[
+      { value: 'LIS', label: 'Lisbon', description: 'LIS, Humberto Delgado' },
+      { value: 'OSL', label: 'Oslo', description: 'OSL, Gardermoen' },
+    ]}
+    value={airport}
+    onValueChange={setAirport}
+    placeholder="City or airport"
+    className="w-full"
+  />
+</GlassField>
+```
+
+The glass, the text and the sizes are Input's, and so is the clear button, a droplet that pinches off the field's end while there is text. The list is Select's: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser's language. Text that nobody chose goes back to the last choice when the field is left.
+
+## Examples
+
+### Fetched as you type
+
+```tsx
+import { useState } from 'react'
+
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const people = [
+  { id: 'ana', name: 'Ana Beridze', role: 'Guide, Kakheti' },
+  { id: 'diego', name: 'Diego Morales', role: 'Driver' },
+  { id: 'lena', name: 'Lena Fischer', role: 'Bookings' },
+  { id: 'mei', name: 'Mei Chen', role: 'Guide, Svaneti' },
+  { id: 'omar', name: 'Omar Haddad', role: 'Accounts' },
+  { id: 'priya', name: 'Priya Nair', role: 'Bookings' },
+  { id: 'tariq', name: 'Tariq Aziz', role: 'Driver' },
+]
+
+/** Stands in for your server: it takes a moment, and can be out of reach. */
+function findPeople(query: string, signal: AbortSignal, online: boolean) {
+  return new Promise<typeof people>((resolve, reject) => {
+    const timer = setTimeout(() => (online ? resolve(people.filter((p) => `${p.name} ${p.role}`.toLowerCase().includes(query.toLowerCase()))) : reject(new Error('offline'))), 700)
+    signal.addEventListener('abort', () => clearTimeout(timer))
+  })
+}
+
+// The people are asked for as you type. Turn the connection off and type again: the list says that
+// it failed and offers to try again, with a press on Retry or with Enter.
+export default function Demo() {
+  const [online, setOnline] = useState(true)
+  return (
+    <div className="flex h-[30rem] w-72 max-w-full flex-col gap-6">
+      <Switch label="Connection" checked={online} onChange={setOnline} />
+      <GlassField name="contact">
+        <GlassFieldLabel>Who to ask</GlassFieldLabel>
+        <GlassCombobox
+          placeholder="Search the team"
+          loadOptions={async (query, signal) => {
+            const found = await findPeople(query, signal, online)
+            return found.map((p) => ({ value: p.id, label: p.name, description: p.role, icon: <GlassAvatar size="sm" name={p.name} aria-hidden /> }))
+          }}
+          empty="Nobody by that name"
+          errorLabel="No connection"
+          className="w-full"
+        />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+`loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.
+
+### A word of your own
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Airplane01Icon, BedIcon, Bus01Icon, Coffee01Icon, FuelStationIcon, PencilEdit02Icon, Restaurant01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+
+const known = [
+  { value: 'flights', label: 'Flights', icon: <HugeiconsIcon icon={Airplane01Icon} />, group: 'On the way' },
+  { value: 'fuel', label: 'Fuel', icon: <HugeiconsIcon icon={FuelStationIcon} />, group: 'On the way' },
+  { value: 'transfer', label: 'Transfer', icon: <HugeiconsIcon icon={Bus01Icon} />, group: 'On the way' },
+  { value: 'coffee', label: 'Coffee', icon: <HugeiconsIcon icon={Coffee01Icon} />, group: 'There' },
+  { value: 'dinner', label: 'Dinner', icon: <HugeiconsIcon icon={Restaurant01Icon} />, group: 'There' },
+  { value: 'hotel', label: 'Hotel', icon: <HugeiconsIcon icon={BedIcon} />, group: 'There' },
+  { value: 'tickets', label: 'Tickets', icon: <HugeiconsIcon icon={Ticket01Icon} />, group: 'There', disabled: true },
+]
+
+// Type a word that is not in the list, "Parking": the row at its end takes it as it is. Put it
+// among the options, and it is there the next time.
+export default function Demo() {
+  const [value, setValue] = useState<string | null>('hotel')
+  const [own, setOwn] = useState<string[]>([])
+  const options = [...known, ...own.map((word) => ({ value: word, label: word, icon: <HugeiconsIcon icon={PencilEdit02Icon} />, group: 'Yours' }))]
+  return (
+    <div className="flex h-[28rem] w-full items-start justify-center">
+      <GlassCombobox
+        aria-label="Kind of expense"
+        options={options}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next)
+          if (next && !options.some((o) => o.value === next)) setOwn([...own, next])
+        }}
+        allowCustom
+        placeholder="Kind of expense"
+      />
+    </div>
+  )
+}
+```
+
+With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. The icon of what is chosen stands in the field.
+
+## Your own field with a list
+
+What opens the list out of a field ships with it: `GlassFieldList` goes around a `GlassInputGroup`, inside UI SDK's Combobox, and `useFieldOptions` turns options, or a function that fetches them, into what the two take.
+
+```tsx
+import { Combobox, ComboboxInput } from '@ui-sdk/react/combobox'
+import { GlassFieldList, useFieldOptions } from '@/components/liquid-glass/glass-field-list'
+import { GlassInputGroup, GlassInputGroupText, INPUT_TEXT } from '@/components/liquid-glass/glass-input-group'
+
+const list = useFieldOptions(options, loadOptions)
+
+<Combobox {...list.root} name="ticker">
+  <GlassFieldList query={list.query} onRetry={list.reload}>
+    <GlassInputGroup {...list.field}>
+      <GlassInputGroupText>NYSE</GlassInputGroupText>
+      <ComboboxInput {...list.input} aria-label="Ticker" className={`h-full flex-1 ${INPUT_TEXT}`} />
+    </GlassInputGroup>
+  </GlassFieldList>
+</Combobox>
+```
+
+- `first` and `last` are rows of your own among the options (UI SDK's select-all and create parts, with the class `LIST_ROW`); `header` and `footer` stand still over and under them.
+- `parts` puts it on another list of UI SDK's: Select, for a button in the field that opens it, or TriggerMenu, for @ and / in a text.
+- `side="top"` opens it over the field, for a box at the bottom of the screen.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `{ value; label; description?; icon?; group?; keywords?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
+| `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. |
+| `value` | `string \| null` | — | The chosen value (controlled). `null`: none. |
+| `defaultValue` | `string \| null` | — | The value chosen at first, when the field keeps it itself. |
+| `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, `null` when it is cleared. |
+| `allowCustom` | `boolean` | `false` | A row at the end takes the text as it is, when no option has that name. |
+| `customLabel` | `(text: string) => string` | `'Add “…”'` | The words of that row. |
+| `start` | `ReactNode` | — | An icon before the text. The chosen option's own takes its place. |
+| `clearable` | `boolean` | `true` | A clear button that pinches off the field's end while there is text. |
+| `clearLabel` | `string` | `'Clear'` | The clear button's accessible name. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches. |
+| `loadingLabel` | `string` | `'Loading'` | Beside the spinner while options are fetched. |
+| `errorLabel` | `string` | `'Could not load'` | What the list says when fetching them failed. |
+| `retryLabel` | `string` | `'Retry'` | The button that asks again. |
+| `announcement` | `(change) => string \| null` | — | What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `readOnly` | `boolean` | `false` | It keeps its value and does not open. |
+| `required` | `boolean` | `false` | The form is not sent without a value. |
+| `name` | `string` | — | Submits the value under this name; a GlassField's `name` does it too. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the field is made of, as on Input; the list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the glass: its width (18rem by default) and its corners. |
+| `inputClassName` | `string` | — | On the native input inside. |
+| `…` | `input props` | — | Every other native prop goes to the input: `placeholder`, `aria-label`, `autoFocus`, `onBlur`… |
+
+## Accessibility
+
+- The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField's label or an `aria-label`.
+- ↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted option, Escape shuts the list and puts the last choice back, Tab moves on. Disabled options are skipped.
+- How many options are left, that nothing matches, and that fetching failed are announced; after a failure, Enter asks again.
+- With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.
+
+Source: https://liquidglass.onemorethink.dev/docs/combobox
+
+# GlassMultiSelect
+
+> A field that collects several values out of a list. Each one becomes a chip before the caret, and when a line is full the glass grows down by another.
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+
+const teams = ['Bookings', 'Design', 'Drivers', 'Finance', 'Guides', 'Kitchen', 'Legal', 'Support'].map((label) => ({ value: label.toLowerCase(), label }))
+
+const COLS = 13
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press the field and choose a few: each one becomes a chip, and when a line is full the glass grows
+// by another. Then press Backspace: the last chip turns blue, and a second press takes it away.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[34rem] w-full max-w-xl items-start justify-center pt-8">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassField name="share" className="w-80">
+        <GlassFieldLabel>Share with</GlassFieldLabel>
+        <GlassMultiSelect options={teams} defaultValue={['bookings', 'guides']} placeholder="Add teams" selectAll className="w-full" />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Several values out of a known list: teams, languages, stops of a trip.
+- A filter in a narrow row, with `summary`: a count in place of the chips.
+
+**Not for**
+
+- One value: use Combobox, or Select for a short list.
+- Words that are in no list: use Tags Input.
+- A few choices that fit on the page: use Checkbox or a row of Chips.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/multi-select.json
+```
+
+> The behaviour (the values, the keys of the list and of the chips, the form, positioning, ARIA) comes from UI SDK's Combobox, so Multi Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+
+const [teams, setTeams] = useState<string[]>(['guides'])
+
+<GlassField name="teams">
+  <GlassFieldLabel>Share with</GlassFieldLabel>
+  <GlassMultiSelect
+    options={[
+      { value: 'bookings', label: 'Bookings' },
+      { value: 'guides', label: 'Guides' },
+      { value: 'support', label: 'Support' },
+    ]}
+    value={teams}
+    onValueChange={setTeams}
+    placeholder="Add teams"
+    selectAll
+    className="w-full"
+  />
+</GlassField>
+```
+
+It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.
+
+## Examples
+
+### A limit, and a count
+
+```tsx
+import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+
+const stops = [
+  { value: 'kazbegi', label: 'Kazbegi', description: 'Mountains, 3 h' },
+  { value: 'kutaisi', label: 'Kutaisi', description: 'Old town, 3 h' },
+  { value: 'mestia', label: 'Mestia', description: 'Towers, 8 h' },
+  { value: 'sighnaghi', label: 'Sighnaghi', description: 'Vineyards, 2 h' },
+  { value: 'batumi', label: 'Batumi', description: 'Sea, 6 h' },
+]
+const languages = ['Arabic', 'English', 'French', 'Georgian', 'German', 'Hindi', 'Japanese', 'Spanish', 'Turkish'].map((label) => ({ value: label, label }))
+
+// Three stops are the most: choose a third, and the others dim while the list says why. The second
+// field never grows: in place of the chips it says how many are chosen.
+export default function Demo() {
+  return (
+    <div className="flex h-[32rem] w-80 max-w-full flex-col gap-6">
+      <GlassField name="stops">
+        <GlassFieldLabel>Stops</GlassFieldLabel>
+        <GlassMultiSelect options={stops} defaultValue={['kazbegi', 'sighnaghi']} max={3} maxLabel={(max) => `A week has room for ${max}`} placeholder="Add a stop" className="w-full" />
+      </GlassField>
+      <GlassField name="languages">
+        <GlassFieldLabel>Languages of the guide</GlassFieldLabel>
+        <GlassMultiSelect options={languages} defaultValue={['English', 'Georgian', 'Turkish']} summary={(count) => `${count} ${count === 1 ? 'language' : 'languages'}`} placeholder="Any" className="w-full" />
+        <GlassFieldHint>One of them is enough.</GlassFieldHint>
+      </GlassField>
+    </div>
+  )
+}
+```
+
+`max` stops at a number: the other rows dim and the list says why, in the words of `maxLabel`. `summary` keeps the field one line tall for good, with a count in place of the chips: use it where a field that grows would push the page about.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `{ value; label; description?; icon?; group?; keywords?; disabled? }[]` | — | The choices, in order, as on Combobox. An option's icon stands in its chip too. |
+| `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed, as on Combobox. |
+| `value` | `string[]` | — | The chosen values (controlled), in the order they were chosen. |
+| `defaultValue` | `string[]` | — | The values chosen at first, when the field keeps them itself. |
+| `onValueChange` | `(value: string[]) => void` | — | Called with the new values. |
+| `selectAll` | `boolean` | `false` | A row over the options that takes them all, or those that match, and gives them back. |
+| `selectAllLabel` | `string` | `'Select all'` | The words of that row. |
+| `max` | `number` | — | How many can be chosen at most. |
+| `maxLabel` | `(max: number) => string` | `'No more than …'` | What the list says once they are. |
+| `summary` | `boolean \| ((count: number) => string)` | `false` | One line of text in place of the chips. `true` says `3 selected`; a function says it in your words. |
+| `removeLabel` | `string` | `'Remove'` | What a screen reader says for a chip's button, before the chip's own words. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches. |
+| `loadingLabel` | `string` | `'Loading'` | Beside the spinner while options are fetched. |
+| `errorLabel` | `string` | `'Could not load'` | What the list says when fetching them failed. |
+| `retryLabel` | `string` | `'Retry'` | The button that asks again. |
+| `announcement` | `(change) => string \| null` | — | What a screen reader hears as the list changes and a chip goes, in your language; UI SDK's own option. Default its English words. |
+| `placeholder` | `string` | — | Shown while nothing is chosen. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | One line is 32, 40 or 48 px tall, as Input; the chips follow. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `readOnly` | `boolean` | `false` | It keeps its values and does not open. |
+| `required` | `boolean` | `false` | The form is not sent without a value. |
+| `name` | `string` | — | Submits each value under this name; a GlassField's `name` does it too. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the glass: its width (18rem by default) and its corners. |
+| `inputClassName` | `string` | — | On the native input inside. |
+| `…` | `input props` | — | Every other native prop goes to the input: `aria-label`, `autoFocus`, `onBlur`… |
+
+## Accessibility
+
+- A combobox whose `listbox` takes several, named by a GlassField's label or an `aria-label`; each row says whether it is taken.
+- ↓ and ↑ move through the list, Enter takes the highlighted row or gives it back, Escape shuts the list. ← from the start of the field goes to the chips, where Delete removes the one it is on; in right-to-left text it is →.
+- The field is one tab stop however many chips it holds. The chip that Backspace marks is announced before it goes.
+- With reduced motion the glass has its new line at once and chips come and go where they stand; without WebGL2 it is a plain frosted field and list.
+
+Source: https://liquidglass.onemorethink.dev/docs/multi-select
+
+# GlassListbox
+
+> A list of choices that is always in view: the folders of a sidebar, the two panes of a picker. A flat highlight lies on the chosen row and slides to the next one.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, Delete02Icon, InboxIcon, PencilEdit02Icon, SentIcon } from '@hugeicons/core-free-icons'
+
+import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
+
+const folders = [
+  { value: 'inbox', label: 'Inbox', icon: <HugeiconsIcon icon={InboxIcon} />, trailing: 12, group: 'Mail' },
+  { value: 'drafts', label: 'Drafts', icon: <HugeiconsIcon icon={PencilEdit02Icon} />, trailing: 3, group: 'Mail' },
+  { value: 'sent', label: 'Sent', icon: <HugeiconsIcon icon={SentIcon} />, group: 'Mail' },
+  { value: 'archive', label: 'Archive', icon: <HugeiconsIcon icon={ArchiveIcon} />, group: 'Mail' },
+  { value: 'trash', label: 'Trash', icon: <HugeiconsIcon icon={Delete02Icon} />, group: 'Mail' },
+  { value: 'family', label: 'Family', group: 'Labels' },
+  { value: 'invoices', label: 'Invoices', trailing: 1, group: 'Labels' },
+  { value: 'school', label: 'School', group: 'Labels' },
+  { value: 'trips', label: 'Trips', trailing: 4, group: 'Labels' },
+]
+
+// Press another folder: the highlight slides over to it. From the keyboard, the arrow keys choose as
+// they go, and typing "tr" goes to Trash. Scroll, and the name of the group stays in sight.
+export default function Demo() {
+  return <GlassListbox aria-label="Folders" options={folders} defaultValue="inbox" className="h-72 w-64" />
+}
+```
+
+**Use it for**
+
+- A choice that decides what the rest of the screen shows: a folder, a chapter, a conversation.
+- Picking several rows as in a file list, to do something with them.
+
+**Not for**
+
+- A choice in a form that can stay folded away: use Select.
+- Things inside things: use Tree View.
+- Actions rather than a choice: use Menu.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/listbox.json
+```
+
+> The behaviour (the keys, the ranges, typing to an option, focus, the form, ARIA) comes from UI SDK's Listbox, so Listbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
+
+const [folder, setFolder] = useState<string | null>('inbox')
+
+<GlassListbox
+  aria-label="Folders"
+  options={[
+    { value: 'inbox', label: 'Inbox', icon: <InboxIcon />, trailing: 12 },
+    { value: 'drafts', label: 'Drafts', icon: <PencilIcon />, trailing: 3 },
+    { value: 'sent', label: 'Sent', icon: <SentIcon /> },
+  ]}
+  value={folder}
+  onValueChange={setFolder}
+  className="h-80 w-64"
+/>
+```
+
+It is a plain panel, since it is mostly read. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.
+
+## Examples
+
+### Several at once
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
+
+const columns = ['Arrival', 'Departure', 'Driver', 'Group size', 'Guide', 'Hotel', 'Language', 'Price', 'Status'].map((label) => ({ value: label, label }))
+
+// Choose as in a file list: a press takes one, ⌘ or Ctrl adds, Shift takes all up to it (on a touch
+// screen a tap adds). Then send them over to the other side.
+export default function Demo() {
+  const [shown, setShown] = useState(['Arrival', 'Guide', 'Status'])
+  const [picked, setPicked] = useState<string[]>([])
+  const inTable = picked.filter((c) => shown.includes(c))
+  const outside = picked.filter((c) => !shown.includes(c))
+  const pane = (label: string, own: typeof columns, chosen: string[]) => (
+    <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-1">
+      <span className="px-5 text-sm font-medium text-neutral-900 dark:text-white">{label}</span>
+      <GlassListbox aria-label={label} multiple options={own} value={chosen} onValueChange={setPicked} className="h-52 sm:h-72" />
+    </div>
+  )
+  return (
+    <div className="flex w-full max-w-lg flex-col items-center gap-3 sm:flex-row">
+      {pane('Columns', columns.filter((c) => !shown.includes(c.value)), outside)}
+      <div className="flex gap-2 sm:flex-col">
+        <GlassButton aria-label="Show in the table" disabled={!outside.length} onClick={() => setShown([...shown, ...outside])} className="w-10 px-0!">
+          <HugeiconsIcon icon={ArrowRight02Icon} className="max-sm:rotate-90 rtl:sm:-scale-x-100" />
+        </GlassButton>
+        <GlassButton aria-label="Take out of the table" disabled={!inTable.length} onClick={() => setShown(shown.filter((c) => !inTable.includes(c)))} className="w-10 px-0!">
+          <HugeiconsIcon icon={ArrowLeft02Icon} className="max-sm:rotate-90 rtl:sm:-scale-x-100" />
+        </GlassButton>
+      </div>
+      {pane('In the table', columns.filter((c) => shown.includes(c.value)), inTable)}
+    </div>
+  )
+}
+```
+
+With `multiple` it works as a file list does: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it, and rows next to each other are one shape. On a touch screen a tap adds and takes away. For a list to tick, `activation="manual"` does that with every press, and the arrow keys only move.
+
+### Over a map
+
+```tsx
+import { useState } from 'react'
+
+import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
+
+const stops = [
+  { value: 'pier', label: 'Pier 7', description: 'Every 15 min', trailing: '4 min', at: 'top-[12%] left-[92%]' },
+  { value: 'market', label: 'Fish market', description: 'Every 15 min', trailing: '9 min', at: 'top-[calc(42%+6px)] left-[91%]' },
+  { value: 'bridge', label: 'Old bridge', description: 'Every 30 min', trailing: '16 min', at: 'top-[78%] left-[calc(58%+6px)]' },
+  { value: 'park', label: 'Botanic park', description: 'Weekends', trailing: '25 min', at: 'top-[90%] left-[24%]' },
+]
+
+// `variant="glass"` for a list that lies over something: a map, here in plain shapes. Choose a stop,
+// and its mark on the map takes the colour.
+export default function Demo() {
+  const [stop, setStop] = useState<string | null>('market')
+  return (
+    <div className="relative isolate h-[26rem] w-full max-w-xl overflow-hidden rounded-3xl bg-sky-200 dark:bg-sky-950">
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <span className="absolute -top-10 -left-10 h-64 w-72 rounded-[64px] bg-lime-100 dark:bg-emerald-950" />
+        <span className="absolute top-1/2 left-10 h-72 w-80 rounded-[72px] bg-lime-100 dark:bg-emerald-950" />
+        <span className="absolute top-0 left-[58%] h-full w-3 bg-white dark:bg-sky-900" />
+        <span className="absolute top-[42%] left-0 h-3 w-full bg-white dark:bg-sky-900" />
+        <span className="absolute top-16 left-20 size-24 rounded-full bg-orange-300 dark:bg-orange-800" />
+        <span className="absolute top-72 left-32 h-10 w-40 rounded-xl bg-rose-300 dark:bg-rose-900" />
+        {stops.map(({ value, at }) => (
+          <span key={value} className={`absolute size-5 -translate-1/2 rounded-full border-4 border-white transition-colors duration-150 ${at} ${value === stop ? 'bg-[#1e6ef4]' : 'bg-neutral-500'}`} />
+        ))}
+      </div>
+      <GlassListbox aria-label="Stops" variant="glass" options={stops} value={stop} onValueChange={setStop} className="absolute top-6 left-6 w-64" />
+    </div>
+  )
+}
+```
+
+`variant="glass"` is for a list that lies over something: a pane of the glass that everything opening over the page is made of.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `{ value; label; description?; icon?; trailing?; group?; disabled? }[]` | — | The choices, in order. `trailing` is quiet text at the row's end: a count, a date. |
+| `multiple` | `boolean` | `false` | Several can be chosen: the value is then an array. |
+| `value` | `string \| null, or string[]` | — | What is chosen (controlled). `null`: nothing. |
+| `defaultValue` | `string \| null, or string[]` | — | What is chosen at first, when the list keeps it itself. |
+| `onValueChange` | `(value) => void` | — | Called with the new value. |
+| `activation` | `'automatic' \| 'manual'` | `'automatic'` | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel on the page, or a pane of glass over what lies behind it. |
+| `empty` | `ReactNode` | `'Nothing here'` | Shown while there are no options. |
+| `disabled` | `boolean` | `false` | Dimmed and not interactive. |
+| `readOnly` | `boolean` | `false` | It can be moved through and not changed. |
+| `required` | `boolean` | `false` | The form is not sent without a value. |
+| `name` | `string` | — | Submits the value, or each of them, under this name; a GlassField's `name` does it too. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `className` | `string` | — | On the panel: its width (that of what it stands in by default), its height, its corners. |
+| `…` | `div props` | — | Every other native prop goes to the list: `aria-label`, `onDoubleClick`… |
+
+## Accessibility
+
+- The WAI-ARIA listbox pattern: a `listbox` of `option`s in named groups. Name it with an `aria-label` or a GlassField's label.
+- One tab stop. Arrow keys, Home, End, Page Up and Page Down move, typing goes to the option that begins so, and disabled ones are skipped. With `multiple`, Shift with an arrow key reaches on and ⌘A or Ctrl+A takes all.
+- What `trailing` holds is only read: put nothing to press in a row.
+- With reduced motion the highlight does not travel. Without WebGL2 the glass is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/listbox
+
 # GlassButtonGroup
 
 > Related actions in one body of glass. The buttons share a single lens: point at any of them and the whole body swells.
@@ -6362,6 +6976,7 @@ With `GlassInputGroupTextarea` in place of the input, what comes after it stands
 | `GlassInputGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. What is in it follows. |
 | `GlassInputGroup disabled` | `boolean` | `false` | Turns off the input and every button in it. |
 | `GlassInputGroup shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
+| `GlassInputGroup droplet` | `object` | — | A clear button that pinches off the group's end as a droplet, as Input's: `out` while there is something to clear, and the button's own props (`onClick`, an `aria-label`). |
 | `GlassInputGroup material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
 | `GlassInputGroup surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. Under a menu, the menu's own `surface` does. |
 | `GlassInputGroup className` | `string` | — | On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`. |

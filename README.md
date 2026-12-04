@@ -70,6 +70,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Warn | `GlassAlert` | A message that stays on the page where it matters, in one of five tones with its mark and its actions. Closed, it folds away and what is under it moves up. `variant="glass"` is for over a picture. |
 | Announce | `GlassBanner` | One line for everybody across the top or the foot of the page, in frosted glass or one flat colour. It takes its own 44 px, stays as the page scrolls, remembers being closed (`storageKey`) and lets several `messages` take turns. |
 | Invite | `GlassEmptyState` | Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats, a few words, a main button and a quiet one. `size="sm"` is plain, for a table or a list. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Pick | `GlassCombobox` | A field you type in to find one value in a long list, which swells out of the field and narrows as you write; options can be fetched as you type. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Collect | `GlassMultiSelect` | A field that collects several values out of a list: each becomes a chip, the glass grows line by line, and the list stays open while you choose. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| List | `GlassListbox` | A list of choices that is always in view, one or several, whose flat highlight slides to the row you choose; `variant="glass"` over a map or a picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
