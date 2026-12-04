@@ -1,0 +1,835 @@
+'use client'
+
+// Things put in order by hand, without a look: what a press, a held finger or a key lifts, how it goes
+// after the hand, how the others make room for it, what scrolls at an edge, and how it lands. Used by
+// GlassSortableList (glass-sortable-list.tsx, which draws the rows and the glass) and by GlassKanban;
+// a component with a look of its own can stand on it too.
+//
+//   const [sortable] = useState(() => createSortable(() => does.current))
+//   useLayoutEffect(() => sortable.join('todo', list.current!, () => ({ layout: 'vertical' })), [])
+//   <ul ref={list} onPointerDown={(e) => sortable.press('todo', e)} onClick={(e) => sortable.click('todo', e)}>
+//     <li data-sortable-row="milk"><div>Milk <button data-sortable-handle /></div></li>
+//   </ul>
+//
+// What it asks of the page: the list is a flex box or a grid; its rows are its children, marked with
+// their value; the first element in a row is its face, as large as the row, and the face is what rises.
+// While one is lifted, its row stays behind as the room it would land in (`data-sortable-room`), and the
+// face (`data-lifted`) goes into the browser's top layer, so that no box it is in can cut it. The rows are
+// really laid out in their new order (CSS `order`), whatever their sizes, and slide there from where they
+// were; React is told once, when the row is let go. Around a change of the rows call `note` just before
+// React makes it and `settle` just after: rows slide then too, whoever changed them.
+//
+// It writes on the elements on the glass engine's frame (`engine.drive`), so that glass under the face
+// (`pane`) is drawn where the face is on that same frame. It renders nothing.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
+
+/** A place in a list, counted without the one that is moving: from 0. */
+export type SortablePlace = { list: string; index: number }
+export type SortableLayout = 'vertical' | 'horizontal' | 'grid'
+
+/** What the one who draws the rows is told, and what it gives. Read anew each time. */
+export type SortableDoes = {
+  /** One is lifted. What is to go under it (`pane`) is there when this returns. */
+  onLift?: (value: string, at: SortablePlace) => void
+  /** It would land somewhere else now. */
+  onOver?: (value: string, to: SortablePlace) => void
+  /** It was let go: put it there. (`to` is `from` where it did not move.) Rows that are not changed within a tenth of a second go back. */
+  onDrop: (value: string, to: SortablePlace, from: SortablePlace) => void
+  /** It was put back. */
+  onCancel?: (value: string, at: SortablePlace) => void
+  /** It has landed, and nothing is lifted any more. */
+  onRest?: () => void
+  /** An element that goes along under the lifted one, as large and as round: the glass. */
+  pane?: () => HTMLElement | null
+  /** How far it leans with its speed, in degrees. Default 0. */
+  tilt?: number
+}
+
+/** How a list is made. Read anew each time. */
+export type SortableHow = {
+  layout: SortableLayout
+  /** Only what is marked `data-sortable-handle` lifts a row. Without it the whole row does, but for the controls in it. */
+  handle?: boolean
+  /** Nothing in it can be lifted, and nothing can be put in it. */
+  disabled?: boolean
+}
+
+type Point = { x: number; y: number }
+type Slide = { x: Spring; y: Spring }
+/** Where a row is laid out, from the start of what the list holds. */
+type Spot = Point & { w: number; h: number }
+type List = { name: string; el: HTMLElement; how: () => SortableHow; rows: HTMLElement[]; spots: Map<HTMLElement, Spot>; was?: Map<HTMLElement, Spot> }
+type Press = Pick<PointerEvent, 'target' | 'button' | 'isPrimary' | 'pointerId' | 'pointerType' | 'clientX' | 'clientY' | 'defaultPrevented'>
+
+type Hand = {
+  value: string
+  row: HTMLElement
+  face: HTMLElement
+  home: List
+  from: number
+  /** Where it would land. */
+  list: List
+  index: number
+  /** What keeps that place in a list that is not its own. */
+  stand: HTMLElement | null
+  size: { w: number; h: number }
+  /** Who holds it; nobody once it is let go. */
+  by: 'pointer' | 'keys' | null
+  /** It was lifted by the keys: the focus goes where it goes. */
+  led: boolean
+  /** The pointer, how far inside the face it took it, and whether it has moved since. */
+  pointer: Point
+  grab: Point
+  went: boolean
+  /** Where the face is in the window, as last written, and its speed there (px/s). */
+  at: Point
+  speed: Point
+  /** Let go or led by the keys: how far it still is from its place. */
+  off: Slide
+  /** How high it is (0–1), and how far it leans (degrees). */
+  lift: Spring
+  tilt: Spring
+  /** Let go in a new place: the timer until the rows have to be in their new order. */
+  waits: number
+  /** What scrolls around it, and whether that goes by steps (a box that snaps). */
+  scrollers: { box: HTMLElement; steps: boolean }[]
+}
+
+export type Sortable = {
+  /** A list takes part, under a name that is its own. Returns the way out. */
+  join: (name: string, el: HTMLElement, how: () => SortableHow) => () => void
+  /** The element of a list that takes part. */
+  element: (name: string) => HTMLElement | undefined
+  /** The list's `onPointerDown`. */
+  press: (name: string, event: Press) => void
+  /** The list's `onClick`: Space, Enter or a screen reader's press on a handle lifts the row and lets it go. */
+  click: (name: string, event: Pick<MouseEvent, 'target' | 'detail' | 'defaultPrevented'>) => void
+  /** Just before the rows change on the page, and just after. */
+  note: () => void
+  settle: () => void
+}
+
+/** How the face rises: 2% larger. */
+const RISE = 0.02
+/** A mouse has gone this far (px) before a whole row comes along: a click stays a click. A finger rests this long (ms), and may tremble this much (px): one that goes further scrolls. */
+const START = { mouse: 4, finger: 10, hold: 200 }
+/** This near an edge (px, a quarter of a small box at most) what is there scrolls, at most this fast (px/s). */
+const SCROLL = { edge: 56, speed: 1100 }
+/** What snaps goes one step after another there: the first after this long (ms), the next after a longer while. */
+const STEP = { first: 250, next: 900 }
+/** The keys keep a row at least this far inside what scrolls (px). */
+const INSIDE = 6
+/** How far past the ends of its list a row can be pulled where there is no other list (px). */
+const BAND = 24
+/** Let go, it comes down once it is this near its place (px): over the others, not among them. */
+const DOWN = 24
+/** The speed at which it leans as far as it may (px/s). */
+const LEAN = 900
+/** The glass takes a new picture of what is under it at most this often (ms) while that moves: under its frost no more is seen. */
+const PICTURE = 32
+
+const HANDLE = '[data-sortable-handle]'
+const CONTROL = 'button,input,select,textarea,summary,[contenteditable],[role=button],[role=slider],[role=switch],[role=checkbox]'
+
+/** What the browser gives an element in its top layer, taken back: a look of yours still wins. Render it once (React 19 keeps one of a kind). */
+export const SORTABLE_CSS = '@layer components{:where([data-sortable-row]>[popover]){overflow:visible;padding:0;border-width:0;color:inherit;background-color:transparent}}'
+
+const rowsOf = (list: List) => ([...list.el.children] as HTMLElement[]).filter((row) => row.dataset.sortableRow !== undefined)
+const spring = (): Spring => ({ x: 0, v: 0 })
+const slide = (): Slide => ({ x: spring(), y: spring() })
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** To rest: within a tenth of a px and nearly still, it is there. (The spring's own tail runs on for a second.) */
+const toRest = (s: Spring, how: { omega: number; zeta: number }, dt: number) => {
+  stepSpring(s, 0, how, dt)
+  if (Math.abs(s.x) > 0.1 || Math.abs(s.v) > 4) return true
+  s.x = s.v = 0
+  return false
+}
+
+/** On the engine's frame. raf-ok: without WebGL2 there is no engine and no glass, and the rows still have to get where they are going. */
+const drive = (step: (dt: number) => boolean) => {
+  const engine = getGlassEngine()
+  if (engine) return engine.drive(step)
+  let last = 0
+  let id = requestAnimationFrame(function frame(now) {
+    const goes = step(last ? (now - last) / 1000 : 1 / 60)
+    last = now
+    id = goes ? requestAnimationFrame(frame) : 0
+  })
+  return () => cancelAnimationFrame(id)
+}
+
+/** Into the top layer, at the window's corner: from there it is moved by `translate`. (Where a browser has no popover, it is fixed over the page.) */
+const raise = (el: HTMLElement, { w, h }: { w: number; h: number }) => {
+  el.setAttribute('popover', 'manual')
+  el.setAttribute('data-glass-skip', '')
+  Object.assign(el.style, { position: 'fixed', inset: '0 auto auto 0', margin: '0', width: `${w}px`, height: `${h}px`, zIndex: '50' })
+  if (el.showPopover && !el.matches(':popover-open')) el.showPopover()
+}
+const lower = (el: HTMLElement) => {
+  if (el.hidePopover && el.matches(':popover-open')) el.hidePopover()
+  el.removeAttribute('popover')
+  el.removeAttribute('data-glass-skip')
+  for (const name of ['position', 'inset', 'margin', 'width', 'height', 'z-index', 'translate', 'scale', 'rotate']) el.style.removeProperty(name)
+}
+
+/** What scrolls around a list: itself, the boxes it is in, the page. */
+const scrollersOf = (el: HTMLElement) => {
+  const boxes: HTMLElement[] = []
+  for (let box: HTMLElement | null = el; box && box !== document.body; box = box.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(box)
+    if (/auto|scroll/.test(overflowX + overflowY)) boxes.push(box)
+  }
+  return [...boxes, document.scrollingElement as HTMLElement]
+}
+/** How hard an edge pulls at a point between two: −1 to 1. */
+const pull = (at: number, from: number, to: number) => {
+  const edge = Math.min(SCROLL.edge, (to - from) / 4)
+  const share = at < from + edge ? (at - from) / edge - 1 : at > to - edge ? 1 - (to - at) / edge : 0
+  return clamp(share, -1, 1) * Math.abs(clamp(share, -1, 1))
+}
+
+export function createSortable(does: () => SortableDoes): Sortable {
+  const lists = new Map<string, List>()
+  /** The rows on their way to their place. */
+  const slides = new Map<HTMLElement, Slide>()
+  /** The boxes that are told so (`lead`), until the row has landed. */
+  const calmed = new Set<HTMLElement>()
+  let hand: Hand | null = null
+  let release: (() => void) | null = null
+  let holding: AbortController | null = null
+  /** What is left of a scroll of less than a px. */
+  const carry = { x: 0, y: 0 }
+  /** When a box that snaps takes its next step; 0 while nothing pulls at it. */
+  let turn = 0
+  /** What is under the glass has moved since its last picture. */
+  let changed = false
+  let pictured = 0
+
+  const run = () => void (release ??= drive(step))
+
+  // ── Where the rows are ──
+
+  const put = (row: HTMLElement, { x, y }: Slide) => (row.style.translate = x.x || y.x ? `${x.x.toFixed(2)}px ${y.x.toFixed(2)}px` : '')
+
+  /** The element that keeps the place it would land in. */
+  const room = (h: Hand) => h.stand ?? h.row
+
+  /** Reads where the rows of a list are laid out, whatever slide they are on. */
+  const measure = (list: List) => {
+    const { el } = list
+    const box = el.getBoundingClientRect()
+    list.rows = rowsOf(list).filter((row) => row !== hand?.row)
+    list.spots = new Map()
+    for (const row of hand?.list === list ? [...list.rows, room(hand)] : list.rows) {
+      const r = row.getBoundingClientRect()
+      const on = slides.get(row)
+      list.spots.set(row, { x: r.left - box.left + el.scrollLeft - (on?.x.x ?? 0), y: r.top - box.top + el.scrollTop - (on?.y.x ?? 0), w: r.width, h: r.height })
+    }
+    return list.spots
+  }
+
+  /** Rows that are laid out elsewhere than they were: they are put back where they were seen, and go from there. */
+  const glide = (list: List, was?: Map<HTMLElement, Spot>) => {
+    const { el } = list
+    const now = measure(list)
+    if (!was || still()) return
+    const box = el.getBoundingClientRect()
+    const seen = ({ y, h }: Spot) => {
+      const top = y + box.top - el.scrollTop
+      return top + h > -innerHeight / 2 && top < innerHeight * 1.5
+    }
+    for (const [row, spot] of now) {
+      const old = was.get(row)
+      if (!old || Math.abs(old.x - spot.x) + Math.abs(old.y - spot.y) < 0.5 || !(seen(old) || seen(spot))) continue
+      const on = slides.get(row) ?? slide()
+      on.x.x += old.x - spot.x
+      on.y.x += old.y - spot.y
+      slides.set(row, on)
+      put(row, on)
+    }
+  }
+
+  /** Where the room is in the window. */
+  const slot = (h: Hand): Point => {
+    const r = room(h).getBoundingClientRect()
+    const on = slides.get(room(h))
+    return { x: r.left - (on?.x.x ?? 0), y: r.top - (on?.y.x ?? 0) }
+  }
+  /** Led by its place and not by a pointer: it goes on from where it is seen. */
+  const rebase = () => {
+    if (!hand || hand.by === 'pointer') return
+    const to = slot(hand)
+    hand.off.x.x = still() ? 0 : hand.at.x - to.x
+    hand.off.y.x = still() ? 0 : hand.at.y - to.y
+  }
+
+  /** Lays a list out with the room where it belongs: what is after it has a higher `order`. (Not a number for each: only those it passes are written.) */
+  const arrange = (list: List) => {
+    const at = hand?.list === list ? hand.index : Infinity
+    const others = rowsOf(list).filter((row) => row !== hand?.row)
+    others.forEach((row, i) => {
+      const order = i < at ? '' : '2'
+      if (row.style.order !== order) row.style.order = order
+    })
+    if (at < Infinity) room(hand!).style.order = '1'
+  }
+
+  /** The row that was lifted keeps its room, in its own list; it gives it up while another list has it. */
+  const keep = (h: Hand, here: boolean) => {
+    const horizontal = h.home.how().layout === 'horizontal'
+    h.row.toggleAttribute('data-sortable-room', here)
+    Object.assign(h.row.style, here ? { position: '', top: '', height: `${h.size.h}px`, width: horizontal ? `${h.size.w}px` : '' } : { position: 'absolute', top: '0', height: '0', width: '0' })
+  }
+  const free = (row: HTMLElement) => {
+    row.removeAttribute('data-sortable-room')
+    for (const name of ['position', 'top', 'height', 'width', 'order']) row.style.removeProperty(name)
+  }
+
+  /** What scrolls around a list is scrolled from here now. (Told not to hold on to a row of its own choice, as Firefox does while rows pass each other.) */
+  const lead = (h: Hand, list: List) => {
+    h.scrollers = scrollersOf(list.el).map((box) => ({ box, steps: getComputedStyle(box).scrollSnapType !== 'none' }))
+    for (const { box } of h.scrollers) {
+      calmed.add(box)
+      box.style.overflowAnchor = 'none'
+    }
+  }
+
+  /** It would land here now: the room goes there, and the rows it passes make way. */
+  const go = (list: List, index: number, tell = true) => {
+    const h = hand!
+    if (list === h.list && index === h.index) return
+    const from = h.list
+    const touched = list === from ? [list] : [from, list]
+    const was = touched.map((one) => measure(one))
+    if (list !== from) {
+      h.stand?.remove()
+      h.stand = null
+      keep(h, list === h.home)
+      if (list !== h.home) {
+        const stand = (h.stand = h.row.cloneNode(false) as HTMLElement)
+        for (const name of ['data-sortable-row', 'id', 'style']) stand.removeAttribute(name)
+        stand.setAttribute('data-sortable-room', '')
+        stand.setAttribute('aria-hidden', 'true')
+        stand.style.height = `${h.size.h}px`
+        if (list.how().layout === 'horizontal') stand.style.width = `${h.size.w}px`
+        list.el.append(stand)
+      }
+      lead(h, list)
+    }
+    h.list = list
+    h.index = index
+    touched.forEach(arrange)
+    touched.forEach((one, i) => glide(one, was[i]))
+    changed = true
+    if (tell) does().onOver?.(h.value, { list: list.name, index })
+  }
+
+  /** The place in a list that is nearest to where the face is held (its corner, in the window). */
+  const nearest = (list: List, { x, y }: Point) => {
+    const h = hand!
+    const { el, rows, spots } = list
+    const { layout } = list.how()
+    const box = el.getBoundingClientRect()
+    const at = { x: x - box.left + el.scrollLeft, y: y - box.top + el.scrollTop }
+    const own = h.list === list ? spots.get(room(h)) : undefined
+    const gap = own ? h.index : rows.length
+    const spot = (i: number) => spots.get(rows[i]) as Spot
+    let best = gap
+    let least = Infinity
+    if (layout === 'grid') {
+      // Cells are where they are, whoever stands in them: the nearest one, by the middles. (Its own is a little nearer than it is, or cells of two sizes would change places for ever.)
+      const far = (to: Spot) => Math.hypot(to.x + to.w / 2 - at.x - h.size.w / 2, to.y + to.h / 2 - at.y - h.size.h / 2)
+      if (own) least = far(own) - 4
+      for (let i = 0; i < rows.length; i++) {
+        const d = far(spot(i))
+        if (d < least) [least, best] = [d, own && i >= gap ? i + 1 : i]
+      }
+      const last = rows.length ? spot(rows.length - 1) : null
+      if (!own && last && best === rows.length - 1 && (at.y > last.y + last.h / 2 || (getComputedStyle(el).direction === 'rtl' ? at.x < last.x : at.x > last.x))) best++
+      return best
+    }
+    // In a row or a column: where its near edge would be in each place. That depends on the sizes alone, not on where the room is now, so it never flickers between two.
+    const across = layout === 'horizontal'
+    const rtl = across && getComputedStyle(el).direction === 'rtl'
+    const size = across ? h.size.w : h.size.h
+    const start = (s: Spot) => (across ? (rtl ? -s.x - s.w : s.x) : s.y)
+    const end = (s: Spot) => start(s) + (across ? s.w : s.h)
+    const edge = across ? (rtl ? -at.x - h.size.w : at.x) : at.y
+    for (let i = 0; i <= rows.length; i++) {
+      const place = i < gap ? start(spot(i)) : i > gap ? end(spot(i - 1)) - size : own ? start(own) : rows.length ? end(spot(i - 1)) : 0
+      const d = Math.abs(place - edge)
+      if (d < least) [least, best] = [d, i]
+    }
+    return best
+  }
+
+  /** The list the pointer is in, or nearest to: one it is beside is further away than one it is past the end of. A list can say how far it reaches (`data-sortable-zone`, on it or around it). */
+  const listAt = ({ x, y }: Point) => {
+    const h = hand!
+    let best = h.list
+    let least = Infinity
+    if (lists.size > 1)
+      for (const list of [h.list, ...lists.values()]) {
+        const { layout, disabled } = list.how()
+        if (disabled) continue
+        const r = (list.el.closest('[data-sortable-zone]') ?? list.el).getBoundingClientRect()
+        const dx = Math.max(r.left - x, 0, x - r.right)
+        const dy = Math.max(r.top - y, 0, y - r.bottom)
+        const far = layout === 'horizontal' ? dx + 4 * dy : 4 * dx + dy
+        if (far < least) [least, best] = [far, list]
+      }
+    return best
+  }
+
+  /** Where the hand has it. In a list on its own it stays in its lane, and past the ends the band holds it. */
+  const held = (h: Hand): Point => {
+    const x = h.pointer.x - h.grab.x
+    const y = h.pointer.y - h.grab.y
+    const { layout } = h.list.how()
+    if (lists.size > 1 || layout === 'grid') return { x, y }
+    const lane = slot(h)
+    const r = h.list.el.getBoundingClientRect()
+    const band = (at: number, from: number, to: number) => (at < from ? from - rubberBand(from - at, BAND) : at > to ? to + rubberBand(at - to, BAND) : at)
+    return layout === 'vertical' ? { x: lane.x, y: band(y, r.top, r.bottom - h.size.h) } : { x: band(x, r.left, r.right - h.size.w), y: lane.y }
+  }
+
+  /** Scrolls what the pointer is at the edge of: the innermost box that still can, each way. */
+  const scroll = (h: Hand, dt: number) => {
+    if (!h.went) return false
+    const { layout } = h.list.how()
+    const free = lists.size > 1 || layout === 'grid'
+    const open = { x: free || layout === 'horizontal', y: free || layout === 'vertical' }
+    let scrolled = false
+    let pulled = false
+    for (const { box, steps } of h.scrollers) {
+      const page = box === document.scrollingElement
+      const r = box.getBoundingClientRect()
+      const way = {
+        x: open.x ? pull(h.pointer.x, page ? 0 : Math.max(0, r.left), page ? innerWidth : Math.min(innerWidth, r.right)) : 0,
+        y: open.y ? pull(h.pointer.y, page ? 0 : Math.max(0, r.top), page ? innerHeight : Math.min(innerHeight, r.bottom)) : 0,
+      }
+      for (const [axis, side, most] of [['x', 'scrollLeft', box.scrollWidth - box.clientWidth], ['y', 'scrollTop', box.scrollHeight - box.clientHeight]] as const) {
+        if (!way[axis] || most < 1) continue
+        if (steps) {
+          // (The browser finds the place it snaps to.)
+          const now = performance.now()
+          turn ||= now + STEP.first
+          if (now >= turn) {
+            box.scrollBy({ [axis === 'x' ? 'left' : 'top']: Math.sign(way[axis]) * 0.8 * (axis === 'x' ? box.clientWidth : box.clientHeight), behavior: still() ? 'instant' : 'smooth' })
+            turn = now + STEP.next
+          }
+          open[axis] = false
+          pulled = scrolled = true
+          continue
+        }
+        carry[axis] += way[axis] * SCROLL.speed * dt
+        const by = Math.trunc(carry[axis])
+        const was = box[side]
+        // (Whole px: a browser may drop the rest. And at once: the page may be told to scroll smoothly.)
+        if (by) box.scrollTo({ [axis === 'x' ? 'left' : 'top']: was + by, behavior: 'instant' })
+        carry[axis] -= by
+        if (by && box[side] === was) continue
+        open[axis] = false
+        scrolled = true
+      }
+    }
+    if (!pulled) turn = 0
+    return scrolled
+  }
+
+  // ── The frame ──
+
+  const write = (h: Hand) => {
+    const pane = does().pane?.()
+    const look = { translate: `${h.at.x.toFixed(2)}px ${h.at.y.toFixed(2)}px`, scale: still() ? '' : (1 + RISE * h.lift.x).toFixed(4), rotate: h.tilt.x ? `${h.tilt.x.toFixed(2)}deg` : '' }
+    Object.assign(h.face.style, look)
+    if (!pane) changed = false
+    if (!pane) return
+    Object.assign(pane.style, look, { opacity: clamp(h.lift.x).toFixed(3) })
+    pane.querySelector('[data-glass-host]')?.dispatchEvent(new Event('glass-measure'))
+    // The rows under the glass have moved, which it cannot know: told that the box it is in has scrolled, it takes a new picture of what is behind it.
+    if (!changed || performance.now() - pictured < PICTURE) return
+    changed = false
+    pictured = performance.now()
+    pane.dispatchEvent(new Event('scroll'))
+  }
+
+  function step(dt: number) {
+    // (Two frames may carry one time, and a speed is a share of it.)
+    const t = clamp(dt, 1e-3, 1 / 30)
+    let moving = false
+    if (hand?.by === 'pointer') {
+      if (scroll(hand, t)) moving = changed = true
+      const at = held(hand)
+      for (const axis of ['x', 'y'] as const) hand.speed[axis] += ((at[axis] - hand.at[axis]) / t - hand.speed[axis]) * Math.min(1, t * 20)
+      hand.at = at
+      const list = listAt(hand.pointer)
+      if (list !== hand.list) measure(list)
+      go(list, nearest(list, at))
+      if (Math.abs(hand.speed.x) + Math.abs(hand.speed.y) > 1) moving = true
+    }
+    for (const [row, on] of slides) {
+      const x = toRest(on.x, SPRINGS.slide, t)
+      const y = toRest(on.y, SPRINGS.slide, t)
+      put(row, on)
+      if (x || y) moving = true
+      else slides.delete(row)
+      changed = true
+    }
+    if (hand) {
+      const h = hand
+      if (h.by !== 'pointer') {
+        const x = toRest(h.off.x, SPRINGS.slide, t)
+        const y = toRest(h.off.y, SPRINGS.slide, t)
+        const to = slot(h)
+        h.at = { x: to.x + h.off.x.x, y: to.y + h.off.y.x }
+        if (x || y) moving = true
+      }
+      const down = !h.by && Math.hypot(h.off.x.x, h.off.y.x) < DOWN
+      if (down) h.face.removeAttribute('data-lifted')
+      if (stepSpring(h.lift, down ? 0 : 1, down ? SPRINGS.budIn : SPRINGS.press, t)) moving = true
+      const lean = still() ? 0 : clamp(h.speed.x / LEAN, -1, 1) * (h.by ? (does().tilt ?? 0) : 0)
+      if (stepSpring(h.tilt, lean, SPRINGS.press, t)) moving = true
+      write(h)
+      // (Waiting for a last picture, or for the rows to change: neither is a reason to stop.)
+      if (changed || h.waits) moving = true
+      if (!h.by && !moving) end()
+    }
+    if (!moving) release = null
+    return moving
+  }
+
+  // ── Lifting and letting go ──
+
+  const begin = (list: List, row: HTMLElement, by: 'pointer' | 'keys', pointer: Point) => {
+    // (One that is still landing is there now.)
+    if (hand?.waits) late()
+    if (hand) end()
+    const face = row.firstElementChild as HTMLElement
+    const r = face.getBoundingClientRect()
+    const focused = document.activeElement
+    lists.forEach(measure)
+    const from = list.rows.indexOf(row)
+    const at = { x: r.left, y: r.top }
+    const size = { w: r.width, h: r.height }
+    hand = { value: row.dataset.sortableRow as string, row, face, home: list, from, list, index: from, stand: null, size, by, led: by === 'keys', pointer, grab: { x: pointer.x - r.left, y: pointer.y - r.top }, went: false, at, speed: { x: 0, y: 0 }, off: slide(), lift: spring(), tilt: spring(), waits: 0, scrollers: [] }
+    lead(hand, list)
+    keep(hand, true)
+    arrange(list)
+    measure(list)
+    does().onLift?.(hand.value, { list: list.name, index: from })
+    const pane = does().pane?.()
+    if (pane) {
+      pane.style.borderRadius = getComputedStyle(face).borderRadius
+      raise(pane, size)
+    }
+    face.setAttribute('data-lifted', '')
+    raise(face, size)
+    if (face.contains(focused) && document.activeElement !== focused) (focused as HTMLElement).focus({ preventScroll: true })
+    changed = true
+    write(hand)
+    run()
+  }
+
+  /** Everything as it was before, but for the order. */
+  const end = () => {
+    const h = hand
+    if (!h) return
+    clearTimeout(h.waits)
+    hand = null
+    h.face.removeAttribute('data-lifted')
+    lower(h.face)
+    const pane = does().pane?.()
+    if (pane) lower(pane)
+    h.stand?.remove()
+    free(h.row)
+    lists.forEach(arrange)
+    for (const box of calmed) box.style.removeProperty('overflow-anchor')
+    calmed.clear()
+    does().onRest?.()
+  }
+
+  const stop = () => {
+    holding?.abort()
+    holding = null
+  }
+
+  /** Lets it go where it is, or puts it back. */
+  const drop = (back = false) => {
+    const h = hand
+    if (!h?.by) return
+    stop()
+    if (back) go(h.home, h.from, false)
+    const from = { list: h.home.name, index: h.from }
+    const to = { list: h.list.name, index: h.index }
+    // Thrown, it keeps its speed.
+    if (h.by === 'pointer') for (const axis of ['x', 'y'] as const) h.off[axis].v = clamp(h.speed[axis], -2500, 2500)
+    h.by = null
+    rebase()
+    if (still()) h.off = slide()
+    // (Let go at an edge, its place may be half out of sight.)
+    reveal(h, still() ? 'instant' : 'smooth')
+    run()
+    if (back) return does().onCancel?.(h.value, from)
+    if (to.list !== from.list || to.index !== from.index) h.waits = window.setTimeout(late, 100)
+    does().onDrop(h.value, to, from)
+  }
+  /** Nobody has changed the rows: they go back. */
+  const late = () => {
+    note()
+    settle()
+  }
+
+  // ── The rows change ──
+
+  const note = () => lists.forEach((list) => void (list.was = measure(list)))
+
+  const settle = () => {
+    const h = hand
+    if (h) {
+      const find = (list: List) => rowsOf(list).find((row) => row.dataset.sortableRow === h.value)
+      // Let go, it is where it was put, or where it came from if that was refused. Held, it is where it was, or it was taken away.
+      const list = (h.by ? [h.home] : [h.list, h.home]).find(find)
+      const row = list && find(list)
+      if (h.waits) {
+        clearTimeout(h.waits)
+        h.waits = 0
+      }
+      if (!row || !list) {
+        stop()
+        end()
+      } else {
+        if (!h.by) {
+          h.stand?.remove()
+          h.stand = null
+        }
+        if (row !== h.row) {
+          // In another list it is another element: that one goes on from here.
+          h.row = row
+          h.face = row.firstElementChild as HTMLElement
+          const r = h.face.getBoundingClientRect()
+          h.size = { w: r.width, h: r.height }
+          h.face.setAttribute('data-lifted', '')
+          if (h.led && document.activeElement === document.body) h.face.querySelector<HTMLElement>(HANDLE)?.focus({ preventScroll: true })
+        }
+        h.from = rowsOf(list).indexOf(row)
+        if (h.by) h.index = Math.min(h.index, rowsOf(h.list).filter((one) => one !== row).length)
+        else {
+          h.home = h.list = list
+          h.index = h.from
+        }
+        keep(h, h.list === h.home)
+        // (React may have taken the row out of the page and put it in elsewhere: that closes it in the top layer.)
+        const pane = does().pane?.()
+        if (pane) raise(pane, h.size)
+        raise(h.face, h.size)
+      }
+    }
+    lists.forEach(arrange)
+    lists.forEach((list) => {
+      glide(list, list.was)
+      list.was = undefined
+    })
+    rebase()
+    changed = true
+    if (hand) write(hand)
+    if (hand || slides.size) run()
+  }
+
+  // ── The pointer ──
+
+  const press = (name: string, event: Press) => {
+    const list = lists.get(name)
+    const target = event.target as Element
+    const row = target.closest<HTMLElement>('[data-sortable-row]')
+    if (!list || !row || row.parentElement !== list.el || event.defaultPrevented || event.button !== 0 || !event.isPrimary) return
+    // (Lifted by the keys, a press lets it go.)
+    if (hand?.by) return drop()
+    const { handle, disabled } = list.how()
+    const inside = (el: Element | null) => (el && row.contains(el) ? el : null)
+    const grip = inside(target.closest(HANDLE))
+    const control = inside(target.closest(CONTROL))
+    if (disabled || row.hasAttribute('data-disabled') || (handle && !grip) || (control && control !== grip) || row.querySelector(HANDLE)?.matches(':disabled')) return
+    stop()
+    const touch = event.pointerType === 'touch'
+    const from = { x: event.clientX, y: event.clientY }
+    let at = from
+    const lift = () => {
+      if (!row.isConnected) return stop()
+      begin(list, row, 'pointer', from)
+    }
+    const mine = () => hand?.by === 'pointer'
+    const wait = touch ? window.setTimeout(lift, START.hold) : 0
+    holding = new AbortController()
+    const { signal } = holding
+    signal.addEventListener('abort', () => clearTimeout(wait))
+    const on = <K extends keyof WindowEventMap>(type: K, run: (event: WindowEventMap[K]) => void) => window.addEventListener(type, run, { signal, capture: true })
+    on('pointermove', (move) => {
+      if (move.pointerId !== event.pointerId) return
+      // (A mouse let go where the page could not see it.)
+      if (!touch && !move.buttons) return mine() ? drop() : stop()
+      at = { x: move.clientX, y: move.clientY }
+      const far = Math.hypot(at.x - from.x, at.y - from.y)
+      if (!mine()) {
+        // A finger that moves before it has rested scrolls the page.
+        if (touch && far > START.finger) stop()
+        if (touch || far < START.mouse) return
+        lift()
+      }
+      if (!hand) return
+      hand.pointer = at
+      hand.went ||= far > START.mouse
+      run()
+    })
+    on('pointerup', (up) => {
+      if (up.pointerId !== event.pointerId) return
+      if (!mine()) return stop()
+      // (The click that follows is not one on the row. A mouse that only pressed a handle has clicked what is there.)
+      const swallow = (click: MouseEvent) => {
+        click.stopPropagation()
+        click.preventDefault()
+      }
+      if (touch || hand?.went) window.addEventListener('click', swallow, { capture: true, once: true })
+      setTimeout(() => window.removeEventListener('click', swallow, true))
+      drop()
+    })
+    on('pointercancel', (gone) => gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
+    on('scroll', () => mine() && run())
+    on('contextmenu', (menu) => touch && mine() && menu.preventDefault())
+    window.addEventListener('selectstart', (select) => mine() && select.preventDefault(), { signal, capture: true })
+    on('keydown', keys)
+    // A handle has nothing else to do: under a mouse the row rises at once.
+    if (!touch && grip) lift()
+  }
+
+  // ── The keys ──
+
+  /** Brings its place into sight, in every box around it. (Not `scrollIntoView`: that goes by where the row is seen, and it is still on its way.) */
+  const reveal = (h: Hand, behavior: ScrollBehavior = 'instant') => {
+    for (const { box } of h.scrollers) {
+      const page = box === document.scrollingElement
+      const r = box.getBoundingClientRect()
+      const { x, y } = slot(h)
+      const over = (at: number, size: number, from: number, to: number) => (at < from + INSIDE ? at - from - INSIDE : Math.max(0, Math.min(at + size - to + INSIDE, at - from - INSIDE)))
+      const by = { left: over(x, h.size.w, page ? 0 : r.left, page ? innerWidth : r.right), top: over(y, h.size.h, page ? 0 : r.top, page ? innerHeight : r.bottom) }
+      if (Math.abs(by.left) >= 1 || Math.abs(by.top) >= 1) box.scrollBy({ ...by, behavior })
+    }
+  }
+
+  /** The list that lies this way from the one it is in. */
+  const beyond = (x: number, y: number) => {
+    const middle = ({ el }: List) => {
+      const r = (el.closest('[data-sortable-zone]') ?? el).getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    }
+    const here = middle(hand!.list)
+    let best: List | null = null
+    let least = Infinity
+    for (const list of lists.values()) {
+      if (list === hand!.list || list.how().disabled) continue
+      const there = middle(list)
+      const along = (there.x - here.x) * x + (there.y - here.y) * y
+      const aside = Math.abs((there.x - here.x) * y) + Math.abs((there.y - here.y) * x)
+      // (Not one that lies more to the side than ahead. Two columns of different heights still lie beside each other.)
+      if (along > 1 && along * 2 > aside && along + aside < least) [least, best] = [along + aside, list]
+    }
+    return best
+  }
+
+  const keys = (event: KeyboardEvent) => {
+    const h = hand
+    if (!h?.by) return
+    const own = () => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    if (event.key === 'Escape') {
+      own()
+      return drop(true)
+    }
+    if (h.by !== 'keys') return
+    const last = h.list.rows.length
+    const x = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    const y = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    const end = event.key === 'Home' ? 0 : event.key === 'End' ? last : -1
+    if (!x && !y && end < 0) return
+    own()
+    const { layout } = h.list.how()
+    const by = layout === 'vertical' ? y : getComputedStyle(h.list.el).direction === 'rtl' ? -x : x
+    let to = end >= 0 ? end : by ? h.index + by : -1
+    if (layout === 'grid' && y) {
+      // The nearest cell of the row above or below.
+      const here = h.list.spots.get(room(h)) as Spot
+      let least = Infinity
+      h.list.rows.forEach((row, i) => {
+        const there = h.list.spots.get(row) as Spot
+        const ahead = (there.y + there.h / 2 - here.y - here.h / 2) * y
+        const far = ahead * 4 + Math.abs(there.x + there.w / 2 - here.x - here.w / 2)
+        if (ahead > Math.min(here.h, there.h) / 2 && far < least) [least, to] = [far, i >= h.index ? i + 1 : i]
+      })
+    }
+    if (to >= 0 && to <= last) go(h.list, to)
+    else {
+      const list = beyond(x, y)
+      if (!list) return
+      measure(list)
+      go(list, nearest(list, slot(h)))
+    }
+    reveal(h)
+    rebase()
+    run()
+  }
+
+  const click: Sortable['click'] = (name, event) => {
+    const list = lists.get(name)
+    const grip = (event.target as Element).closest<HTMLElement>(HANDLE)
+    const row = grip?.closest<HTMLElement>('[data-sortable-row]')
+    // (A press of a pointer has its own way. What has no count of presses is a key's, or a screen reader's.)
+    if (!list || !row || row.parentElement !== list.el || event.detail || event.defaultPrevented) return
+    if (hand?.by) return drop()
+    if (list.how().disabled || row.hasAttribute('data-disabled')) return
+    const r = row.getBoundingClientRect()
+    begin(list, row, 'keys', { x: r.left, y: r.top })
+    holding = new AbortController()
+    const { signal } = holding
+    window.addEventListener('keydown', keys, { signal, capture: true })
+    // Whoever goes elsewhere has let it go. (Another window is not elsewhere.)
+    window.addEventListener('focusout', (out) => hand?.by && hand.face.contains(out.target as Node) && !hand.face.contains(out.relatedTarget as Node | null) && document.hasFocus() && drop(), { signal })
+  }
+
+  const join: Sortable['join'] = (name, el, how) => {
+    const list: List = { name, el, how, rows: [], spots: new Map() }
+    lists.set(name, list)
+    // (There from the start: Safari does not hear one that is added once the finger is down.)
+    const touch = (event: TouchEvent) => hand?.by === 'pointer' && event.cancelable && event.preventDefault()
+    const own = (event: DragEvent) => (event.target as Element).closest?.('[data-sortable-row]')?.parentElement === el && holding && event.preventDefault()
+    const repeats = (event: KeyboardEvent) => event.repeat && event.key === 'Enter' && (event.target as Element).closest(HANDLE) && event.preventDefault()
+    el.addEventListener('touchmove', touch, { passive: false })
+    el.addEventListener('dragstart', own)
+    el.addEventListener('keydown', repeats)
+    return () => {
+      el.removeEventListener('touchmove', touch)
+      el.removeEventListener('dragstart', own)
+      el.removeEventListener('keydown', repeats)
+      if (lists.get(name) === list) lists.delete(name)
+      if (hand && (hand.home === list || hand.list === list)) {
+        stop()
+        end()
+      }
+      for (const row of slides.keys())
+        if (el.contains(row)) {
+          row.style.translate = ''
+          slides.delete(row)
+        }
+      if (lists.size) return
+      stop()
+      release?.()
+      release = null
+    }
+  }
+
+  return { join, element: (name) => lists.get(name)?.el, press, click, note, settle }
+}
