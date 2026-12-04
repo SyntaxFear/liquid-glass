@@ -4291,6 +4291,172 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/slider
 
+# GlassKnob
+
+> A value that is turned rather than slid: a disc of clear glass in a ring that fills as it goes round. Held, the disc swells over the ring; at its ends it gives a little and comes back.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Hold the disc and drag up or down: it swells over its ring, whose colour runs along inside its rim, and
+// turns. Go past an end and it gives a little, then comes back. Shift makes it ten times finer, and a
+// double press puts back 40.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the knob: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [volume, setVolume] = useState(40)
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassKnob size="lg" aria-label="Volume" value={volume} defaultValue={40} onValueChange={setVolume} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Many values side by side, where sliders would fill the screen: a mixer, the settings of an effect.
+- Something that is turned in life too: a volume, an oven, a thermostat.
+- A few fixed places round a dial (`marks`).
+
+**Not for**
+
+- A single value with room for a track: use Slider, which shows where it can go and is easier to aim.
+- An exact number that people know: use Number Input.
+- How far something has come: use Progress.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/knob.json
+```
+
+> Knob is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. The behaviour (the keys, the label, screen-reader gestures, the input a form reads and its reset) comes from UI SDK's Slider, so Knob needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+
+const [gain, setGain] = useState(40)
+
+<GlassKnob label="Gain" value={gain} defaultValue={40} onValueChange={setGain} />
+```
+
+Drag up for more and down for less: 200 px are all of the way, and with Shift ten times as many. A double press goes back to `defaultValue`, a mouse press on the ring goes there, and the wheel turns it while it has the focus. With `gesture="around"` the hand goes round the middle, as on a dial.
+
+## Examples
+
+### Marks, turned round
+
+```tsx
+import { useState } from 'react'
+
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+
+const speeds = ['Off', 'Low', 'Mid', 'High']
+
+// Turn these round, as in life (`gesture="around"`). The oven clicks into the three heats it is used at,
+// with a small nudge, and stops at any other in between; the fan has four places and no more, and
+// `format` writes their names.
+export default function Demo() {
+  const [heat, setHeat] = useState(180)
+  const [fan, setFan] = useState(1)
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-x-12 gap-y-8">
+      <GlassKnob size="lg" label="Oven" gesture="around" min={50} max={250} step={5} marks={[100, 180, 220]} format={(value) => `${value}°`} color="#ff8d28" value={heat} onValueChange={setHeat} />
+      <GlassKnob size="lg" label="Fan" gesture="around" min={0} max={3} marks={[0, 1, 2, 3]} format={(value) => speeds[value]} value={fan} onValueChange={setFan} />
+    </div>
+  )
+}
+```
+
+Near one of its `marks` the disc goes there and gives a small nudge, and it takes a little more to leave. `format` writes the value, in the middle and for a screen reader: `Intl.NumberFormat` options, or a function. The small disc has room for about four letters.
+
+### Side by side
+
+```tsx
+import { useState } from 'react'
+
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+
+const start = { gain: 62, bass: 45, mid: 50, treble: 55, echo: 20 }
+const knobs = [
+  { key: 'gain', label: 'Gain' },
+  { key: 'bass', label: 'Bass' },
+  { key: 'mid', label: 'Mid' },
+  { key: 'treble', label: 'Treble' },
+  { key: 'echo', label: 'Echo' },
+] as const
+
+// Many values side by side, where sliders would fill the screen. Press one and turn the wheel, or use the
+// arrow keys and Tab. `onValueCommit` runs once a knob is let go: here it writes the last change down.
+export default function Demo() {
+  const [last, setLast] = useState('Nothing changed yet')
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-5 rounded-[20px] border border-black/10 bg-white p-6 dark:border-white/12 dark:bg-[#1c1d20]">
+      <div className="flex flex-wrap justify-center gap-x-6 gap-y-5">
+        {knobs.map(({ key, label }) => (
+          <GlassKnob key={key} size="sm" label={label} defaultValue={start[key]} onValueCommit={(value) => setLast(`${label} at ${value}`)} />
+        ))}
+      </div>
+      <p aria-live="polite" className="text-center text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">
+        {last}
+      </p>
+    </div>
+  )
+}
+```
+
+`onValueChange` runs all the while it turns, `onValueCommit` once it is let go, a key comes up or the wheel rests: save there.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | — | The value (controlled). |
+| `defaultValue` | `number` | `min` | The value at first, when the knob keeps it itself; what a double press and a form's reset go back to. Beside a `value` of yours it is for the double press. |
+| `onValueChange` | `(value: number) => void` | — | Called with the new value, all the while it turns. |
+| `onValueCommit` | `(value: number) => void` | — | Called once with the value it is left at. |
+| `min / max / step` | `number` | `0 / 100 / 1` | The range and its step. |
+| `marks` | `number[]` | — | Values it clicks into, each a dot on the ring. |
+| `gesture` | `'vertical' \| 'around'` | `'vertical'` | Drag up and down, or round the middle. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A disc of 56, 80 or 112 px; with its ring 68, 96 or 132. |
+| `format` | `NumberFormatOptions \| (value) => string` | — | How the value is written. |
+| `locale` | `string` | — | The language of the figure. By default the page's. |
+| `showValue` | `boolean` | `true` | The value in the middle, on drums that roll to it (GlassCounter). |
+| `label` | `ReactNode` | — | Its name, under it. Without one, name it with an `aria-label` or a GlassField. |
+| `color` | `string` | `'#3291FF'` | The filled part of the ring: a hex, `rgb()` or named colour, not a CSS variable. |
+| `disabled / readOnly` | `boolean` | `false` | It cannot be turned; `disabled` dims it too. A disabled Field or fieldset does the same. |
+| `name / form` | `string` | — | Sends the value with the form under this name; a GlassField's `name` does it too. |
+| `className` | `string` | — | On the whole of it: its place. |
+
+## Accessibility
+
+- A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends. Screen readers say the value as `format` writes it.
+- The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.
+- On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.
+- With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.
+
+Source: https://liquidglass.onemorethink.dev/docs/knob
+
 # GlassColorPicker
 
 > A colour chosen by hand: a button that shows it, and a pane with the area, the hue and the opacity, whose thumbs are drops of clear glass that show the colour under them larger.
@@ -4977,6 +5143,246 @@ Short answers stand side by side with `direction="horizontal"`. `color` is the c
 - With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.
 
 Source: https://liquidglass.onemorethink.dev/docs/radio-group
+
+# GlassChoiceCard
+
+> A choice that needs explaining, as a card with a name, a few words, a price or a picture. All of it can be pressed, and the blue edge of the chosen one goes over from the card before it.
+
+```tsx
+import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+
+// Press anywhere on a card: its well swells, and the blue edge goes over to it from the card that was
+// chosen before. The arrow keys do the same, one after the other.
+export default function Demo() {
+  return (
+    <GlassChoiceCardGroup aria-label="Delivery" defaultValue="standard" className="max-w-2xl">
+      <GlassChoiceCard value="standard" title="Standard" trailing="Free" description="With you on Thursday or Friday." />
+      <GlassChoiceCard value="express" title="Express" trailing="$12" description="Tomorrow before noon, with a text on the way." />
+      <GlassChoiceCard value="pickup" title="Pick up" trailing="Free" description="Today from five, at the shop on Kiacheli Street." />
+    </GlassChoiceCardGroup>
+  )
+}
+```
+
+**Use it for**
+
+- Two to six choices that people weigh against each other: a plan, a delivery, a room.
+- A choice best made by its picture (`media`).
+- Extras of which any number can be taken (`multiple`).
+
+**Not for**
+
+- Choices that a word or two explain: use Radio Group, or Checkbox.
+- More than fit on a screen: use Select or Listbox.
+- A card that opens something: use Card with a link in it.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/choice-card.json
+```
+
+> The behaviour (one tab stop and the arrow keys, or a checkbox for each card, the form, the ARIA) comes from UI SDK's Radio Group and Checkbox Group, so Choice Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+
+<GlassChoiceCardGroup aria-label="Delivery" name="delivery" defaultValue="standard">
+  <GlassChoiceCard value="standard" title="Standard" trailing="Free" description="5 to 7 days" />
+  <GlassChoiceCard value="express" title="Express" trailing="$12" description="Tomorrow before noon" />
+</GlassChoiceCardGroup>
+```
+
+The cards stand side by side, as many of 200 px as fit, and those of one row are as tall as each other. The well in the corner is Radio Group's and swells wherever the card is pressed. The cards are plain panels, since they are mostly read.
+
+## Examples
+
+### With a picture
+
+```tsx
+import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const line = 'rounded-full bg-neutral-300 dark:bg-neutral-600'
+const block = 'rounded-md bg-[#8ec5ff] dark:bg-[#1d4f86]'
+
+const layouts = [
+  {
+    value: 'cover',
+    title: 'Cover',
+    description: 'One large picture first',
+    picture: (
+      <>
+        <span className={`h-14 ${block}`} />
+        <span className={`h-1.5 w-3/5 ${line}`} />
+        <span className={`h-1.5 w-2/5 ${line}`} />
+      </>
+    ),
+  },
+  {
+    value: 'columns',
+    title: 'Columns',
+    description: 'Text beside pictures',
+    picture: (
+      <span className="grid flex-1 grid-cols-2 gap-2">
+        <span className="flex flex-col gap-2 pt-1">
+          <span className={`h-1.5 ${line}`} />
+          <span className={`h-1.5 w-4/5 ${line}`} />
+          <span className={`h-1.5 ${line}`} />
+          <span className={`h-1.5 w-3/5 ${line}`} />
+        </span>
+        <span className={block} />
+      </span>
+    ),
+  },
+  {
+    value: 'grid',
+    title: 'Grid',
+    description: 'Many pictures, few words',
+    picture: (
+      <span className="grid flex-1 grid-cols-3 gap-2">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} className={block} />
+        ))}
+      </span>
+    ),
+  },
+]
+
+// `media` is a picture over the words, from edge to edge: a photo, a drawing or, as here, a few plain
+// shapes. The label of the field names the group.
+export default function Demo() {
+  return (
+    <GlassField name="layout" className="max-w-2xl">
+      <GlassFieldLabel>Start your journal with</GlassFieldLabel>
+      <GlassChoiceCardGroup defaultValue="cover">
+        {layouts.map(({ picture, ...layout }) => (
+          <GlassChoiceCard key={layout.value} {...layout} media={<div className="flex h-28 flex-col gap-2 border-b border-black/10 bg-neutral-100 p-4 dark:border-white/12 dark:bg-neutral-800">{picture}</div>} />
+        ))}
+      </GlassChoiceCardGroup>
+    </GlassField>
+  )
+}
+```
+
+`media` stands over the words, as wide as the card and cut to its corners: an `<img>`, or anything you draw. Give the pictures of a group one height. In a GlassField the label names the group.
+
+### Any number of them
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+
+const extras = [
+  { value: 'guide', title: 'A guide', price: 90, description: 'All day, in English or Georgian.', parts: ['Up to six people', 'Knows the snow'] },
+  { value: 'horse', title: 'A horse', price: 60, description: 'For the bags, or for tired legs.', parts: ['Carries 60 kg', 'With its owner'] },
+  { value: 'lunch', title: 'Lunch at the hut', price: 18, description: 'Khachapuri, soup and tea at noon.', parts: ['Without meat too'] },
+  { value: 'drone', title: 'A drone', price: 40, description: 'Not flying until the wind drops.', parts: ['Back on Saturday'], disabled: true },
+]
+
+// With `multiple` the wells are Checkbox's and every chosen card keeps an edge of its own: Tab goes from
+// card to card, Space adds and takes away. What is in each is a list under the words (`children`).
+export default function Demo() {
+  const [chosen, setChosen] = useState<string[]>(['guide'])
+  const total = extras.reduce((sum, { value, price }) => sum + (chosen.includes(value) ? price : 0), 0)
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <GlassChoiceCardGroup multiple aria-label="Extras for the walk" name="extras" value={chosen} onValueChange={setChosen}>
+        {extras.map(({ value, title, price, description, parts, disabled }) => (
+          <GlassChoiceCard key={value} value={value} title={title} trailing={`$${price}`} description={description} disabled={disabled}>
+            <ul className="mt-3 list-disc space-y-1 ps-4 text-[13px] leading-5">
+              {parts.map((part) => (
+                <li key={part}>{part}</li>
+              ))}
+            </ul>
+          </GlassChoiceCard>
+        ))}
+      </GlassChoiceCardGroup>
+      <div className="flex items-center justify-between gap-4 ps-4">
+        <span aria-live="polite" className="text-sm font-medium text-neutral-900 tabular-nums dark:text-white">
+          ${total} more
+        </span>
+        <GlassButton material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          Add to the trip
+        </GlassButton>
+      </div>
+    </div>
+  )
+}
+```
+
+With `multiple` the wells are Checkbox's, each chosen card has an edge of its own, and the value is an array. `children` stand under the words. Something to press among them needs `className="relative z-1"`, which puts it above the label that covers the card.
+
+### Over a picture
+
+```tsx
+import { useState } from 'react'
+
+import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+
+const walks = [
+  { value: 'dawn', title: 'At dawn', trailing: '05:40', description: 'Cold, and nobody else on the path.' },
+  { value: 'dusk', title: 'At dusk', trailing: '19:20', description: 'Warm stones, and a lamp for the way back.' },
+]
+
+// `variant="glass"` for cards that lie over a picture, here a valley in plain shapes: the sun stands
+// where it will at the hour that is chosen.
+export default function Demo() {
+  const [walk, setWalk] = useState<string | null>('dawn')
+  const at = (value: string) => `absolute size-24 rounded-full transition-opacity duration-300 ${walk === value ? '' : 'opacity-0'}`
+  return (
+    <div className="relative isolate flex h-[26rem] w-full max-w-xl items-end overflow-hidden rounded-3xl bg-orange-200 p-5 dark:bg-indigo-950">
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <span className={`top-16 left-12 bg-white dark:bg-orange-100 ${at('dawn')}`} />
+        <span className={`top-20 right-14 bg-orange-500 dark:bg-orange-600 ${at('dusk')}`} />
+        <span className="absolute -right-16 -bottom-40 size-[28rem] rounded-full bg-lime-600 dark:bg-lime-950" />
+        <span className="absolute -bottom-56 -left-28 size-[30rem] rounded-full bg-emerald-700 dark:bg-emerald-950" />
+        <span className="absolute right-24 bottom-52 h-12 w-3 rounded-full bg-emerald-900 dark:bg-emerald-800" />
+        <span className="absolute right-16 bottom-48 h-16 w-4 rounded-full bg-emerald-900 dark:bg-emerald-800" />
+      </div>
+      <GlassChoiceCardGroup aria-label="When to walk" variant="glass" value={walk} onValueChange={setWalk}>
+        {walks.map((one) => (
+          <GlassChoiceCard key={one.value} {...one} />
+        ))}
+      </GlassChoiceCardGroup>
+    </div>
+  )
+}
+```
+
+`variant="glass"` makes each card a pane of the glass that opens over the page. Keep it for a few cards that lie over something.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassChoiceCardGroup value` | `string \| null, string[] with multiple` | — | What is chosen (controlled). `null`: nothing. |
+| `GlassChoiceCardGroup defaultValue` | `as value` | — | What is chosen at first, and again when the form resets. By default nothing. |
+| `GlassChoiceCardGroup onValueChange` | `(value) => void` | — | Called with the new value. |
+| `GlassChoiceCardGroup multiple` | `boolean` | `false` | Any number can be chosen: the value is an array. |
+| `GlassChoiceCardGroup variant` | `'plain' \| 'glass'` | `'plain'` | Panels on the page, or panes over what lies behind them. |
+| `GlassChoiceCardGroup name / form` | `string` | — | Sends the value with the form under this name, one entry for each chosen card; a GlassField's `name` does it too. |
+| `GlassChoiceCardGroup disabled / readOnly / required` | `boolean` | `false` | For the whole group, as on a native control. |
+| `GlassChoiceCardGroup className` | `string` | — | On the grid: its columns (`grid-cols-1`), its `gap-*`, its width. |
+| `GlassChoiceCard value` | `string` | — | What the value becomes. |
+| `GlassChoiceCard title` | `ReactNode` | — | What it is called, and what a screen reader calls it. An icon can stand before the words. |
+| `GlassChoiceCard description` | `ReactNode` | — | What the name cannot say. |
+| `GlassChoiceCard trailing` | `ReactNode` | — | At the end of the title's line: a price, a time. |
+| `GlassChoiceCard media` | `ReactNode` | — | A picture over the words, as wide as the card. |
+| `GlassChoiceCard children` | `ReactNode` | — | Anything more, under the words. |
+| `GlassChoiceCard disabled` | `boolean` | `false` | This one cannot be chosen. Say why in its `description`. |
+| `GlassChoiceCard className` | `string` | — | On the card: its corners (`rounded-*`; the edge takes them too), its place in the grid. |
+
+## Accessibility
+
+- One choice is a radio group: one tab stop, and the arrow keys choose the next or the previous card, around the ends. With `multiple` every card is a checkbox: Tab goes from one to the next and Space ticks it.
+- A card is named by its title and described by `trailing` and `description`. What stands in `children` is read as the page is.
+- Name the group with an `aria-label` or a GlassField's label.
+- With reduced motion the edge is on the other card at once. Without script the chosen card draws its own, and without WebGL2 the wells are plain.
+
+Source: https://liquidglass.onemorethink.dev/docs/choice-card
 
 # GlassField
 
@@ -6029,6 +6435,260 @@ const popup = useGlassPopup()
 - Without WebGL2 it is a plain frosted list.
 
 Source: https://liquidglass.onemorethink.dev/docs/select
+
+# GlassNativeSelect
+
+> The browser's own select in the kit's glass. Shut it looks as Select does; pressed, a phone brings up its wheel and a desktop its own list.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+
+const cities = [
+  { value: 'Europe/Lisbon', label: 'Lisbon', group: 'Europe' },
+  { value: 'Europe/Oslo', label: 'Oslo', group: 'Europe' },
+  { value: 'Europe/Istanbul', label: 'Istanbul', group: 'Europe' },
+  { value: 'Africa/Accra', label: 'Accra', group: 'Africa' },
+  { value: 'Africa/Nairobi', label: 'Nairobi', group: 'Africa' },
+  { value: 'Asia/Tbilisi', label: 'Tbilisi', group: 'Asia' },
+  { value: 'Asia/Dubai', label: 'Dubai', group: 'Asia' },
+  { value: 'Asia/Kolkata', label: 'Mumbai', group: 'Asia' },
+  { value: 'Asia/Tokyo', label: 'Tokyo', group: 'Asia' },
+  { value: 'America/Mexico_City', label: 'Mexico City', group: 'Americas' },
+  { value: 'America/New_York', label: 'New York', group: 'Americas' },
+  { value: 'America/Sao_Paulo', label: 'São Paulo', group: 'Americas' },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press it on a phone and the wheel comes up; on a desktop it is the system's own list, with the cities
+// under their continents. Reach it with Tab and type "to": it goes to Tokyo without opening.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [city, setCity] = useState<string | null>(null)
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassField name="city" className="w-64">
+        <GlassFieldLabel>Where you work</GlassFieldLabel>
+        <GlassNativeSelect size="lg" placeholder="Choose a city" options={cities} value={city} onValueChange={setCity} className="w-full" />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A long list that is mostly opened on a phone: countries, time zones, years.
+- A form that must work without script, or before the page has loaded it.
+- Many selects on one page, one in every row of a table (`variant="soft"`).
+
+**Not for**
+
+- A list worth looking at, with icons, second lines or a search: use Select or Combobox.
+- Two to five short choices: use Tabs or Radio Group, which show them all.
+- Several at once: use Multi Select.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/native-select.json
+```
+
+> The browser does all the work here. UI SDK's Field only ties the select to the label, the hint and the message around it, so Native Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+
+<GlassField name="country">
+  <GlassFieldLabel>Country</GlassFieldLabel>
+  <GlassNativeSelect placeholder="Choose a country" required>
+    <option value="ge">Georgia</option>
+    <option value="tr">Türkiye</option>
+  </GlassNativeSelect>
+</GlassField>
+```
+
+Write the choices as `<option>` and `<optgroup>` elements, or give `options` as to Select. The system draws the list, so an option is words only. The control is Input's glass at Input's sizes, so the two stand in one form as one material, and like a field it holds still under the pointer.
+
+## Examples
+
+### In a form
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+
+// Options written as elements, and a form that is sent the same way with no script at all. Press Continue
+// at once: the seat is `required`, so its field shakes and says what is missing. Once a seat is chosen
+// there is no way back to "Choose a seat"; the meal, which may stay empty, keeps its first line.
+export default function Demo() {
+  const [sent, setSent] = useState('')
+  return (
+    <form
+      className="flex w-full max-w-lg flex-col gap-5"
+      onChange={() => setSent('')}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        setSent(`Seat ${data.get('seat')}, meal ${data.get('meal') || 'none'}`)
+      }}
+    >
+      <GlassFieldRow>
+        <GlassField name="seat">
+          <GlassFieldLabel>Seat</GlassFieldLabel>
+          <GlassNativeSelect required placeholder="Choose a seat" className="w-full">
+            <optgroup label="Window">
+              <option value="12A">12A</option>
+              <option value="14A">14A</option>
+              <option value="14F">14F, extra room</option>
+            </optgroup>
+            <optgroup label="Aisle">
+              <option value="12C">12C</option>
+              <option value="15D" disabled>
+                15D, taken
+              </option>
+            </optgroup>
+          </GlassNativeSelect>
+          <GlassFieldError match="valueMissing">Choose a seat.</GlassFieldError>
+        </GlassField>
+        <GlassField name="meal">
+          <GlassFieldLabel>Meal</GlassFieldLabel>
+          <GlassNativeSelect placeholder="No meal" className="w-full">
+            <option value="vegetarian">Vegetarian</option>
+            <option value="halal">Halal</option>
+            <option value="gluten-free">Gluten-free</option>
+          </GlassNativeSelect>
+          <GlassFieldHint>Ordered a day before.</GlassFieldHint>
+        </GlassField>
+      </GlassFieldRow>
+      <div className="flex min-h-10 items-center justify-between gap-4 ps-4">
+        <span aria-live="polite" className="text-[13px] text-neutral-600 dark:text-neutral-400">
+          {sent}
+        </span>
+        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          Continue
+        </GlassButton>
+      </div>
+    </form>
+  )
+}
+```
+
+`placeholder` is an option of its own, with an empty value. On a `required` select it is hidden from the list, and leaving it there fails the check (`valueMissing`); otherwise it is the way back to nothing. A choice made before the page has hydrated is kept, and `onValueChange` hears of it as soon as it can.
+
+### One in every row
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from '@/components/liquid-glass/glass-table'
+
+const roles = [
+  { value: 'owner', label: 'Owner' },
+  { value: 'editor', label: 'Can edit' },
+  { value: 'viewer', label: 'Can view' },
+  { value: 'guest', label: 'Guest' },
+]
+
+const team = [
+  { name: 'Nino Kapanadze', role: 'owner' },
+  { name: 'Kwame Mensah', role: 'editor' },
+  { name: 'Yuki Tanaka', role: 'editor' },
+  { name: 'Lucía Ortega', role: 'viewer' },
+  { name: 'Tomasz Nowak', role: 'guest' },
+]
+
+// `variant="soft"` in every row: no glass of its own, so a long table costs nothing. Change a role with
+// the keyboard: Tab goes from row to row, and ↑ and ↓ (or a letter) choose. The owner's cannot be changed.
+export default function Demo() {
+  const [chosen, setChosen] = useState<Record<string, string | null>>({})
+  return (
+    <GlassTable className="max-w-lg" aria-label="People on this board">
+      <GlassTableHeader>
+        <GlassTableRow>
+          <GlassTableHead>Name</GlassTableHead>
+          <GlassTableHead numeric>Role</GlassTableHead>
+        </GlassTableRow>
+      </GlassTableHeader>
+      <GlassTableBody>
+        {team.map(({ name, role }) => (
+          <GlassTableRow key={name}>
+            <GlassTableCell>
+              <span className="flex items-center gap-2.5 font-medium">
+                <GlassAvatar name={name} size="sm" />
+                {name}
+              </span>
+            </GlassTableCell>
+            <GlassTableCell numeric>
+              <GlassNativeSelect
+                variant="soft"
+                size="sm"
+                aria-label={`Role of ${name}`}
+                options={role === 'owner' ? roles : roles.slice(1)}
+                value={chosen[name] ?? role}
+                onValueChange={(next) => setChosen({ ...chosen, [name]: next })}
+                disabled={role === 'owner'}
+              />
+            </GlassTableCell>
+          </GlassTableRow>
+        ))}
+      </GlassTableBody>
+    </GlassTable>
+  )
+}
+```
+
+`variant="soft"` is a quiet fill for inside a table, a card or a dialog. It has no glass, so a hundred of them cost what a hundred plain selects do, and it is as wide as its longest option.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `{ value, label?, disabled?, group? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. `label` is text; without it the value is shown. |
+| `children` | `ReactNode` | — | `<option>` and `<optgroup>` elements, in place of `options`. |
+| `value` | `string \| null` | — | What is chosen (controlled). `null`: nothing yet, the placeholder. |
+| `defaultValue` | `string \| null` | — | What is chosen at first, and again when the form resets. By default the placeholder, else the first option. |
+| `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, or `null` for the placeholder. |
+| `placeholder` | `string` | — | Shown while nothing is chosen. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Input's sizes: 32, 40 or 48 px tall. The text is 16 px on a phone, or iOS would zoom in. |
+| `variant` | `'glass' \| 'soft'` | `'glass'` | A field on the page, or a quiet fill inside another surface. |
+| `shake` | `boolean` | `true` | Shakes when its check fails, as Input does. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the whole of it: its width (18rem by default) and its corners. |
+| `…` | `select props` | — | Every other native prop goes to the select: `name`, `required`, `disabled`, `autoComplete`, `form`… |
+
+## Accessibility
+
+- It is a native `<select>`: the keys, typing to an option, the wheel and what a screen reader says are those the visitor knows from the rest of the system.
+- Name it with a GlassField's label or an `aria-label`: a placeholder is not a name.
+- Without WebGL2, and until the glass draws, it is a plain frosted field.
+
+Source: https://liquidglass.onemorethink.dev/docs/native-select
 
 # GlassCombobox
 
@@ -14599,6 +15259,198 @@ The form gets both days: under `startName` and `endName`, or one after the other
 - With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.
 
 Source: https://liquidglass.onemorethink.dev/docs/date-range-picker
+
+# GlassTimePicker
+
+> A time in a form. Type it part by part, or press the clock at the field's end and a list of times swells out of the field, open at the one you have or the next to come.
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Type a time: a part that is full goes on to the next, and ↑ and ↓ step it. Or press the clock: the
+// list swells out of the field, open at the next half hour that is still to come.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="flex h-[29rem] w-full max-w-xl justify-center pt-20">
+      <div className="relative isolate h-fit w-52 max-w-full">
+        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+          {Array.from({ length: COLS * ROWS }, (_, i) => (
+            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+            </span>
+          ))}
+        </div>
+        <GlassField name="pickup">
+          <GlassFieldLabel>Pick-up</GlassFieldLabel>
+          <GlassTimePicker size="lg" className="w-full" />
+        </GlassField>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A time from the hours you offer: a pick-up, a visit, a meeting on the half hour.
+- Any time, to the minute or the second (`variant="columns"`, `withSeconds`).
+
+**Not for**
+
+- A time that belongs to a day: use Date Picker with `withTime`.
+- A near time on a phone, roughly known: use Date Reel with `mode="time"`.
+- How long something takes: use Number Input.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/time-picker.json
+```
+
+> The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the list and its focus, and the ARIA) comes from UI SDK's Time Input, Popover and Listbox, so Time Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+
+<GlassField name="pickup">
+  <GlassFieldLabel>Pick-up</GlassFieldLabel>
+  <GlassTimePicker required min="09:00" max="18:00" step={15} />
+  <GlassFieldError match="valueMissing">Choose a time.</GlassFieldError>
+</GlassField>
+```
+
+The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language's: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed. While a time is only half typed the value is `null`.
+
+## Examples
+
+### Columns
+
+```tsx
+import { GlassField, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+
+const presets = [
+  { label: 'Now', value: (now: string) => now },
+  { label: 'Noon', value: '12:00' },
+]
+
+// `variant="columns"` is for any time, part by part. Press a clock and use the keys: ↑ and ↓ choose as they
+// go, ← and → change column, Enter is done. The second field keeps a 24 hour clock, with its seconds.
+export default function Demo() {
+  return (
+    <div className="h-[27rem] w-full max-w-lg">
+      <GlassFieldRow>
+        <GlassField name="wake">
+          <GlassFieldLabel>Wake me at</GlassFieldLabel>
+          <GlassTimePicker variant="columns" hourCycle={12} defaultValue="06:45" presets={presets} className="w-full" />
+        </GlassField>
+        <GlassField name="split">
+          <GlassFieldLabel>First runner passes</GlassFieldLabel>
+          <GlassTimePicker variant="columns" hourCycle={24} withSeconds defaultValue="14:07:30" className="w-full" />
+          <GlassFieldHint>To five seconds; type any other.</GlassFieldHint>
+        </GlassField>
+      </GlassFieldRow>
+    </div>
+  )
+}
+```
+
+With `variant="columns"` the hours, the minutes and the two halves of the day stand side by side, and each press or arrow key is in the field at once. The columns come to rest on whole rows, open with what is chosen in sight, and stay open until a press outside, Enter or Escape. `presets` stand over them, or over the list, and choose and shut in one press.
+
+### Opening hours
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+
+const presets = [
+  { label: 'First', value: '10:00' },
+  { label: 'Lunch', value: '12:30' },
+  { label: 'Last', value: '17:45' },
+]
+
+// Opening hours: the list has every quarter of an hour from `min` to `max`, and a time that is typed outside
+// them is refused. Press Book with nothing in it, or after typing 8:00 in the morning.
+export default function Demo() {
+  const [booked, setBooked] = useState('')
+  return (
+    <form
+      className="flex h-[30rem] w-72 max-w-full flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        setBooked(String(new FormData(event.currentTarget).get('visit')))
+      }}
+    >
+      <GlassField name="visit">
+        <GlassFieldLabel>Haircut with Amara</GlassFieldLabel>
+        <GlassTimePicker required min="10:00" max="17:45" step={15} presets={presets} onValueChange={() => setBooked('')} className="w-full" />
+        <GlassFieldHint>From ten to a quarter to six.</GlassFieldHint>
+        <GlassFieldError match="valueMissing">Choose a time.</GlassFieldError>
+        <GlassFieldError match="badInput">Finish the time.</GlassFieldError>
+        <GlassFieldError match="rangeUnderflow">We open at ten.</GlassFieldError>
+        <GlassFieldError match="rangeOverflow">The last visit is at a quarter to six.</GlassFieldError>
+      </GlassField>
+      <div className="flex justify-end">
+        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          {booked ? `Booked for ${booked}` : 'Book'}
+        </GlassButton>
+      </div>
+    </form>
+  )
+}
+```
+
+The list goes from `min` to `max`, and in columns what lies outside them is off. A time that is typed and fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | — | The time, `"14:30"`, or `"14:30:15"` with `withSeconds`. `null` is none. |
+| `defaultValue` | `string \| null` | `null` | What it starts with when it keeps its own value, and goes back to when its form resets. |
+| `onValueChange` | `(value: string \| null) => void` | — | Called with a whole time, or `null` when there is none. |
+| `variant` | `'list' \| 'columns'` | `'list'` | What opens: a list of times, or columns of hours and minutes. |
+| `step` | `number` | `30, 5 in columns` | The minutes from one row to the next, counted from `min` in a list. |
+| `min / max` | `string` | — | The earliest and the latest time, on the same day. |
+| `withSeconds` | `boolean` | `false` | Also seconds: typed, and in a column of their own, five apart. |
+| `hourCycle` | `12 \| 24` | — | A 12 or 24 hour clock. By default the language's. |
+| `presets` | `{ label, value }[]` | — | Buttons over the list that choose at once. `value` is a time, or a function that is given the time it is and returns one. |
+| `name` | `string` | — | The form gets the value under this name. By default the name of the Field around it. |
+| `required / disabled / readOnly / form` | `boolean / string` | — | As on a native input. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Input's sizes: 32, 40 or 48 px tall. |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | Whether the list is open. |
+| `locale` | `string` | — | The language whose clock it shows. By default the page's. |
+| `chooseLabel` | `string` | `'Choose a time'` | The accessible name of what opens and, with the chosen time after it, of its button. |
+| `hourLabel / minuteLabel / secondLabel / periodLabel` | `string` | `'Hour' / 'Minute' / 'Second' / 'AM/PM'` | The accessible names of the columns. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tempo` | `'default' \| 'quick'` | — | `quick` opens in 250 ms and shuts in 200. By default the page's (`setGlassTempo`). |
+| `className` | `string` | — | Its width (`w-full`; by default 11rem, 13rem at `lg` or with seconds) and its place. |
+
+## Accessibility
+
+- The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.
+- Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.
+- Each column is a listbox of its own: up and down choose as they go, left and right change column, Enter is done.
+- With reduced motion the list is there at once. Without WebGL2 the field and the list are plain and frosted.
+
+Source: https://liquidglass.onemorethink.dev/docs/time-picker
 
 # sweepPage
 

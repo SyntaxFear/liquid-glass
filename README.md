@@ -100,6 +100,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Call | `GlassPhoneInput` | A telephone number from any country: a button with the flag and the code opens a list to search in, the number is grouped as it is written there, and you get `+995555123456`. Checks the length, not whether the number exists. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Verify | `GlassOtpInput` | A one-time code in cells of glass over one input: a digit drops in, the lit rim moves on, a paste or the phone fills them all; a wrong code shakes, a right one sends a light across. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Label | `GlassTagsInput` | A field that turns words into chips as they are written or pasted. A press on a chip writes in it where it stands, a word that is there already nods; a limit, a check of your own, suggestions. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Defer | `GlassNativeSelect` | The browser's own select in the kit's glass: the wheel of a phone, the list of the system, and a form that works before hydration; `variant="soft"` for one in every row. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Clock | `GlassTimePicker` | A time in a form: typed part by part, or chosen from the list that swells out of the field, open at the next time to come; or in columns of hours and minutes. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Compare | `GlassChoiceCard` | A choice that needs explaining, as a card with a title, a price, a picture and a radio or checkbox in the corner; the blue edge goes over from the last chosen card. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Dial | `GlassKnob` | A value that is turned: a disc of clear glass in a ring that fills as it goes round, with marks it clicks into, a fine hand with Shift and the value rolling in the middle. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

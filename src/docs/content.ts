@@ -568,6 +568,34 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-tags-input.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'native-select',
+    title: 'GlassNativeSelect',
+    description: 'Defer: the browser\'s own select in Input\'s glass, with the wheel of a phone or the list of the system; option elements or options with groups, a placeholder, three sizes, a soft one with no glass for rows and cards, and it works before hydration. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-native-select.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'time-picker',
+    title: 'GlassTimePicker',
+    description: 'Clock: a time in a form, typed part by part on the language\'s clock or chosen from the list that swells out of the field, every so many minutes from min to max; or in columns of hours, minutes and seconds that come to rest on whole rows, with presets (GlassInputGroup and GlassDatePicker\'s parts included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-time-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'choice-card',
+    title: 'GlassChoiceCard',
+    description: 'Compare: choices that need explaining, as cards with a title, a few words, a price, a picture and a well in the corner; the blue edge goes over from the last chosen card to the next. One or any number of them, in as many columns as fit, plain or in glass over a picture (RadioGroup and Checkbox included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-choice-card.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'knob',
+    title: 'GlassKnob',
+    description: 'Dial: a value that is turned, on a disc of clear glass in a ring of three quarters that fills as it goes round; drag up and down or around, fine with Shift, the wheel, a double press to go back, marks it clicks into, and ends that give a little. The value rolls in the middle. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-knob.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -3192,6 +3220,108 @@ const [volume, setVolume] = useState(60)
     ],
   },
   {
+    slug: 'knob',
+    group: 'components',
+    title: t('Knob', 'Knob'),
+    name: 'GlassKnob',
+    description: t(
+      'A value that is turned rather than slid: a disc of clear glass in a ring that fills as it goes round. Held, the disc swells over the ring; at its ends it gives a little and comes back.',
+      'Kaydırılmayan, döndürülen bir değer: döndükçe dolan bir halkanın içinde berrak camdan bir disk. Tutunca disk halkanın üstüne şişer; uçlarında biraz esner ve geri gelir.',
+    ),
+    verb: t('Dial', 'Ayarla'),
+    signature: t('The rim of the disc gathers the colour of the ring, and clicks into the marks you give it.', 'Diskin kenarı halkanın rengini toplar ve verdiğin işaretlere oturur.'),
+    hero: 'glass-knob-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Many values side by side, where sliders would fill the screen: a mixer, the settings of an effect.', 'Kaydırıcıların ekranı dolduracağı yerde yan yana çok sayıda değer: bir mikser, bir efektin ayarları.'),
+          t('Something that is turned in life too: a volume, an oven, a thermostat.', 'Hayatta da döndürülen bir şey: ses, fırın, termostat.'),
+          t('A few fixed places round a dial (`marks`).', 'Bir kadranın çevresinde birkaç sabit yer (`marks`).'),
+        ],
+        avoid: [
+          t('A single value with room for a track: use Slider, which shows where it can go and is easier to aim.', 'Ray için yer olan tek bir değer: Slider kullan; nereye gidebileceğini gösterir ve nişan alması daha kolaydır.'),
+          t('An exact number that people know: use Number Input.', 'İnsanların bildiği kesin bir sayı: Number Input kullan.'),
+          t('How far something has come: use Progress.', 'Bir şeyin ne kadar ilerlediği: Progress kullan.'),
+        ],
+      },
+      { type: 'install', item: 'knob' },
+      {
+        type: 'note',
+        text: t(
+          'Knob is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. The behaviour (the keys, the label, screen-reader gestures, the input a form reads and its reset) comes from UI SDK\'s Slider, so Knob needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Knob\'u Slider, Switch ve Checkbox\'ın çizicisi, düz WebGL2 ile çizer. Davranış (tuşlar, etiket, ekran okuyucu hareketleri, formun okuduğu girdi ve sıfırlanması) UI SDK\'nın Slider\'ından gelir; bu yüzden Knob `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+
+const [gain, setGain] = useState(40)
+
+<GlassKnob label="Gain" value={gain} defaultValue={40} onValueChange={setGain} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Drag up for more and down for less: 200 px are all of the way, and with Shift ten times as many. A double press goes back to `defaultValue`, a mouse press on the ring goes there, and the wheel turns it while it has the focus. With `gesture="around"` the hand goes round the middle, as on a dial.',
+          'Artırmak için yukarı, azaltmak için aşağı sürükle: yolun tamamı 200 px\'tir, Shift ile bunun on katı. Çift basış `defaultValue`\'ya döner, halkaya fareyle basmak oraya götürür, odak ondayken tekerlek onu döndürür. `gesture="around"` ile el, bir kadrandaki gibi ortanın çevresinde döner.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-knob-marks', title: t('Marks, turned round', 'İşaretler, çevirerek') },
+      {
+        type: 'p',
+        text: t(
+          'Near one of its `marks` the disc goes there and gives a small nudge, and it takes a little more to leave. `format` writes the value, in the middle and for a screen reader: `Intl.NumberFormat` options, or a function. The small disc has room for about four letters.',
+          'Disk, `marks` içindekilerden birine yaklaşınca oraya gider ve hafifçe seker; ayrılmak biraz daha ister. `format`, değeri hem ortaya hem ekran okuyucu için yazar: `Intl.NumberFormat` seçenekleri ya da bir fonksiyon. Küçük diskte yaklaşık dört harflik yer vardır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-knob-row', title: t('Side by side', 'Yan yana') },
+      {
+        type: 'p',
+        text: t(
+          '`onValueChange` runs all the while it turns, `onValueCommit` once it is let go, a key comes up or the wheel rests: save there.',
+          '`onValueChange` döndüğü sürece çalışır; `onValueCommit` ise bırakıldığında, tuş kalktığında ya da tekerlek durduğunda bir kez: kaydetmeyi orada yap.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number', description: t('The value (controlled).', 'Değer (kontrollü).') },
+          { name: 'defaultValue', type: 'number', default: 'min', description: t('The value at first, when the knob keeps it itself; what a double press and a form\'s reset go back to. Beside a `value` of yours it is for the double press.', 'Knob değeri kendi tutarken baştaki değer; çift basışın ve form sıfırlamanın döndüğü yer. Kendi `value`\'nun yanında çift basış içindir.') },
+          { name: 'onValueChange', type: '(value: number) => void', description: t('Called with the new value, all the while it turns.', 'Döndüğü sürece yeni değerle çağrılır.') },
+          { name: 'onValueCommit', type: '(value: number) => void', description: t('Called once with the value it is left at.', 'Bırakıldığı değerle bir kez çağrılır.') },
+          { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: t('The range and its step.', 'Aralık ve adımı.') },
+          { name: 'marks', type: 'number[]', description: t('Values it clicks into, each a dot on the ring.', 'Oturduğu değerler; her biri halkada bir nokta.') },
+          { name: 'gesture', type: "'vertical' | 'around'", default: "'vertical'", description: t('Drag up and down, or round the middle.', 'Yukarı aşağı ya da ortanın çevresinde sürükle.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('A disc of 56, 80 or 112 px; with its ring 68, 96 or 132.', '56, 80 ya da 112 px\'lik bir disk; halkasıyla 68, 96 ya da 132.') },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: t('How the value is written.', 'Değerin nasıl yazıldığı.') },
+          { name: 'locale', type: 'string', description: t('The language of the figure. By default the page\'s.', 'Rakamın dili. Varsayılan olarak sayfanınki.') },
+          { name: 'showValue', type: 'boolean', default: 'true', description: t('The value in the middle, on drums that roll to it (GlassCounter).', 'Ortadaki değer; basamakları tambur üzerinde dönerek gelir (GlassCounter).') },
+          { name: 'label', type: 'ReactNode', description: t('Its name, under it. Without one, name it with an `aria-label` or a GlassField.', 'Altındaki adı. Yoksa `aria-label` ya da GlassField ile ad ver.') },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: t('The filled part of the ring: a hex, `rgb()` or named colour, not a CSS variable.', 'Halkanın dolu kısmı: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: t('It cannot be turned; `disabled` dims it too. A disabled Field or fieldset does the same.', 'Döndürülemez; `disabled` onu soluklaştırır da. Kapalı bir Field ya da fieldset de aynısını yapar.') },
+          { name: 'name / form', type: 'string', description: t('Sends the value with the form under this name; a GlassField\'s `name` does it too.', 'Değeri formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its place.', 'Bütünün üzerinde: yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends. Screen readers say the value as `format` writes it.', 'İşi yerel bir range girişi yapar, yani hiçbir şey sürükleme istemez: ok tuşları bir adım, Page Up ve Down ile Shift ve ok yolun onda biri kadar, Home ve End uçlara gider. Ekran okuyucular değeri `format`\'ın yazdığı gibi okur.'),
+          t('The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.', 'Tekerlek onu yalnızca odak ondayken ve işaretçi üzerindeyken döndürür; yoksa sayfa kayar.'),
+          t('On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.', 'Dokunmatik ekranda onu döndüren parmağın altında sayfa kaymaz: knob\'ların yanında yer bırak.'),
+          t('With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.', 'Hareketi azalt açıksa hemen izler, uçlarında esnemez ve sekmez. WebGL2 yoksa aynı halkada düz beyaz bir disktir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'color-picker',
     group: 'components',
     title: t('Color Picker', 'Color Picker'),
@@ -3651,6 +3781,117 @@ const [plan, setPlan] = useState('pro')
           t('A `radiogroup` named by its label, with one tab stop; the arrow keys move between the answers and choose.', 'Adını etiketinden alan, tek sekme durağı olan bir `radiogroup`; ok tuşları yanıtlar arasında gezer ve seçer.'),
           t('Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.', 'Her yanıt, adını metninden, açıklamasını ikinci satırından alan bir radyodur; metne basmak da onu seçer.'),
           t('With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.', 'Hareketi azalt açıksa nokta doğrudan yerindedir; WebGL2 yoksa yuvalar düz CSS\'tir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'choice-card',
+    group: 'components',
+    title: t('Choice Card', 'Choice Card'),
+    name: 'GlassChoiceCard',
+    description: t(
+      'A choice that needs explaining, as a card with a name, a few words, a price or a picture. All of it can be pressed, and the blue edge of the chosen one goes over from the card before it.',
+      'Açıklama isteyen bir seçenek; adı, birkaç sözcüğü, fiyatı ya da resmi olan bir kart. Her yerine basılabilir; seçilenin mavi kenarı bir önceki karttan ona geçer.',
+    ),
+    verb: t('Compare', 'Tart'),
+    signature: t('One edge for the whole group: it goes from the card you had to the card you want.', 'Bütün grup için tek bir kenar: elindeki karttan istediğin karta geçer.'),
+    hero: 'glass-choice-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Two to six choices that people weigh against each other: a plan, a delivery, a room.', 'İnsanların birbiriyle tarttığı iki ila altı seçenek: bir plan, bir teslimat, bir oda.'),
+          t('A choice best made by its picture (`media`).', 'En iyi resmine bakılarak yapılan bir seçim (`media`).'),
+          t('Extras of which any number can be taken (`multiple`).', 'İstenen sayıda alınabilen ekler (`multiple`).'),
+        ],
+        avoid: [
+          t('Choices that a word or two explain: use Radio Group, or Checkbox.', 'Bir iki sözcüğün anlattığı seçenekler: Radio Group ya da Checkbox kullan.'),
+          t('More than fit on a screen: use Select or Listbox.', 'Bir ekrana sığmayacak kadar çok: Select ya da Listbox kullan.'),
+          t('A card that opens something: use Card with a link in it.', 'Bir şey açan bir kart: içinde bağlantı olan bir Card kullan.'),
+        ],
+      },
+      { type: 'install', item: 'choice-card' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (one tab stop and the arrow keys, or a checkbox for each card, the form, the ARIA) comes from UI SDK\'s Radio Group and Checkbox Group, so Choice Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tek sekme durağı ve ok tuşları ya da her kart için bir checkbox, form, ARIA) UI SDK\'nın Radio Group ve Checkbox Group\'undan gelir; bu yüzden Choice Card `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
+
+<GlassChoiceCardGroup aria-label="Delivery" name="delivery" defaultValue="standard">
+  <GlassChoiceCard value="standard" title="Standard" trailing="Free" description="5 to 7 days" />
+  <GlassChoiceCard value="express" title="Express" trailing="$12" description="Tomorrow before noon" />
+</GlassChoiceCardGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The cards stand side by side, as many of 200 px as fit, and those of one row are as tall as each other. The well in the corner is Radio Group\'s and swells wherever the card is pressed. The cards are plain panels, since they are mostly read.',
+          'Kartlar yan yana durur, 200 px\'liklerden sığdığı kadar; aynı satırdakiler aynı yüksekliktedir. Köşedeki yuva Radio Group\'unkidir ve kartın neresine basılırsa basılsın şişer. Kartlar düz panellerdir, çünkü en çok okunurlar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-choice-card-pictures', title: t('With a picture', 'Resimle') },
+      {
+        type: 'p',
+        text: t(
+          '`media` stands over the words, as wide as the card and cut to its corners: an `<img>`, or anything you draw. Give the pictures of a group one height. In a GlassField the label names the group.',
+          '`media` sözcüklerin üstünde, kart genişliğinde ve köşelerine göre kesilmiş durur: bir `<img>` ya da çizdiğin herhangi bir şey. Bir gruptaki resimlere aynı yüksekliği ver. Bir GlassField içinde gruba adını etiket verir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-choice-card-multiple', title: t('Any number of them', 'İstediğin kadar') },
+      {
+        type: 'p',
+        text: t(
+          'With `multiple` the wells are Checkbox\'s, each chosen card has an edge of its own, and the value is an array. `children` stand under the words. Something to press among them needs `className="relative z-1"`, which puts it above the label that covers the card.',
+          '`multiple` ile yuvalar Checkbox\'ınki olur, seçilen her kartın kendi kenarı vardır ve değer bir dizidir. `children` sözcüklerin altında durur. Aralarında basılacak bir şey varsa ona `className="relative z-1"` ver; bu onu kartı kaplayan etiketin üstüne koyar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-choice-card-glass', title: t('Over a picture', 'Bir resmin üstünde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="glass"` makes each card a pane of the glass that opens over the page. Keep it for a few cards that lie over something.',
+          '`variant="glass"` her kartı, sayfanın üstüne açılan yüzeylerin camından bir levha yapar. Onu bir şeyin üstünde duran birkaç kart için sakla.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassChoiceCardGroup value', type: 'string | null, string[] with multiple', description: t('What is chosen (controlled). `null`: nothing.', 'Seçili olan (kontrollü). `null`: hiçbiri.') },
+          { name: 'GlassChoiceCardGroup defaultValue', type: 'as value', description: t('What is chosen at first, and again when the form resets. By default nothing.', 'Başta ve form sıfırlanınca seçili olan. Varsayılan olarak hiçbiri.') },
+          { name: 'GlassChoiceCardGroup onValueChange', type: '(value) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'GlassChoiceCardGroup multiple', type: 'boolean', default: 'false', description: t('Any number can be chosen: the value is an array.', 'İstenen sayıda seçilebilir: değer bir dizidir.') },
+          { name: 'GlassChoiceCardGroup variant', type: "'plain' | 'glass'", default: "'plain'", description: t('Panels on the page, or panes over what lies behind them.', 'Sayfadaki paneller ya da arkalarındakinin üstünde cam levhalar.') },
+          { name: 'GlassChoiceCardGroup name / form', type: 'string', description: t('Sends the value with the form under this name, one entry for each chosen card; a GlassField\'s `name` does it too.', 'Değeri formla bu adla gönderir, seçilen her kart için bir kayıt; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'GlassChoiceCardGroup disabled / readOnly / required', type: 'boolean', default: 'false', description: t('For the whole group, as on a native control.', 'Bütün grup için, yerel bir kontroldeki gibi.') },
+          { name: 'GlassChoiceCardGroup className', type: 'string', description: t('On the grid: its columns (`grid-cols-1`), its `gap-*`, its width.', 'Izgaranın üzerinde: sütunları (`grid-cols-1`), `gap-*` değeri, genişliği.') },
+          { name: 'GlassChoiceCard value', type: 'string', description: t('What the value becomes.', 'Değerin ne olacağı.') },
+          { name: 'GlassChoiceCard title', type: 'ReactNode', description: t('What it is called, and what a screen reader calls it. An icon can stand before the words.', 'Adı; ekran okuyucunun da söylediği ad. Sözcüklerden önce bir ikon durabilir.') },
+          { name: 'GlassChoiceCard description', type: 'ReactNode', description: t('What the name cannot say.', 'Adın söyleyemediği.') },
+          { name: 'GlassChoiceCard trailing', type: 'ReactNode', description: t('At the end of the title\'s line: a price, a time.', 'Başlık satırının sonunda: bir fiyat, bir saat.') },
+          { name: 'GlassChoiceCard media', type: 'ReactNode', description: t('A picture over the words, as wide as the card.', 'Sözcüklerin üstünde, kart genişliğinde bir resim.') },
+          { name: 'GlassChoiceCard children', type: 'ReactNode', description: t('Anything more, under the words.', 'Sözcüklerin altında, daha fazlası.') },
+          { name: 'GlassChoiceCard disabled', type: 'boolean', default: 'false', description: t('This one cannot be chosen. Say why in its `description`.', 'Bu kart seçilemez. Nedenini `description` içinde söyle.') },
+          { name: 'GlassChoiceCard className', type: 'string', description: t('On the card: its corners (`rounded-*`; the edge takes them too), its place in the grid.', 'Kartın üzerinde: köşeleri (`rounded-*`; kenar da onları alır), ızgaradaki yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('One choice is a radio group: one tab stop, and the arrow keys choose the next or the previous card, around the ends. With `multiple` every card is a checkbox: Tab goes from one to the next and Space ticks it.', 'Tek seçim bir radio grubudur: tek sekme durağı vardır, ok tuşları uçlardan dolanarak sonraki ya da önceki kartı seçer. `multiple` ile her kart bir checkbox\'tır: Tab birinden ötekine geçer, Space işaretler.'),
+          t('A card is named by its title and described by `trailing` and `description`. What stands in `children` is read as the page is.', 'Kart adını başlığından, açıklamasını `trailing` ve `description`\'dan alır. `children` içindekiler sayfanın geri kalanı gibi okunur.'),
+          t('Name the group with an `aria-label` or a GlassField\'s label.', 'Gruba bir `aria-label` ya da GlassField etiketiyle ad ver.'),
+          t('With reduced motion the edge is on the other card at once. Without script the chosen card draws its own, and without WebGL2 the wells are plain.', 'Hareketi azalt açıksa kenar hemen öteki karttadır. Script yoksa seçilen kart kendi kenarını çizer; WebGL2 yoksa yuvalar düzdür.'),
         ],
       },
     ],
@@ -4237,6 +4478,108 @@ const popup = useGlassPopup()
           t('Arrow keys, Home and End move through the options, typing a letter jumps to a match, Enter selects, Escape closes and returns focus to the button. Disabled options are skipped.', 'Ok tuşları, Home ve End seçenekler arasında gezer; bir harf yazmak eşleşene atlar, Enter seçer, Escape kapatıp odağı butona döndürür. Devre dışı seçenekler atlanır.'),
           t('With reduced motion the list opens and closes at once, with no stretch or jolt.', 'Hareketi azalt açıksa liste esneme ve sarsıntı olmadan anında açılıp kapanır.'),
           t('Without WebGL2 it is a plain frosted list.', 'WebGL2 yoksa düz, buzlu bir listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'native-select',
+    group: 'components',
+    title: t('Native Select', 'Native Select'),
+    name: 'GlassNativeSelect',
+    description: t(
+      'The browser\'s own select in the kit\'s glass. Shut it looks as Select does; pressed, a phone brings up its wheel and a desktop its own list.',
+      'Tarayıcının kendi seçim kutusu, kitin camıyla. Kapalıyken Select gibi görünür; basınca telefon kendi tekerleğini, masaüstü kendi listesini açar.',
+    ),
+    verb: t('Defer', 'Devret'),
+    signature: t('Glass around the control, and the system\'s own list behind it: it works before any script has run.', 'Kontrolün çevresinde cam, arkasında sistemin kendi listesi: hiçbir script çalışmadan da işler.'),
+    hero: 'glass-native-select-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A long list that is mostly opened on a phone: countries, time zones, years.', 'Çoğunlukla telefonda açılan uzun bir liste: ülkeler, saat dilimleri, yıllar.'),
+          t('A form that must work without script, or before the page has loaded it.', 'Script olmadan ya da sayfa onu yüklemeden çalışması gereken bir form.'),
+          t('Many selects on one page, one in every row of a table (`variant="soft"`).', 'Tek sayfada çok sayıda seçim kutusu: bir tablonun her satırında bir tane (`variant="soft"`).'),
+        ],
+        avoid: [
+          t('A list worth looking at, with icons, second lines or a search: use Select or Combobox.', 'Bakmaya değer, ikonlu, ikinci satırlı ya da aramalı bir liste: Select ya da Combobox kullan.'),
+          t('Two to five short choices: use Tabs or Radio Group, which show them all.', 'İki ila beş kısa seçenek: hepsini gösteren Tabs ya da Radio Group kullan.'),
+          t('Several at once: use Multi Select.', 'Aynı anda birkaç tane: Multi Select kullan.'),
+        ],
+      },
+      { type: 'install', item: 'native-select' },
+      {
+        type: 'note',
+        text: t(
+          'The browser does all the work here. UI SDK\'s Field only ties the select to the label, the hint and the message around it, so Native Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Burada bütün işi tarayıcı yapar. UI SDK\'nın Field\'ı seçim kutusunu yalnızca çevresindeki etikete, ipucuna ve mesaja bağlar; bu yüzden Native Select `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+
+<GlassField name="country">
+  <GlassFieldLabel>Country</GlassFieldLabel>
+  <GlassNativeSelect placeholder="Choose a country" required>
+    <option value="ge">Georgia</option>
+    <option value="tr">Türkiye</option>
+  </GlassNativeSelect>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Write the choices as `<option>` and `<optgroup>` elements, or give `options` as to Select. The system draws the list, so an option is words only. The control is Input\'s glass at Input\'s sizes, so the two stand in one form as one material, and like a field it holds still under the pointer.',
+          'Seçenekleri `<option>` ve `<optgroup>` elemanları olarak yaz ya da Select\'teki gibi `options` ver. Listeyi sistem çizer, bu yüzden bir seçenek yalnızca sözcüklerden oluşur. Kontrol, Input\'un boyutlarında Input\'un camıdır; böylece ikisi aynı formda tek bir malzeme gibi durur ve bir alan gibi işaretçinin altında kıpırdamaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-native-select-form', title: t('In a form', 'Bir formda') },
+      {
+        type: 'p',
+        text: t(
+          '`placeholder` is an option of its own, with an empty value. On a `required` select it is hidden from the list, and leaving it there fails the check (`valueMissing`); otherwise it is the way back to nothing. A choice made before the page has hydrated is kept, and `onValueChange` hears of it as soon as it can.',
+          '`placeholder`, boş değerli ayrı bir seçenektir. `required` bir seçim kutusunda listede görünmez ve öylece bırakmak denetimden geçmez (`valueMissing`); değilse seçimi geri almanın yoludur. Sayfa hydrate olmadan yapılan bir seçim korunur ve `onValueChange` onu ilk fırsatta duyar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-native-select-rows', title: t('One in every row', 'Her satırda bir tane') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="soft"` is a quiet fill for inside a table, a card or a dialog. It has no glass, so a hundred of them cost what a hundred plain selects do, and it is as wide as its longest option.',
+          '`variant="soft"`, bir tablonun, kartın ya da dialogun içi için sakin bir dolgudur. Camı yoktur; bu yüzden yüz tanesi yüz düz seçim kutusu kadar yük getirir ve en uzun seçeneği kadar geniştir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: '{ value, label?, disabled?, group? }[]', description: t('The choices, in order. Those with the same `group`, next to each other, stand under its name. `label` is text; without it the value is shown.', 'Seçenekler, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır. `label` metindir; verilmezse değer görünür.') },
+          { name: 'children', type: 'ReactNode', description: t('`<option>` and `<optgroup>` elements, in place of `options`.', '`options` yerine `<option>` ve `<optgroup>` elemanları.') },
+          { name: 'value', type: 'string | null', description: t('What is chosen (controlled). `null`: nothing yet, the placeholder.', 'Seçili olan (kontrollü). `null`: henüz yok, yani yer tutucu.') },
+          { name: 'defaultValue', type: 'string | null', description: t('What is chosen at first, and again when the form resets. By default the placeholder, else the first option.', 'Başta ve form sıfırlanınca seçili olan. Varsayılan olarak yer tutucu, o da yoksa ilk seçenek.') },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value, or `null` for the placeholder.', 'Yeni değerle, yer tutucu için `null` ile çağrılır.') },
+          { name: 'placeholder', type: 'string', description: t('Shown while nothing is chosen.', 'Hiçbir şey seçili değilken görünür.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Input\'s sizes: 32, 40 or 48 px tall. The text is 16 px on a phone, or iOS would zoom in.', 'Input\'un boyutları: 32, 40 ya da 48 px yükseklik. Telefonda metin 16 px\'tir, yoksa iOS yakınlaştırır.') },
+          { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: t('A field on the page, or a quiet fill inside another surface.', 'Sayfada bir alan ya da başka bir yüzeyin içinde sakin bir dolgu.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shakes when its check fails, as Input does.', 'Denetimden geçemeyince Input gibi sallanır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam olduğu, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width (18rem by default) and its corners.', 'Bütünün üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+          { name: '…', type: 'select props', description: t('Every other native prop goes to the select: `name`, `required`, `disabled`, `autoComplete`, `form`…', 'Diğer her yerel prop seçim kutusuna gider: `name`, `required`, `disabled`, `autoComplete`, `form`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is a native `<select>`: the keys, typing to an option, the wheel and what a screen reader says are those the visitor knows from the rest of the system.', 'Yerel bir `<select>`tir: tuşlar, yazarak seçeneğe gitme, tekerlek ve ekran okuyucunun söyledikleri, ziyaretçinin sistemin geri kalanından bildikleridir.'),
+          t('Name it with a GlassField\'s label or an `aria-label`: a placeholder is not a name.', 'Ona bir GlassField etiketiyle ya da `aria-label` ile ad ver: yer tutucu bir ad değildir.'),
+          t('Without WebGL2, and until the glass draws, it is a plain frosted field.', 'WebGL2 yoksa ve cam çizilene kadar düz, buzlu bir alandır.'),
         ],
       },
     ],
@@ -9232,6 +9575,113 @@ const [stay, setStay] = useState<GlassDateRange | null>(null)
     ],
   },
   {
+    slug: 'time-picker',
+    group: 'components',
+    title: t('Time Picker', 'Time Picker'),
+    name: 'GlassTimePicker',
+    description: t(
+      'A time in a form. Type it part by part, or press the clock at the field\'s end and a list of times swells out of the field, open at the one you have or the next to come.',
+      'Bir formdaki saat. Parça parça yaz ya da alanın ucundaki saate bas; alanın içinden, elindeki saatte ya da sıradakinde açık bir liste şişerek çıkar.',
+    ),
+    verb: t('Clock', 'Saatle'),
+    signature: t('A field you can type a time in, and one body of glass with the list, or the columns, that open out of it.', 'İçine saat yazılabilen bir alan; içinden açılan liste ya da sütunlarla tek bir cam gövde.'),
+    hero: 'glass-time-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A time from the hours you offer: a pick-up, a visit, a meeting on the half hour.', 'Sunduğun saatlerden biri: teslim alma, ziyaret, yarım saatte bir toplantı.'),
+          t('Any time, to the minute or the second (`variant="columns"`, `withSeconds`).', 'Dakikasına ya da saniyesine kadar herhangi bir saat (`variant="columns"`, `withSeconds`).'),
+        ],
+        avoid: [
+          t('A time that belongs to a day: use Date Picker with `withTime`.', 'Bir güne ait bir saat: Date Picker\'ı `withTime` ile kullan.'),
+          t('A near time on a phone, roughly known: use Date Reel with `mode="time"`.', 'Telefonda yakın, aşağı yukarı bilinen bir saat: Date Reel\'i `mode="time"` ile kullan.'),
+          t('How long something takes: use Number Input.', 'Bir şeyin ne kadar sürdüğü: Number Input kullan.'),
+        ],
+      },
+      { type: 'install', item: 'time-picker' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the list and its focus, and the ARIA) comes from UI SDK\'s Time Input, Popover and Listbox, so Time Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yazılan ve adımlanan parçalar, yapıştırma, denetimler, formun aldığı değer, liste ve odağı, ARIA) UI SDK\'nın Time Input, Popover ve Listbox\'ından gelir; bu yüzden Time Picker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+
+<GlassField name="pickup">
+  <GlassFieldLabel>Pick-up</GlassFieldLabel>
+  <GlassTimePicker required min="09:00" max="18:00" step={15} />
+  <GlassFieldError match="valueMissing">Choose a time.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language\'s: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed. While a time is only half typed the value is `null`.',
+          'Değer, alan hangi düzeni gösterirse göstersin, 24 saatlik düzende düz bir metindir: `"14:30"` ya da `withSeconds` ile `"14:30:15"`. Alanın gösterdiği düzen dilinkidir: 12 ya da 24 saat, öğleden önce ve sonra için kendi sözcükleriyle. Listede her `step` dakikada bir saat vardır, ama her saat yazılabilir. Saat yarım yazılmışken değer `null`\'dır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-time-picker-columns', title: t('Columns', 'Sütunlar') },
+      {
+        type: 'p',
+        text: t(
+          'With `variant="columns"` the hours, the minutes and the two halves of the day stand side by side, and each press or arrow key is in the field at once. The columns come to rest on whole rows, open with what is chosen in sight, and stay open until a press outside, Enter or Escape. `presets` stand over them, or over the list, and choose and shut in one press.',
+          '`variant="columns"` ile saatler, dakikalar ve günün iki yarısı yan yana durur; her basış ya da ok tuşu hemen alana geçer. Sütunlar tam satırlarda durur, seçili olan görünecek biçimde açılır ve dışarı basana, Enter ya da Escape\'e kadar açık kalır. `presets` onların ya da listenin üstünde durur; tek basışta hem seçer hem kapatır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-time-picker-form', title: t('Opening hours', 'Çalışma saatleri') },
+      {
+        type: 'p',
+        text: t(
+          'The list goes from `min` to `max`, and in columns what lies outside them is off. A time that is typed and fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow`.',
+          'Liste `min`\'den `max`\'a gider; sütunlarda dışarıda kalanlar kapalıdır. Yazılıp denetimden geçemeyen bir saat, Input\'taki gibi alanı sallar; nedenini bir `GlassFieldError` söyler: `valueMissing`, `badInput` (yarım yazılmış), `rangeUnderflow` ve `rangeOverflow`.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string | null', description: t('The time, `"14:30"`, or `"14:30:15"` with `withSeconds`. `null` is none.', 'Saat, `"14:30"` ya da `withSeconds` ile `"14:30:15"`. `null` yok demektir.') },
+          { name: 'defaultValue', type: 'string | null', default: 'null', description: t('What it starts with when it keeps its own value, and goes back to when its form resets.', 'Değeri kendi tuttuğunda başladığı ve formu sıfırlanınca döndüğü saat.') },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with a whole time, or `null` when there is none.', 'Tam bir saatle ya da saat yokken `null` ile çağrılır.') },
+          { name: 'variant', type: "'list' | 'columns'", default: "'list'", description: t('What opens: a list of times, or columns of hours and minutes.', 'Ne açıldığı: saatlerin listesi ya da saat ve dakika sütunları.') },
+          { name: 'step', type: 'number', default: '30, 5 in columns', description: t('The minutes from one row to the next, counted from `min` in a list.', 'Bir satırdan ötekine dakika; listede `min`\'den sayılır.') },
+          { name: 'min / max', type: 'string', description: t('The earliest and the latest time, on the same day.', 'Aynı gün içinde en erken ve en geç saat.') },
+          { name: 'withSeconds', type: 'boolean', default: 'false', description: t('Also seconds: typed, and in a column of their own, five apart.', 'Saniye de: yazılır ve kendi sütununda beşer beşer durur.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. By default the language\'s.', '12 ya da 24 saatlik düzen. Varsayılan olarak dilinki.') },
+          { name: 'presets', type: '{ label, value }[]', description: t('Buttons over the list that choose at once. `value` is a time, or a function that is given the time it is and returns one.', 'Listenin üstünde, basınca seçen butonlar. `value` bir saattir ya da şu anki saati alıp bir saat döndüren bir fonksiyon.') },
+          { name: 'name', type: 'string', description: t('The form gets the value under this name. By default the name of the Field around it.', 'Form değeri bu adla alır. Varsayılan olarak çevresindeki Field\'ın adı.') },
+          { name: 'required / disabled / readOnly / form', type: 'boolean / string', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Input\'s sizes: 32, 40 or 48 px tall.', 'Input\'un boyutları: 32, 40 ya da 48 px yükseklik.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: t('Whether the list is open.', 'Listenin açık olup olmadığı.') },
+          { name: 'locale', type: 'string', description: t('The language whose clock it shows. By default the page\'s.', 'Saat düzeni gösterilen dil. Varsayılan olarak sayfanınki.') },
+          { name: 'chooseLabel', type: 'string', default: "'Choose a time'", description: t('The accessible name of what opens and, with the chosen time after it, of its button.', 'Açılanın ve ardından seçilen saatle birlikte butonunun ekran okuyucudaki adı.') },
+          { name: 'hourLabel / minuteLabel / secondLabel / periodLabel', type: 'string', default: "'Hour' / 'Minute' / 'Second' / 'AM/PM'", description: t('The accessible names of the columns.', 'Sütunların ekran okuyucudaki adları.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi cam olduğu, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tempo', type: "'default' | 'quick'", description: t('`quick` opens in 250 ms and shuts in 200. By default the page\'s (`setGlassTempo`).', '`quick` 250 ms\'de açılır, 200 ms\'de kapanır. Varsayılan olarak sayfanınki (`setGlassTempo`).') },
+          { name: 'className', type: 'string', description: t('Its width (`w-full`; by default 11rem, 13rem at `lg` or with seconds) and its place.', 'Genişliği (`w-full`; varsayılan 11rem, `lg` boyutunda ya da saniyeyle 13rem) ve yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.', 'Alan, etiketinden ad alan bir gruptur; her parça da biriminden ad alan bir spinbutton: rakamlar onu doldurup sonrakine geçer, yukarı ve aşağı ok adımlar, sol ve sağ ok yanındakine gider. Backspace boşaltır.'),
+          t('Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.', 'Alt ile aşağı ok listeyi, odak seçilen ya da sıradaki saatte olacak biçimde açar. Orada oklar, Home, End ve yazmak gezdirir, Enter seçer, Escape hiçbir şeyi değiştirmeden kapatır; odak butona döner.'),
+          t('Each column is a listbox of its own: up and down choose as they go, left and right change column, Enter is done.', 'Her sütun ayrı bir listbox\'tır: yukarı ve aşağı ok ilerledikçe seçer, sol ve sağ ok sütun değiştirir, Enter bitirir.'),
+          t('With reduced motion the list is there at once. Without WebGL2 the field and the list are plain and frosted.', 'Hareketi azalt açıksa liste hemen oradadır. WebGL2 yoksa alan ve liste düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'carousel',
     group: 'components',
     title: t('Carousel', 'Carousel'),
@@ -9580,6 +10030,17 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.17.0',
+    date: '2026-12-24',
+    title: t('Native Select, Time Picker, Choice Card and Knob.', 'Native Select, Time Picker, Choice Card ve Knob.'),
+    changes: [
+      { kind: 'new', page: 'native-select', text: t('Native Select is the browser\'s own select in the kit\'s glass: a phone brings up its wheel, and a form works before any script has run. `variant="soft"` puts one in every row of a table.', 'Native Select, tarayıcının kendi seçim kutusudur, kitin camıyla: telefon kendi tekerleğini açar, form hiçbir script çalışmadan işler. `variant="soft"` tablonun her satırına bir tane koyar.') },
+      { kind: 'new', page: 'time-picker', text: t('Time Picker is a time in a form: typed part by part, or chosen from a list that swells out of the field, open at the next time to come. `variant="columns"` has hours and minutes side by side, for any time.', 'Time Picker bir formdaki saattir: parça parça yazılır ya da alanın içinden şişerek çıkan, sıradaki saatte açık bir listeden seçilir. `variant="columns"` her saat için saatleri ve dakikaları yan yana koyar.') },
+      { kind: 'new', page: 'choice-card', text: t('Choice Card is a choice that needs explaining: a name, a few words, a price or a picture, with a radio or a checkbox in the corner. All of the card can be pressed, and the blue edge goes over to it from the one before.', 'Choice Card, açıklama isteyen bir seçenektir: bir ad, birkaç sözcük, bir fiyat ya da resim, köşesinde bir radio ya da checkbox. Kartın her yerine basılabilir; mavi kenar bir önceki karttan ona geçer.') },
+      { kind: 'new', page: 'knob', text: t('Knob is a value that is turned: a disc of clear glass in a ring that fills as it goes round. Drag up and down or around it; it clicks into the `marks` you give it, and a double press goes back to where it began.', 'Knob, döndürülen bir değerdir: döndükçe dolan bir halkada berrak camdan bir disk. Yukarı aşağı ya da çevresinde sürükle; verdiğin `marks` değerlerine oturur, çift basış başladığı yere döner.') },
+    ],
+  },
   {
     version: '4.16.0',
     date: '2026-12-24',

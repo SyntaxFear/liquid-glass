@@ -45,6 +45,7 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'time-picker', steps: [tap('button', { text: 'Choose a time' }), ['wait', 1400], ['key', 'Escape']] },
   { slug: 'tags-input', steps: [tap('[data-input-group-lines] > input'), ['type', 'sea,'], ['wait', 500], ['type', 'fishing boats at night,'], ['wait', 700], ['type', 'sea,']], after: 900 },
   { slug: 'otp-input', steps: [tap('[data-slot=otp-input] input'), ['type', '482196'], ['wait', 900]], after: 900 },
   { slug: 'phone-input', steps: [tap('button[role=combobox]'), ['wait', 1400], ['type', 'ge'], ['wait', 500], ['key', 'Enter']], after: 900 },
