@@ -315,6 +315,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let glowLevel = 0
   let hovered = false
   let pressed = false
+  /** The control is a field: it holds still under the pointer, whatever is pressed in it. */
+  let isField = false
   /**
    * Opened or shut from the keyboard (Enter, Space, an arrow, Escape, a choice made with Enter),
    * the surface is there or gone at once, with no motion: a key is pressed many times a day and
@@ -533,7 +535,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const hov = (hovered || greeting) && shut ? 1 : 0
     // Shut, the control is a button: a pointer that holds it pulls it (PULL in engine.ts), and
     // keeps it pressed outside it too. Open, its glass is the surface's, and stays where it is.
-    if (triggerView) triggerView.pull = shut
+    if (triggerView) triggerView.pull = shut && !isField
     const down = (pressed || triggerView?.held === true) && shut
     const target = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1
     const a = stepSpring(swPress, down ? 1 : 0, SPRINGS.press, dt)
@@ -1079,13 +1081,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
-  const setTrigger = (canvas: HTMLCanvasElement | null) => {
+  const setTrigger = (canvas: HTMLCanvasElement | null, field = false) => {
     const el = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     engine = getGlassEngine()
     if (!canvas || !el || !ctx || !engine) return () => {}
     const e = engine
     host = el
+    isField = field
     el.dataset.glassAnchor = ''
     if (tempo) el.dataset.glassTempo = tempo
     const page = newPage()
@@ -1309,7 +1312,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`).
       choices: grows,
       // Shut, the control is a button, pulled after the pointer that holds it (see stepSwell).
-      pull: true,
+      pull: !field,
       grow: 1,
       // The one place the springs advance; the popup's view reports the same answer.
       step: (dt, still) => {
@@ -1385,7 +1388,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     triggerView = view
     const off = () => el.matches(":disabled, [aria-disabled='true']")
     const onDown = (ev: PointerEvent) => {
-      if (off() || ev.button > 0 || HANDED_ON.has(ev)) return
+      if (field || off() || ev.button > 0 || HANDED_ON.has(ev)) return
       pressed = true
       light(ev.clientX, ev.clientY)
       dirty()
@@ -1448,7 +1451,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       dirty()
     }
     const onEnter = (ev: PointerEvent) => {
-      if (ev.pointerType !== 'mouse' || off()) return
+      if (field || ev.pointerType !== 'mouse' || off()) return
       hovered = true
       dirty()
     }
@@ -1749,10 +1752,10 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   )
 }
 
-/** The anchor's share of the glass: the first child of the control that opens the popup. */
-export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
+/** The anchor's share of the glass: the first child of the control that opens the popup. `field`: that control is a field (GlassInputGroup), which holds still under the pointer as every field does: no swell, no pull. Default `false`, a button. */
+export function GlassPopupAnchor({ popup, field = false }: { popup: GlassPopup; field?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => popup.setTrigger(canvasRef.current), [popup])
+  useEffect(() => popup.setTrigger(canvasRef.current, field), [popup, field])
   return (
     <>
       <GlassStyles />
