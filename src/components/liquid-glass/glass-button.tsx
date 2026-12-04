@@ -63,6 +63,8 @@ const fallback: Record<GlassMaterial, string> = {
     'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
   tinted: '',
 }
+/** Clear glass before it draws, for another part that is one of the row (GlassBreadcrumb's body). */
+export const BUTTON_FALLBACK = fallback.clear
 
 export function GlassButton({
   children,
