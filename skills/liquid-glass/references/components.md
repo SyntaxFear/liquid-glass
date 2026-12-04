@@ -5937,7 +5937,7 @@ const list = useFieldOptions(options, loadOptions)
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `options` | `{ value; label; description?; icon?; group?; keywords?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
-| `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. |
+| `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`. |
 | `value` | `string \| null` | — | The chosen value (controlled). `null`: none. |
 | `defaultValue` | `string \| null` | — | The value chosen at first, when the field keeps it itself. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, `null` when it is cleared. |
@@ -11004,7 +11004,7 @@ Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glas
 | `minDays / maxDays` | `number` | — | How long a range may be, both ends counted. |
 | `marks` | `{ date, tone?, label? }[]` | — | Dots under days, three to a day at most. `label` is read out after the date. |
 | `weekNumbers` | `boolean` | `false` | The ISO number of each week, before it. |
-| `locale` | `string` | — | The language of the names and the order of the week. By default the page's. |
+| `locale` | `string` | — | The language of the names and the order of the week. By default the page's. Where its short day names are whole words (Arabic, Persian, Thai), the days stand as letters. |
 | `weekStartsOn` | `number` | — | The first day of the week, 0 for Sunday. By default the language's. |
 | `showOutsideDays` | `boolean` | `true` | The days of the months before and after, at the edges. |
 | `today / timeZone` | `string` | — | The day with the dot, or the time zone that says which it is. By default the visitor's own. |
@@ -11167,7 +11167,7 @@ A date that fails its check shakes the field, as in Input, and a `GlassFieldErro
 | `defaultTime` | `string` | `'09:00'` | The time a day chosen in the calendar has until another is typed. |
 | `hourCycle` | `12 \| 24` | — | A 12 or 24 hour clock. By default the language's. |
 | `presets` | `{ label, value }[]` | — | Buttons over the calendar that choose at once. `value` is a day, or a function that is given today and returns one. |
-| `min / max` | `string` | — | The earliest and the latest date, with a time or without. |
+| `min / max` | `string` | — | The earliest and the latest date, with a time or without. A day chosen in the calendar gets a time within them. |
 | `unavailable` | `DateMatchers` | — | Days that cannot be chosen, as on Calendar. One that is typed is refused. |
 | `name` | `string` | — | The form gets the value under this name. By default the name of the Field around it. |
 | `required / disabled / readOnly / form` | `boolean / string` | — | As on a native input. |

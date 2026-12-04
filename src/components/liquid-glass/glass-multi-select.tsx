@@ -25,7 +25,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxInput, ComboboxSelectAll, type ComboboxProps } from '@ui-sdk/react/combobox'
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useRef, useState, type ComponentProps } from 'react'
 
 import { GlassChip, useComings, type GlassChipSize } from './glass-chip'
 import { FieldChevron } from './glass-combobox'
@@ -129,14 +129,19 @@ export function GlassMultiSelect<V extends string = string>({
   const s = LINES[size]
   const lines = useRef<HTMLDivElement>(null)
   useComings(lines)
-  // The last chip is marked, and the next Backspace takes it.
-  const [marked, setMarked] = useState(false)
-  useEffect(() => setMarked(false), [values])
+  // The last chip once Backspace has marked it: the next one takes it.
+  const [mark, setMark] = useState<V | null>(null)
+  const marked = mark !== null && mark === values.at(-1)
+  // The one its own button took, which UI SDK says nothing of.
+  const [gone, setGone] = useState<V | null>(null)
   const full = max !== undefined && values.length >= max
   const label = (v: V) => list.find(v)?.label ?? v
+  const removed = (name: string) => (announcement ? announcement({ type: 'removed', label: name }) : `${name} removed`)
   const remove = (v: V) => {
     // (The focus was on its button, for whoever works without a pointer: it goes back to the field.)
     const held = lines.current?.contains(document.activeElement)
+    setMark(null)
+    setGone(v)
     list.controller.setValue(values.filter((other) => other !== v))
     if (held) list.controller.focus()
   }
@@ -166,9 +171,8 @@ export function GlassMultiSelect<V extends string = string>({
     <Combobox<V, true>
       multiple
       {...list.root}
-      value={values}
-      // (What a reset of the form goes back to.)
-      defaultValue={value === undefined ? (defaultValue ?? NONE) : defaultValue}
+      value={value}
+      defaultValue={defaultValue}
       onValueChange={setValues}
       maxSelected={max}
       autoHighlight
@@ -213,6 +217,7 @@ export function GlassMultiSelect<V extends string = string>({
             {summary ? values.length > 0 && <span className="me-1 shrink-0 font-medium whitespace-nowrap">{summary === true ? `${values.length} selected` : summary(values.length)}</span> : chips}
             <ComboboxInput
               {...rest}
+              render={list.input.render}
               placeholder={values.length ? undefined : placeholder}
               onKeyDown={(event) => {
                 onKeyDown?.(event)
@@ -222,20 +227,22 @@ export function GlassMultiSelect<V extends string = string>({
                 // Marked first. (Held down, it empties the text and stops there; what a summary counts is not taken unseen.)
                 if (back && (!marked || event.repeat)) {
                   event.preventDefault()
-                  if (!event.repeat && !summary) setMarked(true)
-                } else if (!back) setMarked(false)
+                  if (event.repeat || summary) return
+                  setMark(values[values.length - 1])
+                  setGone(null)
+                } else setMark(null)
               }}
               onBlur={(event) => {
                 onBlur?.(event)
-                setMarked(false)
+                setMark(null)
               }}
               // As wide as its text, on a line of its own where it does not fit after the chips.
               style={{ flexBasis: `${list.query.length + 1}ch` }}
               className={`max-w-full min-w-8! grow text-ellipsis ${s.input} ${values.length && !summary ? 'ms-1' : ''} ${INPUT_TEXT} ${inputClassName}`}
             />
-            {/* What the first Backspace marked, for whoever does not see it. */}
+            {/* What the first Backspace marked, or a chip's button took, for whoever does not see it. */}
             <span role="status" className="sr-only">
-              {marked ? label(values[values.length - 1]) : ''}
+              {marked ? label(mark) : gone !== null && !values.includes(gone) ? removed(label(gone)) : ''}
             </span>
           </ComboboxChips>
           <FieldChevron />

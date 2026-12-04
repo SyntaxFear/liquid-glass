@@ -108,6 +108,12 @@ function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<
     if (!el || !mark) return
     let on: HTMLElement | null = null
     let y = 0
+    let height = 0
+    // (Another size of the rows, or a list that comes into sight.)
+    const size = new ResizeObserver(() => {
+      if (on && (on.offsetTop !== y || on.offsetHeight !== height)) place(false)
+    })
+    size.observe(el)
     const place = (slides: boolean) => {
       const chosen = el.querySelectorAll<HTMLElement>('[role=option][data-selected]')
       const row = chosen.length === 1 ? chosen[0] : null
@@ -120,15 +126,17 @@ function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<
         const most = Math.min(1, PAST / Math.max(far * PEAK, 1e-3))
         if (goes || !slides || !on) mark.style.transition = !goes ? 'none' : late ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
         y = row.offsetTop
-        Object.assign(mark.style, { translate: `0 ${y}px`, height: `${row.offsetHeight}px` })
+        height = row.offsetHeight
+        Object.assign(mark.style, { translate: `0 ${y}px`, height: `${height}px` })
       }
+      if (row === on) return
+      if (on) size.unobserve(on)
+      if (row) size.observe(row)
       on = row
     }
     place(false)
     const watch = new MutationObserver((changes) => place(changes.every((change) => change.type === 'attributes')))
     watch.observe(el, { subtree: true, childList: true, attributeFilter: ['data-selected'] })
-    const size = new ResizeObserver(() => place(false))
-    size.observe(el)
     return () => {
       watch.disconnect()
       size.disconnect()
