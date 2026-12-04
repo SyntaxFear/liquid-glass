@@ -41,7 +41,7 @@
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
-import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
@@ -197,11 +197,13 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
     ...rest,
     'data-slot': 'input-group-button',
     'data-glass-pick': '',
-    className: `relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap select-none after:absolute after:-inset-y-1 after:inset-x-0 disabled:cursor-not-allowed disabled:opacity-40 group-has-[:is(input,textarea):disabled]/glass:opacity-100 [&_svg]:shrink-0 ${buttons[size]} ${ends} ${SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
+    className: `relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap select-none after:absolute after:-inset-y-1 after:inset-x-0 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 group-has-[:is(input,textarea):disabled]/glass:opacity-100 [&_svg]:shrink-0 ${buttons[size]} ${ends} ${SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
   }
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
-    return cloneElement(child, { ...shared, className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
+    // (A link cannot be `disabled`: it says so and is out of reach.)
+    const spent = disabled || off ? { 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : null
+    return cloneElement(child, { ...shared, ...spent, className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
   }
   return (
     <button type={type} disabled={disabled || off} {...shared}>

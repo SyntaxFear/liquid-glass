@@ -40,7 +40,7 @@
 //     <GlassInputError match="typeMismatch">That is not an email address.</GlassInputError>
 //   </Field>
 
-import { FieldError } from '@ui-sdk/react/field'
+import { FieldError, useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
@@ -181,9 +181,8 @@ function now(animation: Animation) {
 export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolean) {
   useEffect(() => {
     const glass = host.current
-    const input = glass?.querySelector('input, textarea')
     const el = glass?.closest<HTMLElement>('[data-slot="field"]') ?? glass
-    if (!el || !input || !shake) return
+    if (!el || !glass || !shake) return
     let running: Animation | undefined
     const play = () => {
       if (reduced()) return
@@ -196,17 +195,19 @@ export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolea
         ),
       )
     }
-    let was = input.getAttribute('aria-invalid') === 'true'
+    // (Heard on the glass: the input in it may be put in anew, with a `key`, or come later.)
+    const wrong = () => !!glass.querySelector('[aria-invalid="true"]')
+    let was = wrong()
     const watch = new MutationObserver(() => {
-      const now = input.getAttribute('aria-invalid') === 'true'
+      const now = wrong()
       if (now && !was) play()
       was = now
     })
-    watch.observe(input, { attributes: true, attributeFilter: ['aria-invalid'] })
-    input.addEventListener('invalid', play)
+    watch.observe(glass, { subtree: true, childList: true, attributeFilter: ['aria-invalid'] })
+    glass.addEventListener('invalid', play, true)
     return () => {
       watch.disconnect()
-      input.removeEventListener('invalid', play)
+      glass.removeEventListener('invalid', play, true)
       running?.cancel()
     }
   }, [host, shake])
@@ -294,7 +295,9 @@ export function GlassInput({
   // (read back from the field, so a change your `onValueChange` cancels changes nothing here).
   const [typed, setTyped] = useState(() => (defaultValue ?? '') !== '')
   const filled = value !== undefined ? value !== '' : typed
-  const out = clearable && filled && !disabled && !readOnly
+  // (Off, there is nothing to press: by itself or by the Field around it.)
+  const off = !!useFieldControl()?.disabled || disabled
+  const out = clearable && filled && !off && !readOnly
 
   const clear = (event: MouseEvent<HTMLButtonElement>) => {
     // As UI SDK's own clear part does: the change says why, and the caret goes back to the field.

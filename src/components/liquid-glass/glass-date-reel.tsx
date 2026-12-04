@@ -33,6 +33,7 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { TimeInput, TimeInputSegment, createTimeInputController } from '@ui-sdk/react/time-input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 
+import { tellForm } from './controls/shared'
 import { rubberBand, stepSpring, type Spring } from './engine'
 
 export type GlassDateReelMode = 'datetime' | 'date' | 'time'
@@ -396,9 +397,18 @@ export function GlassDateReel({
   const root = useRef<HTMLDivElement>(null)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
 
+  // UI SDK's date input tells the form around it nothing of a change: it is told here, of what the
+  // reels set and of what is typed or stepped. (Not of what your code sets, as with every control.)
+  const tell = () => tellForm(root.current?.querySelector('input[type="hidden"]') ?? root.current, 'input', 'change')
+  const reel = {
+    setValue: (next: string | null) => {
+      const done = ctl.setValue(next)
+      if (done) tell()
+      return done
+    },
+  }
   reels.commit = (type, v) => {
-    const next = compose(segmentsRef.current, mode, { [type]: v })
-    ctl.setValue(next)
+    reel.setValue(compose(segmentsRef.current, mode, { [type]: v }))
   }
 
   useEffect(() => {
@@ -450,7 +460,10 @@ export function GlassDateReel({
   const shared = {
     value,
     defaultValue: start,
-    onValueChange,
+    onValueChange: (...[next, details]: Parameters<NonNullable<GlassDateReelProps['onValueChange']>>) => {
+      onValueChange?.(next, details)
+      if (!['imperative', 'reset', 'restore'].includes(details.reason)) tell()
+    },
     min,
     max,
     hourCycle,
@@ -462,7 +475,7 @@ export function GlassDateReel({
 
   const render = ({ segments, disabled, readOnly }: { segments: DateInputSegmentData[]; disabled: boolean; readOnly: boolean }) => {
     segmentsRef.current = segments
-    return <ReelRow segments={segments} disabled={disabled} readOnly={readOnly} reels={reels} locale={names} step={minuteStep} years={years} mode={mode} ctl={ctl} playing={introState === 'play'} />
+    return <ReelRow segments={segments} disabled={disabled} readOnly={readOnly} reels={reels} locale={names} step={minuteStep} years={years} mode={mode} ctl={reel} playing={introState === 'play'} />
   }
 
   return (

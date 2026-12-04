@@ -19,11 +19,11 @@
 //   </GlassForm>
 //
 // `onSubmit` runs only once the browser finds every value right. It gets the values as a plain
-// object (a name that comes more than once is an array) and may return a Promise: until it settles
-// the fields are inert and a second submit does nothing. What it returns, or rejects with, as
-// `{ name: message }` stands under the GlassField of that name, which gets the focus; a message
-// for a name no field has, and a rejection that is an Error, go to GlassFormMessage. A new value
-// takes its field's message away.
+// object (a name that comes more than once is an array; the button that was pressed is in it, if it
+// has a `name`) and may return a Promise: until it settles the fields are inert and a second submit
+// does nothing. What it returns, or rejects with, as `{ name: message }` stands under the GlassField
+// of that name, which gets the focus; a message for a name no GlassField has, and a rejection that is
+// an Error, go to GlassFormMessage. A new value takes its field's message away.
 // `summary` is a heading: with it, everything that is wrong is also listed over the fields, each
 // line a way to its field. A long form wants it; a short one does not.
 //
@@ -38,6 +38,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassFieldFormContext, fieldWidth } from './glass-field'
@@ -99,8 +100,11 @@ function focusField(field?: HTMLElement | null) {
 }
 const WRONG = '[data-slot="field"][data-invalid]'
 
-function valuesOf(form: HTMLFormElement) {
-  const data = new FormData(form)
+/** Nobody has the focus: what had it was taken away or turned off. */
+const nowhere = () => !document.activeElement || document.activeElement === document.body
+
+function valuesOf(form: HTMLFormElement, submitter: HTMLElement | null) {
+  const data = new FormData(form, submitter)
   const entry = (name: string) => {
     const all = data.getAll(name)
     return [name, all.length > 1 ? all : all[0]] as const
@@ -110,7 +114,7 @@ function valuesOf(form: HTMLFormElement) {
 
 /** `{ name: message }`, or null for anything else (an Error, a Response, nothing). */
 function errorsOf(answer: unknown): GlassFormErrors | null {
-  if (typeof answer !== 'object' || answer === null || Object.getPrototypeOf(answer) !== Object.prototype) return null
+  if (typeof answer !== 'object' || answer === null || ![Object.prototype, null].includes(Object.getPrototypeOf(answer))) return null
   const said = Object.entries(answer).filter(([, message]) => message)
   return said.length ? Object.fromEntries(said) : null
 }
@@ -127,49 +131,72 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
   const answer = (said: GlassFormErrors | null, failed = false) => {
     running.current = 0
     // What no field here is called is about the form.
-    const names = new Set(Array.from(form.current?.elements ?? [], (el) => el.getAttribute('name')))
-    const whole = said && Object.entries(said).filter(([name]) => !names.has(name))
-    setErrors(said ?? {})
-    setStatus({ state: said || failed ? 'idle' : 'sent', said: whole?.length ? whole.map(([name, message]) => <span key={name} className="block">{message}</span>) : null, failed })
+    const fields = new Map(Array.from(form.current?.querySelectorAll<HTMLElement>('[data-slot="field"][data-name]') ?? [], (field) => [field.dataset.name, field]))
+    const whole = said && Object.entries(said).filter(([name]) => !fields.has(name))
+    const show = () => {
+      setErrors(said ?? {})
+      setStatus({ state: said || failed ? 'idle' : 'sent', said: whole?.length ? whole.map(([name, message]) => <span key={name} className="block">{message}</span>) : null, failed })
+    }
+    if (!said) return show()
+    // The first field with a message gets the focus, unless the user has gone on to something outside the form.
+    const here = nowhere() || !!form.current?.contains(document.activeElement)
+    if (here)
+      for (const name of Object.keys(said)) {
+        // An `invalid`, as after the browser's own checks: the glass shakes, and the field does not have its message read
+        // out by itself (the one with the focus is read with it). Not on the control, which passed its checks and may
+        // have an `onInvalid` of yours.
+        const field = fields.get(name)
+        ;(field?.querySelector('[data-glass-host]') ?? field)?.dispatchEvent(new Event('invalid'))
+      }
+    flushSync(show)
+    if (here) focusField(form.current?.querySelector<HTMLElement>(WRONG))
   }
 
+  // Where the focus was as the fields took it away with them.
+  const left = useRef<HTMLElement | null>(null)
   const submit = (event: FormEvent<HTMLFormElement>) => {
     // (A form in a dialog written inside this one sends its own.)
     if (!onSubmit || event.target !== event.currentTarget) return
     event.preventDefault()
     if (running.current) return
     const id = (running.current = ++count.current)
-    const refuse = (error: unknown) => {
-      if (id !== running.current) return
-      const said = errorsOf(error)
-      answer(said, !said)
-      if (!said) onSubmitError?.(error)
-    }
+    const { submitter } = event.nativeEvent as SubmitEvent
+    let result: Answer | Promise<Answer>
+    let waits = false
     try {
-      const result = onSubmit(valuesOf(event.currentTarget) as Values, event)
-      if (typeof (result as { then?: unknown } | undefined)?.then !== 'function') return answer(errorsOf(result))
-      // The fields are about to refuse the focus: it waits on the button.
-      const { submitter } = event.nativeEvent as SubmitEvent
-      if (document.activeElement?.closest('[data-slot="field"]')) submitter?.focus({ preventScroll: true })
-      setErrors({})
-      setStatus({ ...IDLE, state: 'pending' })
-      void Promise.resolve(result).then((said) => id === running.current && answer(errorsOf(said)), refuse)
+      result = onSubmit(valuesOf(event.currentTarget, submitter) as Values, event)
+      waits = typeof (result as { then?: unknown } | undefined)?.then === 'function'
+      if (!waits && !errorsOf(result)) return answer(null)
     } catch (error) {
-      refuse(error)
+      result = Promise.reject(error)
     }
+    // What was said before goes first: the same answer again shakes the fields and takes the focus again.
+    setErrors({})
+    setStatus({ ...IDLE, state: waits ? 'pending' : 'idle' })
+    // The fields are about to refuse the focus: it waits on the button.
+    if (waits && document.activeElement?.closest('[data-slot="field"]')) {
+      submitter?.focus({ preventScroll: true })
+      left.current = document.activeElement as HTMLElement
+    }
+    void Promise.resolve(result).then(
+      (said) => id === running.current && answer(errorsOf(said)),
+      (error: unknown) => {
+        if (id !== running.current) return
+        const said = errorsOf(error)
+        answer(said, !said)
+        if (!said) onSubmitError?.(error)
+      },
+    )
   }
-
-  // Messages from `onSubmit`: once they stand, the first field that has one gets the focus.
-  // (A message that was only taken away, by a new value, moves nothing.)
-  const had = useRef(errors)
-  useEffect(() => {
-    const more = Object.keys(errors).some((name) => errors[name] !== had.current[name])
-    had.current = errors
-    if (more) focusField(form.current?.querySelector<HTMLElement>(WRONG))
-  }, [errors])
 
   const clear = useCallback((name: string) => setErrors(({ [name]: _, ...others }) => others), [])
   const pending = status.state === 'pending'
+  // (A button that stands in a field went inert with it: it has the focus back.)
+  useEffect(() => {
+    if (pending) return
+    if (left.current && nowhere()) left.current.focus({ preventScroll: true })
+    left.current = null
+  }, [pending])
   const around = useMemo(() => ({ errors, pending, clear }), [errors, pending, clear])
   return (
     <form
