@@ -94,6 +94,10 @@ One need, one component. They never overlap.
 | Copy | A link, a code or an address to copy, with the result shown where it was pressed | `GlassCopyButton` | `copy-button` |
 | Compose | A text with form: a post, a report, a comment with links | `GlassRichTextEditor` | `rich-text-editor` |
 | React | An emoji for a text, a thing or a message | `GlassEmojiPicker`, `GlassReactionBar` | `emoji-picker` |
+| Hide | A password: signing in, or choosing a new one | `GlassPasswordInput` | `password-input` |
+| Call | A telephone number, of any country or of a few | `GlassPhoneInput` | `phone-input` |
+| Verify | A one-time code, a PIN, a short number of fixed length | `GlassOtpInput` | `otp-input` |
+| Label | Several words of the visitor's own: tags, names, addresses | `GlassTagsInput` | `tags-input` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -181,6 +185,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassCopyButton` | `glass-copy-button` | `value` (a string, or a function that may return a promise), `variant` (`glass`, `soft` inside another surface, `text` in a sentence, with `children` to show it another way), `label`, `copiedLabel`, `errorLabel`, `iconOnly`, `size`, `resetAfter`, `onCopied`, `onCopyError` |
 | `GlassRichTextEditor` | `glass-rich-text-editor` | `value` / `defaultValue` / `onValueChange` (HTML, `''` when empty), `variant="plain"` for a page without glass under the text, `toolbar` (`false`, or your own row of `GlassRichTextEditorTool` in a GlassButtonGroup; `useGlassRichTextEditor()` for your own button: `insertText`, `run`), `bubble`, `maxLength` (with a count), `rows` / `maxRows`, `size`, `readOnly`, `labels`; in a GlassField or with an `aria-label`. Show saved HTML with `<GlassRichText html>`, which cleans it: never with `dangerouslySetInnerHTML` |
 | `GlassEmojiPicker` | `glass-emoji-picker` | `onEmojiSelect(emoji, { name })`, children (what the button shows) or `asChild` (your own button), `closeOnSelect`, `tone` / `defaultTone` / `onToneChange` (0 to 5), `storageKey` (`null` keeps nothing), `frequent`, `finalFocus`, `size`, `labels`; `GlassEmojiPanel` is the pane without its button; `GlassReactionBar`: `value` / `onValueChange` (`string` or `null`), `emojis`, `more={false}`, `size` |
+| `GlassPasswordInput` | `glass-password-input` | `value` / `defaultValue` / `onValueChange`, `strength` (`score`, `strengthLabels`), `rules` (`{ label, test }[]`), `visible` / `onVisibleChange`, `showLabel`, `capsLockLabel`, `autoComplete`, `size`; name it with `GlassField` or `aria-label` |
+| `GlassPhoneInput` | `glass-phone-input` | `value` / `onValueChange` (E.164 text, then `{ country, complete }`), `defaultCountry`, `countries`, `onCountryChange`, `locale`, `countryLabel`, `searchLabel`, `size`; its error is `match="customError"`; checks length only |
+| `GlassOtpInput` | `glass-otp-input` | `length` or `groups` (`[3, 3]`), `onComplete`, `value` / `onValueChange`, `invalid`, `success`, `mask`, `pattern` (`digits`, `letters`, `alphanumeric`, a RegExp), `size`; name it with `GlassField` or `aria-label` |
+| `GlassTagsInput` | `glass-tags-input` | `value` / `onValueChange` (an array of words), `validate` (returns what is wrong), `max` (`maxLabel`), `suggestions`, `placeholder`, `size`; its error is `match="customError"`; name it with `GlassField` or `aria-label` |
 
 Every prop, with its default, is in `references/components.md`.
 
