@@ -3946,6 +3946,8 @@ export default function Demo() {
 | `onChange` | `(value: number) => void` | — | Called with the new value. |
 | `min / max / step` | `number` | `0 / 100 / 1` | The range and its step. |
 | `label` | `string` | `'Volume'` | Label above the track; an empty string hides it. |
+| `ariaLabel` | `string` | — | Its name for a screen reader where none is shown (`label=""`). |
+| `disabled` | `boolean` | `false` | It cannot be moved, and is dimmed. A disabled Field or fieldset does it too. |
 | `name` | `string` | — | Submits the value under this name with the form around it. |
 | `showValue` | `boolean` | `true` | Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 8, 12, 18 or 26 px; the glass scales with it. |
@@ -6589,6 +6591,7 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `backdrop` | `string` | — | On `GlassButtonGroup`, clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own. Default: the page. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of a horizontal group: 32, 40 or 48 px. The items follow. |
@@ -8575,6 +8578,465 @@ export default function Demo() {
 - With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.
 
 Source: https://liquidglass.onemorethink.dev/docs/textarea
+
+# GlassFileUpload
+
+> A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows, each on its way by itself.
+
+```tsx
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+
+/** A flat picture where you would have a photo: the sea, a hill and the sun. */
+const picture = (sky: string, sea: string, hill: string, sun: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path fill="${sky}" d="M0 0h80v80H0z"/><circle cx="56" cy="26" r="9" fill="${sun}"/><path fill="${hill}" d="M0 58 26 30l20 22 10-9 24 21v16H0z"/><path fill="${sea}" d="M0 60h80v20H0z"/></svg>`
+const file = (name: string, type: string, size: number, content = '') => new File([content.padEnd(size)], name, { type })
+
+const papers = [
+  file('Old harbour from the ferry.jpeg', 'image/svg+xml', 2_400_000, picture('#f6b38b', '#2f6f8f', '#7b4b3a', '#ffe08a')),
+  file('Boarding passes, Ana and Mateo, Tbilisi to Lisbon.pdf', 'application/pdf', 312_000),
+  file('Budget.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 48_000),
+]
+
+/** The server: it takes a few seconds, and loses the budget the first time. */
+let lost = false
+const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgress: (share: number) => void }) =>
+  new Promise<void>((done, fail) => {
+    let share = 0
+    const timer = setInterval(() => {
+      share += 0.01 + Math.random() * 0.03
+      if (share < 1 && !(file.name === 'Budget.xlsx' && !lost && share > 0.5)) return onProgress(share)
+      clearInterval(timer)
+      if (share >= 1) return done()
+      lost = true
+      fail('The connection was lost')
+    }, 110)
+    signal.addEventListener('abort', () => clearInterval(timer))
+  })
+
+// Carry files over the well: the glass swells and leans after the pointer, and its line runs. Let go,
+// and they stand under it, each on its way. A long name is cut in the middle, so its ending is always
+// there; × stops a file or takes it away, and Retry sends one that failed again.
+// Press the well for the browser's own picker, or paste a picture while the focus is in it.
+export default function Demo() {
+  return <GlassFileUpload multiple accept="image/*,.pdf,.xlsx,.csv" maxSize={10_000_000} hint="Pictures, PDF and tables, up to 10 MB" upload={send} defaultValue={papers} locale="en" />
+}
+```
+
+**Use it for**
+
+- Files that go with something: papers for a booking, receipts, pictures of a flat.
+- One picture of a person or a team (`variant="avatar"`).
+- A place with no room for a well: a button and its rows (`variant="button"`).
+
+**Not for**
+
+- Choosing the part of a picture that shows: use Image Cropper, after this.
+- Files that belong to a message: use Attachment.
+- One long task with nothing to choose: use Progress.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/file-upload.json
+```
+
+> The behaviour (the picker, drops and pastes, the checks, the native input a form reads, the keys of the list and what a screen reader is told) comes from UI SDK's File Input, so File Upload needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+
+const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgress: (share: number) => void }) =>
+  new Promise<string>((done, fail) => {
+    const request = new XMLHttpRequest()
+    request.upload.onprogress = (event) => onProgress(event.loaded / event.total)
+    request.onload = () => (request.status < 300 ? done(request.responseText) : fail('The server did not take it'))
+    request.onerror = () => fail('The connection was lost')
+    signal.addEventListener('abort', () => request.abort())
+    request.open('POST', '/files')
+    request.send(file)
+  })
+
+<GlassFileUpload
+  multiple
+  accept="image/*,.pdf"
+  maxSize={10_000_000}
+  hint="Pictures and PDF, up to 10 MB"
+  upload={send}
+  onUploaded={(id, file) => add(id)}
+/>
+```
+
+Three files are sent at a time and the rest wait. × stops one that is on its way (`signal`) or takes one away, and a file that failed has Retry; a string that `upload` rejects with is what its row says. Taking the whole of it off the page stops what is left. A file that does not go in is named under the well with the reason. The glass is Input's, so a well and a field stand in one form as one material.
+
+## Examples
+
+### In a form
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+
+// Without `upload` the files go with the form, under the field's name. Press Send with none: the
+// field shakes and says so. Three at most, each up to 2 MB: what does not fit is named under the well
+// with the reason, and what does goes in all the same. `size="sm"` is the well as one row.
+export default function Demo() {
+  return (
+    <GlassForm
+      className="max-w-96"
+      onSubmit={async ({ papers }: { papers: File | File[] }) => {
+        // Here they are, with every other value of the form: `papers` is a File, or an array of them.
+        await new Promise((done) => setTimeout(done, 400 * [papers].flat().length))
+      }}
+    >
+      <GlassField name="papers">
+        <GlassFieldLabel>Papers for the guide</GlassFieldLabel>
+        <GlassFileUpload size="sm" multiple required accept=".pdf,image/*" maxFiles={3} maxSize={2_000_000} hint="PDF or pictures, up to 2 MB" className="w-full" />
+        <GlassFieldHint>Passports, insurance, the booking: three at most.</GlassFieldHint>
+        <GlassFieldError match="valueMissing">Add one paper at least.</GlassFieldError>
+      </GlassField>
+      <div className="flex items-center gap-4">
+        <GlassFormMessage sent="Sent. Kofi has them now." className="ps-4" />
+        <GlassFormSubmit className="ms-auto">Send</GlassFormSubmit>
+      </div>
+    </GlassForm>
+  )
+}
+```
+
+Without `upload` the files go with the form, as a file input's do: under `name`, or the name of the Field around it. `required`, the Field's label and its errors work as with any field. Give it one or the other: with both, each file is sent twice.
+
+### One picture
+
+```tsx
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+
+/** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
+const portrait = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path fill="#f2c14e" d="M0 0h80v80H0z"/><path fill="#3b2417" d="M22 36c0-16 8-23 18-23s18 7 18 23v24H22z"/><path fill="#f1c9a5" d="M33 46h14v14H33z"/><ellipse cx="40" cy="36" rx="13" ry="15.5" fill="#f1c9a5"/><path fill="#3b2417" d="M26 34c0-12 6-18 14-18s14 6 14 18c-4-2-6-6-7-9-5 4-14 5-21 9z"/><path fill="#2f6f8f" d="M12 80c1-14 11-22 21-23 3 4 11 4 14 0 10 1 20 9 21 23z"/></svg>',
+)}`
+
+/** The server: it takes two seconds. */
+const send = (_: File, { signal, onProgress }: { signal: AbortSignal; onProgress: (share: number) => void }) =>
+  new Promise<void>((done) => {
+    let share = 0
+    const timer = setInterval(() => {
+      share += 0.05
+      if (share < 1) return onProgress(share)
+      clearInterval(timer)
+      done()
+    }, 100)
+    signal.addEventListener('abort', () => clearInterval(timer))
+  })
+
+// One picture in a round well. Press it, or drop a picture on it: it takes the place of the one there
+// is, and the rim of its glass fills while it is sent. × gives the old one back.
+// The other has none yet.
+export default function Demo() {
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-10">
+      <GlassFileUpload variant="avatar" size="lg" src={portrait} hint="Ana Beridze, guide" maxSize={5_000_000} upload={send}>
+        Change Ana's picture
+      </GlassFileUpload>
+      <GlassFileUpload variant="avatar" size="lg" hint="A picture of the boat, up to 5 MB" maxSize={5_000_000} upload={send}>
+        Choose a picture of the boat
+      </GlassFileUpload>
+    </div>
+  )
+}
+```
+
+`src` is the picture there is now. A new one stands in its place at once, and the rim of the glass fills while it is sent. To have the part of it chosen first, open an Image Cropper from `onValueChange`: its page shows how.
+
+### A button alone
+
+```tsx
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+
+const receipt = new File([''.padEnd(84_000)], 'Fish house, 8 May.pdf', { type: 'application/pdf' })
+
+// Where there is no room for a well: `variant="button"` is a GlassButton and the rows under it. Files
+// can be dropped on it and pasted all the same.
+export default function Demo() {
+  return (
+    <section className="w-full max-w-sm">
+      <h3 className="text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Dinner in Batumi</h3>
+      <p className="mt-0.5 mb-4 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Shared by Mateo, Yuki and Ana. 186 GEL</p>
+      <GlassFileUpload variant="button" multiple accept="image/*,.pdf" hint="Receipts, up to 5 MB" maxSize={5_000_000} defaultValue={[receipt]} locale="en" className="w-full" />
+    </section>
+  )
+}
+```
+
+`list={false}` leaves the rows out, for a list of your own. Its parts are in `glass-file.tsx`, and they take a File or what your server knows of one:
+
+```tsx
+import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liquid-glass/glass-file'
+
+<li className="flex items-center gap-3">
+  <GlassFileThumb file={{ name: ticket.name }} src={ticket.picture} />
+  <div className="min-w-0">
+    <GlassFileName name={ticket.name} />
+    <span>{formatFileSize(ticket.size)}</span>
+  </div>
+</li>
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `upload` | `(file: File, { signal, onProgress }) => Promise<Result>` | — | Sends one file. Tell `onProgress` how far it is (0 to 1), stop when `signal` aborts, and settle when the file is there. A string it rejects with is the row's message. |
+| `onUploaded` | `(result: Result, file: File) => void` | — | Runs with what `upload` returned, once a file is there. |
+| `accept` | `string \| string[]` | — | What goes in, as the native attribute: `image/*`, `.pdf`. An `avatar` takes pictures by default. |
+| `multiple` | `boolean` | `false` | More than one file. Without it a new one takes the place of the last. |
+| `maxFiles` | `number` | — | How many in all. |
+| `minSize / maxSize` | `number` | — | The smallest and the largest file, in bytes. |
+| `validate` | `(file: File) => string \| null` | — | A check of your own: what it returns is the reason the file is left out. |
+| `value / defaultValue / onValueChange` | `File[]` | — | The files, when they are yours to keep, or the first ones; and the change, with what came and what went (`details.added`, `details.removed`). |
+| `name` | `string` | — | The form sends the files under this name. |
+| `variant` | `'well' \| 'button' \| 'avatar'` | `'well'` | A well, a Button alone, or a round well for one picture. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128. |
+| `children` | `ReactNode` | `'Drop files here, or choose them'` | What it says; `Choose files` where there is no mouse to drop with. On an `avatar` only a screen reader says it. |
+| `hint` | `ReactNode` | — | A quiet line under it: what may go in. |
+| `icon` | `ReactNode` | — | An icon of yours in place of the arrow, or of the camera. |
+| `src` | `string` | — | `avatar`: the picture there is now. |
+| `list` | `boolean` | `true` | Show the files as rows. |
+| `dropTarget` | `'element' \| 'document'` | `'element'` | Where drops are taken: on the component, or anywhere on the page. |
+| `pasteTarget` | `'document' \| string \| Element` | — | Where else pastes are taken; while the focus is in it they always are. |
+| `shake` | `boolean` | `true` | Shake as Input does when a required file is missing or one cannot go in. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `locale` | `string` | — | The language of sizes and percentages. Default: the browser's. |
+| `dropLabel / refuseLabel` | `string` | `'Let go to add' / 'This cannot go here'` | What the well says while files are over it. |
+| `rejectLabel` | `(file: File, reason: string) => string` | — | Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned. |
+| `rejectedLabel / closeLabel` | `(count: number) => string / string` | `'3 files were left out' / 'Close'` | The heading over several of those, and the button that closes them. |
+| `waitingLabel / uploadingLabel / uploadedLabel / failedLabel` | `string` | `'Waiting' / 'Uploading' / 'Uploaded' / 'Could not be uploaded'` | How a file stands, on its row and for a screen reader. |
+| `retryLabel / cancelLabel / removeLabel` | `string` | `'Retry' / 'Cancel' / 'Remove'` | A row's buttons. A screen reader says the file's name after them. |
+| `className` | `string` | — | On the whole of it: its width (24rem by default). |
+| `wellClassName` | `string` | — | On the glass: its height (`h-64`) and its corners (`rounded-*`). |
+| `…` | `UI SDK File Input` | — | `required`, `disabled`, `directory`, `capture`, `form`, `onReject`, `announcement`, `controller`… |
+| `GlassFileThumb file / src` | `{ name, type? } / string` | — | The picture that a file is, or the mark of its kind in the kind's colour. `src` is a picture from your server. Its size is a class (`size-16`; 40 px by default). |
+| `GlassFileName name` | `string` | — | A name on one line, cut in its middle where there is no room, so its ending always shows. |
+
+## Accessibility
+
+- The whole well is one button: Tab reaches it, Enter and Space open the picker. Dropping is never the only way in.
+- The rows are a list with one tab stop: the arrow keys, Home and End move along it, Delete or Backspace takes a file away, and Tab goes on to that row's buttons. When a row goes, the focus is on the next one.
+- A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.
+- With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.
+
+Source: https://liquidglass.onemorethink.dev/docs/file-upload
+
+# GlassImageCropper
+
+> A picture moved and zoomed under a frame of clear glass. What lies outside the frame goes dark and out of focus; what lies in it is the file you get.
+
+```tsx
+import { GlassImageCropper } from '@/components/liquid-glass/glass-image-cropper'
+
+/** A flat picture where you would have a photo: a bay in the evening, 1600 by 1200. */
+const bay = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 160 120"><path fill="#f6b38b" d="M0 0h160v120H0z"/><path fill="#f9cba0" d="M0 34h160v40H0z"/><circle cx="112" cy="40" r="13" fill="#fff1c9"/><path fill="#b0607a" d="M0 66 26 40l18 17 20-24 30 33 22-15 44 22v20H0z"/><path fill="#7b3f5e" d="M0 78 20 62l24 14 28-18 26 20z"/><path fill="#2f6f8f" d="M0 74h160v46H0z"/><path fill="#3f86a6" d="M0 82h160v5H0zm0 14h160v4H0z"/><path fill="#fff1c9" d="M96 78h32v2H96zm5 6h22v2h-22zm-3 7h28v2H98z"/><path fill="#fdf6ea" d="M52 56v32h20C70 74 62 62 52 56zM49 64v24H36c1-10 6-19 13-24z"/><path fill="#c8402f" d="M32 91h46c-3 7-8 9-12 9H42c-5 0-9-4-10-9z"/><path fill="#fff" d="M10 70h6v6h-6zm9-3h5v9h-5zm8 4h6v5h-6z"/><path fill="#c8402f" d="m9 70 4-4 4 4zm9-3 3.500-4 3.500 4zm8 4 4-3 4 3z"/></svg>`,
+)}`
+
+// Drag the picture under the frame, and past its edge: it gives, and comes back when it is let go. The
+// wheel, two fingers or the slider zoom it, and a grid of thirds is there while it moves. Pull a side of
+// the frame: once it is let go it fills the stage again. The two buttons turn and mirror the picture.
+export default function Demo() {
+  return <GlassImageCropper src={bay} alt="A boat in a bay, in the evening" />
+}
+```
+
+**Use it for**
+
+- A picture that has to fit a place: an avatar, a cover, a card.
+- Straight after File Upload, before the picture is sent.
+
+**Not for**
+
+- Taking the file into the page: use File Upload.
+- Looking at a picture closely: use Lightbox.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/image-cropper.json
+```
+
+> The state (the crop, in the picture's own pixels), the keys and the ARIA come from UI SDK's Image Cropper, so Image Cropper needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta, this part of it is marked experimental, and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
+
+const cropper = useRef<GlassImageCropperHandle>(null)
+
+<GlassImageCropper ref={cropper} src={file} alt="Your picture" aspect={1} shape="round" />
+<GlassButton
+  onClick={async () => {
+    const picture = await cropper.current?.getCropped({ type: 'image/webp', quality: 0.9, width: 512 })
+    if (picture) await send(picture)
+  }}
+>
+  Save
+</GlassButton>
+```
+
+Drag the picture, zoom it with the wheel, two fingers or the slider, and turn or mirror it with the two buttons. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.
+
+## Examples
+
+### The frame's shape
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+
+/** A flat picture where you would have a photo: a street with three houses, 1600 by 1200. */
+const street = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 160 120"><path fill="#a9d6e5" d="M0 0h160v120H0z"/><path fill="#fdf6ea" d="M18 22a8 8 0 0 1 15-3 6 6 0 0 1 9 5 5 5 0 0 1-2 9H16a6 6 0 0 1 2-11zm96-8a7 7 0 0 1 13-2 6 6 0 0 1 8 5 4 4 0 0 1-1 8h-22a5 5 0 0 1 2-11z"/><path fill="#d9a441" d="M8 52h44v52H8z"/><path fill="#c8553d" d="M52 40h50v64H52z"/><path fill="#588b8b" d="M102 48h46v56h-46z"/><path fill="#8a5a1c" d="m4 52 26-16 26 16z"/><path fill="#7d2f20" d="M48 40h58v5H48z"/><path fill="#2f5454" d="m98 48 27-14 27 14z"/><path fill="#fdf6ea" d="M16 60h10v13H16zm18 0h10v13H34zm26-9h9v12h-9zm17 0h9v12h-9zm17 0h5v12h-5zM60 70h9v12h-9zm34 0h5v12h-5zM110 56h10v13h-10zm20 0h10v13h-10z"/><path fill="#3a2417" d="M25 84h12v20H25zm50-14h13v34H75zm43 14h14v20h-14z"/><path fill="#6b7f5a" d="M0 104h160v16H0z"/><path fill="#8fa678" d="M0 104h160v3H0z"/></svg>',
+)}`
+
+const frames = [
+  { value: 'free', label: 'Free' },
+  { value: '1', label: '1:1' },
+  { value: '4/3', label: '4:3' },
+  { value: '16/9', label: '16:9' },
+] as const
+type Frame = (typeof frames)[number]['value']
+const aspect = { free: 'free', '1': 1, '4/3': 4 / 3, '16/9': 16 / 9 } as const
+
+// Another shape, and the frame goes over to it with the picture in it. Cut writes what is in the frame
+// as a file of its own, 800 px wide here, and it stands beside the button.
+export default function Demo() {
+  const cropper = useRef<GlassImageCropperHandle>(null)
+  const [frame, setFrame] = useState<Frame>('16/9')
+  const [cut, setCut] = useState<{ url: string; size: string }>()
+  useEffect(() => () => void (cut && URL.revokeObjectURL(cut.url)), [cut])
+  return (
+    <div className="flex w-96 max-w-full flex-col items-center gap-5">
+      <GlassTabs aria-label="Frame" options={frames} value={frame} onValueChange={setFrame} />
+      <GlassImageCropper ref={cropper} src={street} alt="A street with three houses" aspect={aspect[frame]} className="w-full" />
+      <div className="flex h-14 items-center gap-4">
+        <GlassButton
+          onClick={async () => {
+            const file = await cropper.current?.getCropped({ type: 'image/jpeg', quality: 0.9, width: 800 })
+            if (file) setCut({ url: URL.createObjectURL(file), size: `${Math.round(file.size / 1000)} kB` })
+          }}
+        >
+          Cut
+        </GlassButton>
+        {cut && (
+          <>
+            <img src={cut.url} alt="What was in the frame" className="h-14 max-w-32 rounded-lg object-contain" />
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">{cut.size}</span>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+```
+
+`aspect` is the frame's width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.
+
+### An avatar, in a Dialog
+
+```tsx
+import { useRef, useState } from 'react'
+
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
+
+/** A flat portrait where you would have a photo: a guide on a hill, 1200 by 900. */
+const portrait = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 120 90"><path fill="#f2c14e" d="M0 0h120v90H0z"/><path fill="#e0a93b" d="M0 60 34 34l24 18 26-26 36 30v34H0z"/><path fill="#7a9e7e" d="M0 74c30-10 80-12 120-2v18H0z"/><path fill="#3b2417" d="M64 40c0-11 5-16 12-16s13 5 13 16v17H64z"/><path fill="#f1c9a5" d="M71 47h10v10H71z"/><ellipse cx="76.500" cy="40" rx="9" ry="11" fill="#f1c9a5"/><path fill="#3b2417" d="M67 39c0-9 4-13 10-13s10 4 10 13c-3-1-5-4-5-6-4 3-10 3-15 6z"/><path fill="#2f6f8f" d="M56 90c0-20 6-31 15-33 2 3 8 3 10 0 10 2 16 13 16 33z"/></svg>',
+)}`
+
+// Choose a picture, or drop one on the round well: the dialog opens with it, and what you save is what
+// was in the frame. × puts the first one back. Without a picture of your own, press Crop.
+// UI SDK keeps the dialog open while `action` cuts the picture.
+export default function Demo() {
+  const cropper = useRef<GlassImageCropperHandle>(null)
+  const [open, setOpen] = useState(false)
+  const [source, setSource] = useState<string | File>(portrait)
+  const [picture, setPicture] = useState<File[]>([])
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <GlassFileUpload
+        variant="avatar"
+        size="lg"
+        src={portrait}
+        value={picture}
+        onValueChange={([file]) => {
+          setSource(file ?? portrait)
+          if (file) setOpen(true)
+          else setPicture([])
+        }}
+      >
+        Change your picture
+      </GlassFileUpload>
+      <GlassDialog open={open} onOpenChange={setOpen}>
+        <GlassDialogTrigger>Crop</GlassDialogTrigger>
+        <GlassDialogContent>
+          <GlassDialogTitle>Your Picture</GlassDialogTitle>
+          {/* As far from the pane's edge as its buttons are, and corners that run along the pane's. */}
+          <GlassImageCropper ref={cropper} src={source} shape="round" minWidth={128} className="-mx-2 w-auto" stageClassName="rounded-[24px]" />
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose
+              variant="solid"
+              action={async () => {
+                const file = await cropper.current?.getCropped({ type: 'image/webp', width: 512 })
+                if (file) setPicture([file])
+              }}
+            >
+              Save
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string \| Blob` | — | The picture: a File, a Blob or an address. |
+| `alt` | `string` | — | What it shows, for a screen reader. |
+| `aspect` | `number \| 'free'` | `'free'` | The frame's width over its height (`1`, `4 / 3`, `16 / 9`), or `free`. A round one is always 1. |
+| `shape` | `'rect' \| 'round'` | `'rect'` | `round` for an avatar. |
+| `ref getCropped` | `({ type?, quality?, width? }) => Promise<File>` | — | What is in the frame, as a file: `type` is `image/png` by default, `width` as many pixels as the picture has there. A round one is clear at its corners, except as a JPEG, which keeps the square. |
+| `crop / defaultCrop` | `{ x, y, width, height, rotation?, flipX?, flipY? }` | — | The crop in the picture's own pixels, when it is yours to keep, or the one it starts with. Default: as much of the picture as the frame can hold. |
+| `onCropChange` | `(crop, details) => void` | — | Runs with the crop on every step it changes by, and once the picture is there. |
+| `maxZoom` | `number` | `4` | How far it zooms in: 1 is the most of the picture that the frame can hold. |
+| `minWidth` | `number` | `1` | The fewest pixels of the picture that may fill the frame's width, so a small one is not blown up. |
+| `controls` | `boolean` | `true` | The slider and the two buttons at the foot of the stage. |
+| `controller` | `ImageCropperController` | — | From `createImageCropperController()`: `rotate`, `flip`, `setZoom`, `setCrop` and `getCrop` from anywhere, for controls of your own. |
+| `disabled` | `boolean` | `false` | Nothing can be changed. |
+| `cropLabel / zoomLabel / rotateLabel / flipLabel` | `string` | `'Crop' / 'Zoom' / 'Rotate' / 'Flip'` | What a screen reader says for the frame, the slider and the two buttons. |
+| `edgeLabel` | `(edge: 'top' \| 'right' \| 'bottom' \| 'left') => string` | — | The same for the sides of a free frame. Default `Top edge`… |
+| `positionLabel` | `(crop) => string` | — | What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`. |
+| `loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While the picture is on its way, and in place of one that cannot be shown. |
+| `className` | `string` | — | On the whole of it: its width (24rem by default). |
+| `stageClassName` | `string` | — | On the stage: its height (`aspect-square` by default, or `h-80`, `aspect-video`) and its corners (`rounded-*`). |
+
+## Accessibility
+
+- The frame is a slider named `Crop`: the arrow keys move the picture under it (with Shift ten times as far), + and − zoom, R turns, Shift and R turns back. It says how large the crop is and where.
+- Each side of a free frame is a slider of its own, moved by the arrow keys; the corners are only a shortcut for the pointer.
+- Escape in the middle of a drag puts everything back, and leaves the dialog around it open.
+- With reduced motion everything is in its new place at once; without WebGL2 the frame is a plain pale rim.
+
+Source: https://liquidglass.onemorethink.dev/docs/image-cropper
 
 # GlassDialog
 
