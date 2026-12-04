@@ -92,9 +92,11 @@ const DROPLETS = { stagger: 0.035, opens: 0.45 }
 /** A scroll shorter than this (px) says nothing about which way one is going. */
 const SCROLLED = 8
 
-/** Whether the page, or the box it floats over, is on its way down. */
-function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean) {
+/** Whether the page, or the box it floats over, is on its way down. `onScroll` is told how far down that page is, each time it scrolls (GlassNavbar). */
+export function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean, onScroll?: (at: number) => void) {
   const [down, setDown] = useState(false)
+  const told = useRef(onScroll)
+  told.current = onScroll
   useEffect(() => {
     if (!on) return
     const last = new WeakMap<Element, number>()
@@ -110,6 +112,7 @@ function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean) {
       }
       // (Pulled past its ends, a page on a phone comes back by itself.)
       const at = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
+      told.current?.(at)
       const from = last.get(box) ?? (last.set(box, at), at)
       if (at > 0 && Math.abs(at - from) < SCROLLED) return
       last.set(box, at)
