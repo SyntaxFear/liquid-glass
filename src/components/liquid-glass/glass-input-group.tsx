@@ -43,7 +43,7 @@ import { Input, InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
 import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
-import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
+import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
 import { FOCUS_INSIDE, LINE, PRESS, QUIET_ON_GLASS, SOFT, useGrow } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -61,6 +61,8 @@ export type GlassInputGroupProps = {
   disabled?: boolean
   /** Shake from side to side when the value fails its check, as GlassInput does; inside a Field the whole Field shakes. Default `true`. */
   shake?: boolean
+  /** A clear button that pinches off the group's end as a droplet, as GlassInput's does: `out` while there is something to clear, and the button's own props (`onClick`, an `aria-label`; `as` for UI SDK's clear part). Default none. */
+  droplet?: Omit<GlassInputDropletProps, 'size'>
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the field's own `bg-*` class. */
   material?: GlassMaterial
   /** Which glass (clear): `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
@@ -108,10 +110,13 @@ const ROW =
   'flex h-full items-center gap-x-2 has-[>[data-slot=input-group-button]:first-child]:ps-[3px]! has-[>[data-slot=input-group-button]:nth-last-child(1_of_:not([type=hidden]))]:pe-[3px]! [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:-ms-1'
 // Round a textarea: the text has the whole width, and what comes after it wraps into a bar, 4 px in on every side.
 const BLOCK = 'has-[textarea]:h-auto! has-[textarea]:flex-wrap has-[textarea]:px-[3px]! has-[textarea]:pb-[3px]'
+// Round a part that has lines of its own (`data-input-group-lines`: chips that wrap, with the input among them): as tall as they are.
+const LINES = 'has-[>[data-input-group-lines]]:h-auto!'
 
-const FIELD = 'min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed'
+/** The look of the text in it, for an input of another part of UI SDK (GlassCombobox's). */
+export const INPUT_TEXT = 'min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed'
 
-export function GlassInputGroup({ children, size = 'md', disabled = false, shake = true, material = 'clear', surface, className = '', ref, ...rest }: GlassInputGroupProps) {
+export function GlassInputGroup({ children, size = 'md', disabled = false, shake = true, droplet, material = 'clear', surface, className = '', ref, ...rest }: GlassInputGroupProps) {
   const s = INPUT_SIZES[size]
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   // Under a GlassDropdownMenu the field is the menu's anchor: the list swells out of its body.
@@ -126,6 +131,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
   // Round a textarea the glass follows the lines; round an input there is nothing to follow.
   useGrow(host, inside)
 
+  const drop = droplet ? (droplet.out ? 'apart' : 'merged') : 'none'
   // Your width, or 18rem; your corners, or an input's.
   const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : TEXTAREA_SIZES[size].corners
@@ -137,15 +143,18 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
-      {popup ? <GlassPopupAnchor popup={popup} field /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} />}
+      {popup ? <GlassPopupAnchor popup={popup} field droplet={drop} /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} droplet={drop} optics={INPUT_GLASS.optics} />}
       {/* The text is cut to the glass while its edge is on the way to a new line. (Not the host itself: its glass reaches past its edge.) */}
       <div className="h-full w-full min-w-0 overflow-clip rounded-[inherit]">
-        <div ref={inside} style={{ height: s.h - 2, paddingInline: s.pad }} className={`${ROW} ${BLOCK} ${s.icon} ${TEXTAREA_SIZES[size].text}`}>
+        <div ref={inside} style={{ height: s.h - 2, paddingInline: s.pad }} className={`${ROW} ${BLOCK} ${LINES} ${s.icon} ${TEXTAREA_SIZES[size].text}`}>
           <GroupContext.Provider value={group}>
             {children}
           </GroupContext.Provider>
+          {droplet && <GlassInputRoom size={size} out={droplet.out} className="-ms-2" />}
         </div>
       </div>
+      {/* (Centred by its margins: under a list the glass moves what is in it by `translate`.) */}
+      {droplet && <GlassInputDroplet size={size} className="inset-y-0 -end-px my-auto" {...droplet} />}
     </InputGroup>
   )
 }
@@ -153,7 +162,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
 /** The input: UI SDK's, with every native prop. It takes the room that is left. */
 export function GlassInputGroupInput({ disabled, className = '', ...rest }: GlassInputGroupInputProps) {
   const group = useContext(GroupContext)
-  return <Input disabled={disabled || group.disabled} className={`h-full flex-1 ${FIELD} ${className}`} {...rest} />
+  return <Input disabled={disabled || group.disabled} className={`h-full flex-1 ${INPUT_TEXT} ${className}`} {...rest} />
 }
 
 /** A text of more than one line, as GlassTextarea's. The controls after it stand in a bar under it. */
@@ -166,7 +175,7 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
         autoResize
         rows={rows}
         disabled={disabled || group.disabled}
-        className={`block w-full resize-none ${FIELD} ${className}`}
+        className={`block w-full resize-none ${INPUT_TEXT} ${className}`}
         style={{ minHeight: `${rows}lh`, maxHeight: `${Math.max(rows, maxRows)}lh`, ...style }}
         {...rest}
       />

@@ -1,0 +1,211 @@
+'use client'
+
+// GlassListbox — a list of choices that is always in view: the folders of a sidebar, the two panes of
+// a picker.
+//
+//   | (▣ Inbox               12) |      one is chosen: a flat highlight lies on it, and slides to the
+//   |  ▢ Drafts               3  |      next one, a little past it, then settled
+//   |  ▢ Sent                    |
+//
+//   <GlassListbox
+//     aria-label="Folders"
+//     defaultValue="inbox"
+//     options={[{ value: 'inbox', label: 'Inbox', icon: <InboxIcon />, trailing: 12 }]}
+//   />
+//   <GlassListbox multiple options={files} value={picked} onValueChange={setPicked} className="h-80" />
+//
+// A press or an arrow key chooses. With `multiple` it works as a file list does: a press takes one
+// alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it; on a touch screen a tap adds and
+// takes away. `activation="manual"` is a list to tick: every press adds or takes away, and the arrow
+// keys only move. Typing goes to the option that begins so. Options of one `group` stand under its
+// name, which stays in sight while they scroll by: give the list a height (`h-80`, `max-h-80`).
+//
+// It is plain, a panel on the page, since it is mostly read; `variant="glass"` is for one that lies over
+// something, in the glass of what opens over the page. UI SDK's Listbox owns the behaviour (the
+// keys, the ranges, the focus, the form, ARIA). Needs @ui-sdk/core and @ui-sdk/react.
+// Without WebGL2 the glass is a plain frosted panel.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, type ListboxProps } from '@ui-sdk/react/listbox'
+import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
+
+import { GlassCard } from './glass-card'
+import { FOCUS_INSIDE, INK, PANEL, QUIET, QUIET_ON_GLASS, SPRING } from './glass-parts'
+import { SURFACE_CARD } from './glass-popup'
+
+export type GlassListboxSize = 'sm' | 'md' | 'lg'
+
+export type GlassListboxOption<V extends string = string> = {
+  value: V
+  /** Its name, and what typing is matched against. */
+  label: string
+  /** A second, quieter line under the name. */
+  description?: ReactNode
+  /** An icon or a GlassAvatar before the name. */
+  icon?: ReactNode
+  /** At the row's end, quiet: a count, a date, a GlassKbd. It is only read. */
+  trailing?: ReactNode
+  /** The heading it stands under. Options of one group stand next to each other. */
+  group?: string
+  disabled?: boolean
+}
+
+export type GlassListboxProps<V extends string = string, Multiple extends boolean = false> = {
+  /** The choices, in order. */
+  options: GlassListboxOption<V>[]
+  /** Several can be chosen: the value is then an array. Default false. */
+  multiple?: Multiple
+  /** What is chosen, when it is yours to keep. `null`: nothing. */
+  value?: Multiple extends true ? V[] : V | null
+  /** What is chosen at first, when the list keeps it itself. */
+  defaultValue?: Multiple extends true ? V[] : V | null
+  /** Runs with the new value. */
+  onValueChange?: (value: Multiple extends true ? V[] : V | null) => void
+  /** `automatic` (default): the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move, Space, Enter or a press chooses, and with `multiple` adds or takes away. */
+  activation?: 'automatic' | 'manual'
+  /** Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. Default `md`, as Menu's. */
+  size?: GlassListboxSize
+  /** `plain` (default): a panel on the page. `glass`: a pane over what lies behind it. */
+  variant?: 'plain' | 'glass'
+  /** Shown while there is nothing to choose from. Default `Nothing here`. */
+  empty?: ReactNode
+  disabled?: boolean
+  /** It can be read and moved through, and not changed. Default false. */
+  readOnly?: boolean
+  required?: boolean
+  /** The value is sent with the form under this name; a GlassField's `name` does it too. */
+  name?: string
+  /** The id of a form elsewhere on the page. */
+  form?: string
+  /** On the panel: its size (`w-64`, `h-80`), its corners (`rounded-*`). As wide as what it stands in by default. */
+  className?: string
+} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className'>
+
+const SIZE: Record<GlassListboxSize, { row: string; one: string; two: string; second: string; name: string }> = {
+  sm: { row: 'gap-2 px-3 text-[13px] leading-[18px] [&_svg]:size-3.5', one: 'h-8', two: 'h-11', second: 'text-xs leading-4', name: 'px-3' },
+  md: { row: 'gap-2.5 px-3.5 text-[15px] leading-5 [&_svg]:size-4', one: 'h-10', two: 'h-13', second: 'text-[13px] leading-[18px]', name: 'px-3.5' },
+  lg: { row: 'gap-3 px-4 text-[17px] leading-6 [&_svg]:size-[18px]', one: 'h-12', two: 'h-15', second: 'text-sm leading-5', name: 'px-4' },
+}
+/** The panel's corners less the room around the rows. */
+const CORNERS = 'rounded-[14px]'
+/**
+ * A chosen row paints itself where there are several, and those next to each other are one shape. One
+ * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
+ */
+const CHOSEN =
+  'data-[selected]:font-semibold data-[selected]:bg-current/10 in-data-slides:data-[selected]:bg-transparent data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none'
+
+/** The spring's own steps, and how far past its place the highlight may go (px): over a long way a share of the way would be rows. */
+const STEPS = SPRING.slice(7, -1).split(',').map(Number)
+const PAST = 4
+const PEAK = Math.max(...STEPS) - 1
+
+/** The highlight under the one chosen row: it slides when another is chosen, and is simply there when the list itself changes. */
+function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = list.current
+    const mark = highlight.current
+    if (!el || !mark) return
+    let on: HTMLElement | null = null
+    let y = 0
+    const place = (slides: boolean) => {
+      const chosen = el.querySelectorAll<HTMLElement>('[role=option][data-selected]')
+      const row = chosen.length === 1 ? chosen[0] : null
+      el.toggleAttribute('data-slides', !!row)
+      if (row) {
+        const far = Math.abs(row.offsetTop - y)
+        const goes = slides && !!on && on !== row && far > 0
+        // (Chosen again while it is on its way, as by a held arrow key, it hurries after the choice.)
+        const late = goes && mark.getAnimations().length > 0
+        const most = Math.min(1, PAST / Math.max(far * PEAK, 1e-3))
+        if (goes || !slides || !on) mark.style.transition = !goes ? 'none' : late ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+        y = row.offsetTop
+        Object.assign(mark.style, { translate: `0 ${y}px`, height: `${row.offsetHeight}px` })
+      }
+      on = row
+    }
+    place(false)
+    const watch = new MutationObserver((changes) => place(changes.every((change) => change.type === 'attributes')))
+    watch.observe(el, { subtree: true, childList: true, attributeFilter: ['data-selected'] })
+    const size = new ResizeObserver(() => place(false))
+    size.observe(el)
+    return () => {
+      watch.disconnect()
+      size.disconnect()
+    }
+  }, [list, highlight])
+}
+
+export function GlassListbox<V extends string = string, Multiple extends boolean = false>({ options, multiple, activation = 'automatic', size = 'md', variant = 'plain', empty = 'Nothing here', className = '', ...rest }: GlassListboxProps<V, Multiple>) {
+  const list = useRef<HTMLDivElement>(null)
+  const highlight = useRef<HTMLSpanElement>(null)
+  useHighlight(list, highlight)
+  const s = SIZE[size]
+  const glass = variant === 'glass'
+
+  const row = (o: GlassListboxOption<V>) => (
+    <ListboxItem
+      key={o.value}
+      value={o.value}
+      label={o.label}
+      disabled={o.disabled}
+      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/5 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
+    >
+      {o.icon}
+      <span className="min-w-0">
+        <span className="block truncate">{o.label}</span>
+        {o.description && <span className={`block truncate font-normal opacity-70 ${s.second}`}>{o.description}</span>}
+      </span>
+      {o.trailing !== undefined && <span className={`ms-auto flex shrink-0 items-center ps-2 font-normal tabular-nums opacity-70 ${s.second}`}>{o.trailing}</span>}
+    </ListboxItem>
+  )
+  // Options of one group, next to each other, under its name.
+  const runs: { group?: string; options: GlassListboxOption<V>[] }[] = []
+  for (const o of options) {
+    const last = runs.at(-1)
+    if (last && last.group === o.group) last.options.push(o)
+    else runs.push({ group: o.group, options: [o] })
+  }
+
+  const rows = (
+    <Listbox<V, boolean>
+      ref={list}
+      {...({ multiple, activation, ...rest } as ListboxProps<V, boolean>)}
+      // (An arrow key brings a row into sight from under the name of its group.)
+      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] bg-inherit outline-none ${options.length ? 'flex-1 p-1.5' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
+    >
+      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-1.5 top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${CORNERS}`} />
+      {runs.map((run) =>
+        run.group ? (
+          <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="bg-inherit not-first-of-type:mt-1">
+            <ListboxGroupLabel className={`sticky top-0 z-1 ${glass ? 'rounded-[10px] backdrop-blur-xl in-data-[glass-tone=dark]:bg-black/40 in-data-[glass-tone=light]:bg-white/50' : 'bg-inherit'}`}>
+              <span className={`block pt-2 pb-1 text-xs font-medium select-none ${s.name} ${glass ? QUIET_ON_GLASS : QUIET}`}>{run.group}</span>
+            </ListboxGroupLabel>
+            {run.options.map(row)}
+          </ListboxGroup>
+        ) : (
+          run.options.map(row)
+        ),
+      )}
+    </Listbox>
+  )
+  const nothing = !options.length && <p className={`m-auto px-4 py-6 text-center text-sm ${glass ? QUIET_ON_GLASS : QUIET}`}>{empty}</p>
+  const width = /(^|\s)!?(w-|max-w-|flex-1)/.test(className) ? '' : 'w-full'
+  const corners = /(^|\s)!?rounded-/.test(className)
+  if (glass) {
+    return (
+      <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${corners ? '' : 'rounded-[20px]'} ${className}`}>
+        {rows}
+        {nothing}
+      </GlassCard>
+    )
+  }
+  return (
+    <div className={`flex flex-col overflow-clip ${width} ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${className}`}>
+      {rows}
+      {nothing}
+    </div>
+  )
+}
+
+export default GlassListbox

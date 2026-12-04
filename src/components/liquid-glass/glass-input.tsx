@@ -42,7 +42,7 @@
 
 import { FieldError } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -218,6 +218,48 @@ const Cross = () => (
   </svg>
 )
 
+/** The text's room closes as the body pulls back from the droplet. (An element of its own, so the glass re-reading the host's colours never cuts its transition.) */
+export function GlassInputRoom({ size, out, className = '' }: { size: GlassInputSize; out: boolean; className?: string }) {
+  const s = sizes[size]
+  return <span aria-hidden className={`shrink-0 transition-[width] duration-300 ${ease} ${className}`} style={{ width: out ? s.h * APART - s.pad / 2 : 0 }} />
+}
+
+export type GlassInputDropletProps = {
+  size: GlassInputSize
+  /** Whether the droplet is out: there is something to clear. */
+  out: boolean
+  /** The button it is: UI SDK's own clear part, where a component has one. Default a plain button. */
+  as?: ElementType
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
+
+/**
+ * The clear button in its droplet, for every field that has one (GlassInputGroup's `droplet`). The
+ * glass draws the droplet at the host's end while it is out; the button rides in it, and its cross
+ * comes in out of a blur once the droplet has pinched off. Its place at the host's end is yours to
+ * give, with classes; name it with an `aria-label`.
+ */
+export function GlassInputDroplet({ size, out, as: Button = 'button', className = '', ...rest }: GlassInputDropletProps) {
+  const { h, icon } = sizes[size]
+  return (
+    <Button
+      type="button"
+      data-glass-drop=""
+      aria-hidden={!out || undefined}
+      tabIndex={out ? 0 : -1}
+      style={{ width: h, height: h }}
+      className={`absolute grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${icon} ${out ? '' : 'pointer-events-none'} ${className}`}
+      {...rest}
+    >
+      <span
+        aria-hidden
+        className={`grid place-items-center transition-[opacity,scale,filter] ${ease} ${out ? 'scale-100 opacity-70 blur-none delay-150 duration-300' : 'scale-[.4] opacity-0 blur-[6px] duration-150 motion-reduce:scale-100 motion-reduce:blur-none'}`}
+      >
+        <Cross />
+      </span>
+    </Button>
+  )
+}
+
 export function GlassInput({
   size = 'md',
   start,
@@ -291,30 +333,10 @@ export function GlassInput({
       {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
       {clearable && (
         <>
-          {/* The text's room closes as the body pulls back from the droplet (a child, so the glass
-              re-reading the host's colours never cuts its transition). */}
-          <span aria-hidden className={`-ml-2 shrink-0 transition-[width] duration-300 ${ease}`} style={{ width: out ? s.h * APART - s.pad / 2 : 0 }} />
-          {/* The droplet: the glass draws it at the host's end while there is text. The button
-              rides in it, and its cross comes in out of a blur once the droplet has pinched off. */}
-          <button
-            type="button"
-            data-glass-drop=""
-            aria-label={clearLabel}
-            aria-hidden={!out || undefined}
-            tabIndex={out ? 0 : -1}
-            onClick={clear}
-            style={{ width: s.h, height: s.h }}
-            // The glass draws the droplet at the host's outer end; the button sits inside its border,
-            // so it is moved out by the clear look's 1px border to keep the cross at the droplet's centre.
-            className={`absolute top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'} grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${out ? '' : 'pointer-events-none'}`}
-          >
-            <span
-              aria-hidden
-              className={`grid place-items-center transition-[opacity,scale,filter] ${ease} ${out ? 'scale-100 opacity-70 blur-none delay-150 duration-300' : 'scale-[.4] opacity-0 blur-[6px] duration-150 motion-reduce:scale-100 motion-reduce:blur-none'}`}
-            >
-              <Cross />
-            </span>
-          </button>
+          <GlassInputRoom size={size} out={out} className="-ml-2" />
+          {/* The glass draws the droplet at the host's outer end; the button sits inside its border, so
+              it is moved out by the clear look's 1px border to keep the cross at the droplet's centre. */}
+          <GlassInputDroplet size={size} out={out} aria-label={clearLabel} onClick={clear} className={`top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'}`} />
         </>
       )}
     </InputGroup>
