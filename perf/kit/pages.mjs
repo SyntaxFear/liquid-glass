@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'chip', steps: [tap('button', { text: 'Dogs' }), ['wait', 600], tap('button', { text: 'Dogs' })] },
+  { slug: 'avatar-group', steps: [tap('[role=listitem] [role=img]', { nth: 1 }), ['wait', 1200], ['key', 'Escape']] },
   { slug: 'spinner', steps: [tap('button', { text: 'Send again' }), ['wait', 1500]] },
   { slug: 'stepper', steps: [tap('button', { text: 'Next' }), ['wait', 1200], tap('button', { text: 'Back' })] },
   { slug: 'pagination', steps: [tap('button', { text: 'Next page' }), ['wait', 900], tap('button', { text: 'Previous page' })] },

@@ -55,6 +55,11 @@ One need, one component. They never overlap.
 | Page | The pages of a long list or table | `GlassPagination` | `pagination` |
 | Advance | A task in a few parts done in order (a checkout, a setup), or how far an order has come | `GlassStepper` | `stepper` |
 | Wait | Work that cannot say how far it has come: beside a word, in a row, or one large wait | `GlassSpinner` | `spinner` |
+| Meet | A person, a team or an app as a small picture, beside a name or at the head of a page | `GlassAvatar` | `avatar` |
+| Gather | Several people of one thing where there is no room for a list: a table cell, the head of a card | `GlassAvatarGroup` | `avatar-group` |
+| Tag | A state in a list, filters that can be on together, chosen things that can be taken off | `GlassChip` | `chip` |
+| Part | A line between two parts, between facts in a row, or "or" between two choices | `GlassSeparator` | `separator` |
+| Key | A shortcut or a key, beside what it does or in a line of text | `GlassKbd` | `kbd` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -103,6 +108,11 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassPagination` | `glass-pagination` | `pages` or `total` and `pageSize`, `page`, `defaultPage`, `onPageChange`, `getHref` (real links), `siblings`, `size`, `summary`, `pageLabel` |
 | `GlassStepper` | `glass-stepper` | `steps` (`value`, `label`, `description`, `done`, `error`, `disabled`), `value`, `onValueChange`, `orientation`, `linear`, `size`, `color`; `GlassStepperPanel` (`value`, `keepMounted`), `GlassStepperNext` (`onClick` may return `false` to stay) and `GlassStepperPrevious` (GlassButtons) |
 | `GlassSpinner` | `glass-spinner` | `variant` (`strokes`, `drop`), `size` (`xs` to `xl`), `label`, `showLabel`, `delay` |
+| `GlassAvatar` | `glass-avatar` | `name`, `src`, `size` (`xs` to `2xl`), `shape` (`circle`, `rounded`), `status`, `statusLabel`, `badge`, `badgeLabel`, `color`, `glass`, `imageProps`; `aria-hidden` beside the name in print |
+| `GlassAvatarGroup` | `glass-avatar-group` | `max`, `total`, `size`, `shape`, `spread`, `onMoreClick`, `moreLabel`; its children are `GlassAvatar`s, or links around one with an `aria-label`; give it an `aria-label` |
+| `GlassChip` | `glass-chip` | `tone`, `size`, `dot`, `icon` (or a `GlassAvatar`), `pressed` / `defaultPressed` / `onPressedChange` (filters), `onRemove`, `removeLabel`, `disabled`; `GlassChipGroup` (`size`, an `aria-label`) wraps them, moves the focus with the arrow keys and slides the rest when one goes |
+| `GlassSeparator` | `glass-separator` | `orientation`, `variant` (`plain`, `glass`), `inset`, `decorative`; its children are the word or the icon in the middle |
+| `GlassKbd` | `glass-kbd` | `keys` (`mod+shift+k`, as `useShortcut` takes them), `size` (`sm`, `md`), `listen`, `label`; children for one cap of your own |
 
 Every prop, with its default, is in `references/components.md`.
 
