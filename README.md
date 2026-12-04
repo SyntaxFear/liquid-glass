@@ -83,6 +83,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Branch | `GlassTreeView` | Folders or an outline: rows that open by height, a highlight that slides as Listbox's, one or several chosen or boxes to tick, items fetched as a folder opens, rows to drag and to rename in place. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Drop | `GlassFileUpload` | Files into the page: a well of frosted glass that swells and leans after a file carried over it, and rows with progress, retry, cancel and remove. Also a button alone, or a round well for one picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Crop | `GlassImageCropper` | A picture moved, zoomed, turned and mirrored under a frame of clear glass, free or in a fixed shape; what is in the frame comes out as a file. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Plot | `GlassChart` | Line, area, bar and donut charts and a sparkline, drawn in SVG with no chart library: round scales, dates by the page's language, gaps, six colours checked for colour blindness, a table for screen readers, and a clear lens that rides along the line with its values on a pane beside it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

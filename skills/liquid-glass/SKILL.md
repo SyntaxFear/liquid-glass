@@ -81,6 +81,7 @@ One need, one component. They never overlap.
 | Branch | Things inside things: files in folders, an outline, groups to tick | `GlassTreeView` | `tree-view` |
 | Drop | Files or one picture from the visitor, sent at once or with a form | `GlassFileUpload` | `file-upload` |
 | Crop | The part of a picture that shows: an avatar, a cover | `GlassImageCropper` | `image-cropper` |
+| Plot | Numbers over time, sizes to compare, parts of a whole, or a trend beside a figure | `GlassLineChart`, `GlassAreaChart`, `GlassBarChart`, `GlassDonutChart`, `GlassSparkline` | `chart` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -155,6 +156,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassTreeView` | `glass-tree-view` | `items` (`value`, `label`, `icon`, `openIcon`, `trailing`, `children`, `disabled`), `value` / `onValueChange` (`null` for none, an array with `multiple`), `checkboxes` with `multiple`, `defaultExpanded`, `loadChildren`, `onMove` with `moveTreeItem`, `onRename` with `renameTreeItem`, `renaming`, `size` (`sm` by default), `variant="glass"`; name it with `aria-label`; its height is a class (`h-80`) |
 | `GlassFileUpload` | `glass-file-upload` | `upload(file, { signal, onProgress })` returns a promise (leave it out and give `name`: the form sends the files), `onUploaded`, `accept`, `multiple`, `maxFiles`, `maxSize`, `validate`, `variant` (`well`, `button`, `avatar` with `src`), `size`, `hint`, `list`, `pasteTarget`, `dropTarget`, `value` / `onValueChange` (`File[]`); for rows of your own `GlassFileThumb`, `GlassFileName`, `formatFileSize`, `fileKind` of `glass-file` |
 | `GlassImageCropper` | `glass-image-cropper` | `src` (a File or an address), `aspect` (`free` or a number), `shape` (`rect`, `round`), `ref` with `getCropped({ type, quality, width })` (a promise of a File), `maxZoom`, `minWidth`, `crop` / `onCropChange`, `controls`, `controller`, `stageClassName` |
+| `GlassChart` | `glass-chart` | `GlassLineChart`, `GlassAreaChart`, `GlassBarChart` (all GlassChart with its `mark`): `data`, `series` (`key`, `label`, `tone` or `color`), `x` (a field or a function: a name, a number, `2026-10-16` or a Date), `stacked`, `horizontal`, `curve`, `format` (Intl options or a function), `xFormat`, `min`, `max`, `height`, `legend`, `totalLabel`, `xLabel`, `empty`, `active` / `defaultActive` / `onActiveChange`, `children(plot)` for SVG of your own; `GlassDonutChart`: `data` (`label`, `value`, `tone`, `color`), `totalLabel`; `GlassSparkline`: `data`, `tone`, `area`, `dot`, `min`, `max`, a size in `className`. Always an `aria-label`; six series or parts at most, the rest together in `neutral` |
 
 Every prop, with its default, is in `references/components.md`.
 
