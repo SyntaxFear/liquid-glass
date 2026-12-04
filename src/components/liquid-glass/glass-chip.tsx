@@ -48,6 +48,8 @@ export type GlassChipProps = {
   onRemove?: () => void
   /** What a screen reader says for that button, before the chip's own words. Default `Remove`. */
   removeLabel?: string
+  /** Whether Tab reaches that button. Default true; a field with keys of its own for the chips in it (GlassMultiSelect) says false. */
+  tabStop?: boolean
   /** It cannot be pressed or taken away. Default false. */
   disabled?: boolean
   /** On the capsule: corners or a colour of your own (`rounded-lg`, `bg-*`). */
@@ -81,7 +83,7 @@ const turns = ({ pressed, defaultPressed, onPressedChange }: GlassChipProps) => 
 
 export function GlassChip(props: GlassChipProps) {
   const around = useContext(Size)
-  const { children, tone = 'neutral', size = around, dot = false, icon, pressed, defaultPressed = false, onPressedChange, onRemove, removeLabel = 'Remove', disabled = false, className = '', onClick, ...rest } = props
+  const { children, tone = 'neutral', size = around, dot = false, icon, pressed, defaultPressed = false, onPressedChange, onRemove, removeLabel = 'Remove', tabStop = true, disabled = false, className = '', onClick, ...rest } = props
   const [on, setOn] = useValue(pressed, defaultPressed, onPressedChange)
   const id = useId()
   const s = SIZE[size]
@@ -148,6 +150,7 @@ export function GlassChip(props: GlassChipProps) {
           id={`${id}x`}
           aria-label={removeLabel}
           aria-labelledby={`${id}x ${id}`}
+          tabIndex={tabStop ? undefined : -1}
           disabled={disabled}
           onClick={() => onRemove()}
           className={`absolute inset-y-0 my-auto grid size-4 cursor-pointer place-items-center rounded-full opacity-70 transition-[background-color,opacity] duration-150 after:absolute after:-inset-1 hover:bg-current/15 hover:opacity-100 disabled:cursor-not-allowed ${s.close} ${FOCUS_INSIDE}`}
@@ -169,7 +172,7 @@ const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
  * now elsewhere start from where they were seen (a slide still on its way goes on from there), and
  * the one that is gone is put back where it stood, out of reach, for as long as it takes to go.
  */
-function useComings(row: RefObject<HTMLElement | null>) {
+export function useComings(row: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
