@@ -62,6 +62,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Tag | `GlassChip` | A short word in a capsule that marks, filters or can be taken away. A filter fills with blue as its check draws in and keeps its width; in a `GlassChipGroup` the others slide into the place of one that goes. |
 | Part | `GlassSeparator` | A hairline between two things, across or upright, with a word or an icon in its middle; `variant="glass"` is a thin rod of clear glass for over a picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Key | `GlassKbd` | The keys of a shortcut as small caps, with the signs of the visitor's own keyboard from the first paint. With `listen` a cap goes down while the real key is held. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Ask | `GlassField` | The words around one control: its label, a hint and the message when its check fails, over it or, in a row of settings, beside it. The message stays until the value is right and makes its own room. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Submit | `GlassForm` | A form that goes to the first field that is wrong, holds still while it is sent and puts what the server answers under the field it is about. Its button says how it goes. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Join | `GlassInputGroup` | One field of the input's glass that holds an input and the controls that belong to it: a Copy button, a unit to choose, a count. Around a textarea they stand in a bar under the text. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Step | `GlassNumberInput` | A number with a minus and a plus at its two ends in one field of glass. The figure rolls to its new value, and is a plain field while it is written in; currencies, units and percents. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

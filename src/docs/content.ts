@@ -308,6 +308,34 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-kbd.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'field',
+    title: 'GlassField',
+    description: 'Ask: the words around one control, its label, a hint and the message when its check fails, over it or beside it; with a group under one legend and two fields side by side (GlassInputError included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-field.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'form',
+    title: 'GlassForm',
+    description: 'Submit: a form that goes to the first field that fails, holds still while it is sent and puts the server\'s messages under their fields, with a submit button that says how it goes, a reset, a line of its own and, on request, a summary (GlassField and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-form.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'input-group',
+    title: 'GlassInputGroup',
+    description: 'Join: one field of Input\'s glass that holds an input and the controls that belong to it, as soft fills in the same body; around a textarea they stand in a bar under the text, and a menu of units swells out of the whole field (GlassInput, GlassTextarea and GlassPopup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-input-group.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'number-input',
+    title: 'GlassNumberInput',
+    description: 'Step: a number in Input\'s glass with a minus and a plus at its two ends, or two chevrons at the end, whose figure rolls to its new value and is a plain field while it is written in; currencies, units and percents (GlassInputGroup and GlassCounter included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-number-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2647,6 +2675,218 @@ const [plan, setPlan] = useState('pro')
     ],
   },
   {
+    slug: 'field',
+    group: 'components',
+    title: t('Field', 'Field'),
+    name: 'GlassField',
+    description: t(
+      'The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.',
+      'Tek bir kontrolün çevresindeki sözcükler: adı, bir ipucu ve kontrolden geçemediğinde mesajı; hem basmak hem de ekran okuyucu için ona bağlı.',
+    ),
+    verb: t('Ask', 'Sor'),
+    signature: t('What is read stays plain, what is touched is glass: the message rises in under its control and makes its own room.', 'Okunan düz kalır, dokunulan camdır: mesaj kontrolünün altında belirir ve kendi yerini açar.'),
+    hero: 'glass-field-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A label, a hint or an error for any control of the kit, or for an input of your own.', 'Kitin herhangi bir kontrolü ya da kendi input\'un için etiket, ipucu veya hata.'),
+          t('A row of settings: the words at the start, a Switch or a Select at the end.', 'Bir ayar satırı: sözcükler başta, sonda bir Switch ya da Select.'),
+          t('Several fields under one name (`GlassFieldset`), or two side by side (`GlassFieldRow`).', 'Tek ad altında birkaç alan (`GlassFieldset`) ya da yan yana iki alan (`GlassFieldRow`).'),
+        ],
+        avoid: [
+          t('Sending the values, waiting for the answer and showing what the server said: put the fields in a Form.', 'Değerleri göndermek, yanıtı beklemek ve sunucunun dediğini göstermek: alanları bir Form\'a koy.'),
+          t('A few words about a button: use Tooltip.', 'Bir buton hakkında birkaç sözcük: Tooltip kullan.'),
+        ],
+      },
+      { type: 'install', item: 'field' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (which control the field is for, the ids, the ARIA, the browser\'s own checks and when a message shows) comes from UI SDK\'s Field, so Field needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (alanın hangi kontrole ait olduğu, id\'ler, ARIA, tarayıcının kendi denetimleri ve mesajın ne zaman göründüğü) UI SDK\'nın Field\'ından gelir; bu yüzden Field `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+<GlassField name="email">
+  <GlassFieldLabel>Email</GlassFieldLabel>
+  <GlassInput type="email" required className="w-full" />
+  <GlassFieldHint>The boarding pass goes here.</GlassFieldHint>
+  <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+  <GlassFieldError match="typeMismatch">Enter a whole email address.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The field finds the control in it by itself: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider or a plain `<input>`. Over a field of glass the words line up with the text in it; over a control with no body they begin where it does. The message is `GlassInputError`\'s pill, with its motion, but here it stays until the value is right, and what is below moves down for it, so in a long form every message can be read.',
+          'Alan, içindeki kontrolü kendi bulur: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider ya da düz bir `<input>`. Cam bir alanın üstünde sözcükler içindeki yazıyla aynı hizadadır; gövdesi olmayan bir kontrolün üstünde onunla aynı yerden başlar. Mesaj, hareketiyle birlikte `GlassInputError`\'ın hapıdır; ama burada değer düzelene kadar kalır ve altındakiler ona yer açar, böylece uzun bir formda her mesaj okunur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-field-settings', title: t('Rows of settings', 'Ayar satırları') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="horizontal"` puts the label and the hint at the start and the control at the end, level with each other.',
+          '`orientation="horizontal"` etiketi ve ipucunu başa, kontrolü sona koyar; ikisi aynı hizada durur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-field-group', title: t('A group under one name', 'Tek ad altında bir grup') },
+      {
+        type: 'p',
+        text: t(
+          'A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.',
+          'Kendi etiketini getiren bir kontrol adı alana bırakır: Switch ya da Checkbox\'ta `label=""`, Radio Group ya da Slider\'da `label={null}`. Select `label`\'ını korur; onu burada yalnızca ekran okuyucu görür. Checkbox kendi sözcüklerini yanında tutabilir ve alandan yalnız ipucu ile hata alabilir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassField name', type: 'string', description: t('The name the control submits under, and the one a Form\'s messages find the field by.', 'Kontrolün gönderildiği ad; Form\'un mesajları da alanı bununla bulur.') },
+          { name: 'GlassField orientation', type: '\'vertical\' | \'horizontal\'', default: '\'vertical\'', description: t('The label over the control, or the words at the start and the control at the end.', 'Etiket kontrolün üstünde ya da sözcükler başta, kontrol sonda.') },
+          { name: 'GlassField invalid', type: 'boolean', description: t('Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser\'s checks show once a submit has failed.', 'Senin kararın: `true` hataları hemen gösterir, `false` hiçbirini göstermez. Verilmezse tarayıcının denetimleri, bir gönderim başarısız olunca görünür.') },
+          { name: 'GlassField disabled', type: 'boolean', default: 'false', description: t('Turns the control off and dims the words.', 'Kontrolü kapatır ve sözcükleri soldurur.') },
+          { name: 'GlassFieldLabel optional', type: 'ReactNode', description: t('A quiet word after the label, for a field that may be left empty. Write it in the page\'s language.', 'Boş bırakılabilen alan için etiketten sonra sessiz bir sözcük. Sayfanın dilinde yaz.') },
+          { name: 'GlassFieldError match', type: 'ValidityKey | boolean', description: t('When this message shows: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, or left out for any problem.', 'Bu mesajın ne zaman göründüğü: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` ya da her sorun için boş.') },
+          { name: 'GlassFieldError hideAfter', type: 'number', default: '0', description: t('How long the message stays (ms); `0` keeps it while the value is wrong.', 'Mesajın kaldığı süre (ms); `0`, değer yanlış kaldıkça tutar.') },
+          { name: 'GlassFieldError onShownChange', type: '(shown: boolean) => void', description: t('Called as the message comes in and as it starts to go.', 'Mesaj gelirken ve gitmeye başlarken çağrılır.') },
+          { name: 'GlassFieldset disabled', type: 'boolean', default: 'false', description: t('Turns off every control in the group.', 'Gruptaki bütün kontrolleri kapatır.') },
+          { name: 'GlassFieldHint', type: 'p props', description: t('Describes its field; right in a `GlassFieldset`, the group.', 'Alanını açıklar; doğrudan bir `GlassFieldset` içindeyse grubu.') },
+          { name: 'GlassFieldsetLegend', type: 'legend props', description: t('The group\'s name.', 'Grubun adı.') },
+          { name: 'GlassFieldRow', type: 'div props', description: t('Fields side by side; two of them stand one under the other where the row is under 480 px.', 'Yan yana alanlar; satır 480 px\'in altındaysa ikisi alt alta durur.') },
+          { name: 'className', type: 'string', description: t('On any of the parts. A `w-*` of yours replaces the full width of the field, the fieldset and the row.', 'Parçaların herhangi birinde. Verdiğin `w-*`; alanın, grubun ve satırın tam genişliğinin yerini alır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The label names the control and a press on it goes there; the hint and the message describe it.', 'Etiket kontrole ad verir, ona basmak kontrole gider; ipucu ve mesaj onu açıklar.'),
+          t('A failed check marks the control `aria-invalid` and moves the focus to the first one that is wrong. The pill is a picture of the message, hidden from screen readers; the message itself stays while the value is wrong.', 'Başarısız bir denetim kontrolü `aria-invalid` olarak işaretler ve odağı ilk yanlış olana taşır. Hap, mesajın ekran okuyuculardan gizli bir resmidir; mesajın kendisi değer yanlış kaldıkça yerindedir.'),
+          t('A group is a native `<fieldset>` named by its legend.', 'Grup, adını legend\'inden alan yerel bir `<fieldset>`\'tir.'),
+          t('With reduced motion the message fades in where it stands, its room is there at once and nothing shakes.', 'Hareketi azalt açıksa mesaj durduğu yerde solarak gelir, yeri hemen açılır ve hiçbir şey sallanmaz.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'form',
+    group: 'components',
+    title: t('Form', 'Form'),
+    name: 'GlassForm',
+    description: t(
+      'A form that knows what is wrong with it and says so once. It takes you to the first field that fails, waits while it is sent, and puts what the server answers under the field it is about.',
+      'Nesinin yanlış olduğunu bilen ve bunu bir kez söyleyen bir form. Seni ilk hatalı alana götürür, gönderilirken bekler ve sunucunun yanıtını ilgili alanın altına koyar.',
+    ),
+    verb: t('Submit', 'Gönder'),
+    signature: t('One place for the checks, the wait and the answer: the fields hold still, the button says how it goes.', 'Denetim, bekleme ve yanıt için tek yer: alanlar bekler, buton durumu söyler.'),
+    hero: 'glass-form-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Several values sent together: signing up, booking, an address.', 'Birlikte gönderilen birkaç değer: kayıt, rezervasyon, adres.'),
+          t('A server that can refuse a value (an address that is taken) after the browser has passed it.', 'Tarayıcıdan geçen bir değeri (alınmış bir adresi) geri çevirebilen bir sunucu.'),
+        ],
+        avoid: [
+          t('One action with nothing to fill in: use Action Button.', 'Doldurulacak bir şeyi olmayan tek bir eylem: Action Button kullan.'),
+          t('Settings that apply as they are changed: use Field in rows.', 'Değiştirildikçe uygulanan ayarlar: satır düzeninde Field kullan.'),
+        ],
+      },
+      { type: 'install', item: 'form' },
+      {
+        type: 'note',
+        text: t(
+          'The browser checks and collects the values; when a message shows and where the focus goes come from UI SDK\'s Field, so Form needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Değerleri tarayıcı denetler ve toplar; mesajın ne zaman göründüğü ve odağın nereye gittiği UI SDK\'nın Field\'ından gelir, bu yüzden Form `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+<GlassForm
+  onSubmit={async ({ email }: { email: string }) => {
+    const answer = await join(email)
+    if (answer.taken) return { email: 'That address has an account.' }
+  }}
+>
+  <GlassField name="email">
+    <GlassFieldLabel>Email</GlassFieldLabel>
+    <GlassInput type="email" required className="w-full" />
+    <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+  </GlassField>
+  <GlassFormMessage sent="You are in." />
+  <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+</GlassForm>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus; a new value takes its message away. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.',
+          '`onSubmit` yalnızca bütün denetimler geçince çalışır. Değerleri düz bir nesne olarak alır: her ad için bir dize ya da `File`, bir ad birden çok kez geçiyorsa bir dizi. Bir Promise döndürürsen form o sonuçlanana kadar bekler: alanlar etkisizdir ve ikinci bir gönderim hiçbir şey yapmaz. `{ ad: mesaj }` döndür ya da onunla reddet; her mesaj o adı taşıyan `GlassField`\'ın altında durur, ilki odağı alır; yeni bir değer mesajını götürür. Fırlatılan başka her şey `onSubmitError`\'a gider ve `GlassFormMessage` işin olmadığını söyler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-form-summary', title: t('With a summary', 'Özetle birlikte') },
+      {
+        type: 'p',
+        text: t(
+          'A long form can list everything that is wrong over its fields: give `summary` a heading. Each line goes to its field, and leaves as the field is put right.',
+          'Uzun bir form, yanlış olan her şeyi alanların üstünde listeleyebilir: `summary`\'ye bir başlık ver. Her satır kendi alanına gider ve alan düzelince kalkar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Reset puts the first values back in every native field, in Select and in Number Input. Switch, Checkbox, Radio Group and Slider hold their value themselves and keep it: give them a new `key` in `onReset`.',
+          'Sıfırlama; bütün yerel alanlara, Select\'e ve Number Input\'a ilk değerlerini geri koyar. Switch, Checkbox, Radio Group ve Slider değerlerini kendileri tutar ve korur: `onReset` içinde onlara yeni bir `key` ver.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassForm onSubmit', type: '(values, event) => void | { name: message } | Promise', description: t('Runs with the values once every check has passed. Left out, the form is the browser\'s own (`action`, `method`).', 'Bütün denetimler geçince değerlerle çalışır. Verilmezse form tarayıcınındır (`action`, `method`).') },
+          { name: 'GlassForm onSubmitError', type: '(error: unknown) => void', description: t('Called with what `onSubmit` threw or rejected with, when that was not `{ name: message }`.', '`onSubmit`\'in fırlattığı ya da reddettiği şey `{ ad: mesaj }` değilse onunla çağrılır.') },
+          { name: 'GlassForm summary', type: 'ReactNode', description: t('A heading: with it, what is wrong is also listed over the fields.', 'Bir başlık: verilirse yanlış olanlar alanların üstünde de listelenir.') },
+          { name: 'GlassForm …', type: 'form props', description: t('Every native form prop: `onReset`, `noValidate`, `autoComplete`, `className`…', 'Her yerel form prop\'u: `onReset`, `noValidate`, `autoComplete`, `className`…') },
+          { name: 'GlassFormSubmit children', type: 'string', default: '\'Submit\'', description: t('What the button says at rest.', 'Butonun durağan hâlde söylediği.') },
+          { name: 'GlassFormSubmit pendingLabel', type: 'string', default: '\'Sending\'', description: t('What it says while the form is being sent. Write it in the page\'s language.', 'Form gönderilirken söylediği. Sayfanın dilinde yaz.') },
+          { name: 'GlassFormSubmit sentLabel', type: 'string', default: '\'Sent\'', description: t('What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start.', 'Form gönderildikten sonra, bir değer değişene kadar söylediği. Buton baştan üçünün en uzunu kadar geniştir.') },
+          { name: 'GlassFormSubmit …', type: 'GlassButton props', description: t('Tinted in Apple\'s blue by default; a `bg-*` of yours or `material="clear"` replaces it.', 'Varsayılan olarak Apple\'ın mavisiyle renkli; kendi `bg-*`\'ın ya da `material="clear"` onun yerini alır.') },
+          { name: 'GlassFormReset', type: 'GlassButton props', description: t('Puts the first values back. Off while the form is being sent.', 'İlk değerleri geri koyar. Form gönderilirken kapalıdır.') },
+          { name: 'GlassFormMessage sent', type: 'ReactNode', description: t('The line once the form was sent.', 'Form gönderildikten sonraki satır.') },
+          { name: 'GlassFormMessage failed', type: 'ReactNode', default: '\'Something went wrong. Try again.\'', description: t('The line when it could not be sent and nothing else says why. Write it in the page\'s language.', 'Gönderilemediğinde ve nedenini başka bir şey söylemediğinde çıkan satır. Sayfanın dilinde yaz.') },
+          { name: 'GlassFormMessage children', type: 'ReactNode', description: t('A line of your own, in place of the form\'s.', 'Formunkinin yerine kendi satırın.') },
+          { name: 'GlassFormMessage tone', type: '\'red\' | \'green\'', default: '\'red\'', description: t('The colour of your own line: red is read out at once, green when there is a pause.', 'Kendi satırının rengi: kırmızı hemen, yeşil bir duraklamada okunur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.', 'Başarısız bir gönderim odağı ilk yanlış alana taşır; mesajı onu açıklar. Özet ayrıca duyurulmaz: adını başlığından alan bir düğme grubudur.'),
+          t('While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `sentLabel` are read out.', 'Gönderilirken form ve butonu `aria-busy`, alanlar `inert`\'tir ve odak butonda bekler; `pendingLabel` ile `sentLabel` okunur.'),
+          t('`GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.', '`GlassFormMessage` bir şey ters gidince `alert`, gönderilince `status`\'tür.'),
+          t('With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.', 'Hareketi azalt açıksa hiçbir şey sallanmaz ve etiketler solarak değişir; WebGL2 yoksa butonlar düzdür.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'progress',
     group: 'components',
     title: t('Progress', 'Progress'),
@@ -3852,6 +4092,207 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
     ],
   },
   {
+    slug: 'input-group',
+    group: 'components',
+    title: t('Input Group', 'Input Group'),
+    name: 'GlassInputGroup',
+    description: t(
+      'One field of Input\'s glass that holds an input and the controls that belong to it: a Copy button, a unit, a count. Around a textarea they stand in a bar under the text.',
+      'Bir input\'u ve ona ait kontrolleri tutan, Input\'un camından tek bir alan: bir Kopyala düğmesi, bir birim, bir sayaç. Bir textarea\'nın çevresinde yazının altındaki bir çubukta dururlar.',
+    ),
+    verb: t('Join', 'Birleştir'),
+    signature: t('One body of glass, several things to press in it: its buttons are soft fills, 4 px in from the edge.', 'Tek bir cam gövde, içinde basılacak birkaç şey: düğmeleri kenardan 4 px içeride duran yumuşak dolgulardır.'),
+    hero: 'glass-input-group-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A button that acts on this one value: copy it, show it, make a new one.', 'Yalnız bu değer üzerinde çalışan bir düğme: kopyala, göster, yenisini üret.'),
+          t('A value with a unit or a currency that can be changed.', 'Birimi ya da para birimi değiştirilebilen bir değer.'),
+          t('A box to write in with its tools and its count underneath.', 'Araçları ve sayacı altında duran bir yazı kutusu.'),
+        ],
+        avoid: [
+          t('Fixed words or an icon beside the text, or only a clear button: use Input.', 'Yazının yanında sabit sözcükler ya da bir ikon veya yalnızca temizle düğmesi: Input kullan.'),
+          t('A number that is stepped up and down: use Number Input.', 'Artırılıp azaltılan bir sayı: Number Input kullan.'),
+          t('Buttons with no field among them: use Button Group.', 'Aralarında alan olmayan butonlar: Button Group kullan.'),
+        ],
+      },
+      { type: 'install', item: 'input-group' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the native field, a press on a text that goes to it, the form and UI SDK\'s Field) comes from UI SDK\'s Input, so Input Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel alan, bir metne basınca odağın ona gitmesi, form ve UI SDK\'nın Field\'ı) UI SDK\'nın Input\'undan gelir; bu yüzden Input Group `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, GlassInputGroupText } from '@/components/liquid-glass/glass-input-group'
+
+<GlassInputGroup className="w-96">
+  <GlassInputGroupText>https://</GlassInputGroupText>
+  <GlassInputGroupInput aria-label="Link to the board" value={link} onValueChange={setLink} />
+  <GlassInputGroupButton onClick={copy}>{copied ? 'Copied' : 'Copy'}</GlassInputGroupButton>
+</GlassInputGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Write what stands in it in reading order. The glass, the text, the sizes and the shake of a value that fails its check are Input\'s, so the two stand in one form as one material; wrap it in a `GlassField` for a label and errors. There is one body of glass however much it holds: a button in it is a soft capsule, 8 px less tall than the field and 4 px in, so its round end runs along the field\'s. Its label changes as every glass button\'s does.',
+          'İçinde duranları okuma sırasıyla yaz. Camı, yazısı, boyutları ve kontrolden geçemeyen değerin sallanması Input\'unkidir; ikisi bir formda tek bir malzeme olarak durur. Etiket ve hatalar için onu bir `GlassField` ile sar. Ne kadar çok şey tutarsa tutsun tek bir cam gövdedir: içindeki düğme, alandan 8 px kısa ve 4 px içeride duran yumuşak bir kapsüldür, yuvarlak ucu alanın ucunu izler. Etiketi her cam butonunki gibi değişir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-input-group-menu', title: t('A unit to choose', 'Seçilen bir birim') },
+      {
+        type: 'p',
+        text: t(
+          'Put a `GlassDropdownMenu` around the group and its trigger on a button in it, as with a Button Group: the list swells out of the whole field, which holds still under the pointer.',
+          'Bir `GlassDropdownMenu`\'yü grubun çevresine, tetikleyicisini de içindeki bir düğmeye koy; Button Group\'ta olduğu gibi: liste bütün alandan şişerek çıkar, alan imlecin altında kıpırdamaz.',
+        ),
+      },
+      { type: 'demo', id: 'glass-input-group-textarea', title: t('A box with its bar', 'Çubuğuyla bir kutu') },
+      {
+        type: 'p',
+        text: t(
+          'With `GlassInputGroupTextarea` in place of the input, what comes after it stands in a bar under the text, and the glass grows with the lines. `ms-auto` on one of them sends it, and what follows, to the end.',
+          'Input\'un yerine `GlassInputGroupTextarea` koyunca ondan sonra gelenler yazının altındaki çubukta durur ve cam satırlarla büyür. İçlerinden birine verilen `ms-auto` onu ve ardından gelenleri sona gönderir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassInputGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('32, 40 or 48 px tall, as Input. What is in it follows.', '32, 40 ya da 48 px yükseklik, Input gibi. İçindekiler ona uyar.') },
+          { name: 'GlassInputGroup disabled', type: 'boolean', default: 'false', description: t('Turns off the input and every button in it.', 'Input\'u ve içindeki bütün düğmeleri kapatır.') },
+          { name: 'GlassInputGroup shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check, as Input does.', 'Değer kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'GlassInputGroup material', type: '\'clear\' | \'tinted\'', default: '\'clear\'', description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'GlassInputGroup surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. Under a menu, the menu\'s own `surface` does.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler. Bir menünün altındaysa menünün `surface`\'i belirler.') },
+          { name: 'GlassInputGroup className', type: 'string', description: t('On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem), köşeleri ve renkli cam için `bg-*`\'ı.') },
+          { name: 'GlassInputGroupInput …', type: 'UI SDK Input', description: t('Every native input prop, and `value`, `defaultValue`, `onValueChange` and `controller` (from `createInputController()`).', 'Her yerel input prop\'u ve `value`, `defaultValue`, `onValueChange`, `controller` (`createInputController()` ile).') },
+          { name: 'GlassInputGroupTextarea rows', type: 'number', default: '2', description: t('The lines it has room for while empty.', 'Boşken yeri olan satır sayısı.') },
+          { name: 'GlassInputGroupTextarea maxRows', type: 'number', default: '8', description: t('The lines it grows to; past them the text scrolls.', 'Büyüdüğü en çok satır; sonrasında metin kayar.') },
+          { name: 'GlassInputGroupTextarea …', type: 'UI SDK Textarea', description: t('Every native textarea prop, and `submitShortcut` and `onSubmit` as on Textarea.', 'Her yerel textarea prop\'u; `submitShortcut` ve `onSubmit` Textarea\'daki gibi.') },
+          { name: 'GlassInputGroupButton asChild', type: 'boolean', default: 'false', description: t('Puts the button on your own element (a router link) instead of a `<button>`.', 'Düğmeyi bir `<button>` yerine kendi elemanına (bir yönlendirici bağlantısına) koyar.') },
+          { name: 'GlassInputGroupButton className', type: 'string', description: t('`px-0` makes it a disc, for an icon; give it an `aria-label` then.', '`px-0` onu bir ikon için daireye çevirir; o zaman bir `aria-label` ver.') },
+          { name: 'GlassInputGroupText', type: 'span props', description: t('What is only read: `https://`, a unit, a count, a shortcut. A press on it goes to the input.', 'Yalnızca okunan: `https://`, bir birim, bir sayaç, bir kısayol. Ona basmak input\'a gider.') },
+          { name: 'GlassInputGroupSeparator', type: 'className', description: t('A hairline between two of them.', 'İkisinin arasında ince bir çizgi.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native input or textarea, named by its Field\'s label or an `aria-label`; each button is a stop of its own after it, in reading order.', 'Yerel bir input ya da textarea; adını Field\'ının etiketinden veya `aria-label`\'dan alır. Her düğme, okuma sırasıyla, ondan sonra gelen ayrı bir duraktır.'),
+          t('A button that is only an icon needs an `aria-label`. It can be pressed over the whole height of the field.', 'Yalnızca ikon olan bir düğmeye `aria-label` gerekir. Düğmeye alanın bütün yüksekliği boyunca basılabilir.'),
+          t('A failed check marks the input `aria-invalid` and moves the focus to it.', 'Başarısız bir denetim input\'u `aria-invalid` olarak işaretler ve odağı ona taşır.'),
+          t('With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa cam yeni yüksekliğini hemen alır ve alan sallanmaz; WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'number-input',
+    group: 'components',
+    title: t('Number Input', 'Number Input'),
+    name: 'GlassNumberInput',
+    description: t(
+      'A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.',
+      'İki ucunda eksi ve artı duran, tek bir cam alanda bir sayı. Adımla, rakam gittiği yöne döner; rakama bas, içine yazılan düz bir alan olur.',
+    ),
+    verb: t('Step', 'Adımla'),
+    signature: t('A figure on drums that turn up or down with each step, and nudge the field where the range ends.', 'Her adımda yukarı ya da aşağı dönen makaralar üstünde bir rakam; aralığın bittiği yerde alan hafifçe itilir.'),
+    hero: 'glass-number-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A small amount that is mostly changed by one or two: guests, copies, a quantity.', 'Çoğunlukla bir iki adım değişen küçük bir miktar: misafir, kopya, adet.'),
+          t('An exact figure with a unit, a currency or a percent.', 'Birimi, para birimi ya da yüzdesi olan kesin bir rakam.'),
+        ],
+        avoid: [
+          t('A rough value out of a range, where the exact figure matters less: use Slider.', 'Kesin rakamın daha az önemli olduğu, aralıktan kabaca bir değer: Slider kullan.'),
+          t('Digits that are not an amount (a card, a postcode, a code): use Input with `inputMode="numeric"`.', 'Miktar olmayan rakamlar (kart, posta kodu, kod): `inputMode="numeric"` ile Input kullan.'),
+          t('A date or a time: use Date Reel.', 'Tarih ya da saat: Date Reel kullan.'),
+        ],
+      },
+      { type: 'install', item: 'number-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (reading and writing numbers in the page\'s language, the steps, the holding, the keys, the wheel and what the form gets) comes from UI SDK\'s Number Input, so Number Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (sayıları sayfanın dilinde okuyup yazmak, adımlar, basılı tutmak, tuşlar, tekerlek ve formun aldığı değer) UI SDK\'nın Number Input\'undan gelir; bu yüzden Number Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+
+<GlassField name="guests">
+  <GlassFieldLabel>Guests</GlassFieldLabel>
+  <GlassNumberInput defaultValue={2} min={1} max={12} />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Press a button, or hold it and the number runs until you let go or the range ends. The figure is Slider\'s counter: its drums turn the way the value went, and a new step catches them where they are. Press the figure, or reach it with Tab, and it is a plain field with a caret; leave it, and what was written is read, put on a step and between `min` and `max`. A step past either end gives the field a small nudge, Input\'s shake at half its width, once for each press.',
+          'Bir düğmeye bas ya da basılı tut; sayı sen bırakana ya da aralık bitene kadar ilerler. Rakam, Slider\'ın sayacıdır: makaraları değerin gittiği yöne döner ve yeni bir adım onları bulundukları yerde yakalar. Rakama bas ya da ona Tab ile ulaş; imleci olan düz bir alan olur. Ayrılınca yazılan okunur, bir adıma ve `min` ile `max` arasına oturtulur. Uçlardan birini aşan bir adım alanı hafifçe iter: Input\'un sallanmasının yarı genişliği, her basış için bir kez.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-number-input-formats', title: t('Formats, and chevrons at the end', 'Biçimler ve sondaki oklar') },
+      {
+        type: 'p',
+        text: t(
+          '`format` takes the options of `Intl.NumberFormat`: a currency, a unit, a percent (a fraction: 15% is `0.15`). Typing accepts the same format or the bare number, and the form gets the number as it is. `layout="stacked"` puts both buttons at the end, for a column of figures; on a phone the two wide buttons of `split` are easier to press.',
+          '`format`, `Intl.NumberFormat` seçeneklerini alır: bir para birimi, bir birim, bir yüzde (kesir olarak: %15, `0.15`\'tir). Yazarken aynı biçim ya da yalın sayı kabul edilir; form sayıyı olduğu gibi alır. `layout="stacked"` bir rakam sütunu için iki düğmeyi de sona koyar; telefonda `split`\'in iki geniş düğmesine basmak daha kolaydır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'number | null', description: t('The number, `null` for an empty field: yours to control, or the one it starts with; and the change, with its reason (`increment-press`, `step-key`, `input-change`…).', 'Sayı, boş alan için `null`: senin denetlediğin ya da başladığı değer; ve değişiklik, nedeniyle birlikte (`increment-press`, `step-key`, `input-change`…).') },
+          { name: 'onValueCommit', type: '(value, details) => void', description: t('Runs once an interaction has ended: a button or a key let go, a written number taken. For saving.', 'Bir etkileşim bitince bir kez çalışır: düğme ya da tuş bırakıldığında, yazılan sayı alındığında. Kaydetmek için.') },
+          { name: 'min / max', type: 'number', description: t('The ends of the range. A written number past them is put back to the nearest.', 'Aralığın uçları. Onları aşan yazılmış bir sayı en yakın uca geri konur.') },
+          { name: 'step', type: 'number', default: '1', description: t('How far one step goes (0.01 for a percent).', 'Bir adımın ne kadar gittiği (yüzde için 0.01).') },
+          { name: 'largeStep', type: 'number', default: '10 steps', description: t('How far Page Up, Page Down and Shift with an arrow key or a button go.', 'Page Up, Page Down ve ok tuşu ya da düğmeyle Shift\'in ne kadar gittiği.') },
+          { name: 'smallStep', type: 'number', default: 'a tenth of a step', description: t('How far Alt with an arrow key goes.', 'Ok tuşuyla Alt\'ın ne kadar gittiği.') },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: t('How the number is written: `{ style: \'currency\', currency: \'EUR\' }`, a unit, a percent.', 'Sayının nasıl yazıldığı: `{ style: \'currency\', currency: \'EUR\' }`, bir birim, bir yüzde.') },
+          { name: 'locale', type: 'string', description: t('The language it is written in. Default: the page\'s.', 'Yazıldığı dil. Varsayılan: sayfanınki.') },
+          { name: 'wheel', type: 'boolean', default: 'true', description: t('The wheel steps it, only while the field has the focus.', 'Tekerlek onu adımlar, yalnızca alan odaktayken.') },
+          { name: 'layout', type: '\'split\' | \'stacked\'', default: '\'split\'', description: t('Minus and plus at the two ends, or two chevrons at the end.', 'İki uçta eksi ve artı ya da sonda iki ok.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('32, 40 or 48 px tall, as Input.', '32, 40 ya da 48 px yükseklik, Input gibi.') },
+          { name: 'decrementLabel', type: 'string', default: '\'Decrease\'', description: t('The minus\'s accessible name. Write it in the page\'s language.', 'Eksinin erişilebilir adı. Sayfanın dilinde yaz.') },
+          { name: 'incrementLabel', type: 'string', default: '\'Increase\'', description: t('The plus\'s accessible name.', 'Artının erişilebilir adı.') },
+          { name: 'name / form', type: 'string', description: t('Submits the number as it is, `1234.5`, never as it is written.', 'Sayıyı yazıldığı gibi değil olduğu gibi gönderir: `1234.5`.') },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'controller', type: 'NumberInputController', description: t('From `createNumberInputController()`: reads, sets and steps it from anywhere.', '`createNumberInputController()` ile: onu her yerden okur, ayarlar ve adımlar.') },
+          { name: 'material / surface / shake', type: 'GlassInputGroup props', description: t('The glass, and the shake of a value that fails its check, as on Input Group.', 'Cam ve kontrolden geçemeyen değerin sallanması, Input Group\'taki gibi.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (8, 10 or 12rem by `size`), its corners and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (`size`\'a göre 8, 10 ya da 12rem), köşeleri ve renkli cam için `bg-*`\'ı.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçerideki yerel input üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native input prop goes to the input: `placeholder`, `aria-label`, `autoFocus`…', 'Diğer her yerel input prop\'u input\'a gider: `placeholder`, `aria-label`, `autoFocus`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down by ten, Home and End go to the ends of the range.', 'Telefonda sayı klavyesi açan bir metin alanı. Ok tuşları adımlar, Page Up ve Page Down onar onar gider, Home ve End aralığın uçlarına gider.'),
+          t('The buttons are named, and out of the tab order: the keys do the same from the field. At an end the button says it is unavailable.', 'Düğmelerin adı vardır ve sekme sırasının dışındadırlar: tuşlar aynı işi alandan yapar. Bir uçta düğme kullanılamaz olduğunu söyler.'),
+          t('The drums are a picture of the number, hidden from screen readers; the field holds the number itself.', 'Makaralar sayının, ekran okuyuculardan gizli bir resmidir; sayının kendisi alandadır.'),
+          t('With reduced motion the new number is simply there and the field does not nudge; without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa yeni sayı doğrudan yerindedir ve alan itilmez; WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'textarea',
     group: 'components',
     title: t('Textarea', 'Textarea'),
@@ -5039,6 +5480,17 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.4.0',
+    date: '2026-12-24',
+    title: t('Field, Form, Input Group and Number Input.', 'Field, Form, Input Group ve Number Input.'),
+    changes: [
+      { kind: 'new', page: 'field', text: t('Field puts a label, a hint and an error around any control of the kit, over it or, for a row of settings, beside it. An error stays until the value is right and makes its own room. Radio Group and Slider take `label={null}` to be named by it.', 'Field, kitin herhangi bir kontrolünün çevresine etiket, ipucu ve hata koyar: üstüne ya da bir ayar satırı için yanına. Hata, değer düzelene kadar kalır ve kendi yerini açar. Radio Group ve Slider, adlarını ondan almak için `label={null}` alır.') },
+      { kind: 'new', page: 'form', text: t('Form goes to the first field that is wrong, waits while `onSubmit` runs, and puts the messages it returns under their fields. Its button says Save, Saving and Saved without changing its width.', 'Form ilk yanlış alana gider, `onSubmit` çalışırken bekler ve döndürdüğü mesajları alanlarının altına koyar. Butonu genişliği değişmeden Kaydet, Kaydediliyor ve Kaydedildi der.') },
+      { kind: 'new', page: 'input-group', text: t('Input Group holds an input and the controls that belong to it in one body of Input\'s glass: a Copy button, a unit whose list swells out of the field, a textarea with its bar underneath.', 'Input Group, bir input\'u ve ona ait kontrolleri Input\'un camından tek bir gövdede tutar: bir Kopyala düğmesi, listesi alandan şişerek çıkan bir birim, çubuğu altında duran bir textarea.') },
+      { kind: 'new', page: 'number-input', text: t('Number Input steps a number with a minus and a plus in one field of glass, its figure rolling the way it goes, and reads what is typed in the page\'s own format: a currency, a unit, a percent.', 'Number Input, bir sayıyı tek bir cam alandaki eksi ve artıyla adımlar; rakamı gittiği yöne döner. Yazılanı sayfanın kendi biçiminde okur: para birimi, birim, yüzde.') },
+    ],
+  },
   {
     version: '4.3.0',
     date: '2026-12-24',
