@@ -30,11 +30,11 @@
 
 import { InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
-import { useLayoutEffect, useMemo, useRef, type ComponentProps } from 'react'
+import { useMemo, useRef, type ComponentProps } from 'react'
 
-import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { useGrow } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createInputController } from '@ui-sdk/react/input'
@@ -73,12 +73,6 @@ const sizes: Record<GlassInputSize, { corners: string; text: string; room: strin
   lg: { corners: 'rounded-[24px]', text: 'text-[16px] leading-6', room: 'px-[18px] py-[11px]' },
 }
 
-/**
- * The glass's lower edge following the lines: critically damped, within 2% of its place by 250 ms
- * (Search's quick opening). It never swings: a line is written many times a minute.
- */
-const GROW = { omega: Math.sqrt(545), zeta: 1 }
-
 export function GlassTextarea({
   size = 'md',
   rows = 3,
@@ -101,55 +95,8 @@ export function GlassTextarea({
   const inside = useRef<HTMLDivElement>(null)
   useInputShake(host, shake)
 
-  // The text has its new line at once; the glass follows it, on the engine's frame (before the
-  // glass draws, so it has the host's size of that same frame). The height stays written at rest:
-  // left to CSS, the host would be at its new size for a moment before the glass sets off.
-  useLayoutEffect(() => {
-    const el = host.current
-    const text = inside.current
-    if (!el || !text) return
-    const spring: Spring = { x: 0, v: 0 }
-    let goal = 0
-    let width = 0
-    let release: (() => void) | null = null
-    const land = () => {
-      release?.()
-      release = null
-      spring.v = 0
-      el.style.height = `${goal}px`
-      el.dispatchEvent(new Event('glass-measure'))
-    }
-    const observer = new ResizeObserver(() => {
-      // (Out of sight it has no size: it keeps the one it had.)
-      if (!text.offsetHeight) return
-      const next = text.offsetHeight + el.offsetHeight - el.clientHeight
-      const from = goal
-      if (next === from && text.offsetWidth === width) return
-      const engine = getGlassEngine()
-      // The first size, a new width and a new size of text: at once, as is everything under reduced motion.
-      const still = !from || text.offsetWidth !== width || !engine || matchMedia('(prefers-reduced-motion: reduce)').matches
-      goal = next
-      width = text.offsetWidth
-      if (still) return land()
-      if (!release) spring.x = from
-      el.style.height = `${spring.x.toFixed(2)}px`
-      release ??= engine.drive((dt) => {
-        if (!release) return false
-        const moving = stepSpring(spring, goal, GROW, Math.min(dt, 1 / 30))
-        el.style.height = `${spring.x.toFixed(2)}px`
-        el.dispatchEvent(new Event('glass-measure'))
-        if (!moving) land()
-        return moving
-      })
-    })
-    observer.observe(text)
-    return () => {
-      observer.disconnect()
-      release?.()
-      release = null
-      el.style.height = ''
-    }
-  }, [])
+  // The text has its new line at once; the glass follows it (at `GROW` in glass-parts.tsx).
+  useGrow(host, inside)
 
   // Your width, or 18rem; your corners, or an input's.
   const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
