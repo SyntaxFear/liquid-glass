@@ -596,6 +596,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-knob.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'filters',
+    title: 'GlassFilters',
+    description: 'Narrow: conditions built into a row of chips that reads as a sentence, over a table or a list: a menu of fields, a pane that fits the type (text, number, options, date, yes or no), and or or, clear all, the count of results, and applyFilters for rows you have. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-filters.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'editable-text',
+    title: 'GlassEditableText',
+    description: 'Rename: text on the page that becomes a field where it stands, in glass that comes in round the very same letters; Enter saves, Escape puts back, a Promise shows a spinner and a failure brings the old text back with a message. One line or several, on any element. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-editable-text.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'signature-pad',
+    title: 'GlassSignaturePad',
+    description: 'Sign: a sheet of frosted glass with a line to sign on; ink whose width follows the speed of the hand and the pressure of a pen, Undo and Clear that run the strokes backwards, a typed name for whoever cannot draw, and a black PNG or SVG cut to the ink. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-signature-pad.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2806,6 +2827,135 @@ const columns: GlassDataTableColumn<Order>[] = [
           t('A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.', 'Ekran okuyucu kaç satırın seçildiğini ve süzgecin kaçını bıraktığını duyar. Çubuk giderken içindeki odak başlıktaki onay kutusuna geçer.'),
           t('A column\'s edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.', 'Sütun kenarı bir ayırıcıdır: ok tuşları 10 px, Shift ile 50 px kaydırır; Escape çekilmekte olanı geri koyar.'),
           t('With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.', 'Hareketi azalt açıksa satırlar hemen yer değiştirir ve çubuk yalnızca solar; WebGL2 yoksa cam parçalar düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'filters',
+    group: 'components',
+    title: t('Filters', 'Filters'),
+    name: 'GlassFilters',
+    description: t(
+      'Conditions that narrow a list, built one after another into a row that reads as a sentence: “Status is Open and Total is over $50”. Press a part of it to change it.',
+      'Bir listeyi daraltan koşullar; art arda kurulur ve cümle gibi okunan bir satır olur: “Durum Açık ve Toplam 50 $ üstü”. Bir parçasını değiştirmek için ona bas.',
+    ),
+    verb: t('Narrow', 'Süz'),
+    signature: t('Press + Filter, and a pane of glass grows out of the new chip, with what fits the field: a text, a number, options, a calendar.', '+ Filter\'a bas: yeni chip\'in içinden, alana uyan bir cam açılır: bir yazı, bir sayı, seçenekler, bir takvim.'),
+    hero: 'glass-filters-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A list with many fields, where nobody knows beforehand which of them will be asked for.', 'Çok alanı olan ve hangisinin sorulacağı baştan bilinmeyen bir liste.'),
+          t('Conditions that belong together and can be kept: a view, a link to a list as it is now.', 'Birbirine ait olan ve saklanabilen koşullar: bir görünüm, listenin şu anki hâline bir bağlantı.'),
+        ],
+        avoid: [
+          t('Two or three fixed choices: use Chip, pressed or not.', 'Belli iki üç seçenek: basılı ya da basılı olmayan Chip kullan.'),
+          t('A word to look for in every column: the filter field of Data Table is enough.', 'Her sütunda aranacak tek bir sözcük: Data Table\'ın süzme alanı yeter.'),
+          t('A whole form of settings that are always there: use Field in a Sheet.', 'Hep orada duran koca bir ayar formu: bir Sheet içinde Field kullan.'),
+        ],
+      },
+      { type: 'install', item: 'filters' },
+      {
+        type: 'note',
+        text: t(
+          'What opens (its place, its focus, Escape and the ARIA) and the number field come from UI SDK\'s Popover, Menu and Number Input, so Filters needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Açılanlar (yerleri, odakları, Escape ve ARIA) ve sayı alanı UI SDK\'nın Popover, Menu ve Number Input\'undan gelir; bu yüzden Filters `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+
+const fields: GlassFilterField<Order>[] = [
+  { id: 'customer', label: 'Customer' },
+  { id: 'status', label: 'Status', type: 'options', options: [{ value: 'paid', label: 'Paid' }, { value: 'due', label: 'Due' }] },
+  { id: 'total', label: 'Total', type: 'number', format: { style: 'currency', currency: 'USD' } },
+  { id: 'placed', label: 'Placed', type: 'date' },
+]
+
+const [filters, setFilters] = useState<GlassFilter[]>([])
+const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filters])
+
+<GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} total={orders.length} />
+<GlassDataTable columns={columns} data={shown} aria-label="Orders" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Choose a field and its chip comes at once, with the pane open on it. What you write counts from the first letter, so the rows follow while the pane is still there. A condition that has no value yet is not told to you, and one that is left without a value goes again. Enter, Escape or a press outside shuts the pane.',
+          'Bir alan seçince chip\'i hemen gelir, paneli de üstünde açıktır. Yazdığın ilk harften itibaren geçerlidir; panel daha açıkken satırlar ona uyar. Henüz değeri olmayan bir koşul sana bildirilmez, değersiz bırakılan da gider. Enter, Escape ya da dışarıya basmak paneli kapatır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.',
+          'Bir chip\'te işleç bir menü, değer ise paneli açar. İşleç değişince değer, uyduğu yerde kalır. İki chip\'in arasındaki sözcük, hepsi için “and”i “or” yapar: `match`i `applyFilters`e son argüman olarak ver.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-filters-views', title: t('Views', 'Görünümler') },
+      {
+        type: 'p',
+        text: t(
+          'The value is plain data, so a view is only a list of conditions, and one can be kept as JSON or in the address of the page. New objects on every render are fine: a chip is known again by what it says.',
+          'Değer düz veridir; bir görünüm yalnızca bir koşul listesidir ve JSON olarak ya da sayfanın adresinde saklanabilir. Her çizimde yeni nesneler vermek sorun olmaz: bir chip, söylediğinden tanınır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-filters-fields', title: t('What a field can say', 'Bir alan neler söyleyebilir') },
+      {
+        type: 'p',
+        text: t(
+          '`operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.',
+          '`operators` bir alanın nasıl karşılaştırılacağını söyler, ilki en başta; yalnızca bir tane varsa chip\'te bir sözcüktür ve menüsü yoktur. `accessor`, satırda alanı olmayan bir şeyi karşılaştırır. Seçenekler ikon ve avatar alır; sekizi geçince üstlerinde bir arama alanı durur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.',
+          'Sunucunda süzeceksen `applyFilters`i bırak ve değeri gönder. Değerde yazı bir metin, sayı bir sayı, gün `"2026-12-24"`, seçenekler değerlerinin listesi, `between` iki ucudur; `empty` ve `not-empty` ise `null` taşır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'fields', type: 'GlassFilterField<Row>[]', description: t('What can be looked at (below).', 'Neye bakılabileceği (aşağıda).') },
+          { name: 'value / defaultValue / onValueChange', type: '{ field, operator, value }[]', default: '[]', description: t('The conditions. You are told of those that are whole, on every change.', 'Koşullar. Her değişiklikte, tamam olanlar sana bildirilir.') },
+          { name: 'match / defaultMatch / onMatchChange', type: '\'all\' | \'any\'', default: '\'all\'', description: t('Whether a row must pass every condition or one of them.', 'Bir satırın bütün koşulları mı, birini mi karşılaması gerektiği.') },
+          { name: 'results', type: 'number', description: t('How many rows are left. It stands at the end of the row and is read out as it changes.', 'Kaç satır kaldığı. Satırın sonunda durur ve değiştikçe okunur.') },
+          { name: 'total', type: 'number', description: t('Out of how many.', 'Kaç satırın içinden.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('28, 32 or 40 px tall: the button, the chips and the words.', '28, 32 ya da 40 px yükseklik: buton, chip\'ler ve sözcükler.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing in it can be pressed.', 'İçindeki hiçbir şeye basılamaz.') },
+          { name: 'labels', type: 'Partial<GlassFiltersLabels>', description: t('Its own words in your language: `add`, `filters`, `clear`, `remove`, `and`, `or`, `all`, `any`, `yes`, `no`, `value`, `from`, `to`, `search`, `none`, `results`, and `operators`, one for each.', 'Kendi sözleri, senin dilinde: `add`, `filters`, `clear`, `remove`, `and`, `or`, `all`, `any`, `yes`, `no`, `value`, `from`, `to`, `search`, `none`, `results` ve her işleç için birer söz: `operators`.') },
+          { name: 'locale', type: 'string', description: t('The language numbers and dates are written in. By default the page\'s.', 'Sayıların ve tarihlerin yazıldığı dil. Varsayılan olarak sayfanınki.') },
+          { name: 'className', type: 'string', description: t('On the whole: its width, that of its place by default.', 'Bütünün üzerinde: genişliği; varsayılan olarak durduğu yerinki.') },
+          { name: 'field id', type: 'string', description: t('What a condition calls it, and the name of the row\'s own field it looks at.', 'Bir koşulun ona verdiği ad ve satırda baktığı alanın adı.') },
+          { name: 'field label', type: 'string', description: t('Its name, in the menu and in the chip.', 'Menüdeki ve chip\'teki adı.') },
+          { name: 'field type', type: '\'text\' | \'number\' | \'options\' | \'date\' | \'boolean\'', default: '\'text\'', description: t('What the pane holds, and the ways to compare.', 'Panelin ne tuttuğu ve nasıl karşılaştırılabileceği.') },
+          { name: 'field icon', type: 'ReactNode', description: t('Before the name.', 'Adın önünde.') },
+          { name: 'field accessor', type: '(row) => unknown', description: t('What `applyFilters` compares, where it is not the row\'s field of that name. A list passes when one of its values does.', 'Satırın o addaki alanı değilse, `applyFilters`in karşılaştırdığı şey. Bir liste, değerlerinden biri uyunca geçer.') },
+          { name: 'field operators', type: 'GlassFilterOperator[]', description: t('The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type.', 'Karşılaştırma yolları: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. Varsayılan olarak türe uyanların hepsi.') },
+          { name: 'field options', type: 'GlassListboxOption[]', description: t('With `options`: what can be chosen, one or several.', '`options` ile: bir ya da birkaçı seçilebilenler.') },
+          { name: 'field format / step', type: 'Intl.NumberFormatOptions / number', default: '— / 1', description: t('With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices.', '`number` ile: nasıl yazıldığı ve ok tuşunun ne eklediği. Yazılan, adıma yuvarlanır: fiyatlar için `0.01` ver.') },
+          { name: 'field min / max', type: 'string', description: t('With `date`: the first and the last day that can be chosen.', '`date` ile: seçilebilecek ilk ve son gün.') },
+          { name: 'applyFilters', type: '(rows, value, fields, match?) => rows', description: t('The rows that pass, in their order. Capitals and accents make no difference; with no condition you get the same array back.', 'Geçen satırlar, kendi sıralarıyla. Büyük harf ve aksan fark etmez; koşul yoksa aynı dizi geri gelir.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.', 'Satır bir araç çubuğudur: Tab ile tek durak; ok tuşları, Home ve End buton, chip parçaları ve aralarındaki sözcükler boyunca gider.'),
+          t('Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.', 'Bir parçanın üstünde Delete ve Backspace koşulunu kaldırır; odak onun yerine gelene geçer.'),
+          t('The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; one that is given up gives it to + Filter.', 'Panel, alanının adını taşıyan bir diyalogdur. İçindeki değer seçili açılır ve odağı çıktığı parçaya geri verir; vazgeçilen koşul odağı + Filter\'a verir.'),
+          t('A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.', 'Ekran okuyucu kaç satır kaldığını, “and” ya da “or”dan sonra da sözcüğün bütün koşullar için ne demek olduğunu duyar.'),
+          t('With reduced motion nothing travels: panes are there and gone at once. Without WebGL2 they are plain and frosted.', 'Hareketi azalt açıksa hiçbir şey yer değiştirmez: paneller bir anda gelir ve gider. WebGL2 yoksa düz ve buzludurlar.'),
         ],
       },
     ],
@@ -7097,6 +7247,120 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
     ],
   },
   {
+    slug: 'editable-text',
+    group: 'components',
+    title: t('Editable Text', 'Editable Text'),
+    name: 'GlassEditableText',
+    description: t(
+      'Text on the page that becomes a field where it stands: the name of a board, a heading, a note. Press it, and Input\'s glass comes in round the very same letters.',
+      'Durduğu yerde alana dönüşen sayfa yazısı: bir panonun adı, bir başlık, bir not. Ona bas; Input\'un camı aynı harflerin çevresine gelir.',
+    ),
+    verb: t('Rename', 'Yeniden adlandır'),
+    signature: t('The glass comes and the letters stay: none of them moves by a pixel, on one line or on five.', 'Cam gelir, harfler kalır: tek satırda da beş satırda da hiçbiri bir piksel oynamaz.'),
+    hero: 'glass-editable-text-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A name that is read all day and changed now and then: of a list, a file, a trip.', 'Gün boyu okunan, arada bir değişen bir ad: bir listenin, bir dosyanın, bir gezinin adı.'),
+          t('A line or a note that should not look like a form.', 'Form gibi görünmemesi gereken bir satır ya da not.'),
+        ],
+        avoid: [
+          t('Something a form asks for: use Input or Textarea, in a Field.', 'Bir formun sorduğu şey: Field içinde Input ya da Textarea kullan.'),
+          t('Text with headings, lists and links: use Rich Text Editor.', 'Başlıkları, listeleri ve bağlantıları olan yazı: Rich Text Editor kullan.'),
+          t('A choice from a list: use Select.', 'Bir listeden seçim: Select kullan.'),
+        ],
+      },
+      { type: 'install', item: 'editable-text' },
+      {
+        type: 'note',
+        text: t(
+          'The glass and the message are Input\'s, which is built on UI SDK, so Editable Text needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Camı ve mesajı, UI SDK üzerine kurulu Input\'unkidir; bu yüzden Editable Text `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+
+<GlassEditableText
+  as="h1"
+  label="Board name"
+  required
+  className="text-3xl font-semibold tracking-tight"
+  value={board.name}
+  onSave={(name) => renameBoard(board.id, name)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The font, the size and the colour are your classes, on the element you name with `as`; the component brings no look of its own to the text. The field lies over it in the same font and on the same lines, and the caret is where you pressed. Enter saves, Escape puts back what there was, and going somewhere else saves too, unless `submitOnBlur` is false.',
+          'Yazı tipi, boyut ve renk, `as` ile adını verdiğin elemandaki kendi sınıflarındır; bileşen yazıya kendi görünümünü katmaz. Alan, aynı yazı tipiyle ve aynı satırlarda yazının tam üstünde durur; imleç bastığın yerdedir. Enter kaydeder, Escape eskisini geri koyar; başka bir yere geçmek de kaydeder, `submitOnBlur` false değilse.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'It keeps 28 px at its end for the pencil, so nothing moves when that comes; centred text has the same room on both sides. On a touch screen the pencil is always there. Give text that will be written on an iPhone 16 px or more: Safari zooms the page in on a smaller field.',
+          'Kalem için sonunda 28 px yer tutar; böylece kalem gelince hiçbir şey kıpırdamaz. Ortalanmış yazıda bu yer iki yandadır. Dokunmatik ekranda kalem hep oradadır. iPhone\'da yazılacak bir yazıya en az 16 px ver: Safari daha küçük bir alanda sayfayı yakınlaştırır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-editable-text-save', title: t('A server that may refuse', 'Reddedebilen bir sunucu') },
+      {
+        type: 'p',
+        text: t(
+          'Return a Promise from `onSave` and the new text shows at once, with a spinner in the pencil\'s place until it settles. If it fails, the old text comes back with Input\'s shake, and its message says why (`errorLabel`). What was written is not lost: it is in the field when the text is pressed again. Have your own `value` changed by the time the Promise is done.',
+          '`onSave`den bir Promise döndür; yeni yazı hemen görünür, sonuçlanana kadar kalemin yerinde bir spinner durur. Başarısız olursa eski yazı Input\'un sallanmasıyla geri gelir, mesajı da nedenini söyler (`errorLabel`). Yazılan kaybolmaz: yazıya yeniden basınca alandadır. Promise bittiğinde kendi `value`n değişmiş olsun.',
+        ),
+      },
+      { type: 'demo', id: 'glass-editable-text-rename', title: t('From a menu, and with lines', 'Bir menüden ve satırlarla') },
+      {
+        type: 'p',
+        text: t(
+          '`editing` opens it from somewhere else, and the whole text is marked then, ready for another. With `multiline` Enter is a new line, and ⌘ or Ctrl with Enter saves; the glass takes the height of the text as it is written.',
+          '`editing` onu başka bir yerden açar; o zaman yazının tamamı seçilidir, yenisine hazır. `multiline` ile Enter yeni bir satırdır, ⌘ ya da Ctrl ile Enter kaydeder; cam, yazıldıkça yazının yüksekliğini alır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'string', default: '\'\'', description: t('The text. `onValueChange` runs once it is saved.', 'Yazı. `onValueChange` kaydedilince çağrılır.') },
+          { name: 'onSave', type: '(value: string) => unknown', description: t('Saves the new text; not called when nothing has changed. A Promise shows a spinner until it settles, and one that fails brings the old text back.', 'Yeni yazıyı kaydeder; değişiklik yoksa çağrılmaz. Bir Promise sonuçlanana kadar spinner gösterir, başarısız olanı eski yazıyı geri getirir.') },
+          { name: 'as', type: '\'h1\' … \'h6\' | \'p\' | \'div\' | \'span\'', default: '\'span\'', description: t('The element the text is.', 'Yazının olduğu eleman.') },
+          { name: 'multiline', type: 'boolean', default: 'false', description: t('Room for more than one line.', 'Birden çok satıra yer.') },
+          { name: 'submitOnBlur', type: 'boolean', default: 'true', description: t('Whether going somewhere else saves. `false` puts the old text back.', 'Başka bir yere geçmenin kaydedip kaydetmediği. `false` eski yazıyı geri koyar.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('An empty text is not taken: the field shakes and stays.', 'Boş yazı alınmaz: alan sallanır ve kalır.') },
+          { name: 'maxLength', type: 'number', description: t('The most letters it takes.', 'Alabileceği en çok harf.') },
+          { name: 'placeholder', type: 'string', default: '\'Add text\'', description: t('Stands there quietly while there is no text.', 'Yazı yokken orada sessizce durur.') },
+          { name: 'editing / defaultEditing / onEditingChange', type: 'boolean', default: 'false', description: t('Whether it is being written.', 'Yazılıp yazılmadığı.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It is text and nothing more: no pencil, and a press does nothing.', 'Yalnızca yazıdır: kalem yoktur ve basmak bir şey yapmaz.') },
+          { name: 'label', type: 'string', default: '\'Text\'', description: t('What the text is, for a screen reader in the field: `Board name`.', 'Yazının ne olduğu, alandaki ekran okuyucu için: `Pano adı`.') },
+          { name: 'editLabel', type: 'string', default: '\'Edit\'', description: t('The pencil\'s name, read out before the text.', 'Kalemin adı; yazıdan önce okunur.') },
+          { name: 'savingLabel', type: 'string', default: '\'Saving\'', description: t('What a screen reader says while it is being saved.', 'Kaydedilirken ekran okuyucunun söylediği.') },
+          { name: 'errorLabel', type: 'string | (error) => string', default: '\'Could not save\'', description: t('The message when saving fails, or a function that makes one from what `onSave` threw.', 'Kaydetme başarısız olunca görünen mesaj ya da onu `onSave`in fırlattığından yapan bir fonksiyon.') },
+          { name: 'className', type: 'string', description: t('On the element: its font, its size, its colour, its width.', 'Elemanın üzerinde: yazı tipi, boyutu, rengi, genişliği.') },
+          { name: '…', type: 'HTML', description: t('Every other native prop goes to the element.', 'Diğer bütün yerel prop\'lar elemana gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A heading stays a heading: its text is plain text that can be marked and copied, and beside it stands a button, “Edit Weekend in Lisbon”.', 'Başlık başlık olarak kalır: yazısı seçilip kopyalanabilen düz yazıdır, yanında da bir buton durur: “Edit Weekend in Lisbon”.'),
+          t('Tab reaches the pencil, Enter, Space or F2 opens the field with the text marked, and after Enter or Escape the focus is on the pencil again.', 'Tab kaleme ulaşır; Enter, Space ya da F2 alanı yazı seçili olarak açar; Enter ya da Escape\'ten sonra odak yine kalemdedir.'),
+          t('In a dialog Escape leaves the field and not the dialog.', 'Bir diyalogda Escape diyalogdan değil, alandan çıkar.'),
+          t('While it is saved the element is `aria-busy`, and a message about a failure is read out at once.', 'Kaydedilirken eleman `aria-busy`dir; başarısızlık mesajı hemen okunur.'),
+          t('With reduced motion the glass fades in where it stands and nothing shakes. Without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa cam durduğu yerde belirir ve hiçbir şey sallanmaz. WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'number-input',
     group: 'components',
     title: t('Number Input', 'Number Input'),
@@ -8109,6 +8373,109 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
           t('The rows are a list with one tab stop: the arrow keys, Home and End move along it, Delete or Backspace takes a file away, and Tab goes on to that row\'s buttons. When a row goes, the focus is on the next one.', 'Satırlar tek bir sekme durağı olan bir listedir: ok tuşları, Home ve End içinde gezinir, Delete ya da Backspace dosyayı kaldırır, Tab o satırın butonlarına geçer. Bir satır gidince odak sonrakindedir.'),
           t('A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.', 'Ekran okuyucu kaç dosyanın geldiğini, kaçının neden alınmadığını ve her birinin ne zaman ulaştığını ya da başarısız olduğunu söyler. Her çubuk, dosyasının adını taşıyan bir `progressbar`\'dır.'),
           t('With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.', 'Hareketi azalt açıksa cam yerinde kalır ve satırlar solarak gelir; WebGL2 yoksa düz, buzlu bir kuyudur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'signature-pad',
+    group: 'components',
+    title: t('Signature Pad', 'Signature Pad'),
+    name: 'GlassSignaturePad',
+    description: t(
+      'A name written by hand, on a sheet of frosted glass with a line to sign on. The ink is thick where the hand is slow and thin where it is quick.',
+      'Üstünde imza çizgisi olan buzlu bir cama elle yazılan bir ad. Mürekkep, elin yavaşladığı yerde kalın, hızlandığı yerde incedir.',
+    ),
+    verb: t('Sign', 'İmzala'),
+    signature: t('Undo runs the last stroke backwards, from its end to where the pen was put down; Clear does it with all of them.', 'Undo son çizgiyi geriye doğru sarar, bittiği yerden kalemin konduğu yere kadar; Clear bunu hepsiyle yapar.'),
+    hero: 'glass-signature-pad-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A signature that goes with something: a contract, a delivery, a consent.', 'Bir şeyle birlikte giden bir imza: bir sözleşme, bir teslimat, bir onay.'),
+          t('Showing one that was given before, at any size (`readOnly`).', 'Daha önce atılmış bir imzayı herhangi bir boyutta göstermek (`readOnly`).'),
+        ],
+        avoid: [
+          t('Agreeing, where no signature is needed: use Checkbox, or Slide to Confirm.', 'İmza gerekmeyen bir onay: Checkbox ya da Slide to Confirm kullan.'),
+          t('A name for its own sake: use Input.', 'Yalnızca bir ad: Input kullan.'),
+          t('A picture of a paper that is signed already: use File Upload.', 'Zaten imzalanmış bir kâğıdın resmi: File Upload kullan.'),
+        ],
+      },
+      { type: 'install', item: 'signature-pad' },
+      {
+        type: 'note',
+        text: t(
+          'The Field around it (its label, its errors, whether it is off) is UI SDK\'s, so Signature Pad needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is its own: no drawing library is used.',
+          'Çevresindeki Field (etiketi, hataları, kapalı olup olmadığı) UI SDK\'nındır; bu yüzden Signature Pad `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir. Mürekkep kendisinindir: hiçbir çizim kütüphanesi kullanılmaz.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSignaturePad, signatureToPng, type GlassSignature } from '@/components/liquid-glass/glass-signature-pad'
+
+// In a form: a PNG in a data URL, under this name.
+<GlassSignaturePad name="signature" required />
+
+// Or yours to keep, and to make into a picture when you need one.
+const [signature, setSignature] = useState<GlassSignature | null>(null)
+
+<GlassSignaturePad value={signature} onValueChange={setSignature} className="h-52 w-full" />
+<button onClick={() => send(signatureToPng(signature))}>Send</button>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Sign with a finger, a pen or a mouse. The width of the line follows the speed of the hand, and the pressure of a pen that knows it; between its points it is drawn as curves, so it has no corners. ⌘ or Ctrl with Z does what Undo does. “Type instead” is for whoever cannot draw or has only a keyboard: the name is written in a script the system has, and what was drawn is there again on the way back.',
+          'Parmakla, kalemle ya da fareyle imzala. Çizginin kalınlığı elin hızını, basıncı bilen bir kalemde de basıncı izler; noktalarının arası eğrilerle çizilir, köşesi olmaz. ⌘ ya da Ctrl ile Z, Undo\'nun işini yapar. “Type instead” çizemeyen ya da yalnızca klavyesi olan içindir: ad, sistemdeki bir el yazısıyla yazılır; çizilmiş olan da geri dönünce yine oradadır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-signature-pad-form', title: t('In a form', 'Bir formda') },
+      {
+        type: 'p',
+        text: t(
+          'In a Field it has a label and errors, as every field has, and the form gets it under the Field\'s name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.',
+          'Field içinde her alan gibi etiketi ve hataları vardır; form onu Field\'ın adıyla alır. Resim mürekkebe göre kesilir, arkası boştur ve ekrandakinin iki katı büyüklüktedir. Koyu sayfada mürekkep beyazdır; resimde her zaman siyahtır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-signature-pad-kept', title: t('Kept, and shown again', 'Saklanıp yeniden gösterilen') },
+      {
+        type: 'p',
+        text: t(
+          'The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.',
+          'Değer düz veridir: çizgiler ve çizildikleri alanın boyutu ya da yazılmış ad. Başka boyutta bir alan onu kendi çizgisinin üstünde, gerekirse küçülterek gösterir; pencere değişince bu alan da öyle yapar. `signatureToSvg` her boyutta keskin kalan tek bir yol verir; yazılmış ad onun içinde bir metindir, harflerinin tıpatıp aynısı için `signatureToPng` al.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'GlassSignature | null', default: 'null', description: t('The signature: `{ width, height, strokes }`, or `{ text }` for a typed name. You are told after each stroke, letter, Undo and Clear.', 'İmza: `{ width, height, strokes }` ya da yazılmış ad için `{ text }`. Her çizgiden, harften, Undo\'dan ve Clear\'dan sonra bildirilir.') },
+          { name: 'name', type: 'string', description: t('The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it.', 'Form onu bu adla, data URL içinde bir PNG olarak alır. Varsayılan olarak çevresindeki Field\'ın adı.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka bir yerindeki formun id\'si.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without it.', 'Form onsuz gönderilmez.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be done with it, and it is not sent.', 'Onunla hiçbir şey yapılamaz ve gönderilmez.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It is shown and not changed: no buttons, and no × on the line.', 'Gösterilir, değiştirilmez: butonlar ve çizgideki × yoktur.') },
+          { name: 'typing', type: 'boolean', default: 'true', description: t('Whether a name can be typed in place of drawing. Without it, whoever cannot draw needs another way to sign.', 'Çizmek yerine ad yazılıp yazılamayacağı. Kapatırsan, çizemeyenin imzalamak için başka bir yolu olmalı.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass the sheet is.', 'Hangi cam olduğu.') },
+          { name: 'labels', type: 'Partial<GlassSignaturePadLabels>', description: t('Its own words in your language: `pad`, `hint`, `signed`, `unsigned`, `undo`, `clear`, `type`, `draw`, `name`.', 'Kendi sözleri, senin dilinde: `pad`, `hint`, `signed`, `unsigned`, `undo`, `clear`, `type`, `draw`, `name`.') },
+          { name: 'className', type: 'string', description: t('On the sheet: its width (24rem by default), its height (`h-*`, 12rem), its corners (`rounded-*`).', 'Camın üzerinde: genişliği (varsayılan 24rem), yüksekliği (`h-*`, 12rem), köşeleri (`rounded-*`).') },
+          { name: 'signatureToPng', type: '(signature, { scale, color, background }?) => string', default: '2, #000000, —', description: t('A PNG in a data URL, cut to the ink; an empty text without one. In the browser only.', 'Data URL içinde, mürekkebe göre kesilmiş bir PNG; imza yoksa boş metin. Yalnızca tarayıcıda.') },
+          { name: 'signatureToSvg', type: '(signature, { color }?) => string', default: '#000000', description: t('The same as an SVG. In the browser only.', 'Aynısı, SVG olarak. Yalnızca tarayıcıda.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Nobody has to draw: “Type instead” comes first with Tab and leads to a text field, and either way the form gets a picture.', 'Kimse çizmek zorunda değildir: Tab ile önce “Type instead” gelir ve bir metin alanına götürür; form iki yolda da bir resim alır.'),
+          t('The pad is a group with the name of its Field or your `aria-label`, and says whether it is signed.', 'Alan, Field\'ının adını ya da senin `aria-label`ini taşıyan bir gruptur ve imzalı olup olmadığını söyler.'),
+          t('Undo and Clear are there only while there is something to take away; when they go, the focus stays on the pad.', 'Undo ve Clear yalnızca kaldırılacak bir şey varken oradadır; gittiklerinde odak alanda kalır.'),
+          t('A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.', 'Cama dokunan parmak çizer, sayfayı kaydırmaz: telefonda yanında yer bırak.'),
+          t('With reduced motion, and without WebGL2, strokes are gone at once; without WebGL2 the sheet is a plain frosted one.', 'Hareketi azalt açıksa ya da WebGL2 yoksa çizgiler bir anda gider; WebGL2 yoksa cam düz ve buzludur.'),
         ],
       },
     ],
@@ -10030,6 +10397,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.18.0',
+    date: '2026-12-24',
+    title: t('Filters, Editable Text and Signature Pad.', 'Filters, Editable Text ve Signature Pad.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'filters',
+        text: t(
+          'Filters narrows a list with conditions you build: choose a field, and a pane of glass grows out of its chip with what fits it. The chips read as a sentence, and each part of them can be pressed to change it.',
+          'Filters bir listeyi senin kurduğun koşullarla daraltır: bir alan seç, chip\'inin içinden ona uyan bir cam açılsın. Chip\'ler cümle gibi okunur ve her parçası basılınca değişir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'editable-text',
+        text: t(
+          'Editable Text is text that becomes a field where it stands: press a title, and Input\'s glass comes in round its letters without moving one. Return a Promise and it shows a spinner; if that fails, the old text comes back and says why.',
+          'Editable Text durduğu yerde alana dönüşen yazıdır: bir başlığa bas, Input\'un camı tek bir harfi oynatmadan çevresine gelsin. Bir Promise döndür, spinner gösterir; başarısız olursa eski yazı geri gelir ve nedenini söyler.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'signature-pad',
+        text: t(
+          'Signature Pad is a sheet of glass to sign on: the ink follows the speed of your hand, Undo runs the last stroke backwards, and the form gets a black picture cut to the ink. Whoever cannot draw types the name instead.',
+          'Signature Pad, üstüne imza atılan bir camdır: mürekkep elinin hızını izler, Undo son çizgiyi geriye sarar, form da mürekkebe göre kesilmiş siyah bir resim alır. Çizemeyen, adını yazar.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.17.0',
     date: '2026-12-24',

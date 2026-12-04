@@ -102,6 +102,9 @@ One need, one component. They never overlap.
 | Clock | A time in a form (typed or picked), from the hours you offer or to the minute | `GlassTimePicker` | `time-picker` |
 | Compare | A few choices weighed against each other: plans, deliveries, layouts, extras | `GlassChoiceCard` | `choice-card` |
 | Dial | Many values side by side, or one that is turned in life too (a volume, an oven) | `GlassKnob` | `knob` |
+| Narrow | A list or a table narrowed by conditions the visitor builds (field, operator, value) | `GlassFilters` | `filters` |
+| Rename | A title, a name or a note that is read, and changed in place | `GlassEditableText` | `editable-text` |
+| Sign | A signature written by hand, for a form or to keep | `GlassSignaturePad` | `signature-pad` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -197,6 +200,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassTimePicker` | `glass-time-picker` | `value` (`"14:30"`, or `"14:30:15"` with `withSeconds`), `variant` (`list`, `columns`), `step`, `min`, `max`, `hourCycle`, `presets` (`{ label, value: (now) => time }`), `name`, `size`; label and errors by `GlassField` |
 | `GlassChoiceCardGroup`, `GlassChoiceCard` | `glass-choice-card` | Group: `value` / `defaultValue` / `onValueChange` (an array with `multiple`), `variant` (`glass` over a picture), `name`, `required`, `className` for its columns. Card: `value`, `title`, `description`, `trailing`, `media`, `children`, `disabled` |
 | `GlassKnob` | `glass-knob` | `value` / `defaultValue` / `onValueChange` / `onValueCommit`, `min`, `max`, `step`, `marks` (values it clicks into), `gesture` (`vertical`, `around`), `size`, `format`, `label` or `aria-label`, `color`, `showValue`, `name` |
+| `GlassFilters` | `glass-filters` | `fields` (`id`, `label`, `type`: `text`, `number`, `options`, `date`, `boolean`; `icon`, `operators`, `accessor`, `options`, `format`, `step`, `min`, `max`), `value` / `onValueChange` (`{ field, operator, value }[]`, plain data, only whole conditions), `match` / `onMatchChange` (`all`, `any`), `results`, `total`, `size`, `labels`, `locale`; rows with `applyFilters(rows, value, fields, match)`, over a `GlassDataTable` as its `data` |
+| `GlassEditableText` | `glass-editable-text` | `value` / `defaultValue` / `onValueChange`, `onSave(text)` (may return a promise), `as` (`h1` to `h6`, `p`, `div`, `span`), `multiline`, `submitOnBlur`, `required`, `placeholder`, `editing` / `onEditingChange` (Rename in a menu), `label` (what the text is), `errorLabel`; the font, size and colour are your classes |
+| `GlassSignaturePad` | `glass-signature-pad` | `name` (a PNG data URL in the form), `required`, `value` / `onValueChange` (`GlassSignature`: `{ width, height, strokes }` or `{ text }`, plain data), `readOnly` (to show one), `typing`, `labels`; `signatureToPng(signature, { scale, color, background })`, `signatureToSvg(signature)`; in a `GlassField` for a label and errors |
 
 Every prop, with its default, is in `references/components.md`.
 
