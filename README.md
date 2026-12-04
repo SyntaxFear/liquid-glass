@@ -84,6 +84,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Drop | `GlassFileUpload` | Files into the page: a well of frosted glass that swells and leans after a file carried over it, and rows with progress, retry, cancel and remove. Also a button alone, or a round well for one picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Crop | `GlassImageCropper` | A picture moved, zoomed, turned and mirrored under a frame of clear glass, free or in a fixed shape; what is in the frame comes out as a file. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Plot | `GlassChart` | Line, area, bar and donut charts and a sparkline, drawn in SVG with no chart library: round scales, dates by the page's language, gaps, six colours checked for colour blindness, a table for screen readers, and a clear lens that rides along the line with its values on a pane beside it. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Summon | `GlassCommand` | The command palette: `GlassCommandDialog` falls in under ⌘K with a field over the commands, `GlassCommand` stands in the page. Groups, shortcuts, the ones run last, pages that slide in and can be fetched. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Point | `GlassContextMenu` | Menu's list where the right button was pressed (a long press, Shift+F10): the glass grows out of that very point and shrinks back into it, with a soft wash on what it is about. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Preside | `GlassMenubar` | File, Edit, View along the top of an app in one body of glass; the glass of the open menu travels along the bar with the pointer and takes each menu's size, and the bar folds into one menu where its words do not fit. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
