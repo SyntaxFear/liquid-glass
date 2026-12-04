@@ -386,13 +386,14 @@
   [data-slot='navigation-menu-viewport'][data-state='closed'] {
     animation: pop-out 120ms var(--ease-out) forwards;
   }
-  [data-slot='navigation-menu-content'][data-motion='from-start'] {
+  /* (The header's. UI SDK gives the kit's GlassNavigationMenu the same slot, and that one moves by itself.) */
+  [data-slot='navigation-menu-content']:not([data-glass-popup])[data-motion='from-start'] {
     animation: slide-from-start 220ms var(--ease-out);
   }
-  [data-slot='navigation-menu-content'][data-motion='from-end'] {
+  [data-slot='navigation-menu-content']:not([data-glass-popup])[data-motion='from-end'] {
     animation: slide-from-end 220ms var(--ease-out);
   }
-  [data-slot='navigation-menu-content'][data-motion^='to-'] {
+  [data-slot='navigation-menu-content']:not([data-glass-popup])[data-motion^='to-'] {
     animation: fade-out 120ms var(--ease-out) forwards;
   }
   [data-slot='sheet-content'][data-state='open'] {
@@ -409,7 +410,7 @@
   }
   [data-slot='navigation-menu-viewport'][data-state='closed'],
   [data-slot='sheet-content'][data-state='closed'],
-  [data-slot='navigation-menu-content'][data-motion^='to-'] {
+  [data-slot='navigation-menu-content']:not([data-glass-popup])[data-motion^='to-'] {
     animation: fade-out 150ms ease-out forwards;
   }
 }
