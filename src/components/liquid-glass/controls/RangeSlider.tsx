@@ -25,8 +25,12 @@ export type RangeSliderProps = {
   step?: number
   /** Names the slider, over it. `null`: the GlassField around it names it. */
   label?: string | null
+  /** Its name for a screen reader where none is shown (`label=""`). */
+  ariaLabel?: string
   /** Submits the value with the form around it under this name. */
   name?: string
+  /** It cannot be moved, and is dimmed. Default false. */
+  disabled?: boolean
   theme?: Theme
   /** Colour of the filled part of the track: a hex, rgb() or named colour, not a CSS variable. Defaults to the kit's blue. */
   color?: string
@@ -65,7 +69,9 @@ export function RangeSlider({
   max = 100,
   step = 1,
   label = 'Volume',
+  ariaLabel,
   name,
+  disabled = false,
   theme,
   color,
   size = 'md',
@@ -230,6 +236,7 @@ export function RangeSlider({
         step={step}
         largeStep={(max - min) / 10}
         name={name}
+        disabled={disabled}
         className="flex items-center gap-4 text-neutral-500 data-[disabled]:opacity-40"
       >
         {startIcon !== 'none' && <Icon name={startIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
@@ -267,7 +274,7 @@ export function RangeSlider({
             </span>
           )}
           {/* The thumb carries the input that takes focus; the canvas draws the glass. */}
-          <SliderThumb className="pointer-events-none size-px" />
+          <SliderThumb aria-label={ariaLabel} className="pointer-events-none size-px" />
         </SliderTrack>
         {endIcon !== 'none' && <Icon name={endIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
       </Slider>
