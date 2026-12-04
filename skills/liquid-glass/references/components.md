@@ -4016,6 +4016,233 @@ The droplet is the kit's glass: it bends the ring and the page under it, slows d
 
 Source: https://liquidglass.onemorethink.dev/docs/spinner
 
+# GlassSkeleton
+
+> The shape of what is on its way: lines as tall as the text they stand for, a circle for a face, a block for a picture. One soft light crosses all of them together, and what comes takes their place without moving the page.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+type Trip = { title: string; about: string; guide: string; note: string }
+const trip: Trip = {
+  title: 'Three days under Kazbek',
+  about: 'By jeep to Stepantsminda, then on foot to the glacier and back over the Arsha pass, with two nights in a hut.',
+  guide: 'Nino Beridze',
+  note: 'Guide, speaks English',
+}
+
+/** The valley, in flat shapes. */
+const Picture = () => (
+  <svg aria-hidden viewBox="0 0 320 144" preserveAspectRatio="xMidYMid slice" className="size-full">
+    <path fill="#bfe0f5" d="M0 0h320v144H0z" />
+    <circle cx="250" cy="34" r="14" fill="#fff" />
+    <path fill="#7f9bb3" d="m0 104 58-52 40 34 62-70 70 78 30-26 60 50v26H0z" />
+    <path fill="#fff" d="m160 16 24 27-13 6-11-7-12 9-11-10z" />
+    <path fill="#4e8a5b" d="M0 112c60-20 110-8 160 2s110 6 160-10v40H0z" />
+  </svg>
+)
+
+// It loads for three seconds: the shape of the card stands in for it, and one light crosses all of
+// its parts. Then the card fades in where the shape was, and nothing moves. Press the button to load
+// it again. `fallback` is that shape: other GlassSkeletons, laid out as the card is.
+export default function Demo() {
+  const [shown, setShown] = useState<Trip | null>(null)
+  useEffect(() => {
+    if (shown) return
+    const id = setTimeout(() => setShown(trip), 3000)
+    return () => clearTimeout(id)
+  }, [shown])
+  return (
+    <div className="flex w-full max-w-xs flex-col items-center gap-6">
+      <div className="w-full rounded-[20px] border border-black/10 bg-white p-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+        <GlassSkeleton
+          loading={!shown}
+          label="Loading the trip"
+          fallback={
+            <>
+              <GlassSkeleton shape="block" className="h-36 rounded-xl" />
+              <GlassSkeleton className="mt-4 w-4/5 text-[17px] leading-6" />
+              <GlassSkeleton lines={3} className="mt-1 text-sm" />
+              <span className="mt-4 flex items-center gap-3">
+                <GlassSkeleton shape="circle" className="size-10" />
+                <span className="flex-1">
+                  <GlassSkeleton className="w-1/2 text-sm" />
+                  <GlassSkeleton className="w-3/4 text-[13px] leading-5" />
+                </span>
+              </span>
+            </>
+          }
+        >
+          {shown && (
+            <>
+              <div className="h-36 overflow-hidden rounded-xl">
+                <Picture />
+              </div>
+              <h3 className="mt-4 text-[17px] leading-6 font-semibold">{shown.title}</h3>
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{shown.about}</p>
+              <div className="mt-4 flex items-center gap-3">
+                <GlassAvatar aria-hidden name={shown.guide} size="lg" />
+                <div>
+                  <p className="text-sm font-medium">{shown.guide}</p>
+                  <p className="text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">{shown.note}</p>
+                </div>
+              </div>
+            </>
+          )}
+        </GlassSkeleton>
+      </div>
+      <GlassButton onClick={() => setShown(null)}>Load again</GlassButton>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Content whose shape is known before it is there: a card, a profile, the rows of a table.
+- A `fallback` for React's Suspense.
+- One value that comes later than the rest of its card.
+
+**Not for**
+
+- Work whose result has no shape yet, like a search or a save: use Spinner.
+- Work that knows how far it has come: use Progress.
+- A place where nothing is coming: use Empty State.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/skeleton.json
+```
+
+## Usage
+
+```tsx
+import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+<GlassSkeleton lines={3} />
+<GlassSkeleton shape="circle" className="size-8" />
+<GlassSkeleton shape="block" className="h-40" />
+
+// What is coming takes its place:
+<GlassSkeleton loading={!trip} lines={3}>{trip?.about}</GlassSkeleton>
+
+// A shape of your own, for a whole card:
+<GlassSkeleton loading={!trip} label="Loading the trip" fallback={<TripShape />}>
+  {trip && <Trip {...trip} />}
+</GlassSkeleton>
+```
+
+A line is one line of the text around it, so a skeleton with a `text-sm` is as tall as the small text that will stand there. With `loading` and children it is the place itself: what comes fades in over 200 ms as the skeleton fades out from under it. The children are not rendered before that, so they may count on what has come. `className` belongs to the place and stays; to give one bar a width of its own, put a skeleton in `fallback`.
+
+## Examples
+
+### Lines, circles and blocks
+
+```tsx
+import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+const rows = ['w-1/2', 'w-2/3', 'w-2/5']
+
+// A title, a paragraph, three rows and a chart, each a skeleton of its own. A line is as tall as a
+// line of the text it stands for, so a larger text has a larger bar; and one light goes over them
+// all, from one side of the window to the other.
+export default function Demo() {
+  return (
+    <div className="grid w-full max-w-xl gap-8 text-neutral-900 sm:grid-cols-2 dark:text-white">
+      <div>
+        <GlassSkeleton className="w-3/4 text-[22px] leading-7" />
+        <GlassSkeleton lines={4} className="mt-2 text-sm" />
+      </div>
+      <ul className="flex flex-col gap-4">
+        {rows.map((width) => (
+          <li key={width} className="flex items-center gap-3">
+            <GlassSkeleton shape="circle" />
+            <div className="flex-1">
+              <GlassSkeleton className={`text-sm ${width}`} />
+              <GlassSkeleton className="text-xs" />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <GlassSkeleton shape="block" className="h-32 sm:col-span-2" />
+    </div>
+  )
+}
+```
+
+The light belongs to the window, not to a bar: every bar shows the piece of it that is over the bar, and one that is added later joins in step. It moves by `transform` alone, so it goes on while the page is busy.
+
+### On glass, one value at a time
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassCard } from '@/components/liquid-glass'
+import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+const facts = [
+  { name: 'Distance', value: '12.4 km', after: 1600 },
+  { name: 'Climb', value: '840 m', after: 2600 },
+  { name: 'Time', value: '5 h 20 min', after: 4000 },
+]
+
+// On glass, each number a skeleton of its own: it takes the colour of the text on the card, light or
+// dark, and is as tall as the number that will stand there, so the card keeps its size as they
+// come one after another. The map over them waits for good.
+export default function Demo() {
+  const [passed, setPassed] = useState(0)
+  useEffect(() => {
+    const timers = facts.map(({ after }) => setTimeout(() => setPassed(after), after))
+    return () => timers.forEach(clearTimeout)
+  }, [])
+  return (
+    <div className="relative grid w-full max-w-md place-items-center overflow-hidden rounded-3xl bg-[#2f7d5b] px-4 py-12">
+      <div aria-hidden className="absolute inset-0">
+        <span className="absolute -top-8 -left-8 size-44 rounded-full bg-[#ffd60a]" />
+        <span className="absolute -right-6 bottom-6 size-52 rounded-full bg-[#0a84ff]" />
+        <span className="absolute bottom-0 left-16 h-14 w-40 rounded-t-full bg-white" />
+      </div>
+      <GlassCard className="w-full max-w-72 p-4">
+        <GlassSkeleton shape="block" label="Loading the map" className="h-28 rounded-xl" />
+        <dl className="mt-4 flex flex-col gap-1.5 text-sm">
+          {facts.map(({ name, value, after }) => (
+            <div key={name} className="flex justify-between gap-4">
+              <dt className="opacity-70">{name}</dt>
+              <dd className="w-20 text-end font-semibold tabular-nums">
+                <GlassSkeleton loading={passed < after}>{value}</GlassSkeleton>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </GlassCard>
+    </div>
+  )
+}
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `shape` | `'text' \| 'circle' \| 'block'` | `'text'` | Lines of text; a circle of 40 px, or your `size-*`; or a block as wide as its place and 96 px tall, or your `h-*`. |
+| `lines` | `number` | `1` | How many lines of text. The last of several is 60% long. |
+| `loading` | `boolean` | `true` | Whether it is still on its way. |
+| `children` | `ReactNode` | — | What is coming. It is rendered once `loading` is false. |
+| `fallback` | `ReactNode` | — | A skeleton of your own in place of the shape: other GlassSkeletons, laid out as what is coming. |
+| `label` | `string` | `'Loading'` | What a screen reader says while it loads. The same words are said once, however many skeletons have them; an empty string leaves them out. |
+| `className` | `string` | — | On the place: its size, its margins, a text size, the corners of a block (`rounded-*`). |
+
+## Accessibility
+
+- The bars are hidden from a screen reader; one `status` says the label for all of them. Say what is coming where you can: "Loading the trip".
+- Its place is `aria-busy` while it loads. In a table or a list of yours, put `aria-busy` on that and give the skeletons `label=""` if it has words of its own.
+- With reduced motion there is no light: the bars are steady, and what comes still fades in.
+
+Source: https://liquidglass.onemorethink.dev/docs/skeleton
+
 # GlassSelect
 
 > A select whose list swells out of its button as one body of glass, holds on by a neck that stretches and snaps, and closes by the same motion played backwards.
@@ -7669,6 +7896,513 @@ page?.end()
 - With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.
 
 Source: https://liquidglass.onemorethink.dev/docs/toast
+
+# GlassAlert
+
+> A message that stays on the page, where it matters: over the form it is about or at the head of a list. Close it and it folds away while what is under it moves up into its place.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+
+const legs = [
+  { from: 'Tbilisi', to: 'Kutaisi', at: 'Fri 8:40' },
+  { from: 'Kutaisi', to: 'Batumi', at: 'Sun 14:15' },
+]
+
+// The message stands over the trip it is about. Close it: it folds away and the trip moves up into its
+// place. Press "Move to 9:55" and it turns into the answer, where it stands.
+export default function Demo() {
+  const [moved, setMoved] = useState(false)
+  return (
+    <div className="flex h-72 w-full max-w-md flex-col gap-4 text-neutral-900 dark:text-white">
+      {moved ? (
+        <GlassAlert tone="green" title="You are on the 9:55" dismissible>
+          The new ticket is in your inbox. The seat is the same.
+        </GlassAlert>
+      ) : (
+        <GlassAlert tone="orange" title="The 8:40 to Kutaisi is cancelled" dismissible actions={<GlassAlertAction onClick={() => setMoved(true)}>Move to 9:55</GlassAlertAction>}>
+          Snow on the Rikoti pass. The next train leaves an hour and a quarter later.
+        </GlassAlert>
+      )}
+      <ul className="rounded-[20px] border border-black/10 bg-white px-4 text-sm dark:border-white/12 dark:bg-[#1c1d20]">
+        {legs.map(({ from, to, at }) => (
+          <li key={to} className="flex h-12 items-center justify-between gap-4 border-b border-black/10 last:border-0 dark:border-white/15">
+            <span className="font-medium">
+              {from} to {to}
+            </span>
+            <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{at === 'Fri 8:40' && moved ? 'Fri 9:55' : at}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Something to know before going on, beside what it is about: a cancelled train, a card that was turned down.
+- A state that lasts, with one or two things to do about it.
+
+**Not for**
+
+- News that may go by itself: use Toast.
+- A question that must be answered first: use Dialog.
+- News for everybody, across the whole page: use Banner.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/alert.json
+```
+
+## Usage
+
+```tsx
+import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+
+<GlassAlert tone="orange" title="Your passport ends in April">
+  Georgia lets you in until the day it ends.
+</GlassAlert>
+
+<GlassAlert
+  tone="red"
+  title="The payment did not go through"
+  actions={<GlassAlertAction onClick={retry}>Try again</GlassAlertAction>}
+  open={failed}
+  onOpenChange={setFailed}
+  dismissible
+>
+  The bank turned the card down.
+</GlassAlert>
+```
+
+It is read, not touched, so by default it is plain: a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.
+
+## Examples
+
+### Five tones
+
+```tsx
+import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+
+// The five tones, each with its own mark: the colour is never all there is to tell them apart by. A
+// single line keeps its button at its end, and lets it down under the words where there is no room.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <GlassAlert title="Quiet hours are from 23:00 to 7:00" />
+      <GlassAlert tone="blue" title="A new version is ready" actions={<GlassAlertAction>Reload</GlassAlertAction>} />
+      <GlassAlert tone="green" title="Your booking is confirmed">
+        Four nights at Pine Lodge, 12 to 16 March.
+      </GlassAlert>
+      <GlassAlert tone="orange">Two of the guests have not sent their passports yet.</GlassAlert>
+      <GlassAlert
+        tone="red"
+        title="The payment did not go through"
+        actions={
+          <>
+            <GlassAlertAction>Try again</GlassAlertAction>
+            <GlassAlertAction>Use another card</GlassAlertAction>
+          </>
+        }
+      >
+        The bank turned down the card that ends in 4821. Nothing was taken.
+      </GlassAlert>
+    </div>
+  )
+}
+```
+
+### Over a picture
+
+```tsx
+import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+
+// Over a picture the plain wash would be lost. `variant="glass"` is a card of glass in the tone's
+// colour: the shapes show through it, bent at its rim, and the words follow what is behind them.
+export default function Demo() {
+  return (
+    <div className="relative grid w-full max-w-lg gap-4 overflow-hidden rounded-3xl bg-[#17607a] px-5 py-10 sm:px-10">
+      <div aria-hidden className="absolute inset-0">
+        <span className="absolute -top-10 left-6 size-40 rounded-full bg-[#ffd60a]" />
+        <span className="absolute top-20 -right-10 size-56 rounded-full bg-[#f2f0e6]" />
+        <span className="absolute -bottom-12 left-1/4 size-48 rounded-full bg-[#30b0c7]" />
+      </div>
+      <GlassAlert variant="glass" tone="red" title="Strong wind on the lake" dismissible actions={<GlassAlertAction>See the forecast</GlassAlertAction>}>
+        The boats stay in until Thursday morning.
+      </GlassAlert>
+      <GlassAlert variant="glass" tone="blue" title="The upper path is open again" />
+    </div>
+  )
+}
+```
+
+`variant="glass"` is a Card in a glass of the tone, for an alert that stands over a picture or a map. On a plain page there is nothing for it to bend: leave it plain there.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | What kind of news it is: good to know (blue), it worked (green), take care (orange), it failed (red). It brings the mark. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A quiet wash of the tone, or a card of glass in it, for over a picture. |
+| `title` | `ReactNode` | — | The news in a few words. Give it a heading (`<h3>`) where it is one. |
+| `children` | `ReactNode` | — | What the title cannot say. |
+| `actions` | `ReactNode` | — | What can be done about it: one or two `GlassAlertAction`. |
+| `icon` | `ReactNode` | — | An icon of yours in place of the tone's mark; `null` for none. |
+| `dismissible` | `boolean` | `false` | Gives it a button that closes it. |
+| `open / defaultOpen` | `boolean` | `true` | Whether it is there: yours to keep, or only what it starts with. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when its button is pressed. |
+| `closeLabel` | `string` | `'Close'` | What a screen reader says for that button. Write it in the page's language. |
+| `className` | `string` | — | Its width, its margins, its corners (20 px by default). |
+| `GlassAlertAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
+
+## Accessibility
+
+- A `status`; one in orange or red that comes while the page is open is an `alert` and is read at once. Give it a `role` of your own to change that.
+- A colour is not heard, and not seen by everybody: say in the title what happened. Each tone also has a mark of its own.
+- When it is closed from the keyboard, Tab goes on from where it stood.
+- With reduced motion it fades and nothing folds; without WebGL2 the glass is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/alert
+
+# GlassEmptyState
+
+> Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats a little, a few words, and a button that puts the first thing there.
+
+```tsx
+import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+
+// What a page shows before there is anything on it: what will stand here, and the button that puts the
+// first one there. The disc of glass floats, three px in six seconds: enough to say the page is alive.
+export default function Demo() {
+  return (
+    <GlassEmptyState
+      title="No trips yet"
+      actions={
+        <>
+          <GlassEmptyStateAction>Plan a trip</GlassEmptyStateAction>
+          <GlassEmptyStateAction variant="quiet">Import a booking</GlassEmptyStateAction>
+        </>
+      }
+    >
+      The ones you plan stand here, the next one first, with their tickets and the people who come along.
+    </GlassEmptyState>
+  )
+}
+```
+
+**Use it for**
+
+- A page, a list or a table before there is anything in it.
+- A search that finds nothing, a list that did not load, a page without a connection.
+- A list that is done, when that is good news.
+
+**Not for**
+
+- Something that is on its way: use Skeleton or Spinner.
+- A failure beside things that are there: use Alert.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/empty-state.json
+```
+
+## Usage
+
+```tsx
+import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+
+<GlassEmptyState
+  title="No trips yet"
+  actions={
+    <>
+      <GlassEmptyStateAction onClick={plan}>Plan a trip</GlassEmptyStateAction>
+      <GlassEmptyStateAction variant="quiet" asChild><a href="/import">Import a booking</a></GlassEmptyStateAction>
+    </>
+  }
+>
+  The ones you plan stand here, the next one first.
+</GlassEmptyState>
+
+// In a table, a card or an open list:
+<GlassEmptyState size="sm" kind="search" title="Nothing matches" />
+```
+
+Say what will stand here, not only that there is nothing, and give one button that begins it. The words are always yours: the component brings none. The disc floats three px in six seconds, moved by the browser alone: the glass is not drawn again for it. The buttons are Buttons of the size of the whole, so it needs `@ui-sdk/core` and `@ui-sdk/react`, which Button is built on.
+
+## Examples
+
+### Five reasons
+
+```tsx
+import { useState } from 'react'
+
+import { GlassTabs } from '@/components/liquid-glass'
+import { GlassEmptyState, GlassEmptyStateAction, type GlassEmptyStateKind } from '@/components/liquid-glass/glass-empty-state'
+
+const kinds = [
+  { value: 'empty', label: 'Empty', title: 'No messages', text: 'When somebody writes to you, it is here.', action: 'Write one' },
+  { value: 'search', label: 'Search', title: 'No stays in Omalo in January', text: 'The road is closed until May. Try another valley, or later dates.', action: 'Change the dates' },
+  { value: 'error', label: 'Error', title: 'The list did not load', text: 'Something went wrong on our side. Your bookings are safe.', action: 'Try again' },
+  { value: 'offline', label: 'Offline', title: 'You are offline', text: 'The tickets you have opened before are still in your bag.', action: 'Open the bag' },
+  { value: 'done', label: 'Done', title: 'Everything is packed', text: 'Nothing is left on the list. The taxi comes at 6:40.', action: 'Show the list' },
+] as const
+
+// Five reasons to have nothing, each with its own mark and its own way of being said to a screen
+// reader: a search that finds nothing is a status, an error interrupts.
+export default function Demo() {
+  const [kind, setKind] = useState<GlassEmptyStateKind>('search')
+  const { title, text, action } = kinds.find(({ value }) => value === kind)!
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      <GlassTabs size="sm" options={kinds.map(({ value, label }) => ({ value, label }))} value={kind} onValueChange={setKind} aria-label="Why there is nothing" />
+      <GlassEmptyState key={kind} kind={kind} title={title} actions={<GlassEmptyStateAction variant="quiet">{action}</GlassEmptyStateAction>}>
+        {text}
+      </GlassEmptyState>
+    </div>
+  )
+}
+```
+
+### In a list
+
+```tsx
+import { useState } from 'react'
+
+import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+const people = ['Ana Beridze', 'Mateo Silva', 'Ngozi Adeyemi', 'Yuki Tanaka']
+
+// In a list: `size="sm"` is plain, takes the colour of the text around it and is no wider than it has
+// to be. Write something that nobody is called, then clear it from there.
+export default function Demo() {
+  const [text, setText] = useState('Omar')
+  const found = people.filter((name) => name.toLowerCase().includes(text.trim().toLowerCase()))
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-3 text-neutral-900 dark:text-white">
+      <GlassInput value={text} onValueChange={setText} placeholder="Find a guest" aria-label="Find a guest" className="w-full" />
+      <div className="flex h-49 flex-col rounded-[20px] border border-black/10 bg-white px-4 text-sm dark:border-white/12 dark:bg-[#1c1d20]">
+        {found.length ? (
+          <ul>
+            {found.map((name) => (
+              <li key={name} className="flex h-12 items-center border-b border-black/10 font-medium last:border-0 dark:border-white/15">
+                {name}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <GlassEmptyState size="sm" kind="search" className="flex-1" title={`Nobody is called ${text}`} actions={<GlassEmptyStateAction variant="quiet" onClick={() => setText('')}>Show everybody</GlassEmptyStateAction>}>
+            Only the guests of this trip are here.
+          </GlassEmptyState>
+        )}
+      </div>
+    </div>
+  )
+}
+```
+
+`size="sm"` stands in something: a card, a table, a list that has opened. It has no glass of its own, takes the colour of the text around it, and its buttons are soft pills, so it may lie on glass.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `kind` | `'empty' \| 'search' \| 'error' \| 'offline' \| 'done'` | `'empty'` | Why there is nothing. It brings the mark, and how a screen reader hears it. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | In a card, a table or a list; in a part of a page; or a whole page. The disc is 40, 64 or 80 px. |
+| `title` | `ReactNode` | — | What there is none of, in a few words. Give it a heading (`<h2>`) where it is one. |
+| `children` | `ReactNode` | — | One or two lines more: why, or what will stand here. |
+| `actions` | `ReactNode` | — | What to do about it: one `GlassEmptyStateAction`, and a `quiet` one beside it. |
+| `icon` | `ReactNode` | — | An icon of yours on the disc, in place of the kind's mark. |
+| `art` | `ReactNode` | — | A picture of yours in place of the disc. |
+| `className` | `string` | — | On the whole of it: its room (`py-*`), its height. |
+| `GlassEmptyStateAction variant` | `'solid' \| 'quiet'` | `'solid'` | The main one, in blue, or another way. |
+| `GlassEmptyStateAction asChild` | `boolean` | `false` | Puts the button on your own link instead of a `<button>`. Every other prop is the button's. |
+
+## Accessibility
+
+- `search`, `offline` and `done` are a `status`, `error` is an `alert`, and `empty` is plain text of the page. A `role` of yours wins.
+- The mark is only for the eye: the title says it in words.
+- With reduced motion the disc is still; without WebGL2 it is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/empty-state
+
+# GlassBanner
+
+> One line for everybody, across the top or the foot of the page: a strip of frosted glass that the page goes by under. It takes its own room, and gives it back when it is closed.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+
+const trains = [
+  { to: 'Batumi', at: '23:55', colour: '#0a5fd6' },
+  { to: 'Zugdidi', at: '21:40', colour: '#0f766e' },
+  { to: 'Poti', at: '22:10', colour: '#b45309' },
+  { to: 'Ozurgeti', at: '20:15', colour: '#15803d' },
+  { to: 'Kutaisi', at: '19:30', colour: '#be123c' },
+  { to: 'Gori', at: '18:05', colour: '#7e22ce' },
+]
+
+// A page in a window: scroll it, and it goes by under the banner, which is glass from side to side.
+// Close the banner and it slides out over the edge while the page moves up into its place.
+export default function Demo() {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
+        <GlassBanner open={open} onOpenChange={setOpen} dismissible action={<GlassBannerAction>Timetable</GlassBannerAction>}>
+          Night trains are back
+        </GlassBanner>
+        <div className="px-5 pt-5 pb-8">
+          <h3 className="text-[22px] leading-7 font-semibold">Tonight from Tbilisi</h3>
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Six trains, all with places to lie down.</p>
+          <ul className="mt-4 grid grid-cols-2 gap-3">
+            {trains.map(({ to, at, colour }) => (
+              <li key={to} className="flex h-32 flex-col justify-between rounded-2xl p-4 text-white" style={{ background: colour }}>
+                <span className="text-[17px] leading-6 font-semibold">{to}</span>
+                <span className="text-[28px] leading-8 font-semibold tabular-nums">{at}</span>
+              </li>
+            ))}
+          </ul>
+          {!open && (
+            <button type="button" onClick={() => setOpen(true)} className="mt-5 cursor-pointer text-sm font-medium text-blue-700 dark:text-blue-400">
+              Show the banner again
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- News for everybody who is here: a launch, an outage, a change of hours.
+- A state of the whole account: a trial that ends, a payment that is due.
+
+**Not for**
+
+- Something about one part of the page: use Alert, there.
+- News that may go by itself: use Toast.
+- More than one banner at a time: give one its `messages`.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/banner.json
+```
+
+## Usage
+
+```tsx
+import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+
+// First in the page, before the header:
+<GlassBanner
+  action={<GlassBannerAction asChild><a href="/routes">See the timetable</a></GlassBannerAction>}
+  dismissible
+  storageKey="night-trains"
+>
+  Night trains to Batumi are back.
+</GlassBanner>
+
+// One flat colour, for what has to be seen at once:
+<GlassBanner tone="red">Tickets cannot be bought right now.</GlassBanner>
+```
+
+Put it first in the page (last, with `side="bottom"`): it is 44 px of the page itself, so nothing is hidden behind it, and it stays at the edge of the window as the page scrolls. With a `storageKey` it stays closed in that browser once it was closed; a page that comes from a server hides it before the first paint, so nothing jumps. Give new news a new key.
+
+## Examples
+
+### Messages that take turns
+
+```tsx
+import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+
+const messages = [
+  { text: 'Free changes until May', action: <GlassBannerAction>How it works</GlassBannerAction> },
+  { text: 'Bicycles travel on every train', action: <GlassBannerAction>Book a place</GlassBannerAction> },
+  { text: 'The office in Kutaisi is closed on Sunday' },
+]
+
+// Three messages that take turns every six seconds. Rest the pointer on them and they wait; the
+// button at the start stops them for good. With Tab every button can be reached, and the message it
+// belongs to comes forward.
+export default function Demo() {
+  return (
+    <div className="flex h-72 w-full max-w-xl flex-col overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassBanner messages={messages} dismissible />
+      <div aria-hidden className="grid flex-1 grid-cols-3 gap-3 p-5">
+        {['#0a84ff', '#ff9f0a', '#30d158'].map((colour) => (
+          <span key={colour} className="rounded-2xl" style={{ background: colour }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+Each message is there for six seconds, then the next comes up out of a blur, as a label that changes in a Button does. They wait while the pointer or the focus is on them, and the button at the start stops them. The strip is as tall as the tallest of them, so the page never moves for a turn.
+
+### One flat colour
+
+```tsx
+import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+
+// With a `tone` it is one flat colour, for what has to be seen at once. At most one of these stands
+// on a page; the last one here is at the foot of it.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3 overflow-hidden rounded-[20px]">
+      <GlassBanner tone="red" sticky={false} action={<GlassBannerAction>Status</GlassBannerAction>}>
+        Tickets cannot be bought right now
+      </GlassBanner>
+      <GlassBanner tone="orange" sticky={false} dismissible>
+        Trains to Borjomi run an hour late today
+      </GlassBanner>
+      <GlassBanner tone="green" sticky={false} dismissible>
+        Payments work again. Thank you for waiting.
+      </GlassBanner>
+      <GlassBanner tone="blue" sticky={false} dismissible action={<GlassBannerAction>Choose a plan</GlassBannerAction>}>
+        Your trial ends on Friday
+      </GlassBanner>
+      <GlassBanner tone="neutral" side="bottom" sticky={false} action={<GlassBannerAction>Reload</GlassBannerAction>}>
+        A new version is ready
+      </GlassBanner>
+    </div>
+  )
+}
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | What it says: one line. |
+| `action` | `ReactNode` | — | What can be done about it: one `GlassBannerAction`. |
+| `messages` | `{ text, action? }[]` | — | Several messages that take turns, in place of `children` and `action`. With an empty list there is no banner. |
+| `interval` | `number` | `6000` | How long each message is shown, in ms. |
+| `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | — | One flat colour in place of the glass. |
+| `side` | `'top' \| 'bottom'` | `'top'` | The edge it stands at and slides out by. |
+| `sticky` | `boolean` | `true` | It stays at that edge of the window as the page scrolls. |
+| `dismissible` | `boolean` | `false` | Gives it a button that closes it. |
+| `storageKey` | `string` | — | Remembers under this name, in this browser, that it was closed. |
+| `open / defaultOpen` | `boolean` | `true` | Whether it is there: yours to keep, or only what it starts with. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when it is closed with its button. |
+| `closeLabel / pauseLabel / playLabel` | `string` | `'Close' / 'Pause' / 'Play'` | What a screen reader says for its buttons. Write them in the page's language. |
+| `surface` | `'frosted' \| 'hybrid' \| 'liquid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the line readable over any page. |
+| `className` | `string` | — | Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default). |
+| `GlassBannerAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
+
+## Accessibility
+
+- A region named "Announcement": give it an `aria-label` in the page's language. For an outage that begins while the page is open, add `role="alert"`.
+- Messages that take turns are a list, all of them there for a screen reader; Tab reaches the button of each, and that message comes forward.
+- They can be stopped with a button, not only with the pointer.
+- With reduced motion the banner and its messages only fade; without WebGL2 it is a plain frosted strip.
+
+Source: https://liquidglass.onemorethink.dev/docs/banner
 
 # GlassDateReel
 

@@ -64,6 +64,10 @@ One need, one component. They never overlap.
 | Submit | A whole form: checks, a wait while it is sent, messages from the server under their fields | `GlassForm` | `form` |
 | Join | A field with something to press in it (copy, show, a unit), or a textarea with a bar of controls | `GlassInputGroup` | `input-group` |
 | Step | An amount changed by steps or typed: guests, a quantity, a price, a weight | `GlassNumberInput` | `number-input` |
+| Stand in | Content whose shape is known before it is there: a card, a profile, table rows | `GlassSkeleton` | `skeleton` |
+| Warn | Something to know on the page itself: a failed payment, a state that lasts | `GlassAlert` | `alert` |
+| Announce | News for everybody across the page: a launch, an outage, a trial that ends | `GlassBanner` | `banner` |
+| Invite | A page, a table or a search with nothing in it | `GlassEmptyState` | `empty-state` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -121,6 +125,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassForm` | `glass-form` | `onSubmit(values, event)` (a Promise keeps it pending; return or reject with `{ name: message }`), `onSubmitError`, `summary`; `GlassFormSubmit` (`pendingLabel`, `sentLabel`), `GlassFormReset`, `GlassFormMessage` (`sent`, `failed`) |
 | `GlassInputGroup` | `glass-input-group` | `GlassInputGroupInput`, `GlassInputGroupTextarea` (`rows`, `maxRows`), `GlassInputGroupText`, `GlassInputGroupButton` (`px-0` for an icon, `asChild`), `GlassInputGroupSeparator`; `size`, `disabled`, `shake`; inside a `GlassDropdownMenu` the list swells out of the field |
 | `GlassNumberInput` | `glass-number-input` | `value` / `defaultValue` / `onValueChange` (number or null), `min`, `max`, `step`, `format` (Intl options), `layout` (`split`, `stacked`), `size`, `decrementLabel`, `incrementLabel`, `name` |
+| `GlassSkeleton` | `glass-skeleton` | `shape` (`text`, `circle`, `block`), `lines`, `loading` with children (they take its place), `fallback` (a skeleton of your own, made of others), `label` (said once; `""` in a table that says so itself) |
+| `GlassAlert` | `glass-alert` | `tone`, `variant` (`plain`, `glass`), `title`, children (the text), `actions` (`GlassAlertAction`, with `asChild` for a link), `icon`, `dismissible`, `open` / `defaultOpen` / `onOpenChange`, `closeLabel` |
+| `GlassBanner` | `glass-banner` | children, `action` (`GlassBannerAction`, with `asChild` for a link), `messages` and `interval` (they take turns), `tone` (flat colour in place of glass), `side`, `sticky`, `dismissible`, `storageKey`, `open` / `defaultOpen` / `onOpenChange`; first in the page, or last with `side="bottom"` |
+| `GlassEmptyState` | `glass-empty-state` | `kind` (`empty`, `search`, `error`, `offline`, `done`: the mark and the role), `size` (`sm` in a card, a table or an open list, plain, also on glass), `title`, children (the text), `actions` (`GlassEmptyStateAction`, `variant` `solid` or `quiet`, `asChild`), `icon`, `art`; it has no words of its own |
 
 Every prop, with its default, is in `references/components.md`.
 

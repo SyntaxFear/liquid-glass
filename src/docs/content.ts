@@ -336,6 +336,31 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-number-input.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'skeleton',
+    title: 'GlassSkeleton',
+    description: 'Stand in: the shape of what is on its way (lines, circles, blocks) in the colour of the text around it, with one light that crosses all of them together, and what comes fading in where it stood.',
+    entries: [liquid('glass-skeleton.tsx')],
+  },
+  {
+    name: 'alert',
+    title: 'GlassAlert',
+    description: 'Warn: a message that stays on the page where it matters, in one of five tones with its mark and its actions, that folds away when it is closed; plain, or in glass for over a picture.',
+    entries: [liquid('glass-alert.tsx')],
+  },
+  {
+    name: 'banner',
+    title: 'GlassBanner',
+    description: 'Announce: one line for everybody across the top or the foot of the page, in frosted glass or one flat colour, that takes its own room, remembers being closed, and lets several messages take turns.',
+    entries: [liquid('glass-banner.tsx')],
+  },
+  {
+    name: 'empty-state',
+    title: 'GlassEmptyState',
+    description: 'Invite: nothing here yet and what to do about it, with a mark on a disc of frosted glass that floats, a few words and a button; a plain one for tables and lists. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-empty-state.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -3036,6 +3061,92 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
     ],
   },
   {
+    slug: 'skeleton',
+    group: 'components',
+    title: t('Skeleton', 'Skeleton'),
+    name: 'GlassSkeleton',
+    description: t(
+      'The shape of what is on its way: lines as tall as the text they stand for, a circle for a face, a block for a picture. One soft light crosses all of them together, and what comes takes their place without moving the page.',
+      'Yolda olanın biçimi: yerini tuttukları yazı kadar yüksek satırlar, bir yüz için daire, bir resim için blok. Hepsinin üstünden tek bir yumuşak ışık birlikte geçer; gelen, sayfayı kaydırmadan yerlerini alır.',
+    ),
+    verb: t('Stand in', 'Yerini tut'),
+    signature: t('Bars in the shape of what is coming, with one light that crosses the whole page over them.', 'Gelecek olanın biçiminde çubuklar ve üstlerinden bütün sayfayı geçen tek bir ışık.'),
+    hero: 'glass-skeleton-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Content whose shape is known before it is there: a card, a profile, the rows of a table.', 'Kendisi gelmeden biçimi bilinen içerik: bir kart, bir profil, bir tablonun satırları.'),
+          t('A `fallback` for React\'s Suspense.', 'React\'in Suspense\'i için bir `fallback`.'),
+          t('One value that comes later than the rest of its card.', 'Kartının geri kalanından sonra gelen tek bir değer.'),
+        ],
+        avoid: [
+          t('Work whose result has no shape yet, like a search or a save: use Spinner.', 'Sonucunun biçimi henüz belli olmayan iş, arama ya da kaydetme gibi: Spinner kullan.'),
+          t('Work that knows how far it has come: use Progress.', 'Ne kadar ilerlediğini bilen iş: Progress kullan.'),
+          t('A place where nothing is coming: use Empty State.', 'Hiçbir şeyin gelmeyeceği bir yer: Empty State kullan.'),
+        ],
+      },
+      { type: 'install', item: 'skeleton' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
+
+<GlassSkeleton lines={3} />
+<GlassSkeleton shape="circle" className="size-8" />
+<GlassSkeleton shape="block" className="h-40" />
+
+// What is coming takes its place:
+<GlassSkeleton loading={!trip} lines={3}>{trip?.about}</GlassSkeleton>
+
+// A shape of your own, for a whole card:
+<GlassSkeleton loading={!trip} label="Loading the trip" fallback={<TripShape />}>
+  {trip && <Trip {...trip} />}
+</GlassSkeleton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A line is one line of the text around it, so a skeleton with a `text-sm` is as tall as the small text that will stand there. With `loading` and children it is the place itself: what comes fades in over 200 ms as the skeleton fades out from under it. The children are not rendered before that, so they may count on what has come. `className` belongs to the place and stays; to give one bar a width of its own, put a skeleton in `fallback`.',
+          'Bir satır, çevresindeki yazının bir satırıdır; bu yüzden `text-sm` alan bir skeleton, orada duracak küçük yazı kadar yüksektir. `loading` ve children ile yerin kendisi olur: gelen 200 ms içinde belirirken skeleton altından solarak gider. Children ondan önce render edilmez; gelmiş olana güvenebilir. `className` yere aittir ve kalır; tek bir çubuğa kendi genişliğini vermek için `fallback`\'e bir skeleton koy.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-skeleton-shapes', title: t('Lines, circles and blocks', 'Satırlar, daireler ve bloklar') },
+      {
+        type: 'p',
+        text: t(
+          'The light belongs to the window, not to a bar: every bar shows the piece of it that is over the bar, and one that is added later joins in step. It moves by `transform` alone, so it goes on while the page is busy.',
+          'Işık çubuğa değil pencereye aittir: her çubuk, üstüne denk gelen parçasını gösterir; sonradan eklenen de aynı adımla katılır. Yalnızca `transform` ile hareket eder, bu yüzden sayfa meşgulken de sürer.',
+        ),
+      },
+      { type: 'demo', id: 'glass-skeleton-glass', title: t('On glass, one value at a time', 'Camın üstünde, değerler tek tek') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'shape', type: '\'text\' | \'circle\' | \'block\'', default: '\'text\'', description: t('Lines of text; a circle of 40 px, or your `size-*`; or a block as wide as its place and 96 px tall, or your `h-*`.', 'Yazı satırları; 40 px\'lik ya da senin `size-*` sınıfınla bir daire; ya da yeri kadar geniş, 96 px veya senin `h-*` sınıfın kadar yüksek bir blok.') },
+          { name: 'lines', type: 'number', default: '1', description: t('How many lines of text. The last of several is 60% long.', 'Kaç satır yazı. Birden fazlaysa sonuncusu %60 uzunluktadır.') },
+          { name: 'loading', type: 'boolean', default: 'true', description: t('Whether it is still on its way.', 'Hâlâ yolda olup olmadığı.') },
+          { name: 'children', type: 'ReactNode', description: t('What is coming. It is rendered once `loading` is false.', 'Gelecek olan. `loading` false olunca render edilir.') },
+          { name: 'fallback', type: 'ReactNode', description: t('A skeleton of your own in place of the shape: other GlassSkeletons, laid out as what is coming.', 'Biçimin yerine kendi skeleton\'ın: gelecek olan gibi dizilmiş başka GlassSkeleton\'lar.') },
+          { name: 'label', type: 'string', default: '\'Loading\'', description: t('What a screen reader says while it loads. The same words are said once, however many skeletons have them; an empty string leaves them out.', 'Yüklenirken ekran okuyucunun söylediği. Kaç skeleton\'da olursa olsun aynı sözcükler bir kez söylenir; boş dize onları kaldırır.') },
+          { name: 'className', type: 'string', description: t('On the place: its size, its margins, a text size, the corners of a block (`rounded-*`).', 'Yerin üzerinde: boyutu, kenar boşlukları, yazı boyutu, bloğun köşeleri (`rounded-*`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The bars are hidden from a screen reader; one `status` says the label for all of them. Say what is coming where you can: "Loading the trip".', 'Çubuklar ekran okuyucudan gizlidir; etiketi hepsi için tek bir `status` söyler. Mümkünse neyin geldiğini yaz: "Gezi yükleniyor".'),
+          t('Its place is `aria-busy` while it loads. In a table or a list of yours, put `aria-busy` on that and give the skeletons `label=""` if it has words of its own.', 'Yüklenirken yeri `aria-busy` olur. Kendi tablonda ya da listende `aria-busy`\'yi onun üzerine koy; kendi sözcükleri varsa skeleton\'lara `label=""` ver.'),
+          t('With reduced motion there is no light: the bars are steady, and what comes still fades in.', 'Hareketi azalt açıksa ışık yoktur: çubuklar sabit durur, gelen yine yumuşakça belirir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'select',
     tempo: true,
     group: 'components',
@@ -5051,6 +5162,285 @@ page?.end()`,
     ],
   },
   {
+    slug: 'alert',
+    group: 'components',
+    title: t('Alert', 'Alert'),
+    name: 'GlassAlert',
+    description: t(
+      'A message that stays on the page, where it matters: over the form it is about or at the head of a list. Close it and it folds away while what is under it moves up into its place.',
+      'Sayfada, önemli olduğu yerde duran bir mesaj: ilgili formun üstünde ya da bir listenin başında. Kapattığında katlanıp gider, altındakiler yerine çıkar.',
+    ),
+    verb: t('Warn', 'Uyar'),
+    signature: t('A quiet wash of one colour with its mark; closed, it folds and takes its gap along.', 'Tek renkten sakin bir zemin ve işareti; kapanınca katlanır, boşluğunu da götürür.'),
+    hero: 'glass-alert-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Something to know before going on, beside what it is about: a cancelled train, a card that was turned down.', 'Devam etmeden önce bilinmesi gereken, ilgili olduğu yerin yanında duran bir şey: iptal edilen bir tren, reddedilen bir kart.'),
+          t('A state that lasts, with one or two things to do about it.', 'Süren bir durum ve onun için yapılabilecek bir iki şey.'),
+        ],
+        avoid: [
+          t('News that may go by itself: use Toast.', 'Kendiliğinden gidebilecek bir haber: Toast kullan.'),
+          t('A question that must be answered first: use Dialog.', 'Önce yanıtlanması gereken bir soru: Dialog kullan.'),
+          t('News for everybody, across the whole page: use Banner.', 'Bütün sayfa boyunca, herkes için bir haber: Banner kullan.'),
+        ],
+      },
+      { type: 'install', item: 'alert' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+
+<GlassAlert tone="orange" title="Your passport ends in April">
+  Georgia lets you in until the day it ends.
+</GlassAlert>
+
+<GlassAlert
+  tone="red"
+  title="The payment did not go through"
+  actions={<GlassAlertAction onClick={retry}>Try again</GlassAlertAction>}
+  open={failed}
+  onOpenChange={setFailed}
+  dismissible
+>
+  The bank turned the card down.
+</GlassAlert>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is read, not touched, so by default it is plain: a wash of its tone, the tone\'s mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.',
+          'Dokunulmaz, okunur; bu yüzden varsayılan hâli sadedir: tonundan bir zemin, tonun işareti ve yumuşak butonlar. Tek başına bir satır butonunu sonunda tutar; başlık ve metin varsa butonlar onların altında durur. Kapanması 250 ms sürer ve sütunundaki boşluğu da onunla gider; bu yüzden gittiğinde hiçbir şey zıplamaz. `open` ile aynı şekilde açılır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-alert-tones', title: t('Five tones', 'Beş ton') },
+      { type: 'demo', id: 'glass-alert-glass', title: t('Over a picture', 'Bir resmin üstünde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="glass"` is a Card in a glass of the tone, for an alert that stands over a picture or a map. On a plain page there is nothing for it to bend: leave it plain there.',
+          '`variant="glass"`, bir resmin ya da haritanın üstünde duran alert için tonun camından bir Card\'dır. Düz bir sayfada bükecek bir şeyi yoktur: orada sade bırak.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'neutral\'', description: t('What kind of news it is: good to know (blue), it worked (green), take care (orange), it failed (red). It brings the mark.', 'Ne tür bir haber olduğu: bilgi (mavi), oldu (yeşil), dikkat (turuncu), olmadı (kırmızı). İşareti de o getirir.') },
+          { name: 'variant', type: '\'plain\' | \'glass\'', default: '\'plain\'', description: t('A quiet wash of the tone, or a card of glass in it, for over a picture.', 'Tonundan sakin bir zemin ya da bir resmin üstü için o tonda camdan bir kart.') },
+          { name: 'title', type: 'ReactNode', description: t('The news in a few words. Give it a heading (`<h3>`) where it is one.', 'Birkaç sözcükle haber. Bir başlıksa ona bir başlık elemanı (`<h3>`) ver.') },
+          { name: 'children', type: 'ReactNode', description: t('What the title cannot say.', 'Başlığın söyleyemediği.') },
+          { name: 'actions', type: 'ReactNode', description: t('What can be done about it: one or two `GlassAlertAction`.', 'Bunun için ne yapılabileceği: bir ya da iki `GlassAlertAction`.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon of yours in place of the tone\'s mark; `null` for none.', 'Tonun işareti yerine kendi ikonun; hiç olmasın dersen `null`.') },
+          { name: 'dismissible', type: 'boolean', default: 'false', description: t('Gives it a button that closes it.', 'Ona kendisini kapatan bir buton ekler.') },
+          { name: 'open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is there: yours to keep, or only what it starts with.', 'Orada olup olmadığı: sen yönetirsin ya da yalnızca başlangıcını verirsin.') },
+          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs with `false` when its button is pressed.', 'Butonuna basılınca `false` ile çalışır.') },
+          { name: 'closeLabel', type: 'string', default: '\'Close\'', description: t('What a screen reader says for that button. Write it in the page\'s language.', 'Ekran okuyucunun o buton için söylediği. Sayfanın dilinde yaz.') },
+          { name: 'className', type: 'string', description: t('Its width, its margins, its corners (20 px by default).', 'Genişliği, kenar boşlukları, köşeleri (varsayılan 20 px).') },
+          { name: 'GlassAlertAction asChild', type: 'boolean', default: 'false', description: t('Puts the button\'s look on your own link instead of a `<button>`. Every other prop is the button\'s.', 'Butonun görünümünü bir `<button>` yerine kendi bağlantına koyar. Diğer her prop butonundur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `status`; one in orange or red that comes while the page is open is an `alert` and is read at once. Give it a `role` of your own to change that.', 'Bir `status`\'tür; sayfa açıkken gelen turuncu ya da kırmızı olan bir `alert`\'tir ve hemen okunur. Değiştirmek için kendi `role`\'ünü ver.'),
+          t('A colour is not heard, and not seen by everybody: say in the title what happened. Each tone also has a mark of its own.', 'Renk duyulmaz, herkes tarafından da görülmez: ne olduğunu başlıkta söyle. Her tonun ayrıca kendi işareti vardır.'),
+          t('When it is closed from the keyboard, Tab goes on from where it stood.', 'Klavyeden kapatılınca Tab onun durduğu yerden devam eder.'),
+          t('With reduced motion it fades and nothing folds; without WebGL2 the glass is a plain frosted panel.', 'Hareketi azalt açıksa yalnızca solar, hiçbir şey katlanmaz; WebGL2 yoksa cam düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'empty-state',
+    group: 'components',
+    title: t('Empty State', 'Empty State'),
+    name: 'GlassEmptyState',
+    description: t(
+      'Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats a little, a few words, and a button that puts the first thing there.',
+      'Burada henüz bir şey yok ve ne yapılabileceği: hafifçe süzülen buzlu camdan bir diskte bir işaret, birkaç sözcük ve oraya ilk şeyi koyan bir buton.',
+    ),
+    verb: t('Invite', 'Davet et'),
+    signature: t('A disc of glass that floats over a few words and one button; in a table or a list, the same without the glass.', 'Birkaç sözcüğün ve bir butonun üstünde süzülen camdan bir disk; tabloda ya da listede aynısının camsızı.'),
+    hero: 'glass-empty-state-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A page, a list or a table before there is anything in it.', 'İçinde henüz hiçbir şey olmayan bir sayfa, liste ya da tablo.'),
+          t('A search that finds nothing, a list that did not load, a page without a connection.', 'Hiçbir şey bulamayan bir arama, yüklenmeyen bir liste, bağlantısı olmayan bir sayfa.'),
+          t('A list that is done, when that is good news.', 'Bitmiş bir liste, bu iyi bir haberse.'),
+        ],
+        avoid: [
+          t('Something that is on its way: use Skeleton or Spinner.', 'Yolda olan bir şey: Skeleton ya da Spinner kullan.'),
+          t('A failure beside things that are there: use Alert.', 'Var olan şeylerin yanındaki bir hata: Alert kullan.'),
+        ],
+      },
+      { type: 'install', item: 'empty-state' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+
+<GlassEmptyState
+  title="No trips yet"
+  actions={
+    <>
+      <GlassEmptyStateAction onClick={plan}>Plan a trip</GlassEmptyStateAction>
+      <GlassEmptyStateAction variant="quiet" asChild><a href="/import">Import a booking</a></GlassEmptyStateAction>
+    </>
+  }
+>
+  The ones you plan stand here, the next one first.
+</GlassEmptyState>
+
+// In a table, a card or an open list:
+<GlassEmptyState size="sm" kind="search" title="Nothing matches" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Say what will stand here, not only that there is nothing, and give one button that begins it. The words are always yours: the component brings none. The disc floats three px in six seconds, moved by the browser alone: the glass is not drawn again for it. The buttons are Buttons of the size of the whole, so it needs `@ui-sdk/core` and `@ui-sdk/react`, which Button is built on.',
+          'Yalnızca bir şey olmadığını değil, burada ne duracağını söyle ve onu başlatan tek bir buton ver. Sözcükler hep senindir: bileşen hiç getirmez. Disk altı saniyede üç px süzülür ve onu yalnızca tarayıcı hareket ettirir: cam bunun için yeniden çizilmez. Butonlar, bütünün boyutunda birer Button\'dır; bu yüzden Button\'ın üzerine kurulduğu `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-empty-state-kinds', title: t('Five reasons', 'Beş neden') },
+      { type: 'demo', id: 'glass-empty-state-small', title: t('In a list', 'Bir listede') },
+      {
+        type: 'p',
+        text: t(
+          '`size="sm"` stands in something: a card, a table, a list that has opened. It has no glass of its own, takes the colour of the text around it, and its buttons are soft pills, so it may lie on glass.',
+          '`size="sm"` bir şeyin içinde durur: bir kart, bir tablo, açılmış bir liste. Kendi camı yoktur, çevresindeki yazının rengini alır ve butonları yumuşak haplardır; bu yüzden camın üstünde de durabilir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'kind', type: '\'empty\' | \'search\' | \'error\' | \'offline\' | \'done\'', default: '\'empty\'', description: t('Why there is nothing. It brings the mark, and how a screen reader hears it.', 'Neden bir şey olmadığı. İşareti ve ekran okuyucunun onu nasıl duyduğunu getirir.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('In a card, a table or a list; in a part of a page; or a whole page. The disc is 40, 64 or 80 px.', 'Bir kartın, tablonun ya da listenin içinde; sayfanın bir bölümünde; ya da bütün sayfada. Disk 40, 64 ya da 80 px\'tir.') },
+          { name: 'title', type: 'ReactNode', description: t('What there is none of, in a few words. Give it a heading (`<h2>`) where it is one.', 'Neyin olmadığı, birkaç sözcükle. Bir başlıksa ona bir başlık elemanı (`<h2>`) ver.') },
+          { name: 'children', type: 'ReactNode', description: t('One or two lines more: why, or what will stand here.', 'Bir iki satır daha: neden ya da burada ne duracağı.') },
+          { name: 'actions', type: 'ReactNode', description: t('What to do about it: one `GlassEmptyStateAction`, and a `quiet` one beside it.', 'Ne yapılabileceği: bir `GlassEmptyStateAction` ve yanında `quiet` bir tane.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon of yours on the disc, in place of the kind\'s mark.', 'Diskte, türün işareti yerine kendi ikonun.') },
+          { name: 'art', type: 'ReactNode', description: t('A picture of yours in place of the disc.', 'Diskin yerine kendi resmin.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its room (`py-*`), its height.', 'Tamamının üzerinde: iç boşluğu (`py-*`), yüksekliği.') },
+          { name: 'GlassEmptyStateAction variant', type: '\'solid\' | \'quiet\'', default: '\'solid\'', description: t('The main one, in blue, or another way.', 'Mavi olan ana buton ya da başka bir yol.') },
+          { name: 'GlassEmptyStateAction asChild', type: 'boolean', default: 'false', description: t('Puts the button on your own link instead of a `<button>`. Every other prop is the button\'s.', 'Butonu bir `<button>` yerine kendi bağlantına koyar. Diğer her prop butonundur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('`search`, `offline` and `done` are a `status`, `error` is an `alert`, and `empty` is plain text of the page. A `role` of yours wins.', '`search`, `offline` ve `done` birer `status`, `error` bir `alert`, `empty` ise sayfanın düz metnidir. Senin verdiğin `role` geçerli olur.'),
+          t('The mark is only for the eye: the title says it in words.', 'İşaret yalnızca göz içindir: başlık onu sözcüklerle söyler.'),
+          t('With reduced motion the disc is still; without WebGL2 it is a plain frosted one.', 'Hareketi azalt açıksa disk durur; WebGL2 yoksa düz, buzlu bir disktir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'banner',
+    group: 'components',
+    title: t('Banner', 'Banner'),
+    name: 'GlassBanner',
+    description: t(
+      'One line for everybody, across the top or the foot of the page: a strip of frosted glass that the page goes by under. It takes its own room, and gives it back when it is closed.',
+      'Sayfanın başında ya da dibinde, boydan boya, herkes için tek satır: sayfanın altından geçtiği buzlu camdan bir şerit. Kendi yerini alır, kapanınca geri verir.',
+    ),
+    verb: t('Announce', 'Duyur'),
+    signature: t('A strip of glass from side to side that pushes the page down, and slides out over the edge when it is closed.', 'Sayfayı aşağı iten, boydan boya camdan bir şerit; kapanınca kenardan dışarı kayar.'),
+    hero: 'glass-banner-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('News for everybody who is here: a launch, an outage, a change of hours.', 'Burada olan herkes için bir haber: bir yenilik, bir kesinti, değişen saatler.'),
+          t('A state of the whole account: a trial that ends, a payment that is due.', 'Bütün hesabın durumu: biten bir deneme süresi, zamanı gelen bir ödeme.'),
+        ],
+        avoid: [
+          t('Something about one part of the page: use Alert, there.', 'Sayfanın tek bir bölümüyle ilgili bir şey: orada Alert kullan.'),
+          t('News that may go by itself: use Toast.', 'Kendiliğinden gidebilecek bir haber: Toast kullan.'),
+          t('More than one banner at a time: give one its `messages`.', 'Aynı anda birden fazla banner: tek birine `messages` ver.'),
+        ],
+      },
+      { type: 'install', item: 'banner' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+
+// First in the page, before the header:
+<GlassBanner
+  action={<GlassBannerAction asChild><a href="/routes">See the timetable</a></GlassBannerAction>}
+  dismissible
+  storageKey="night-trains"
+>
+  Night trains to Batumi are back.
+</GlassBanner>
+
+// One flat colour, for what has to be seen at once:
+<GlassBanner tone="red">Tickets cannot be bought right now.</GlassBanner>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Put it first in the page (last, with `side="bottom"`): it is 44 px of the page itself, so nothing is hidden behind it, and it stays at the edge of the window as the page scrolls. With a `storageKey` it stays closed in that browser once it was closed; a page that comes from a server hides it before the first paint, so nothing jumps. Give new news a new key.',
+          'Onu sayfanın başına koy (`side="bottom"` ile sonuna): sayfanın kendi 44 px\'idir, bu yüzden arkasında hiçbir şey gizlenmez ve sayfa kayarken pencerenin kenarında kalır. `storageKey` ile bir kez kapatıldı mı o tarayıcıda kapalı kalır; sunucudan gelen sayfa onu ilk çizimden önce gizler, böylece hiçbir şey zıplamaz. Yeni habere yeni bir anahtar ver.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-banner-messages', title: t('Messages that take turns', 'Sırayla gelen mesajlar') },
+      {
+        type: 'p',
+        text: t(
+          'Each message is there for six seconds, then the next comes up out of a blur, as a label that changes in a Button does. They wait while the pointer or the focus is on them, and the button at the start stops them. The strip is as tall as the tallest of them, so the page never moves for a turn.',
+          'Her mesaj altı saniye kalır, sonra sıradaki, Button\'da değişen bir etiket gibi bulanıklığın içinden belirir. İşaretçi ya da odak üstlerindeyken beklerler; baştaki buton onları durdurur. Şerit en yükseği kadar yüksektir, bu yüzden sıra değişince sayfa hiç oynamaz.',
+        ),
+      },
+      { type: 'demo', id: 'glass-banner-tones', title: t('One flat colour', 'Tek düz renk') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('What it says: one line.', 'Ne söylediği: tek satır.') },
+          { name: 'action', type: 'ReactNode', description: t('What can be done about it: one `GlassBannerAction`.', 'Bunun için ne yapılabileceği: tek bir `GlassBannerAction`.') },
+          { name: 'messages', type: '{ text, action? }[]', description: t('Several messages that take turns, in place of `children` and `action`. With an empty list there is no banner.', '`children` ve `action` yerine, sırayla gelen birkaç mesaj. Liste boşsa banner yoktur.') },
+          { name: 'interval', type: 'number', default: '6000', description: t('How long each message is shown, in ms.', 'Her mesajın ne kadar göründüğü, ms.') },
+          { name: 'tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', description: t('One flat colour in place of the glass.', 'Cam yerine tek düz renk.') },
+          { name: 'side', type: '\'top\' | \'bottom\'', default: '\'top\'', description: t('The edge it stands at and slides out by.', 'Durduğu ve dışarı kaydığı kenar.') },
+          { name: 'sticky', type: 'boolean', default: 'true', description: t('It stays at that edge of the window as the page scrolls.', 'Sayfa kayarken pencerenin o kenarında kalır.') },
+          { name: 'dismissible', type: 'boolean', default: 'false', description: t('Gives it a button that closes it.', 'Ona kendisini kapatan bir buton ekler.') },
+          { name: 'storageKey', type: 'string', description: t('Remembers under this name, in this browser, that it was closed.', 'Kapatıldığını bu tarayıcıda, bu adla hatırlar.') },
+          { name: 'open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is there: yours to keep, or only what it starts with.', 'Orada olup olmadığı: sen yönetirsin ya da yalnızca başlangıcını verirsin.') },
+          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs with `false` when it is closed with its button.', 'Butonuyla kapatılınca `false` ile çalışır.') },
+          { name: 'closeLabel / pauseLabel / playLabel', type: 'string', default: '\'Close\' / \'Pause\' / \'Play\'', description: t('What a screen reader says for its buttons. Write them in the page\'s language.', 'Ekran okuyucunun butonları için söyledikleri. Sayfanın dilinde yaz.') },
+          { name: 'surface', type: '\'frosted\' | \'hybrid\' | \'liquid\'', default: '\'frosted\'', description: t('Which glass, as on Card. Frosted keeps the line readable over any page.', 'Hangi cam, Card\'daki gibi. Buzlu olan, satırı her sayfanın üstünde okunur tutar.') },
+          { name: 'className', type: 'string', description: t('Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default).', 'Kendi başlığının altındaki yeri (`top-14`), katmanı (`z-*`, varsayılan 40).') },
+          { name: 'GlassBannerAction asChild', type: 'boolean', default: 'false', description: t('Puts the button\'s look on your own link instead of a `<button>`. Every other prop is the button\'s.', 'Butonun görünümünü bir `<button>` yerine kendi bağlantına koyar. Diğer her prop butonundur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A region named "Announcement": give it an `aria-label` in the page\'s language. For an outage that begins while the page is open, add `role="alert"`.', '"Announcement" adında bir bölge: sayfanın dilinde bir `aria-label` ver. Sayfa açıkken başlayan bir kesinti için `role="alert"` ekle.'),
+          t('Messages that take turns are a list, all of them there for a screen reader; Tab reaches the button of each, and that message comes forward.', 'Sırayla gelen mesajlar bir listedir ve hepsi ekran okuyucu için oradadır; Tab her birinin butonuna ulaşır ve o mesaj öne gelir.'),
+          t('They can be stopped with a button, not only with the pointer.', 'Yalnızca işaretçiyle değil, bir butonla da durdurulabilirler.'),
+          t('With reduced motion the banner and its messages only fade; without WebGL2 it is a plain frosted strip.', 'Hareketi azalt açıksa banner ve mesajları yalnızca solar; WebGL2 yoksa düz, buzlu bir şerittir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'date-reel',
     group: 'components',
     title: t('Date Reel', 'Date Reel'),
@@ -5482,6 +5872,45 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.5.0',
+    date: '2026-12-24',
+    title: t('Skeleton, Alert, Banner and Empty State.', 'Skeleton, Alert, Banner ve Empty State.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'skeleton',
+        text: t(
+          'Skeleton stands in for what is on its way, in lines as tall as the text that will come. One light crosses every skeleton on the page together, and what comes fades in without moving anything.',
+          'Skeleton yolda olanın yerini, gelecek yazı kadar yüksek satırlarla tutar. Sayfadaki bütün skeleton\'ların üstünden tek bir ışık birlikte geçer; gelen, hiçbir şeyi kaydırmadan belirir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'alert',
+        text: t(
+          'Alert is a message that stays where it matters, in one of five tones with its mark and its actions. Closed, it folds away and takes its gap along, so nothing jumps.',
+          'Alert, önemli olduğu yerde duran bir mesajdır: beş tondan birinde, işareti ve eylemleriyle. Kapanınca katlanıp gider, boşluğunu da götürür; hiçbir şey zıplamaz.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'banner',
+        text: t(
+          'Banner is one line across the top or the foot of the page, in frosted glass that the page goes by under. It remembers that it was closed, and several messages take turns in it.',
+          'Banner, sayfanın başında ya da dibinde boydan boya tek bir satırdır; sayfa, buzlu camının altından geçer. Kapatıldığını hatırlar, birkaç mesaj içinde sırayla gelir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'empty-state',
+        text: t(
+          'Empty State says that there is nothing here yet and what to do about it: a mark on a disc of glass that floats, a few words and a button. In a table or a list it is the same without the glass.',
+          'Empty State burada henüz bir şey olmadığını ve ne yapılabileceğini söyler: süzülen camdan bir diskte bir işaret, birkaç sözcük ve bir buton. Tabloda ya da listede aynısının camsızıdır.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.4.0',
     date: '2026-12-24',
