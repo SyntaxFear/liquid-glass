@@ -127,6 +127,24 @@ const LOOK = {
     'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 group-data-[glass-tone=dark]/glass:bg-white/10 group-data-[glass-tone=dark]/glass:text-[#ff4245] group-data-[glass-tone=dark]/glass:hover:bg-white/15',
 }
 
+/**
+ * The pane's glass and its buttons, for the pane that is another motion's (GlassSheet).
+ * Yours over the pane's own; a line colour or opacity of yours draws that line inside the frame, on dark glass too.
+ */
+export function usePaneGlass(optics?: GlassOptics) {
+  return useMemo<GlassOptics>(() => {
+    const lined = optics?.borderColor !== undefined || optics?.borderWidth !== undefined
+    const line = (alpha: number) => ({
+      ...(lined ? { borderAlpha: alpha } : null),
+      ...(optics?.borderColor !== undefined ? { borderColor: optics.borderColor } : null),
+      ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null),
+    })
+    return { ...PANE, ...line(0.08), ...optics, dark: { ...PANE_DARK, ...line(0.79), ...optics?.dark } }
+  }, [optics])
+}
+export const PANE_GLASS = { tint: TINT, blur: BLUR, dim: DIM }
+export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']>) => `${ACTION} ${LOOK[variant]}`
+
 /** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
 const DIALOG = { Trigger: DialogTrigger, Backdrop: DialogBackdrop, Content: DialogContent, Title: DialogTitle, Description: DialogDescription, Close: DialogClose }
 // (Only the type of the controller a trigger outside takes differs.)
@@ -173,18 +191,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
   const modal = useContext(Modal)
   const parts = useContext(Parts)
   const { Backdrop: DialogBackdrop, Content: DialogContent } = parts
-  // Yours over the pane's own; a line colour or opacity of yours draws that line inside the frame, on dark glass too.
-  const glass = useMemo<GlassOptics>(() => {
-    const lined = optics?.borderColor !== undefined || optics?.borderWidth !== undefined
-    const line = (alpha: number) => ({
-      ...(lined ? { borderAlpha: alpha } : null),
-      ...(optics?.borderColor !== undefined ? { borderColor: optics.borderColor } : null),
-      ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null),
-    })
-    return { ...PANE, ...line(0.08), ...optics, dark: { ...PANE_DARK, ...line(0.79), ...optics?.dark } }
-  },
-    [optics],
-  )
+  const glass = usePaneGlass(optics)
   const place = inline ? 'absolute z-50' : 'fixed'
   const within = inline ? 'max-h-[calc(100%-2rem)]' : 'max-h-[calc(100dvh-2rem)]'
   return (
@@ -278,7 +285,7 @@ export function GlassDialogFooter({ className = '', stack, children, ...rest }: 
  */
 export function GlassDialogClose({ variant = 'quiet', className = '', type, action, ...rest }: GlassDialogCloseProps) {
   const { Close: DialogClose } = useContext(Parts)
-  const look = `${ACTION} ${LOOK[variant]} ${className}`
+  const look = `${paneButton(variant)} ${className}`
   // A press lights the pane where it lands, as a choice in a menu does.
   if (type === 'submit') return <button data-glass-pick="" type="submit" className={look} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} />
   return <DialogClose data-glass-pick="" action={action} className={look} {...rest} />
