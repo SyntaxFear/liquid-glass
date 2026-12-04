@@ -1641,6 +1641,7 @@ By default the card is `frosted`: what lies behind it is blurred and drawn towar
 | `tint` | `number` | `0.85 / 0.62` | `liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both. |
 | `blur` | `number` | `3` | `liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
+| `slack` | `number \| { x?, y?, fixedWidth? }` | `0` | For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
 | `…rest` | `div attributes` | — | Passed to the `<div>` (`role`, `aria-label`, `onClick`…). |
 
@@ -1866,7 +1867,7 @@ export default function Demo() {
 **Not for**
 
 - A setting that takes effect at once: use Switch.
-- One choice out of several: use Tabs.
+- One choice out of several: use Radio Group.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json
@@ -1930,6 +1931,228 @@ export default function Demo() {
 - Without WebGL2 it is a plain box with its mark.
 
 Source: https://liquidglass.onemorethink.dev/docs/checkbox
+
+# RadioGroup
+
+> One answer out of a few, all of them in view. Each option is a round well under a cap of clear glass; choose one and its dot grows in as the last one's goes.
+
+```tsx
+import { useState } from 'react'
+
+import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+
+export default function Demo() {
+  const [plan, setPlan] = useState('pro')
+  return (
+    <RadioGroup
+      label="Plan"
+      value={plan}
+      onChange={setPlan}
+      options={[
+        { value: 'free', label: 'Free', description: 'For personal projects' },
+        { value: 'pro', label: 'Pro', description: 'For a small team' },
+        { value: 'studio', label: 'Studio', description: 'For everyone you work with' },
+      ]}
+    />
+  )
+}
+```
+
+**Use it for**
+
+- One answer out of two to six, each worth reading before choosing.
+- A choice that is submitted with a form: a plan, a delivery, a way to pay.
+
+**Not for**
+
+- Any number of answers: use Checkbox.
+- Switching the view beside it at once: use Tabs.
+- A long list, or no room for one: use Select.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/radio-group.json
+```
+
+## Usage
+
+```tsx
+import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+
+const [plan, setPlan] = useState('pro')
+
+<RadioGroup
+  label="Plan"
+  value={plan}
+  onChange={setPlan}
+  options={[
+    { value: 'free', label: 'Free', description: 'For personal projects' },
+    { value: 'pro', label: 'Pro', description: 'For a small team' },
+  ]}
+/>
+```
+
+Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Checkbox; the install command adds it at the exact version this was built on.
+
+## Examples
+
+### In a row, in a colour
+
+```tsx
+import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+
+// Short answers stand in a row; `color` is the chosen one's well. Without it the group is the kit's blue.
+export default function Demo() {
+  return (
+    <div className="flex flex-col gap-7">
+      <RadioGroup
+        label="Repeat"
+        direction="horizontal"
+        color="#34c759"
+        value="weekly"
+        options={[
+          { value: 'daily', label: 'Daily' },
+          { value: 'weekly', label: 'Weekly' },
+          { value: 'monthly', label: 'Monthly' },
+        ]}
+      />
+      <RadioGroup
+        label="Delivery"
+        direction="horizontal"
+        color="#ff9500"
+        value="standard"
+        options={[
+          { value: 'standard', label: 'Standard' },
+          { value: 'express', label: 'Express' },
+          { value: 'pickup', label: 'Pickup', disabled: true },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+Short answers stand side by side with `direction="horizontal"`. `color` is the chosen one's well; the dot stays white.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `{ value, label, description?, disabled? }[]` | — | The answers, in reading order. |
+| `value` | `string` | `the first option` | The value of the chosen answer. |
+| `onChange` | `(value: string) => void` | — | Called with the new value. |
+| `label` | `string` | `'Appearance'` | Names the group, over its answers. An empty string leaves it out; name the group with `ariaLabel` then. |
+| `ariaLabel` | `string` | — | The group's name for a screen reader where there is no `label`. |
+| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | One under the other, or side by side. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Well size 18, 22 or 28 px, as Checkbox's. |
+| `color` | `string` | `'#3291FF'` | The well of the chosen answer: a hex, `rgb()` or named colour, not a CSS variable. |
+| `name` | `string` | — | Submits the value with the form around it under this name. |
+| `disabled` | `boolean` | `false` | Blocks every answer; an option's own `disabled` blocks that one. |
+| `swell` | `number` | `1.18` | How far the cap swells while pressed. |
+| `theme` | `'light' \| 'dark'` | — | Overrides the page's theme for this one. |
+
+## Accessibility
+
+- A `radiogroup` named by its label, with one tab stop; the arrow keys move between the answers and choose.
+- Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.
+- With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.
+
+Source: https://liquidglass.onemorethink.dev/docs/radio-group
+
+# Progress
+
+> A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+
+// Press Upload: how long it will take is not known at first, so a stretch of colour runs through
+// the tube; then the parts arrive, each one as late as it likes, and the fill springs after them.
+export default function Demo() {
+  const [sent, setSent] = useState<number | null>(64)
+  useEffect(() => {
+    if (sent === 100 || sent === 64) return
+    const id = setTimeout(() => setSent(sent === null ? 12 : Math.min(100, sent + 11 + Math.round(Math.random() * 22))), sent === null ? 2200 : 520)
+    return () => clearTimeout(id)
+  }, [sent])
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-7">
+      <Progress label={sent === null ? 'Preparing' : sent === 100 ? 'Uploaded' : 'Uploading'} value={sent ?? 0} indeterminate={sent === null} size="lg" />
+      <GlassButton onClick={() => setSent(null)}>{sent === 100 ? 'Upload again' : 'Upload'}</GlassButton>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Work that takes a few seconds or more, and says how far it has come: an upload, an export.
+- The same work before it knows: `indeterminate`.
+
+**Not for**
+
+- A value someone sets: use Slider.
+- A button that is busy for a moment: use Action Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress.json
+```
+
+## Usage
+
+```tsx
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+
+<Progress label="Uploading" value={sent} max={total} />
+<Progress label="Preparing" indeterminate />
+```
+
+Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Slider; the install command adds it at the exact version this was built on.
+
+## Examples
+
+### Sizes and colours
+
+```tsx
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+
+// Three sizes, each in a colour of its own. Without `color` the fill is the kit's blue.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-6">
+      <Progress label="Photos" size="sm" value={82} />
+      <Progress label="Music" size="md" value={46} color="#ff2d55" />
+      <Progress label="Backup" size="lg" value={24} color="#34c759" />
+    </div>
+  )
+}
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | `64` | How far the work has come, from 0 to `max`. |
+| `max` | `number` | `100` | The value when it is done. |
+| `indeterminate` | `boolean` | `false` | Under way, but how far is unknown: a stretch of colour runs through the tube. |
+| `label` | `string` | `'Uploading'` | Names the bar, over its start. An empty string leaves it out; name the bar with `ariaLabel` then. |
+| `ariaLabel` | `string` | — | The bar's name for a screen reader where there is no `label`. |
+| `showValue` | `boolean` | `true` | The percentage over its end, on drums that roll to it. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 6, 10 or 16 px. |
+| `color` | `string` | `'#3291FF'` | The filled part: a hex, `rgb()` or named colour, not a CSS variable. |
+| `tube` | `boolean` | `true` | The glass tube around the track; `false` leaves the track alone. |
+| `fillBounce` | `number` | `0.15` | How far the fill runs past its value before it settles (0 = not at all). |
+| `theme` | `'light' \| 'dark'` | — | Overrides the page's theme for this one. |
+
+## Accessibility
+
+- A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.
+- With reduced motion the fill takes its value at once and the running stretch stands still in the middle.
+- Without WebGL2 it is the same track and fill in plain CSS.
+
+Source: https://liquidglass.onemorethink.dev/docs/progress
 
 # GlassSelect
 
@@ -3341,6 +3564,148 @@ Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any co
 
 Source: https://liquidglass.onemorethink.dev/docs/menu
 
+# GlassTooltip
+
+> A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, Clock01Icon, Delete02Icon, MailOpenIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
+
+const actions = [
+  { label: 'Archive', shortcut: 'e', icon: ArchiveIcon },
+  { label: 'Snooze', shortcut: 'h', icon: Clock01Icon },
+  { label: 'Mark as unread', shortcut: 'shift+u', icon: MailOpenIcon },
+  { label: 'Delete', shortcut: 'mod+backspace', icon: Delete02Icon },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Rest the pointer on a button: its name grows out of it, a little past its size, then settled.
+// Move along the row and each next name is there at once; Tab does the same from the keyboard.
+// Behind them, only the Press demo's fine grid on the page's own colour, centred on the row: plain
+// DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center gap-3">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {actions.map(({ label, shortcut, icon }) => (
+        <GlassTooltip key={label} shortcut={shortcut} type="label">
+          <GlassTooltipTrigger asChild>
+            <GlassButton size="lg" className="w-12 !px-0" aria-label={label}>
+              <HugeiconsIcon icon={icon} />
+            </GlassButton>
+          </GlassTooltipTrigger>
+          <GlassTooltipContent>
+            {label}
+            <GlassTooltipShortcut />
+          </GlassTooltipContent>
+        </GlassTooltip>
+      ))}
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Naming a button that is only an icon, with its keyboard shortcut.
+- A short addition that the page reads well without.
+
+**Not for**
+
+- Anything to press, or more than two lines: use Popover.
+- What has to be known: write it on the page. A touch screen has no pointer to rest.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tooltip.json
+```
+
+> The behaviour (the delay, the group, the placement, Escape and the ARIA) comes from UI SDK's Tooltip, so Tooltip needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
+
+<GlassTooltip shortcut="mod+k" type="label">
+  <GlassTooltipTrigger asChild>
+    <GlassButton className="w-10 !px-0" aria-label="Search"><SearchIcon /></GlassButton>
+  </GlassTooltipTrigger>
+  <GlassTooltipContent>
+    Search
+    <GlassTooltipShortcut />
+  </GlassTooltipContent>
+</GlassTooltip>
+```
+
+The words come out of the control on Dialog's spring, from 92% of their size to a little past it, then settled, and leave in 150 ms. Once one is open, the next along the row is there at once, with no motion, so a toolbar reads as one tooltip that follows the pointer. The pane is the glass of every surface that opens over the page.
+
+## Examples
+
+### On every side
+
+```tsx
+import { GlassTooltip, GlassTooltipContent, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
+
+const sides = ['top', 'right', 'bottom', 'left'] as const
+
+// Each side of a button. Longer words wrap at 16rem. Press one on a touch screen (`toggleable`).
+export default function Demo() {
+  return (
+    <div className="grid grid-cols-2 gap-x-6 gap-y-16 px-10 py-14">
+      {sides.map((side) => (
+        <GlassTooltip key={side} toggleable delay={200}>
+          <GlassTooltipTrigger className="w-28 capitalize">{side}</GlassTooltipTrigger>
+          <GlassTooltipContent side={side}>{side === 'bottom' ? 'Longer words take a second line, and stay as wide as they need.' : `On the ${side}`}</GlassTooltipContent>
+        </GlassTooltip>
+      ))}
+    </div>
+  )
+}
+```
+
+`side` is where it opens; it flips when there is no room. With `toggleable` a press opens it too, for an info button on a touch screen.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassTooltip delay` | `number` | `600` | How long the pointer rests on the control before it opens (ms). Keyboard focus opens it at once. |
+| `GlassTooltip type` | `'label' \| 'description'` | — | Whether it names the control or adds to its name. By default it names one that has no name of its own. |
+| `GlassTooltip shortcut` | `string` | — | The keys that do the same, like `mod+k`: `GlassTooltipShortcut` shows them. It does not bind them. |
+| `GlassTooltip toggleable` | `boolean` | `false` | A press on the control opens and closes it. |
+| `GlassTooltip …` | `UI SDK Tooltip` | — | `open`, `defaultOpen`, `onOpenChange`, `closeDelay`, `disabled`, `closeOnPress`, `controller`… |
+| `GlassTooltipTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of a GlassButton. |
+| `GlassTooltipContent side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` | The side it opens on. |
+| `GlassTooltipContent align` | `'start' \| 'center' \| 'end'` | `'center'` | How it lines up with the control along that side. |
+| `GlassTooltipContent sideOffset` | `number` | `10` | The gap to the control, in px: it clears a button that swells. |
+
+## Accessibility
+
+- It opens on keyboard focus, closes with Escape, and stays while the pointer is on it.
+- It names or describes its control for a screen reader; give an icon button an `aria-label` as well.
+- With reduced motion it only fades, and without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/tooltip
+
 # GlassSearch
 
 > A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
@@ -3662,7 +4027,7 @@ export default function Demo() {
 
 - Looking in several kinds of things at once, with results: use Search.
 - Choosing from a known list: use Select.
-- Long text over several lines: a textarea.
+- Long text over several lines: use Textarea.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
@@ -3726,6 +4091,172 @@ Submit a form with a value that fails its check (`required`, `type="email"`, `pa
 - Without WebGL2 it is a plain frosted field with a clear button at its end.
 
 Source: https://liquidglass.onemorethink.dev/docs/input
+
+# GlassTextarea
+
+> A field of frosted glass for more than one line. Write, and the glass stretches down to make room for each new line; past the last it has room for, the text scrolls.
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { useLayoutEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassInputError } from '@/components/liquid-glass/glass-input'
+import { followGlass } from '@/components/liquid-glass/glass-layer'
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Write a few lines: the glass stretches down to make room for each, and Send steps down with it.
+// Press Send with the field empty: the Field shakes and the message rises in under it, and Send
+// makes room for it (`onShownChange`); the glass of what moves is told (`followGlass`).
+// Send is tinted glass in Apple's system blue, the one colour on the page.
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM, every cell draws
+// its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [sent, setSent] = useState(false)
+  const [missing, setMissing] = useState(false)
+  const row = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (row.current) followGlass(row.current)
+  }, [missing])
+  return (
+    <div className="relative isolate flex min-h-[24rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <form
+        className="flex w-80 max-w-full flex-col"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSent(true)
+        }}
+      >
+        <Field name="note" className="flex flex-col gap-2">
+          <FieldLabel className="px-4 text-sm font-medium text-neutral-900 dark:text-white">Note for the driver</FieldLabel>
+          <GlassTextarea required placeholder="The gate code, where to leave it…" className="w-full" onValueChange={() => setSent(false)} />
+          <GlassInputError match="valueMissing" onShownChange={setMissing}>
+            Write a note first.
+          </GlassInputError>
+        </Field>
+        <div ref={row} className={`mt-3 flex justify-end transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${missing ? 'translate-y-9' : ''}`}>
+          <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+            {sent ? 'Sent' : 'Send'}
+          </GlassButton>
+        </div>
+      </form>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Text of a sentence or more: a note, a message, a description.
+- A message box that starts as one line and grows (`rows={1}`).
+
+**Not for**
+
+- Short text on one line: use Input.
+- Looking for something: use Search.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
+```
+
+> The behaviour (the native field, its size, the form and UI SDK's Field) comes from UI SDK's Textarea, so Textarea needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassInputError } from '@/components/liquid-glass/glass-input'
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+
+<Field name="note">
+  <FieldLabel>Note for the driver</FieldLabel>
+  <GlassTextarea required rows={3} maxRows={8} />
+  <GlassInputError match="valueMissing">Write a note first.</GlassInputError>
+</Field>
+```
+
+Its glass, text and corners are Input's, so the two stand in one form as one material, and one line of it is exactly as tall as an Input of the same `size`. The text has its new line at once and the glass follows within 250 ms, without a swing: a line is written many times a minute. A value that fails its check shakes the field, and `GlassInputError` is its message, as with Input.
+
+## Examples
+
+### A message box
+
+```tsx
+import { useRef, useState } from 'react'
+
+import { GlassTextarea, createInputController } from '@/components/liquid-glass/glass-textarea'
+
+// One line until there is more to say. Enter sends, Shift+Enter starts a new line, and past five
+// lines the text scrolls. The messages are flat colour on the page's own.
+export default function Demo() {
+  const [field] = useState(createInputController)
+  const [messages, setMessages] = useState(['Are we still on for Friday?'])
+  const list = useRef<HTMLDivElement>(null)
+  const send = (value: string) => {
+    if (!value.trim()) return
+    setMessages((before) => [...before, value.trim()].slice(-3))
+    field.clear()
+  }
+  return (
+    <div className="flex min-h-[18rem] w-80 max-w-full flex-col justify-end gap-3">
+      <div ref={list} aria-live="polite" className="flex flex-col gap-2">
+        {messages.map((message, i) => (
+          <p key={`${i}-${message}`} className="max-w-[85%] self-end rounded-[18px] bg-[#0088ff] px-3.5 py-2 text-sm leading-5 whitespace-pre-wrap text-white">
+            {message}
+          </p>
+        ))}
+      </div>
+      <GlassTextarea controller={field} rows={1} maxRows={5} submitShortcut="enter" onSubmit={send} aria-label="Message" placeholder="Message" className="w-full" />
+    </div>
+  )
+}
+```
+
+`submitShortcut="enter"` sends with Enter and leaves Shift+Enter for a new line; `mod+enter` is the other way round.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rows` | `number` | `3` | The lines it has room for while empty. |
+| `maxRows` | `number` | `8` | The lines it grows to; past them the text scrolls. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Input's sizes: one line is 32, 40 or 48 px tall. |
+| `shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
+| `value / defaultValue / onValueChange` | `UI SDK Textarea` | — | The value, for a controlled field, or the one it starts with; and the change, with its reason. |
+| `controller` | `InputController` | — | From `createInputController()`: reads, writes, clears and focuses the field from anywhere. |
+| `submitShortcut` | `'enter' \| 'mod+enter'` | — | Which keys submit. Without it, Enter always starts a new line. |
+| `onSubmit` | `(value: string, details) => void` | — | Runs on that shortcut. Without it, the shortcut submits the form around the field. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
+| `className` | `string` | — | On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`. |
+| `…` | `textarea props` | — | Every native textarea prop goes to the textarea: `name`, `placeholder`, `required`, `maxLength`, `disabled`, `readOnly`… |
+
+## Accessibility
+
+- A native `<textarea>`: editing, selection, spell checking and the form behave as they always do. Name it with a Field's label or `aria-label`.
+- A failed check marks it `aria-invalid`, describes it with the message and moves the focus to it.
+- With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.
+
+Source: https://liquidglass.onemorethink.dev/docs/textarea
 
 # GlassDialog
 
@@ -4168,6 +4699,184 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 - With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.
 
 Source: https://liquidglass.onemorethink.dev/docs/dialog
+
+# GlassSheet
+
+> A pane of glass pulled in from an edge of the screen while the page dims and waits. Drag it and it follows; throw it, and it goes.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Share08Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { GlassSheet, GlassSheetClose, GlassSheetContent, GlassSheetDescription, GlassSheetFooter, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press it: the page dims and a pane of glass comes up from the bottom edge, a little past its
+// place, then settled. Drag it down by anywhere that is not a control, and let go: it goes, or
+// comes back. Escape, Cancel and a press outside close it too, and give focus back to the button.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassSheet onOpenChange={(open) => open && setCopied(false)}>
+        <GlassSheetTrigger size="lg" icon={<HugeiconsIcon icon={Share08Icon} />} iconPosition="start">
+          {copied ? 'Link copied' : 'Share'}
+        </GlassSheetTrigger>
+        <GlassSheetContent>
+          <GlassSheetTitle>Share Board</GlassSheetTitle>
+          <GlassSheetDescription>Anyone with the link can open it until you turn it off.</GlassSheetDescription>
+          <div className="mt-1 flex flex-col gap-4">
+            <Switch label="Let them comment" labelSide="right" checked />
+            <Switch label="Let them edit" labelSide="right" checked={false} />
+          </div>
+          <GlassSheetFooter>
+            <GlassSheetClose>Cancel</GlassSheetClose>
+            <GlassSheetClose variant="solid" onClick={() => setCopied(true)}>
+              Copy Link
+            </GlassSheetClose>
+          </GlassSheetFooter>
+        </GlassSheetContent>
+      </GlassSheet>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Something done beside the page and then put away: sharing, filters, a cart.
+- The details of one row, or a long list, without leaving the page.
+- A phone, where a pane near the thumb is easier to reach than one in the middle.
+
+**Not for**
+
+- A question that has to be answered: use Dialog with `alert`.
+- A few plain actions: use Dropdown Menu or Menu.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sheet.json
+```
+
+> The behaviour (the drag, the throw, the snap points, the top layer, the inert page, the focus trap, Escape and the ARIA) comes from UI SDK's Drawer, so Sheet needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassSheet, GlassSheetBody, GlassSheetClose, GlassSheetContent, GlassSheetFooter, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+
+<GlassSheet side="right">
+  <GlassSheetTrigger>Filters</GlassSheetTrigger>
+  <GlassSheetContent>
+    <GlassSheetTitle>Filters</GlassSheetTitle>
+    <GlassSheetBody>…</GlassSheetBody>
+    <GlassSheetFooter>
+      <GlassSheetClose>Clear</GlassSheetClose>
+      <GlassSheetClose variant="solid" onClick={apply}>Apply</GlassSheetClose>
+    </GlassSheetFooter>
+  </GlassSheetContent>
+</GlassSheet>
+```
+
+The pane is Dialog's: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit's press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet.
+
+## Examples
+
+### From the side, and in two steps
+
+```tsx
+import { GlassSheet, GlassSheetBody, GlassSheetClose, GlassSheetContent, GlassSheetDescription, GlassSheetFooter, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+
+const stops = ['Harbour', 'Old Town', 'Botanical Garden', 'Central Station', 'University', 'Museum Quarter', 'River Park', 'Observatory', 'Fish Market', 'Lighthouse', 'Airport', 'Ferry Terminal']
+
+const Stops = () => (
+  <GlassSheetBody>
+    <ul className="flex flex-col">
+      {stops.map((stop, i) => (
+        <li key={stop} className="flex items-center justify-between border-b border-current/10 py-3 last:border-0">
+          {stop}
+          <span className="text-sm tabular-nums opacity-60">{8 + Math.floor(i / 4)}:{String((i * 13) % 60).padStart(2, '0')}</span>
+        </li>
+      ))}
+    </ul>
+  </GlassSheetBody>
+)
+
+// From the right it is as tall as the screen, and its list scrolls inside it. With `snapPoints` the
+// sheet rests half open first: pull it up, or press the grabber, for the rest.
+export default function Demo() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-4">
+      <GlassSheet side="right">
+        <GlassSheetTrigger>From the right</GlassSheetTrigger>
+        <GlassSheetContent>
+          <GlassSheetTitle>Line 4</GlassSheetTitle>
+          <GlassSheetDescription>Every stop, and the first tram of the day.</GlassSheetDescription>
+          <Stops />
+          <GlassSheetFooter>
+            <GlassSheetClose variant="solid">Done</GlassSheetClose>
+          </GlassSheetFooter>
+        </GlassSheetContent>
+      </GlassSheet>
+      <GlassSheet snapPoints={[0.45, 0.9]}>
+        <GlassSheetTrigger>In two steps</GlassSheetTrigger>
+        <GlassSheetContent className="h-[90dvh]">
+          <GlassSheetTitle>Line 4</GlassSheetTitle>
+          <GlassSheetDescription>Every stop, and the first tram of the day.</GlassSheetDescription>
+          <Stops />
+        </GlassSheetContent>
+      </GlassSheet>
+    </div>
+  )
+}
+```
+
+`snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassSheet side` | `'bottom' \| 'top' \| 'left' \| 'right' \| 'start' \| 'end'` | `'bottom'` | The edge it comes from. |
+| `GlassSheet snapPoints` | `(number \| string)[]` | — | Places it can rest, from its edge: a share of the screen up to 1, px, or `"content"`. |
+| `GlassSheet open / defaultOpen / onOpenChange` | `UI SDK Drawer` | — | As on Dialog. The reason is `swipe` when it was dragged out. |
+| `GlassSheet dismissible` | `boolean` | `true` | Whether Escape, a press outside and a throw can close it. |
+| `GlassSheet modal` | `boolean \| 'trap-focus'` | `true` | `false` leaves the page as it is and usable beside the sheet. |
+| `GlassSheet driver` | `'pointer' \| 'scroll-snap' \| 'auto'` | `'pointer'` | What moves it. `pointer` is the same motion on every device. |
+| `GlassSheetContent grabber` | `boolean` | `top and bottom` | The bar at the edge that says the pane can be pulled. |
+| `GlassSheetContent grabberLabel` | `string` | `'Resize'` | The grabber's name where it is a button (`snapPoints`). Write it in the page's language. |
+| `GlassSheetContent dim` | `number` | `0.3` | How dark the page goes behind it (0–1). |
+| `GlassSheetContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Dialog. |
+| `GlassSheetTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of a GlassButton. |
+| `GlassSheetClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | Dialog's buttons: Cancel, the main action, an answer that destroys something. |
+
+## Accessibility
+
+- A `dialog` named by its title: the page behind is inert, focus moves in, stays in, and goes back to the button after.
+- Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.
+- With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.
+- With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/sheet
 
 # GlassAccordion
 

@@ -35,13 +35,18 @@ One need, one component. They never overlap.
 | Slide | Picking a value on a range (volume, brightness) | `RangeSlider` | `slider` |
 | Flip | An on/off setting that takes effect at once | `Switch` | `switch` |
 | Tick | Choosing items in a list or a form | `Checkbox` | `checkbox` |
+| Choose | One answer out of two to six, all in view, in a form | `RadioGroup` | `radio-group` |
+| Fill | How far a piece of work has come (an upload, an export), or that it is under way | `Progress` | `progress` |
 | Stretch | Picking one option from a list that opens out of its button | `GlassSelect` | `select` |
 | Open | A few plain actions out of a button, or out of a button group's three dots | `GlassDropdownMenu` | `dropdown-menu` |
 | Unfold | A little more about one control, or a few choices for it, out of the button itself | `GlassPopover` | `popover` |
 | Grow | A full menu on any side: checkable options, one choice among a few, groups, shortcuts, submenus | `GlassMenu` | `menu` |
+| Whisper | The name of an icon button, or a few words about a control, while the pointer rests on it | `GlassTooltip` | `tooltip` |
 | Find | One field that searches several kinds of things, from sources that answer at different speeds | `GlassSearch` | `search` |
 | Type | Short text in a form (a name, an email address, a code), with a clear button and a message when the value fails its check | `GlassInput` | `input` |
+| Write | Text over several lines in a form (a note, a message), or a message box that grows | `GlassTextarea` | `textarea` |
 | Rise | A task the whole page waits for: a short form, a rename, a question before something is deleted | `GlassDialog` | `dialog` |
+| Pull | Something done beside the page and put away (filters, a cart, the details of a row), from an edge of the screen | `GlassSheet` | `sheet` |
 | Expand | A short list looked at one item at a time (pills that open into cards), or questions and answers (`variant="tiles"`) | `GlassAccordion` | `accordion` |
 | Arrive | News that asks nothing, or offers one way back (saved, sent, Undo), and the outcome of something that took a moment | `GlassToaster` | `toast` |
 | Spin | A date or a time that is near and roughly known (send later, a reminder, a booking in the next weeks), on wheels | `GlassDateReel` | `date-reel` |
@@ -74,13 +79,18 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `RangeSlider` | `controls/RangeSlider` | `value`, `onChange`, `min`, `max`, `step`, `label`, `size` |
 | `Switch` | `controls/Switch` | `checked`, `onChange`, `label`, `size` |
 | `Checkbox` | `controls/Checkbox` | `checked`, `onChange`, `label`, `size` |
+| `RadioGroup` | `controls/RadioGroup` | `options` (`value`, `label`, `description`, `disabled`), `value`, `onChange`, `label`, `direction`, `size`, `color` |
+| `Progress` | `controls/Progress` | `value`, `max`, `label`, `indeterminate`, `showValue`, `size`, `color` |
 | `GlassSelect` | `glass-select` | `label`, `options` (`group`), `value`, `onValueChange`, `placeholder`, `search`, `empty` |
 | `GlassDropdownMenu` | `glass-dropdown-menu` | `GlassDropdownMenuTrigger` (`asChild`), `GlassDropdownMenuContent`, `GlassDropdownMenuItem` (`onSelect`, `destructive`), `GlassDropdownMenuSeparator` |
 | `GlassPopover` | `glass-popover` | `GlassPopoverTrigger`, `GlassPopoverContent` (`over`, `align`), `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant="solid"`, `onClick`) |
 | `GlassMenu` | `glass-menu` | `GlassMenuTrigger`, `GlassMenuContent` (`side`, `align`), `GlassMenuItem` (`onSelect`, `destructive`, `shortcut`), `GlassMenuCheckboxItem` (`value`, `checked`, `onCheckedChange`), `GlassMenuRadioGroup` + `GlassMenuRadioItem`, `GlassMenuGroup` + `GlassMenuLabel`, `GlassMenuShortcut`, `GlassMenuSeparator`, `GlassMenuSub` + `GlassMenuSubTrigger` + `GlassMenuSubContent` |
+| `GlassTooltip` | `glass-tooltip` | `delay`, `type`, `shortcut`, `toggleable`; `GlassTooltipTrigger` (a `GlassButton`; `asChild`), `GlassTooltipContent` (`side`, `align`), `GlassTooltipShortcut` |
 | `GlassSearch` | `glass-search` | `label`, `layers` (`{ value, label, icon, items?, search? }[]`), `onAction(item, layer)`, `placeholder`, `layersAfter` |
 | `GlassInput` | `glass-input` | UI SDK's `Field` and `FieldLabel` around it; `size`, `start`, `end`, `clearable`, `clearLabel`, `shake`, `value` / `defaultValue` / `onValueChange`, `controller`, `material`; `GlassInputError` (`match`, `hideAfter`, `onShownChange`) right after it, one per message |
+| `GlassTextarea` | `glass-textarea` | As `GlassInput`, `GlassInputError` included, without `start`, `end` and the clear button; `rows`, `maxRows`, `submitShortcut` (`enter`, `mod+enter`), `onSubmit` |
 | `GlassDialog` | `glass-dialog` | `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogIcon`, `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter` (`stack`), `GlassDialogClose` (`variant="solid"` or `"destructive"`, `value`, `onClick`, `type="submit"`); `alert`, `createDialogController()`, `createAlertDialogController()`, `createConfirm()` |
+| `GlassSheet` | `glass-sheet` | `side`, `snapPoints`, `modal`; `GlassSheetTrigger` (a `GlassButton`; `asChild`), `GlassSheetContent` (`grabber`, `dim`), `GlassSheetTitle`, `GlassSheetDescription`, `GlassSheetBody` (what scrolls), `GlassSheetFooter`, `GlassSheetClose` (`variant="solid"` or `"destructive"`) |
 | `GlassAccordion` | `glass-accordion` | `GlassAccordionList`, `GlassAccordionItem` (`value`), `GlassAccordionTrigger`, `GlassAccordionContent`, `GlassAccordionPrevious`, `GlassAccordionNext`, `GlassAccordionClose`; `variant`, `defaultValue` / `value` (lists), `multiple`, `collapsible`, `hiddenUntilFound` |
 | `GlassToaster` | `glass-toast` | `GlassToaster` once near the root (`side`, `align`, `maxVisible`, `gather`, `title`, `labels`, `expanded`, `toaster`), then `toast()`, `toast.success` / `.info` / `.warning` / `.error` / `.loading`, `toast.promise()`, `toast.update()`, `toast.dismiss()`; `createToaster()`; for a toast of your own: `GlassToast` (`icon`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose` |
 | `GlassDateReel` | `glass-date-reel` | `mode` (`datetime`, `date`, `time`), `value` / `defaultValue` / `onValueChange` (ISO strings), `min`, `max`, `minuteStep`, `hourCycle`, `locale`, `unavailable`, `controller`, `name`; a Field's label or `aria-label` names it |
@@ -213,7 +223,7 @@ A row of controls is `40px` or `48px` tall and everything in it takes the `size`
 | `40px` | `md` | `md` | `sm` | — |
 | `48px` | `lg` | `lg` | `md` | always (no `size`) |
 
-`Switch` (`22`, `28`, `36px`) and `Checkbox` (`18`, `22`, `28px`) sit centred in the row. `GlassSelect` is `256px` wide unless `className` gives a width.
+`Switch` (`22`, `28`, `36px`), `Checkbox` and `RadioGroup` (`18`, `22`, `28px`) sit centred in the row. `GlassSelect` is `256px` wide unless `className` gives a width.
 
 ### Icons for actions, words for choices
 
@@ -233,7 +243,7 @@ Columns stretch to the bottom and scroll inside themselves (`min-h-0`, `minmax(0
 
 ### Pick what opens by what it holds
 
-A field's value among several → `GlassSelect`. A few plain actions → `GlassDropdownMenu`. Checkbox or radio items, groups, submenus or a set side → `GlassMenu`. More about one control with the page still usable → `GlassPopover`. The whole page waits → `GlassDialog`.
+A field's value among several → `GlassSelect`. A few plain actions → `GlassDropdownMenu`. Checkbox or radio items, groups, submenus or a set side → `GlassMenu`. More about one control with the page still usable → `GlassPopover`. The whole page waits → `GlassDialog`, or `GlassSheet` from an edge of the screen when it is long or beside the page. The name of an icon → `GlassTooltip`.
 
 ## Before you finish
 
