@@ -68,6 +68,9 @@ One need, one component. They never overlap.
 | Warn | Something to know on the page itself: a failed payment, a state that lasts | `GlassAlert` | `alert` |
 | Announce | News for everybody across the page: a launch, an outage, a trial that ends | `GlassBanner` | `banner` |
 | Invite | A page, a table or a search with nothing in it | `GlassEmptyState` | `empty-state` |
+| Pick | One value out of a long list, found by typing; options from a server | `GlassCombobox` | `combobox` |
+| Collect | Several values out of a list, kept in one field | `GlassMultiSelect` | `multi-select` |
+| List | A choice that stays in view: folders in a sidebar, a two-pane picker | `GlassListbox` | `listbox` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -129,6 +132,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassAlert` | `glass-alert` | `tone`, `variant` (`plain`, `glass`), `title`, children (the text), `actions` (`GlassAlertAction`, with `asChild` for a link), `icon`, `dismissible`, `open` / `defaultOpen` / `onOpenChange`, `closeLabel` |
 | `GlassBanner` | `glass-banner` | children, `action` (`GlassBannerAction`, with `asChild` for a link), `messages` and `interval` (they take turns), `tone` (flat colour in place of glass), `side`, `sticky`, `dismissible`, `storageKey`, `open` / `defaultOpen` / `onOpenChange`; first in the page, or last with `side="bottom"` |
 | `GlassEmptyState` | `glass-empty-state` | `kind` (`empty`, `search`, `error`, `offline`, `done`: the mark and the role), `size` (`sm` in a card, a table or an open list, plain, also on glass), `title`, children (the text), `actions` (`GlassEmptyStateAction`, `variant` `solid` or `quiet`, `asChild`), `icon`, `art`; it has no words of its own |
+| `GlassCombobox` | `glass-combobox` | `options` (`value`, `label`, `description`, `icon`, `group`, `keywords`, `disabled`) or `loadOptions(query, signal)`, `value` / `onValueChange` (`null` for none), `allowCustom`, `empty`, `clearLabel`, `size`; name it with `GlassField` or `aria-label`. A field of your own with a list: `GlassFieldList` and `useFieldOptions` (`glass-field-list`) |
+| `GlassMultiSelect` | `glass-multi-select` | `options` or `loadOptions` as `GlassCombobox`, `value` / `onValueChange` (an array), `selectAll`, `max` (`maxLabel`), `summary` (a count in place of the chips), `size`; name it with `GlassField` or `aria-label` |
+| `GlassListbox` | `glass-listbox` | `options` (`value`, `label`, `description`, `icon`, `trailing`, `group`, `disabled`), `value` / `onValueChange` (`null` for none, an array with `multiple`), `activation="manual"` for a list to tick, `size`, `variant="glass"`; name it with `aria-label`; its height is a class (`h-80`) |
 
 Every prop, with its default, is in `references/components.md`.
 
