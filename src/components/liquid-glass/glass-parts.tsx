@@ -12,14 +12,14 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
-/** Text on the page. (On glass it is the glass's own: `text-current`, by its tone.) */
-export const INK = 'text-neutral-900 dark:text-white'
-/** Text that steps back, on the page: a description, a unit, a date. 4.5:1 on a page and on a panel. */
-export const QUIET = 'text-neutral-600 dark:text-neutral-400'
+/** Text on the page. On glass it is the glass's own, which follows what is behind it and not the page's theme. */
+export const INK = 'text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
+/** Text that steps back: a description, a unit, a date. A grey on the page, 70% of the glass's own words on glass; 4.5:1 on both. */
+export const QUIET = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit! in-data-[glass-tone]:opacity-70'
 /** The same on glass, whose tone may not be the page's. */
 export const QUIET_ON_GLASS = 'opacity-70'
 /** The name over a field or a group of controls. */
-export const LABEL = 'text-sm font-medium text-neutral-900 dark:text-white'
+export const LABEL = 'text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
 /** The quiet heading over a group of rows in a list that has opened. */
 export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none'
 
@@ -52,29 +52,32 @@ export const PRESS = 'transition-[background-color,scale] duration-150 active:sc
 export type SoftSize = 'sm' | 'md' | 'lg' | 'xl'
 export type SoftVariant = 'quiet' | 'bare' | 'solid' | 'danger'
 const SOFT_BASE =
-  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
-// (Under a finger the two small ones answer 44 px of height: `before` is the room around them.)
+  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:active:scale-100 aria-disabled:active:scale-100 data-[disabled]:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
+// (Under a finger the two small ones answer 44 px of height: `before` is the room around them. To the sides it is 2 px, half the least gap of a row (`gap-1`), or a button would take the presses of the one before it.)
 const SOFT_SIZES: Record<SoftSize, { box: string; square: string }> = {
-  sm: { box: 'h-7 gap-1 px-2.5 text-[13px] font-medium before:absolute before:inset-x-0 before:-inset-y-2 [&_svg]:size-3.5', square: 'w-7 px-0! before:-inset-x-1.5!' },
-  md: { box: 'h-8 gap-1.5 px-3.5 text-[13px] font-semibold before:absolute before:inset-x-0 before:-inset-y-1.5 [&_svg]:size-4', square: 'w-8 px-0! before:-inset-x-1!' },
+  sm: { box: 'h-7 gap-1 px-2.5 text-[13px] font-medium pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2 [&_svg]:size-3.5', square: 'w-7 px-0! pointer-coarse:before:-inset-x-0.5!' },
+  md: { box: 'h-8 gap-1.5 px-3.5 text-[13px] font-semibold pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1.5 [&_svg]:size-4', square: 'w-8 px-0! pointer-coarse:before:-inset-x-0.5!' },
   lg: { box: 'h-10 gap-2 px-5 text-sm font-semibold [&_svg]:size-4', square: 'w-10 px-0!' },
   xl: { box: 'h-12 gap-2 px-5 text-[15px] font-semibold [&_svg]:size-[18px]', square: 'w-12 px-0!' },
 }
+// (Dark or light by the page, and once there is glass around it by the tone of that: a light page has dark glass over a strong colour.)
 const SOFT_LOOKS: Record<SoftVariant, string> = {
   quiet: 'bg-current/10 hover:bg-current/15',
   bare: 'opacity-70 hover:opacity-100 focus-visible:opacity-100',
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
-  danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15',
+  danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
 }
+/** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
+const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
-  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${SOFT_LOOKS[variant]} ${FOCUS}`
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
 
 /**
  * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
  * line. The look of the kit's glass before it draws (a white cover, its thin line, its small shadow),
  * with no canvas and no blur, so a thousand cost nothing.
  */
-export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8'
+export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=light]_&]:ring-black/8 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:ring-white/8'
 
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
@@ -131,11 +134,11 @@ export type GlassTone = 'neutral' | 'blue' | 'green' | 'orange' | 'red'
  * behind such words.
  */
 export const TONE: Record<GlassTone, { solid: string; text: string; wash: string }> = {
-  neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white', wash: 'bg-neutral-900/8 dark:bg-white/10' },
-  blue: { solid: 'bg-[#0088ff] text-white dark:bg-[#0091ff]', text: 'text-blue-700 dark:text-blue-400', wash: 'bg-[#0088ff]/12 dark:bg-[#0091ff]/18' },
-  green: { solid: 'bg-[#34c759] text-white dark:bg-[#30d158]', text: 'text-green-800 dark:text-green-400', wash: 'bg-[#34c759]/15 dark:bg-[#30d158]/18' },
-  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-400', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
-  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-400', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
+  neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!', wash: 'bg-neutral-900/8 dark:bg-white/10' },
+  blue: { solid: 'bg-[#0088ff] text-white dark:bg-[#0091ff]', text: 'text-blue-700 dark:text-blue-400 in-data-[glass-tone=light]:text-blue-700! in-data-[glass-tone=dark]:text-blue-400!', wash: 'bg-[#0088ff]/12 dark:bg-[#0091ff]/18' },
+  green: { solid: 'bg-[#34c759] text-white dark:bg-[#30d158]', text: 'text-green-800 dark:text-green-400 in-data-[glass-tone=light]:text-green-800! in-data-[glass-tone=dark]:text-green-400!', wash: 'bg-[#34c759]/15 dark:bg-[#30d158]/18' },
+  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-400 in-data-[glass-tone=light]:text-orange-800! in-data-[glass-tone=dark]:text-orange-400!', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
+  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-400 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-400!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
 }
 
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */

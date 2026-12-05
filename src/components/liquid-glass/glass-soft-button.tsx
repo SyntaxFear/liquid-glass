@@ -11,7 +11,7 @@
 // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
 // whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, type ComponentProps, type ReactElement } from 'react'
+import { Children, cloneElement, type ComponentProps, type MouseEvent, type ReactElement } from 'react'
 
 import { softButton, type SoftSize, type SoftVariant } from './glass-parts'
 
@@ -29,7 +29,10 @@ export type GlassSoftButtonProps = {
 export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = false, asChild = false, className = '', type = 'button', children, ...rest }: GlassSoftButtonProps) {
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
-    return cloneElement(child, { ...rest, 'data-glass-pick': '', className: `${softButton(size, variant, iconOnly)} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
+    // (A link knows no `disabled`: it says so, is out of reach of Tab and goes nowhere.)
+    const { disabled, ...others } = rest
+    const off = child.type !== 'a' ? { disabled } : disabled ? { 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : {}
+    return cloneElement(child, { ...others, ...off, 'data-glass-pick': '', className: `${softButton(size, variant, iconOnly)} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
   }
   return (
     <button data-glass-pick="" type={type} className={`${softButton(size, variant, iconOnly)} ${className}`} {...rest}>
