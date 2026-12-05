@@ -382,6 +382,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-listbox.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'calendar',
+    title: 'GlassCalendar',
+    description: 'Date: a month of days on a pane of glass, one, several or a range of them on a blue disc that travels to the next day; the months slide by, and the title opens the months and the years (GlassCard and the kit\'s date helpers included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-calendar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'date-picker',
+    title: 'GlassDatePicker',
+    description: 'Set: a date in a form, typed part by part in the language\'s order or chosen in the calendar that swells out of the field; with a time, presets, limits and days that cannot be chosen (GlassCalendar and GlassInputGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-date-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'date-range-picker',
+    title: 'GlassDateRangePicker',
+    description: 'Span: from one day to another in one field, typed or chosen in two months side by side, with a band that stretches from the first day to the pointer; presets, limits, nights, and a sheet on a phone (GlassDatePicker, GlassCalendar and GlassSheet included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-date-range-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -1785,7 +1806,7 @@ const steps = [
           { name: 'onPressedChange', type: '(pressed: boolean) => void', description: t('Runs with the new state when it is pressed.', 'Basılınca yeni durumla çalışır.') },
           { name: 'onRemove', type: '() => void', description: t('Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed.', 'Ona kendisini kaldıran bir buton ekler; o butona, Delete\'e ya da Backspace\'e basılınca çalışır.') },
           { name: 'removeLabel', type: 'string', default: '\'Remove\'', description: t('What a screen reader says for that button, before the chip\'s own words. Write it in the page\'s language.', 'Ekran okuyucunun o buton için, chip\'in kendi sözcüklerinden önce söylediği. Sayfanın dilinde yaz.') },
-          { name: 'GlassChip tabStop', type: 'boolean', default: 'true', description: t('Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.', 'Tab\'ın kaldırma butonuna ulaşıp ulaşmadığı. Çipleri için kendi tuşları olan bir alanda `false`.') },
+          { name: 'tabStop', type: 'boolean', default: 'true', description: t('Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.', 'Tab\'ın kaldırma butonuna ulaşıp ulaşmadığı. Çipleri için kendi tuşları olan bir alanda `false`.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed or taken away.', 'Basılamaz ve kaldırılamaz.') },
           { name: 'className', type: 'string', description: t('Corners or a colour of your own (`rounded-lg`, `bg-*`).', 'Kendi köşelerin ya da rengin (`rounded-lg`, `bg-*`).') },
           { name: 'GlassChipGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default.', 'İçindeki chip\'lerin boyutu. Aralarındaki boşluğu `className`\'indeki `gap-*` belirler, varsayılan 8 px.') },
@@ -5941,6 +5962,332 @@ page?.end()`,
     ],
   },
   {
+    slug: 'calendar',
+    group: 'components',
+    title: t('Calendar', 'Calendar'),
+    name: 'GlassCalendar',
+    description: t(
+      'A month of days on a pane of glass. Choose one, several, or a range from one day to another: what is chosen lies under a blue disc that travels to the next day, and a range is a band that stretches between two of them.',
+      'Bir cam parçasının üstünde bir ayın günleri. Birini, birkaçını ya da bir günden ötekine bir aralığı seç: seçilen, sonraki güne yolculuk eden mavi bir diskin üstünde durur; aralık ise iki disk arasında esneyen bir banttır.',
+    ),
+    verb: t('Date', 'Takvimle'),
+    signature: t('The chosen day lies on a disc that travels as Tabs\' lens does, and the months slide by the way time goes.', 'Seçilen gün, Tabs\'ın merceği gibi yolculuk eden bir diskin üstündedir; aylar da zamanın aktığı yöne kayar.'),
+    hero: 'glass-calendar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Choosing a day by where it falls: which week, which weekday, how close to another.', 'Bir günü nereye düştüğüne bakarak seçmek: hangi hafta, haftanın hangi günü, bir başkasına ne kadar yakın.'),
+          t('Several days, or a range over one or more months, always in view (`mode`, `months`).', 'Birkaç gün ya da bir veya daha çok aya yayılan, hep göz önünde bir aralık (`mode`, `months`).'),
+          t('Showing what is on which day, with dots under the days (`marks`).', 'Hangi günde ne olduğunu, günlerin altındaki noktalarla göstermek (`marks`).'),
+        ],
+        avoid: [
+          t('A date in a form: use Date Picker, or Date Range Picker for two. They open this calendar and can be typed in.', 'Bir formdaki tarih: Date Picker, ikisi için Date Range Picker kullan. Bu takvimi açarlar ve içlerine yazılabilir.'),
+          t('A near day and a time, roughly known: use Date Reel.', 'Yakın, aşağı yukarı bilinen bir gün ve saat: Date Reel kullan.'),
+        ],
+      },
+      { type: 'install', item: 'calendar' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (what a press and a key do, the focus that moves from day to day and month to month, ranges and their rules, the days that cannot be chosen and the ARIA) comes from UI SDK\'s Calendar, so Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (basmanın ve tuşların yaptıkları, günden güne ve aydan aya geçen odak, aralıklar ve kuralları, seçilemeyen günler ve ARIA) UI SDK\'nın Calendar\'ından gelir; bu yüzden Calendar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
+
+const [day, setDay] = useState<string | null>('2026-10-16')
+
+<GlassCalendar value={day} onValueChange={setDay} aria-label="Delivery day" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A day is a plain string, `"2026-10-16"`, and never a `Date`: nothing in it can move by a day between a server and a browser, or on the night the clocks change. `addDays`, `addMonths`, `daysBetween`, `formatDate` and the rest of `@ui-sdk/react/date` take and give such strings, and `glass-dates.ts` adds the day it is (`useToday`) and the number of a week.',
+          'Bir gün düz bir metindir, `"2026-10-16"`; hiçbir zaman bir `Date` değildir: içindeki hiçbir şey sunucuyla tarayıcı arasında ya da saatlerin değiştiği gece bir gün kaymaz. `@ui-sdk/react/date` içindeki `addDays`, `addMonths`, `daysBetween`, `formatDate` ve ötekiler böyle metinler alır ve verir; `glass-dates.ts` de bugünün tarihini (`useToday`) ve haftanın numarasını ekler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Press the title for the months of the year, and again for the years. It always shows six weeks, so it keeps its size from month to month. The names, the order of the week and its first day are those of the page\'s language.',
+          'Yılın ayları için başlığa, yıllar için bir daha bas. Hep altı hafta gösterir, böylece aydan aya boyu değişmez. Adlar, haftanın sırası ve ilk günü sayfanın dilindendir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-calendar-range', title: t('A range over two months', 'İki aya yayılan bir aralık') },
+      {
+        type: 'p',
+        text: t(
+          'The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun.',
+          'Bant, işaretçinin ya da ok tuşlarının her hareketinde aralığın alacağı hâldir; `minDays`, `maxDays` ya da dolu bir gün izin vermediğinde ilk güne geri döner. Escape, yeni başlamış bir aralığı bırakır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-calendar-marks', title: t('Several days, marks and week numbers', 'Birkaç gün, işaretler ve hafta numaraları') },
+      {
+        type: 'p',
+        text: t(
+          'Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glass out: glass never lies on glass. `GlassCalendarMonths` is the same calendar without a root, for a picker of your own on UI SDK\'s Calendar or Date Picker.',
+          'Bir popover\'ın, sheet\'in ya da kendi panelinin içinde `variant="plain"` camı çıkarır: cam, camın üstüne konmaz. `GlassCalendarMonths` aynı takvimin köksüz hâlidir; UI SDK\'nın Calendar\'ı ya da Date Picker\'ı üstüne kuracağın kendi seçicin için.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'mode', type: '\'single\' | \'multiple\' | \'range\'', default: '\'single\'', description: t('How many days are chosen: one, any number, or from one to another.', 'Kaç gün seçildiği: bir, istediğin kadar ya da birinden ötekine.') },
+          { name: 'value', type: 'string | string[] | [string, string] | null', description: t('What is chosen, by `mode`: a day, a list of days, or the first and the last.', '`mode`\'a göre seçilen: bir gün, bir gün listesi ya da ilk ve son gün.') },
+          { name: 'defaultValue', type: 'as value', description: t('What it starts with, when it keeps its own value.', 'Değeri kendi tuttuğunda başladığı seçim.') },
+          { name: 'onValueChange', type: '(value, details) => void', description: t('Called with the new value; a range changes once both its ends are chosen. `details.cancel()` keeps the old one.', 'Yeni değerle çağrılır; bir aralık iki ucu da seçilince değişir. `details.cancel()` eskisinde kalır.') },
+          { name: 'months', type: 'number', default: '1', description: t('How many months stand side by side. On a phone they stand one under the other.', 'Kaç ayın yan yana durduğu. Telefonda alt alta dururlar.') },
+          { name: 'month / defaultMonth / onMonthChange', type: 'string', description: t('The first month shown, `"2026-10"`. By default the chosen day\'s, else today\'s.', 'Gösterilen ilk ay, `"2026-10"`. Varsayılan olarak seçilen günün ayı, yoksa bugünün ayı.') },
+          { name: 'min / max', type: 'string', description: t('The first and the last day that can be chosen. The months stop there.', 'Seçilebilen ilk ve son gün. Aylar orada durur.') },
+          { name: 'unavailable', type: 'DateMatchers', description: t('Days that cannot be chosen: a day, `{ from, to }`, `{ weekday: [0, 6] }`, a function of the day, or a list of these.', 'Seçilemeyen günler: bir gün, `{ from, to }`, `{ weekday: [0, 6] }`, günü alan bir fonksiyon ya da bunların bir listesi.') },
+          { name: 'minDays / maxDays', type: 'number', description: t('How long a range may be, both ends counted.', 'Bir aralığın ne kadar uzun olabileceği, iki uç da sayılır.') },
+          { name: 'marks', type: '{ date, tone?, label? }[]', description: t('Dots under days, three to a day at most. `label` is read out after the date.', 'Günlerin altında noktalar, bir güne en çok üç tane. `label` tarihten sonra okunur.') },
+          { name: 'weekNumbers', type: 'boolean', default: 'false', description: t('The ISO number of each week, before it.', 'Her haftanın önünde ISO numarası.') },
+          { name: 'locale', type: 'string', description: t('The language of the names and the order of the week. By default the page\'s.', 'Adların dili ve haftanın sırası. Varsayılan olarak sayfanınki.') },
+          { name: 'weekStartsOn', type: 'number', description: t('The first day of the week, 0 for Sunday. By default the language\'s.', 'Haftanın ilk günü, pazar için 0. Varsayılan olarak dilinki.') },
+          { name: 'showOutsideDays', type: 'boolean', default: 'true', description: t('The days of the months before and after, at the edges.', 'Önceki ve sonraki ayın kenarlarda kalan günleri.') },
+          { name: 'today / timeZone', type: 'string', description: t('The day with the dot, or the time zone that says which it is. By default the visitor\'s own.', 'Noktalı gün ya da onun hangisi olduğunu söyleyen saat dilimi. Varsayılan olarak ziyaretçininki.') },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: t('Nothing can be chosen; read-only, the days can still be walked with the keys.', 'Hiçbir şey seçilemez; salt okunurken günler arasında tuşlarla yine gezilir.') },
+          { name: 'variant', type: '\'glass\' | \'plain\'', default: '\'glass\'', description: t('On a pane of glass, or with nothing under it, for a surface of your own.', 'Bir cam parçasının üstünde ya da kendi yüzeyin için altında hiçbir şey olmadan.') },
+          { name: 'previousLabel', type: 'string', default: '\'Previous\'', description: t('The accessible name of the arrow that goes back, by a month, a year or twelve years.', 'Bir ay, bir yıl ya da on iki yıl geri giden okun ekran okuyucudaki adı.') },
+          { name: 'nextLabel', type: 'string', default: '\'Next\'', description: t('The accessible name of the arrow that goes on.', 'İleri giden okun ekran okuyucudaki adı.') },
+          { name: 'weekLabel', type: '(week: number) => string', default: 'Week 42', description: t('The accessible name of a week\'s number.', 'Bir hafta numarasının ekran okuyucudaki adı.') },
+          { name: 'controller', type: 'CalendarController', description: t('From `createCalendarController()`: sets the value, turns the months and moves the focus from anywhere.', '`createCalendarController()` ile: değeri her yerden değiştirir, ayları çevirir ve odağı taşır.') },
+          { name: 'className', type: 'string', description: t('On the pane: its place, and its corners if you bring a `rounded-*`.', 'Camın üstünde: yeri ve bir `rounded-*` verirsen köşeleri.') },
+          { name: '…', type: 'UI SDK Calendar', description: t('`allowUnavailable`, `deselectable`, `pageBy`, `weekdayFormat`, `onFocusedChange`, `onAnchorChange`, and the props of a `div`.', '`allowUnavailable`, `deselectable`, `pageBy`, `weekdayFormat`, `onFocusedChange`, `onAnchorChange` ve bir `div`\'in prop\'ları.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Each month is a grid with one stop of the Tab key. The arrow keys move by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month and with Shift by a year; Enter or Space chooses.', 'Her ay, Tab tuşunun tek durağı olan bir ızgaradır. Ok tuşları bir gün ya da bir hafta, Home ve End haftanın uçlarına, Page Up ve Page Down bir ay, Shift ile bir yıl gider; Enter ya da Boşluk seçer.'),
+          t('The months and the years behind the title are grids too, with the same keys. Escape goes back to the days.', 'Başlığın ardındaki aylar ve yıllar da aynı tuşlarla gezilen ızgaralardır. Escape günlere döner.'),
+          t('A day is read with its weekday, month and year, then what its marks say; a day that cannot be chosen is said to be so and can still be reached.', 'Bir gün; haftanın günü, ayı ve yılıyla, ardından işaretlerinin dediğiyle okunur; seçilemeyen gün böyle söylenir ve ona yine ulaşılabilir.'),
+          t('With reduced motion the disc jumps and the months only fade. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa disk doğrudan geçer, aylar yalnızca solar. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'date-picker',
+    group: 'components',
+    title: t('Date Picker', 'Date Picker'),
+    name: 'GlassDatePicker',
+    description: t(
+      'A date in a form. Type it part by part, in the order of the page\'s language, or press the button at the field\'s end and the calendar swells out of the field.',
+      'Bir formdaki tarih. Sayfanın dilinin sırasıyla parça parça yaz ya da alanın ucundaki butona bas, takvim alanın içinden şişerek çıksın.',
+    ),
+    verb: t('Set', 'Belirle'),
+    signature: t('A field you can type a date in, and one body of glass with the calendar that opens out of it.', 'İçine tarih yazılabilen bir alan; içinden açılan takvimle tek bir cam gövde.'),
+    hero: 'glass-date-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Any date in a form: a deadline, an appointment, a birthday that is quicker to type than to look for.', 'Bir formdaki her tarih: son gün, randevu, aramaktansa yazması daha hızlı bir doğum günü.'),
+          t('A date and a time together (`withTime`).', 'Bir tarih ve bir saat birlikte (`withTime`).'),
+          t('A date most people choose from the same few (`presets`: Tomorrow, Next Monday).', 'Çoğu kişinin aynı birkaç günden seçtiği bir tarih (`presets`: yarın, gelecek pazartesi).'),
+        ],
+        avoid: [
+          t('A near day and time on a phone, roughly known: use Date Reel.', 'Telefonda yakın, aşağı yukarı bilinen bir gün ve saat: Date Reel kullan.'),
+          t('From one day to another: use Date Range Picker.', 'Bir günden ötekine: Date Range Picker kullan.'),
+          t('A month that is always in view: use Calendar.', 'Hep göz önünde duran bir ay: Calendar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'date-picker' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the popup and its focus, and the ARIA) comes from UI SDK\'s Date Input and Date Picker, so Date Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yazılan ve adımlanan parçalar, yapıştırma, denetimler, formun aldığı değer, açılan yüzey ve odağı, ARIA) UI SDK\'nın Date Input ve Date Picker\'ından gelir; bu yüzden Date Picker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { addDays } from '@ui-sdk/react/date'
+import { GlassDatePicker } from '@/components/liquid-glass/glass-date-picker'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+<GlassField name="due">
+  <GlassFieldLabel>Due</GlassFieldLabel>
+  <GlassDatePicker required presets={[{ label: 'Tomorrow', value: (today) => addDays(today, 1) }]} />
+  <GlassFieldError match="valueMissing">Choose a date.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.',
+          'Değer düz bir metindir, `"2026-10-16"` ya da `withTime` ile `"2026-10-16T09:00"`: ziyaretçinin okuduğu gün ve saat, saat dilimi olmadan. Form onu `name` altında alır. Tarih yarım yazılmışken değer `null`\'dır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-date-picker-time', title: t('With a time, and what is wrong', 'Saatle ve yanlış olanla') },
+      {
+        type: 'p',
+        text: t(
+          'A date that fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow` (before `min`, after `max`), and `customError` for a day in `unavailable`.',
+          'Denetimden geçemeyen bir tarih, Input\'taki gibi alanı sallar; nedenini bir `GlassFieldError` söyler: `valueMissing`, `badInput` (yarım yazılmış), `rangeUnderflow` ve `rangeOverflow` (`min`\'den önce, `max`\'tan sonra), `unavailable` içindeki bir gün için de `customError`.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string | null', description: t('The date, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`. `null` is none.', 'Tarih, `"2026-10-16"` ya da `withTime` ile `"2026-10-16T09:00"`. `null` yok demektir.') },
+          { name: 'defaultValue', type: 'string | null', default: 'null', description: t('What it starts with when it keeps its own value, and goes back to when its form resets.', 'Değeri kendi tuttuğunda başladığı ve formu sıfırlanınca döndüğü tarih.') },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with a whole date, or `null` when there is none.', 'Tam bir tarihle ya da tarih yokken `null` ile çağrılır.') },
+          { name: 'withTime', type: 'boolean', default: 'false', description: t('Also a time, after the date and on a row under the calendar, which then stays open.', 'Tarihten sonra ve takvimin altındaki bir satırda saat de; takvim o zaman açık kalır.') },
+          { name: 'defaultTime', type: 'string', default: '\'09:00\'', description: t('The time a day chosen in the calendar has until another is typed.', 'Takvimden seçilen günün, başkası yazılana kadarki saati.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. By default the language\'s.', '12 ya da 24 saatlik düzen. Varsayılan olarak dilinki.') },
+          { name: 'presets', type: '{ label, value }[]', description: t('Buttons over the calendar that choose at once. `value` is a day, or a function that is given today and returns one.', 'Takvimin üstünde, basınca seçen butonlar. `value` bir gündür ya da bugünü alıp bir gün döndüren bir fonksiyon.') },
+          { name: 'min / max', type: 'string', description: t('The earliest and the latest date, with a time or without.', 'En erken ve en geç tarih, saatli ya da saatsiz.') },
+          { name: 'unavailable', type: 'DateMatchers', description: t('Days that cannot be chosen, as on Calendar. One that is typed is refused.', 'Seçilemeyen günler, Calendar\'daki gibi. Yazılırsa kabul edilmez.') },
+          { name: 'name', type: 'string', description: t('The form gets the value under this name. By default the name of the Field around it.', 'Form değeri bu adla alır. Varsayılan olarak çevresindeki Field\'ın adı.') },
+          { name: 'required / disabled / readOnly / form', type: 'boolean / string', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Input\'s sizes: 32, 40 or 48 px tall.', 'Input\'un boyutları: 32, 40 ya da 48 px yükseklik.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: t('Whether the calendar is open.', 'Takvimin açık olup olmadığı.') },
+          { name: 'marks / weekNumbers / weekStartsOn / showOutsideDays', type: 'as Calendar', description: t('Calendar\'s, for the months inside.', 'İçindeki aylar için Calendar\'ınkiler.') },
+          { name: 'locale', type: 'string', description: t('The language of the names and the order of the parts. By default the page\'s.', 'Adların dili ve parçaların sırası. Varsayılan olarak sayfanınki.') },
+          { name: 'today / timeZone', type: 'string', description: t('Today, or the time zone that says which day it is. By default the visitor\'s own.', 'Bugün ya da onun hangi gün olduğunu söyleyen saat dilimi. Varsayılan olarak ziyaretçininki.') },
+          { name: 'chooseLabel', type: 'string', default: '\'Choose a date\'', description: t('The accessible name of the calendar and, with the chosen date after it, of its button.', 'Takvimin ve ardından seçilen tarihle birlikte butonunun ekran okuyucudaki adı.') },
+          { name: 'todayLabel / clearLabel / timeLabel', type: 'string', default: '\'Today\' / \'Clear\' / \'Time\'', description: t('The words under the calendar. `previousLabel`, `nextLabel` and `weekLabel` are Calendar\'s.', 'Takvimin altındaki sözcükler. `previousLabel`, `nextLabel` ve `weekLabel` Calendar\'ındır.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi cam olduğu, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tempo', type: '\'default\' | \'quick\'', description: t('`quick` opens in 250 ms and shuts in 200. By default the page\'s (`setGlassTempo`).', '`quick` 250 ms\'de açılır, 200 ms\'de kapanır. Varsayılan olarak sayfanınki (`setGlassTempo`).') },
+          { name: 'className', type: 'string', description: t('Its width (`w-full`; 18rem by default) and its place.', 'Genişliği (`w-full`; varsayılan 18rem) ve yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.', 'Alan, etiketinden ad alan bir gruptur; her parça da biriminden ad alan bir spinbutton: rakamlar onu doldurup sonrakine geçer, yukarı ve aşağı ok adımlar, sol ve sağ ok yanındakine gider. Backspace boşaltır.'),
+          t('Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to its button.', 'Alt ile aşağı ok takvimi, odak seçilen günde ya da bugünde olacak biçimde açar; Escape kapatır ve odak butonuna döner.'),
+          t('A whole written date can be pasted, in the page\'s language too ("16 October 2026").', 'Yazıyla bir tarih, sayfanın dilinde de, bütün hâlinde yapıştırılabilir ("16 Ekim 2026").'),
+          t('With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.', 'Hareketi azalt açıksa ya da bir tuşla açıldıysa takvim hemen oradadır. WebGL2 yoksa alan ve yüzey düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'date-range-picker',
+    group: 'components',
+    title: t('Date Range Picker', 'Date Range Picker'),
+    name: 'GlassDateRangePicker',
+    description: t(
+      'From one day to another, in one field. Type both dates, or open two months side by side: press the first day and a band stretches from it to the pointer until the last one is pressed.',
+      'Bir günden ötekine, tek bir alanda. İki tarihi de yaz ya da yan yana iki ayı aç: ilk güne bas; sonuncuya basılana kadar oradan işaretçiye bir bant esner.',
+    ),
+    verb: t('Span', 'Aralıkla'),
+    signature: t('Two dates in one field, and a band that stretches after the pointer from the first day to the last.', 'Tek alanda iki tarih ve ilk günden sonuncuya, işaretçinin ardından esneyen bir bant.'),
+    hero: 'glass-date-range-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A stay, a trip, a leave: the first day and the last belong together, and what lies between them matters.', 'Bir konaklama, bir yolculuk, bir izin: ilk ve son gün birbirine aittir, aradaki günler önemlidir.'),
+          t('The period of a report, with the ranges people ask for as `presets` (Last 7 days, This month).', 'Bir raporun dönemi; en çok istenen aralıklar `presets` olarak (son 7 gün, bu ay).'),
+        ],
+        avoid: [
+          t('One date: use Date Picker.', 'Tek bir tarih: Date Picker kullan.'),
+          t('Two dates that have nothing to do with each other: use two Date Pickers.', 'Birbiriyle ilgisi olmayan iki tarih: iki Date Picker kullan.'),
+          t('A range that is always in view: use Calendar with `mode="range"`.', 'Hep göz önünde duran bir aralık: `mode="range"` ile Calendar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'date-range-picker' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the parts that are typed, the range and its rules, what the form gets, the popup and its focus, and the ARIA) comes from UI SDK\'s Date Input and Date Picker, so Date Range Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yazılan parçalar, aralık ve kuralları, formun aldığı değer, açılan yüzey ve odağı, ARIA) UI SDK\'nın Date Input ve Date Picker\'ından gelir; bu yüzden Date Range Picker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDateRangePicker, type GlassDateRange } from '@/components/liquid-glass/glass-date-range-picker'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const [stay, setStay] = useState<GlassDateRange | null>(null)
+
+<GlassField name="stay">
+  <GlassFieldLabel>Your stay</GlassFieldLabel>
+  <GlassDateRangePicker value={stay} onValueChange={setStay} minDays={2} nights />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was.',
+          'Değer `["2026-10-16", "2026-10-20"]`\'dir, iki gün de içindedir, ya da `null`: bir aralık ya tamdır ya değildir; tek tarih yazılıyken henüz yoktur. Seçilirken alan ve gece sayısı nereye vardığını söyler. Yarıda kapatılırsa eski aralık kalır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-date-range-picker-presets', title: t('For a report', 'Bir rapor için') },
+      {
+        type: 'p',
+        text: t(
+          'A preset says its range from the day it is, so it is right tomorrow too; one that breaks a rule (`min`, `max`, `minDays`, `maxDays`, a day that is taken) is turned off. Where `max` is today, its month is the last of those shown.',
+          'Bir hazır seçenek aralığını bugünden hesaplar, yani yarın da doğrudur; bir kuralı (`min`, `max`, `minDays`, `maxDays`, dolu bir gün) bozan kapanır. `max` bugünse, onun ayı gösterilenlerin sonuncusudur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The form gets both days: under `startName` and `endName`, or one after the other under `name`. Under 640 px there is one month, and on a phone it comes up in a Sheet.',
+          'Form iki günü de alır: `startName` ve `endName` altında ya da `name` altında art arda. 640 px\'in altında tek ay vardır; telefonda bir Sheet içinde gelir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: '[string, string] | null', description: t('The first day and the last, both in the range. `null` is none.', 'İlk ve son gün, ikisi de aralığın içinde. `null` yok demektir.') },
+          { name: 'defaultValue', type: '[string, string] | null', default: 'null', description: t('What it starts with when it keeps its own value, and goes back to when its form resets.', 'Değeri kendi tuttuğunda başladığı ve formu sıfırlanınca döndüğü aralık.') },
+          { name: 'onValueChange', type: '(value: [string, string] | null) => void', description: t('Called once the range is whole, and with `null` when it no longer is.', 'Aralık tamamlanınca, tam olmaktan çıkınca da `null` ile çağrılır.') },
+          { name: 'presets', type: '{ label, value }[]', description: t('Buttons over the calendar that choose at once. `value` is a range, or a function that is given today and returns one.', 'Takvimin üstünde, basınca seçen butonlar. `value` bir aralıktır ya da bugünü alıp bir aralık döndüren bir fonksiyon.') },
+          { name: 'minDays / maxDays', type: 'number', description: t('The fewest and the most days, both ends counted: two nights are 3.', 'En az ve en çok gün, iki uç da sayılır: iki gece 3 eder.') },
+          { name: 'min / max', type: 'string', description: t('The earliest and the latest day.', 'En erken ve en geç gün.') },
+          { name: 'unavailable', type: 'DateMatchers', description: t('Days that are taken, as on Calendar. No range goes over them.', 'Dolu günler, Calendar\'daki gibi. Hiçbir aralık üstlerinden geçmez.') },
+          { name: 'allowUnavailable', type: 'boolean', default: 'false', description: t('Lets a range go over such days; its ends still cannot be on one.', 'Bir aralığın böyle günlerin üstünden geçmesine izin verir; uçları yine onlara gelemez.') },
+          { name: 'nights', type: 'boolean | (nights: number) => string', default: 'false', description: t('Counts the nights under the calendar: `4 nights`, or what your function says.', 'Takvimin altında geceleri sayar: `4 nights` ya da fonksiyonunun dediği.') },
+          { name: 'months', type: 'number', default: '2', description: t('How many months stand side by side from 640 px on.', '640 px\'den başlayarak kaç ayın yan yana durduğu.') },
+          { name: 'name', type: 'string', description: t('The form gets both days under this name. By default the name of the Field around it.', 'Form iki günü de bu adla alır. Varsayılan olarak çevresindeki Field\'ın adı.') },
+          { name: 'startName / endName', type: 'string', description: t('A name for each of the two instead.', 'Bunun yerine ikisine birer ad.') },
+          { name: 'required / disabled / readOnly / form', type: 'boolean / string', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Input\'s sizes: 32, 40 or 48 px tall.', 'Input\'un boyutları: 32, 40 ya da 48 px yükseklik.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: t('Whether the calendar is open.', 'Takvimin açık olup olmadığı.') },
+          { name: 'startLabel / endLabel', type: 'string', default: '\'First day\' / \'Last day\'', description: t('The accessible names of the two dates.', 'İki tarihin ekran okuyucudaki adları.') },
+          { name: 'chooseLabel', type: 'string', default: '\'Choose the dates\'', description: t('The name of the calendar, the title of the sheet on a phone and, with the range after it, the name of the button.', 'Takvimin adı, telefonda sheet\'in başlığı ve ardından aralıkla birlikte butonun adı.') },
+          { name: 'clearLabel', type: 'string', default: '\'Clear\'', description: t('The button that takes the range away. The calendar stays open for the next.', 'Aralığı kaldıran buton. Takvim sonraki için açık kalır.') },
+          { name: 'className', type: 'string', description: t('Its width (`w-full`; 20rem by default) and its place.', 'Genişliği (`w-full`; varsayılan 20rem) ve yeri.') },
+          { name: '…', type: 'as Date Picker', description: t('`marks`, `weekNumbers`, `weekStartsOn`, `showOutsideDays`, `locale`, `today`, `timeZone`, `surface`, `tempo`, `previousLabel`, `nextLabel`, `weekLabel`.', '`marks`, `weekNumbers`, `weekStartsOn`, `showOutsideDays`, `locale`, `today`, `timeZone`, `surface`, `tempo`, `previousLabel`, `nextLabel`, `weekLabel`.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The field is a group with the label\'s name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker.', 'Alan, etiketin adını taşıyan bir gruptur ve içinde iki grup daha vardır, First day ve Last day; parçaları Date Picker\'daki gibi yazılır ve adımlanır.'),
+          t('In the calendar Enter begins the range, the arrow keys stretch it over the months, and Enter ends it. Escape drops one that has only begun, and pressed again shuts the calendar.', 'Takvimde Enter aralığı başlatır, ok tuşları onu aylar boyunca esnetir, Enter bitirir. Escape yeni başlamış aralığı bırakır, bir daha basılınca takvimi kapatır.'),
+          t('The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.', 'Takvimin altındaki aralık değiştikçe okunur. Bir kuralı bozan son gün geçersiz işaretlenir: ilk günden önceyse `rangeUnderflow`, ötekiler için `customError`.'),
+          t('With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.', 'Hareketi azalt açıksa bant ve uçları hemen yerindedir. WebGL2 yoksa alan ve yüzey düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'carousel',
     group: 'components',
     title: t('Carousel', 'Carousel'),
@@ -6289,6 +6636,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.7.0',
+    date: '2026-12-24',
+    title: t('Calendar, Date Picker and Date Range Picker.', 'Calendar, Date Picker ve Date Range Picker.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'calendar',
+        text: t(
+          'Calendar is a month of days on a pane of glass. The chosen day lies on a disc that travels as Tabs\' lens does, a range is a band that stretches after the pointer, and the title opens the months and the years.',
+          'Calendar, bir cam parçasının üstünde bir ayın günleridir. Seçilen gün Tabs\'ın merceği gibi yolculuk eden bir diskin üstündedir, aralık işaretçinin ardından esneyen bir banttır, başlık da ayları ve yılları açar.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'date-picker',
+        text: t(
+          'Date Picker is a date in a form: typed part by part, or chosen in a calendar that swells out of the field as Select\'s list does. `withTime` adds a time, `presets` the days people ask for most.',
+          'Date Picker bir formdaki tarihtir: parça parça yazılır ya da Select\'in listesi gibi alanın içinden şişerek çıkan bir takvimden seçilir. `withTime` saat, `presets` ise en çok istenen günleri ekler.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'date-range-picker',
+        text: t(
+          'Date Range Picker holds two dates in one field and opens two months side by side: a band stretches from the first day after the pointer and settles on the last. On a phone the calendar comes up in a sheet.',
+          'Date Range Picker tek bir alanda iki tarih tutar ve yan yana iki ay açar: ilk günden işaretçinin ardından bir bant esner ve son günde durulur. Telefonda takvim bir sheet içinde gelir.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.6.0',
     date: '2026-12-24',
