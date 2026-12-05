@@ -24,10 +24,10 @@
 
 import { createContext, useContext, type AriaRole, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 
-import { GlassAlertAction, type GlassAlertActionProps } from './glass-alert'
 import { GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
 import { Glyph, INK, PICKED, QUIET, QUIET_ON_GLASS, TONE, type GlyphName } from './glass-parts'
+import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassEmptyStateKind = 'empty' | 'search' | 'error' | 'offline' | 'done'
 export type GlassEmptyStateSize = 'sm' | 'md' | 'lg'
@@ -58,7 +58,7 @@ export type GlassEmptyStateActionProps = {
   asChild?: boolean
   /** Runs when it is pressed. */
   onClick?: (event: MouseEvent<HTMLElement>) => unknown
-} & Omit<GlassAlertActionProps, 'asChild' | 'onClick'>
+} & Omit<GlassSoftButtonProps, 'size' | 'variant' | 'iconOnly' | 'asChild' | 'onClick'>
 
 /** The marks the kit's glyphs do not have: an empty tray, and a cloud with a line through it. */
 const OWN = {
@@ -74,13 +74,15 @@ const KIND: Record<GlassEmptyStateKind, { mark: GlyphName | keyof typeof OWN; ro
 }
 
 const SIZE: Record<GlassEmptyStateSize, { sides: string; room: string; disc: string; pen: number; gap: string; title: string; text: string; actions: string }> = {
-  sm: { sides: 'px-4', room: 'py-6', disc: 'size-10 [&_svg]:size-5!', pen: 2, gap: 'mt-3', title: 'max-w-64 text-sm leading-5', text: 'mt-0.5 max-w-64 text-[13px] leading-5', actions: 'mt-3 gap-2' },
+  sm: { sides: 'px-4', room: 'py-6', disc: 'size-10 [&_svg]:size-5!', pen: 2, gap: 'mt-3', title: 'max-w-64 text-sm leading-5', text: 'mt-0.5 max-w-64 text-[13px] leading-5', actions: 'mt-3 gap-x-2 gap-y-3' },
   md: { sides: 'px-6', room: 'py-10', disc: 'size-16 [&_svg]:size-7!', pen: 1.75, gap: 'mt-5', title: 'max-w-80 text-[17px] leading-6', text: 'mt-1 max-w-80 text-[15px] leading-5.5', actions: 'mt-5 gap-3' },
   lg: { sides: 'px-6', room: 'py-16', disc: 'size-20 [&_svg]:size-9!', pen: 1.5, gap: 'mt-6', title: 'max-w-md text-[22px] leading-7', text: 'mt-2 max-w-sm text-base leading-6', actions: 'mt-6 gap-3' },
 }
 
+// kit-ok: the float is this component's own motion, half a sine, which has no landing.
 /** How it floats: three seconds up and three down, on half a sine. The glass goes with its host and is not drawn again for it. */
 const FLOAT = '@keyframes glass-empty-state{from{translate:0 1.5px}to{translate:0 -1.5px}}'
+// kit-ok: the same.
 const FLOATS = 'motion-safe:animate-[glass-empty-state_3s_cubic-bezier(0.37,0,0.63,1)_infinite_alternate]'
 
 const Size = createContext<GlassEmptyStateSize>('md')
@@ -126,11 +128,11 @@ export function GlassEmptyState({ kind = 'empty', size = 'md', icon, art, title,
   )
 }
 
-/** What to do about it: a GlassButton of the size of the whole, and a soft pill in `sm`. */
+/** What to do about it: a GlassButton of the size of the whole, and a GlassSoftButton in `sm`. */
 export function GlassEmptyStateAction({ variant = 'solid', className = '', ...rest }: GlassEmptyStateActionProps) {
   const size = useContext(Size)
   const solid = variant === 'solid'
-  if (size === 'sm') return <GlassAlertAction className={`${solid ? `${PICKED} hover:brightness-95` : ''} ${className}`} {...rest} />
+  if (size === 'sm') return <GlassSoftButton variant={variant} className={className} {...rest} />
   // (White words of 14 px need the darker blue; those of 15 are on the kit's own.)
   return <GlassButton size={size} material={solid ? 'tinted' : 'clear'} className={`${solid ? (size === 'lg' ? TONE.blue.solid : PICKED) : ''} ${className}`} {...rest} />
 }

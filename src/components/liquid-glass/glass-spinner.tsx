@@ -193,7 +193,7 @@ function Drop({ size }: { size: number }) {
       {/* Before the glass draws, and for good without WebGL2. */}
       {!drawn && (
         <span data-glass-fallback="" data-glass-spin="" className="absolute inset-0 [animation-duration:1.6s]!">
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full border border-black/10 bg-white/70 shadow-sm backdrop-blur-md dark:border-white/20 dark:bg-white/25" style={{ width: 2 * r, height: 2 * r }} />
+          <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full border border-black/10 bg-white/70 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md dark:border-white/20 dark:bg-white/25" style={{ width: 2 * r, height: 2 * r }} />
         </span>
       )}
     </span>
