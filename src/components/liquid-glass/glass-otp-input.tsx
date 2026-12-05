@@ -106,6 +106,9 @@ function Rim({ root, state }: { root: RefObject<HTMLElement | null>; state: OTPI
     </span>
   )
 }
+/** Its characters: TONE's red and green, dark or light by the page and, once the cell has its glass, by the tone of that. */
+const INKS =
+  'group-has-[[aria-invalid=true]]/otp:text-red-700 dark:group-has-[[aria-invalid=true]]/otp:text-red-400 in-data-[glass-tone=light]:group-has-[[aria-invalid=true]]/otp:text-red-700! in-data-[glass-tone=dark]:group-has-[[aria-invalid=true]]/otp:text-red-400! group-data-[tone=green]/otp:text-green-800 dark:group-data-[tone=green]/otp:text-green-400 in-data-[glass-tone=light]:group-data-[tone=green]/otp:text-green-800! in-data-[glass-tone=dark]:group-data-[tone=green]/otp:text-green-400!'
 /** The rim of a code that is wrong, or right. */
 const TONES =
   'group-has-[[aria-invalid=true]]/otp:border-[#ff383c] group-data-[tone=green]/otp:border-[#34c759]! dark:group-has-[[aria-invalid=true]]/otp:border-[#ff4245] dark:group-data-[tone=green]/otp:border-[#30d158]!'
@@ -200,7 +203,7 @@ export function GlassOtpInput({
           <Drops root={root} value={state.value} />
           {rows.map((row, g) => (
             <Fragment key={g}>
-              {g > 0 && <OTPInputSeparator className={`h-0.5 w-2.5 shrink-0 rounded-full bg-current opacity-30 ${INK}`} />}
+              {g > 0 && <OTPInputSeparator className={`h-0.5 w-2.5 shrink-0 rounded-full bg-current opacity-40 ${INK}`} />}
               <OTPInputGroup className="flex min-w-0 gap-[inherit]">
                 {row.map((i) => (
                   <OTPInputSlot key={i} index={i} data-glass-host="" className={cell}>
@@ -217,7 +220,7 @@ export function GlassOtpInput({
                           <span
                             data-otp-char=""
                             style={{ transitionDelay: success ? `${i * WAVE}ms` : undefined }}
-                            className={`relative grid place-items-center transition-colors ${EASE} group-has-[[aria-invalid=true]]/otp:text-red-700 group-data-[tone=green]/otp:text-green-800! dark:group-has-[[aria-invalid=true]]/otp:text-red-400 dark:group-data-[tone=green]/otp:text-green-400!`}
+                            className={`relative grid place-items-center transition-colors ${EASE} ${INKS}`}
                           >
                             {mask ? <span className={`rounded-full bg-current ${s.dot}`} /> : char}
                           </span>
