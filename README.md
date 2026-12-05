@@ -134,6 +134,8 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Read | `GlassTypography` | Text as it should read: `GlassProse` sets plain HTML or Markdown on one rhythm, 65 letters wide; `GlassHeading`, `GlassText`, `GlassBlockquote`, `GlassMark` (a stroke drawn when it is seen) and `GlassLink` (a line that draws itself in) by themselves. No packages. |
 | Quote | `GlassCodeBlock` | Code to read and to copy: coloured by a small reader of the kit's own or by yours, with a title or tabs, line numbers, marked lines, changes, commands whose prompt is not copied and a fold; `GlassInlineCode` for a word in a sentence. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Plan | `GlassEventCalendar` | Appointments over a day, a week or a month, or in a list. A held one is a pane of glass while the others make room; its lower edge makes it longer, and an empty hour makes a new one. By mouse, touch and keyboard. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Scan | `GlassQrCode` | A QR code by the kit's own encoder: squares that run together, a mark in the middle, colours that a camera can always tell apart, saved as PNG or SVG (`saveQrCode`). Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Stream | `GlassMarquee` | A row or a column that runs without end, at a speed in px a second: it slows into a pause under the pointer, with the keyboard or by its button, and can be taken by hand and thrown (`draggable`). Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

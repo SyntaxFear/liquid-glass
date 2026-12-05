@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'marquee', steps: [['wait', 2500]] },
+  { slug: 'qr-code', steps: [['wait', 1500]] },
   { slug: 'event-calendar', steps: [tap('[data-event-value]')] },
   { slug: 'code-block', steps: [tap('button'), ['wait', 1200]] },
   { slug: 'timeline', steps: [['wait', 1500]] },
