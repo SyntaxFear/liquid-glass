@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
 import { GlassPopoverClose } from '@/components/liquid-glass/glass-popover'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 
 const tones = [
   { value: 'blue', color: 'bg-[#0088ff]' },
@@ -35,20 +36,22 @@ export default function Demo() {
             value={event.label}
             onChange={(e) => change(event.value, { label: e.target.value })}
             onFocus={(e) => e.target.select()}
-            className="h-10 rounded-full bg-current/8 px-4 text-base font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#3291FF] sm:text-sm"
+            className="h-10 rounded-full bg-current/10 px-4 text-base font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#3291FF]"
           />
           <div role="group" aria-label="Colour" className="flex gap-1">
             {tones.map(({ value, color }) => (
-              <button
+              <GlassSoftButton
                 key={value}
-                type="button"
+                size="lg"
+                iconOnly
+                className="opacity-100!"
+                variant={(event.tone ?? 'blue') === value ? 'quiet' : 'bare'}
                 aria-label={value}
                 aria-pressed={(event.tone ?? 'blue') === value}
                 onClick={() => change(event.value, { tone: value })}
-                className="group/tone grid size-10 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-[#3291FF] aria-pressed:bg-current/10"
               >
                 <span className={`size-5 rounded-full ${color}`} />
-              </button>
+              </GlassSoftButton>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2">

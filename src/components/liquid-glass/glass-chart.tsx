@@ -40,7 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, still, useValue, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, still, useValue, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -182,18 +182,19 @@ export type GlassSparklineProps = {
  * Not the kit's TONE: its green and orange are 2.2:1 on white, and a thin line needs 3:1. These have it on
  * a page, a panel and the docs' grey (blue, the kit's own, is 2.98:1 there). The six are checked against
  * each other, every pair and not only neighbours, for protan and deutan eyes (OKLab ΔE 8.7 at the least,
- * Machado 2009) and for the rest (16.7). Change one and check all of them again.
+ * Machado 2009) and for the rest (16.7). Change one and check all of them again. On glass they go by its
+ * tone and not by the page's, as every colour of the kit does.
  */
 const INKS: Record<GlassChartTone, string> = {
-  blue: '[--glass-chart-ink:#0088ff] dark:[--glass-chart-ink:#0091ff]',
-  orange: '[--glass-chart-ink:#ea5202] dark:[--glass-chart-ink:#d45003]',
-  teal: '[--glass-chart-ink:#008f90] dark:[--glass-chart-ink:#0ab4ac]',
-  purple: '[--glass-chart-ink:#6d2ff1] dark:[--glass-chart-ink:#6f49e4]',
-  pink: '[--glass-chart-ink:#fe1f9d] dark:[--glass-chart-ink:#e40e80]',
-  gold: '[--glass-chart-ink:#7f5404] dark:[--glass-chart-ink:#b99a12]',
-  green: '[--glass-chart-ink:#1a8f46] dark:[--glass-chart-ink:#2fb457]',
-  red: '[--glass-chart-ink:#e0322f] dark:[--glass-chart-ink:#ef4b4b]',
-  neutral: '[--glass-chart-ink:#77777e] dark:[--glass-chart-ink:#8e8f98]',
+  blue: '[--glass-chart-ink:#0088ff] dark:[--glass-chart-ink:#0091ff] [[data-glass-tone=light]_&]:[--glass-chart-ink:#0088ff] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#0091ff]',
+  orange: '[--glass-chart-ink:#ea5202] dark:[--glass-chart-ink:#d45003] [[data-glass-tone=light]_&]:[--glass-chart-ink:#ea5202] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#d45003]',
+  teal: '[--glass-chart-ink:#008f90] dark:[--glass-chart-ink:#0ab4ac] [[data-glass-tone=light]_&]:[--glass-chart-ink:#008f90] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#0ab4ac]',
+  purple: '[--glass-chart-ink:#6d2ff1] dark:[--glass-chart-ink:#6f49e4] [[data-glass-tone=light]_&]:[--glass-chart-ink:#6d2ff1] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#6f49e4]',
+  pink: '[--glass-chart-ink:#fe1f9d] dark:[--glass-chart-ink:#e40e80] [[data-glass-tone=light]_&]:[--glass-chart-ink:#fe1f9d] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#e40e80]',
+  gold: '[--glass-chart-ink:#7f5404] dark:[--glass-chart-ink:#b99a12] [[data-glass-tone=light]_&]:[--glass-chart-ink:#7f5404] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#b99a12]',
+  green: '[--glass-chart-ink:#1a8f46] dark:[--glass-chart-ink:#2fb457] [[data-glass-tone=light]_&]:[--glass-chart-ink:#1a8f46] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#2fb457]',
+  red: '[--glass-chart-ink:#e0322f] dark:[--glass-chart-ink:#ef4b4b] [[data-glass-tone=light]_&]:[--glass-chart-ink:#e0322f] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#ef4b4b]',
+  neutral: '[--glass-chart-ink:#77777e] dark:[--glass-chart-ink:#8e8f98] [[data-glass-tone=light]_&]:[--glass-chart-ink:#77777e] [[data-glass-tone=dark]_&]:[--glass-chart-ink:#8e8f98]',
 }
 const SIX: GlassChartTone[] = ['blue', 'orange', 'teal', 'purple', 'pink', 'gold']
 /** Lines beside each other have a dash each, in the same order. (Their ends are round, which adds 2 px to every stroke.) */
@@ -231,7 +232,7 @@ const CLOSE = 4
 /** Values on their way: Sheet's spring, which lands 1% past its place. */
 const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
-const DRAW = { duration: 600, easing: 'cubic-bezier(0.4,0,0.2,1)' }
+const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
 const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
@@ -1056,19 +1057,20 @@ export function GlassChart<Row extends object>({
             <div aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
               {layout.lines.map(({ value, text }) => {
                 const at = Math.round(layout.y(value))
-                const line = value === 0 ? 'bg-current/30' : LINE
+                // kit-ok: with values on both sides of it, nought has to be told from the lines around it
+                const line = value === 0 && layout.lines.some((one) => one.value < 0) ? 'bg-current/30' : LINE
                 // (Fragments: glass does not look for a line inside an element that has no size.)
                 return horizontal ? (
                   <Fragment key={value}>
                     <span className={`absolute w-px ${line}`} style={{ left: at, top: layout.top, height: layout.bottom - layout.top }} />
-                    <span className="absolute -translate-x-1/2 text-current/70" style={{ left: at, top: layout.bottom + 8 }}>
+                    <span className={`absolute -translate-x-1/2 ${QUIET}`} style={{ left: at, top: layout.bottom + 8 }}>
                       {text}
                     </span>
                   </Fragment>
                 ) : (
                   <Fragment key={value}>
                     <span className={`absolute h-px ${line}`} style={{ top: at, left: layout.rtl ? 0 : layout.start, width: layout.width - layout.start }} />
-                    <span className="absolute start-0 -translate-y-1/2 text-end text-current/70" style={{ top: at, width: layout.start - 10 }}>
+                    <span className={`absolute start-0 -translate-y-1/2 text-end ${QUIET}`} style={{ top: at, width: layout.start - 10 }}>
                       {text}
                     </span>
                   </Fragment>
@@ -1080,7 +1082,7 @@ export function GlassChart<Row extends object>({
                     {text}
                   </span>
                 ) : (
-                  <span key={i} className={`absolute -translate-x-1/2 text-current/70 ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-anywhere' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
+                  <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-anywhere' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
                     {text}
                   </span>
                 ),
@@ -1099,7 +1101,7 @@ export function GlassChart<Row extends object>({
                 ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-xl select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}
@@ -1236,7 +1238,7 @@ export function GlassDonutChart({
             <span className="leading-7 font-semibold" style={{ fontSize: clamp(Math.floor(most / said.length), 11, 22) }}>
               <GlassCounter follow value={now === null ? total : sizes[now]} text={said} />
             </span>
-            <span className="truncate text-xs leading-4 text-current/70" style={{ maxWidth: 2 * inner - 24 }}>
+            <span className={`truncate text-xs leading-4 ${QUIET}`} style={{ maxWidth: 2 * inner - 24 }}>
               {now === null ? totalLabel : `${data[now].label} · ${parts(share(now))}`}
             </span>
           </div>
@@ -1262,11 +1264,11 @@ export function GlassDonutChart({
         </div>
       )}
       {legend && data.length > 0 && (
-        <ul aria-hidden className="-mx-2 max-w-72 min-w-48 flex-1 text-[13px] leading-5">
+        <ul aria-hidden className="-mx-3 max-w-74 min-w-48 flex-1 text-[13px] leading-5">
           {data.map((slice, i) => (
             <li
               key={i}
-              className={`flex h-8 items-center rounded-[10px] px-2 transition-[background-color] duration-150 ${now === i ? 'bg-current/8' : ''}`}
+              className={`flex h-8 items-center px-3 transition-[background-color] duration-150 ${ROW_CORNERS} ${now === i ? 'bg-current/10' : ''}`}
               // (A finger reads with a tap: one that scrolls the page is taken away before it comes up.)
               onPointerEnter={(event) => event.pointerType !== 'touch' && stops.includes(i) && reading.set(i)}
               onPointerUp={(event) => event.pointerType === 'touch' && stops.includes(i) && reading.set(i)}
@@ -1275,7 +1277,7 @@ export function GlassDonutChart({
               <Sample ink={inkOf(slice, i)} line={false} />
               <span className="min-w-0 truncate">{slice.label}</span>
               <span className="ms-auto ps-3 font-semibold tabular-nums">{say(real(slice.value) || 0)}</span>
-              <span className="min-w-12 shrink-0 text-end text-current/70 tabular-nums">{parts(share(i))}</span>
+              <span className={`min-w-12 shrink-0 text-end tabular-nums ${QUIET}`}>{parts(share(i))}</span>
             </li>
           ))}
         </ul>

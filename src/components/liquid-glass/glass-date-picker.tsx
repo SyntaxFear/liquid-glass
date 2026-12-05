@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FOCUS, Glyph, PICKED, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
+import { Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 
@@ -111,8 +111,9 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
   // (The two are one part with two names.)
   const Segment = time ? (TimeInputSegment as typeof DateInputSegment) : DateInputSegment
   const part = (segment: DateInputSegmentData) => {
-    if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-50 select-none" />
+    if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-60 select-none" />
     const hint = letters[(fields as string[]).indexOf(segment.type)]
+    // kit-ok: a marked piece of a text and no control: rounder, its blue would cut the figures
     const cell = 'rounded-md px-(--glass-date-gap,2px) text-center [grid-area:1/1]'
     return (
       <span key={segment.key} className="relative inline-grid shrink-0">
@@ -156,15 +157,12 @@ export const SEGMENTS = 'flex h-full min-w-0 items-center font-medium tabular-nu
 /** A press beside the parts goes to the nearest one, which UI SDK's Date Input sees to; the group around it would send it to the first. */
 export const toNearest = (event: MouseEvent) => event.stopPropagation()
 
-/** A soft button on the pane, round at its ends. */
-export const CAPSULE = `inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-40 ${PRESS} ${FOCUS}`
-
 /** Buttons that choose at once, over the calendar. The one that is chosen is blue. */
 export function DatePresets({ presets }: { presets: { label: ReactNode; value: DatePickerValue }[] }) {
   return (
-    <div className="flex flex-wrap gap-1.5 pb-2">
+    <div className="flex flex-wrap gap-x-1.5 gap-y-3 pb-2">
       {presets.map(({ label, value }, i) => (
-        <DatePickerPreset key={i} value={value} data-glass-pick="" className={({ selected }) => `h-8 px-3 text-[13px] ${CAPSULE} ${selected ? PICKED : SOFT}`}>
+        <DatePickerPreset key={i} value={value} data-glass-pick="" className={({ selected }) => softButton('md', selected ? 'solid' : 'quiet')}>
           {label}
         </DatePickerPreset>
       ))}
@@ -172,8 +170,8 @@ export function DatePresets({ presets }: { presets: { label: ReactNode; value: D
   )
 }
 
-/** A button under the calendar: 40 px, round in the pane's round corner. */
-export const FOOT = `h-10 flex-1 px-5 text-sm ${CAPSULE} ${SOFT}`
+/** A button under the calendar: Popover's, 40 px, round in the pane's round corner. (As classes, for UI SDK's own.) */
+export const FOOT = `${softButton('lg')} flex-1`
 
 /** The pane the calendar opens on, with its glass: DatePickerContent's props. */
 export const PANE = {
