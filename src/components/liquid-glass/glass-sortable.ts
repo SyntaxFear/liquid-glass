@@ -890,3 +890,6 @@ export function createSortable(does: () => SortableDoes): Sortable {
 
   return { join, element: (name) => lists.get(name)?.el, press, click, note, settle, check }
 }
+
+/** The same hand for a component that lays its things out itself (GlassEventCalendar): its numbers, the frame it moves on, the top layer, and what scrolls at an edge. */
+export { DOWN, PICTURE, RISE, SCROLL, START, drive, pull, raise, scrollersOf, still, toRest }
