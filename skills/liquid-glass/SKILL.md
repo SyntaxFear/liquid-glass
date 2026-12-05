@@ -141,6 +141,9 @@ One need, one component. They never overlap.
 | Keep up | The scrolling box of a chat or an assistant, with older messages to load and new ones to jump to | `GlassMessageScroller` | `message-scroller` |
 | Mark | A day between messages, where the unread ones begin, somebody who joined | `GlassMarker` | `marker` |
 | Attach | Files and pictures in a message, or over the field one is writing in | `GlassAttachment` | `attachment` |
+| Prompt | The message box of an assistant or a chat with files, tools or models | `GlassPromptInput` | `prompt-input` |
+| Inquire | A few questions one at a time: an assistant that has to know, an onboarding | `GlassQuestionnaire` | `questionnaire` |
+| Explain | An assistant's reasoning, tool calls and sources, and citations in its answer | `GlassTrace` | `trace` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -275,6 +278,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassMessageScroller` | `glass-message-scroller` | messages as children, the oldest first, with `GlassMarker sticky` between days; a height in `className`, `aria-label`, `onReachStart` (return a promise; leave it out when there is nothing older), `newLabel`, `jumpLabel`, `loadingLabel`, `edges`, `contentClassName`; `memo` your row in a long conversation |
 | `GlassMarker` | `glass-marker` | the words as children, `variant` (`line`, `plain`), `sticky` (each day in a `<section>`, or flat in a `GlassMessageScroller`), `tone`, `icon`, `action` with `GlassMarkerAction` |
 | `GlassAttachment` | `glass-attachment` | `file` (a `File` or `{ name, type, size }`), `src`, `alt`, `variant` (`tile`, `row`), `size`, `status` (`uploading`, `failed`), `progress` (0 to 1), `href` or `onClick`, `onRemove`, `onRetry`; in `GlassAttachmentGroup` (`layout="strip"` over a field, `size`, `lightbox`); one `GlassLightbox` around a conversation joins all its pictures |
+| `GlassPromptInput` | `glass-prompt-input` | `onSend({ text, files, mentions })` (a Promise keeps it busy; if it fails the text comes back), `running` / `onStop`, `accept` (without it no files), `maxFiles`, `maxSize`, `upload(file, { signal, onProgress })`, `commands`, `mentions` (options or a function), `voice` (`true`, or a function from a recording to words), `suggestions`, `storageKey`, `value` / `defaultValue` / `onValueChange` / `controller`, `labels`; in it `GlassPromptTool` (`icon`, `pressed`) and `GlassPromptModel` (`models`, `value`); alone `GlassPromptSuggestions` (`onSelect`) |
+| `GlassQuestionnaire` | `glass-questionnaire` | `questions` (`id`, `title`, `description`, `required`, `type`: `single` with `options` and `other`, `multiple`, `text`, `scale` with `min`, `max`, `minLabel`, `maxLabel`), `onComplete(answers)` (a Promise keeps it busy), `defaultAnswers`, `onAnswersChange`, `autoAdvance`, `summary`, `disabled`, `labels` |
+| `GlassTrace` | `glass-trace` | `steps` (`id`, `title`, `kind`: `think`, `search`, `read`, `tool`, or `icon`, `status`: `running`, `done`, `failed`, `duration` in ms, `detail`, `sources`), `running`, `duration`, `open` / `defaultOpen` / `onOpenChange`, `labels`; around an answer `GlassCitations` (`sources`: `title`, `url`, `site`, `icon`, `excerpt`) with `GlassCitation` (`n`, from 1) in the text and `GlassTraceSources` (`sources`, `max`) under it |
 
 Every prop, with its default, is in `references/components.md`.
 

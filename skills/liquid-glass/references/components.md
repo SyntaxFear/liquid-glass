@@ -8258,6 +8258,8 @@ export default function Demo() {
 | `onProblem` | `(problem: 'denied' \| 'missing' \| 'unsupported') => void` | — | Runs when it cannot listen. The pill says so in words, too. |
 | `constraints` | `MediaTrackConstraints` | — | What to ask of the microphone, as `getUserMedia` takes it: a device, no noise suppression. |
 | `mimeType` | `string` | — | The format to record in, where the browser can; otherwise its own. |
+| `variant` | `'glass' \| 'soft'` | `'glass'` | `soft` has no glass of its own: for inside something that is glass already, as in Prompt Input. |
+| `sendIcon` | `ReactNode` | — | What the button shows while it listens, instead of the arrow that sends. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px, as Button and Input. |
 | `disabled` | `boolean` | `false` | It cannot be used, and is dimmed. Turned off while it listens, it throws that away. |
 | `labels` | `Partial<GlassVoiceInputLabels>` | — | Its words, in the page's language: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`. |
@@ -21511,6 +21513,631 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 - With reduced motion things only fade. There is no glass in it, so it looks the same without WebGL2.
 
 Source: https://liquidglass.onemorethink.dev/docs/attachment
+
+# GlassPromptInput
+
+> The box one talks to an assistant from: one body of glass that grows with what is written and with the files that go with it. Its tools stand under the text, and its send button is Stop while an answer comes.
+
+```tsx
+import { useEffect, useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { GlobeIcon, Idea01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassPromptInput, GlassPromptModel, GlassPromptTool } from '@/components/liquid-glass/glass-prompt-input'
+
+const models = [
+  { value: 'fast', label: 'Fast', description: 'For most questions' },
+  { value: 'careful', label: 'Careful', description: 'Thinks longer, checks itself' },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Write: Enter sends, Shift+Enter begins a line, and the glass grows with the text. The answer takes three
+// seconds here, and until then the button is Stop. Files can be chosen, pasted, or dropped on the box, and the
+// name of the model opens the others. Behind it, only the Press demo's fine grid on the page's own colour: plain DOM, every cell draws its
+// own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [asked, setAsked] = useState('')
+  const [answering, setAnswering] = useState(false)
+  const [search, setSearch] = useState(true)
+  useEffect(() => {
+    if (!answering) return
+    const timer = setTimeout(() => setAnswering(false), 3000)
+    return () => clearTimeout(timer)
+  }, [answering])
+  return (
+    <div className="relative isolate grid min-h-[24rem] w-full max-w-xl grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto_1fr] gap-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="flex items-end justify-end">
+        {asked && <p className="line-clamp-4 max-w-[80%] rounded-[20px] bg-[#1e6ef4] px-4 py-2 text-[15px] leading-6 wrap-anywhere whitespace-pre-line text-white">{asked}</p>}
+      </div>
+      <GlassPromptInput
+        placeholder="Ask about your trip"
+        accept="image/*,.pdf"
+        maxFiles={5}
+        voice
+        running={answering}
+        onStop={() => setAnswering(false)}
+        onSend={({ text, files }) => {
+          setAsked(text || files.map(({ file }) => file.name).join(', '))
+          setAnswering(true)
+        }}
+      >
+        <GlassPromptTool icon={<HugeiconsIcon icon={GlobeIcon} />} pressed={search} onPressedChange={setSearch}>
+          Search
+        </GlassPromptTool>
+        <GlassPromptTool icon={<HugeiconsIcon icon={Idea01Icon} />} defaultPressed={false}>
+          Think
+        </GlassPromptTool>
+        <GlassPromptModel models={models} />
+      </GlassPromptInput>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- The message box of an assistant, with files, tools or a choice of models.
+- A chat in which people are mentioned (`mentions`) or commands are given (`commands`).
+
+**Not for**
+
+- A plain message with nothing around it: use Textarea with `submitShortcut="enter"`.
+- A long text in a form: use Textarea, or Rich Text Editor.
+- Looking for something or running a command of the app: use Search, or Command.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/prompt-input.json
+```
+
+> The behaviour of its parts (the field, the files that are chosen, dropped and pasted, the lists at the caret, the menu) comes from UI SDK's Textarea, File Input, Trigger Menu and Menu, so Prompt Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassPromptInput, GlassPromptModel, GlassPromptTool } from '@/components/liquid-glass/glass-prompt-input'
+
+<GlassPromptInput
+  placeholder="Ask anything"
+  accept="image/*,.pdf"
+  upload={upload}
+  voice
+  running={answering}
+  onStop={stop}
+  onSend={({ text, files }) => ask(text, files.map((one) => one.result))}
+>
+  <GlassPromptTool icon={<GlobeIcon />} pressed={search} onPressedChange={setSearch}>Search</GlassPromptTool>
+  <GlassPromptModel models={models} value={model} onValueChange={setModel} />
+</GlassPromptInput>
+```
+
+Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, so there Enter is a line and the button sends. What is sent leaves the box at once; return a Promise from `onSend` and the box is busy until it settles, and if it fails, the text and the files come back. One can go on writing meanwhile.
+
+`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload's, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser's own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.
+
+## Examples
+
+### What one might ask
+
+```tsx
+import { useState } from 'react'
+
+import { GlassPromptInput } from '@/components/liquid-glass/glass-prompt-input'
+
+const suggestions = [
+  { label: 'Three days in Svaneti', text: 'Plan three days in Svaneti for two people who like to walk, but not all day.' },
+  { label: 'What to pack for October', text: 'What should I pack for the mountains in October?' },
+  { label: 'Dinner for eight', text: 'Find a place in Tbilisi with a table for eight on Friday at ' },
+]
+
+// What one might ask, over the box for as long as it is empty. A press writes the whole of it, so that it can
+// still be changed, and the chips fold away; empty the box and they are back.
+export default function Demo() {
+  const [asked, setAsked] = useState('')
+  return (
+    <div className="flex min-h-[20rem] w-full max-w-xl flex-col items-start justify-center gap-5 text-neutral-900 dark:text-white">
+      <p className="px-1 text-[22px] leading-7 font-semibold text-balance">{asked ? 'And after that?' : 'Good evening, Yuki. Where to?'}</p>
+      <GlassPromptInput placeholder="Ask about your trip" suggestions={suggestions} onSend={({ text }) => setAsked(text)} />
+    </div>
+  )
+}
+```
+
+`suggestions` are chips over the box while it is empty. A press writes their text into it, so that it can still be changed. `GlassPromptSuggestions` is the same row alone, for a place of its own.
+
+### Commands and mentions
+
+```tsx
+import { useState } from 'react'
+
+import { GlassPromptInput, type GlassPromptCommand } from '@/components/liquid-glass/glass-prompt-input'
+
+const people = [
+  { value: 'ana', label: 'Ana Beridze', description: 'Mountain guide' },
+  { value: 'kofi', label: 'Kofi Mensah', description: 'Cook' },
+  { value: 'yuki', label: 'Yuki Tanaka', description: 'Photographer' },
+]
+
+// Type a slash at the start for what it can do, or an @ anywhere for who is coming: the list swells out of the
+// box and narrows as you go on. The arrow keys and Enter choose, Escape leaves the letter as it is. /plan is
+// written, /clear runs at once. What is sent says who was mentioned.
+export default function Demo() {
+  const [sent, setSent] = useState('')
+  const commands: GlassPromptCommand[] = [
+    { value: 'plan', label: '/plan', description: 'Make a plan, day by day' },
+    { value: 'pack', label: '/pack', description: 'What to take along' },
+    { value: 'clear', label: '/clear', description: 'Begin anew', onSelect: () => setSent('') },
+  ]
+  return (
+    <div className="flex min-h-[24rem] w-full max-w-md flex-col justify-end gap-3">
+      <p role="status" className="px-2 text-sm text-neutral-600 dark:text-neutral-400">
+        {sent}
+      </p>
+      <GlassPromptInput placeholder="Type / or @" commands={commands} mentions={people} onSend={({ text, mentions }) => setSent(`${text}${mentions.length ? ` (to ${mentions.join(' and ')})` : ''}`)} />
+    </div>
+  )
+}
+```
+
+A slash at the very start opens the `commands`, an @ after a space the `mentions`. A command is written into the text, or does something at once with `onSelect`. Mentions can be a function that fetches them; `onSend` has the `value` of everyone who is still in the text.
+
+### A draft for each conversation
+
+```tsx
+import { useState } from 'react'
+
+import { GlassPromptInput } from '@/components/liquid-glass/glass-prompt-input'
+import { GlassTabs } from '@/components/liquid-glass'
+
+const talks = ['Kazbek', 'Budget', 'Kofi']
+
+// Write something and go to another conversation: each has a draft of its own, kept in this browser under its
+// `storageKey`. Come back, or load the page again, and it is still there; sent, it is gone.
+export default function Demo() {
+  const [talk, setTalk] = useState('Kazbek')
+  return (
+    <div className="flex min-h-[16rem] w-full max-w-md flex-col items-center justify-end gap-6">
+      <GlassTabs aria-label="Conversation" options={talks.map((name) => ({ value: name, label: name }))} value={talk} onValueChange={setTalk} />
+      <GlassPromptInput placeholder={`Write in ${talk}`} storageKey={`liquid-glass-draft:${talk}`} />
+    </div>
+  )
+}
+```
+
+With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onSend` | `({ text, files, mentions }) => unknown` | — | Runs with what is sent; `files` are `{ file, result }`. A Promise keeps the box busy until it settles. |
+| `running` | `boolean` | — | An answer is on its way: nothing is sent, and the button is Stop. Default: while a Promise from `onSend` is. |
+| `onStop` | `() => void` | — | Runs when Stop is pressed. Without it the button only shows that it is busy. |
+| `children` | `ReactNode` | — | What stands in the row under the text: tools, a model, a GlassInputGroupButton of yours. |
+| `value / defaultValue / onValueChange` | `string / string / (text) => void` | — | The text, when it is yours to keep; the one it starts with; and each change. |
+| `controller` | `InputController` | — | From `createInputController()`: reads, writes and focuses the text from anywhere. |
+| `accept` | `string` | — | Which files may go with it, as on an input: `image/*,.pdf`, or `*` for any. Without it there are none. |
+| `maxFiles / maxSize` | `number` | — | How many files, and how large each may be, in bytes. One that is left out is named in the box, with the reason. |
+| `upload` | `(file, { signal, onProgress }) => Promise<Result>` | — | Sends one file as soon as it is there. What it returns is the file's `result`. |
+| `commands` | `GlassPromptCommand[]` | — | What a slash at the start offers: options with a `value`, a `label` and, if need be, a `text` to write or an `onSelect` to run. |
+| `mentions` | `GlassFieldOption[] \| (query, signal) => Promise` | — | Who or what an @ offers, or a function that fetches them. |
+| `voice` | `boolean \| (recording) => string \| Promise<string>` | `false` | A microphone: the browser's own hearing, where it has one, or a service of yours. |
+| `suggestions` | `(string \| { label, text, icon })[]` | — | Chips over the box while it is empty. |
+| `storageKey` | `string` | — | Keeps what is not sent yet in this browser, under this name. |
+| `rows / maxRows` | `number` | `1 / 8` | The lines it has room for while empty, and those it grows to. |
+| `side` | `'top' \| 'bottom'` | `'top'` | Where the lists open; they go over to the other side where there is no room. |
+| `disabled` | `boolean` | `false` | Nothing can be written or sent. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `labels` | `Partial<GlassPromptInputLabels>` | — | Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, and Voice Input's under `voice`. |
+| `className / boxClassName` | `string` | — | On the whole of it: its width, its place; and on the glass: its corners. |
+| `…` | `textarea props` | — | Every other prop goes to the native textarea: `placeholder`, `aria-label`, `autoFocus`, `maxLength`… |
+| `GlassPromptTool icon` | `ReactNode` | — | Its mark. On a box under 30rem it stands alone, and the word is read out. |
+| `GlassPromptTool pressed / defaultPressed / onPressedChange` | `boolean / boolean / (pressed) => void` | — | Whether it is on. Without all three it is a button for your `onClick`. |
+| `GlassPromptModel models` | `{ value, label, description, disabled }[]` | — | The models to choose from. |
+| `GlassPromptModel value / defaultValue / onValueChange` | `string` | — | The one that answers. By default it begins with the first. |
+| `GlassPromptModel label` | `string` | `'Model'` | What a screen reader says before its name. |
+| `GlassPromptSuggestions suggestions / onSelect` | `as above / (text) => void` | — | The chips alone, and what a press on one does. |
+| `GlassPromptSuggestions size` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Chips of 24, 28 or 32 px. |
+
+## Accessibility
+
+- A native `<textarea>`, named by its `aria-label` or its placeholder. The Enter that ends a word in Japanese, Chinese or Korean belongs to the word.
+- In an open list the arrow keys choose, Enter or Tab takes, and Escape shuts it and leaves what was written. With nothing that matches it shuts, and Enter sends.
+- Every control in the row is reached with Tab. Send and Stop are one button, so it keeps the focus as it changes.
+- A file that was left out and a list that did not come are said aloud, once.
+- With reduced motion the box takes its new size at once; without WebGL2 it is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/prompt-input
+
+# GlassQuestionnaire
+
+> A few questions, one at a time, on one card of glass. Press an answer or its number, and the next question slides in while the glass takes its size.
+
+```tsx
+import { GlassQuestionnaire, type GlassQuestion } from '@/components/liquid-glass/glass-questionnaire'
+
+const questions: GlassQuestion[] = [
+  {
+    id: 'who',
+    title: 'Who is coming along?',
+    required: true,
+    options: [
+      { value: 'one', label: 'Just me' },
+      { value: 'two', label: 'Two of us' },
+      { value: 'family', label: 'A family', description: 'Rooms next to each other, dinner at seven' },
+    ],
+    other: true,
+  },
+  {
+    id: 'likes',
+    type: 'multiple',
+    title: 'What should there be time for?',
+    description: 'As many as you like.',
+    options: [
+      { value: 'walks', label: 'Long walks' },
+      { value: 'food', label: 'Good food' },
+      { value: 'old', label: 'Old towns' },
+      { value: 'nothing', label: 'Nothing at all' },
+    ],
+  },
+  { id: 'pace', type: 'scale', title: 'How full should a day be?', minLabel: 'One thing', maxLabel: 'Every hour' },
+  { id: 'more', type: 'text', title: 'Anything we should know?', placeholder: 'A knee, a birthday, a fear of boats' },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+/** Sends the answers. Yours asks a server. */
+const send = () => new Promise((done) => setTimeout(done, 1200))
+
+// Press an answer, or its number once you have pressed the card: the question slides away, and the glass
+// takes the size of the next one. Where several can be chosen, Next or Enter goes on. At the end all the
+// answers stand on the card; press one to change it, and Next brings you back. Behind it, only the Press
+// demo's fine grid on the page's own colour: plain DOM, every cell draws its own top and left line,
+// fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex min-h-[26rem] w-full max-w-xl items-start justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassQuestionnaire aria-label="About your trip" questions={questions} onComplete={send} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- An assistant that has to know something before it goes on.
+- Three to six questions on somebody's first day: what they came for, how they like it.
+
+**Not for**
+
+- What people fill in from papers, or go back and forth in: use Form.
+- The steps of a longer task, with fields of your own in them: use Stepper.
+- One yes or no: use Popconfirm, or Dialog.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/questionnaire.json
+```
+
+> The behaviour of the choices and the field (one tab stop and the arrow keys, the boxes, the ARIA) comes from UI SDK's Radio Group, Checkbox Group and Textarea, so Questionnaire needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassQuestionnaire } from '@/components/liquid-glass/glass-questionnaire'
+
+<GlassQuestionnaire
+  aria-label="About your trip"
+  questions={[
+    { id: 'who', title: 'Who is coming?', required: true, other: true, options: [{ value: 'one', label: 'Just me' }, { value: 'two', label: 'Two of us' }] },
+    { id: 'likes', type: 'multiple', title: 'What do you like?', options: [{ value: 'walks', label: 'Long walks' }, { value: 'food', label: 'Good food' }] },
+    { id: 'pace', type: 'scale', title: 'How full should a day be?', minLabel: 'Slow', maxLabel: 'Full' },
+    { id: 'more', type: 'text', title: 'Anything else?' },
+  ]}
+  onComplete={(answers) => plan(answers)} // { who: 'two', likes: ['food'], pace: 3, more: null }
+/>
+```
+
+The answers are an object with one entry for each question, by its `id`: the option's value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.
+
+## Examples
+
+### One question in a conversation
+
+```tsx
+import { useState } from 'react'
+
+import { GlassQuestionnaire, type GlassAnswers, type GlassQuestion } from '@/components/liquid-glass/glass-questionnaire'
+
+const question: GlassQuestion = {
+  id: 'when',
+  title: 'Which weekend do you mean?',
+  description: 'The jeep is free on two of them.',
+  options: [
+    { value: 'the 10th', label: '10 and 11 April' },
+    { value: 'the 24th', label: '24 and 25 April', description: 'Snow is likely above 2,000 m' },
+  ],
+  other: true,
+}
+
+// An assistant that needs to know one thing before it goes on. With one question there is no progress and
+// no list of answers at the end: choose, and Done sends it. Skip is an answer too (`null`). The card stays
+// as a record of what was said, and the assistant goes on under it.
+export default function Demo() {
+  const [answers, setAnswers] = useState<GlassAnswers>()
+  return (
+    <div className="flex min-h-[28rem] w-full max-w-[28rem] flex-col gap-4 text-[15px] leading-5.5 text-neutral-900 dark:text-white">
+      <p className="max-w-[85%] self-end rounded-[20px] bg-[#1e6ef4] px-4 py-2.5 text-white">Book the jeep for the weekend in April</p>
+      <GlassQuestionnaire aria-label="One question" questions={[question]} labels={{ summary: 'You said', skipped: 'Either is fine' }} onComplete={setAnswers} />
+      {answers && <p className="px-2 transition-opacity duration-200 starting:opacity-0">{answers.when ? `Booked for ${answers.when}. Ana drives, and leaves at six.` : 'I took the 10th: the road is dry by then.'}</p>}
+    </div>
+  )
+}
+```
+
+With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `questions` | `GlassQuestion[]` | — | The questions, in order. Each has an `id`, a `title`, and what its `type` needs. |
+| `onComplete` | `(answers) => unknown` | — | Runs with every answer, by the `id` of its question. A Promise keeps the button busy; if it fails, it can be pressed again. |
+| `defaultAnswers` | `GlassAnswers` | — | The answers it starts with. |
+| `onAnswersChange` | `(answers) => void` | — | Runs with all the answers so far each time one changes: to save them half-way. |
+| `autoAdvance` | `boolean` | `true` | A press on an answer, or its number, goes on where only one can be chosen. |
+| `summary` | `boolean` | — | All the answers after the last question, before they are sent; a press on one goes back to it. Default: where there is more than one question. |
+| `disabled` | `boolean` | `false` | It cannot be answered any more, and is dimmed. |
+| `labels` | `Partial<GlassQuestionnaireLabels>` | — | Its words, in the page's language: `next`, `back`, `skip`, `done`, `other`, `progress`, `summary`, `change`, `skipped`, `busy`, `failed`. |
+| `className` | `string` | — | On the card: its width (28rem at most), its corners (`rounded-*`). |
+| `question type` | `'single' \| 'multiple' \| 'text' \| 'scale'` | `'single'` | One of the options, any number of them, a text, or a number on a scale. |
+| `question title / description` | `ReactNode` | — | The question, and why it is asked. |
+| `question required` | `boolean` | `false` | It cannot be skipped. |
+| `question options` | `GlassQuestionOption[]` | — | `single` and `multiple`: each with a `value`, a `label` and, if need be, a `description` or `disabled`. |
+| `question other` | `boolean` | `false` | One more choice, with a field in it for an answer of one's own. |
+| `question placeholder` | `string` | — | `text`: what stands in the empty field. |
+| `question min / max` | `number` | `1 / 5` | `scale`: the first and the last number, eleven of them at most. |
+| `question minLabel / maxLabel` | `string` | — | `scale`: what the ends of it mean. |
+
+## Accessibility
+
+- While the focus is in the card, 1 to 9 choose, and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
+- The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.
+- The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
+- With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.
+
+Source: https://liquidglass.onemorethink.dev/docs/questionnaire
+
+# GlassTrace
+
+> What an assistant did on the way to its answer: what it thought, looked for, read and ran. It is open while it works, and folds into one line when it is done.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassTrace, type GlassSource, type GlassTraceStep } from '@/components/liquid-glass/glass-trace'
+
+const sources: GlassSource[] = [
+  { title: 'State of the Georgian Military Road', url: 'https://example.com/georoad', site: 'georoad.ge' },
+  { title: 'Forecast for Gudauri and Stepantsminda', url: 'https://example.com/meteo', site: 'meteo.gov.ge' },
+  { title: 'Kazbek in October, a week by week guide', url: 'https://example.com/caucasus', site: 'caucasus-trekking.com' },
+]
+const thoughts = 'They want to drive up on Friday. That is late in October, so the pass may already be icy in the morning. I should look at the road first, then at the weather, and only then say when to leave.'
+
+/** What happens, and when it is over (ms after the question). Yours comes from the model. */
+const script: { from: number; to: number; running: string; step: GlassTraceStep }[] = [
+  { from: 0, to: 3600, running: 'Thinking about the pass', step: { id: 'think', kind: 'think', title: 'Thought about the pass', detail: thoughts } },
+  { from: 3600, to: 6000, running: 'Looking for the state of the road', step: { id: 'road', kind: 'search', title: 'Looked for the state of the road', sources } },
+  { from: 6000, to: 8000, running: 'Reading 3 pages', step: { id: 'read', kind: 'read', title: 'Read 3 pages' } },
+]
+const END = 8000
+
+// It runs once by itself: the thoughts are written, the pages are found, and when the answer comes it all
+// folds into one line. Press that line, or a step in it, to look again. Touch it while it runs, and it stays
+// open at the end. "Ask again" plays it anew.
+export default function Demo() {
+  const [turn, setTurn] = useState(0)
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    const from = performance.now()
+    const timer = setInterval(() => {
+      const now = performance.now() - from
+      setAt(now)
+      if (now > END) clearInterval(timer)
+    }, 100)
+    return () => clearInterval(timer)
+  }, [turn])
+  const steps = script
+    .filter(({ from }) => at >= from)
+    .map(({ from, to, running, step }): GlassTraceStep => {
+      if (at >= to) return step
+      const words = thoughts.split(' ')
+      return { ...step, title: running, status: 'running', sources: undefined, detail: step.detail && words.slice(0, Math.ceil((words.length * (at - from)) / (to - from - 600))).join(' ') }
+    })
+  return (
+    <div className="flex min-h-[24rem] w-full max-w-md flex-col items-start gap-4 text-[15px] leading-6 text-neutral-900 dark:text-white">
+      <p className="self-end rounded-[20px] bg-[#1e6ef4] px-4 py-2 text-white">Can we drive to Kazbek on Friday?</p>
+      <GlassTrace key={turn} running={at < END} steps={steps} />
+      {at >= END && (
+        <div className="flex flex-col items-start gap-5 transition-opacity duration-300 starting:opacity-0">
+          <p>Yes, but not early. The road is open, and the pass is below zero until nine. Leave Tbilisi at eight and you cross it in the sun.</p>
+          <GlassButton
+            size="sm"
+            onClick={() => {
+              setAt(0)
+              setTurn(turn + 1)
+            }}
+          >
+            Ask again
+          </GlassButton>
+        </div>
+      )}
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Over the answer of an assistant that thinks, searches or uses tools.
+- Numbers in an answer that lead to the pages it stands on (`GlassCitation`).
+
+**Not for**
+
+- The history of an order or a page: use Timeline.
+- The steps somebody has to take themselves: use Stepper.
+- A wait with nothing to tell about it: use Spinner, or the dots of Message.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/trace.json
+```
+
+> The folding is Collapsible's and the card Hover Card's, which stand on UI SDK, so Trace needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTrace } from '@/components/liquid-glass/glass-trace'
+
+<GlassTrace
+  running={busy}
+  steps={[
+    { id: 'think', kind: 'think', title: 'Thought about the pass', duration: 4000, detail: thoughts },
+    { id: 'road', kind: 'search', title: 'Searched for the road', duration: 3000, sources },
+    { id: 'files', kind: 'read', title: 'Reading 3 files', status: 'running' },
+  ]}
+/>
+```
+
+A light runs over the step that is at work, and its `detail` is open: thoughts can be read as they are written, the last nine lines of them. When the step is done its detail folds, and when all of it is done so does the whole. Whatever somebody has touched stays as they left it. The time is counted by itself while it runs on the page; for an answer from before, give it the `duration` in milliseconds. Write the `title` for the state it is in: Searching, then Searched.
+
+## Examples
+
+### Numbers in the answer
+
+```tsx
+import type { ReactNode } from 'react'
+
+import { GlassCitation, GlassCitations, GlassTraceSources, type GlassSource } from '@/components/liquid-glass/glass-trace'
+
+/** Yours is an `<img>` of the page's favicon. */
+const icon = (letter: string, colour: string): ReactNode => <span className={`grid size-full place-items-center text-[10px] leading-none font-bold text-white ${colour}`}>{letter}</span>
+
+const sources: GlassSource[] = [
+  { title: 'State of the Georgian Military Road', url: 'https://example.com/georoad', site: 'georoad.ge', icon: icon('G', 'bg-red-700'), excerpt: 'Jvari pass: open for all vehicles. Winter tyres are required above Pasanauri from the first of November.' },
+  { title: 'Forecast for Gudauri and Stepantsminda', url: 'https://example.com/meteo', site: 'meteo.gov.ge', icon: icon('M', 'bg-sky-700'), excerpt: 'Friday: clear, −2° at sunrise, 9° at noon. Light wind from the north.' },
+  { title: 'Kazbek in October, a week by week guide', url: 'https://example.com/caucasus', icon: icon('C', 'bg-emerald-700'), excerpt: 'The last week is quiet: the huts are shut, the village is not. Bring something warm for the evening.' },
+]
+
+// Rest the pointer on a number: a card says what stands on that page, and goes along to the next number, or
+// to the chips under the answer. A press opens the page. From the keyboard, Tab does the same.
+export default function Demo() {
+  return (
+    <div className="flex min-h-[24rem] w-full max-w-md flex-col gap-4 text-[15px] leading-6 text-neutral-900 dark:text-white">
+      <GlassCitations sources={sources}>
+        <p>
+          Yes, but not early. The road is open <GlassCitation n={1} />, and the pass is below zero until nine <GlassCitation n={2} />. Leave Tbilisi at eight and you cross it in the sun. The huts are shut by then <GlassCitation n={3} />, so book a room in the village.
+        </p>
+        <GlassTraceSources />
+      </GlassCitations>
+    </div>
+  )
+}
+```
+
+Put `GlassCitations` around the answer with the pages it stands on. `GlassCitation n={1}` is a number in the text, a link that opens a card first, and all of them share that card. `GlassTraceSources` without `sources` lists the same pages with their numbers. `icon` is the place for a favicon.
+
+### What a tool was given
+
+```tsx
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+import { GlassTrace, type GlassTraceStep } from '@/components/liquid-glass/glass-trace'
+
+const call = JSON.stringify({ from: 'Tbilisi', to: 'Stepantsminda', date: '2026-10-30', seats: 3 }, null, 2)
+
+const steps: GlassTraceStep[] = [
+  { id: 'think', kind: 'think', title: 'Thought about who drives', duration: 2100, detail: 'Three people and skis: the small car will not do. A van from the station, or a jeep with a driver.' },
+  { id: 'vans', kind: 'tool', title: 'find_vans', status: 'failed', duration: 5000, detail: 'The timetable did not answer within 5 seconds.' },
+  { id: 'jeeps', kind: 'tool', title: 'find_jeeps', duration: 840, detail: <GlassCodeBlock size="sm" lang="json" code={call} /> },
+  { id: 'compare', title: 'Compared 4 offers', duration: 3300 },
+]
+
+// What an assistant ran, after the fact, with `defaultOpen`: nothing folds by itself. Press a step for what is
+// in it: a thought, or what a tool was given. The one that failed says why without being asked.
+export default function Demo() {
+  return (
+    <div className="flex min-h-[24rem] w-full max-w-md flex-col gap-4 text-[15px] leading-6 text-neutral-900 dark:text-white">
+      <GlassTrace defaultOpen steps={steps} duration={11240} />
+      <p>Nino has a jeep with room for three and the skis: 180 ₾ there and back.</p>
+    </div>
+  )
+}
+```
+
+`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassTrace steps` | `GlassTraceStep[]` | — | What was done, in order. |
+| `GlassTrace running` | `boolean` | — | It is still at work. Default: while one of the steps is. |
+| `GlassTrace duration` | `number` | — | How long all of it took, in ms. Left out, it is counted while it runs on the page. |
+| `GlassTrace open / onOpenChange` | `boolean / (open) => void` | — | Whether the steps show, when that is yours to keep; and each change, by hand or by itself. |
+| `GlassTrace defaultOpen` | `boolean` | — | Whether they show at first; it then stays so until it is pressed. Default: open while it works. |
+| `GlassTrace locale` | `string` | — | The language of the time. Default: the page's. |
+| `GlassTrace labels` | `Partial<GlassTraceLabels>` | — | Its words, in the page's language: `working`, `worked(time)`, `steps(count)`, `failed`. |
+| `step title` | `ReactNode` | — | What it did, or is doing. |
+| `step kind / icon` | `'think' \| 'search' \| 'read' \| 'tool' / ReactNode` | — | Its mark, or one of yours. Default a dot. |
+| `step status` | `'running' \| 'done' \| 'failed'` | `'done'` | How it stands. |
+| `step duration` | `number` | — | How long it took, in ms. Left out, it is counted while it runs. |
+| `step detail` | `ReactNode` | — | More of it, folded under its line. |
+| `step sources` | `GlassSource[]` | — | The pages it found, as chips under its line. |
+| `GlassCitations sources` | `GlassSource[]` | — | The pages behind an answer: `title`, `url` and, if you have them, `site`, `icon`, `excerpt`. The first is number 1. |
+| `GlassCitation n` | `number` | — | Which of them, from 1. Before its page has come it is a number alone. |
+| `GlassCitation label` | `string` | `'Source'` | What a screen reader says before the number. |
+| `GlassTraceSources sources` | `GlassSource[]` | — | The pages. Default: those of the GlassCitations around it. |
+| `GlassTraceSources max / moreLabel` | `number / (count) => string` | `6` | How many show before the rest is asked for, and what the button for the rest says. |
+| `GlassTraceSources label` | `string` | `'Sources'` | What a screen reader calls the list. |
+
+## Accessibility
+
+- Each line that opens is a button that says whether it is open. The steps are an ordered list, and one that failed says so in a word, not by its colour alone.
+- A screen reader is told what the assistant is at, step by step, and not the seconds.
+- A citation is a link named "Source 2: …". Its card opens for the keyboard too; on a touch screen the link just works, and the list under the answer has the same pages.
+- With reduced motion no light runs, and what opens is there at once.
+
+Source: https://liquidglass.onemorethink.dev/docs/trace
 
 # GlassCollapsible
 
