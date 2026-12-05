@@ -4082,6 +4082,1005 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 
 Source: https://liquidglass.onemorethink.dev/docs/table
 
+# GlassItem
+
+> One row of anything: a setting, a file, a person. What it is, a line about it, and what can be done with it, under a swipe or in a menu.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Archive02Icon, Delete02Icon, Mail01Icon, MailOpenIcon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+
+const all = [
+  { id: 'ana', name: 'Ana Beridze', text: 'The jeep leaves at six', at: '9:41', unread: true },
+  { id: 'kwame', name: 'Kwame Mensah', text: 'Two beds in the hut are ours', at: '8:12', unread: true },
+  { id: 'yuki', name: 'Yuki Tanaka', text: 'I have the map and a torch', at: 'Tue', unread: false },
+  { id: 'mateo', name: 'Mateo Silva', text: 'Who is bringing the stove?', at: 'Mon', unread: false },
+]
+
+// Press a row to read it. The three dots hold what can be done with it: delete one from there with the
+// keyboard, and the next row has the focus. On a phone the dots are not there: draw a row aside for
+// the same things as buttons, or all the way to archive it.
+export default function Demo() {
+  const [messages, setMessages] = useState(all)
+  const [open, setOpen] = useState<string>()
+  const mark = (id: string, unread: boolean) => setMessages((rows) => rows.map((row) => (row.id === id ? { ...row, unread } : row)))
+  const take = (id: string) => setMessages((rows) => rows.filter((row) => row.id !== id))
+  return (
+    <div className="flex min-h-[19rem] w-full max-w-md items-center">
+      {messages.length ? (
+        <GlassItemGroup aria-label="Messages">
+          {messages.map(({ id, name, text, at, unread }) => (
+            <GlassItem
+              key={id}
+              media={<GlassAvatar name={name} size="lg" />}
+              title={name}
+              description={<span className="block truncate">{text}</span>}
+              meta={
+                <>
+                  {unread && <span role="img" aria-label="Unread" className="size-2 rounded-full bg-[#0088ff]" />}
+                  {at}
+                </>
+              }
+              selected={id === open}
+              onClick={() => {
+                setOpen(id)
+                mark(id, false)
+              }}
+              swipeActions={[
+                { label: 'Archive', icon: <HugeiconsIcon icon={Archive02Icon} />, tone: 'blue', removes: true, onSelect: () => take(id) },
+                { label: 'Delete', icon: <HugeiconsIcon icon={Delete02Icon} />, tone: 'red', onSelect: () => take(id) },
+                { label: unread ? 'Mark as read' : 'Mark as unread', icon: <HugeiconsIcon icon={unread ? MailOpenIcon : Mail01Icon} />, onSelect: () => mark(id, !unread) },
+              ]}
+            />
+          ))}
+        </GlassItemGroup>
+      ) : (
+        <GlassEmptyState size="sm" kind="done" title="All read" className="w-full text-neutral-900 dark:text-white" actions={<GlassEmptyStateAction onClick={() => setMessages(all)}>Bring them back</GlassEmptyStateAction>} />
+      )}
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Lists of things one opens or acts on: messages, files, people.
+- Rows of settings that lead somewhere, with their value at the end.
+- One thing in a card: who sent it, what was attached.
+
+**Not for**
+
+- The same facts about many things, to compare: use Table.
+- A setting that is changed in the row: use Field with `orientation="horizontal"`.
+- Choosing from a list: use Listbox. Putting it in order: use Sortable List.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
+```
+
+> The menu behind the three dots is a GlassMenu, so Item needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such row, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+
+<GlassItemGroup aria-label="Messages">
+  {messages.map((m) => (
+    <GlassItem
+      key={m.id}
+      media={<GlassAvatar name={m.from} size="lg" />}
+      title={m.from}
+      description={m.text}
+      meta={m.time}
+      href={`/messages/${m.id}`}
+      swipeActions={[
+        { label: 'Delete', icon: <TrashIcon />, tone: 'red', onSelect: () => remove(m.id) },
+        { label: 'Pin', icon: <PinIcon />, onSelect: () => pin(m.id) },
+      ]}
+    />
+  ))}
+</GlassItemGroup>
+
+<GlassItem title="Offline maps" actions={<GlassItemAction onClick={get}>Download</GlassItemAction>} />
+```
+
+With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.
+
+`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. One that is `red`, or `removes`, takes the row along: it goes off to the side and its place folds, and then `onSelect` runs. Take it out of your list there; a row that is still in it (you ask first, or the server said no) comes back.
+
+Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.
+
+## Examples
+
+### On a card of glass
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight01Icon, CreditCardIcon, LanguageCircleIcon, MapsIcon, Notification02Icon } from '@hugeicons/core-free-icons'
+
+import { GlassCard } from '@/components/liquid-glass'
+import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+
+const More = () => <HugeiconsIcon icon={ArrowRight01Icon} className="opacity-60 rtl:-scale-x-100" />
+
+// Settings on a card of glass over a picture: `variant="bare"` puts nothing under the rows, and they
+// take the card's corners. Three rows are links. The last is only read: its button has a press of its
+// own, and lights the glass where it is pressed, as the rows do.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center overflow-clip rounded-[28px] bg-[#cfe6f5] px-4 dark:bg-[#12324a]">
+      <span aria-hidden className="absolute -bottom-24 -left-10 -z-10 size-72 rounded-full bg-[#3f8f7a] dark:bg-[#1d5a4b]" />
+      <span aria-hidden className="absolute -right-16 -bottom-28 -z-10 size-96 rounded-full bg-[#2f7468] dark:bg-[#174438]" />
+      <span aria-hidden className="absolute top-10 right-20 -z-10 size-16 rounded-full bg-[#ffb03a]" />
+      <GlassCard className="w-full max-w-sm">
+        <GlassItemGroup variant="bare" aria-label="Settings">
+          <GlassItem href="#language" media={<HugeiconsIcon icon={LanguageCircleIcon} />} title="Language" meta={<>Português<More /></>} />
+          <GlassItem href="#news" media={<HugeiconsIcon icon={Notification02Icon} />} title="News" description="Ferries, weather, gate changes" meta={<More />} />
+          <GlassItem href="#card" media={<HugeiconsIcon icon={CreditCardIcon} />} title="Paid with" meta={<>Visa 4821<More /></>} />
+          <GlassItem media={<HugeiconsIcon icon={MapsIcon} />} title="Offline map" description="All nine islands" actions={<GlassItemAction>Download</GlassItemAction>} />
+        </GlassItemGroup>
+      </GlassCard>
+    </div>
+  )
+}
+```
+
+`variant="bare"` puts nothing under the rows, and they take the corners of the card around them. The rows have no glass of their own: a press lights the card where it lands.
+
+### Sizes, and rows that are only read
+
+```tsx
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+import { GlassFileThumb } from '@/components/liquid-glass/glass-file'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+
+// The three sizes, from the top: `sm`, `md`, `lg`. The rows are read here, not pressed: a file that is
+// shared has a button to copy its link, one on its way a bar under its words, and one that nobody may
+// open is `disabled`.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <GlassItemGroup size="sm" aria-label="Codes">
+        <GlassItem title="Gate" meta="B14" />
+        <GlassItem title="Booking" meta="NX-4821" actions={<GlassCopyButton variant="soft" size="sm" iconOnly value="NX-4821" label="Copy the booking" />} />
+      </GlassItemGroup>
+      <GlassItemGroup aria-label="Files">
+        <GlassItem media={<GlassFileThumb file={{ name: 'Tickets.pdf' }} />} title="Tickets.pdf" description="2 pages, 340 KB" actions={<GlassCopyButton variant="soft" size="md" value="https://tide.app/f/7QK2" label="Copy link" />} />
+        <GlassItem media={<GlassFileThumb file={{ name: 'Harbour at night.mov' }} />} title="Harbour at night.mov" meta="64%">
+          <Progress size="sm" value={64} label="" ariaLabel="Harbour at night.mov" showValue={false} />
+        </GlassItem>
+        <GlassItem disabled media={<GlassFileThumb file={{ name: 'Passport.jpg' }} />} title="Passport.jpg" description="Only Lucía can open it" meta="1.2 MB" />
+      </GlassItemGroup>
+      <GlassItemGroup size="lg" aria-label="Next">
+        <GlassItem href="#ferry" title="Ferry to Cacilhas" description="Every twenty minutes, from pier two" meta="14:20" />
+      </GlassItemGroup>
+    </div>
+  )
+}
+```
+
+A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | What it is: the name of the row. |
+| `description` | `ReactNode` | — | A quieter line under the title. |
+| `media` | `ReactNode` | — | Before the words: an icon, a GlassAvatar, a GlassFileThumb. |
+| `meta` | `ReactNode` | — | At the end, quiet: a time, a size, the value of a setting. |
+| `actions` | `ReactNode` | — | Controls at the end with a press of their own. |
+| `href` | `string` | — | Where the row leads: it is a link. `target` and `rel` go with it. |
+| `onClick` | `(event) => void` | — | Runs when the row is pressed; without `href` it is a button. |
+| `asChild` | `boolean` | `false` | Puts the press on the single child element, empty (a router's link). |
+| `children` | `ReactNode` | — | Under the words: a bar, a row of chips. With `asChild`, the element that is pressed. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's. |
+| `selected` | `boolean` | — | It is the one chosen: a wash of blue, and a screen reader says so of a link or a button. |
+| `disabled` | `boolean` | `false` | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. |
+| `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too); `removes` takes the row away first, by default when it is red. |
+| `moreLabel` | `string` | `'More'` | What a screen reader says for the menu's button, before the title. |
+| `className` | `string` | — | On the row: its room (`px-*`), its ground (`bg-*`), its corners. |
+| `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `GlassItemGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of its rows, where they give none. |
+| `GlassItemAction` | `button props` | — | A small button for `actions`: a soft pill, or your own element with `asChild`. |
+| `…` | `div / ul props` | — | Every other native prop goes to the row, or to the list. |
+
+## Accessibility
+
+- A group is a list: give it an `aria-label`, or `aria-labelledby` with the heading over it.
+- The link or the button is named by the title alone, and described by the description and the meta. Actions are stops of their own.
+- Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.
+- When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.
+- With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the menu is a plain frosted list.
+
+Source: https://liquidglass.onemorethink.dev/docs/item
+
+# GlassTimeline
+
+> What happened, in order, along a line: a dot, an icon or a face for every event, and the time as people say it.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { DeliveryTruck01Icon, Home03Icon, PackageIcon, ShoppingBasket01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+
+const HOUR = 36e5
+const now = Date.now()
+
+const steps = [
+  { id: 'ordered', title: 'Ordered', time: now - 52 * HOUR, icon: <HugeiconsIcon icon={ShoppingBasket01Icon} /> },
+  { id: 'packed', title: 'Packed', time: now - 26 * HOUR, icon: <HugeiconsIcon icon={PackageIcon} />, body: 'Two boxes, 4 kg' },
+  { id: 'way', title: 'On the way', time: now - 2 * HOUR, icon: <HugeiconsIcon icon={DeliveryTruck01Icon} />, body: 'With Tomasz, three stops before you', active: true },
+  { id: 'door', title: 'At your door', timeLabel: 'Today, around five', icon: <HugeiconsIcon icon={Home03Icon} /> },
+]
+
+// The line is drawn as far as the step it stands at, once, when that comes into view. The times are said
+// as people say them, and keep up; rest the pointer on one for the whole date. Tab reaches the list, and
+// the arrow keys go from one event to the next.
+export default function Demo() {
+  return <GlassTimeline aria-label="Order 4118" items={steps} className="max-w-sm text-neutral-900 dark:text-white" />
+}
+```
+
+**Use it for**
+
+- An order on its way, a plan with a today in it.
+- The history of a page, a booking, a person: who did what, and when.
+
+**Not for**
+
+- Steps the visitor goes through: use Stepper.
+- How far one task has come: use Progress.
+- Rows to open and act on: use Item.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/timeline.json
+```
+
+> The behaviour (one tab stop, the arrow keys from event to event and the ARIA) comes from UI SDK's Timeline, so Timeline needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+
+<GlassTimeline
+  aria-label="Order 4118"
+  items={[
+    { id: 'packed', title: 'Packed', time: '2026-12-21T09:12', body: 'Two boxes, 4 kg' },
+    { id: 'way', title: 'On the way', time: '2026-12-24T06:30Z', active: true },
+    { id: 'door', title: 'At your door', timeLabel: 'Around five' },
+  ]}
+/>
+
+<GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />
+```
+
+`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is the `title` of the word. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
+
+One event may be `active`: it is filled, the ones before it have been, and the ones after it step back. The line is drawn to it once, when it comes into view, and goes on from there when another one is.
+
+The first event is the oldest. For a list with the newest on top say `reversed`: the line then comes up from the end.
+
+## Examples
+
+### By day, and more of them
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+
+const HOUR = 36e5
+const now = Date.now()
+const By = ({ name, did }: { name: string; did: string }) => (
+  <>
+    {name} <span className="font-normal opacity-70">{did}</span>
+  </>
+)
+const event = (id: string, name: string, did: string, hours: number, body?: string) => ({ id, title: <By name={name} did={did} />, time: now - hours * HOUR, icon: <GlassAvatar name={name} />, body })
+
+const pages = [
+  [event('1', 'Lena', 'moved the ferry to Friday', 0.4), event('2', 'Tariq', 'added a note', 3, 'The hut has no stove. Bring the small one.')],
+  [event('3', 'Mei', 'put in six photos', 25), event('4', 'Lena', 'made the plan', 29)],
+  [event('5', 'Tariq', 'asked who is coming', 98)],
+]
+const wait = () => new Promise((done) => setTimeout(done, 900))
+
+// The newest on top, under the names of their days, each with the hour. Load more: the button waits for
+// the answer, the older ones come in under the line, and after the last page the button is gone and the
+// first of what it brought has the focus.
+export default function Demo() {
+  const [shown, setShown] = useState(1)
+  const more = async () => {
+    await wait()
+    setShown((count) => count + 1)
+  }
+  return (
+    <div className="flex min-h-[26rem] w-full max-w-md">
+      <GlassTimeline reversed groupByDay aria-label="What changed" items={pages.slice(0, shown).flat()} onLoadMore={shown < pages.length ? more : undefined} className="text-neutral-900 dark:text-white" />
+    </div>
+  )
+}
+```
+
+`groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.
+
+### Side by side
+
+```tsx
+import { useState } from 'react'
+
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+import { GlassButton } from '@/components/liquid-glass'
+
+const stages = [
+  { id: 'plan', title: 'Drawn', timeLabel: 'March', body: 'Four floors, one garden' },
+  { id: 'ground', title: 'Ground broken', timeLabel: 'May' },
+  { id: 'frame', title: 'Frame up', timeLabel: 'August', body: 'Larch from Tusheti' },
+  { id: 'roof', title: 'Roof on', timeLabel: 'October' },
+  { id: 'keys', title: 'Keys', timeLabel: 'December', body: 'Ten families move in' },
+]
+
+// Side by side, in a row that scrolls where it does not fit and fades out where there is more. Press
+// Next: the line goes on from where it is, and the dot turns as it gets there.
+export default function Demo() {
+  const [at, setAt] = useState(1)
+  return (
+    <div className="flex w-full max-w-2xl flex-col items-start gap-6">
+      <GlassTimeline orientation="horizontal" size="sm" aria-label="The house" items={stages.map((stage, i) => ({ ...stage, active: i === at }))} className="text-neutral-900 dark:text-white" />
+      <GlassButton size="sm" onClick={() => setAt((at + 1) % stages.length)}>
+        {at === stages.length - 1 ? 'From the start' : 'Next'}
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+`orientation="horizontal"` sets the events in a row. Where it does not fit it scrolls, fades out at the side where there is more, and brings the active event into sight.
+
+### On both sides of the line
+
+```tsx
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+
+const years = [
+  { id: '1902', title: 'A ferry, once a day', timeLabel: '1902', body: 'Forty seats, and goats went free.' },
+  { id: '1934', title: 'The lighthouse', timeLabel: '1934', body: 'Seen from nineteen miles. Its keeper, Irakli Lomidze, wrote down every ship.' },
+  { id: '1971', title: 'Electric light in every house', timeLabel: '1971' },
+  { id: '2009', title: 'The school opens again', timeLabel: '2009', body: 'With eleven children.' },
+  { id: '2026', title: 'Fifty-two children', timeLabel: 'This year', tone: 'blue' as const },
+]
+
+// `alternate` lets the events change sides of the line, in a place at least 640 px wide; in a narrower
+// one they stand under one another. `timeLabel` says when in words of your own.
+export default function Demo() {
+  return <GlassTimeline alternate aria-label="The island" items={years} className="max-w-2xl text-neutral-900 dark:text-white" />
+}
+```
+
+`alternate` lets the events change sides in a place at least 640 px wide. It goes by the width of the place, not of the window.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `GlassTimelineEvent[]` | — | The events, in order: `{ id, title, time?, timeLabel?, icon?, tone?, active?, body? }`. |
+| `GlassTimelineEvent time` | `string \| number \| Date` | — | When. A day alone (`2026-12-24`) has no hour. |
+| `GlassTimelineEvent timeLabel` | `ReactNode` | — | What stands there in place of the time in words. |
+| `GlassTimelineEvent icon` | `ReactNode` | — | An icon or a GlassAvatar in place of the dot. |
+| `GlassTimelineEvent tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | — | The colour of the dot, or of the disc behind the icon. |
+| `GlassTimelineEvent active` | `boolean` | `false` | Where it all stands now. One at most. |
+| `GlassTimelineEvent body` | `ReactNode` | — | More about it, under the title. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | One under another, or side by side in a row that scrolls. |
+| `reversed` | `boolean` | `false` | The newest is first. |
+| `alternate` | `boolean` | `false` | The events change sides from 640 px on (down a column only). |
+| `groupByDay` | `boolean` | `false` | Under the name of their day: Today, Yesterday, the date (down a column only). |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Names of 13, 15 or 17 px, with discs of 24, 32 or 40. |
+| `onLoadMore` | `() => unknown` | — | There is more: a button under the list asks for it, and waits for a Promise. |
+| `loadMoreLabel` | `string` | `'Load more'` | What that button says. |
+| `locale` | `string` | — | The language of the times. Default: the page's (`<html lang>`). |
+| `className` | `string` | — | On the whole of it: its width, its margins. |
+| `…` | `div props` | — | Every other native prop. `aria-label` goes to the list. |
+
+## Accessibility
+
+- An ordered list, with a `<time>` in each event; by day, a list of lists named by their days. Give it an `aria-label`.
+- Tab reaches the list once, at the active event; ↑ and ↓ (← and → in a row) go from event to event, Home and End to the ends. Links and buttons in the events stay stops of their own.
+- The active event is announced as the current step. Say in words what else a colour or an icon says.
+- When the button for more goes, the first event it brought has the focus.
+- With reduced motion the line is simply there. It needs no WebGL2.
+
+Source: https://liquidglass.onemorethink.dev/docs/timeline
+
+# GlassDescriptionList
+
+> Names and their values: an order, a booking, a profile. In one, two or three columns, by the room there is.
+
+```tsx
+import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+
+// Names beside their values, a hairline between the rows. The booking and the address can be copied. The
+// time of arrival is not known yet: a value that is not there is a dash, and is read out as one.
+export default function Demo() {
+  return (
+    <GlassDescriptionList className="max-w-md">
+      <GlassDescriptionItem label="Booking" copy>
+        NX-4821
+      </GlassDescriptionItem>
+      <GlassDescriptionItem label="Guests">Ana Beridze, Kwame Mensah</GlassDescriptionItem>
+      <GlassDescriptionItem label="Nights">3, from Friday 9 January</GlassDescriptionItem>
+      <GlassDescriptionItem label="Arrives">{null}</GlassDescriptionItem>
+      <GlassDescriptionItem label="Address" copy="Rua dos Remédios 42, 1100-441 Lisbon">
+        Rua dos Remédios 42, Alfama
+      </GlassDescriptionItem>
+    </GlassDescriptionList>
+  )
+}
+```
+
+**Use it for**
+
+- The facts about one thing: what was ordered, who is coming, where to.
+- A profile or a setting that is read more often than changed.
+
+**Not for**
+
+- The same facts about many things: use Table.
+- A form to fill in: use Field.
+- Rows to press: use Item.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/description-list.json
+```
+
+> The button that copies is GlassCopyButton, so Description List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+
+<GlassDescriptionList>
+  <GlassDescriptionItem label="Booking" copy>NX-4821</GlassDescriptionItem>
+  <GlassDescriptionItem label="Guests">Ana, Kwame and Yuki</GlassDescriptionItem>
+  <GlassDescriptionItem label="Arrives">{arrives}</GlassDescriptionItem>
+</GlassDescriptionList>
+```
+
+In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. It goes by the width of the place, not of the window, and works before the script does.
+
+`copy` puts a button at the end of the value: `true` copies its text, a string copies that. A value that is `null` or empty is the dash of the list (`empty`) and has no button.
+
+## Examples
+
+### Up to three columns
+
+```tsx
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+
+// Three columns where there is room for them, two in a narrower place, one on a phone: make the window
+// smaller. In more than one column the names stand above. The note has a row for itself (`wide`).
+export default function Demo() {
+  return (
+    <GlassDescriptionList columns={3} className="max-w-3xl">
+      <GlassDescriptionItem label="Status">
+        <GlassChip size="sm" tone="green" dot>
+          Paid
+        </GlassChip>
+      </GlassDescriptionItem>
+      <GlassDescriptionItem label="Total">$1,480.00</GlassDescriptionItem>
+      <GlassDescriptionItem label="Paid with">Visa 4821</GlassDescriptionItem>
+      <GlassDescriptionItem label="Guest">Mateo Silva</GlassDescriptionItem>
+      <GlassDescriptionItem label="Email" copy>
+        mateo@tide.app
+      </GlassDescriptionItem>
+      <GlassDescriptionItem label="Phone" />
+      <GlassDescriptionItem label="Note" wide>
+        Two of us eat no meat, and one is afraid of dogs. We come with the last ferry on Friday, so please leave the key with the neighbour.
+      </GlassDescriptionItem>
+    </GlassDescriptionList>
+  )
+}
+```
+
+An item with `wide` has the whole row, for a note or an address. Values may be anything: a chip, a link, a row of avatars.
+
+### Values that change
+
+```tsx
+import { useState } from 'react'
+
+import { GlassCard } from '@/components/liquid-glass'
+import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+import { GlassItemAction } from '@/components/liquid-glass/glass-item'
+
+/** Stands in for a request to your server. */
+const save = () => new Promise<void>((done) => setTimeout(done, 700))
+
+// A profile on a card of glass. Press the name or the town: it becomes a field where it stands, and no
+// row grows. The plan changes somewhere else, so it has a button at its end.
+export default function Demo() {
+  const [plan, setPlan] = useState('Solo')
+  return (
+    <div className="relative isolate flex h-[20rem] w-full max-w-xl items-center justify-center overflow-clip rounded-[28px] bg-[#f3d9c4] px-4 dark:bg-[#3a2a20]">
+      <span aria-hidden className="absolute -top-16 -left-12 -z-10 size-64 rounded-full bg-[#e8836b] dark:bg-[#7d3f31]" />
+      <span aria-hidden className="absolute -right-10 -bottom-24 -z-10 size-72 rounded-full bg-[#6a8fd0] dark:bg-[#2f4677]" />
+      <GlassCard className="w-full max-w-md px-5 py-1.5">
+        <GlassDescriptionList variant="bare">
+          <GlassDescriptionItem label="Name">
+            <GlassEditableText label="Name" defaultValue="Yuki Tanaka" required onSave={save} />
+          </GlassDescriptionItem>
+          <GlassDescriptionItem label="Town">
+            <GlassEditableText label="Town" placeholder="Add a town" onSave={save} />
+          </GlassDescriptionItem>
+          <GlassDescriptionItem label="Plan" action={<GlassItemAction onClick={() => setPlan(plan === 'Solo' ? 'Family' : 'Solo')}>Change</GlassItemAction>}>
+            {plan}
+          </GlassDescriptionItem>
+          <GlassDescriptionItem label="With us since">March 2024</GlassDescriptionItem>
+        </GlassDescriptionList>
+      </GlassCard>
+    </div>
+  )
+}
+```
+
+A GlassEditableText in place of the text is written where it stands, and no row grows. What changes somewhere else has a button of yours in `action`. On a card of glass the list is `bare`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `1 \| 2 \| 3` | `1` | The most columns there are: two from 480 px of room, three from 720. |
+| `layout` | `'beside' \| 'above'` | — | Where the names stand. Default: beside in one column, above in more. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 36, 44 or 52 px where the names stand beside; the text goes along. |
+| `empty` | `ReactNode` | `'—'` | What stands for a value that is not there. |
+| `emptyLabel` | `string` | `'None'` | What a screen reader says for it. |
+| `className` | `string` | — | On the list: its width (that of its place by default), its room (`px-*`), its corners (`rounded-*`). |
+| `GlassDescriptionItem label` | `ReactNode` | — | The name of the value. |
+| `GlassDescriptionItem copy` | `boolean \| string` | `false` | A button that copies the value: `true` for one that is text, or the text to copy. |
+| `GlassDescriptionItem copyLabel` | `string` | `'Copy'` | What that button is called, before the name of the value. |
+| `GlassDescriptionItem action` | `ReactNode` | — | At the end of the value: a button of yours, such as Change. |
+| `GlassDescriptionItem wide` | `boolean` | `false` | It has the whole row in a list of more than one column. |
+| `…` | `dl / div props` | — | Every other native prop goes to the `<dl>`, or to the element around a name and its value. |
+
+## Accessibility
+
+- A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.
+- The dash is not read as a dash: a screen reader says `emptyLabel`.
+- Each copy button is named with its value: "Copy Booking".
+- Nothing in it moves, and it needs no WebGL2.
+
+Source: https://liquidglass.onemorethink.dev/docs/description-list
+
+# GlassTypography
+
+> Text as it should read: an article out of Markdown or a CMS on one rhythm, and the single parts of a page that is written by hand.
+
+```tsx
+import { GlassLink, GlassMark, GlassProse } from '@/components/liquid-glass/glass-typography'
+
+// Plain h2, p, ul and blockquote inside a GlassProse: it sets them. The highlighter draws its stroke when
+// it comes into view. Rest the pointer on the link: a full line draws itself in over the faint one, from
+// the start.
+export default function Demo() {
+  return (
+    <GlassProse className="max-w-md text-neutral-900 dark:text-white">
+      <h2>The last ferry</h2>
+      <p>
+        From pier two it is twenty minutes to Cacilhas, and the city turns gold behind you. Go <GlassMark>an hour before sunset</GlassMark>, and look up the way back on <GlassLink href="#times">the timetable</GlassLink> first.
+      </p>
+      <ul>
+        <li>Stand on the left going over.</li>
+        <li>Eat at the lighthouse, not at the pier.</li>
+      </ul>
+      <blockquote>
+        <p>We missed it twice, and were glad both times.</p>
+      </blockquote>
+    </GlassProse>
+  )
+}
+```
+
+**Use it for**
+
+- HTML nobody gave a class: Markdown, a CMS, a changelog.
+- Headings, quotes and links of a page you write yourself.
+
+**Not for**
+
+- HTML your visitors have written: `GlassRichText` of the Rich Text Editor cleans it first, and wears the same prose.
+- Code of more than a word or two: use Code Block.
+- A table to sort or scroll under its header: use Table.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/typography.json
+```
+
+## Usage
+
+```tsx
+import { GlassBlockquote, GlassHeading, GlassLink, GlassMark, GlassProse, GlassText } from '@/components/liquid-glass/glass-typography'
+
+<GlassProse asChild>
+  <article>
+    <Markdown>{post.body}</Markdown>
+  </article>
+</GlassProse>
+
+<GlassHeading level={1}>Three days in Lisbon</GlassHeading>
+<GlassText size="lg" tone="quiet">What we ate, and where.</GlassText>
+<GlassText>
+  Leave <GlassMark>before noon</GlassMark>, says <GlassLink href="/map">the map</GlassLink>.
+</GlassText>
+<GlassBlockquote by="Lena Fischer">Take the last ferry.</GlassBlockquote>
+```
+
+`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.
+
+A class of yours on any element inside it wins, without `!`. What is glass is left alone, and so is everything in an element with the class `not-prose`; Code Block brings that itself. The parts have the colour of the text around them, so they are right on the page, on a panel and on a card of glass.
+
+## Examples
+
+### What Markdown gives
+
+```tsx
+import { GlassProse } from '@/components/liquid-glass/glass-typography'
+
+// What a Markdown renderer gives, with no class on any of it: headings, lists in lists, tasks, a table, a
+// figure, code, a rule and footnotes. All the space is a share of one step, so it stays in rhythm.
+export default function Demo() {
+  return (
+    <GlassProse asChild>
+      <article className="text-neutral-900 dark:text-white">
+        <h1>Three days in Svaneti</h1>
+        <p>
+          The road ends in <strong>Mestia</strong>, and the walking begins. Snow lies on the pass until June, so read this with a calendar beside you.<sup><a href="#note-1" id="ref-1" data-footnote-ref="" aria-label="Footnote 1">1</a></sup>
+        </p>
+        <h2>Before you go</h2>
+        <ul className="contains-task-list">
+          <li><input type="checkbox" defaultChecked disabled aria-label="Done" />Ask at the hut for a bed</li>
+          <li><input type="checkbox" disabled aria-label="Not done" />Bring the small stove</li>
+        </ul>
+        <ol>
+          <li>Take the marshrutka at seven.
+            <ul>
+              <li>Sit on the right for the towers.</li>
+            </ul>
+          </li>
+          <li>Buy bread in Zugdidi.</li>
+        </ol>
+        <h3>The days</h3>
+        <table>
+          <thead>
+            <tr><th>Day</th><th>From</th><th>To</th><th align="right">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Friday</td><td>Mestia</td><td>Zhabeshi</td><td align="right">6</td></tr>
+            <tr><td>Saturday</td><td>Zhabeshi</td><td>Adishi</td><td align="right">7</td></tr>
+            <tr><td>Sunday</td><td>Adishi</td><td>Iprali</td><td align="right">8</td></tr>
+          </tbody>
+        </table>
+        <figure>
+          <div role="img" aria-label="A tower under a mountain" className="relative h-40 overflow-hidden rounded-[14px] bg-[#cfe3ee] dark:bg-[#1b3444]">
+            <span className="absolute -bottom-24 left-1/4 size-56 rotate-45 bg-[#6f93a8] dark:bg-[#3a5b70]" />
+            <span className="absolute bottom-0 left-2/3 h-24 w-9 bg-[#8a6f55] dark:bg-[#5f4a37]" />
+          </div>
+          <figcaption>One of the forty towers of Mestia. Each belongs to a family.</figcaption>
+        </figure>
+        <blockquote>
+          <p>A guest is from God, and stays for three days.</p>
+        </blockquote>
+        <h4>The track</h4>
+        <p>
+          It is a file called <code>svaneti.gpx</code>. Put it on your phone:
+        </p>
+        <pre><code>cp svaneti.gpx /Volumes/PHONE/tracks</code></pre>
+        <hr />
+        <p>
+          Written by Nino in <a href="#author">the hut at Adishi</a>.
+        </p>
+        <section data-footnotes="" aria-label="Footnotes">
+          <ol>
+            <li id="note-1">
+              <p>
+                In 2024 it was open on the 28th of May. <a href="#ref-1" data-footnote-backref="" aria-label="Back to the text">↩</a>
+              </p>
+            </li>
+          </ol>
+        </section>
+      </article>
+    </GlassProse>
+  )
+}
+```
+
+A table wider than the text scrolls in its place. For one with a caption, a header that stays or rows that become cards, map `table` to GlassTable in your Markdown renderer, and `pre` to GlassCodeBlock.
+
+### The parts by themselves
+
+```tsx
+import { GlassBlockquote, GlassHeading, GlassLink, GlassMark, GlassText } from '@/components/liquid-glass/glass-typography'
+
+// The parts by themselves. What a heading is (`level`) and how large it is (`size`) are two things: the
+// second one here is an h3 of 17 px. The note is cut after two lines. The two pens and the two links are
+// all there is of each kind.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6 text-neutral-900 dark:text-white">
+      <div className="flex flex-col gap-2">
+        <GlassHeading level={2} size="xl">
+          What the harbour keeps
+        </GlassHeading>
+        <GlassText size="lg" tone="quiet">
+          Seven boats, four families and one very old dog.
+        </GlassText>
+      </div>
+      <div className="flex flex-col gap-1">
+        <GlassHeading level={3} size="sm">
+          The Santa Rita
+        </GlassHeading>
+        <GlassText lines={2}>
+          Built in 1961 by Amadou Diallo and his two brothers, who had never built a boat before and never built another. She has been painted blue eleven times, and once, for a wedding, white. Nobody remembers whose.
+        </GlassText>
+        <GlassText size="sm">
+          She sails <GlassMark tone="green">on Saturdays</GlassMark>, but <GlassMark tone="orange">not in January</GlassMark>. Ask <GlassLink href="#amadou">Amadou</GlassLink>, or <GlassLink href="#office" tone="neutral">the office</GlassLink>.
+        </GlassText>
+      </div>
+      <GlassBlockquote by="Amadou Diallo, 2024">A boat is a hole in the water that you pour paint into.</GlassBlockquote>
+    </div>
+  )
+}
+```
+
+A heading's `level` says what it is on the page and `size` how large it is. `lines` cuts a text after so many lines, `truncate` after one. A mark goes from line to line in one stroke.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassProse size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Text of 14, 16 or 18 px, and everything with it. |
+| `GlassProse asChild` | `boolean` | `false` | Sets the text in your own element, an `<article>`, instead of a `<div>` around it. |
+| `GlassHeading level` | `1 – 6` | `2` | What it is: `h1` to `h6`. |
+| `GlassHeading size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | — | 17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on. |
+| `GlassText size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 13, 15 or 17 px. |
+| `GlassText tone` | `'neutral' \| 'quiet' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | The colour of the text around it, a step back from it, or a colour of the kit. |
+| `GlassText truncate` | `boolean` | `false` | One line, cut at its end. |
+| `GlassText lines` | `number` | — | This many lines at most. |
+| `GlassText asChild` | `boolean` | `false` | On your own element instead of a `<p>`. |
+| `GlassBlockquote by` | `ReactNode` | — | Who said it, or where it stands: a quiet line under it. |
+| `GlassBlockquote cite` | `string` | — | The address it was taken from, for machines. |
+| `GlassMark tone` | `'yellow' \| 'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'yellow'` | The colour of the pen. |
+| `GlassLink tone` | `'blue' \| 'neutral'` | `'blue'` | `neutral` is the colour of the text around it. |
+| `GlassLink asChild` | `boolean` | `false` | On a router's link instead of an `<a>`. |
+| `className` | `string` | — | On each of them. |
+| `…` | `native props` | — | Every other prop goes to the element itself. |
+
+## Accessibility
+
+- The elements are what they say: headings, a `<blockquote>` in a `<figure>` with its source, a `<mark>`. Keep the levels of headings in order, whatever their size.
+- A link in a text has a line at rest: colour is never the only sign. The full one comes with the keyboard's focus as with the pointer.
+- Few screen readers say that a text is marked. What must not be missed belongs in the words.
+- With reduced motion the stroke and the line are simply there. No WebGL2 is needed, and without a script the marks are drawn from the start.
+
+Source: https://liquidglass.onemorethink.dev/docs/typography
+
+# GlassCodeBlock
+
+> Code to read and to copy: coloured, numbered, with the lines that matter marked, a tab for each file, and a change shown line by line.
+
+```tsx
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+
+const code = `
+import { useState } from 'react'
+
+/** The boats that still leave today. */
+export function Ferries({ pier = 2 }: { pier?: number }) {
+  const [open, setOpen] = useState(false)
+  const next = useNextFerry(pier, { every: 20 })
+
+  if (!next) return <p>The last one has gone.</p>
+  return <Departure at={next.time} open={open} onOpenChange={setOpen} />
+}
+`
+
+// The copy button has all of it, without the numbers. Two lines are marked. On a phone the long ones
+// scroll, and fade out at the side where there is more.
+export default function Demo() {
+  return <GlassCodeBlock title="ferries.tsx" lang="tsx" code={code} lineNumbers marks="6,8" className="max-w-2xl" />
+}
+```
+
+**Use it for**
+
+- Code in docs, in a post, in an answer: a file, a command, a change.
+- The same thing for npm, pnpm and yarn, one tab each.
+
+**Not for**
+
+- A word of code in a sentence: use `GlassInlineCode`, from the same file.
+- One value to copy, a key or an address: use Copy Button.
+- Code to be written: use Textarea, or an editor made for it.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/code-block.json
+```
+
+> The tabs are GlassTabs and the button that copies is GlassCopyButton, so Code Block needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCodeBlock, GlassInlineCode } from '@/components/liquid-glass/glass-code-block'
+
+<GlassCodeBlock title="app.tsx" lang="tsx" code={code} lineNumbers marks="2,5-7" />
+
+<GlassCodeBlock
+  lang="bash"
+  files={[
+    { name: 'npm', code: '$ npm install tide' },
+    { name: 'pnpm', code: '$ pnpm add tide' },
+  ]}
+/>
+
+<GlassCodeBlock title="book.ts" lang="ts" diff code={change} />
+
+<p>Call <GlassInlineCode>open()</GlassInlineCode> first.</p>
+```
+
+The colours come from a small reader of the kit's own, for `tsx`, `ts`, `js`, `json`, `css`, `html` and `bash`: no package, and the code is coloured in the page your server sends. For another language or a theme give `highlight`, which gets the code and the language and returns the lines, each its runs of letters: `highlight={(code, lang) => shiki.codeToTokensBase(code, { lang, theme }).map((line) => line.map((t) => ({ text: t.content, style: { color: t.color } })))}`, with that function kept the same between renders.
+
+A line that is too long scrolls and fades out at the side where there is more; `wrap` lets it break. With `maxLines` the rest is folded away under a button that says how many lines there are, and is copied all the same.
+
+## Examples
+
+### Tabs, and a terminal
+
+```tsx
+import { useState } from 'react'
+
+import { GlassCodeBlock, GlassInlineCode } from '@/components/liquid-glass/glass-code-block'
+import { GlassText } from '@/components/liquid-glass/glass-typography'
+
+const add = { npm: 'npm install', pnpm: 'pnpm add', yarn: 'yarn add' }
+const run = { npm: 'npm run', pnpm: 'pnpm', yarn: 'yarn' }
+const files = (of: typeof add, rest: string, said = '') => Object.entries(of).map(([name, start]) => ({ name, code: `$ ${start} ${rest}${said}` }))
+
+// One choice for both blocks: press a tab in either. A line that begins with $ is a command: the sign is
+// not copied, and neither is what the command said, the quiet lines under it.
+export default function Demo() {
+  const [tool, setTool] = useState('pnpm')
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4 text-neutral-900 dark:text-white">
+      <GlassText>
+        Add the package, then start the tides. They listen on <GlassInlineCode>localhost:4100</GlassInlineCode>.
+      </GlassText>
+      <GlassCodeBlock lang="bash" files={files(add, '@tide/core @tide/react')} value={tool} onValueChange={setTool} />
+      <GlassCodeBlock lang="bash" files={files(run, 'tides --port 4100', '\nready in 212 ms\nhigh water at 14:20')} value={tool} onValueChange={setTool} />
+    </div>
+  )
+}
+```
+
+In a shell a line that begins with `$ ` is a command. The sign is drawn, not written: it can be neither marked nor copied. Lines without one are what the command said, quiet, and the button leaves them out. Keep `value` yourself to have one choice for all the blocks of a page.
+
+### A change
+
+```tsx
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+
+const change = `
+ export async function book(seat: Seat) {
+-  const res = await fetch('/api/book?seat=' + seat.id)
++  const res = await fetch('/api/book', {
++    method: 'POST',
++    body: JSON.stringify({ seat: seat.id }),
++  })
+   if (!res.ok) throw new Error('Not booked')
+   return res.json()
+ }
+`
+
+// A change, in its own language: the sign before a line says what became of it, and the ground repeats it.
+// The button copies the code as it is after the change.
+export default function Demo() {
+  return <GlassCodeBlock title="book.ts" lang="ts" diff code={change} className="max-w-xl" />
+}
+```
+
+`diff` reads the first letter of every line: `+`, `-` or a space. The rest is coloured in its own language, and the button copies the code as it is after the change. `lang="diff"` is a patch as such, and is copied whole.
+
+### Folded
+
+```tsx
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+
+const code = `
+{
+  "name": "tide",
+  "version": "4.2.0",
+  "description": "High and low water for every harbour that has a gauge, and a good guess for the ones that do not",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 4100",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tide/core": "4.2.0",
+    "@tide/react": "4.2.0",
+    "react": "^19.2.0"
+  },
+  "harbours": [
+    { "name": "Lisbon", "gauge": true, "mean": 2.08 },
+    { "name": "Batumi", "gauge": false, "mean": null }
+  ]
+}
+`
+
+// More than eight lines are folded away: the last of them fade out, and the button brings the rest. The
+// long line breaks (`wrap`) in place of scrolling.
+export default function Demo() {
+  return (
+    <div className="flex min-h-[20rem] w-full max-w-md items-start">
+      <GlassCodeBlock title="package.json" lang="json" code={code} maxLines={8} wrap />
+    </div>
+  )
+}
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | — | The code. An empty line at its start and what is empty at its end are left out. |
+| `lang` | `string` | `'text'` | The language: `tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`, or any that `highlight` knows. |
+| `title` | `ReactNode` | — | Over the code: the file's name. |
+| `files` | `{ name, code, lang? }[]` | — | Several pieces with a tab each, in place of `code`. |
+| `value` | `string` | — | The name of the file that is shown, when it is yours to keep. |
+| `defaultValue` | `string` | — | The one shown at first. Default: the first. |
+| `onValueChange` | `(name: string) => void` | — | Runs with the name of the file whose tab is pressed. |
+| `lineNumbers` | `boolean \| number` | `false` | Numbers before the lines, or the number of the first. |
+| `marks` | `string \| number[]` | — | The lines to look at: `"2,5-7"`. They count as `lineNumbers` does. |
+| `diff` | `boolean` | `false` | Each line begins with `+`, `-` or a space. |
+| `wrap` | `boolean` | `false` | Long lines break, and do not scroll. |
+| `maxLines` | `number` | — | More lines than this are folded away under a button. |
+| `copy` | `boolean` | `true` | A button that copies the code. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Letters of 12, 13 or 14 px. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `highlight` | `(code, lang) => GlassCodeToken[][]` | — | Reads the code in place of the kit's own: lines of `{ text, kind?, className?, style? }`. |
+| `label` | `string` | `'Code'` | What a screen reader calls code that scrolls and has no title. |
+| `filesLabel` | `string` | `'File'` | What it calls the row of tabs. |
+| `copyLabel` | `string` | `'Copy code'` | What the button that copies is called. |
+| `moreLabel` | `(lines: number) => string` | — | What the button under a folded block says. Default: `Show all 48 lines`. |
+| `lessLabel` | `string` | `'Show less'` | What it says once it is open. |
+| `className` | `string` | — | On the block: its width, its corners, a height it scrolls in (`max-h-*`). |
+| `GlassInlineCode` | `code props` | — | A word of code in a sentence, as the prose has it. |
+| `…` | `div props` | — | Every other native prop goes to the block. |
+
+## Accessibility
+
+- Code that scrolls is a stop for Tab, moves with the arrow keys and has a name: its title, the name of its file, or `label`.
+- Added and removed lines are `<ins>` and `<del>`, and have a sign besides their ground; a marked line has a bar at its start.
+- Every colour is 4.5:1 on the panel and on a marked, an added and a removed line, on either page.
+- Code runs from left to right on a page that runs the other way too.
+- With reduced motion it unfolds at once; without WebGL2 only the tabs look another way.
+
+Source: https://liquidglass.onemorethink.dev/docs/code-block
+
 # GlassTreeView
 
 > Things inside things: the folders of a project, the parts of an outline. Folders open by height under a chevron that turns, and a flat highlight slides to the row you choose.
