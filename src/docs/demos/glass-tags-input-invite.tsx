@@ -24,7 +24,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="They are invited." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Inviting" sentLabel="Invited" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Inviting" successLabel="Invited" className="ms-auto">
           Invite
         </GlassFormSubmit>
       </div>

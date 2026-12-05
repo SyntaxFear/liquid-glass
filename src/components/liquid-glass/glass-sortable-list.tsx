@@ -34,8 +34,9 @@ import { Component, createContext, useContext, useId, useImperativeHandle, useLa
 import { flushSync } from 'react-dom'
 
 import { GlassCard } from './glass-card'
-import { FOCUS_INSIDE, Glyph, INK, PANEL, QUIET, useGrow, useValue } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { useGrow } from './glass-grow'
+import { FOCUS_INSIDE, Glyph, INK, LIST_ROWS, PANEL, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { SURFACE_CARD } from './glass-surface'
 import { SORTABLE_CSS, createSortable, type Sortable, type SortableDoes, type SortableHow, type SortableLayout, type SortablePlace } from './glass-sortable'
 
 export type GlassSortableListSize = 'sm' | 'md' | 'lg'
@@ -306,13 +307,8 @@ export function GlassSortableHandle({ children, className = '', ...rest }: Glass
   )
 }
 
-/** GlassListbox's rows and corners. (Written here again: from its file they would bring UI SDK along, which nothing here needs.) */
-const SIZE: Record<GlassSortableListSize, { row: string; one: string; two: string; second: string; low: string }> = {
-  sm: { row: 'gap-2 px-3 text-[13px] leading-[18px] [&_svg]:size-3.5', one: 'h-8', two: 'h-11', second: 'text-xs leading-4', low: 'min-h-8' },
-  md: { row: 'gap-2.5 px-3.5 text-[15px] leading-5 [&_svg]:size-4', one: 'h-10', two: 'h-13', second: 'text-[13px] leading-[18px]', low: 'min-h-10' },
-  lg: { row: 'gap-3 px-4 text-[17px] leading-6 [&_svg]:size-[18px]', one: 'h-12', two: 'h-15', second: 'text-sm leading-5', low: 'min-h-12' },
-}
-const CORNERS = 'rounded-[14px]'
+/** A row whose words may wrap, or that is yours to draw: no lower than the others. */
+const LOW: Record<GlassSortableListSize, string> = { sm: 'min-h-8', md: 'min-h-10', lg: 'min-h-12' }
 const LAYOUT: Record<SortableLayout, string> = { vertical: 'flex flex-col', horizontal: 'flex', grid: 'grid' }
 const COLUMNS = 'grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]'
 const has = (what: string, className: string) => new RegExp(`(^|[\\s:])!?(${what})`).test(className)
@@ -351,15 +347,15 @@ function SortableRows<T extends GlassSortableItem>({
   const tall = has('h-|max-h-|size-|flex-1|grow', className)
   // A row that comes from another list, or goes to one: the panel's edge goes along with the rows.
   useGrow(root, list, panel && !!name && !tall)
-  const s = SIZE[size]
+  const s = LIST_ROWS[size]
 
   const row = (item: T, index: number) => {
     const off = disabled || !!item.disabled
     return (
-      <li key={item.value} data-sortable-row={item.value} data-disabled={item.disabled ? '' : undefined} className={`relative min-w-0 shrink-0 data-sortable-room:bg-current/6 ${has('rounded-', itemClassName) ? (itemClassName.match(/(^|\s)!?rounded-\S+/g) ?? []).join(' ') : CORNERS}`}>
+      <li key={item.value} data-sortable-row={item.value} data-disabled={item.disabled ? '' : undefined} className={`relative min-w-0 shrink-0 data-sortable-room:bg-current/6 ${has('rounded-', itemClassName) ? (itemClassName.match(/(^|\s)!?rounded-\S+/g) ?? []).join(' ') : ROW_CORNERS}`}>
         <Row.Provider value={{ name: `${handleLabel} ${item.label}`, help, disabled: off }}>
           <div
-            className={`relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! ${has('rounded-', itemClassName) ? '' : CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/5'} ${itemClassName}`}
+            className={`relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! ${has('rounded-', itemClassName) ? '' : ROW_CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/5'} ${itemClassName}`}
           >
             {handle === 'start' && <GlassSortableHandle />}
             {renderItem ? (
@@ -403,7 +399,7 @@ function SortableRows<T extends GlassSortableItem>({
           onClick?.(event)
           sortable.click(name, event)
         }}
-        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${s.low} ${layout === 'horizontal' ? 'overflow-x-auto overscroll-x-contain' : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : 'overflow-y-auto overscroll-contain'}` : 'shrink-0'} ${listClassName}`}
+        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? 'overflow-x-auto overscroll-x-contain' : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : 'overflow-y-auto overscroll-contain'}` : 'shrink-0'} ${listClassName}`}
         {...rest}
       >
         {items.map(row)}

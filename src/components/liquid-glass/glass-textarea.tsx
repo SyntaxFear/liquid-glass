@@ -32,9 +32,9 @@ import { InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
 import { useMemo, useRef, type ComponentProps } from 'react'
 
+import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { useGrow } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createInputController } from '@ui-sdk/react/input'

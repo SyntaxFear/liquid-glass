@@ -36,7 +36,7 @@ import { GlassChip, useComings } from './glass-chip'
 import { GlassFieldList, useFieldOptions, type GlassFieldListProps } from './glass-field-list'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { LINES, MARKED } from './glass-multi-select'
-import { useValue } from './glass-parts'
+import { SLIDE, still, useValue } from './glass-parts'
 
 export type GlassTagsInputProps = {
   /** The words, when they are yours to keep, in their order. */
@@ -157,7 +157,7 @@ export function GlassTagsInput({
     const chip = lines.current?.querySelectorAll<HTMLElement>('[data-glass-chip]:not([inert])')[values.indexOf(tag)]
     if (!chip) return
     chip.animate({ backgroundColor: ['#1e6ef4', '#1e6ef4', ''], color: ['#fff', '#fff', ''] }, { duration: 700, easing: 'ease-out' })
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) chip.animate({ translate: ['0 0', '0 4px', '0 0'] }, { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' })
+    if (!still()) chip.animate({ translate: ['0 0', '0 4px', '0 0'] }, SLIDE)
   }
 
   /** What of these words is taken beside `others`, and why the rest is not. */

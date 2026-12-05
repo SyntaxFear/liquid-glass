@@ -35,7 +35,7 @@ import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, 
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassDialogFooter, PANE_GLASS, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
+import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { usePageBody } from './glass-parts'
 
@@ -198,7 +198,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
         {...rest}
       >
         {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span ref={inner} aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+        <span ref={inner} aria-hidden className={PANE_SHADOW} />
         {grabs &&
           (steps ? (
             <DrawerHandle
