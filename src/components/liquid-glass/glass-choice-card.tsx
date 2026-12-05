@@ -83,11 +83,13 @@ const Group = createContext({ multiple: false, glass: false })
 /** The kit's blue, 2 px, over the card's own hairline. */
 const EDGE = 'pointer-events-none absolute border-2 border-[#0088ff] dark:border-[#0091ff]'
 const CARD = '[data-choice-card]'
-const WELL = '[data-choice-well]'
+/** A card's own well, and not one of a group that stands inside the card. */
+const OWN = ':scope > div > [data-choice-well]'
 /** RadioGroup's and Checkbox's `md`, as tall as the title's line. */
 const SIZE = 22
 
 type Box = { x: number; y: number; width: number; height: number }
+const same = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 
 /** Where a card stands in its group (not on the screen, where a dialog on its way in is smaller than it is). */
 function boxOf(card: HTMLElement, group: HTMLElement): Box {
@@ -107,16 +109,18 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
     if (!el || !mark) return
     let on: HTMLElement | null = null
     let at: Box = { x: 0, y: 0, width: 0, height: 0 }
+    // (Not those of a group that stands in one of its cards.)
+    const cards = () => [...el.querySelectorAll<HTMLElement>(CARD)].filter((card) => card.parentElement?.closest('[data-choice-group]') === el)
+    let all: HTMLElement[] = []
     const place = (goes: boolean) => {
-      const well = el.querySelector(`${WELL}[data-checked]`)
-      const card = well?.closest<HTMLElement>(CARD) ?? null
+      const card = all.find((one) => one.querySelector(OWN)?.hasAttribute('data-checked')) ?? null
       // (Until then, and with no script, the card draws its own.)
       el.toggleAttribute('data-choice-edge', !!card)
       if (card) {
         const next = boxOf(card, el)
         const far = Math.hypot(next.x - at.x, next.y - at.y)
         const moves = goes && !!on && on !== card && far > 0
-        if (moves || on !== card || !goes) {
+        if (moves || on !== card || !same(next, at)) {
           // (Chosen again while it is on its way, as by a held arrow key, it hurries after the choice. Over a long way the spring goes past its place by px, not by a share of it.)
           const late = moves && mark.getAnimations().length > 0
           const most = Math.min(1, PAST / Math.max(far * PEAK, 1e-3))
@@ -124,27 +128,27 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
           mark.style.transition = moves ? ['translate', 'width', 'height'].map((what) => `${what} ${timing}`).join() : 'opacity .15s ease-out'
         }
         at = next
-        Object.assign(mark.style, { translate: `${at.x}px ${at.y}px`, width: `${at.width}px`, height: `${at.height}px`, borderRadius: getComputedStyle(card).borderRadius, opacity: well?.hasAttribute('data-disabled') ? '0.4' : '' })
+        Object.assign(mark.style, { translate: `${at.x}px ${at.y}px`, width: `${at.width}px`, height: `${at.height}px`, borderRadius: getComputedStyle(card).borderRadius, opacity: card.querySelector(OWN)?.hasAttribute('data-disabled') ? '0.4' : '' })
       }
       on = card
     }
-    place(false)
     // The cards take other places when the group is narrower, and another height with what is in them.
     const size = new ResizeObserver(() => {
-      const card = on && boxOf(on, el)
-      if (card && (card.x !== at.x || card.y !== at.y || card.width !== at.width || card.height !== at.height)) place(false)
+      if (on && !same(boxOf(on, el), at)) place(false)
     })
+    /** Whether there are other cards than before. (What changes inside one, as it is chosen, is none.) */
     const watch = () => {
+      const now = cards()
+      if (now.length === all.length && now.every((card, i) => card === all[i])) return false
+      all = now
       size.disconnect()
       size.observe(el)
-      for (const card of el.querySelectorAll(CARD)) size.observe(card)
+      for (const card of all) size.observe(card)
+      return true
     }
     watch()
-    const changes = new MutationObserver((list) => {
-      const same = list.every((change) => change.type === 'attributes')
-      if (!same) watch()
-      place(same)
-    })
+    place(false)
+    const changes = new MutationObserver((list) => place(!(list.some((change) => change.type === 'childList') && watch())))
     changes.observe(el, { subtree: true, childList: true, attributeFilter: ['data-checked', 'data-disabled'] })
     return () => {
       changes.disconnect()
@@ -165,6 +169,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
   const shared = {
     ref: group,
     ...rest,
+    'data-choice-group': '',
     className: `relative grid ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
   }
   return (
@@ -208,22 +213,22 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     // The well swells under a press anywhere on the card, but for one on something of yours in it.
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       onPointerDown?.(event)
-      const on = event.currentTarget.querySelector(WELL)
-      const other = (event.target as Element).closest('a, button, input, select, textarea')
-      pressed.current = event.button === 0 && !on?.hasAttribute('data-disabled') && (!other || other === on)
+      const on = event.currentTarget.querySelector(OWN)
+      const other = (event.target as Element).closest('a, button, input, select, textarea, label')
+      pressed.current = event.button === 0 && !on?.hasAttribute('data-disabled') && (!other || other === on || (other as HTMLLabelElement).htmlFor === id)
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => (onPointerUp?.(event), release()),
     onPointerLeave: (event: PointerEvent<HTMLDivElement>) => (onPointerLeave?.(event), release()),
     onPointerCancel: (event: PointerEvent<HTMLDivElement>) => (onPointerCancel?.(event), release()),
   }
   const corners = /(^|\s)!?rounded-/.test(className)
-  const look = `isolate flex flex-col text-start cursor-pointer has-[[data-choice-well]:focus-visible]:outline-2 has-[[data-choice-well]:focus-visible]:outline-offset-3 has-[[data-choice-well]:focus-visible]:outline-[#3291FF] has-[[data-choice-well][data-readonly]]:cursor-default has-[[data-choice-well][data-disabled]]:cursor-not-allowed has-[[data-choice-well][data-disabled]]:opacity-40`
+  const look = `isolate flex flex-col text-start cursor-pointer has-[>div>[data-choice-well]:focus-visible]:outline-2 has-[>div>[data-choice-well]:focus-visible]:outline-offset-3 has-[>div>[data-choice-well]:focus-visible]:outline-[#3291FF] has-[>div>[data-choice-well][data-readonly]]:cursor-default has-[>div>[data-choice-well][data-disabled]]:cursor-not-allowed has-[>div>[data-choice-well][data-disabled]]:opacity-40`
   const quiet = glass ? QUIET_ON_GLASS : QUIET
   const inside = (
     <>
       {/* The wash of the chosen one, under its words, and its edge (in a group in which one is chosen, the group's own edge stands in its place). */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-[#0088ff]/8 opacity-0 transition-opacity duration-150 [:has([data-choice-well][data-checked])>&]:opacity-100 dark:bg-[#0091ff]/14" />
-      <span aria-hidden className={`${EDGE} -inset-px z-1 rounded-[inherit] opacity-0 transition-opacity duration-150 [:has([data-choice-well][data-checked])>&]:opacity-100 ${multiple ? '' : '[[data-choice-edge]>*>&]:hidden'}`} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-[#0088ff]/8 opacity-0 transition-opacity duration-150 [:has(>div>[data-choice-well][data-checked])>&]:opacity-100 dark:bg-[#0091ff]/14" />
+      <span aria-hidden className={`${EDGE} -inset-px z-1 rounded-[inherit] opacity-0 transition-opacity duration-150 [:has(>div>[data-choice-well][data-checked])>&]:opacity-100 ${multiple ? '' : '[[data-choice-edge]>*>&]:hidden'}`} />
       {media && <div className="overflow-clip rounded-t-[inherit] [&>:is(img,svg,picture)]:block [&>:is(img,svg,picture)]:w-full">{media}</div>}
       <div className="flex flex-1 items-start gap-3 p-4">
         {multiple ? (
@@ -231,7 +236,7 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
         ) : (
           <Radio {...control}>{({ checked }) => <RadioWell on={checked} pressed={() => pressed.current} />}</Radio>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 wrap-anywhere">
           <div className="flex items-start justify-between gap-3 text-[15px] leading-[22px]">
             {/* (All of the card is the label: it reaches to the edges, over words of any opacity.) */}
             <label htmlFor={id} className="flex min-w-0 cursor-[inherit] items-center gap-2 font-semibold select-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] [&_svg]:size-[18px] [&_svg]:shrink-0">
@@ -263,7 +268,7 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
   return (
     <div
       {...card}
-      className={`relative transition-[border-color] duration-150 hover:border-black/25 has-[[data-choice-well][data-disabled]]:hover:border-black/10 dark:hover:border-white/30 dark:has-[[data-choice-well][data-disabled]]:hover:border-white/12 ${look} ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${className}`}
+      className={`relative transition-[border-color] duration-150 hover:border-black/25 has-[>div>[data-choice-well][data-disabled]]:hover:border-black/10 dark:hover:border-white/30 dark:has-[>div>[data-choice-well][data-disabled]]:hover:border-white/12 ${look} ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${className}`}
     >
       {inside}
     </div>

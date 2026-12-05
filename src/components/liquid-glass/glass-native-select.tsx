@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { FieldControl } from '@ui-sdk/react/field'
-import { useEffect, useImperativeHandle, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer } from './glass-layer'
@@ -122,25 +122,60 @@ export function GlassNativeSelect<V extends string = string>({
   useImperativeHandle(ref, () => select.current as HTMLSelectElement)
   useInputShake(host, shake)
 
-  const tell = (el: HTMLSelectElement) => onValueChange?.((el.value || null) as V | null)
+  const tell = (next: string) => onValueChange?.((next || null) as V | null)
   const latest = useRef(tell)
   latest.current = tell
   // A choice made before the script was there: the browser has kept it, and nobody has heard of it.
   useEffect(() => {
     const el = select.current
     const sent = el && [...el.options].find((option) => option.defaultSelected)
-    if (sent && !sent.selected) latest.current(el)
+    if (sent && !sent.selected) latest.current(el.value)
   }, [])
 
   // (An empty value is the placeholder's. With neither of the two the browser shows its first option.)
-  const chosen = value !== undefined ? { value: value ?? '' } : { defaultValue: defaultValue ?? (placeholder === undefined ? undefined : '') }
+  const own = value === undefined
+  const empty = placeholder === undefined ? undefined : ''
+  const chosen = own ? { defaultValue: defaultValue ?? empty } : { value: value ?? '' }
+
+  // A form that resets goes back to the option the HTML has as `selected`. React writes that once, and only
+  // for a value the select keeps itself: here it is so for one that is yours, and for options that come later.
+  const first = (own || defaultValue !== undefined ? defaultValue : value) ?? empty
+  const touched = useRef(false)
+  useLayoutEffect(() => {
+    const el = select.current
+    const options = el ? [...el.options] : []
+    const home = options.find((option) => option.value === first)
+    if (!el || !home || home.defaultSelected) return
+    const late = own && !touched.current && !options.some((option) => option.defaultSelected)
+    const shown = late ? home.value : el.value
+    for (const option of options) option.defaultSelected = option === home
+    el.value = shown
+  })
+  useEffect(() => {
+    const onReset = (event: Event) => {
+      const el = select.current
+      if (!el || event.target !== el.form) return
+      const was = el.value
+      // (It has not gone back yet.)
+      setTimeout(() => {
+        const next = el.value
+        if (next === was) return
+        if (!own) el.value = was
+        latest.current(next)
+      })
+    }
+    document.addEventListener('reset', onReset)
+    return () => document.removeEventListener('reset', onReset)
+  }, [own])
+
   const native = (
     <select
       ref={select}
       {...chosen}
       onChange={(event) => {
+        touched.current = true
         onChange?.(event)
-        tell(event.currentTarget)
+        tell(event.currentTarget.value)
       }}
       style={{ paddingInlineStart: s.pad }}
       // (The list that opens takes the select's colours on some systems, where white words on glass would be white on white.)

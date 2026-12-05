@@ -46,7 +46,7 @@ export type GlassCopyButtonProps = {
   children?: ReactNode
   /** 32, 40 or 48 px tall; `soft`, which stands inside something, 28, 32 or 40. `text` is as large as the text around it. Default `md`. */
   size?: GlassCopyButtonSize
-  /** How long it says so (ms). Default 2000. */
+  /** How long it says so (ms); `0` stays, as on GlassActionButton. Default 2000. */
   resetAfter?: number
   /** Runs with the text once it is copied. */
   onCopied?: (text: string) => void
@@ -87,8 +87,11 @@ function copyByCommand(text: string, button: HTMLElement) {
 async function copy(made: string | Promise<string>, button: HTMLElement) {
   const clipboard = navigator.clipboard as Clipboard | undefined
   if (typeof made !== 'string' && clipboard?.write && typeof ClipboardItem !== 'undefined') {
+    // (One that fails is told below, and is not an error of the page's besides.)
+    const blob = made.then((text) => new Blob([text], { type: 'text/plain' }))
+    blob.catch(() => {})
     try {
-      await clipboard.write([new ClipboardItem({ 'text/plain': made.then((text) => new Blob([text], { type: 'text/plain' })) })])
+      await clipboard.write([new ClipboardItem({ 'text/plain': blob })])
       return await made
     } catch {
       // (Refused, or a browser that takes no promise here: once more, with the text.)
@@ -179,6 +182,13 @@ export function GlassCopyButton({
     }
   }, [])
 
+  // (What it says is of the text it has copied. Given another one, it has not copied that.)
+  const text = typeof value === 'string' ? value : null
+  useEffect(() => {
+    clearTimeout(timer.current)
+    setSaid('idle')
+  }, [text])
+
   const press = (event: MouseEvent<HTMLElement>) => {
     onClick?.(event as MouseEvent<HTMLButtonElement>)
     if (event.defaultPrevented || running.current) return
@@ -190,7 +200,7 @@ export function GlassCopyButton({
       if (!alive.current) return
       clearTimeout(timer.current)
       setSaid(what)
-      timer.current = window.setTimeout(() => setSaid('idle'), resetAfter)
+      if (resetAfter > 0 && resetAfter < Infinity) timer.current = window.setTimeout(() => setSaid('idle'), resetAfter)
     }
     // (All of it in the press itself: a browser lets a page copy only then. A function that throws fails as one whose promise does.)
     const work = (async () => {

@@ -75,12 +75,15 @@ export type GlassSplitButtonProps<V extends string = string> = {
   Pick<GlassDropdownMenuContentProps, 'side' | 'align'> &
   Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange' | 'onSelect'>
 
-/** The label stands as far from the glass as GlassButton's does; the chevron's part is about as wide as it is tall. */
-const PARTS: Record<GlassButtonGroupSize, { main: string; more: string }> = {
-  sm: { main: 'ps-3.5 pe-2.5', more: 'px-2' },
-  md: { main: 'ps-4 pe-3', more: 'px-2.5' },
-  lg: { main: 'ps-5 pe-3.5', more: 'px-3' },
+/** The label stands as far from the glass as GlassButton's does, whose line, on clear glass, comes on top of its padding; the chevron's part is about as wide as it is tall. */
+const PARTS: Record<GlassButtonGroupSize, Record<'clear' | 'tinted' | 'main' | 'more', string>> = {
+  sm: { clear: 'ps-3.75', tinted: 'ps-3.5', main: 'pe-2.5', more: 'px-2' },
+  md: { clear: 'ps-4.25', tinted: 'ps-4', main: 'pe-3', more: 'px-2.5' },
+  lg: { clear: 'ps-5.25', tinted: 'ps-5', main: 'pe-3.5', more: 'px-3' },
 }
+
+/** A row that destroys, as Dropdown Menu's has it, for a list of choices, whose rows know no such thing. */
+const RED = 'text-red-600 group-data-[glass-tone=dark]/glass:text-red-400'
 
 export function GlassSplitButton<V extends string = string>({
   actions,
@@ -131,7 +134,8 @@ export function GlassSplitButton<V extends string = string>({
   /** There are others. */
   const more = actions.length > 1
   // (On a colour, white that is let through a little is too faint to read.)
-  const quiet = material === 'tinted' || /(^|\s)!?bg-/.test(className ?? '') ? '' : QUIET_ON_GLASS
+  const made = material ?? (/(^|\s)!?bg-/.test(className ?? '') ? 'tinted' : 'clear')
+  const quiet = made === 'tinted' ? '' : QUIET_ON_GLASS
   const face = (action: GlassSplitButtonAction<V>) => (
     <>
       {action.icon}
@@ -147,7 +151,7 @@ export function GlassSplitButton<V extends string = string>({
     <GlassDropdownMenu surface={surface} tempo={tempo}>
       <GlassButtonGroup data-glass-split={id} size={size} material={material} surface={surface} tint={tint} tempo={tempo} disabled={disabled} className={className} {...rest}>
         {/* (Busy, it is not dimmed: it is the one at work. A press on it then does nothing, and leaves the focus where it is.) */}
-        <GlassButtonGroupItem aria-busy={busy || undefined} aria-disabled={busy || main.disabled || disabled || undefined} onClick={() => !busy && !main.disabled && run(main.value)} className={`flex-1 ${more ? s.main : ''} ${busy ? 'pointer-events-auto! cursor-default! opacity-100!' : ''}`}>
+        <GlassButtonGroupItem aria-busy={busy || undefined} aria-disabled={busy || main.disabled || disabled || undefined} onClick={() => !busy && !main.disabled && run(main.value)} className={`flex-1 ${more ? `${s[made]} ${s.main}` : ''} ${busy ? 'pointer-events-auto! cursor-default! opacity-100!' : ''}`}>
           {busy ? <GlassSpinner size={size === 'sm' ? 'xs' : 'sm'} label="" /> : main.icon}
           {busy ? (pendingLabel ?? main.label) : main.label}
         </GlassButtonGroupItem>
@@ -167,7 +171,7 @@ export function GlassSplitButton<V extends string = string>({
         {remember ? (
           <GlassMenuRadioGroup value={main.value} onValueChange={(next) => choose(next as V)}>
             {actions.map((action, i) => (
-              <GlassMenuRadioItem key={action.value} value={action.value} disabled={action.disabled} closeOnSelect style={{ '--glass-i': i } as object} className={row(action)}>
+              <GlassMenuRadioItem key={action.value} value={action.value} disabled={action.disabled} closeOnSelect style={{ '--glass-i': i } as object} className={`${row(action)} ${action.destructive ? RED : ''}`}>
                 {face(action)}
               </GlassMenuRadioItem>
             ))}

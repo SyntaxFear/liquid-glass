@@ -122,11 +122,12 @@ function Frame({ children, orientation, disabled, loop, ...rest }: FrameProps) {
 }
 
 // The body: its padding, and its corners when stacked (an item's half height plus the padding,
-// so the items sit concentric in the corners). Side by side it is a pill.
-const bodies: Record<GlassButtonGroupSize, { pad: string; stacked: string }> = {
-  sm: { pad: 'p-0.5', stacked: 'rounded-[16px]' },
-  md: { pad: 'p-1', stacked: 'rounded-[20px]' },
-  lg: { pad: 'p-1', stacked: 'rounded-[24px]' },
+// so the items sit concentric in the corners). Side by side it is a pill. Clear glass has a line of
+// 1 px round it, which is part of its padding (`pad`): it is as tall as a button, like the tinted.
+const bodies: Record<GlassButtonGroupSize, { pad: string; tinted: string; stacked: string }> = {
+  sm: { pad: 'p-0.25', tinted: 'p-0.5', stacked: 'rounded-[16px]' },
+  md: { pad: 'p-0.75', tinted: 'p-1', stacked: 'rounded-[20px]' },
+  lg: { pad: 'p-0.75', tinted: 'p-1', stacked: 'rounded-[24px]' },
 }
 
 // A separator in a row is half an item tall. (A share of the row's height would be none at all:
@@ -203,7 +204,7 @@ export function GlassButtonGroup({
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
       data-glass-fill={popup && material === 'tinted' ? '' : undefined}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${bodies[size].pad} ${fallback[material]} ${white}`} ${className}`}
+      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${material === 'clear' ? bodies[size].pad : bodies[size].tinted} ${fallback[material]} ${white}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
@@ -301,7 +302,7 @@ export function GlassButtonGroupText({ children, className = '', ...rest }: { ch
   )
 }
 
-/** The body's room and corners, an item's size and the shadow of a stack, for another row of the kind (GlassToggleGroup). */
+/** The body's room (with BUTTON_FALLBACK's line round it) and corners, an item's size and the shadow of a stack, for another row of the kind (GlassToggleGroup). */
 export { bodies as GROUP_BODIES, items as GROUP_ITEMS, STACKED as GROUP_STACKED }
 /** What tells a group and its items that a toolbar is around them, and what size they are: for a toolbar that is not a group itself (GlassToolbar). */
 export { Bar as GroupBar, GroupContext as GroupRow }

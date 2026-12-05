@@ -26,6 +26,7 @@ import { Children, cloneElement, createContext, useContext, useEffect, useLayout
 
 import { clamp } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
+import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
 import { FOCUS, Glyph } from './glass-parts'
@@ -60,11 +61,11 @@ export type GlassBreadcrumbItemProps = {
   className?: string
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'>
 
-const sizes: Record<GlassBreadcrumbSize, { text: string; item: string; body: string; dots: string; more: number }> = {
+const sizes: Record<GlassBreadcrumbSize, { text: string; item: string; dots: string; more: number }> = {
   // (`more`: the three dots with their margins and the chevron after them, in px: what folding costs before it gives any room back.)
-  sm: { text: 'text-[13px]', item: 'h-7 [&_svg]:size-3.5', body: 'p-0.5', dots: 'h-6! w-8!', more: 62 },
-  md: { text: 'text-sm', item: 'h-8 [&_svg]:size-4', body: 'p-1', dots: 'h-7! w-9!', more: 66 },
-  lg: { text: 'text-[15px]', item: 'h-10 [&_svg]:size-[18px]', body: 'p-1', dots: 'h-8! w-10!', more: 70 },
+  sm: { text: 'text-[13px]', item: 'h-7 [&_svg]:size-3.5', dots: 'h-6! w-8!', more: 62 },
+  md: { text: 'text-sm', item: 'h-8 [&_svg]:size-4', dots: 'h-7! w-9!', more: 66 },
+  lg: { text: 'text-[15px]', item: 'h-10 [&_svg]:size-[18px]', dots: 'h-8! w-10!', more: 70 },
 }
 
 /** Where a level is drawn: in the row, or as a row of the menu it has folded into. */
@@ -199,7 +200,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     <nav ref={nav} aria-label="Breadcrumb" className={`relative flex min-w-0 ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
       {glass
         ? menu(
-            <Body folds={folded > 0} surface={surface} className={s.body}>
+            <Body folds={folded > 0} surface={surface} className={GROUP_BODIES[size].pad}>
               {trail}
             </Body>,
           )
