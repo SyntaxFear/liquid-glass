@@ -21501,7 +21501,7 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 | `onClick` | `(event) => void` | — | Without `href` it is a button. A picture in a group then no longer opens by itself. |
 | `onRemove` | `() => void` | — | Takes it away: a cross on its corner; Delete and Backspace do the same. |
 | `onRetry` | `() => void` | — | Sends one that failed again. |
-| `uploadingLabel / failedLabel / retryLabel / removeLabel` | `string` | `'Uploading' / 'Could not be uploaded' / 'Try again' / 'Remove'` | The words it brings itself. Write them in the page's language. |
+| `uploadingLabel / failedLabel / retryLabel / removeLabel` | `string` | `'Uploading' / 'Could not be uploaded' / 'Retry' / 'Remove'` | The words it brings itself. Write them in the page's language. |
 | `locale` | `string` | — | The language of its size and its percentage. Default: the page's. |
 | `GlassAttachmentGroup layout` | `'wrap' \| 'strip'` | `'wrap'` | As many lines as it takes, or one that scrolls sideways. |
 | `GlassAttachmentGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of what is in it, where that gives none. |
@@ -21932,7 +21932,7 @@ With one question there is no progress, and no list of answers before it is sent
 
 ## Accessibility
 
-- While the focus is in the card, 1 to 9 choose, and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
+- While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
 - The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.
 - The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
 - With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.
