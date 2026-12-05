@@ -274,6 +274,40 @@ const ITEMS: RegistryItem[] = [
     description: 'Wait: eight strokes that fade round in the colour of the text beside them, for work of unknown length, or a droplet of glass that runs round a ring for the one large wait of a page.',
     entries: [liquid('glass-spinner.tsx')],
   },
+  {
+    name: 'avatar',
+    title: 'GlassAvatar',
+    description: 'Meet: a person or a team as a round picture, with initials on a colour of their own until it is there, a status dot or a badge in a notch cut out of the edge, and a rim of glass for one large one. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-avatar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'avatar-group',
+    title: 'GlassAvatarGroup',
+    description: 'Gather: several avatars in one row, each in a notch cut out of the next, that spreads apart around the one pointed at and shows its name, with a number for the rest (GlassAvatar and GlassTooltip included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-avatar-group.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'chip',
+    title: 'GlassChip',
+    description: 'Tag: a short word in a capsule that marks, filters (its check draws in as it fills with blue) or can be taken away, and a group in which the others slide into the place of one that goes.',
+    entries: [liquid('glass-chip.tsx')],
+  },
+  {
+    name: 'separator',
+    title: 'GlassSeparator',
+    description: 'Part: a hairline between two things, across or upright, with a word or an icon in its middle, or a thin rod of clear glass for over a picture. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-separator.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'kbd',
+    title: 'GlassKbd',
+    description: 'Key: the keys of a shortcut as small key caps, with the signs of the visitor\'s own keyboard from the first paint, that can go down while the real keys are held. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-kbd.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -1595,6 +1629,299 @@ const steps = [
     ],
   },
   {
+    slug: 'chip',
+    group: 'components',
+    title: t('Chip', 'Chip'),
+    name: 'GlassChip',
+    description: t(
+      'A short word in a capsule that marks a thing or narrows a list. Press one that filters and it fills with blue as a check draws in; take one away and the ones after it slide into its place.',
+      'Bir şeyi işaretleyen ya da bir listeyi daraltan, kapsül içinde kısa bir sözcük. Filtreleyen birine bas: bir onay işareti çizilirken maviyle dolar; birini kaldır, ardındakiler yerine kayar.',
+    ),
+    verb: t('Tag', 'Etiketle'),
+    signature: t('A word that steps aside for its check, so the chip keeps its width and the row never breaks anew.', 'Onay işaretine yana çekilip yer açan bir sözcük; chip\'in genişliği değişmez, satır yeniden bölünmez.'),
+    hero: 'glass-chip-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The state of a thing in a list: Paid, Waiting, Draft.', 'Listedeki bir şeyin durumu: Ödendi, Bekliyor, Taslak.'),
+          t('Filters that can be on together, shown side by side.', 'Aynı anda birkaçı açık olabilen, yan yana duran filtreler.'),
+          t('What has been chosen or typed, each with a way to take it off.', 'Seçilmiş ya da yazılmış olanlar; her birinin kaldırma yolu var.'),
+        ],
+        avoid: [
+          t('Something that happens when it is pressed: use Button.', 'Basınca bir şey olması: Button kullan.'),
+          t('News that should catch the eye: use Badge, whose text flows.', 'Göze çarpması gereken bir haber: metni akan Badge\'i kullan.'),
+          t('One of a few views, where one is always chosen: use Tabs.', 'Biri hep seçili olan birkaç görünümden biri: Tabs kullan.'),
+        ],
+      },
+      { type: 'install', item: 'chip' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+
+<GlassChip tone="green" dot>Paid</GlassChip>
+
+<GlassChipGroup aria-label="Filter the stays">
+  <GlassChip defaultPressed>By the water</GlassChip>
+  <GlassChip pressed={dogs} onPressedChange={setDogs}>Dogs welcome</GlassChip>
+</GlassChipGroup>
+
+<GlassChipGroup aria-label="Invited">
+  {people.map((name) => (
+    <GlassChip key={name} onRemove={() => take(name)}>{name}</GlassChip>
+  ))}
+</GlassChipGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox\'s does, in the room the word leaves it, or in the place of the dot or the icon.',
+          'Bir chip ona verdiğin şeydir: `pressed`, `defaultPressed` ya da `onPressedChange` onu basılı kalan bir butona çevirir, `onRemove` ona kendisini kaldıran bir buton ekler; hiçbiri yoksa yalnızca işaretler. Onay işareti Checkbox\'taki gibi 250 ms içinde çizilir: sözcüğün açtığı yerde ya da noktanın veya ikonun yerinde.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-chip-removable', title: t('Taken away', 'Kaldırılanlar') },
+      {
+        type: 'p',
+        text: t(
+          'Take the chip out of your list at once; the group does the rest. The chip shrinks away in 150 ms and the ones after it slide into its place, from the next line too, whoever took it away: its own button, Delete on the keyboard or a "Clear all" of yours. Outside a GlassChipGroup it is simply gone.',
+          'Chip\'i listenden hemen çıkar; gerisini grup yapar. Chip 150 ms içinde küçülerek gider, ardındakiler alt satırdan bile yerine kayar; onu kim kaldırırsa kaldırsın: kendi butonu, klavyede Delete ya da senin "Hepsini temizle" butonun. GlassChipGroup dışında doğrudan yok olur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-chip-tones', title: t('Chips that only mark', 'Yalnızca işaretleyen chip\'ler') },
+      {
+        type: 'p',
+        text: t(
+          'The tones are Apple\'s system colours as a quiet ground, with words dark enough to read. Give a tone a dot or an icon too, or a word that says it: colour alone is not seen by everyone.',
+          'Tonlar, Apple\'ın sistem renklerinden sakin bir zemin ve okunacak kadar koyu yazıdır. Tona bir nokta ya da ikon da ver ya da bunu söyleyen bir sözcük seç: rengi tek başına herkes göremez.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'neutral\'', description: t('The colour of a chip that marks.', 'İşaretleyen bir chip\'in rengi.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('24, 28 or 32 px tall. In a group, the group\'s, unless it has its own.', '24, 28 ya da 32 px yükseklik. Grupta, kendi boyutu yoksa grubunki.') },
+          { name: 'dot', type: 'boolean', default: 'false', description: t('A dot in the tone\'s colour before the word.', 'Sözcükten önce tonun renginde bir nokta.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon before the word, or an Avatar (`xs`; `sm` in an `lg` chip).', 'Sözcükten önce bir ikon ya da bir Avatar (`xs`; `lg` chip\'te `sm`).') },
+          { name: 'pressed / defaultPressed', type: 'boolean', description: t('Whether a chip that filters is on: yours to keep, or only what it starts with.', 'Filtreleyen bir chip\'in açık olup olmadığı: sen yönetirsin ya da yalnızca başlangıcını verirsin.') },
+          { name: 'onPressedChange', type: '(pressed: boolean) => void', description: t('Runs with the new state when it is pressed.', 'Basılınca yeni durumla çalışır.') },
+          { name: 'onRemove', type: '() => void', description: t('Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed.', 'Ona kendisini kaldıran bir buton ekler; o butona, Delete\'e ya da Backspace\'e basılınca çalışır.') },
+          { name: 'removeLabel', type: 'string', default: '\'Remove\'', description: t('What a screen reader says for that button, before the chip\'s own words. Write it in the page\'s language.', 'Ekran okuyucunun o buton için, chip\'in kendi sözcüklerinden önce söylediği. Sayfanın dilinde yaz.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed or taken away.', 'Basılamaz ve kaldırılamaz.') },
+          { name: 'className', type: 'string', description: t('Corners or a colour of your own (`rounded-lg`, `bg-*`).', 'Kendi köşelerin ya da rengin (`rounded-lg`, `bg-*`).') },
+          { name: 'GlassChipGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default.', 'İçindeki chip\'lerin boyutu. Aralarındaki boşluğu `className`\'indeki `gap-*` belirler, varsayılan 8 px.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A chip that filters is a native button with `aria-pressed`: Space and Enter turn it. The one that takes it away says what it takes: "Remove Lisbon". It is 16 px to see and 24 to press.', 'Filtreleyen bir chip, `aria-pressed` taşıyan yerel bir butondur: Space ve Enter çevirir. Kaldıran buton neyi kaldırdığını söyler: "Remove Lisbon". 16 px görünür, 24 px basılır.'),
+          t('A group is one tab stop, and a toolbar to a screen reader where its chips can be pressed: the arrow keys, Home and End move along it. Give it an `aria-label`.', 'Grup tek bir Tab durağıdır; chip\'lerine basılabiliyorsa ekran okuyucu için bir araç çubuğudur: ok tuşları, Home ve End içinde gezdirir. Ona bir `aria-label` ver.'),
+          t('When the chip with the focus is taken away, the one in its place has the focus.', 'Odaktaki chip kaldırılınca odak onun yerine gelene geçer.'),
+          t('With reduced motion chips change, come and go where they stand.', 'Hareketi azalt açıksa chip\'ler oldukları yerde değişir, gelir ve gider.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'avatar',
+    group: 'components',
+    title: t('Avatar', 'Avatar'),
+    name: 'GlassAvatar',
+    description: t(
+      'A person or a team as a small round picture. Without a picture, their initials on a colour that is always theirs; without a name, a figure.',
+      'Küçük, yuvarlak bir resim olarak bir kişi ya da ekip. Resim yoksa hep kendilerine ait bir rengin üstünde baş harfleri; ad da yoksa bir insan figürü.',
+    ),
+    verb: t('Meet', 'Tanış'),
+    signature: t('A face, or two letters on a colour of their own; what stands on the edge has a notch cut out for it.', 'Bir yüz ya da kendi renginde iki harf; kenarda duran şey için resimden bir çentik kesilir.'),
+    hero: 'glass-avatar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Who wrote, owns or comes along: beside a name in a list, a message or a table.', 'Kimin yazdığı, kimin sorumlu olduğu ya da kimin geldiği: bir listede, mesajda ya da tabloda adın yanında.'),
+          t('A team, a place or an app, with `shape="rounded"` and a mark of its own.', 'Bir ekip, yer ya da uygulama: `shape="rounded"` ve kendi işaretiyle.'),
+          t('One large face at the head of a page, in a rim of glass (`glass`).', 'Bir sayfanın başında tek bir büyük yüz, camdan bir çerçevede (`glass`).'),
+        ],
+        avoid: [
+          t('Several people of one thing: use Avatar Group.', 'Aynı şeye ait birkaç kişi: Avatar Group kullan.'),
+          t('A picture to look at: use an image with corners of its own.', 'Bakılacak bir resim: kendi köşeleri olan bir görsel kullan.'),
+          t('Something to press: put the avatar inside a link or a button of yours.', 'Basılacak bir şey: avatarı kendi bağlantının ya da butonunun içine koy.'),
+        ],
+      },
+      { type: 'install', item: 'avatar' },
+      {
+        type: 'note',
+        text: t(
+          'Whether the picture is on its way, there or missing is UI SDK\'s Avatar, so Avatar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Resmin yolda mı, gelmiş mi, eksik mi olduğunu UI SDK\'nın Avatar\'ı izler; bu yüzden Avatar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+<GlassAvatar name="Ana Beridze" src="/people/ana.jpg" />
+<GlassAvatar name="Mateo Silva" status="online" />
+<GlassAvatar name="Design" shape="rounded"><PenIcon /></GlassAvatar>
+
+// Beside the name in print, say it once.
+<GlassAvatar name={person.name} src={person.photo} aria-hidden /> {person.name}`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The picture fades in over 200 ms once it is there. The initials wait 300 ms for it, so a picture that comes at once never shows them first, and one that cannot be loaded leaves them. The colour behind them is one of eight, picked by the name: the same person has the same colour on every page. Avatars are plain, with a line inside their edge, so a list of hundreds costs nothing.',
+          'Resim geldiğinde 200 ms içinde belirir. Baş harfler onu 300 ms bekler; böylece hemen gelen bir resimden önce görünmezler, yüklenemeyen bir resmin yerinde ise kalırlar. Arkalarındaki renk sekiz renkten biridir ve ada göre seçilir: aynı kişi her sayfada aynı renktedir. Avatarlar sadedir, kenarlarının içinde yalnızca bir çizgi vardır; yüzlercesi bir listede yük olmaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-avatar-sizes', title: t('Sizes, shapes and what stands in for a picture', 'Boyutlar, biçimler ve resmin yerini tutanlar') },
+      {
+        type: 'p',
+        text: t(
+          'What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut out of the picture, not on a white ring: the page shows between the two, whatever its colour.',
+          'Kenarda duran şey, `status` noktası ya da `badge`, beyaz bir halkanın üstünde değil, resimden kesilmiş bir boşlukta durur: rengi ne olursa olsun, arada sayfa görünür.',
+        ),
+      },
+      { type: 'demo', id: 'glass-avatar-glass', title: t('In a rim of glass', 'Camdan bir çerçevede') },
+      {
+        type: 'p',
+        text: t(
+          'With `glass` the picture is set in a rim of the engine\'s clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.',
+          '`glass` ile resim, arkasındaki sayfayı büken berrak camdan bir çerçeveye oturur; avatarın boyutu değişmez. Bir resmin ya da rengin üstündeki tek bir büyük avatar içindir; düz bir sayfada bükülecek bir şey yoktur.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'name', type: 'string', description: t('Who or what it is: the initials, the colour behind them and what a screen reader says. Without it, a figure.', 'Kim ya da ne olduğu: baş harfler, arkalarındaki renk ve ekran okuyucunun söylediği. Verilmezse bir figür.') },
+          { name: 'src', type: 'string', description: t('The picture. Until it is there, and where it cannot be loaded, the initials stand in for it.', 'Resim. Gelene kadar ve yüklenemediğinde yerini baş harfler tutar.') },
+          { name: 'size', type: '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', default: '\'md\'', description: t('20, 24, 32, 40, 56 or 80 px. Under 32 px there is one initial.', '20, 24, 32, 40, 56 ya da 80 px. 32 px\'in altında tek bir baş harf olur.') },
+          { name: 'shape', type: '\'circle\' | \'rounded\'', default: '\'circle\'', description: t('A circle for a person; a square with round corners for a team, a place or an app.', 'Kişi için daire; ekip, yer ya da uygulama için köşeleri yuvarlak bir kare.') },
+          { name: 'status', type: '\'online\' | \'away\' | \'busy\' | \'offline\'', description: t('A dot on the edge. Each has a form of its own besides its colour: a disc, a crescent, a bar across it, a ring.', 'Kenarda bir nokta. Her birinin renginin yanında kendi biçimi de var: dolu daire, hilal, ortasında çizgi, halka.') },
+          { name: 'statusLabel', type: 'string', default: '\'Online\'…', description: t('What a screen reader says for the status. Write it in the page\'s language.', 'Ekran okuyucunun durum için söylediği. Sayfanın dilinde yaz.') },
+          { name: 'badge', type: 'ReactNode', description: t('A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot\'s corner, or the one above where there is a dot.', 'Kenarda küçük, yuvarlak bir şey: bir onay işareti, bir uygulamanın simgesi, başka bir resim. Noktanın köşesinde durur; nokta varsa üsttekinde.') },
+          { name: 'badgeLabel', type: 'string', description: t('What a screen reader says for the badge.', 'Ekran okuyucunun rozet için söylediği.') },
+          { name: 'color', type: 'string', description: t('The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name.', 'Baş harflerin arkasındaki renk: beyazı taşıyan herhangi bir CSS rengi. Varsayılan, ada göre seçilen sekiz renkten biri.') },
+          { name: 'glass', type: 'boolean', default: 'false', description: t('A rim of clear glass round the picture: for one large avatar, not for a list.', 'Resmin çevresinde berrak camdan bir çerçeve: bir liste için değil, tek bir büyük avatar için.') },
+          { name: 'imageProps', type: 'img props', description: t('On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…', '`<img>` üzerinde: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…') },
+          { name: 'children', type: 'ReactNode', description: t('In place of the initials: an icon, an emoji, letters of your own.', 'Baş harflerin yerine: bir ikon, bir emoji ya da kendi harflerin.') },
+          { name: 'className', type: 'string', description: t('Its place, or a size and corners of your own (`size-9`, `rounded-xl`): the dot and its notch keep their place.', 'Yeri ya da kendi boyutun ve köşelerin (`size-9`, `rounded-xl`): nokta ve çentiği yerini korur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is one image with one name: the person, the status and the badge (`Ana Beridze, Online`). Without a name it is left out.', 'Tek adı olan tek bir görseldir: kişi, durum ve rozet (`Ana Beridze, Online`). Adı yoksa atlanır.'),
+          t('Beside the name in print, give it `aria-hidden`, or the name is read twice.', 'Yazılı adın yanında ona `aria-hidden` ver, yoksa ad iki kez okunur.'),
+          t('The initials are white at 4.7:1 on every one of the eight colours, and the four states differ in form, not only in colour.', 'Baş harfler sekiz rengin hepsinde 4,7:1 karşıtlıkla beyazdır; dört durum yalnızca rengiyle değil, biçimiyle de ayrılır.'),
+          t('Without WebGL2 the rim of `glass` is a plain frosted one.', 'WebGL2 yoksa `glass` çerçevesi düz, buzlu bir çerçevedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'avatar-group',
+    group: 'components',
+    title: t('Avatar Group', 'Avatar Group'),
+    name: 'GlassAvatarGroup',
+    description: t(
+      'The people of one thing in a row, each a little under the one before. Point at one and the row spreads apart around it, with its name over it.',
+      'Aynı şeye ait insanlar bir sırada, her biri bir öncekinin biraz altında. Birini işaret et: sıra onun çevresinde açılır, üstünde adı belirir.',
+    ),
+    verb: t('Gather', 'Topla'),
+    signature: t('Faces that stand close together, each in a notch cut out of the next, and make room when one is pointed at.', 'Birbirine sokulmuş yüzler; her biri bir sonrakinden kesilmiş bir çentikte durur, biri işaret edilince yer açarlar.'),
+    hero: 'glass-avatar-group-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Who is on a trip, in a project or in a document, where the count matters as much as the names.', 'Bir yolculukta, projede ya da belgede kimlerin olduğu; sayının da adlar kadar önemli olduğu yerde.'),
+          t('A cell of a table or the head of a card, with no room for a list.', 'Bir tablo hücresi ya da bir kartın başı; bir listeye yer olmayan yer.'),
+        ],
+        avoid: [
+          t('One person: use Avatar.', 'Tek kişi: Avatar kullan.'),
+          t('People to choose from or to take off a list: use Chip with an avatar in it.', 'Aralarından seçilecek ya da listeden çıkarılacak kişiler: içinde avatar olan Chip kullan.'),
+          t('Names that must be read: write them in a list. Here they come one at a time.', 'Okunması gereken adlar: bir listeye yaz. Burada adlar teker teker gelir.'),
+        ],
+      },
+      { type: 'install', item: 'avatar-group' },
+      {
+        type: 'note',
+        text: t(
+          'The names are shown by Tooltip, on UI SDK\'s Tooltip, so Avatar Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Adları, UI SDK\'nın Tooltip\'i üzerine kurulu Tooltip gösterir; bu yüzden Avatar Group `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
+
+<GlassAvatarGroup aria-label="On this trip" max={4}>
+  {people.map((person) => (
+    <GlassAvatar key={person.id} name={person.name} src={person.photo} />
+  ))}
+</GlassAvatarGroup>
+
+// Only the first few at hand, and a number that can be pressed.
+<GlassAvatarGroup aria-label="Members" total={128} onMoreClick={openMembers}>…</GlassAvatarGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The one you point at stays where it is and rises by 2 px, and the others make room on the kit\'s spring; the notches move with them and are never a frame behind. The row takes no room on the page for that: it goes over what stands beside it for as long as it is open. The names share one tooltip, made when the row is first reached, so a table full of groups has no glass in it.',
+          'İşaret ettiğin yüz yerinde kalır ve 2 px yükselir; ötekiler setin yayıyla yer açar, çentikler de onlarla birlikte, bir kare bile geri kalmadan gider. Sıra bunun için sayfada yer kaplamaz: açık kaldığı sürece yanındakinin üstüne taşar. Adlar, sıraya ilk ulaşıldığında yapılan tek bir ipucunu paylaşır; böylece gruplarla dolu bir tabloda hiç cam olmaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-avatar-group-more', title: t('A number to press, another shape, on a colour', 'Basılan bir sayı, başka bir biçim, bir rengin üstünde') },
+      {
+        type: 'p',
+        text: t(
+          '`onMoreClick` makes the number a button. `size` and `shape` are those of every avatar in the row. `spread={false}` keeps the row together where there is no room beside it; the names still come.',
+          '`onMoreClick` sayıyı bir butona çevirir. `size` ve `shape` sıradaki bütün avatarlarındır. `spread={false}` yanında yer olmayan sırayı toplu tutar; adlar yine gelir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'GlassAvatar[]', description: t('The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar\'s `name`, or that label.', 'Avatarlar ya da birinin çevresindeki, `aria-label`\'ı olan bağlantıların. Gösterilen ad avatarın `name`\'i ya da o etikettir.') },
+          { name: 'max', type: 'number', description: t('How many are shown; the rest are a number after them. By default all.', 'Kaç tanesinin göründüğü; kalanlar sonda bir sayı olur. Varsayılan: hepsi.') },
+          { name: 'total', type: 'number', description: t('How many there are in all, where you hand over only the first few.', 'Yalnızca ilk birkaçını verdiğinde toplam kaç kişi olduğu.') },
+          { name: 'size', type: '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', default: '\'md\'', description: t('The size of them all, as Avatar\'s.', 'Hepsinin boyutu, Avatar\'daki gibi.') },
+          { name: 'shape', type: '\'circle\' | \'rounded\'', default: '\'circle\'', description: t('The shape of them all.', 'Hepsinin biçimi.') },
+          { name: 'spread', type: 'boolean', default: 'true', description: t('The row spreads apart under the pointer and the keyboard.', 'Sıra, işaretçinin altında ve klavyeyle gezerken açılır.') },
+          { name: 'onMoreClick', type: '(event) => void', description: t('Makes the number a button.', 'Sayıyı bir butona çevirir.') },
+          { name: 'moreLabel', type: '(count: number) => string', default: '`5 more`', description: t('What a screen reader says for the number. Write it in the page\'s language.', 'Ekran okuyucunun sayı için söylediği. Sayfanın dilinde yaz.') },
+          { name: 'className', type: 'string', description: t('On the row: its place on the page.', 'Sıranın üzerinde: sayfadaki yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A list with a name: give it an `aria-label`. Each avatar is read with its name and status, and the number as "5 more".', 'Adı olan bir listedir: ona bir `aria-label` ver. Her avatar adı ve durumuyla, sayı da "5 more" olarak okunur.'),
+          t('The row is one tab stop. The arrow keys, Home and End move along it, and turn round in a right-to-left page.', 'Sıra tek bir Tab durağıdır. Ok tuşları, Home ve End sıra boyunca gezdirir; sağdan sola sayfada yön değiştirir.'),
+          t('On a touch screen a tap shows the name, and the row stays as it is.', 'Dokunmatik ekranda dokunmak adı gösterir, sıra olduğu gibi kalır.'),
+          t('With reduced motion nothing moves; the names still come.', 'Hareketi azalt açıksa hiçbir şey kımıldamaz; adlar yine gelir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'slide-to-confirm',
     group: 'components',
     title: t('Slide to Confirm', 'Slide to Confirm'),
@@ -1796,6 +2123,187 @@ const steps = [
           t('A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).', 'Sade bir `<div>`: kart tek bir şeyi temsil ediyorsa adlandır (`role="group"` ve bir `aria-label`).'),
           t('The glass canvas is `aria-hidden`; only your content is read.', 'Cam tuvali `aria-hidden`; yalnız senin içeriğin okunur.'),
           t('Content that moves behind it should respect reduced motion: the rows above stop.', 'Arkasında hareket eden içerik hareketi azalt tercihine uymalı: yukarıdaki sıralar durur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'separator',
+    group: 'components',
+    title: t('Separator', 'Separator'),
+    name: 'GlassSeparator',
+    description: t(
+      'A hairline between two things, across or upright, with a word or an icon in its middle if you give it one. Over a picture it can be a thin rod of clear glass.',
+      'İki şeyin arasında, yatay ya da dikey ince bir çizgi; verirsen ortasında bir sözcük ya da ikonla. Bir resmin üstünde ince, berrak camdan bir çubuk olabilir.',
+    ),
+    verb: t('Part', 'Ayır'),
+    signature: t('A faint line in the colour of the text around it, or a rod of glass that bends what passes under it.', 'Çevresindeki yazının renginde silik bir çizgi ya da altından geçeni büken camdan bir çubuk.'),
+    hero: 'glass-separator-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Two parts of one surface that space alone does not keep apart.', 'Aynı yüzeyin, yalnızca boşlukla ayrılmayan iki parçası.'),
+          t('Facts side by side in a row, with an upright one.', 'Bir satırda yan yana duran bilgiler, dikey olanıyla.'),
+          t('Two ways to do one thing, with "or" between them.', 'Aynı işi yapmanın iki yolu, aralarında "ya da" ile.'),
+        ],
+        avoid: [
+          t('Between every two things: more space, or a heading, parts most of them.', 'Her iki şeyin arasında: çoğunu daha fazla boşluk ya da bir başlık ayırır.'),
+          t('Inside a menu or a button group: they have separators of their own.', 'Bir menünün ya da buton grubunun içinde: onların kendi ayraçları var.'),
+        ],
+      },
+      { type: 'install', item: 'separator' },
+      {
+        type: 'note',
+        text: t(
+          'What it says to a screen reader comes from UI SDK\'s Separator, so Separator needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Ekran okuyucuya ne olduğunu UI SDK\'nın Separator\'ı söyler; bu yüzden Separator `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+<GlassSeparator />
+<GlassSeparator>or</GlassSeparator>
+
+<div className="flex gap-3">
+  3 nights
+  <GlassSeparator orientation="vertical" />
+  2 guests
+</div>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The line is the text\'s own colour at 15%, so it is right on the page, on a panel and on glass. It takes the length of what holds it: across, the width; upright, in a flex row, its height. The space around it is yours: a margin, or the gap of the row.',
+          'Çizgi, yazının kendi renginin %15\'idir; bu yüzden sayfada, bir panelde ve camın üstünde yerindedir. Uzunluğunu onu tutan şeyden alır: yatayken genişliği, bir flex satırında dikeyken yüksekliği. Çevresindeki boşluk senindir: bir kenar boşluğu ya da satırın aralığı.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-separator-list', title: t('In a list', 'Bir listede') },
+      {
+        type: 'p',
+        text: t(
+          'A margin of your own (`ms-11`) starts the line where the text does; `inset` stops it short of both ends. Where the page already says that things are apart, as a list does, `decorative` keeps it from a screen reader.',
+          'Kendi kenar boşluğun (`ms-11`) çizgiyi yazının başladığı yerden başlatır; `inset` iki ucundan kısaltır. Sayfa, bir liste gibi, ayrı olduklarını zaten söylüyorsa `decorative` çizgiyi ekran okuyucudan saklar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-separator-glass', title: t('A rod of glass over a picture', 'Bir resmin üstünde camdan bir çubuk') },
+      {
+        type: 'p',
+        text: t(
+          'Over a picture a hairline is lost. `variant="glass"` is 3 px of the engine\'s clear glass, lit along both its edges, that bends what is behind it. Each is a glass of its own, so it is for a line or two over a picture, not for the lines of a list.',
+          'Bir resmin üstünde ince çizgi kaybolur. `variant="glass"` motorun berrak camından 3 px\'tir: iki kenarı da ışıklıdır ve arkasındakini büker. Her biri ayrı bir camdır; bir listenin çizgileri için değil, resmin üstündeki bir iki çizgi içindir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('A word or an icon in the middle of the line.', 'Çizginin ortasında bir sözcük ya da ikon.') },
+          { name: 'orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: t('Across, between things that stand under one another; or upright, between things in a row.', 'Alt alta duran şeylerin arasında yatay ya da bir satırdakilerin arasında dikey.') },
+          { name: 'variant', type: '\'plain\' | \'glass\'', default: '\'plain\'', description: t('A hairline, or a 3 px rod of clear glass for over a picture.', 'İnce bir çizgi ya da bir resmin üstü için 3 px\'lik berrak camdan bir çubuk.') },
+          { name: 'inset', type: 'boolean', default: 'false', description: t('Stops short of both ends: 16 px across, 8 px upright.', 'İki ucundan kısalır: yatayken 16 px, dikeyken 8 px.') },
+          { name: 'decorative', type: 'boolean', default: 'false', description: t('Only for the eye: a screen reader is not told of it.', 'Yalnızca göz için: ekran okuyucuya söylenmez.') },
+          { name: 'className', type: 'string', description: t('Its margins, or a colour of your own (`text-*`).', 'Kenar boşlukları ya da kendi rengin (`text-*`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `separator` with its orientation, or nothing at all with `decorative`. It takes no focus.', 'Yönüyle birlikte bir `separator` ya da `decorative` ile hiçbir şey. Odak almaz.'),
+          t('The word in the middle stands beside the separator, not in it, so it is read as the text it is.', 'Ortadaki sözcük ayracın içinde değil yanında durur; bu yüzden olduğu gibi, metin olarak okunur.'),
+          t('Without WebGL2 the rod of glass is a plain frosted one.', 'WebGL2 yoksa cam çubuk düz, buzlu bir çubuktur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'kbd',
+    group: 'components',
+    title: t('Kbd', 'Kbd'),
+    name: 'GlassKbd',
+    description: t(
+      'The keys to press, drawn as the caps they are on, with the signs of the visitor\'s own keyboard. A cap can go down while the real key is held.',
+      'Basılacak tuşlar, üstünde durdukları tuş kapakları olarak ve ziyaretçinin kendi klavyesindeki işaretlerle. Gerçek tuş basılı tutulurken kapak da inebilir.',
+    ),
+    verb: t('Key', 'Tuşla'),
+    signature: t('⌘ ⇧ K on a Mac and Ctrl Shift K elsewhere, right from the first paint; held, a cap goes down by its own lip.', 'Mac\'te ⌘ ⇧ K, başka yerde Ctrl Shift K, daha ilk çizimden doğru; basılı tutulan kapak kendi kenarı kadar iner.'),
+    hero: 'glass-kbd-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A shortcut beside what it does: in a list of shortcuts, a menu, a hint.', 'Yaptığı işin yanında bir kısayol: bir kısayol listesinde, menüde, ipucunda.'),
+          t('A key named in a line of text, with `size="sm"`.', 'Bir satır yazıda adı geçen bir tuş, `size="sm"` ile.'),
+        ],
+        avoid: [
+          t('The shortcut of an icon button: use Tooltip, whose `shortcut` shows it.', 'Bir ikon butonunun kısayolu: Tooltip kullan, `shortcut`\'ı onu gösterir.'),
+          t('Code, commands and what is typed: use a `<code>`.', 'Kod, komut ve yazılan metin: `<code>` kullan.'),
+          t('Something to press on the screen: use Button.', 'Ekranda basılacak bir şey: Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'kbd' },
+      {
+        type: 'note',
+        text: t(
+          'The names and signs of the keys come from UI SDK\'s shortcuts, so Kbd needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Tuşların adları ve işaretleri UI SDK\'nın kısayollarından gelir; bu yüzden Kbd `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+// One string binds the keys and shows them.
+useShortcut('mod+shift+k', openCommands)
+<GlassKbd keys="mod+shift+k" />
+
+<GlassKbd keys="esc" size="sm" />
+<GlassKbd>fn</GlassKbd>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Kbd only shows the keys; `useShortcut` binds them, and both read the same string. A server cannot know whose keyboard it writes for, so it writes both ways, and one line of script beside them shows the right one before the page is first drawn: nothing changes under the reader\'s eyes. If your policy forbids inline scripts, a Mac shows Ctrl until React has started.',
+          'Kbd tuşları yalnızca gösterir; onları `useShortcut` bağlar, ikisi de aynı metni okur. Sunucu kimin klavyesi için yazdığını bilemez; bu yüzden iki biçimi de yazar ve yanlarındaki tek satırlık betik, sayfa ilk kez çizilmeden doğru olanı gösterir: okuyanın gözü önünde hiçbir şey değişmez. Güvenlik politikan satır içi betikleri yasaklıyorsa Mac, React başlayana kadar Ctrl gösterir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-kbd-text', title: t('In a line of text', 'Bir satır yazıda') },
+      {
+        type: 'p',
+        text: t(
+          'With `listen`, as in the list above, each cap goes down by 1 px while its key is held, and its lower lip with it. It works while you type in a field too, and takes nothing from it.',
+          'Yukarıdaki listede olduğu gibi `listen` ile her kapak, tuşu basılı tutulduğu sürece 1 px iner, alt kenarı da kaybolur. Bir alana yazarken de çalışır ve alandan hiçbir şey almaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'keys', type: 'string', description: t('The keys, joined with `+`: `mod+shift+k`, `esc`, `up`. `mod` is ⌘ on a Mac and Ctrl elsewhere.', '`+` ile birleştirilmiş tuşlar: `mod+shift+k`, `esc`, `up`. `mod` Mac\'te ⌘, başka yerde Ctrl\'dir.') },
+          { name: 'children', type: 'ReactNode', description: t('What stands on one cap, for a key that `keys` has no name for.', '`keys`\'te adı olmayan bir tuş için, tek bir kapağın üstünde duran şey.') },
+          { name: 'size', type: '\'sm\' | \'md\'', default: '\'md\'', description: t('20 or 24 px. `sm` stands in a line of text.', '20 ya da 24 px. `sm` bir satır yazının içinde durur.') },
+          { name: 'listen', type: 'boolean', default: 'false', description: t('Each cap goes down while the real key is held.', 'Gerçek tuş basılı tutulurken kapağı iner.') },
+          { name: 'label', type: 'string', description: t('What a screen reader says in place of the names of the keys. Write it in the page\'s language.', 'Ekran okuyucunun tuş adları yerine söylediği. Sayfanın dilinde yaz.') },
+          { name: 'className', type: 'string', description: t('On the row of caps: its place on the page.', 'Kapak sırasının üzerinde: sayfadaki yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `<kbd>` that is read as words, "Command Shift K", since many screen readers skip the signs.', '"Command Shift K" diye, sözcüklerle okunan bir `<kbd>`: birçok ekran okuyucu işaretleri atlar.'),
+          t('It shows a shortcut, it does not announce it: put `aria-keyshortcuts` on the control itself.', 'Kısayolu gösterir ama duyurmaz: kontrolün kendisine `aria-keyshortcuts` koy.'),
+          t('With reduced motion a cap that is held darkens and does not move.', 'Hareketi azalt açıksa basılı tutulan kapak koyulaşır, kımıldamaz.'),
         ],
       },
     ],
@@ -4531,6 +5039,53 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.3.0',
+    date: '2026-12-24',
+    title: t('Avatar, Avatar Group, Chip, Separator and Kbd.', 'Avatar, Avatar Group, Chip, Separator ve Kbd.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'avatar',
+        text: t(
+          'Avatar shows a person or a team: a picture, or initials on a colour that is always theirs. A status dot or a badge stands in a notch cut out of the edge, and `glass` sets one large avatar in a rim of glass.',
+          'Avatar bir kişiyi ya da ekibi gösterir: bir resim ya da hep kendilerine ait bir rengin üstünde baş harfler. Durum noktası ya da rozet, kenardan kesilmiş bir çentikte durur; `glass` büyük bir avatarı camdan bir çerçeveye oturtur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'avatar-group',
+        text: t(
+          'Avatar Group stands several people in one row, each in a notch cut out of the next. Point at one and the row spreads apart around it, with its name in a tooltip; the rest are a number.',
+          'Avatar Group birkaç kişiyi tek sıraya dizer, her biri bir sonrakinden kesilmiş bir çentikte. Birini işaret et: sıra onun çevresinde açılır, adı bir ipucunda belirir; kalanlar bir sayıdır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'chip',
+        text: t(
+          'Chip is a short word that marks a thing, filters a list or can be taken away. A filter fills with blue as its check draws in, and in a GlassChipGroup the others slide into the place of one that goes.',
+          'Chip bir şeyi işaretleyen, bir listeyi filtreleyen ya da kaldırılabilen kısa bir sözcüktür. Filtre, onay işareti çizilirken maviyle dolar; bir GlassChipGroup içinde ötekiler gidenin yerine kayar.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'separator',
+        text: t(
+          'Separator is a hairline between two things, across or upright, with a word or an icon in its middle. Over a picture, `variant="glass"` makes it a thin rod of clear glass.',
+          'Separator iki şeyin arasında, yatay ya da dikey ince bir çizgidir; ortasında bir sözcük ya da ikon olabilir. Bir resmin üstünde `variant="glass"` onu ince, berrak camdan bir çubuğa çevirir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'kbd',
+        text: t(
+          'Kbd draws the keys of a shortcut as small caps, ⌘ ⇧ K on a Mac and Ctrl Shift K elsewhere, right from the first paint. With `listen` a cap goes down while the real key is held.',
+          'Kbd bir kısayolun tuşlarını küçük kapaklar olarak çizer: Mac\'te ⌘ ⇧ K, başka yerde Ctrl Shift K, daha ilk çizimden doğru. `listen` ile gerçek tuş basılı tutulurken kapak iner.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.2.0',
     date: '2026-12-24',

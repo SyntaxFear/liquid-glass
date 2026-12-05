@@ -57,6 +57,11 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Page | `GlassPagination` | The pages of a list in one body of glass, the current one under a lens that travels to the next, with a round button at each side. The row keeps its width; on a phone it is "4 of 12" between the arrows. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Advance | `GlassStepper` | The steps of a longer task: round wells joined by a tube that fills as they are done, with a check that draws itself. Side by side, or vertical with a panel under each. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Wait | `GlassSpinner` | Work of unknown length: eight strokes that fade round in the colour of the text beside them, 12 to 32 px. `variant="drop"` is a droplet of glass that runs round a ring, for one large wait. |
+| Meet | `GlassAvatar` | A person or a team as a round picture, 20 to 80 px: initials on a colour of their own until it is there, a status dot or a badge in a notch cut out of the edge, and a rim of glass for one large one. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Gather | `GlassAvatarGroup` | Several avatars in one row, each in a notch cut out of the next. Point at one and the row spreads apart around it, with its name in a tooltip; past `max` they are a number. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Tag | `GlassChip` | A short word in a capsule that marks, filters or can be taken away. A filter fills with blue as its check draws in and keeps its width; in a `GlassChipGroup` the others slide into the place of one that goes. |
+| Part | `GlassSeparator` | A hairline between two things, across or upright, with a word or an icon in its middle; `variant="glass"` is a thin rod of clear glass for over a picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Key | `GlassKbd` | The keys of a shortcut as small caps, with the signs of the visitor's own keyboard from the first paint. With `listen` a cap goes down while the real key is held. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

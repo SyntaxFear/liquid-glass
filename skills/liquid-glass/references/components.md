@@ -1736,6 +1736,515 @@ Without a position class the badge sits in the line like any inline element. Giv
 
 Source: https://liquidglass.onemorethink.dev/docs/badge
 
+# GlassChip
+
+> A short word in a capsule that marks a thing or narrows a list. Press one that filters and it fills with blue as a check draws in; take one away and the ones after it slide into its place.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+
+const stays = [
+  { name: 'Harbour House', has: ['By the water', 'Breakfast', 'Parking'] },
+  { name: 'Pine Lodge', has: ['Dogs welcome', 'Parking', 'Fireplace'] },
+  { name: 'The Old Mill', has: ['By the water', 'Dogs welcome', 'Breakfast', 'Fireplace'] },
+  { name: 'Studio Nine', has: ['Breakfast', 'Late check-in'] },
+  { name: 'Cliff Cabin', has: ['By the water', 'Dogs welcome', 'Late check-in', 'Parking'] },
+]
+const filters = ['By the water', 'Dogs welcome', 'Breakfast', 'Parking', 'Fireplace', 'Late check-in']
+
+// Press a few: each fills with blue as its check draws in, and the stays below are the ones that
+// have them all. The word steps aside for the check, so the chip keeps its width and the row never
+// breaks anew. From the keyboard the row is one stop: Tab, then the arrow keys and Space.
+export default function Demo() {
+  const [chosen, setChosen] = useState(['By the water'])
+  const found = stays.filter((stay) => chosen.every((filter) => stay.has.includes(filter)))
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-5">
+      <GlassChipGroup aria-label="Filter the stays" size="lg">
+        {filters.map((filter) => (
+          <GlassChip key={filter} pressed={chosen.includes(filter)} onPressedChange={(on) => setChosen((was) => (on ? [...was, filter] : was.filter((other) => other !== filter)))}>
+            {filter}
+          </GlassChip>
+        ))}
+      </GlassChipGroup>
+      <div className="min-h-16 text-sm leading-5" aria-live="polite">
+        <p className="font-medium text-neutral-900 dark:text-white">
+          {found.length} of {stays.length} stays
+        </p>
+        <p className="mt-0.5 text-neutral-600 dark:text-neutral-400">{found.map((stay) => stay.name).join(', ') || 'None has all of these.'}</p>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- The state of a thing in a list: Paid, Waiting, Draft.
+- Filters that can be on together, shown side by side.
+- What has been chosen or typed, each with a way to take it off.
+
+**Not for**
+
+- Something that happens when it is pressed: use Button.
+- News that should catch the eye: use Badge, whose text flows.
+- One of a few views, where one is always chosen: use Tabs.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+```
+
+## Usage
+
+```tsx
+import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+
+<GlassChip tone="green" dot>Paid</GlassChip>
+
+<GlassChipGroup aria-label="Filter the stays">
+  <GlassChip defaultPressed>By the water</GlassChip>
+  <GlassChip pressed={dogs} onPressedChange={setDogs}>Dogs welcome</GlassChip>
+</GlassChipGroup>
+
+<GlassChipGroup aria-label="Invited">
+  {people.map((name) => (
+    <GlassChip key={name} onRemove={() => take(name)}>{name}</GlassChip>
+  ))}
+</GlassChipGroup>
+```
+
+A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox's does, in the room the word leaves it, or in the place of the dot or the icon.
+
+## Examples
+
+### Taken away
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+
+const people = ['Ana Beridze', 'Kofi Mensah', 'Yuki Tanaka', 'Mateo Silva', 'Priya Nair', 'Omar Haddad']
+
+// Take someone off the list: the chip shrinks away and the ones after it slide into its place,
+// from the next line too. Press several fast, or use Delete from the keyboard. Reset puts them back.
+export default function Demo() {
+  const [invited, setInvited] = useState(people)
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-neutral-900 dark:text-white">Invited, {invited.length}</p>
+        <GlassButton size="sm" onClick={() => setInvited(people)} disabled={invited.length === people.length}>
+          Reset
+        </GlassButton>
+      </div>
+      <GlassChipGroup aria-label="Invited" className="min-h-[100px] content-start">
+        {invited.map((name) => (
+          <GlassChip key={name} icon={<GlassAvatar size="xs" name={name} aria-hidden />} onRemove={() => setInvited((was) => was.filter((other) => other !== name))}>
+            {name}
+          </GlassChip>
+        ))}
+      </GlassChipGroup>
+    </div>
+  )
+}
+```
+
+Take the chip out of your list at once; the group does the rest. The chip shrinks away in 150 ms and the ones after it slide into its place, from the next line too, whoever took it away: its own button, Delete on the keyboard or a "Clear all" of yours. Outside a GlassChipGroup it is simply gone.
+
+### Chips that only mark
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Clock01Icon, Tag01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+
+const orders = [
+  { id: '#2041', chip: <GlassChip tone="green" dot>Paid</GlassChip> },
+  { id: '#2042', chip: <GlassChip tone="orange" icon={<HugeiconsIcon icon={Clock01Icon} strokeWidth={2} />}>Waiting</GlassChip> },
+  { id: '#2043', chip: <GlassChip tone="red" dot>Refused</GlassChip> },
+  { id: '#2044', chip: <GlassChip tone="blue" dot>Sent</GlassChip> },
+  { id: '#2045', chip: <GlassChip icon={<HugeiconsIcon icon={Tag01Icon} strokeWidth={2} />}>Draft</GlassChip> },
+]
+
+// Chips that only mark: a tone, with a dot or an icon so the colour is not all that tells them
+// apart. Under them, the three sizes.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-6">
+      <ul className="flex flex-col gap-2.5">
+        {orders.map(({ id, chip }) => (
+          <li key={id} className="flex items-center justify-between text-sm text-neutral-900 tabular-nums dark:text-white">
+            Order {id}
+            {chip}
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-center gap-2">
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <GlassChip key={size} size={size} tone="blue">
+            {{ sm: '24 px', md: '28 px', lg: '32 px' }[size]}
+          </GlassChip>
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+The tones are Apple's system colours as a quiet ground, with words dark enough to read. Give a tone a dot or an icon too, or a word that says it: colour alone is not seen by everyone.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | The colour of a chip that marks. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 24, 28 or 32 px tall. In a group, the group's, unless it has its own. |
+| `dot` | `boolean` | `false` | A dot in the tone's colour before the word. |
+| `icon` | `ReactNode` | — | An icon before the word, or an Avatar (`xs`; `sm` in an `lg` chip). |
+| `pressed / defaultPressed` | `boolean` | — | Whether a chip that filters is on: yours to keep, or only what it starts with. |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Runs with the new state when it is pressed. |
+| `onRemove` | `() => void` | — | Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed. |
+| `removeLabel` | `string` | `'Remove'` | What a screen reader says for that button, before the chip's own words. Write it in the page's language. |
+| `disabled` | `boolean` | `false` | It cannot be pressed or taken away. |
+| `className` | `string` | — | Corners or a colour of your own (`rounded-lg`, `bg-*`). |
+| `GlassChipGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default. |
+
+## Accessibility
+
+- A chip that filters is a native button with `aria-pressed`: Space and Enter turn it. The one that takes it away says what it takes: "Remove Lisbon". It is 16 px to see and 24 to press.
+- A group is one tab stop, and a toolbar to a screen reader where its chips can be pressed: the arrow keys, Home and End move along it. Give it an `aria-label`.
+- When the chip with the focus is taken away, the one in its place has the focus.
+- With reduced motion chips change, come and go where they stand.
+
+Source: https://liquidglass.onemorethink.dev/docs/chip
+
+# GlassAvatar
+
+> A person or a team as a small round picture. Without a picture, their initials on a colour that is always theirs; without a name, a figure.
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+/** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
+const portrait = (ground: string, hair: string, skin: string, shirt: string, cut: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path fill="${ground}" d="M0 0h80v80H0z"/><path fill="${hair}" d="${cut}"/><path fill="${skin}" d="M33 46h14v14H33z"/><ellipse cx="40" cy="36" rx="13" ry="15.5" fill="${skin}"/><path fill="${hair}" d="M26 34c0-12 6-18 14-18s14 6 14 18c-4-2-6-6-7-9-5 4-14 5-21 9z"/><path fill="${shirt}" d="M12 80c1-14 11-22 21-23 3 4 11 4 14 0 10 1 20 9 21 23z"/></svg>`,
+  )}`
+
+const crew = [
+  { name: 'Ana Beridze', role: 'Guide', status: 'online', src: portrait('#f2c14e', '#3b2417', '#f1c9a5', '#2f6f8f', 'M22 36c0-16 8-23 18-23s18 7 18 23v24H22z') },
+  { name: 'Kofi Mensah', role: 'Driver', status: 'away', src: portrait('#8ecae6', '#1d1613', '#8d5a3b', '#f4f1ea', 'M25 34c0-13 6-19 15-19s15 6 15 19z') },
+  { name: 'Mateo Silva', role: 'Cook', status: 'busy' },
+  { name: 'Yuki Tanaka', role: 'Photographer', status: 'offline', src: portrait('#f28f79', '#17171c', '#f3d3b8', '#31323a', 'M23 36c0-15 7-22 17-22s17 7 17 22v14H23z') },
+] as const
+
+// Four people on a trip. A picture where there is one, else initials on the colour that name always
+// gets. The dot is cut out of the edge, so the page shows between the two on any ground, and each
+// state has a form of its own: online, away, busy, offline.
+export default function Demo() {
+  return (
+    <ul className="grid w-full max-w-md gap-x-6 gap-y-5 sm:grid-cols-2">
+      {crew.map(({ role, ...person }) => (
+        <li key={person.name} className="flex items-center gap-3">
+          <GlassAvatar size="lg" {...person} />
+          <span className="min-w-0 text-sm leading-5">
+            <span className="block truncate font-medium text-neutral-900 dark:text-white">{person.name}</span>
+            <span className="block text-neutral-600 dark:text-neutral-400">{role}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+**Use it for**
+
+- Who wrote, owns or comes along: beside a name in a list, a message or a table.
+- A team, a place or an app, with `shape="rounded"` and a mark of its own.
+- One large face at the head of a page, in a rim of glass (`glass`).
+
+**Not for**
+
+- Several people of one thing: use Avatar Group.
+- A picture to look at: use an image with corners of its own.
+- Something to press: put the avatar inside a link or a button of yours.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
+> Whether the picture is on its way, there or missing is UI SDK's Avatar, so Avatar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+<GlassAvatar name="Ana Beridze" src="/people/ana.jpg" />
+<GlassAvatar name="Mateo Silva" status="online" />
+<GlassAvatar name="Design" shape="rounded"><PenIcon /></GlassAvatar>
+
+// Beside the name in print, say it once.
+<GlassAvatar name={person.name} src={person.photo} aria-hidden /> {person.name}
+```
+
+The picture fades in over 200 ms once it is there. The initials wait 300 ms for it, so a picture that comes at once never shows them first, and one that cannot be loaded leaves them. The colour behind them is one of eight, picked by the name: the same person has the same colour on every page. Avatars are plain, with a line inside their edge, so a list of hundreds costs nothing.
+
+## Examples
+
+### Sizes, shapes and what stands in for a picture
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PaintBrush01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
+
+// Every size, for a person and for a team, each with its dot. Then what stands in for a picture:
+// initials, an icon of your own, a figure for nobody in particular, and a check in the badge's place.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-lg flex-col items-center gap-8">
+      {(['circle', 'rounded'] as const).map((shape) => (
+        <div key={shape} className="flex items-end gap-3 sm:gap-5">
+          {sizes.map((size) => (
+            <GlassAvatar key={size} size={size} shape={shape} name={shape === 'circle' ? 'Amara Okafor' : 'North Coast'} status="online" />
+          ))}
+        </div>
+      ))}
+      <div className="flex items-center gap-5">
+        <GlassAvatar size="xl" name="Zofia Nowak" />
+        <GlassAvatar size="xl" shape="rounded" name="Design">
+          <HugeiconsIcon icon={PaintBrush01Icon} />
+        </GlassAvatar>
+        <GlassAvatar size="xl" aria-label="A guest" role="img" />
+        <GlassAvatar
+          size="xl"
+          name="Omar Haddad"
+          badgeLabel="Verified"
+          badge={
+            <span className="grid place-items-center bg-[#1e6ef4] text-white">
+              <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2.6} />
+            </span>
+          }
+        />
+      </div>
+    </div>
+  )
+}
+```
+
+What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut out of the picture, not on a white ring: the page shows between the two, whatever its colour.
+
+### In a rim of glass
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+/** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
+const portrait = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path fill="#f2c14e" d="M0 0h80v80H0z"/><path fill="#3b2417" d="M22 36c0-16 8-23 18-23s18 7 18 23v24H22z"/><path fill="#f1c9a5" d="M33 46h14v14H33z"/><ellipse cx="40" cy="36" rx="13" ry="15.5" fill="#f1c9a5"/><path fill="#3b2417" d="M26 34c0-12 6-18 14-18s14 6 14 18c-4-2-6-6-7-9-5 4-14 5-21 9z"/><path fill="#2f6f8f" d="M12 80c1-14 11-22 21-23 3 4 11 4 14 0 10 1 20 9 21 23z"/></svg>',
+)}`
+
+// One large avatar over a cover: `glass` sets it in a rim of clear glass that bends the picture
+// behind it, and the dot is cut out of the rim too. The cover is flat colour in plain DOM.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-black/10 bg-white text-center dark:border-white/15 dark:bg-white/5">
+      <div className="relative isolate h-32">
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#7cc6fe]">
+          <span className="absolute top-4 right-12 size-16 rounded-full bg-[#ffd60a]" />
+          <span className="absolute -bottom-52 -left-24 size-80 rounded-full bg-[#0a7d55]" />
+          <span className="absolute -right-20 -bottom-60 size-80 rounded-full bg-[#ff6b3d]" />
+        </div>
+        <GlassAvatar size="2xl" glass name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
+      </div>
+      <p className="mt-11 text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Ana Beridze</p>
+      <p className="mb-6 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Guide, north coast</p>
+    </div>
+  )
+}
+```
+
+With `glass` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | — | Who or what it is: the initials, the colour behind them and what a screen reader says. Without it, a figure. |
+| `src` | `string` | — | The picture. Until it is there, and where it cannot be loaded, the initials stand in for it. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | `'md'` | 20, 24, 32, 40, 56 or 80 px. Under 32 px there is one initial. |
+| `shape` | `'circle' \| 'rounded'` | `'circle'` | A circle for a person; a square with round corners for a team, a place or an app. |
+| `status` | `'online' \| 'away' \| 'busy' \| 'offline'` | — | A dot on the edge. Each has a form of its own besides its colour: a disc, a crescent, a bar across it, a ring. |
+| `statusLabel` | `string` | `'Online'…` | What a screen reader says for the status. Write it in the page's language. |
+| `badge` | `ReactNode` | — | A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot's corner, or the one above where there is a dot. |
+| `badgeLabel` | `string` | — | What a screen reader says for the badge. |
+| `color` | `string` | — | The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name. |
+| `glass` | `boolean` | `false` | A rim of clear glass round the picture: for one large avatar, not for a list. |
+| `imageProps` | `img props` | — | On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`… |
+| `children` | `ReactNode` | — | In place of the initials: an icon, an emoji, letters of your own. |
+| `className` | `string` | — | Its place, or a size and corners of your own (`size-9`, `rounded-xl`): the dot and its notch keep their place. |
+
+## Accessibility
+
+- It is one image with one name: the person, the status and the badge (`Ana Beridze, Online`). Without a name it is left out.
+- Beside the name in print, give it `aria-hidden`, or the name is read twice.
+- The initials are white at 4.7:1 on every one of the eight colours, and the four states differ in form, not only in colour.
+- Without WebGL2 the rim of `glass` is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/avatar
+
+# GlassAvatarGroup
+
+> The people of one thing in a row, each a little under the one before. Point at one and the row spreads apart around it, with its name over it.
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
+
+/** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
+const portrait = (ground: string, hair: string, skin: string, shirt: string, cut: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><path fill="${ground}" d="M0 0h80v80H0z"/><path fill="${hair}" d="${cut}"/><path fill="${skin}" d="M33 46h14v14H33z"/><ellipse cx="40" cy="36" rx="13" ry="15.5" fill="${skin}"/><path fill="${hair}" d="M26 34c0-12 6-18 14-18s14 6 14 18c-4-2-6-6-7-9-5 4-14 5-21 9z"/><path fill="${shirt}" d="M12 80c1-14 11-22 21-23 3 4 11 4 14 0 10 1 20 9 21 23z"/></svg>`,
+  )}`
+
+const people = [
+  { name: 'Ana Beridze', src: portrait('#f2c14e', '#3b2417', '#f1c9a5', '#2f6f8f', 'M22 36c0-16 8-23 18-23s18 7 18 23v24H22z') },
+  { name: 'Kofi Mensah', src: portrait('#8ecae6', '#1d1613', '#8d5a3b', '#f4f1ea', 'M25 34c0-13 6-19 15-19s15 6 15 19z') },
+  { name: 'Mateo Silva' },
+  { name: 'Yuki Tanaka', src: portrait('#f28f79', '#17171c', '#f3d3b8', '#31323a', 'M23 36c0-15 7-22 17-22s17 7 17 22v14H23z') },
+  { name: 'Priya Nair', src: portrait('#a8c686', '#221511', '#b97a50', '#e4572e', 'M22 36c0-16 8-23 18-23s18 7 18 23v24H22z') },
+]
+
+// Point at a face: the row spreads apart around it, it rises a little and says its name. Move
+// along, or reach the row with Tab and use the arrow keys. Each stands in a notch cut out of the
+// next, so the page shows between them. On a touch screen, tap one.
+export default function Demo() {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <GlassAvatarGroup size="lg" total={12} aria-label="On this trip">
+        {people.map((person) => (
+          <GlassAvatar key={person.name} {...person} />
+        ))}
+      </GlassAvatarGroup>
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">12 people on this trip</p>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Who is on a trip, in a project or in a document, where the count matters as much as the names.
+- A cell of a table or the head of a card, with no room for a list.
+
+**Not for**
+
+- One person: use Avatar.
+- People to choose from or to take off a list: use Chip with an avatar in it.
+- Names that must be read: write them in a list. Here they come one at a time.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar-group.json
+```
+
+> The names are shown by Tooltip, on UI SDK's Tooltip, so Avatar Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
+
+<GlassAvatarGroup aria-label="On this trip" max={4}>
+  {people.map((person) => (
+    <GlassAvatar key={person.id} name={person.name} src={person.photo} />
+  ))}
+</GlassAvatarGroup>
+
+// Only the first few at hand, and a number that can be pressed.
+<GlassAvatarGroup aria-label="Members" total={128} onMoreClick={openMembers}>…</GlassAvatarGroup>
+```
+
+The one you point at stays where it is and rises by 2 px, and the others make room on the kit's spring; the notches move with them and are never a frame behind. The row takes no room on the page for that: it goes over what stands beside it for as long as it is open. The names share one tooltip, made when the row is first reached, so a table full of groups has no glass in it.
+
+## Examples
+
+### A number to press, another shape, on a colour
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
+
+const team = ['João Costa', 'Ivan Petrov', 'Amara Okafor', 'Zofia Nowak', 'Mei Chen', 'Kofi Mensah', 'Omar Haddad', 'Lena Fischer']
+const places = ['North Coast', 'Old Town', 'River Camp']
+
+// The number is a button: press it and everybody is shown. Under it, three places in the shape for
+// what is not a person, on a colour: the notch is a hole, so nothing has to match the ground. The
+// last row stays together (`spread={false}`); the names still come.
+export default function Demo() {
+  const [all, setAll] = useState(false)
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <GlassAvatarGroup max={all ? undefined : 3} onMoreClick={() => setAll(true)} aria-label="Editors">
+        {team.map((name, i) => (
+          <GlassAvatar key={name} name={name} status={i < 2 ? 'online' : undefined} />
+        ))}
+      </GlassAvatarGroup>
+      <div className="flex items-center gap-10 rounded-3xl bg-[#ffd60a] px-8 py-6">
+        <GlassAvatarGroup size="lg" shape="rounded" aria-label="Places">
+          {places.map((name) => (
+            <GlassAvatar key={name} name={name} />
+          ))}
+        </GlassAvatarGroup>
+        <GlassAvatarGroup size="sm" spread={false} aria-label="Drivers">
+          {team.slice(3).map((name) => (
+            <GlassAvatar key={name} name={name} />
+          ))}
+        </GlassAvatarGroup>
+      </div>
+    </div>
+  )
+}
+```
+
+`onMoreClick` makes the number a button. `size` and `shape` are those of every avatar in the row. `spread={false}` keeps the row together where there is no room beside it; the names still come.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `GlassAvatar[]` | — | The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar's `name`, or that label. |
+| `max` | `number` | — | How many are shown; the rest are a number after them. By default all. |
+| `total` | `number` | — | How many there are in all, where you hand over only the first few. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | `'md'` | The size of them all, as Avatar's. |
+| `shape` | `'circle' \| 'rounded'` | `'circle'` | The shape of them all. |
+| `spread` | `boolean` | `true` | The row spreads apart under the pointer and the keyboard. |
+| `onMoreClick` | `(event) => void` | — | Makes the number a button. |
+| `moreLabel` | `(count: number) => string` | ``5 more`` | What a screen reader says for the number. Write it in the page's language. |
+| `className` | `string` | — | On the row: its place on the page. |
+
+## Accessibility
+
+- A list with a name: give it an `aria-label`. Each avatar is read with its name and status, and the number as "5 more".
+- The row is one tab stop. The arrow keys, Home and End move along it, and turn round in a right-to-left page.
+- On a touch screen a tap shows the name, and the row stays as it is.
+- With reduced motion nothing moves; the names still come.
+
+Source: https://liquidglass.onemorethink.dev/docs/avatar-group
+
 # GlassSlideToConfirm
 
 > A slide-to-confirm track. Drag its glass thumb to the end to run one deliberate action; let go early and it springs back.
@@ -2181,6 +2690,293 @@ By default the card is `frosted`: what lies behind it is blurred and drawn towar
 - Content that moves behind it should respect reduced motion: the rows above stop.
 
 Source: https://liquidglass.onemorethink.dev/docs/card
+
+# GlassSeparator
+
+> A hairline between two things, across or upright, with a word or an icon in its middle if you give it one. Over a picture it can be a thin rod of clear glass.
+
+```tsx
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+// The three ways it is used: upright between facts in a row, across between two parts, and with a
+// word in its middle between two choices. The line takes the colour of the text around it, faint.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-72 flex-col gap-5 text-sm text-neutral-900 dark:text-white">
+      <div>
+        <p className="text-[17px] leading-6 font-semibold">Harbour House</p>
+        <div className="mt-1.5 flex gap-3 leading-5 text-neutral-600 dark:text-neutral-400">
+          3 nights
+          <GlassSeparator orientation="vertical" />
+          2 guests
+          <GlassSeparator orientation="vertical" />
+          1 room
+        </div>
+      </div>
+      <GlassSeparator />
+      <div className="flex justify-between leading-5 font-medium tabular-nums">
+        Total <span>€420</span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <GlassButton material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          Reserve
+        </GlassButton>
+        <GlassSeparator>or</GlassSeparator>
+        <GlassButton>Ask the host</GlassButton>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Two parts of one surface that space alone does not keep apart.
+- Facts side by side in a row, with an upright one.
+- Two ways to do one thing, with "or" between them.
+
+**Not for**
+
+- Between every two things: more space, or a heading, parts most of them.
+- Inside a menu or a button group: they have separators of their own.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/separator.json
+```
+
+> What it says to a screen reader comes from UI SDK's Separator, so Separator needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+<GlassSeparator />
+<GlassSeparator>or</GlassSeparator>
+
+<div className="flex gap-3">
+  3 nights
+  <GlassSeparator orientation="vertical" />
+  2 guests
+</div>
+```
+
+The line is the text's own colour at 15%, so it is right on the page, on a panel and on glass. It takes the length of what holds it: across, the width; upright, in a flex row, its height. The space around it is yours: a margin, or the gap of the row.
+
+## Examples
+
+### In a list
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Moon02Icon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+const people = [
+  { name: 'Lena Fischer', note: 'Arrives at 14:20' },
+  { name: 'Tariq Aziz', note: 'Arrives at 16:05' },
+  { name: 'Mei Chen', note: 'Arrives at 23:40' },
+]
+
+// In a list the line starts where the text does: a margin of your own (`ms-11`) does that. Only for
+// the eye here (`decorative`), since a screen reader already knows it is a list. An icon can stand
+// in the middle as a word can.
+export default function Demo() {
+  return (
+    <ul className="flex w-full max-w-72 flex-col gap-3 text-sm text-neutral-900 dark:text-white">
+      {people.map(({ name, note }, i) => (
+        <li key={name} className="flex flex-col gap-3">
+          {i === 1 && <GlassSeparator decorative className="ms-11" />}
+          {i === 2 && (
+            <GlassSeparator decorative>
+              <HugeiconsIcon icon={Moon02Icon} />
+            </GlassSeparator>
+          )}
+          <span className="flex items-center gap-3 leading-5">
+            <GlassAvatar name={name} aria-hidden />
+            <span>
+              <span className="block font-medium">{name}</span>
+              <span className="block text-neutral-600 dark:text-neutral-400">{note}</span>
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+A margin of your own (`ms-11`) starts the line where the text does; `inset` stops it short of both ends. Where the page already says that things are apart, as a list does, `decorative` keeps it from a screen reader.
+
+### A rod of glass over a picture
+
+```tsx
+import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+// Over a picture a hairline is lost. The rod is clear glass, 3 px thick: it carries its own two
+// edges of light, so it is seen on every colour, and bends what passes under it.
+// The picture is flat colour in plain DOM.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-72 w-full max-w-md flex-col justify-end overflow-hidden rounded-3xl bg-[#1b4965] p-6 text-white">
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <span className="absolute top-8 right-14 size-24 rounded-full bg-[#ffb703]" />
+        <span className="absolute -bottom-40 -left-16 size-96 rounded-full bg-[#2c7a7b]" />
+        <span className="absolute -right-24 -bottom-52 size-96 rounded-full bg-[#14532d]" />
+      </div>
+      <p className="text-[22px] leading-7 font-semibold">Along the north coast</p>
+      <GlassSeparator variant="glass" className="my-4" />
+      <div className="flex h-10 items-center gap-5 text-sm leading-5 font-medium">
+        <span>
+          Friday
+          <br />
+          08:30
+        </span>
+        <GlassSeparator variant="glass" orientation="vertical" />
+        <span>
+          Ferry
+          <br />
+          Pier 4
+        </span>
+        <GlassSeparator variant="glass" orientation="vertical" />
+        <span>
+          Seat
+          <br />
+          12A
+        </span>
+      </div>
+    </div>
+  )
+}
+```
+
+Over a picture a hairline is lost. `variant="glass"` is 3 px of the engine's clear glass, lit along both its edges, that bends what is behind it. Each is a glass of its own, so it is for a line or two over a picture, not for the lines of a list.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | A word or an icon in the middle of the line. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Across, between things that stand under one another; or upright, between things in a row. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A hairline, or a 3 px rod of clear glass for over a picture. |
+| `inset` | `boolean` | `false` | Stops short of both ends: 16 px across, 8 px upright. |
+| `decorative` | `boolean` | `false` | Only for the eye: a screen reader is not told of it. |
+| `className` | `string` | — | Its margins, or a colour of your own (`text-*`). |
+
+## Accessibility
+
+- A `separator` with its orientation, or nothing at all with `decorative`. It takes no focus.
+- The word in the middle stands beside the separator, not in it, so it is read as the text it is.
+- Without WebGL2 the rod of glass is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/separator
+
+# GlassKbd
+
+> The keys to press, drawn as the caps they are on, with the signs of the visitor's own keyboard. A cap can go down while the real key is held.
+
+```tsx
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+const shortcuts = [
+  { does: 'Search the trip', keys: 'mod+k' },
+  { does: 'Add a stop', keys: 'shift+a' },
+  { does: 'Undo', keys: 'mod+z' },
+  { does: 'Mark as visited', keys: 'enter' },
+  { does: 'The day before', keys: 'left' },
+]
+
+// Hold one of the keys on your own keyboard: its cap goes down with it. On a Mac these are ⌘ and ⇧,
+// elsewhere Ctrl and Shift, right from the first paint. (`listen` only shows the keys; the
+// shortcuts themselves are yours to bind.)
+export default function Demo() {
+  return (
+    <ul className="flex w-full max-w-64 flex-col gap-3">
+      {shortcuts.map(({ does, keys }) => (
+        <li key={keys} className="flex items-center justify-between text-sm leading-6 text-neutral-900 dark:text-white">
+          {does}
+          <GlassKbd keys={keys} listen />
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+**Use it for**
+
+- A shortcut beside what it does: in a list of shortcuts, a menu, a hint.
+- A key named in a line of text, with `size="sm"`.
+
+**Not for**
+
+- The shortcut of an icon button: use Tooltip, whose `shortcut` shows it.
+- Code, commands and what is typed: use a `<code>`.
+- Something to press on the screen: use Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/kbd.json
+```
+
+> The names and signs of the keys come from UI SDK's shortcuts, so Kbd needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+// One string binds the keys and shows them.
+useShortcut('mod+shift+k', openCommands)
+<GlassKbd keys="mod+shift+k" />
+
+<GlassKbd keys="esc" size="sm" />
+<GlassKbd>fn</GlassKbd>
+```
+
+Kbd only shows the keys; `useShortcut` binds them, and both read the same string. A server cannot know whose keyboard it writes for, so it writes both ways, and one line of script beside them shows the right one before the page is first drawn: nothing changes under the reader's eyes. If your policy forbids inline scripts, a Mac shows Ctrl until React has started.
+
+## Examples
+
+### In a line of text
+
+```tsx
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+// In a line of text, at 20 px, where it does not push the lines apart. A key that has no name in
+// `keys` is written by hand, as `fn` is here.
+export default function Demo() {
+  return (
+    <p className="max-w-sm text-[15px] leading-7 text-pretty text-neutral-900 dark:text-white">
+      Press <GlassKbd size="sm" keys="mod+shift+k" /> to open the command list from anywhere, then <GlassKbd size="sm" keys="up" /> and <GlassKbd size="sm" keys="down" /> to choose, and <GlassKbd size="sm" keys="esc" /> to leave it. To dictate, hold <GlassKbd size="sm">fn</GlassKbd>.
+    </p>
+  )
+}
+```
+
+With `listen`, as in the list above, each cap goes down by 1 px while its key is held, and its lower lip with it. It works while you type in a field too, and takes nothing from it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `keys` | `string` | — | The keys, joined with `+`: `mod+shift+k`, `esc`, `up`. `mod` is ⌘ on a Mac and Ctrl elsewhere. |
+| `children` | `ReactNode` | — | What stands on one cap, for a key that `keys` has no name for. |
+| `size` | `'sm' \| 'md'` | `'md'` | 20 or 24 px. `sm` stands in a line of text. |
+| `listen` | `boolean` | `false` | Each cap goes down while the real key is held. |
+| `label` | `string` | — | What a screen reader says in place of the names of the keys. Write it in the page's language. |
+| `className` | `string` | — | On the row of caps: its place on the page. |
+
+## Accessibility
+
+- A `<kbd>` that is read as words, "Command Shift K", since many screen readers skip the signs.
+- It shows a shortcut, it does not announce it: put `aria-keyshortcuts` on the control itself.
+- With reduced motion a cap that is held darkens and does not move.
+
+Source: https://liquidglass.onemorethink.dev/docs/kbd
 
 # RangeSlider
 
