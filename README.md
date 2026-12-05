@@ -73,6 +73,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Pick | `GlassCombobox` | A field you type in to find one value in a long list, which swells out of the field and narrows as you write; options can be fetched as you type. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Collect | `GlassMultiSelect` | A field that collects several values out of a list: each becomes a chip, the glass grows line by line, and the list stays open while you choose. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | List | `GlassListbox` | A list of choices that is always in view, one or several, whose flat highlight slides to the row you choose; `variant="glass"` over a map or a picture. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Date | `GlassCalendar` | A month of days on a pane of glass: one, several or a range of them, on a blue disc that travels to the next day. The months slide by, and the title opens the months and the years. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Set | `GlassDatePicker` | A date in a form: typed part by part in the order of the language, or chosen in the calendar that swells out of the field. With a time, presets, limits and days that cannot be chosen. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Span | `GlassDateRangePicker` | From one day to another in one field, typed or chosen in two months side by side; a band stretches from the first day to the pointer. Presets, limits, a count of nights, and a sheet on a phone. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
