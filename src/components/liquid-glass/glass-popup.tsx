@@ -1515,6 +1515,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       ro.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
       for (const p of pages) clearTimeout(p.timer)
+      ready = false
       delete el.dataset.glassReady
       delete el.dataset.glassTone
       triggerView = null

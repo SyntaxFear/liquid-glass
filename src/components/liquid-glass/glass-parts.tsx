@@ -70,8 +70,10 @@ export const EASE = 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-
 
 export type GlassTone = 'neutral' | 'blue' | 'green' | 'orange' | 'red'
 /**
- * Apple's system colours, as Dialog's buttons take them. `solid` is a fill with white words or a
- * mark on it, `text` words in the colour (4.5:1), `wash` a quiet ground behind such words.
+ * Apple's system colours, as Dialog's buttons take them. `solid` is the fill of a dot or behind a
+ * mark: white on it is 3.5:1 on blue and red and 2.2:1 on green and orange, so words go on a `wash`
+ * and a mark is never the only sign. `text` is words in the colour (4.5:1), `wash` a quiet ground
+ * behind such words.
  */
 export const TONE: Record<GlassTone, { solid: string; text: string; wash: string }> = {
   neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white', wash: 'bg-neutral-900/8 dark:bg-white/10' },
@@ -112,13 +114,14 @@ const GLYPHS = {
 
 export type GlyphName = keyof typeof GLYPHS
 
-/** The kit's few marks, drawn as Select's and Menu's are: one line, round ends. Your own icons are yours to bring. */
+/** The kit's few marks, drawn as Select's and Menu's are: one line, round ends, 16 px or a `size-*` of yours. Your own icons are yours to bring. */
 export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; className?: string; strokeWidth?: number }) {
   // (Dots are strokes of no length: they take a heavier pen. A direction turns with the text's.)
   const dots = name === 'more' || name === 'grip'
   const turns = name === 'chevron-left' || name === 'chevron-right' ? 'rtl:-scale-x-100' : ''
+  const size = /(^|\s)!?size-/.test(className) ? '' : 'size-4'
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${turns} ${className}`}>
+    <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`${size} shrink-0 ${turns} ${className}`}>
       <path d={GLYPHS[name]} />
     </svg>
   )
@@ -126,7 +129,11 @@ export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; 
 
 // ── Hooks ───────────────────────────────────────────────────────────────────
 
-/** A value that is yours (`value` given) or the component's own (`initial`, then what was chosen), as every control of the kit takes it. */
+/**
+ * A value that is yours (`value` given) or the component's own (`initial`, then what was chosen), as
+ * every control of the kit takes it. `undefined` says that it is not yours, so a control that can be
+ * empty takes `null` (or an empty string) for "none", and says so on its `value`.
+ */
 export function useValue<T>(value: T | undefined, initial: T, onChange?: (value: T) => void) {
   const [own, setOwn] = useState(initial)
   const controlled = value !== undefined
@@ -149,10 +156,11 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
 const GROW = { omega: Math.sqrt(545), zeta: 1 }
 
 /**
- * A glass host whose height follows its content: what is `inside` has its new size at once and the
- * host goes there on the engine's frame, before the glass draws, so the glass has the host's size of
- * that same frame. The height stays written at rest: left to CSS, the host would be at its new size
- * for a moment before the glass sets off. At once for the first size, a new width and reduced motion.
+ * A glass host whose height follows its content: what is `inside` (all that is in the host's flow) has
+ * its new size at once and the host goes there on the engine's frame, before the glass draws, so the
+ * glass has the host's size of that same frame. The height stays written at rest: left to CSS, the
+ * host would be at its new size for a moment before the glass sets off. At once for the first size, a
+ * new width and reduced motion. Both elements are there from the start, or from when `on` turns true.
  */
 export function useGrow(host: RefObject<HTMLElement | null>, inside: RefObject<HTMLElement | null>, on = true) {
   useLayoutEffect(() => {
@@ -171,13 +179,14 @@ export function useGrow(host: RefObject<HTMLElement | null>, inside: RefObject<H
       el.dispatchEvent(new Event('glass-measure'))
     }
     const observer = new ResizeObserver(() => {
-      // (Out of sight it has no size: it keeps the one it had.)
-      if (!text.offsetHeight) return
-      const next = text.offsetHeight + el.offsetHeight - el.clientHeight
+      // (Out of sight it has no size: it keeps the one it had. With nothing in it, it still has a width.)
+      if (!text.offsetWidth) return
+      const { paddingTop, paddingBottom } = getComputedStyle(el)
+      const next = text.offsetHeight + parseFloat(paddingTop) + parseFloat(paddingBottom) + el.offsetHeight - el.clientHeight
       const from = goal
       if (next === from && text.offsetWidth === width) return
       const engine = getGlassEngine()
-      const still = !from || text.offsetWidth !== width || !engine || matchMedia('(prefers-reduced-motion: reduce)').matches
+      const still = text.offsetWidth !== width || !engine || matchMedia('(prefers-reduced-motion: reduce)').matches
       goal = next
       width = text.offsetWidth
       if (still) return land()

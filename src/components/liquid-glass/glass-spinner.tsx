@@ -85,8 +85,9 @@ function Drop({ size }: { size: number }) {
     if (!canvas || !host || !ctx || !engine) return
     let t = 0
     let surface: Rgb = [1, 1, 1]
-    /** The size of the picture of what lies under it that the engine has; '' for none that is still right. */
+    /** The size of the picture of what lies under it that the engine has, and its place on the page; '' for none that is still right. */
     let pictured = ''
+    let place = ''
     const path = size / 2 - r
     const width = size + 2 * DROP.room
     const view: GlassView = {
@@ -139,9 +140,12 @@ function Drop({ size }: { size: number }) {
           pointerLight: false,
           refraction: {
             // The page and the ring stand still under it: pictured once, and again when the engine says something changed.
+            // (One that is pinned over a page that scrolls, or in a pane that rises, has something else under it: again once that has come to rest.)
             paint: (back) => {
-              const key = `${back.canvas.width}:${back.canvas.height}`
-              if (pictured === key) return false
+              const was = place
+              place = `${Math.round(box.left + scrollX)}:${Math.round(box.top + scrollY)}`
+              const key = `${back.canvas.width}:${back.canvas.height}:${place}`
+              if (pictured === key || (pictured && was !== place)) return false
               pictured = key
               const from = { left: box.left - DROP.room, top: box.top - DROP.room }
               back.fillStyle = rgbCss(surface)
@@ -220,11 +224,21 @@ export function GlassSpinner({ variant = 'strokes', size = 'md', label = 'Loadin
   return (
     <span role={label ? 'status' : undefined} aria-hidden={label ? undefined : true} className={`inline-flex max-w-full items-center justify-center align-middle ${drop ? 'flex-col gap-3' : 'gap-2'} ${className}`} style={{ minWidth: px, minHeight: px, ...style }} {...rest}>
       <GlassStyles />
-      {!waiting && (
+      {!waiting ? (
         <>
           {drop ? <Drop size={px} /> : <Strokes size={px} />}
           {label && <span className={showLabel ? 'min-w-0' : 'sr-only'}>{label}</span>}
         </>
+      ) : (
+        // (The room of its words is kept too.)
+        label && showLabel && (
+          <>
+            <span className="shrink-0" style={{ width: px, height: px }} />
+            <span aria-hidden className="invisible min-w-0">
+              {label}
+            </span>
+          </>
+        )
       )}
     </span>
   )
