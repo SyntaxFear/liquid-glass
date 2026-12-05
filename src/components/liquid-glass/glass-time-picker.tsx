@@ -57,7 +57,7 @@ export type GlassTimePickerProps = {
   step?: number
   /** The earliest time, `"09:00"`. The list begins with it. */
   min?: string
-  /** The latest time. */
+  /** The latest time. It comes after `min`: a range cannot go over midnight. */
   max?: string
   /** Also seconds: typed, and in a column of their own, five apart. Default `false`. */
   withSeconds?: boolean
@@ -223,12 +223,17 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
   const list = useRef<HTMLDivElement>(null)
   const [control] = useState(() => createListboxController<string>())
   useMiddle(list, value)
-  const start = Math.max(0, rows.findIndex((row) => row.value >= (value ?? first)))
-  // With nothing chosen, Tab and the arrow keys begin at the row it opened on.
+  // The row it opens on: the chosen one, or the last one before a time that has none (typed between two rows).
+  const at = value ?? first
+  const here = rows.findIndex((row) => row.value === at)
+  const open = rows.filter((row) => !row.disabled)
+  const start = here >= 0 ? here : rows.indexOf(open.filter((row) => row.value < at).at(-1) ?? open[0] ?? rows[0])
+  // With no row chosen, Tab and the arrow keys begin there too.
   const begin = rows[start].value
+  const none = value === null || here < 0
   useLayoutEffect(() => {
-    if (value === null) control.highlight(begin)
-  }, [control, value, begin])
+    if (none) control.highlight(begin)
+  }, [control, none, begin])
   return (
     <Listbox<string>
       ref={list}
@@ -259,7 +264,7 @@ const every = (from: number, to: number, step = 1) => Array.from({ length: Math.
 
 /** Hours, minutes, seconds, and the half of the day: any time, part by part. */
 function Columns({ value, now, min, max, clock, step, withSeconds, labels, onTake }: PaneProps & { step: number; withSeconds: boolean; labels: Record<'hour' | 'minute' | 'second' | 'period', string>; onTake: (time: string) => void }) {
-  const [from, to] = [full(min ?? '00:00'), min !== undefined && max === undefined ? '23:59:59' : full(max ?? '23:59:59')]
+  const [from, to] = [full(min ?? '00:00'), full(max ?? '23:59:59')]
   const within = (time: string) => (time < from ? from : time > to ? to : time)
   /** Whether some time that begins so can be chosen. */
   const reach = (part: string) => `${part}${':59:59'.slice(part.length - 2)}` >= from && `${part}${':00:00'.slice(part.length - 2)}` <= to
@@ -408,7 +413,8 @@ export function GlassTimePicker({
   return (
     <div
       ref={root}
-      className={`max-w-full ${width} ${className}`}
+      // (A row, or the line of text it would stand on made it taller than a small field.)
+      className={`flex max-w-full ${width} ${className}`}
       onKeyDown={(event) => {
         // As a browser's own time field opens.
         if (!event.altKey || event.key !== 'ArrowDown' || popover.isOpen() || off || readOnly) return
