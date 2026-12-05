@@ -13,7 +13,7 @@
 // reach it with Tab, and the row spreads apart around it: the one you point at stays where it is, up
 // by 2 px, with its name in a GlassTooltip, and the others make room. It takes no room on the page
 // for that, it goes over what stands beside it; `spread={false}` keeps it as it is, names and all.
-// Past `max` they are a number: +5, a real button with `onMoreClick`.
+// Past `max` they are a number on a small plate: +5, a real button with `onMoreClick`.
 //
 // The row is one tab stop, and the arrow keys move along it. On a touch screen a tap shows the name.
 // The one tooltip is shared by the row and made when it is first reached, so a table full of groups
@@ -23,8 +23,8 @@
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, createElement, isValidElement, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
-import { AVATAR, AVATAR_CORNER, AVATAR_EDGE, GlassAvatar, GlassAvatarContext, roundHole, type GlassAvatarProps, type GlassAvatarShape, type GlassAvatarSize } from './glass-avatar'
-import { EASE, FOCUS, SPRING } from './glass-parts'
+import { AVATAR, AVATAR_CORNER, AVATAR_EDGE, GlassAvatarContext, roundHole, type GlassAvatarProps, type GlassAvatarShape, type GlassAvatarSize } from './glass-avatar'
+import { EASE, FOCUS, INK, PLATE, PRESS, SPRING } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
@@ -162,7 +162,17 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
       <GlassAvatarContext.Provider value={index ? after(shown[index - 1]) : around.first}>{item}</GlassAvatarContext.Provider>
     </div>
   )
-  const number = <bdi>{more > 99 ? '99+' : `+${more}`}</bdi>
+  // The number: the kit's small plate in an avatar's place, with the notch of the last one. (A px inside its box, or the mask of the notch would cut the plate's line.)
+  const holes = shown.length ? after(shown[shown.length - 1]).holes : []
+  const number = (
+    <span className="absolute inset-0 rounded-[inherit]" style={holes.length ? { mask: holes.join() } : undefined}>
+      <span className={`absolute inset-px grid place-items-center rounded-[inherit] ps-(--glass-avatar-cut,0px) font-semibold ${AVATAR[size].text} ${PLATE} ${INK}`}>
+        <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-current/10 opacity-0 transition-opacity duration-150 group-hover/more:opacity-100" />
+        <bdi className="relative">{more > 99 ? '99+' : `+${more}`}</bdi>
+      </span>
+    </span>
+  )
+  const disc = `relative block shrink-0 leading-none select-none ${AVATAR[size].box}`
   return (
     <div
       ref={row}
@@ -197,13 +207,14 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
         place(
           shown.length,
           onMoreClick ? (
-            <button type="button" aria-label={moreLabel(more)} onClick={onMoreClick} {...stop} className={`${stop.className} cursor-pointer`}>
-              <GlassAvatar aria-hidden>{number}</GlassAvatar>
+            // kit-ok: a disc of the row, as large as the avatars beside it and notched as they are: a soft button is neither.
+            <button type="button" data-glass-pick="" data-glass-avatar="" aria-label={moreLabel(more)} onClick={onMoreClick} {...stop} className={`group/more cursor-pointer ${disc} ${stop.className} ${PRESS}`}>
+              {number}
             </button>
           ) : (
-            <GlassAvatar role="img" aria-label={moreLabel(more)}>
+            <span role="img" data-glass-avatar="" aria-label={moreLabel(more)} className={`${disc} ${corners}`}>
               {number}
-            </GlassAvatar>
+            </span>
           ),
           'more',
         )}

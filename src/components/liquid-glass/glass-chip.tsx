@@ -9,7 +9,8 @@
 //
 //   <GlassChipGroup aria-label="Filters">…chips…</GlassChipGroup>
 //
-// It is plain: chips come in dozens, and most are read. A press fills it with blue while the word
+// It is plain: chips come in dozens, and most are read. At its usual size it is the chip of Search's
+// field, in the colour of the words around it, on the page and on glass alike. A press fills it with blue while the word
 // steps aside for a check, or the check takes the place of the dot or the icon; either way it keeps
 // its width, so nothing beside it moves and no row breaks elsewhere.
 // GlassChipGroup lays them out and wraps them. In it a chip that goes shrinks away and the ones
@@ -52,7 +53,7 @@ export type GlassChipProps = {
   tabStop?: boolean
   /** It cannot be pressed or taken away. Default false. */
   disabled?: boolean
-  /** On the capsule: corners or a colour of your own (`rounded-lg`, `bg-*`). */
+  /** On the capsule: corners or a colour of your own (`rounded-*`, `bg-*`). */
   className?: string
 } & Omit<ComponentProps<'button'>, 'children' | 'className' | 'type' | 'value'>
 
@@ -69,10 +70,15 @@ export type GlassChipGroupProps = {
  * before, seen with the eye. A chip that can be taken away keeps room for the button (`end`).
  */
 const SIZE: Record<GlassChipSize, { box: string; pad: string; tight: string; end: string; dot: string; check: string; at: string; shift: string; close: string }> = {
-  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5!', at: 'start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
-  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-3', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-3!', at: 'start-1', shift: 'translate-x-1.5 rtl:-translate-x-1.5', close: 'end-1.5' },
-  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5!', at: 'start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
+  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'ps-2 has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5!', at: 'start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
+  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-2.5', tight: 'ps-2 has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-2.75!', at: 'start-[3px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1.5' },
+  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'ps-3 has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5!', at: 'start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
 }
+/** What a chip lies on where it is no tone: Search's, on the page and on glass alike. A press on any other colour is told by a shade more of its own words. */
+const GROUND = 'bg-current/10 has-[>[data-glass-chip-main]:enabled:hover]:bg-current/15'
+/** On, as a solid soft button under the pointer. */
+const LIT = 'has-[>[data-glass-chip-main]:enabled:hover]:brightness-95 dark:has-[>[data-glass-chip-main]:enabled:hover]:brightness-110'
+const SHADE = 'before:absolute before:inset-0 before:rounded-[inherit] before:bg-current/5 before:opacity-0 before:transition-opacity before:duration-150 enabled:hover:before:opacity-100 group-data-on/chip:before:hidden'
 /** The colours in a `className`: they are the chip's while it is off, and give way to `PICKED`. */
 const COLOURS = /(^|\s)(\S+:)?!?(bg|text)-(?!\[?\d|xs|sm|base|lg|xl)\S+/g
 
@@ -94,18 +100,23 @@ export function GlassChip(props: GlassChipProps) {
   const lead = dot ? <span className={`rounded-full ${s.dot} ${TONE[tone].solid}`} /> : icon
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
+  /** A chip of no colour. */
+  const plain = tone === 'neutral' && !has('bg')
+  // (Its line is 20 units long, and the glyph's path inherits the dash that draws it in.)
   const check = (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className={`absolute ${lead ? '-inset-2 m-auto' : `inset-y-0 my-auto ${s.at}`} opacity-0 transition-opacity duration-100 group-data-on/chip:opacity-100 ${s.check}`}>
-      <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset] [stroke-dashoffset:1] group-data-on/chip:[stroke-dashoffset:0] ${EASE}`} />
-    </svg>
+    <span className={`absolute grid place-items-center ${lead ? 'inset-0' : `inset-y-0 ${s.at}`} opacity-0 transition-opacity duration-150 group-data-on/chip:opacity-100`}>
+      <span className={`flex transition-[stroke-dashoffset] [stroke-dasharray:20] [stroke-dashoffset:20] group-data-on/chip:[stroke-dashoffset:0] ${EASE}`}>
+        <Glyph name="check" strokeWidth={3.4} className={s.check} />
+      </span>
+    </span>
   )
   const main = {
-    className: `inline-flex min-w-0 items-center gap-1.5 rounded-[inherit] ${s.pad} ${onRemove ? s.end : ''} ${icon ? s.tight : ''} ${Main === 'button' ? `relative cursor-pointer before:absolute before:inset-0 before:rounded-[inherit] before:bg-current before:opacity-0 before:transition-opacity before:duration-150 enabled:hover:before:opacity-6 disabled:cursor-not-allowed group-data-on/chip:before:hidden ${FOCUS}` : ''}`,
+    className: `inline-flex min-w-0 items-center gap-1.5 rounded-[inherit] ${s.pad} ${onRemove ? s.end : ''} ${icon ? s.tight : ''} ${Main === 'button' ? `relative cursor-pointer disabled:cursor-not-allowed ${plain ? '' : SHADE} ${FOCUS}` : ''}`,
     children: (
       <>
         {lead && (
           <span className="relative grid shrink-0 place-items-center">
-            <span className={`grid transition-[opacity,scale] ${EASE} ${filters ? 'group-data-on/chip:scale-50 group-data-on/chip:opacity-0 motion-reduce:scale-100!' : ''}`}>{lead}</span>
+            <span className={`grid transition-[opacity,scale] duration-150 ${filters ? 'group-data-on/chip:scale-50 group-data-on/chip:opacity-0 motion-reduce:scale-100!' : ''}`}>{lead}</span>
             {filters && check}
           </span>
         )}
@@ -126,13 +137,15 @@ export function GlassChip(props: GlassChipProps) {
       data-glass-chip=""
       data-on={lit ? '' : undefined}
       onKeyDown={onRemove && !disabled ? removes : undefined}
-      className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale] motion-reduce:scale-100! ${EASE} ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? PICKED : `${has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
+      className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
     >
       {Main === 'button' ? (
+        // kit-ok: it fills the capsule, which is the button one sees; the one that takes it away lies beside it.
         <button
           {...rest}
           {...main}
           type="button"
+          data-glass-pick=""
           data-glass-chip-main=""
           disabled={disabled}
           aria-pressed={filters ? on : undefined}
@@ -145,16 +158,17 @@ export function GlassChip(props: GlassChipProps) {
         <span {...(rest as ComponentProps<'span'>)} {...main} />
       )}
       {onRemove && (
-        // (16 px to see, 24 to press.)
+        // kit-ok: 16 px to see and 24 to press, in a chip of 28, which is as tall as the smallest soft button.
         <button
           type="button"
+          data-glass-pick=""
           id={`${id}x`}
           aria-label={removeLabel}
           aria-labelledby={`${id}x ${id}`}
           tabIndex={tabStop ? undefined : -1}
           disabled={disabled}
           onClick={() => onRemove()}
-          className={`absolute inset-y-0 my-auto grid size-4 cursor-pointer place-items-center rounded-full opacity-70 transition-[background-color,opacity] duration-150 after:absolute after:-inset-1 hover:bg-current/15 hover:opacity-100 disabled:cursor-not-allowed ${s.close} ${FOCUS_INSIDE}`}
+          className={`absolute inset-y-0 my-auto grid size-4 cursor-pointer place-items-center rounded-full opacity-70 transition-[opacity,scale] duration-150 after:absolute after:-inset-1 hover:opacity-100 focus-visible:opacity-100 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed ${s.close} ${FOCUS_INSIDE}`}
         >
           <Glyph name="close" strokeWidth={2.6} className="size-3!" />
         </button>
