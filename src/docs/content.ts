@@ -7807,8 +7807,8 @@ const [stops, setStops] = useState([
       {
         type: 'p',
         text: t(
-          '`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and so does the page. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.',
-          '`onItemsChange` satır bırakıldığında bir kez çalışır; satırları yeni sırasıyla ve bunu yapan tek hareketi verir. Fare bir satırı tutamacından hemen kaldırır; parmak önce saniyenin beşte biri kadar üstünde durur, böylece listenin üstünden geçen bir kaydırma yine kaydırır. Kenara yaklaşınca liste kayar, sayfa da. Sırayı başka yerden değiştirirsen satırlar yeni yerlerine yine kayarak gider. `defaultItems` ile sırayı liste kendisi tutar.',
+          '`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and the page until all of the list is in sight. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.',
+          '`onItemsChange` satır bırakıldığında bir kez çalışır; satırları yeni sırasıyla ve bunu yapan tek hareketi verir. Fare bir satırı tutamacından hemen kaldırır; parmak önce saniyenin beşte biri kadar üstünde durur, böylece listenin üstünden geçen bir kaydırma yine kaydırır. Kenara yaklaşınca liste kayar; sayfa da listenin tamamı görünene kadar. Sırayı başka yerden değiştirirsen satırlar yeni yerlerine yine kayarak gider. `defaultItems` ile sırayı liste kendisi tutar.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -12793,8 +12793,8 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       {
         type: 'p',
         text: t(
-          '`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in Safari too, which has no scroll anchoring of its own.',
-          '`onReachStart`, en eskiler yaklaşınca çalışır. Bir promise döndür, sonuçlanana dek bir çark döner; aynıları için iki kez sorulmaz. Daha eskisi kalmayınca prop\'u verme. Üstüne ne yüklenirse yüklensin, görünen ilk mesaj pikseli pikseline yerinde kalır; kaydırmayı kendisi sabitlemeyen Safari\'de de.',
+          '`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.',
+          '`onReachStart`, en eskiler yaklaşınca çalışır. Bir promise döndür, sonuçlanana dek bir çark döner; aynıları için iki kez sorulmaz. Daha eskisi kalmayınca prop\'u verme. Üstüne ne yüklenirse yüklensin, görünen ilk mesaj pikseli pikseline yerinde kalır; kaydırmayı kendisi sabitlemeyen eski Safari\'de de.',
         ),
       },
       h('Examples', 'Örnekler'),

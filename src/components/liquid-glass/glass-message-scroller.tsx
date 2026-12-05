@@ -26,7 +26,7 @@
 // UI SDK's Scroll Area owns the scrolling (GlassScrollArea: the browser's own, with a thumb and a fade, and
 // `stickToEnd`); holding the place, the count, the days and the keys are the kit's, on what is in the page:
 // your own elements may stand between the messages. The place is held by measuring, in every browser alike:
-// Safari has no scroll anchoring of its own. The button is a GlassButton, and all of it needs UI SDK's
+// Older Safari has no scroll anchoring of its own. The button is a GlassButton, and all of it needs UI SDK's
 // packages. Under reduced motion it goes there at once. Without WebGL2 the button is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
