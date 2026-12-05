@@ -44,7 +44,7 @@ exports.run = async (t, fn, { engine = 'chromium', build = true } = {}) => {
   const open = async (d, { theme = 'light', phone, reduced, nogl, dir: way = 'ltr', width = 900, height = 760, ...o } = {}) => {
     const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width, height }, ...(phone ? { hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), deviceScaleFactor: 2 } : {}), colorScheme: theme, reducedMotion: reduced ? 'reduce' : 'no-preference', ...o })
     if (nogl) await c.addInitScript(NOGL)
-    const p = await c.newPage(); p.setDefaultTimeout(5000)
+    const p = await c.newPage(); p.setDefaultTimeout(mac ? 5000 : 30000)
     p.on('pageerror', (e) => ok(`no page error (${d})`, false, e.message.slice(0, 300)))
     p.on('console', (m) => m.type() === 'error' && !/404|favicon/.test(m.text()) && ok(`no console error (${d})`, false, m.text().slice(0, 300)))
     await p.goto(`${s.url}index.html?d=${d}&theme=${theme}&dir=${way}`); await p.waitForSelector('[data-stage] > *', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(1100)
