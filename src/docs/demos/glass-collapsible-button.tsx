@@ -14,7 +14,7 @@ const boats = [
 ]
 
 const Boat = ({ at, to }: { at: string; to: string }) => (
-  <li className="flex h-11 items-center gap-3 px-3">
+  <li className="flex h-11 items-center gap-3 px-3.5">
     <HugeiconsIcon icon={FerryBoatIcon} size={18} className="opacity-60" />
     <span className="font-medium">{to}</span>
     <span className="ms-auto text-neutral-600 tabular-nums dark:text-neutral-400">{at}</span>

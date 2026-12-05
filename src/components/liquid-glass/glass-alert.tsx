@@ -19,25 +19,26 @@
 // `tone` says what kind of news it is, and brings its mark; the title says it in words. With
 // `dismissible` it has a button that closes it: it folds away and what is under it moves up into its
 // place. `open` and `onOpenChange` keep it yours, and it unfolds again in the same way.
-// It is read, not touched, so it is plain: a quiet wash of its tone. `variant="glass"` is a
-// GlassCard in a glass of that tone, for one that stands over a picture. Its buttons are soft
-// fills on either.
+// It is read, not touched, so it is plain: the kit's plate (its thin line and white cover, no canvas)
+// under a quiet wash of its tone. `variant="glass"` is a GlassCard in a glass of that tone, for one
+// that stands over a picture. Its buttons are GlassSoftButtons on either.
 // A screen reader hears it as a status; one that is orange or red and comes while the page is open,
 // at once, as an alert. News that goes by itself is a GlassToast, and what must be answered first
 // is a GlassDialog. No packages: React alone. Under reduced motion it fades and does not fold.
 // Without WebGL2 the glass is a plain frosted panel.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
 import { followGlass } from './glass-layer'
-import { FOCUS, Glyph, INK, PRESS, QUIET, QUIET_ON_GLASS, SOFT, TONE, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, softButton, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
+import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassAlertProps = {
   /** What kind of news it is: `neutral`, `blue` (good to know), `green` (it worked), `orange` (take care), `red` (it failed). Default `neutral`. */
   tone?: GlassTone
-  /** `plain`: a quiet wash of the tone. `glass`: a card of glass in the tone, for over a picture. Default `plain`. */
+  /** `plain`: a plate with a quiet wash of the tone. `glass`: a card of glass in the tone, for over a picture. Default `plain`. */
   variant?: 'plain' | 'glass'
   /** What stands before the words, in place of the tone's own mark. `null`: nothing. */
   icon?: ReactNode
@@ -61,12 +62,8 @@ export type GlassAlertProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'>
 
-export type GlassAlertActionProps = {
-  children?: ReactNode
-  /** Put it on the single child element (a link) instead of a `<button>`. Default false. */
-  asChild?: boolean
-  className?: string
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
+/** GlassSoftButton's: `asChild` for a link, `variant` (`quiet`, or `solid` for the one that is meant), `size` (32 px). */
+export type GlassAlertActionProps = GlassSoftButtonProps
 
 const MARK: Record<GlassTone, GlyphName> = { neutral: 'info', blue: 'info', green: 'success', orange: 'warning', red: 'error' }
 /** The tones as coloured glass: enough to tell them apart over a picture, and clear enough to see it. */
@@ -115,8 +112,8 @@ export function useFold(inner: RefObject<HTMLElement | null>, open: boolean) {
   return { there, folded }
 }
 
-/** The button that closes it: 28 px to see, 44 to press. */
-export const CLOSE = `relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-full opacity-65 transition-[background-color,opacity] duration-150 before:absolute before:-inset-2 hover:bg-current/10 hover:opacity-100 focus-visible:opacity-100 ${FOCUS}`
+/** The button that closes it, by its classes, where UI SDK's part is itself the button: GlassSoftButton's bare circle of 28 px. */
+export const CLOSE = softButton('sm', 'bare', true)
 
 export function GlassAlert({
   tone = 'neutral',
@@ -153,30 +150,31 @@ export function GlassAlert({
     role: rest.role ?? (urgent ? 'alert' : 'status'),
     'data-folded': folded ? '' : undefined,
     inert: folded,
-    className: `${FOLD} text-sm leading-5 ${corners} ${glass ? '' : `overflow-clip ${TONE[tone].wash} ${INK}`} ${className}`,
+    className: `${FOLD} text-sm leading-5 ${corners} ${glass ? '' : `isolate overflow-clip ${PLATE} ${INK}`} ${className}`,
   }
   // The buttons stand under the words, or at the end of a line that is alone.
   const alone = !children || !title
   const content = (
     // (What it says is cut while it folds: by the alert, or, where that is glass, by this. Glass is drawn a little past its edge.)
     <div ref={inner} className={`relative min-h-0 ${glass ? 'overflow-clip rounded-[inherit]' : ''}`}>
-      {/* The tone before the glass draws, and for good without WebGL2. */}
-      {glass && <span aria-hidden data-glass-fallback="" className={`absolute inset-0 -z-1 ${TONE[tone].wash}`} />}
+      {/* The tone: on the plate, and under the words of a glass one before that draws (and for good without WebGL2). */}
+      {tone !== 'neutral' && <span aria-hidden data-glass-fallback={glass ? '' : undefined} className={`absolute inset-0 -z-1 ${TONE[tone].wash}`} />}
       <div className={`flex gap-3 py-3.5 ps-4 ${dismissible ? 'pe-12' : 'pe-4'}`}>
         {mark !== null && <span className={`flex h-5 shrink-0 items-center [&_svg]:size-5 ${glass ? '' : TONE[tone].text}`}>{mark}</span>}
         <div className={`flex min-w-0 flex-1 gap-x-4 ${alone ? 'flex-wrap items-center gap-y-2.5' : 'flex-col items-start gap-y-3'}`}>
           <div className={`min-w-0 wrap-anywhere ${alone ? 'grow basis-40' : ''}`}>
             {title && <div className="font-semibold text-pretty">{title}</div>}
-            {children && <div className={`text-pretty ${title ? `mt-0.5 ${glass ? QUIET_ON_GLASS : QUIET}` : ''}`}>{children}</div>}
+            {/* (70% of its own words on the wash too: a grey of the page is faint on a colour.) */}
+            {children && <div className={`text-pretty ${title ? `mt-0.5 ${QUIET_ON_GLASS}` : ''}`}>{children}</div>}
           </div>
           {/* (As tall as a line of the text for the row it is in, so a line with a button is no taller than one without.) */}
-          {actions && <div className={`flex flex-wrap gap-2 ${alone ? '-my-1.5' : ''}`}>{actions}</div>}
+          {actions && <div className={`flex flex-wrap gap-x-2 gap-y-3 ${alone ? '-my-1.5' : ''}`}>{actions}</div>}
         </div>
       </div>
       {dismissible && (
-        <button type="button" aria-label={closeLabel} onClick={() => setOpen(false)} className={`absolute! end-2.5 top-2.5 ${CLOSE}`}>
-          <Glyph name="close" strokeWidth={2.4} className="size-3.5!" />
-        </button>
+        <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={closeLabel} onClick={() => setOpen(false)} className="absolute! end-2.5 top-2.5">
+          <Glyph name="close" />
+        </GlassSoftButton>
       )}
     </div>
   )
@@ -189,20 +187,9 @@ export function GlassAlert({
   )
 }
 
-/** A button in an alert: a soft pill in the colour of the words around it. A press lights the glass where it lands. */
-export function GlassAlertAction({ children, asChild = false, className = '', ...rest }: GlassAlertActionProps) {
-  const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
-  // (32 px to see, 44 to press. A colour of yours takes the place of the soft fill.)
-  const look = `relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap select-none before:absolute before:inset-x-0 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${/(^|\s)!?bg-/.test(own) ? '' : SOFT} ${PRESS} ${FOCUS}`
-  if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string }>
-    return cloneElement(child, { ...rest, 'data-glass-pick': '', className: `${look} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
-  }
-  return (
-    <button data-glass-pick="" type="button" className={`${look} ${className}`} {...rest}>
-      {children}
-    </button>
-  )
+/** A button in an alert: GlassSoftButton, which lies on the wash and on the glass alike. */
+export function GlassAlertAction(props: GlassAlertActionProps) {
+  return <GlassSoftButton {...props} />
 }
 
 export default GlassAlert

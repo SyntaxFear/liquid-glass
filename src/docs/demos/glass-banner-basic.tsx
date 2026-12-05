@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
 
 const trains = [
@@ -16,6 +17,7 @@ const trains = [
 export default function Demo() {
   const [open, setOpen] = useState(true)
   return (
+    // kit-ok: a page
     <div className="w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
         <GlassBanner open={open} onOpenChange={setOpen} dismissible action={<GlassBannerAction>Timetable</GlassBannerAction>}>
@@ -33,9 +35,9 @@ export default function Demo() {
             ))}
           </ul>
           {!open && (
-            <button type="button" onClick={() => setOpen(true)} className="mt-5 cursor-pointer text-sm font-medium text-blue-700 dark:text-blue-400">
+            <GlassButton size="sm" className="mt-5" onClick={() => setOpen(true)}>
               Show the banner again
-            </button>
+            </GlassButton>
           )}
         </div>
       </div>
