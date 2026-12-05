@@ -81,12 +81,12 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
         onPointerUp={() => (pressedRef.current = false)}
         onPointerLeave={() => (pressedRef.current = false)}
         onPointerCancel={() => (pressedRef.current = false)}
-        className={`relative shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+        className={`relative shrink-0 cursor-pointer rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${focusRing}`}
         style={{ width: well, height: well }}
       >
         {canvas}
       </Radio>
-      <label htmlFor={id} className={`relative flex flex-col justify-center select-none ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}`} style={{ minHeight: well }}>
+      <label htmlFor={id} className={`relative flex flex-col justify-center select-none ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40'}`} style={{ minHeight: well }}>
         <span className="text-[13px] leading-5 font-medium text-neutral-900 dark:text-white">{option.label}</span>
         {option.description && (
           <span id={`${id}-description`} className="text-[12px] text-neutral-500">
