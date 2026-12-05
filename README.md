@@ -136,6 +136,9 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Plan | `GlassEventCalendar` | Appointments over a day, a week or a month, or in a list. A held one is a pane of glass while the others make room; its lower edge makes it longer, and an empty hour makes a new one. By mouse, touch and keyboard. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Scan | `GlassQrCode` | A QR code by the kit's own encoder: squares that run together, a mark in the middle, colours that a camera can always tell apart, saved as PNG or SVG (`saveQrCode`). Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Stream | `GlassMarquee` | A row or a column that runs without end, at a speed in px a second: it slows into a pause under the pointer, with the keyboard or by its button, and can be taken by hand and thrown (`draggable`). Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Watch | `GlassVideoPlayer` | A video with its controls in one pill of clear glass that bends the moving picture: a play lens that melts away, a timeline, sound, captions, speed, picture in picture and full screen, with the usual keys. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Listen | `GlassAudioPlayer` | A voice note in one row or a song as a card: the sound is drawn as bars, read from the file, and a drop that swells into a lens moves along them; one is heard at a time. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Speak | `GlassVoiceInput` | A round glass button that swells into a pill while it records: a live level, the time, cancel and send; pressed, or held and slid away to cancel. Gives a Blob and, where the browser hears them, the words. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

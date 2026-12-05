@@ -7794,6 +7794,483 @@ export default function Demo() {
 
 Source: https://liquidglass.onemorethink.dev/docs/aspect-ratio
 
+# GlassVideoPlayer
+
+> A video with its controls in one pill of clear glass, which bends the picture as it moves by behind it. The large lens in the middle melts into the picture as it begins to play.
+
+```tsx
+import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
+
+/** The poster: a flat picture where you would have `/boat.jpg`. */
+const poster = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 160 90"><path fill="#f6b38b" d="M0 0h160v90H0z"/><path fill="#f9cba0" d="M0 26h160v40H0z"/><circle cx="112" cy="33" r="11" fill="#fff1c9"/><path fill="#b9788a" d="m0 58 18-13 13 8 17-15 22 20z"/><path fill="#8f5f7d" d="m104 58 14-9 12 6 16-12 14 8v10h-56z"/><path fill="#4d93ad" d="M0 57h160v33H0z"/><path fill="#fdf6ea" d="M61 27v30h19c-2-14-9-25-19-30z"/><path fill="#f2d9b8" d="M58 33v24H47c1-11 5-19 11-24z"/><path fill="#c8402f" d="M42 59h42c-3 7-8 9-12 9H53c-5 0-9-4-11-9z"/><path fill="#2f6f8f" d="M0 66h160v24H0z"/><path fill="#8cc3d1" d="M0 79h160v2.6H0z"/><path fill="#235a78" d="M0 85h160v5H0z"/></svg>',
+)}`
+
+const vtt = (...lines: string[]) => `data:text/vtt,${encodeURIComponent(['WEBVTT', ...lines].join('\n\n'))}`
+const english = vtt('00:01.000 --> 00:04.500\nWe left Batumi a little after six.', '00:05.000 --> 00:08.000\nThe wind was with us,\nall the way along the coast.', '00:08.500 --> 00:11.500\nThat is Kobuleti, over there.')
+const turkish = vtt('00:01.000 --> 00:04.500\nBatum\'dan altıyı biraz geçe çıktık.', '00:05.000 --> 00:08.000\nRüzgâr kıyı boyunca\nhep arkamızdaydı.', '00:08.500 --> 00:11.500\nŞu karşıdaki Kobuleti.')
+
+// Play it: the lens in the middle runs out into the picture, and the pill bends the waves as they go by.
+// Move along the timeline for the time under the pointer; k, the arrows, m, c and f do the rest. Leave it
+// alone and the controls go. On a phone a double tap at a side goes ten seconds.
+export default function Demo() {
+  return (
+    <GlassVideoPlayer src={boat} poster={poster} label="A boat on its way to Kobuleti" className="max-w-2xl">
+      <track kind="captions" srcLang="en" label="English" src={english} />
+      <track kind="captions" srcLang="tr" label="Türkçe" src={turkish} />
+    </GlassVideoPlayer>
+  )
+}
+
+/** Twelve seconds, where you would have `/boat.mp4`. */
+const boat = 'data:video/webm;base64,…'
+```
+
+**Use it for**
+
+- A video that somebody has come to watch: with captions, a speed, the whole screen.
+- A camera or a broadcast, which has no end: it says Live in place of the timeline.
+
+**Not for**
+
+- A loop behind words, with nothing to press: use a plain `<video muted loop>`.
+- Sound alone: use Audio Player.
+- Pictures and videos to go through one after another: use Lightbox, with this in it.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/video-player.json
+```
+
+> The timeline, the menu and the tooltips are Slider, Menu and Tooltip, whose behaviour comes from UI SDK, so Video Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
+
+<GlassVideoPlayer poster="/walk.jpg" label="A walk along the pier">
+  <source src="/walk.webm" type="video/webm" />
+  <source src="/walk.mp4" type="video/mp4" />
+  <track kind="captions" srcLang="en" label="English" src="/walk.en.vtt" default />
+</GlassVideoPlayer>
+```
+
+It is a native `<video>` with your `<source>` and `<track>` elements, and every prop of one goes to it. The timeline shows what is there already and the time under the pointer. While it plays, the controls go after two and a half seconds in which nothing moves. Where the player is narrow, what has no room moves into the menu. On a page one player is heard at a time, an Audio Player among them.
+
+The glass can only read a file the page may read. For a video from another address add `crossOrigin="anonymous"`, and let that server allow it (CORS). Without that the video plays all the same, and the controls keep their plain, frosted look.
+
+## Examples
+
+### What has no end
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
+
+/** Where you would have a camera: a street at night, drawn on a canvas 24 times a second. */
+function street(ctx: CanvasRenderingContext2D, seconds: number) {
+  const box = (colour: string, x: number, y: number, w: number, h: number) => {
+    ctx.fillStyle = colour
+    ctx.fillRect(x, y, w, h)
+  }
+  box('#24304f', 0, 0, 640, 360)
+  for (const [x, height, lit] of [[-10, 210, 2], [96, 268, 5], [214, 176, 1], [330, 244, 4], [470, 296, 3], [586, 200, 6]]) {
+    box('#17203a', x, 300 - height, 104, height)
+    for (let i = 0; i < 12; i++) box((i * 7 + lit) % 5 < 2 ? '#f7c873' : '#2b3860', x + 14 + (i % 3) * 28, 318 - height + Math.floor(i / 3) * 34, 16, 20)
+  }
+  box('#39466b', 0, 288, 640, 72)
+  for (let i = 0; i < 9; i++) box('#8a96b8', i * 80 + 8, 332, 40, 4)
+  const tram = ((seconds * 90) % 1000) - 300
+  box('#c8402f', tram, 218, 280, 92)
+  box('#fdf6ea', tram, 226, 280, 10)
+  for (let i = 0; i < 6; i++) box('#ffe9b0', tram + 14 + i * 44, 244, 32, 30)
+  for (const x of [40, 220]) box('#101626', tram + x, 306, 24, 10)
+}
+
+// A stream has no end, so there is a word where the timeline would be. Give it to the video as you always do,
+// through a `ref`: press play, and the tram goes by under the glass.
+export default function Demo() {
+  const video = useRef<HTMLVideoElement>(null)
+  const [still, setStill] = useState('')
+  useEffect(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 360
+    const ctx = canvas.getContext('2d')
+    if (!ctx || !video.current) return
+    const draw = () => street(ctx, performance.now() / 1000)
+    draw()
+    setStill(canvas.toDataURL('image/webp'))
+    const timer = setInterval(draw, 1000 / 24)
+    const stream = canvas.captureStream(24)
+    video.current.srcObject = stream
+    return () => {
+      clearInterval(timer)
+      for (const track of stream.getTracks()) track.stop()
+    }
+  }, [])
+  return <GlassVideoPlayer ref={video} poster={still} label="The corner of Rustaveli and Agmashenebeli" speeds={[]} className="max-w-md rounded-[28px]" />
+}
+```
+
+A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to the library that plays your broadcast. `speeds={[]}` takes the speeds out of the menu.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | What the video shows, in a few words: its name for a screen reader. |
+| `src` | `string` | — | The address of the file. For more than one kind of file leave it out and give `<source>` elements. |
+| `poster` | `string` | — | The picture that stands there until it plays. |
+| `children` | `ReactNode` | — | The video's own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` are shown. |
+| `speeds` | `number[]` | `[0.5, 1, 1.25, 1.5, 2]` | The speeds in the menu; an empty list takes them out. |
+| `color` | `string` | — | Colour of the timeline's filled part: a hex, rgb() or named colour. Default: the kit's blue. |
+| `labels` | `Partial<GlassVideoPlayerLabels>` | — | Its words, in the page's language: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`. |
+| `locale` | `string` | — | The language the times are written in. Default: the page's. |
+| `className` | `string` | — | On the whole of it: its shape (`aspect-video` by default), its width, its corners (`rounded-[32px]` by default). |
+| `…` | `video props` | — | Every native video prop goes to the video: `autoPlay`, `muted`, `loop`, `preload` (`metadata` by default), `crossOrigin`, `onEnded`, `ref`… |
+
+## Accessibility
+
+- From the keyboard, anywhere in the player: k or the space bar plays and pauses, the left and right arrows go five seconds, j and l ten, up and down are the sound, m silence, c captions, f the whole screen. The tooltips say so.
+- Every button is a tab stop of its own, with a name. The timeline is a slider that says its time in words. The controls stay while the keyboard is on them or their menu is open.
+- Captions are text over the picture, on a dark ground, and step up when the pill comes. Give them for whatever is said: a video without them is closed to whoever cannot hear it.
+- A finger brings the controls with a tap and goes ten seconds with a double tap on either side. Time runs from the left in every language.
+- With reduced motion the lens and the controls only fade. Without WebGL2 the pill and the lens are frosted.
+
+Source: https://liquidglass.onemorethink.dev/docs/video-player
+
+# GlassAudioPlayer
+
+> A voice note or a song: a glass button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+
+/** Where you would have a recording: a murmur with no words in it, as loud as the digits say, written into a WAV file. */
+function murmur(syllables: string) {
+  const rate = 8000
+  const each = 0.21
+  const size = Math.floor(syllables.length * each * rate)
+  const wav = new DataView(new ArrayBuffer(44 + size))
+  const head = [0x52494646, 36 + size, 0x57415645, 0x666d7420, 16, 0x10001, rate, rate, 0x80001, 0x64617461, size]
+  head.forEach((word, i) => wav.setUint32(i * 4, word, word < 0x50000000))
+  let turn = 0
+  for (let i = 0; i < size; i++) {
+    const at = i / rate / each
+    const loud = Number(syllables[Math.floor(at)]) / 9
+    turn += (2 * Math.PI * (150 + 45 * loud - 12 * (at % 1))) / rate
+    wav.setUint8(44 + i, 128 + 90 * loud * Math.sin(Math.PI * (at % 1)) ** 0.7 * (0.7 * Math.sin(turn) + 0.3 * Math.sin(2 * turn)))
+  }
+  return URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }))
+}
+
+// Play one, and then the other: the first one stops. Press on the bars or drag along them: the drop swells
+// into a lens, and the sound goes on from where it is let go. The bars are read from the files. The answer lies
+// on a blue of its own, so it takes `tone="current"`.
+export default function Demo() {
+  const [notes, setNotes] = useState({ hers: '', yours: '' })
+  useEffect(() => {
+    const made = { hers: murmur('0587026430796302574200386740296850037420'), yours: murmur('0476305820694037200') }
+    setNotes(made)
+    return () => Object.values(made).forEach((url) => URL.revokeObjectURL(url))
+  }, [])
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <p className="ps-4 text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">Amara, 9:12</p>
+      <GlassAudioPlayer src={notes.hers} label="Voice note from Amara" className="rounded-[28px] rounded-es-lg" />
+      <GlassAudioPlayer src={notes.yours} label="Your answer" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-lg bg-[#1e6ef4] text-white" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A voice message in a chat, a recording in a list (`compact`).
+- A song or an episode with its cover and its name, alone or one of several (`card`).
+
+**Not for**
+
+- Recording one: use Voice Input.
+- Something to be seen as well: use Video Player.
+- A volume or any other value: use Slider or Knob.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/audio-player.json
+```
+
+> The keys and the ARIA of the bars come from UI SDK's Slider, so Audio Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+
+<GlassAudioPlayer src="/note.m4a" label="Voice note from Amara" />
+
+<GlassAudioPlayer
+  variant="card"
+  src={song.src}
+  title={song.title}
+  artist={song.artist}
+  cover={<img src={song.cover} alt="" />}
+  onPrevious={previous}
+  onNext={next}
+  onEnded={next}
+/>
+```
+
+Press anywhere on the bars or drag along them. The sound plays on under the hand and goes to where it is let go. The bars are read from the file once it is in sight, which fetches all of it; for a long file (over twenty minutes none are read), or one from an address that does not allow it (CORS), give them yourself with `peaks`. On a page one player is heard at a time.
+
+`tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is clear glass.
+
+## Examples
+
+### Songs, one after another
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+
+/** Where you would have an album: a tune for a music box, a note (or a rest) for every beat, written into a WAV file. */
+function tune(notes: number[], beat: number) {
+  const rate = 11025
+  const size = Math.floor((notes.length * beat + 1.2) * rate)
+  const wav = new DataView(new ArrayBuffer(44 + size))
+  const head = [0x52494646, 36 + size, 0x57415645, 0x666d7420, 16, 0x10001, rate, rate, 0x80001, 0x64617461, size]
+  head.forEach((word, i) => wav.setUint32(i * 4, word, word < 0x50000000))
+  const sound = new Float32Array(size)
+  notes.forEach((note, n) => {
+    const from = Math.floor(n * beat * rate)
+    const turn = (2 * Math.PI * 440 * 2 ** ((note - 69) / 12)) / rate
+    for (let i = 0; note && from + i < size && i < rate * 1.2; i++) sound[from + i] += Math.sin(turn * i) * Math.exp((-4.5 * i) / rate) * Math.min(1, i / 60) * (n % 4 ? 0.22 : 0.34)
+  })
+  sound.forEach((value, i) => wav.setUint8(44 + i, 128 + 127 * Math.max(-1, Math.min(1, value))))
+  return URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }))
+}
+
+const songs = [
+  { title: 'Night Tram', colours: ['#24304f', '#f7c873', '#c8402f'], beat: 0.24, notes: [69, 0, 76, 74, 72, 0, 69, 0, 67, 0, 72, 71, 69, 0, 0, 0, 69, 0, 76, 74, 77, 0, 76, 0, 72, 71, 69, 67, 69, 0, 0, 0] },
+  { title: 'Rain on Rustaveli', colours: ['#2f6f8f', '#8cc3d1', '#fdf6ea'], beat: 0.26, notes: [64, 67, 71, 67, 64, 67, 71, 74, 62, 66, 69, 66, 62, 66, 69, 72, 60, 64, 67, 64, 60, 64, 67, 71, 59, 62, 66, 69, 64, 0, 0, 0] },
+  { title: 'The Long Way Home Along the River', colours: ['#8f5f7d', '#f6b38b', '#fff1c9'], beat: 0.22, notes: [72, 0, 0, 71, 69, 0, 67, 0, 65, 0, 0, 67, 69, 0, 0, 0, 72, 0, 0, 74, 76, 0, 72, 0, 71, 0, 69, 0, 67, 0, 0, 0] },
+]
+
+/** The sleeve: flat shapes in the colours of the song. */
+const Cover = ({ colours: [ground, one, two] }: { colours: string[] }) => (
+  <svg viewBox="0 0 64 64" aria-hidden>
+    <path fill={ground} d="M0 0h64v64H0z" />
+    <circle cx="42" cy="22" r="11" fill={one} />
+    <path fill={two} d="M0 44q8-5 16 0t16 0 16 0 16 0v20H0z" />
+  </svg>
+)
+
+// Three songs. Next while one plays, and the next one plays on; at the end of a song it goes on by itself.
+// Previous goes back to the beginning of the song first, once it is three seconds in. The speed is one tap.
+export default function Demo() {
+  const [at, setAt] = useState(0)
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    const url = tune(songs[at].notes, songs[at].beat)
+    setSrc(url)
+    return () => URL.revokeObjectURL(url)
+  }, [at])
+  const go = (by: number) => setAt((at + by + songs.length) % songs.length)
+  const { title, colours } = songs[at]
+  return <GlassAudioPlayer variant="card" src={src} title={title} artist="Loma & Co" cover={<Cover colours={colours} />} onPrevious={() => go(-1)} onNext={() => go(1)} onEnded={() => go(1)} />
+}
+```
+
+The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goes on playing if the one before it did. Later than three seconds in, Previous goes back to the beginning of the song first.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'compact' \| 'card'` | `'compact'` | One row, for a chat or a list; or a song with its cover and its name. |
+| `src` | `string` | — | The address of the file. For more than one kind of file leave it out and give `<source>` elements as `children`. |
+| `label` | `string` | — | What a screen reader calls it. Default: `title`, where that is plain text. |
+| `title / artist` | `ReactNode` | — | `card`: its name, and whose it is. |
+| `cover` | `ReactNode` | — | `card`: a picture, cut to a square. |
+| `onPrevious / onNext` | `() => void` | — | `card`: each shows its button. |
+| `peaks` | `number[]` | — | How loud it is along the way, from 0 to 1, evenly spaced, as many as you like. Default: read from the file. |
+| `duration` | `number` | — | How long it is, in seconds, shown before the file says so itself. |
+| `speeds` | `number[]` | `[1, 1.5, 2]` | What the button of the speed goes round; an empty list takes it out. |
+| `tone` | `'blue' \| 'green' \| 'orange' \| 'red' \| 'neutral' \| 'current'` | `'blue'` | Colour of what has been played, and of the button. |
+| `labels` | `Partial<GlassAudioPlayerLabels>` | — | Its words, in the page's language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`. |
+| `locale` | `string` | — | The language the times are written in. Default: the page's. |
+| `className` | `string` | — | On the whole of it: its width (20rem by default), its corners, and a ground and a text colour of your own. |
+| `…` | `audio props` | — | Every native audio prop goes to the audio: `preload` (`metadata` by default), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`… |
+
+## Accessibility
+
+- The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.
+- The space bar and k play and pause from the bars. Every button has a name, and the one of the speed says the speed.
+- A file that does not come says so in words. For a recording of speech, give its text beside it.
+- On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
+- With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot.
+
+Source: https://liquidglass.onemorethink.dev/docs/audio-player
+
+# GlassVoiceInput
+
+> Say it instead of typing it: a round button of glass that swells into a pill while it listens, shows how loud you are, and sends from the place that began it.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+
+type Note = { id: number; url: string; duration: number }
+
+// Press the microphone and say something: the button swells over the whole row and shows how loud you are. The
+// same place sends it, the cross or Escape throws it away. What you send stands over the field as a player.
+// Nothing leaves this page.
+export default function Demo() {
+  const [notes, setNotes] = useState<Note[]>([])
+  const [speaking, setSpeaking] = useState(false)
+  return (
+    <div className="flex min-h-[15rem] w-88 max-w-full flex-col justify-end gap-2">
+      <p className="max-w-[80%] self-start rounded-[20px] rounded-es-lg bg-white px-3.5 py-2 text-sm leading-5 dark:bg-[#26272b]">Which way is it from the station?</p>
+      {notes.map(({ id, url, duration }) => (
+        <GlassAudioPlayer key={id} src={url} duration={duration} label="Your voice message" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-lg bg-[#1e6ef4] text-white" />
+      ))}
+      <div className="mt-2 flex items-center justify-end gap-2">
+        {!speaking && <GlassInput aria-label="Message" placeholder="Message" className="min-w-0 flex-1" />}
+        <GlassVoiceInput
+          className="w-full"
+          onOpenChange={setSpeaking}
+          onSend={({ blob, duration }) => setNotes((before) => [...before.slice(-1), { id: Date.now(), url: URL.createObjectURL(blob), duration }])}
+        />
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A voice message beside the field of a chat.
+- Speaking into a field instead of typing, where the browser hears words (`transcribe`).
+
+**Not for**
+
+- Playing what was recorded: use Audio Player.
+- A sound file that is there already: use File Upload.
+- The only way to say something: keep a field beside it, for whoever cannot speak now.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/voice-input.json
+```
+
+> The recording is the browser's own and needs no library, but its glass shares Button's file, so Voice Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+
+<GlassVoiceInput
+  maxDuration={120}
+  onSend={({ blob, duration }) => upload(blob, duration)}
+/>
+```
+
+The microphone is asked for at the press, never before, and is off again as soon as the recording is sent or thrown away. The recording is a `Blob` in the format of the browser (`audio/webm` in Chrome, `audio/ogg` in Firefox, `audio/mp4` in Safari): send its `type` along with it. It takes its room from what stands beside it: `className` gives the width it opens to, and `onOpenChange` tells you to make way. The page has to be served over https.
+
+## Examples
+
+### Held, and let go to send
+
+```tsx
+import { useState } from 'react'
+
+import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+
+// Hold the button and speak, and let go to send. Slide along the pill, to where it began, and let go there:
+// nothing is sent. A tap leaves it open, with a cross and a button to send, and so do Enter and the space bar.
+export default function Demo() {
+  const [said, setSaid] = useState('Hold to talk')
+  return (
+    <div className="flex h-44 w-72 max-w-full flex-col items-center justify-center gap-5">
+      <GlassVoiceInput mode="hold" size="lg" maxDuration={60} onSend={({ duration }) => setSaid(`Sent, ${Math.max(1, Math.round(duration))} s`)} onCancel={() => setSaid('Thrown away')} />
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">{said}</p>
+    </div>
+  )
+}
+```
+
+With `mode="hold"` it listens for as long as it is held. Slide away along the pill and let go there, and nothing is sent. A tap leaves it open with its buttons, and so does the keyboard: nobody has to hold anything.
+
+### Words, while they are said
+
+```tsx
+import { useRef, useState } from 'react'
+
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+
+// Press it and say something in English: the words are written into the field while you speak, after what is
+// there already, and stay when you send. Thrown away, the field is as it was. Firefox cannot hear words: there
+// the field stays empty, and you have the sound alone.
+export default function Demo() {
+  const [text, setText] = useState('')
+  const before = useRef('')
+  const add = (words: string) => setText([before.current, words].filter(Boolean).join(' '))
+  return (
+    <div className="flex w-88 max-w-full flex-col items-end gap-3">
+      <GlassTextarea rows={3} maxRows={6} value={text} onValueChange={setText} aria-label="Note" placeholder="Write a note, or say it" className="w-full" />
+      <GlassVoiceInput
+        transcribe
+        lang="en-GB"
+        labels={{ record: 'Dictate', send: 'Done' }}
+        onOpenChange={(open) => open && (before.current = text)}
+        onTranscript={add}
+        onSend={(recording) => recording.text && add(recording.text)}
+        onCancel={() => setText(before.current)}
+      />
+    </div>
+  )
+}
+```
+
+`transcribe` hears the words too: `onTranscript` has all of them so far, and `onSend` the last of them as `text`. It is the browser's own speech recognition. Chrome and Safari have it, and may send the sound to a service of theirs for it: say so where that matters. Firefox has none; there `text` is empty and the sound is all you have. For words you can rely on, send the recording to a service of your own.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onSend` | `(recording: { blob, duration, text }) => void` | — | Runs with what was recorded: the sound, its length in seconds, and with `transcribe` its words. |
+| `mode` | `'press' \| 'hold'` | `'press'` | A press begins and a second one sends; or it listens while it is held. |
+| `transcribe` | `boolean` | `false` | Hears the words too, where the browser can. |
+| `onTranscript` | `(text: string, final: boolean) => void` | — | With `transcribe`: all that was heard so far, each time there is more; `final` once the browser is sure of it. |
+| `lang` | `string` | — | With `transcribe`: the language that is spoken, like `en-GB`. Default: the page's. |
+| `maxDuration` | `number` | — | It stops listening after so many seconds, and waits to be sent. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs as it opens and as it closes: to make way for it. |
+| `onCancel` | `() => void` | — | Runs when a recording is thrown away. |
+| `onProblem` | `(problem: 'denied' \| 'missing' \| 'unsupported') => void` | — | Runs when it cannot listen. The pill says so in words, too. |
+| `constraints` | `MediaTrackConstraints` | — | What to ask of the microphone, as `getUserMedia` takes it: a device, no noise suppression. |
+| `mimeType` | `string` | — | The format to record in, where the browser can; otherwise its own. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px, as Button and Input. |
+| `disabled` | `boolean` | `false` | It cannot be used, and is dimmed. Turned off while it listens, it throws that away. |
+| `labels` | `Partial<GlassVoiceInputLabels>` | — | Its words, in the page's language: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`. |
+| `className` | `string` | — | On the glass: its width while it is open (`w-72` by default, `w-full`), and its place. |
+
+## Accessibility
+
+- Enter or the space bar begins, and the same button, which keeps the focus, sends. Escape throws it away. The cross does too, and hands the focus back to the button.
+- A screen reader is told that it is recording, and why it cannot. The bars are for the eye only; the time is there as text.
+- Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.
+- With reduced motion it is open at once, and the level is shown by how many of the bars are lit. Without WebGL2 it is a frosted pill.
+
+Source: https://liquidglass.onemorethink.dev/docs/voice-input
+
 # GlassKbd
 
 > The keys to press, drawn as the caps they are on, with the signs of the visitor's own keyboard. A cap can go down while the real key is held.
@@ -7988,6 +8465,9 @@ export default function Demo() {
 | `dispersion / rimIntensity / magnification` | `number` | `0.12 / 0.55 / 0` | Colour fringing, rim light and zoom of the lens. |
 | `motionStretch / motionSmoothing` | `number` | `3 / 30` | Squash and stretch with speed; how tightly the glass follows. |
 | `pressSpeed / pressBounce` | `number` | `16 / 0.4` | The spring that opens and closes the lens. |
+| `trackColor` | `string` | — | Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit's grey. |
+| `buffered` | `number` | — | A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`. |
+| `format` | `(value: number) => string` | — | How a screen reader says the value: "1 minute 20 seconds" for 80. |
 
 ## Accessibility
 

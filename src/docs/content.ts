@@ -816,6 +816,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-marquee.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'video-player',
+    title: 'GlassVideoPlayer',
+    description: 'Watch: a video with its controls in one pill of clear glass that bends the moving picture; a play lens that melts away, a timeline with what is loaded and the time under the pointer, sound, captions, speed, picture in picture, full screen, keys and double taps. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-video-player.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'audio-player',
+    title: 'GlassAudioPlayer',
+    description: 'Listen: a voice note or a song, with a glass button and the sound drawn as bars, read from the file or given; a drop moves along them and swells into a lens while it is dragged. One row or a card with a cover; one is heard at a time. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-audio-player.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'voice-input',
+    title: 'GlassVoiceInput',
+    description: 'Speak: a round glass button that swells into a pill while it records, with a live level, the time, a cross and send; pressed, or held and slid away to cancel. Gives a Blob and, where the browser hears them, the words. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-voice-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -5246,6 +5267,312 @@ const code = useRef<HTMLDivElement>(null)
     ],
   },
   {
+    slug: 'video-player',
+    group: 'components',
+    title: t('Video Player', 'Video Player'),
+    name: 'GlassVideoPlayer',
+    description: t(
+      'A video with its controls in one pill of clear glass, which bends the picture as it moves by behind it. The large lens in the middle melts into the picture as it begins to play.',
+      'Kontrolleri tek bir berrak cam hapta duran bir video; cam, arkasından akıp geçen görüntüyü büker. Ortadaki büyük mercek, oynatma başlarken görüntünün içinde erir.',
+    ),
+    verb: t('Watch', 'Seyret'),
+    signature: t('The glass looks at every frame of the video, and at none while it stands still or the controls are gone.', 'Cam videonun her karesine bakar; video dururken ya da kontroller gitmişken hiçbirine bakmaz.'),
+    hero: 'glass-video-player-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A video that somebody has come to watch: with captions, a speed, the whole screen.', 'Birinin izlemeye geldiği bir video: altyazısı, hızı ve tam ekranıyla.'),
+          t('A camera or a broadcast, which has no end: it says Live in place of the timeline.', 'Sonu olmayan bir kamera ya da canlı yayın: zaman çizgisinin yerinde Live yazar.'),
+        ],
+        avoid: [
+          t('A loop behind words, with nothing to press: use a plain `<video muted loop>`.', 'Yazıların arkasında dönen, basılacak bir şeyi olmayan bir video: düz bir `<video muted loop>` kullan.'),
+          t('Sound alone: use Audio Player.', 'Yalnızca ses: Audio Player kullan.'),
+          t('Pictures and videos to go through one after another: use Lightbox, with this in it.', 'Art arda bakılacak resimler ve videolar: Lightbox kullan, bunu da onun içine koy.'),
+        ],
+      },
+      { type: 'install', item: 'video-player' },
+      {
+        type: 'note',
+        text: t(
+          'The timeline, the menu and the tooltips are Slider, Menu and Tooltip, whose behaviour comes from UI SDK, so Video Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Zaman çizgisi, menü ve ipuçları, davranışı UI SDK\'dan gelen Slider, Menu ve Tooltip\'tir; bu yüzden Video Player `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
+
+<GlassVideoPlayer poster="/walk.jpg" label="A walk along the pier">
+  <source src="/walk.webm" type="video/webm" />
+  <source src="/walk.mp4" type="video/mp4" />
+  <track kind="captions" srcLang="en" label="English" src="/walk.en.vtt" default />
+</GlassVideoPlayer>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is a native `<video>` with your `<source>` and `<track>` elements, and every prop of one goes to it. The timeline shows what is there already and the time under the pointer. While it plays, the controls go after two and a half seconds in which nothing moves. Where the player is narrow, what has no room moves into the menu. On a page one player is heard at a time, an Audio Player among them.',
+          'Senin `<source>` ve `<track>` elemanlarınla yerel bir `<video>`\'dur; bir videonun her prop\'u ona gider. Zaman çizgisi neyin şimdiden geldiğini ve işaretçinin altındaki zamanı gösterir. Oynarken, hiçbir şeyin kımıldamadığı iki buçuk saniyeden sonra kontroller gider. Oynatıcı darsa, sığmayanlar menüye geçer. Bir sayfada aynı anda tek bir oynatıcı duyulur; Audio Player da buna dahildir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The glass can only read a file the page may read. For a video from another address add `crossOrigin="anonymous"`, and let that server allow it (CORS). Without that the video plays all the same, and the controls keep their plain, frosted look.',
+          'Cam yalnızca sayfanın okuyabildiği bir dosyayı okuyabilir. Başka bir adresten gelen video için `crossOrigin="anonymous"` ekle ve o sunucunun izin vermesini sağla (CORS). Yoksa video yine oynar, kontroller de düz, buzlu görünümünde kalır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-video-player-live', title: t('What has no end', 'Sonu olmayan') },
+      {
+        type: 'p',
+        text: t(
+          'A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to the library that plays your broadcast. `speeds={[]}` takes the speeds out of the menu.',
+          '`ref`, `<video>`\'nun kendisidir: ona bir akış ver (`srcObject`) ya da yayınını oynatan kütüphaneye teslim et. `speeds={[]}` hızları menüden çıkarır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'label', type: 'string', description: t('What the video shows, in a few words: its name for a screen reader.', 'Videonun ne gösterdiği, birkaç sözcükle: ekran okuyucu için adı.') },
+          { name: 'src', type: 'string', description: t('The address of the file. For more than one kind of file leave it out and give `<source>` elements.', 'Dosyanın adresi. Birden çok dosya türü için bunu boş bırak ve `<source>` elemanları ver.') },
+          { name: 'poster', type: 'string', description: t('The picture that stands there until it plays.', 'Oynayana kadar orada duran resim.') },
+          { name: 'children', type: 'ReactNode', description: t('The video\'s own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` are shown.', 'Videonun kendi `<source>` ve `<track>` elemanları. `captions` ve `subtitles` türündeki track\'ler gösterilir.') },
+          { name: 'speeds', type: 'number[]', default: '[0.5, 1, 1.25, 1.5, 2]', description: t('The speeds in the menu; an empty list takes them out.', 'Menüdeki hızlar; boş liste onları çıkarır.') },
+          { name: 'color', type: 'string', description: t('Colour of the timeline\'s filled part: a hex, rgb() or named colour. Default: the kit\'s blue.', 'Zaman çizgisinin dolu kısmının rengi: hex, rgb() ya da adlı bir renk. Varsayılan: kitin mavisi.') },
+          { name: 'labels', type: 'Partial<GlassVideoPlayerLabels>', description: t('Its words, in the page\'s language: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`.', 'Sözcükleri, sayfanın dilinde: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`.') },
+          { name: 'locale', type: 'string', description: t('The language the times are written in. Default: the page\'s.', 'Zamanların yazıldığı dil. Varsayılan: sayfanınki.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its shape (`aspect-video` by default), its width, its corners (`rounded-[32px]` by default).', 'Tamamında: biçimi (varsayılan `aspect-video`), genişliği, köşeleri (varsayılan `rounded-[32px]`).') },
+          { name: '…', type: 'video props', description: t('Every native video prop goes to the video: `autoPlay`, `muted`, `loop`, `preload` (`metadata` by default), `crossOrigin`, `onEnded`, `ref`…', 'Her yerel video prop\'u videoya gider: `autoPlay`, `muted`, `loop`, `preload` (varsayılan `metadata`), `crossOrigin`, `onEnded`, `ref`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('From the keyboard, anywhere in the player: k or the space bar plays and pauses, the left and right arrows go five seconds, j and l ten, up and down are the sound, m silence, c captions, f the whole screen. The tooltips say so.', 'Klavyeyle, oynatıcının herhangi bir yerinde: k ya da boşluk oynatır ve durdurur, sol ve sağ oklar beş saniye, j ve l on saniye gider, yukarı ve aşağı sestir, m sessiz, c altyazı, f tam ekran. İpuçları bunu söyler.'),
+          t('Every button is a tab stop of its own, with a name. The timeline is a slider that says its time in words. The controls stay while the keyboard is on them or their menu is open.', 'Her buton, adıyla birlikte ayrı bir Tab durağıdır. Zaman çizgisi, zamanını sözcüklerle söyleyen bir kaydırıcıdır. Klavye üstlerindeyken ya da menüleri açıkken kontroller kalır.'),
+          t('Captions are text over the picture, on a dark ground, and step up when the pill comes. Give them for whatever is said: a video without them is closed to whoever cannot hear it.', 'Altyazılar görüntünün üstünde, koyu bir zeminde duran yazıdır ve hap gelince yukarı çıkar. Söylenen her şey için ver: altyazısız bir video, duyamayan birine kapalıdır.'),
+          t('A finger brings the controls with a tap and goes ten seconds with a double tap on either side. Time runs from the left in every language.', 'Parmak, bir dokunuşla kontrolleri getirir; iki yandan birine çift dokunuşla on saniye gider. Zaman her dilde soldan akar.'),
+          t('With reduced motion the lens and the controls only fade. Without WebGL2 the pill and the lens are frosted.', 'Hareketi azalt açıksa mercek ve kontroller yalnızca solar. WebGL2 yoksa hap ve mercek buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'audio-player',
+    group: 'components',
+    title: t('Audio Player', 'Audio Player'),
+    name: 'GlassAudioPlayer',
+    description: t(
+      'A voice note or a song: a glass button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.',
+      'Bir sesli mesaj ya da bir şarkı: camdan bir buton ve bir sıra çubuk olarak çizilmiş sesin kendisi. Yeri bir damla gösterir; çubuklar boyunca sürüklenirken bir merceğe dönüşür.',
+    ),
+    verb: t('Listen', 'Dinle'),
+    signature: t('The bars are read from the file, and the drop that moves along them bends them.', 'Çubuklar dosyadan okunur; üstlerinde giden damla onları büker.'),
+    hero: 'glass-audio-player-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A voice message in a chat, a recording in a list (`compact`).', 'Sohbette bir sesli mesaj, listede bir kayıt (`compact`).'),
+          t('A song or an episode with its cover and its name, alone or one of several (`card`).', 'Kapağı ve adıyla bir şarkı ya da bölüm; tek başına ya da birçoğundan biri (`card`).'),
+        ],
+        avoid: [
+          t('Recording one: use Voice Input.', 'Ses kaydetmek: Voice Input kullan.'),
+          t('Something to be seen as well: use Video Player.', 'Görülecek bir şey de varsa: Video Player kullan.'),
+          t('A volume or any other value: use Slider or Knob.', 'Ses düzeyi ya da başka bir değer: Slider ya da Knob kullan.'),
+        ],
+      },
+      { type: 'install', item: 'audio-player' },
+      {
+        type: 'note',
+        text: t(
+          'The keys and the ARIA of the bars come from UI SDK\'s Slider, so Audio Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Çubukların tuşları ve ARIA\'sı UI SDK\'nın Slider\'ından gelir; bu yüzden Audio Player `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+
+<GlassAudioPlayer src="/note.m4a" label="Voice note from Amara" />
+
+<GlassAudioPlayer
+  variant="card"
+  src={song.src}
+  title={song.title}
+  artist={song.artist}
+  cover={<img src={song.cover} alt="" />}
+  onPrevious={previous}
+  onNext={next}
+  onEnded={next}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Press anywhere on the bars or drag along them. The sound plays on under the hand and goes to where it is let go. The bars are read from the file once it is in sight, which fetches all of it; for a long file (over twenty minutes none are read), or one from an address that does not allow it (CORS), give them yourself with `peaks`. On a page one player is heard at a time.',
+          'Çubukların herhangi bir yerine bas ya da onlar boyunca sürükle. Ses elinin altında çalmaya devam eder ve bıraktığın yere gider. Çubuklar, görünür olunca dosyadan okunur; bu, dosyanın tamamını indirir. Uzun bir dosya için (yirmi dakikadan uzunu okunmaz) ya da buna izin vermeyen bir adres için (CORS) çubukları `peaks` ile kendin ver. Bir sayfada aynı anda tek bir oynatıcı duyulur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is clear glass.',
+          '`tone="current"`, kendi rengi olan bir balon içindir: çubuklar yazının rengini alır, buton da berrak camdır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-audio-player-card', title: t('Songs, one after another', 'Art arda şarkılar') },
+      {
+        type: 'p',
+        text: t(
+          'The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goes on playing if the one before it did. Later than three seconds in, Previous goes back to the beginning of the song first.',
+          'Liste senindir: `onNext` ve `onPrevious`, `src`\'yi değiştirir; öncekisi çalıyorsa yenisi de çalmaya devam eder. Üç saniyeden sonra Previous önce şarkının başına döner.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'variant', type: "'compact' | 'card'", default: "'compact'", description: t('One row, for a chat or a list; or a song with its cover and its name.', 'Sohbet ya da liste için tek satır; ya da kapağı ve adıyla bir şarkı.') },
+          { name: 'src', type: 'string', description: t('The address of the file. For more than one kind of file leave it out and give `<source>` elements as `children`.', 'Dosyanın adresi. Birden çok dosya türü için bunu boş bırak ve `children` olarak `<source>` elemanları ver.') },
+          { name: 'label', type: 'string', description: t('What a screen reader calls it. Default: `title`, where that is plain text.', 'Ekran okuyucunun ona verdiği ad. Varsayılan: düz metinse `title`.') },
+          { name: 'title / artist', type: 'ReactNode', description: t('`card`: its name, and whose it is.', '`card`: adı ve kime ait olduğu.') },
+          { name: 'cover', type: 'ReactNode', description: t('`card`: a picture, cut to a square.', '`card`: kareye kesilen bir resim.') },
+          { name: 'onPrevious / onNext', type: '() => void', description: t('`card`: each shows its button.', '`card`: her biri kendi butonunu gösterir.') },
+          { name: 'peaks', type: 'number[]', description: t('How loud it is along the way, from 0 to 1, evenly spaced, as many as you like. Default: read from the file.', 'Yol boyunca sesin ne kadar yüksek olduğu: 0\'dan 1\'e, eşit aralıklı, istediğin kadar. Varsayılan: dosyadan okunur.') },
+          { name: 'duration', type: 'number', description: t('How long it is, in seconds, shown before the file says so itself.', 'Saniye olarak uzunluğu; dosya kendisi söyleyene kadar gösterilir.') },
+          { name: 'speeds', type: 'number[]', default: '[1, 1.5, 2]', description: t('What the button of the speed goes round; an empty list takes it out.', 'Hız butonunun sırayla geçtiği hızlar; boş liste onu çıkarır.') },
+          { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral' | 'current'", default: "'blue'", description: t('Colour of what has been played, and of the button.', 'Çalınmış kısmın ve butonun rengi.') },
+          { name: 'labels', type: 'Partial<GlassAudioPlayerLabels>', description: t('Its words, in the page\'s language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`.', 'Sözcükleri, sayfanın dilinde: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`.') },
+          { name: 'locale', type: 'string', description: t('The language the times are written in. Default: the page\'s.', 'Zamanların yazıldığı dil. Varsayılan: sayfanınki.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width (20rem by default), its corners, and a ground and a text colour of your own.', 'Tamamında: genişliği (varsayılan 20rem), köşeleri, kendi zeminin ve yazı rengin.') },
+          { name: '…', type: 'audio props', description: t('Every native audio prop goes to the audio: `preload` (`metadata` by default), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`…', 'Her yerel audio prop\'u audio\'ya gider: `preload` (varsayılan `metadata`), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.', 'Çubuklar, zamanını sözcüklerle söyleyen bir kaydırıcıdır. Ok tuşları bir saniye; Page Up, Page Down ve Shift ile ok beş saniye gider; bir dakikadan uzun dosyada beş ve otuz. Home ve End uçlara gider.'),
+          t('The space bar and k play and pause from the bars. Every button has a name, and the one of the speed says the speed.', 'Boşluk ve k, çubukların üstündeyken oynatır ve durdurur. Her butonun bir adı vardır; hız butonu hızı da söyler.'),
+          t('A file that does not come says so in words. For a recording of speech, give its text beside it.', 'Gelmeyen bir dosya bunu sözcüklerle söyler. Konuşma kaydının yanında metnini de ver.'),
+          t('On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.', 'Dokunmatik ekranda, yukarı ya da aşağı giden bir parmağın altında sayfa yine kayar. Zaman her dilde soldan akar.'),
+          t('With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot.', 'Hareketi azalt açıksa damla konulduğu yere hemen geçer. WebGL2 yoksa düz bir noktadır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'voice-input',
+    group: 'components',
+    title: t('Voice Input', 'Voice Input'),
+    name: 'GlassVoiceInput',
+    description: t(
+      'Say it instead of typing it: a round button of glass that swells into a pill while it listens, shows how loud you are, and sends from the place that began it.',
+      'Yazmak yerine söyle: dinlerken bir hapa dönüşen, sesinin ne kadar yüksek olduğunu gösteren ve başladığı yerden gönderen, camdan yuvarlak bir buton.',
+    ),
+    verb: t('Speak', 'Konuş'),
+    signature: t('The glass of the button is the pill: its far edge goes out and comes home, and its end never moves.', 'Butonun camı hapın kendisidir: uzak kenarı açılır ve eve döner, ucu hiç kımıldamaz.'),
+    hero: 'glass-voice-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A voice message beside the field of a chat.', 'Bir sohbetin alanının yanında sesli mesaj.'),
+          t('Speaking into a field instead of typing, where the browser hears words (`transcribe`).', 'Tarayıcının sözcükleri duyduğu yerde, bir alana yazmak yerine konuşmak (`transcribe`).'),
+        ],
+        avoid: [
+          t('Playing what was recorded: use Audio Player.', 'Kaydedileni çalmak: Audio Player kullan.'),
+          t('A sound file that is there already: use File Upload.', 'Zaten var olan bir ses dosyası: File Upload kullan.'),
+          t('The only way to say something: keep a field beside it, for whoever cannot speak now.', 'Bir şey söylemenin tek yolu olarak: şu an konuşamayanlar için yanında bir alan bırak.'),
+        ],
+      },
+      { type: 'install', item: 'voice-input' },
+      {
+        type: 'note',
+        text: t(
+          'The recording is the browser\'s own and needs no library, but its glass shares Button\'s file, so Voice Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Kaydı tarayıcının kendisi yapar, kütüphane istemez; ama camı Button\'ın dosyasını paylaşır, bu yüzden Voice Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+
+<GlassVoiceInput
+  maxDuration={120}
+  onSend={({ blob, duration }) => upload(blob, duration)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The microphone is asked for at the press, never before, and is off again as soon as the recording is sent or thrown away. The recording is a `Blob` in the format of the browser (`audio/webm` in Chrome, `audio/ogg` in Firefox, `audio/mp4` in Safari): send its `type` along with it. It takes its room from what stands beside it: `className` gives the width it opens to, and `onOpenChange` tells you to make way. The page has to be served over https.',
+          'Mikrofon basıldığında istenir, daha önce asla; kayıt gönderilir gönderilmez ya da atılır atılmaz yine kapanır. Kayıt, tarayıcının biçiminde bir `Blob`\'dur (Chrome\'da `audio/webm`, Firefox\'ta `audio/ogg`, Safari\'de `audio/mp4`): `type`\'ını da onunla gönder. Yerini yanında durandan alır: açılacağı genişliği `className` verir, yer açmanı `onOpenChange` söyler. Sayfa https üzerinden sunulmalıdır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-voice-input-hold', title: t('Held, and let go to send', 'Basılı tut, göndermek için bırak') },
+      {
+        type: 'p',
+        text: t(
+          'With `mode="hold"` it listens for as long as it is held. Slide away along the pill and let go there, and nothing is sent. A tap leaves it open with its buttons, and so does the keyboard: nobody has to hold anything.',
+          '`mode="hold"` ile basılı tutulduğu sürece dinler. Hap boyunca uzağa kaydırıp orada bırakırsan hiçbir şey gönderilmez. Kısa bir dokunuş onu butonlarıyla açık bırakır, klavye de öyle: kimse basılı tutmak zorunda değildir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-voice-input-transcribe', title: t('Words, while they are said', 'Söylenirken sözcükler') },
+      {
+        type: 'p',
+        text: t(
+          '`transcribe` hears the words too: `onTranscript` has all of them so far, and `onSend` the last of them as `text`. It is the browser\'s own speech recognition. Chrome and Safari have it, and may send the sound to a service of theirs for it: say so where that matters. Firefox has none; there `text` is empty and the sound is all you have. For words you can rely on, send the recording to a service of your own.',
+          '`transcribe` sözcükleri de duyar: `onTranscript` o ana kadarkilerin hepsini, `onSend` ise son halini `text` olarak verir. Bu, tarayıcının kendi konuşma tanımasıdır. Chrome ve Safari\'de vardır ve sesi bunun için kendi hizmetlerine gönderebilirler: önemli olduğu yerde bunu söyle. Firefox\'ta yoktur; orada `text` boştur, elinde yalnızca ses olur. Güvenebileceğin sözcükler için kaydı kendi hizmetine gönder.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onSend', type: '(recording: { blob, duration, text }) => void', description: t('Runs with what was recorded: the sound, its length in seconds, and with `transcribe` its words.', 'Kaydedilenle çalışır: ses, saniye olarak uzunluğu ve `transcribe` ile sözcükleri.') },
+          { name: 'mode', type: "'press' | 'hold'", default: "'press'", description: t('A press begins and a second one sends; or it listens while it is held.', 'Bir basış başlatır, ikincisi gönderir; ya da basılı tutulduğu sürece dinler.') },
+          { name: 'transcribe', type: 'boolean', default: 'false', description: t('Hears the words too, where the browser can.', 'Tarayıcı yapabiliyorsa sözcükleri de duyar.') },
+          { name: 'onTranscript', type: '(text: string, final: boolean) => void', description: t('With `transcribe`: all that was heard so far, each time there is more; `final` once the browser is sure of it.', '`transcribe` ile: her yenisi geldiğinde o ana kadar duyulanın hepsi; tarayıcı emin olunca `final`.') },
+          { name: 'lang', type: 'string', description: t('With `transcribe`: the language that is spoken, like `en-GB`. Default: the page\'s.', '`transcribe` ile: konuşulan dil, `tr-TR` gibi. Varsayılan: sayfanınki.') },
+          { name: 'maxDuration', type: 'number', description: t('It stops listening after so many seconds, and waits to be sent.', 'Bu kadar saniye sonra dinlemeyi bırakır ve gönderilmeyi bekler.') },
+          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs as it opens and as it closes: to make way for it.', 'Açılırken ve kapanırken çalışır: ona yer açmak için.') },
+          { name: 'onCancel', type: '() => void', description: t('Runs when a recording is thrown away.', 'Bir kayıt atıldığında çalışır.') },
+          { name: 'onProblem', type: "(problem: 'denied' | 'missing' | 'unsupported') => void", description: t('Runs when it cannot listen. The pill says so in words, too.', 'Dinleyemediğinde çalışır. Hap bunu sözcüklerle de söyler.') },
+          { name: 'constraints', type: 'MediaTrackConstraints', description: t('What to ask of the microphone, as `getUserMedia` takes it: a device, no noise suppression.', 'Mikrofondan ne isteneceği, `getUserMedia`\'nın aldığı gibi: bir aygıt, gürültü engellemesiz.') },
+          { name: 'mimeType', type: 'string', description: t('The format to record in, where the browser can; otherwise its own.', 'Tarayıcı yapabiliyorsa kaydedilecek biçim; yoksa kendisininki.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px, as Button and Input.', '32, 40 ya da 48 px, Button ve Input gibi.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be used, and is dimmed. Turned off while it listens, it throws that away.', 'Kullanılamaz ve soluktur. Dinlerken kapatılırsa kaydı atar.') },
+          { name: 'labels', type: 'Partial<GlassVoiceInputLabels>', description: t('Its words, in the page\'s language: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`.', 'Sözcükleri, sayfanın dilinde: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width while it is open (`w-72` by default, `w-full`), and its place.', 'Camın üzerinde: açıkkenki genişliği (varsayılan `w-72`, `w-full`) ve yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Enter or the space bar begins, and the same button, which keeps the focus, sends. Escape throws it away. The cross does too, and hands the focus back to the button.', 'Enter ya da boşluk başlatır; odağı koruyan aynı buton gönderir. Escape kaydı atar. Çarpı da öyle yapar ve odağı butona geri verir.'),
+          t('A screen reader is told that it is recording, and why it cannot. The bars are for the eye only; the time is there as text.', 'Ekran okuyucuya kaydettiği ve neden kaydedemediği söylenir. Çubuklar yalnızca göz içindir; süre metin olarak oradadır.'),
+          t('Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.', 'Basılı tutmak ve kaydırmak hiçbir zaman tek yol değildir: bir dokunuş, bir tuş ve iki buton hepsini yapar.'),
+          t('With reduced motion it is open at once, and the level is shown by how many of the bars are lit. Without WebGL2 it is a frosted pill.', 'Hareketi azalt açıksa hemen açılır; ses düzeyini kaç çubuğun yandığı gösterir. WebGL2 yoksa buzlu bir haptır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'kbd',
     group: 'components',
     title: t('Kbd', 'Kbd'),
@@ -5410,6 +5737,9 @@ const [volume, setVolume] = useState(60)
           { name: 'dispersion / rimIntensity / magnification', type: 'number', default: '0.12 / 0.55 / 0', description: t('Colour fringing, rim light and zoom of the lens.', 'Merceğin renk saçılması, kenar ışığı ve büyütmesi.') },
           { name: 'motionStretch / motionSmoothing', type: 'number', default: '3 / 30', description: t('Squash and stretch with speed; how tightly the glass follows.', 'Hıza göre basılıp esneme; camın ne kadar sıkı izlediği.') },
           { name: 'pressSpeed / pressBounce', type: 'number', default: '16 / 0.4', description: t('The spring that opens and closes the lens.', 'Merceği açıp kapatan yay.') },
+          { name: 'trackColor', type: 'string', description: t('Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit\'s grey.', 'Dolmayan kısmın rengi: hex, rgb() ya da adlandırılmış bir renk. Varsayılan: kitin grisi.') },
+          { name: 'buffered', type: 'number', description: t('A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`.', 'Rayın bu değere kadar ikinci bir katı (bir filmin yüklenen kısmı). Yarı saydam bir `trackColor` ile görünür.') },
+          { name: 'format', type: '(value: number) => string', description: t('How a screen reader says the value: "1 minute 20 seconds" for 80.', 'Ekran okuyucunun değeri nasıl söylediği: 80 için "1 dakika 20 saniye".') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -13772,6 +14102,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.28.0',
+    date: '2026-12-24',
+    title: t('Video Player, Audio Player and Voice Input.', 'Video Player, Audio Player ve Voice Input.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'video-player',
+        text: t(
+          'Video Player puts the controls of a video in one pill of clear glass that bends the picture as it moves by, and a lens in the middle that melts into it on play. Captions, speed, picture in picture, the whole screen and the usual keys are in it. For it Slider has a `trackColor`, a second fill (`buffered`) and a `format` for what a screen reader says.',
+          'Video Player bir videonun kontrollerini, akıp geçen görüntüyü büken tek bir berrak cam hapta toplar; ortadaki mercek oynatınca görüntünün içinde erir. Altyazı, hız, resim içinde resim, tam ekran ve alışılmış tuşlar içindedir. Bunun için Slider\'ın bir `trackColor`\'ı, ikinci bir dolgusu (`buffered`) ve ekran okuyucunun söyledikleri için bir `format`\'ı var.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'audio-player',
+        text: t(
+          'Audio Player plays a voice note in one row, or a song as a card with its cover. The sound is drawn as bars, and a drop that swells into a lens moves along them. On a page one player is heard at a time.',
+          'Audio Player bir sesli mesajı tek satırda, bir şarkıyı kapağıyla bir kart olarak çalar. Ses çubuklar halinde çizilir; bir merceğe dönüşen bir damla onların üstünde gider. Bir sayfada aynı anda tek bir oynatıcı duyulur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'voice-input',
+        text: t(
+          'Voice Input records what is said: a round button of glass swells into a pill with a live level and the time, and sends from where it began. Press it, or hold it and slide away to cancel. It gives a Blob and, where the browser hears them, the words.',
+          'Voice Input söyleneni kaydeder: camdan yuvarlak bir buton, canlı ses düzeyi ve süreyle bir hapa dönüşür ve başladığı yerden gönderir. Bas ya da basılı tut, vazgeçmek için uzağa kaydır. Bir Blob ve tarayıcının duyduğu yerde sözcükleri verir.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.27.0',
     date: '2026-12-24',
