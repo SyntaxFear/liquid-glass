@@ -97,7 +97,7 @@ const Within = createContext(false)
 
 function Bar({ className }: { className: string }) {
   return (
-    <span className={`relative isolate block overflow-hidden bg-current/12 ${className}`}>
+    <span className={`relative isolate block overflow-hidden bg-current/10 ${className}`}>
       {/* (Glass over it pictures the bar, not a light that has gone on.) */}
       <span data-glass-skeleton-light="" data-glass-skip="" className={LIGHT} />
     </span>

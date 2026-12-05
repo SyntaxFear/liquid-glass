@@ -28,10 +28,11 @@
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
 
-import { CLOSE, FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
+import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassStyles } from './glass-layer'
+import { GlassStyles, GlassSwap } from './glass-layer'
 import { Glyph, PICKED, TONE, isKept, keep, useWritten, type GlassTone } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
   /** What it says: one line. */
@@ -160,16 +161,19 @@ export function GlassBanner({
   if (!there) return null
 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
-  const button = `${CLOSE} ${tone ? 'opacity-85!' : ''}`
+  // (At 70% a mark on the flat colours has less than 3:1.)
+  const button = { size: 'sm', variant: 'bare', iconOnly: true, className: tone ? 'opacity-100!' : '' } as const
   const List = many ? 'ul' : 'div'
   const Line = many ? 'li' : 'div'
   const row = (
     <div className={`flex min-h-11 items-center gap-2 px-2 ${has(side) ? '' : side === 'top' ? 'pt-[env(safe-area-inset-top)]' : 'pb-[env(safe-area-inset-bottom)]'}`}>
       {/* (As wide as the button at the other end: the words are in the middle of the page.) */}
       {many ? (
-        <button type="button" aria-label={plays ? pauseLabel : playLabel} onClick={() => setAsked(!plays)} className={button}>
-          <Glyph name={plays ? 'pause' : 'play'} strokeWidth={2.4} />
-        </button>
+        <GlassSoftButton {...button} aria-label={plays ? pauseLabel : playLabel} onClick={() => setAsked(!plays)}>
+          <GlassSwap>
+            <Glyph name={plays ? 'pause' : 'play'} />
+          </GlassSwap>
+        </GlassSoftButton>
       ) : (
         dismissible && <span aria-hidden className="w-7 shrink-0 max-sm:hidden" />
       )}
@@ -180,7 +184,7 @@ export function GlassBanner({
             // Each comes up out of a blur, as a label that changes in a button does (GlassSwap); the one before is gone sooner.
             data-glass-in={many && moved && i === at ? '' : undefined}
             onFocus={many ? () => show(i) : undefined}
-            className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center ${many ? `transition-opacity duration-100 ${i === at ? '[animation-delay:.08s]!' : 'pointer-events-none opacity-0'}` : ''}`}
+            className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center ${many ? `transition-opacity duration-150 ${i === at ? '[animation-delay:.08s]!' : 'pointer-events-none opacity-0'}` : ''}`}
           >
             <span className="min-w-0 wrap-anywhere text-balance">{line.text}</span>
             {line.action}
@@ -188,9 +192,9 @@ export function GlassBanner({
         ))}
       </List>
       {dismissible ? (
-        <button type="button" aria-label={closeLabel} onClick={close} className={button}>
-          <Glyph name="close" strokeWidth={2.4} className="size-3.5!" />
-        </button>
+        <GlassSoftButton {...button} aria-label={closeLabel} onClick={close}>
+          <Glyph name="close" />
+        </GlassSoftButton>
       ) : (
         many && <span aria-hidden className="w-7 shrink-0 max-sm:hidden" />
       )}
@@ -250,10 +254,10 @@ export function GlassBanner({
   )
 }
 
-/** The one thing to press in a banner: a soft pill, 28 px tall. */
+/** The one thing to press in a banner: GlassSoftButton, 28 px tall. */
 export function GlassBannerAction({ className = '', ...rest }: GlassAlertActionProps) {
-  // (On a flat colour it is a shade darker, not lighter: its white words stay at 4.5:1.)
-  return <GlassAlertAction className={`h-7! px-3! ${useContext(Flat) ? 'bg-black/12! hover:bg-black/20!' : ''} ${className}`} {...rest} />
+  // kit-ok: on a flat colour the fill is a shade darker, not lighter, or its white words would fall under 4.5:1.
+  return <GlassAlertAction size="sm" className={`${useContext(Flat) ? 'bg-black/12! hover:bg-black/20!' : ''} ${className}`} {...rest} />
 }
 
 export default GlassBanner

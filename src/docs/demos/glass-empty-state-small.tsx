@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const people = ['Ana Beridze', 'Mateo Silva', 'Ngozi Adeyemi', 'Yuki Tanaka']
 
@@ -13,11 +14,11 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-xs flex-col gap-3 text-neutral-900 dark:text-white">
       <GlassInput value={text} onValueChange={setText} placeholder="Find a guest" aria-label="Find a guest" className="w-full" />
-      <div className="flex h-49 flex-col rounded-[20px] border border-black/10 bg-white px-4 text-sm dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel className="flex h-49 flex-col px-4 text-sm">
         {found.length ? (
           <ul>
             {found.map((name) => (
-              <li key={name} className="flex h-12 items-center border-b border-black/10 font-medium last:border-0 dark:border-white/15">
+              <li key={name} className="flex h-12 items-center border-b border-current/15 font-medium last:border-0">
                 {name}
               </li>
             ))}
@@ -27,7 +28,7 @@ export default function Demo() {
             Only the guests of this trip are here.
           </GlassEmptyState>
         )}
-      </div>
+      </GlassPanel>
     </div>
   )
 }

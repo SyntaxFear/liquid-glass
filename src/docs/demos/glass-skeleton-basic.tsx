@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
 
 type Trip = { title: string; about: string; guide: string; note: string }
@@ -35,20 +36,22 @@ export default function Demo() {
   }, [shown])
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-6">
-      <div className="w-full rounded-[20px] border border-black/10 bg-white p-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassPanel className="w-full p-2">
         <GlassSkeleton
           loading={!shown}
           label="Loading the trip"
           fallback={
             <>
-              <GlassSkeleton shape="block" className="h-36 rounded-xl" />
-              <GlassSkeleton className="mt-4 w-4/5 text-[17px] leading-6" />
-              <GlassSkeleton lines={3} className="mt-1 text-sm" />
-              <span className="mt-4 flex items-center gap-3">
-                <GlassSkeleton shape="circle" className="size-10" />
-                <span className="flex-1">
-                  <GlassSkeleton className="w-1/2 text-sm" />
-                  <GlassSkeleton className="w-3/4 text-[13px] leading-5" />
+              <GlassSkeleton shape="block" className="h-36 rounded-[12px]" />
+              <span className="block px-2 pt-4 pb-2">
+                <GlassSkeleton className="w-4/5 text-[17px] leading-6" />
+                <GlassSkeleton lines={3} className="mt-1 text-sm" />
+                <span className="mt-4 flex items-center gap-3">
+                  <GlassSkeleton shape="circle" className="size-10" />
+                  <span className="flex-1">
+                    <GlassSkeleton className="w-1/2 text-sm" />
+                    <GlassSkeleton className="w-3/4 text-[13px] leading-5" />
+                  </span>
                 </span>
               </span>
             </>
@@ -56,22 +59,24 @@ export default function Demo() {
         >
           {shown && (
             <>
-              <div className="h-36 overflow-hidden rounded-xl">
+              <div className="h-36 overflow-hidden rounded-[12px]">
                 <Picture />
               </div>
-              <h3 className="mt-4 text-[17px] leading-6 font-semibold">{shown.title}</h3>
-              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{shown.about}</p>
-              <div className="mt-4 flex items-center gap-3">
-                <GlassAvatar aria-hidden name={shown.guide} size="lg" />
-                <div>
-                  <p className="text-sm font-medium">{shown.guide}</p>
-                  <p className="text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">{shown.note}</p>
+              <div className="px-2 pt-4 pb-2">
+                <h3 className="text-[17px] leading-6 font-semibold">{shown.title}</h3>
+                <p className="mt-1 text-sm opacity-70">{shown.about}</p>
+                <div className="mt-4 flex items-center gap-3">
+                  <GlassAvatar aria-hidden name={shown.guide} size="lg" />
+                  <div>
+                    <p className="text-sm font-medium">{shown.guide}</p>
+                    <p className="text-[13px] leading-5 opacity-70">{shown.note}</p>
+                  </div>
                 </div>
               </div>
             </>
           )}
         </GlassSkeleton>
-      </div>
+      </GlassPanel>
       <GlassButton onClick={() => setShown(null)}>Load again</GlassButton>
     </div>
   )
