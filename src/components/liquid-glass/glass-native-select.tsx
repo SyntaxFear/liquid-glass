@@ -119,7 +119,7 @@ export function GlassNativeSelect<V extends string = string>({
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const host = useRef<HTMLSpanElement>(null)
   const select = useRef<HTMLSelectElement>(null)
-  useImperativeHandle(ref, () => select.current as HTMLSelectElement)
+  useImperativeHandle(ref, () => select.current as HTMLSelectElement, [])
   useInputShake(host, shake)
 
   const tell = (next: string) => onValueChange?.((next || null) as V | null)

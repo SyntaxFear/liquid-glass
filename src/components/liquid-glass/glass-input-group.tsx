@@ -126,7 +126,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
   const group = useMemo(() => ({ size, disabled: off }), [size, off])
   const host = useRef<HTMLDivElement>(null)
   const inside = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => host.current as HTMLDivElement)
+  useImperativeHandle(ref, () => host.current as HTMLDivElement, [])
   useInputShake(host, shake)
   // Round a textarea the glass follows the lines; round an input there is nothing to follow.
   useGrow(host, inside)
