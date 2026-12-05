@@ -1,0 +1,343 @@
+'use client'
+
+// GlassFieldList — the list that opens out of a field, as a building block: it swells out of the
+// whole field and holds on by a neck that thins and snaps, as Select's does, and is as wide as it.
+// GlassCombobox and GlassMultiSelect are built on it.
+//
+//   const list = useFieldOptions(options, loadOptions)
+//   <Combobox {...list.root}>                                  // UI SDK's: the value, the keys, the ARIA
+//     <GlassFieldList query={list.query} empty="No results" onRetry={list.reload}>
+//       <GlassInputGroup {...list.field}>                      // the field: its glass lets the list out
+//         <ComboboxInput {...list.input} className={`h-full flex-1 ${INPUT_TEXT}`} />
+//       </GlassInputGroup>
+//     </GlassFieldList>
+//   </Combobox>
+//
+// The rows are Menu's, with an icon, a second line, a check on what is chosen and the letters that
+// match standing out. `first` and `last` are rows of yours among the options ("Select all"), `header`
+// and `footer` what stands still over and under them. `parts` puts it on another list of UI SDK's:
+// Select, for a button in the field that opens the list (its search field is the `header`), or
+// TriggerMenu, for @ and / in a text.
+// useFieldOptions turns options into what UI SDK's list takes, fetches them as you type, and knows
+// the name of every option it has met.
+//
+// UI SDK owns the behaviour; the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
+// Without WebGL2 it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { useAsyncOptions } from '@ui-sdk/react/async-options'
+import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
+import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+
+import type { GlassTempo } from './engine'
+import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
+import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
+import { GlassSpinner } from './glass-spinner'
+import type { GlassSurface } from './glass-surface'
+
+export type GlassFieldOption<V extends string = string> = {
+  value: V
+  /** Its name: what is shown, and what typing is matched against. */
+  label: string
+  /** A second, quieter line under the name. Typing is matched against it too. */
+  description?: string
+  /** An icon or a GlassAvatar (`sm`) before the name. */
+  icon?: ReactNode
+  /** The heading it stands under. Options of one group stand next to each other. */
+  group?: string
+  /** More words it is found by. */
+  keywords?: string[]
+  disabled?: boolean
+}
+
+/** Options that are fetched as you type: called with what is typed, and aborted when that changes. */
+export type GlassLoadOptions<V extends string = string> = (query: string, signal: AbortSignal) => Promise<GlassFieldOption<V>[]>
+
+type Group<V extends string = string> = { type: 'group'; label: string; items: GlassFieldOption<V>[] }
+
+const NONE: never[] = []
+
+/** Options as UI SDK's lists take them: those of one group, next to each other, under its name. They are found by their second line and their group's name too. */
+function toItems<V extends string>(options: GlassFieldOption<V>[]) {
+  const items: (GlassFieldOption<V> | Group<V>)[] = []
+  for (const option of options) {
+    const { group, description, keywords = NONE } = option
+    const item = { ...option, keywords: [...keywords, ...(description ? [description] : NONE), ...(group ? [group] : NONE)] }
+    const last = items.at(-1)
+    if (!group) items.push(item)
+    else if (last && 'type' in last && last.label === group) last.items.push(item)
+    else items.push({ type: 'group', label: group, items: [item] })
+  }
+  return items
+}
+
+/**
+ * What a field's list shows, and what is typed. With `load` the options come from it: for what is
+ * typed, and, where there are no `options` of your own to begin with, for nothing at all when the
+ * list opens. `root` goes on UI SDK's Combobox, `field` on the GlassInputGroup, `input` on the input.
+ */
+export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>) {
+  const [controller] = useState(() => createComboboxController<V, Multiple>())
+  const loaded = useAsyncOptions<GlassFieldOption<V>>((text, { signal }) => (load ? load(text, signal) : Promise.resolve([])))
+  // What is typed, until something is chosen or the list shuts; null while the field shows what is chosen.
+  const [text, setText] = useState<string | null>(null)
+  const typed = useRef(text)
+  const type = (next: string | null) => {
+    typed.current = next
+    setText(next)
+  }
+  const query = text ?? ''
+  const fetches = !!load && (query !== '' || !options)
+  const status = fetches ? loaded.status : 'idle'
+  // (For nothing typed, what the last word brought is not an answer.)
+  const shown: GlassFieldOption<V>[] = (!fetches ? options : query || status === 'idle' ? loaded.items : undefined) ?? NONE
+  const items = useMemo(() => toItems(shown), [shown])
+
+  // Every option met: one that is chosen keeps its name when the list has gone on to others.
+  const [met] = useState(() => new Map<string, GlassFieldOption<V>>())
+  useMemo(() => {
+    for (const option of [...(options ?? NONE), ...loaded.items]) met.set(option.value, option)
+  }, [met, options, loaded.items])
+
+  const reload = loaded.reload
+  return {
+    /** What is typed, and null while the field shows what is chosen. */
+    text,
+    /** The same as a text: empty when nothing is typed. */
+    query,
+    /** The option of a value, if it has been met. */
+    find: (value: string) => met.get(value),
+    /** Fetch again, after an error. */
+    reload,
+    /** Opens, reads and sets the Combobox from outside it. */
+    controller,
+    root: {
+      controller,
+      items,
+      status,
+      // What was fetched is right as it is. Until the next answer is here, the last one goes on
+      // showing what still matches, so that Enter never takes an option that does not.
+      filter: fetches && status === 'idle' ? (false as const) : ('contains' as const),
+      itemToLabel: (value: V) => met.get(value)?.label ?? value,
+      onQueryChange: (next: string, { reason }: { reason: ComboboxQueryChangeReason }) => {
+        const byHand = reason === 'input-change'
+        type(byHand ? next : null)
+        // (Emptied by a choice of several, or by the clear button, the list goes back to where it began.)
+        const asks = byHand || (next === '' && (reason === 'item-press' || reason === 'clear-press'))
+        if (load && asks && (next || !options)) loaded.setQuery(next)
+      },
+      onOpenChange: (open: boolean) => {
+        if (!open) return type(null)
+        if (!load || options || typed.current || (loaded.query === '' && loaded.status === 'idle' && loaded.items.length)) return
+        loaded.setQuery('')
+        reload()
+      },
+    },
+    field: {
+      // A press beside the text (between chips, on an icon) is a press on the field too.
+      onClick: (event: MouseEvent<HTMLElement>) => {
+        if (event.defaultPrevented || !(event.target instanceof Element) || event.target.closest('button, input')) return
+        controller.focus()
+        controller.setOpen(true)
+      },
+    },
+    input: {
+      // The caret never leaves the field: there, Enter is the press on Retry.
+      onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key !== 'Enter' || status !== 'error' || event.defaultPrevented || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        reload()
+      },
+    },
+  }
+}
+
+/** The parts of the UI SDK list it is drawn with. */
+export type GlassFieldListParts = Record<'Content' | 'List' | 'Item' | 'Group' | 'GroupLabel' | 'Empty', ElementType>
+const COMBOBOX: GlassFieldListParts = { Content: ComboboxContent, List: ComboboxList, Item: ComboboxItem, Group: ComboboxGroup, GroupLabel: ComboboxGroupLabel, Empty: ComboboxEmpty }
+
+export type GlassFieldListProps = {
+  /** The field: a GlassInputGroup. */
+  children: ReactNode
+  /** What is typed: its letters stand out in the rows. Default what the part itself says (TriggerMenu's does). */
+  query?: string
+  /** Rows of yours before the options, inside the listbox: UI SDK's parts with a `role="option"`. */
+  first?: ReactNode
+  /** The same after them. */
+  last?: ReactNode
+  /** What stands still over the rows. */
+  header?: ReactNode
+  /** What stands still under them. */
+  footer?: ReactNode
+  /** Shown when nothing matches. Default `No results`. */
+  empty?: ReactNode
+  /** The words beside the spinner while options are fetched. Default `Loading`. */
+  loadingLabel?: string
+  /** What it says when fetching them failed. Default `Could not load`. */
+  errorLabel?: string
+  /** The button that fetches them again. Default `Retry`. */
+  retryLabel?: string
+  /** Fetch them again. */
+  onRetry?: () => void
+  /** The UI SDK list around it. Default Combobox's parts. */
+  parts?: GlassFieldListParts
+  /** Which side of the field the list opens on. Default `bottom`; it goes over to the other where there is no room. */
+  side?: Side
+  /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
+  tempo?: GlassTempo
+  /** Which glass the field is made of: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
+  surface?: GlassSurface
+}
+
+/** A text while something is typed, as Select's search shows it: the letters that match stand out, the rest step back. */
+const matched = (text: string, query: string) => {
+  const ranges = query.trim() ? matchRanges(text, query, 'contains') : NONE
+  return ranges.length ? matchSegments(text, ranges).map((part, i) => (part.match ? part.text : <span key={i} className="opacity-60">{part.text}</span>)) : text
+}
+
+/** What the parts of a UI SDK list say of themselves. */
+type State = { open: boolean; status: 'idle' | 'loading' | 'error'; items: (GlassFieldOption | Group)[]; query?: string }
+
+/** A row's place in the queue the rows arrive in. */
+export const placed = (i: number) => ({ '--glass-i': i }) as CSSProperties
+
+/** A row of the list that is not an option of yours (`first`, `last`), as the options are. */
+export const LIST_ROW = `group/option ${ROW} data-[selected]:font-semibold`
+
+/** The check of a row that is chosen. It keeps its room, so nothing in the row moves for it. */
+export const ListCheck = () => <Glyph name="check" className="ms-auto opacity-0 transition-opacity duration-150 group-data-[checked]/option:opacity-100 group-data-[selected]/option:opacity-100" />
+
+type Side = 'top' | 'bottom'
+
+/**
+ * The list as it is while it is open. On its way back into the field it stays as it was, whatever
+ * the field's text has become; and it keeps the side it opened on when typing makes it shorter.
+ */
+function Held({ open, onSide, children }: { open: boolean; onSide: (side: Side | undefined) => void; children: ReactNode }) {
+  const list = useRef<HTMLDivElement>(null)
+  const last = useRef(children)
+  if (open) last.current = children
+  useEffect(() => onSide(open ? (list.current?.parentElement?.dataset.side as Side | undefined) : undefined))
+  return (
+    // One content for the glass to carry: everything in it arrives and leaves together.
+    <div ref={list} data-glass-list="" className="flex min-h-0 flex-col">
+      {last.current}
+    </div>
+  )
+}
+
+export function GlassFieldList({
+  children,
+  query: typed,
+  first,
+  last,
+  header,
+  footer,
+  empty = 'No results',
+  loadingLabel = 'Loading',
+  errorLabel = 'Could not load',
+  retryLabel = 'Retry',
+  onRetry,
+  parts = COMBOBOX,
+  side = 'bottom',
+  tempo,
+  surface,
+}: GlassFieldListProps) {
+  const { Content, List, Item, Group, GroupLabel, Empty } = parts
+  const popup = useGlassPopup({ matchWidth: true, tempo, surface })
+  // The list is placed against the whole field, which says who it is as it takes its glass.
+  const [field, setField] = useState<HTMLElement | null>(null)
+  const anchor = useMemo<GlassPopup>(
+    () => ({
+      ...popup,
+      setTrigger: (canvas, ...rest) => {
+        setField(canvas?.parentElement ?? null)
+        return popup.setTrigger(canvas, ...rest)
+      },
+    }),
+    [popup],
+  )
+
+  const [held, setHeld] = useState<Side>()
+
+  const option = (o: GlassFieldOption, i: number, query: string) => {
+    const name = matched(o.label, query)
+    // (Its second line says why it is here only when its name does not.)
+    const second = o.description && matched(o.description, typeof name === 'string' ? query : '')
+    return (
+      <Item key={o.value} value={o.value} label={o.label} keywords={o.keywords} disabled={o.disabled} style={placed(i)} className={`${LIST_ROW} ${second ? 'h-13!' : ''}`}>
+        {o.icon}
+        <span className="min-w-0">
+          <span className="block truncate leading-5">{name}</span>
+          {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-70' : ''}`}>{second}</span>}
+        </span>
+        <ListCheck />
+      </Item>
+    )
+  }
+  const rows = ({ items, query = '' }: State) => {
+    const text = typed ?? query
+    let i = first ? 1 : 0
+    return items.map((entry) => {
+      if (!('type' in entry)) return option(entry, i++, text)
+      return (
+        <Group key={`${entry.label} ${entry.items[0].value}`}>
+          <GroupLabel data-glass-item="" style={{ ...placed(i), '--glass-base': 0.55 } as CSSProperties} className={GROUP_LABEL}>
+            {entry.label}
+          </GroupLabel>
+          {entry.items.map((o) => option(o, i++, text))}
+        </Group>
+      )
+    })
+  }
+
+  return (
+    <>
+      <GlassPopupContext.Provider value={anchor}>{children}</GlassPopupContext.Provider>
+      <Content
+        data-glass-popup=""
+        data-glass-skip=""
+        anchor={field}
+        side={held ?? side}
+        sideOffset={12}
+        // (Where there is little room it is as tall as the room, down to four rows: with less than those it opens on the other side.)
+        className={`${LIST_SURFACE} flex max-h-[max(var(--available-height),11rem)] w-(--anchor-width) flex-col`}
+      >
+        {(state: State) => (
+          <>
+            <GlassPopupSurface popup={popup} />
+            <Held open={state.open} onSide={setHeld}>
+              {header}
+              <List className="max-h-72 min-h-0 overflow-y-auto overscroll-contain rounded-[18px] outline-none">
+                {first}
+                {rows(state)}
+                {last}
+              </List>
+              {state.status === 'loading' && (
+                <div className="flex h-10 shrink-0 items-center gap-2.5 px-3.5 opacity-70 transition-opacity delay-150 starting:opacity-0">
+                  <GlassSpinner size="sm" label="" />
+                  {loadingLabel}
+                </div>
+              )}
+              {state.status === 'error' && (
+                <div className="flex min-h-10 shrink-0 items-center justify-between gap-3 ps-3.5 pe-1">
+                  <span role="alert" className="min-w-0 py-2.5 leading-5">
+                    {errorLabel}
+                  </span>
+                  <button type="button" tabIndex={-1} data-glass-pick="" onClick={onRetry} className={`h-8 shrink-0 cursor-pointer rounded-full px-3 text-[13px] font-medium ${SOFT} ${PRESS}`}>
+                    {retryLabel}
+                  </button>
+                </div>
+              )}
+              {/* On the page at all times, empty while something matches, so that its message is announced: it takes room only with one. */}
+              <Empty className="text-center text-sm opacity-60 not-empty:px-4 not-empty:py-6">{state.status === 'idle' ? empty : null}</Empty>
+              {footer}
+            </Held>
+          </>
+        )}
+      </Content>
+    </>
+  )
+}
+
+export default GlassFieldList
