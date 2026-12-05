@@ -6391,7 +6391,7 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 </GlassStatGroup>
 ```
 
-A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. Figures too long for one row stand two across, or one under the other. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
 
 ## Examples
 
@@ -6626,14 +6626,14 @@ export default function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number` | — | The number it counts to. |
-| `from` | `number` | `0` | Where it begins; larger than `value`, it counts down. |
-| `duration` | `number` | `1800` | How long it takes, from the first digit setting off to the last standing still (ms). |
+| `from` | `number` | `0` | Where it begins; larger than `value`, it counts down, and gives up the room of its extra digits as it sets off. |
+| `duration` | `number` | `1800` | How long it takes, from the first digit setting off to the last standing still (ms); about a second at the least. |
 | `format` | `NumberFormatOptions \| (value) => string` | — | How the number is written. |
 | `compact` | `boolean` | `false` | Short: 12.5K for 12,480. |
 | `prefix / suffix` | `ReactNode` | — | Before and after the number, and still. |
 | `until` | `Date \| number \| string` | — | In place of `value`: the time it counts down to. A string without a zone is by the visitor's own clock. |
 | `units` | `('days' \| 'hours' \| 'minutes' \| 'seconds')[]` | — | With `until`: which cells there are. By default all four. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | With `until`: cells 56, 64 or 80 px wide at the least. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | With `until`: cells 56, 64 or 80 px wide, and more for a long name. |
 | `variant` | `'plain' \| 'glass'` | `'plain'` | With `until`: plain cells, or all of them on one card of glass. |
 | `onEnd` | `() => void` | — | Runs once, when the drums stand still or the time has come. |
 | `locale` | `string` | — | The language of the number and the units. By default the page's. |
@@ -7375,6 +7375,7 @@ export default function Demo() {
 | `controller` | `ScrollAreaController` | — | From `createScrollAreaController()`: scrolls it to its start or its end from anywhere. |
 | `className` | `string` | — | On the box: its size (`h-72`, `max-h-80`) and its corners. |
 | `contentClassName` | `string` | — | On what is scrolled: its room (`p-4`), the gap of a strip (`gap-3`). |
+| `onScroll` | `(event) => void` | — | Runs as it scrolls; `event.currentTarget` is what scrolls. |
 
 ## Accessibility
 
@@ -10244,7 +10245,7 @@ export default function Demo() {
 | `max` | `number` | `100` | The value when it is done. |
 | `indeterminate` | `boolean` | `false` | Under way, but how far is unknown: a stretch of colour runs round. |
 | `rings` | `{ label, value, max?, color? }[]` | — | Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red. |
-| `segments` | `number` | `1` | The ring in this many pieces, for work that goes in steps. |
+| `segments` | `number` | `1` | The ring in this many pieces, for work that goes in steps: up to ten at `xs`, twenty at `md` and `lg`. With more it is whole. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle. |
 | `label` | `ReactNode` | — | Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`. |
 | `children` | `ReactNode` | — | What stands in the middle in place of the value: an icon, a word. |

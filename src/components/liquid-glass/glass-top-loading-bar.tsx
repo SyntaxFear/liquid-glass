@@ -48,6 +48,8 @@ export type GlassLoadingBarController = {
 export function createLoadingBar(): GlassLoadingBarController {
   const listeners = new Set<() => void>()
   let state: { busy: number; progress: number | null } = { busy: 0, progress: null }
+  // How often all were ended at once: what was counted before that is no longer heard when it settles.
+  let round = 0
   const say = (busy: number, progress: number | null) => {
     if (busy === state.busy && progress === state.progress) return
     state = { busy, progress }
@@ -58,10 +60,16 @@ export function createLoadingBar(): GlassLoadingBarController {
     set: (progress) => {
       if (state.busy && progress >= (state.progress ?? 0)) say(state.busy, Math.min(1, progress))
     },
-    done: (all) => say(all === true ? 0 : Math.max(0, state.busy - 1), state.progress),
+    done: (all) => {
+      if (all === true) round++
+      say(all === true ? 0 : Math.max(0, state.busy - 1), state.progress)
+    },
     track: (promise) => {
       bar.start()
-      const end = () => bar.done()
+      const mine = round
+      const end = () => {
+        if (mine === round) bar.done()
+      }
       promise.then(end, end)
       return promise
     },
@@ -115,8 +123,10 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
   const bar = controller ?? own
   useEffect(() => {
     if (!loading) return
-    bar.start()
-    return () => bar.done()
+    // (A promise of its own, so that `done(true)` ends this one as well.)
+    let over!: () => void
+    void bar.track(new Promise<void>((settle) => (over = settle)))
+    return over
   }, [bar, loading])
   const { busy, progress } = useSyncExternalStore(bar.subscribe, bar.get, () => NONE)
   const on = busy > 0
