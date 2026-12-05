@@ -39,6 +39,15 @@ if (broken.length > 0) {
   )
   process.exit(1)
 }
+
+// `<!--$?-->` is a boundary the server did not wait for: its content comes with a script at the end of
+// the page, or not at all. The tiles of the page of all components stand in such boundaries, and
+// their demos have to be there while the server renders (virtual:docs/tiles, scripts/docs-data.ts).
+const waiting = pages.filter((abs) => readFileSync(abs, 'utf8').includes('<!--$?-->'))
+if (waiting.length > 0) {
+  console.error('[verify-static-build] Written before all of it was there:\n' + waiting.map((abs) => `  - /${relative(outDir, abs)}`).join('\n'))
+  process.exit(1)
+}
 console.log(`[verify-static-build] ${pages.length} static page(s) OK.`)
 
 function htmlFilesUnder(dir) {
