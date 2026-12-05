@@ -3,14 +3,15 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { useEffect, useRef, type CSSProperties } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
-import { CATALOG } from '@/docs/content'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
+import { CATALOG } from '@/docs/nav'
 import { FrameSection, column } from '#/site/chrome'
 import { Frameworks } from '#/site/frameworks'
 import { CodeBlock, InstallCommand } from '#/site/code'
 import { DocLink } from '#/site/links'
 import { SWEEP, pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 import { LANDING_TURN } from '#/site/landing-turn'
+import { fileLinks } from '#/site/pages'
 import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, shareMeta } from '#/site/i18n'
 import { UI } from '#/site/ui'
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/{-$locale}/')({
         ...shareMeta('/', locale),
         { 'script:ld+json': siteData(t.search) },
       ],
-      links: alternateLinks('/', locale),
+      links: [...alternateLinks('/', locale), ...fileLinks('route/{-$locale}/index')],
     }
   },
   component: Home,
@@ -151,7 +152,7 @@ function Home() {
         </div>
       </section>
 
-      {/* ── The set as a line of names, each one its page: the tiles are on the docs index. ── */}
+      {/* ── The set as a line of names, each one its page: the tiles are on the page of all components. ── */}
       <FrameSection inner="px-6 pt-24 pb-32 sm:pt-28 md:pb-40">
         <p className="mx-auto max-w-[30ch] text-center font-display text-[26px] leading-[1.18] tracking-[-0.01em] text-balance sm:text-[36px]">
           <span className="text-foreground">{t.set.title}</span> <span className="text-muted-foreground">{t.set.description}</span>
@@ -165,7 +166,7 @@ function Home() {
             </li>
           ))}
           <li>
-            <Link to="/{-$locale}/docs" params={p} className="group inline-flex items-center gap-1 text-foreground">
+            <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: 'components' }} className="group inline-flex items-center gap-1 text-foreground">
               {t.nav.allComponents}
               <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
             </Link>

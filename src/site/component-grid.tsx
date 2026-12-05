@@ -1,102 +1,81 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { Fragment, Suspense, memo, use, useEffect, useRef, useState, type ComponentType } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
+import { tiles } from 'virtual:docs/tiles'
 
-import { CATALOG, type DocPage } from '@/docs/content'
-import { DEMOS } from '@/docs/demos'
+import type { Tile as TileData } from '@/docs/site-data'
 
 import type { Locale } from './i18n'
 import { DocLink } from './links'
 import { UI } from './ui'
 
-// The components as live tiles on the docs index.
+// The components as live tiles, by kind: the page of all components.
 // Each tile renders the component's hero demo (the same file its docs page shows), centred
 // on a quiet neutral stage: colour lives only inside the demos, where the glass bends it.
 
-/*
- * When a tile's demo is put up. Always at once, but when the landing page's slide opens this page:
- * its sweep (glass-sweep.ts) puts the new page up inside a view transition, which holds the screen
- * still until the page is there, and every demo put up at once held it still that long. So while
- * a sweep turns the page (`html[data-sweep]`), a tile shows its demo at once only if it is on the
- * screen, or will be once the router has taken the page to its top; the others wait, and come one
- * at a time, from the top, while the browser is idle and the sweep is over, or as soon as they are
- * within a screen of the view (on the screen: in the frame they come onto it). A tile never shows
- * its demo before the tiles above it (many demos are taller than their empty tile), so what is on
- * the screen never moves when one comes. The server's page, a link and the back button: at once.
- */
-type Waiting = { el: HTMLElement; index: number; show: () => void }
-const waiting = new Set<Waiting>()
-const turning = () => document.documentElement.hasAttribute('data-sweep') || !!document.querySelector('[data-sweep-band], [data-glass-gather]')
-const onScreen = (el: Element, margin = 0) => {
+const onScreen = (el: Element) => {
   const r = el.getBoundingClientRect()
-  return r.bottom > -margin && r.top < innerHeight + margin
+  return r.bottom > 0 && r.top < innerHeight
 }
-const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => fn()) : requestAnimationFrame(() => setTimeout(fn)))
 
-/** These tiles and every tile above them; `now`: before the frame is drawn. */
-function show(ws: Waiting[], now = false) {
-  if (!ws.length) return
-  const last = Math.max(...ws.map((w) => w.index))
-  const all = [...waiting].filter((w) => w.index <= last)
-  for (const w of all) waiting.delete(w)
-  now ? flushSync(() => all.forEach((w) => w.show())) : all.forEach((w) => w.show())
-  if (!waiting.size) stop()
-}
-/** On the screen, in this frame: a scroll and a resize are handled before the frame is drawn. */
-const check = () => show([...waiting].filter((w) => onScreen(w.el)), true)
+/*
+ * A tile's demo comes when the tile is within a screen of the view, its script with it: a page of
+ * every component would else load the whole kit and run all of it at once. Until then the server's
+ * page shows the demo as it was written there, so nothing is empty and nothing changes its height;
+ * React takes it over where it stands (a Suspense boundary waits with that for as long as its
+ * demo is not there). A page one comes to by a link has empty stages where the demos will be.
+ */
+const arriving = new WeakMap<Element, () => void>()
 let near: IntersectionObserver | null = null
-let pumping = false
-function start(w: Waiting) {
-  if (!near) {
-    near = new IntersectionObserver(
-      (entries) => {
-        if (turning()) return
-        const seen = new Set(entries.filter((e) => e.isIntersecting).map((e) => e.target))
-        show([...waiting].filter((x) => seen.has(x.el)))
-      },
-      { rootMargin: '100% 0px' },
-    )
-    addEventListener('scroll', check, { passive: true })
-    addEventListener('resize', check)
-    requestAnimationFrame(check)
+function whenNear(el: Element, come: () => void) {
+  near ??= new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) arriving.get(e.target)?.()
+    },
+    { rootMargin: '100% 0px' },
+  )
+  arriving.set(el, come)
+  near.observe(el)
+  return () => {
+    near?.unobserve(el)
+    arriving.delete(el)
   }
-  near.observe(w.el)
-  if (pumping) return
-  pumping = true
-  idle(function next() {
-    if (!waiting.size) return void (pumping = false)
-    if (!turning()) show([[...waiting].sort((a, b) => a.index - b.index)[0]])
-    idle(next)
-  })
-}
-function stop() {
-  near?.disconnect()
-  near = null
-  removeEventListener('scroll', check)
-  removeEventListener('resize', check)
 }
 
-function useDemoShown(index: number) {
-  const [shown, setShown] = useState(() => index === 0 || typeof document === 'undefined' || !turning())
-  const stage = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (shown) return
-    const el = stage.current!
-    const w: Waiting = { el, index, show: () => setShown(true) }
-    waiting.add(w)
-    // (On the screen as it is, or as it will be once the router has taken the new page to its top;
-    // shown before the page is drawn, as a layout effect's update is.)
-    if (onScreen(el) || el.getBoundingClientRect().top + scrollY < innerHeight) return show([w])
-    start(w)
-    return () => {
-      waiting.delete(w)
-      near?.unobserve(el)
-      if (!waiting.size) stop()
-    }
-  }, [shown, index])
-  return [shown, stage] as const
+/** The demo of a tile, and how to call it. */
+function lazyDemo(slug: string) {
+  const tile = tiles[slug]
+  if (typeof tile !== 'function') return { demo: tile.default, come: () => {} }
+  let ready: (demo: ComponentType) => void
+  const demo = new Promise<ComponentType>((r) => (ready = r))
+  let asked = false
+  const come = () => {
+    if (asked) return
+    asked = true
+    // (It could not be had: the tile keeps what it shows, and asks again the next time it comes near.)
+    tile().then((m) => ready(m.default), () => (asked = false))
+  }
+  return { demo, come }
 }
+
+function Demo({ demo }: { demo: ComponentType | Promise<ComponentType> }) {
+  const Component = demo instanceof Promise ? use(demo) : demo
+  return <Component />
+}
+
+/** Memo: a boundary that waits is drawn anew, empty, when what is around it is rendered again with other props. */
+const Stage = memo(function Stage({ slug, className }: { slug: string; className: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [{ demo, come }] = useState(() => lazyDemo(slug))
+  useEffect(() => whenNear(box.current!, come), [come])
+  return (
+    <div ref={box} className={className}>
+      <Suspense>
+        <Demo demo={demo} />
+      </Suspense>
+    </div>
+  )
+})
 
 /**
  * The keys some demos take wherever the focus is: Sidebar's ⌘B, the shortcuts of Command's rows, Escape
@@ -124,34 +103,29 @@ function useQuietKeys() {
   }, [])
 }
 
-function Tile({ page, locale, index, wide = false, room = false, inspector = false }: { page: DocPage; locale: Locale; index: number; wide?: boolean; room?: boolean; inspector?: boolean }) {
-  const Demo = DEMOS[page.hero!].Component
-  const t = UI[locale]
-  const [shown, stage] = useDemoShown(index)
+function Tile({ page, locale, wide = false, room = false, inspector = false }: { page: TileData; locale: Locale; wide?: boolean; room?: boolean; inspector?: boolean }) {
   return (
     <article data-tile={page.slug} className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
-      <div
-        ref={stage}
+      <Stage
+        slug={page.slug}
         // (A demo marked data-bleed runs edge to edge in any tile.)
         // (Calendar takes its size from the screen, not from its place: in a tile on a phone its days are smaller.)
         className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! max-sm:[&_[class*='--day:']]:[--day:2.4rem] ${
           // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
           wide && !inspector ? `min-h-[320px] sm:min-h-[460px] ${room ? 'px-5 sm:px-6' : ''}` : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
         }`}
-      >
-        {shown && <Demo />}
-      </div>
+      />
       {inspector && <Inspector locale={locale} />}
       <DocLink
         page={page}
         locale={locale}
-        aria-label={`${t.docs.open}: ${page.title[locale]}`}
+        aria-label={`${UI[locale].docs.open}: ${page.title}`}
         // Under the stage at every width: a long signature (two or three lines in Turkish) never covers the demo or takes its presses.
         className="group/link relative flex items-end justify-between gap-6 px-7 pt-4 pb-6"
       >
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="text-[19px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{page.title[locale]}</span>
-          <span className="max-w-[40ch] text-body-sm leading-snug text-muted-foreground">{page.signature?.[locale]}</span>
+          <span className="text-[19px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{page.title}</span>
+          <span className="max-w-[40ch] text-body-sm leading-snug text-muted-foreground">{page.signature}</span>
         </span>
         <span
           aria-hidden
@@ -204,21 +178,27 @@ const WIDE = new Set(['carousel'])
 const ROOM = new Set(['navbar', 'sidebar', 'table-of-contents', 'data-table', 'kanban', 'event-calendar'])
 
 /**
- * Press first and full width, the rest two by two, but for the ones in WIDE and ROOM, which take a row
- * each; a tile left without a neighbour moves up beside the last one alone (`grid-flow-dense`),
- * and an odd one out at the end runs full width too.
+ * Each kind under its name. In it the tiles go two by two, but for Press, which comes first, and the
+ * ones in WIDE and ROOM, which take a row each; a tile left without a neighbour moves up beside the
+ * last one alone (`grid-flow-dense`), and an odd one out at the end runs full width too.
  */
-export function ComponentGrid({ locale }: { locale: Locale }) {
-  const [first, ...rest] = CATALOG
-  const narrow = rest.filter((p) => !WIDE.has(p.slug) && !ROOM.has(p.slug))
-  const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
+export function ComponentGrid({ locale, kinds }: { locale: Locale; kinds: { id: string; title: string; tiles: TileData[] }[] }) {
   useQuietKeys()
-  return (
-    <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
-      <Tile page={first} locale={locale} index={0} wide inspector />
-      {rest.map((p, i) => (
-        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={WIDE.has(p.slug) || ROOM.has(p.slug) || p === odd} room={ROOM.has(p.slug)} />
-      ))}
-    </div>
-  )
+  return kinds.map((kind, k) => {
+    const first = k === 0 ? kind.tiles[0] : null
+    const narrow = kind.tiles.filter((p) => p !== first && !WIDE.has(p.slug) && !ROOM.has(p.slug))
+    const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
+    return (
+      <Fragment key={kind.id}>
+        <h2 id={kind.id} className="scroll-mt-24 pt-10 text-title font-semibold tracking-[-0.02em] text-foreground">
+          {kind.title}
+        </h2>
+        <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
+          {kind.tiles.map((p) => (
+            <Tile key={p.slug} page={p} locale={locale} wide={p === first || WIDE.has(p.slug) || ROOM.has(p.slug) || p === odd} room={ROOM.has(p.slug)} inspector={p === first} />
+          ))}
+        </div>
+      </Fragment>
+    )
+  })
 }

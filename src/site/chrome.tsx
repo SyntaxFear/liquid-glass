@@ -2,7 +2,7 @@ import { Link, useHydrated } from '@tanstack/react-router'
 import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
-import { CATALOG, PAGES, VERSION } from '@/docs/content'
+import { CATALOG, START, VERSION } from '@/docs/nav'
 
 import { LOCALES, LOCALE_KEY, REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
@@ -243,7 +243,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <nav aria-label={t.nav.docs} className="flex flex-col gap-2">
           <p className={head}>{t.nav.docs}</p>
-          {PAGES.filter((x) => x.group === 'start').map((x) => (
+          {START.pages.map((x) => (
             <DocLink key={x.slug} page={x} locale={locale} className={link}>
               {x.title[locale]}
             </DocLink>

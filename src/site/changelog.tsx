@@ -8,12 +8,15 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { NumberPop } from '@/components/ui/number-pop'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { CATALOG, CHANGE_KINDS, RELEASES, minorOf, pageBySlug, type Change, type ChangeKind, type Release } from '@/docs/content'
+import { CATALOG, pageBySlug } from '@/docs/nav'
+import type { SiteChange as Change, SiteRelease as Release } from '@/docs/site-data'
+import { CHANGE_KINDS, minorOf, type ChangeKind } from '@/docs/versions'
 
 import { Inline } from './chrome'
-import { Toc } from './doc-page'
+import { Toc, besideToc } from './doc-page'
 import { localizedPath, type Locale } from './i18n'
 import { DocLink } from './links'
+import { releasesNow } from './pages'
 import { formatDate, KindPill } from './release'
 import { UI } from './ui'
 
@@ -61,7 +64,7 @@ function ChangeList({ changes, locale }: { changes: Change[]; locale: Locale }) 
                         </DocLink>
                       </Badge>
                     )}
-                    <Inline text={c.text[locale]} />
+                    <Inline text={c.text} />
                   </li>
                 )
               })}
@@ -112,7 +115,7 @@ function Patches({ releases, locale }: { releases: Release[]; locale: Locale }) 
         <li key={r.version} id={`v${r.version}`} className="relative scroll-mt-32 pl-8">
           <span aria-hidden className="absolute top-[-14px] -left-[31px] h-[25px] w-[50px] rounded-bl-[6px] border-b border-l border-border-strong" />
           <ReleaseHead r={r} locale={locale} latest={false} level={3} />
-          <p className="mt-1.5 max-w-[60ch] text-body-sm leading-relaxed text-pretty text-muted-foreground">{r.title[locale]}</p>
+          <p className="mt-1.5 max-w-[60ch] text-body-sm leading-relaxed text-pretty text-muted-foreground">{r.title}</p>
           <div className="mt-4">
             <ChangeList changes={r.changes} locale={locale} />
           </div>
@@ -124,14 +127,15 @@ function Patches({ releases, locale }: { releases: Release[]; locale: Locale }) 
 
 export function ChangelogPage({ locale, search }: { locale: Locale; search: ChangelogSearch }) {
   const t = UI[locale].changelog
+  const releases = releasesNow(locale)
   const navigate = useNavigate()
   const filtering = !!(search.kind || search.c)
   const set = (next: ChangelogSearch) => void navigate({ to: '.', search: next, replace: true, resetScroll: false })
 
   const groups = useMemo(() => {
-    const visible = RELEASES.map((r) => ({ ...r, changes: r.changes.filter((c) => matches(c, search)) })).filter((r) => r.changes.length)
+    const visible = releases.map((r) => ({ ...r, changes: r.changes.filter((c) => matches(c, search)) })).filter((r) => r.changes.length)
     return groupsOf(visible)
-  }, [search])
+  }, [releases, search])
 
   const toc = useMemo(
     () =>
@@ -145,11 +149,11 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
 
   // How many changes each kind has under the component filter, and how many are shown.
   const counts = useMemo(() => {
-    const scoped = RELEASES.flatMap((r) => r.changes).filter((c) => !search.c || c.page === search.c)
+    const scoped = releases.flatMap((r) => r.changes).filter((c) => !search.c || c.page === search.c)
     const by = Object.fromEntries(CHANGE_KINDS.map((k) => [k, scoped.filter((c) => c.kind === k).length])) as Record<ChangeKind, number>
-    const total = RELEASES.reduce((n, r) => n + r.changes.length, 0)
+    const total = releases.reduce((n, r) => n + r.changes.length, 0)
     return { by, all: scoped.length, total, shown: groups.reduce((n, g) => n + g.releases.reduce((m, r) => m + r.changes.length, 0), 0) }
-  }, [search, groups])
+  }, [releases, search, groups])
 
   // The count inside a chip: tertiary on a resting chip, the chip's own colour once it is on.
   const count = 'text-micro tabular-nums text-faint in-data-[state=on]:text-background/75'
@@ -160,7 +164,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
   )
 
   return (
-    <div className="flex min-w-0 flex-1 gap-12">
+    <div className={toc.length > 1 ? besideToc : 'flex min-w-0 flex-1 gap-12'}>
       <article className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col py-10 md:py-14">
         <header className="flex flex-col gap-3 border-b border-border pb-8">
           <p className="font-mono text-caption text-muted-foreground">{UI[locale].docs.resources}</p>
@@ -233,7 +237,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
                 return (
                   <Fragment key={g.minor}>
                     {g.releases.map((r) => {
-                      const latest = r.version === RELEASES[0].version
+                      const latest = r.version === releases[0].version
                       return (
                         <li key={r.version} id={`v${r.version}`} className="relative scroll-mt-32 pb-14 pl-9">
                           <span
@@ -241,7 +245,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
                             className={`absolute top-[9px] left-0 size-2.5 rounded-full ${latest ? 'bg-foreground shadow-[0_0_0_4px_var(--background)]' : 'bg-background shadow-[0_0_0_4px_var(--background),inset_0_0_0_6px_var(--border-strong)]'}`}
                           />
                           <ReleaseHead r={r} locale={locale} latest={latest} />
-                          <p className="mt-2 max-w-[60ch] text-body leading-relaxed text-pretty text-foreground/80">{r.title[locale]}</p>
+                          <p className="mt-2 max-w-[60ch] text-body leading-relaxed text-pretty text-foreground/80">{r.title}</p>
                           <div className="mt-6">
                             <ChangeList changes={r.changes} locale={locale} />
                           </div>
@@ -259,7 +263,7 @@ export function ChangelogPage({ locale, search }: { locale: Locale; search: Chan
                   <li key={g.minor} id={`v${last.version}`} className="relative scroll-mt-32 pb-10 pl-9">
                     <span aria-hidden className="absolute top-[9px] left-0 size-2.5 rounded-full bg-foreground shadow-[0_0_0_4px_var(--background)]" />
                     <ReleaseHead r={last} locale={locale} latest label={`v${g.minor}`} />
-                    <p className="mt-2 max-w-[60ch] text-body leading-relaxed text-pretty text-foreground/80">{last.title[locale]}</p>
+                    <p className="mt-2 max-w-[60ch] text-body leading-relaxed text-pretty text-foreground/80">{last.title}</p>
                     <div className="mt-6">
                       <ChangeList changes={last.changes} locale={locale} />
                     </div>
