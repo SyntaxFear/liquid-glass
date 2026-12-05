@@ -247,6 +247,33 @@ const ITEMS: RegistryItem[] = [
     description: 'Turn: a page that turns behind a wave of colour that bends and blurs it as it crosses the screen, from the side you choose and in your colours, after it has drawn the page a little towards where it leaves from (the page\'s gather and the wave\'s two files included). No packages.',
     entries: [liquid('glass-sweep.ts')],
   },
+  {
+    name: 'breadcrumb',
+    title: 'GlassBreadcrumb',
+    description: 'Trace: where a page is, a link for each level above it and the page itself last; the levels that do not fit fold into three dots whose glass grows into a menu (GlassMenu included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-breadcrumb.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'pagination',
+    title: 'GlassPagination',
+    description: 'Page: the pages of a list in one body of glass, the current one under Tabs\' travelling lens, with a round button at each side; "4 of 12" between the arrows where there is no room (GlassButton and GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-pagination.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'stepper',
+    title: 'GlassStepper',
+    description: 'Advance: the steps of a task as round wells joined by a tube that fills as they are done, side by side or vertical with a panel under each, and Next and Back buttons (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-stepper.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'spinner',
+    title: 'GlassSpinner',
+    description: 'Wait: eight strokes that fade round in the colour of the text beside them, for work of unknown length, or a droplet of glass that runs round a ring for the one large wait of a page.',
+    entries: [liquid('glass-spinner.tsx')],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -1178,6 +1205,288 @@ const [tab, setTab] = useState('home')
     ],
   },
   {
+    slug: 'breadcrumb',
+    group: 'components',
+    title: t('Breadcrumb', 'Breadcrumb'),
+    name: 'GlassBreadcrumb',
+    description: t(
+      'Where this page is: a link for each level above it, and the page itself last. Where there is no room, the levels in the middle fold into three dots that open as a menu.',
+      'Bu sayfanın nerede olduğu: üstündeki her düzey için bir bağlantı, en sonda da sayfanın kendisi. Yer yoksa ortadaki düzeyler, menü olarak açılan üç noktaya katlanır.',
+    ),
+    verb: t('Trace', 'İzle'),
+    signature: t('The way down to a page on one line, at any width: what does not fit waits in a menu the dots grow into.', 'Sayfaya inen yol, her genişlikte tek satırda: sığmayanlar noktaların büyüdüğü menüde bekler.'),
+    hero: 'glass-breadcrumb-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Pages that lie inside each other, three levels deep or more: folders, a shop, documentation.', 'İç içe duran, en az üç düzeyli sayfalar: klasörler, bir mağaza, belgeler.'),
+          t('A page people reach from a search or a link, with no idea what is above it.', 'İnsanların bir aramadan ya da bağlantıdan, üstünde ne olduğunu bilmeden geldiği bir sayfa.'),
+        ],
+        avoid: [
+          t('The main sections of an app: use Tab Bar.', 'Bir uygulamanın ana bölümleri: Tab Bar kullan.'),
+          t('The steps of a task, done in order: use Stepper.', 'Bir işin sırayla yapılan adımları: Stepper kullan.'),
+        ],
+      },
+      { type: 'install', item: 'breadcrumb' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+
+<GlassBreadcrumb>
+  <GlassBreadcrumbItem href="/trips" icon={<Luggage />}>Trips</GlassBreadcrumbItem>
+  <GlassBreadcrumbItem href="/trips/georgia">Georgia</GlassBreadcrumbItem>
+  <GlassBreadcrumbItem asChild>
+    <Link to="/trips/georgia/kazbegi">Kazbegi</Link>
+  </GlassBreadcrumbItem>
+  <GlassBreadcrumbItem>Gergeti Church</GlassBreadcrumbItem>
+</GlassBreadcrumb>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The trail measures itself against the box it stands in, before the first paint and whenever that box or a name changes. The levels nearest the top fold first; the first and the last always stay, and a name with no room even then is cut short. The three dots are a Menu, so the trail needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.',
+          'Yol kendini içinde durduğu kutuya göre ölçer: ilk çizimden önce ve o kutu ya da bir ad her değiştiğinde. Önce en üste yakın düzeyler katlanır; ilki ve sonuncusu hep kalır, o zaman bile sığmayan bir ad kısaltılır. Üç nokta bir Menu\'dür, bu yüzden yol UI SDK\'ya (`@ui-sdk/core` ve `@ui-sdk/react`) ihtiyaç duyar; kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-breadcrumb-fold', title: t('Less room', 'Daha az yer') },
+      {
+        type: 'p',
+        text: t(
+          'Drag the slider and the levels fold one by one. `maxItems` is a fixed limit instead: the most levels shown, wherever the trail stands.',
+          'Kaydırıcıyı sürükle, düzeyler birer birer katlansın. `maxItems` ise sabit bir sınırdır: yol nerede durursa dursun gösterilen en çok düzey.',
+        ),
+      },
+      { type: 'demo', id: 'glass-breadcrumb-glass', title: t('In glass', 'Camın içinde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, all of that glass grows into the menu and comes back.',
+          '`variant="glass"` yolu, Button Group\'un öğelerine yaptığı gibi tek bir berrak gövdeye koyar: bir resmin ya da haritanın üstündeki yol için. Katlanan düzey varsa o camın tamamı menüye büyür ve geri döner.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'maxItems', type: 'number', description: t('The most levels shown at once, the first and the last always among them (2 at least). Without it, as many as fit.', 'Aynı anda gösterilen en çok düzey; ilki ve sonuncusu hep aralarındadır (en az 2). Verilmezse sığdığı kadar.') },
+          { name: 'variant', type: '\'plain\' | \'glass\'', default: '\'plain\'', description: t('Words on the page, or the whole trail in one clear body.', 'Sayfanın üstünde sözcükler ya da tek bir berrak gövdede bütün yol.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Its text, 13, 14 or 15 px; in glass the body is 32, 40 or 48 px tall.', 'Yazısı 13, 14 ya da 15 px; camdayken gövde 32, 40 ya da 48 px yüksekliktedir.') },
+          { name: 'moreLabel', type: 'string', default: '\'Show more\'', description: t('The accessible name of the three dots. Write it in the page\'s language.', 'Üç noktanın ekran okuyucudaki adı. Sayfanın dilinde yaz.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass the body and the three dots are. Without it, the nearest `GlassSurfaceProvider` decides.', 'Gövdenin ve üç noktanın hangi cam olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the trail: its width (all there is by default), or `justify-center`.', 'Yolun üzerinde: genişliği (varsayılan olarak yerin tamamı) ya da `justify-center`.') },
+          { name: 'GlassBreadcrumbItem href', type: 'string', description: t('Where the level leads. Without it, it is plain words, as the page itself usually is.', 'Düzeyin götürdüğü yer. Verilmezse düz sözcüklerdir; sayfanın kendisi genellikle böyledir.') },
+          { name: 'GlassBreadcrumbItem icon', type: 'ReactNode', description: t('An icon before the name.', 'Adın önündeki ikon.') },
+          { name: 'GlassBreadcrumbItem asChild', type: 'boolean', default: 'false', description: t('Puts the level on your own element: a router\'s `<Link>`.', 'Düzeyi kendi elemanına koyar: bir router\'ın `<Link>`\'i.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `nav` named Breadcrumb (`aria-label` renames it) around an ordered list; the last level is marked `aria-current="page"`, and the chevrons are not read.', 'Sıralı bir listeyi saran, adı Breadcrumb olan bir `nav` (`aria-label` adını değiştirir); son düzey `aria-current="page"` ile işaretlenir, oklar okunmaz.'),
+          t('Folded levels are the same links in the menu: arrow keys move, Enter follows one, Escape closes it and gives the focus back to the dots.', 'Katlanan düzeyler menüde aynı bağlantılardır: ok tuşları gezer, Enter birini izler, Escape menüyü kapatır ve odağı noktalara geri verir.'),
+          t('Right to left the trail and its chevrons turn round. Without WebGL2 the glass is a plain frosted pill.', 'Sağdan sola yazılan dillerde yol ve okları döner. WebGL2 yoksa cam düz, buzlu bir haptır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pagination',
+    group: 'components',
+    title: t('Pagination', 'Pagination'),
+    name: 'GlassPagination',
+    description: t(
+      'The pages of a list: their numbers in one body of glass, the current one under a lens that travels to the next, and a round button at each side to go back and on.',
+      'Bir listenin sayfaları: numaraları tek bir cam gövdede, geçerli olan bir sonrakine yolculuk eden bir merceğin altında, iki yanda da geri ve ileri giden yuvarlak birer buton.',
+    ),
+    verb: t('Page', 'Sayfala'),
+    signature: t('Tabs\' lens over the pages of a list, in a row that keeps its width from the first page to the last.', 'Bir listenin sayfaları üzerinde Tabs\'ın merceği; ilk sayfadan sonuncuya genişliğini koruyan bir sırada.'),
+    hero: 'glass-pagination-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A long list or table shown a part at a time, where people want to come back to the same place.', 'Parça parça gösterilen, insanların aynı yere dönmek istediği uzun bir liste ya da tablo.'),
+          t('Pages with an address of their own: `getHref` makes the numbers links.', 'Kendi adresi olan sayfalar: `getHref` numaraları bağlantı yapar.'),
+        ],
+        avoid: [
+          t('Steps in an order: use Stepper.', 'Sırası olan adımlar: Stepper kullan.'),
+          t('Two to five views of the same thing: use Tabs.', 'Aynı şeyin iki ile beş arası görünümü: Tabs kullan.'),
+        ],
+      },
+      { type: 'install', item: 'pagination' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (which pages show, the links, the focus that stays on its page and the ARIA) comes from UI SDK\'s Pagination, so Pagination needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (hangi sayfaların göründüğü, bağlantılar, kendi sayfasında kalan odak ve ARIA) UI SDK\'nın Pagination\'ından gelir; bu yüzden Pagination `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
+
+const [page, setPage] = useState(1)
+
+<GlassPagination total={118} pageSize={10} page={page} onPageChange={setPage} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Every number, and every gap, has a slot of one size, as wide as the last page\'s number, so the row never changes its width. In a long list the current page stays in the middle slot, and the numbers go by under it. The numbers show in a container of 420 px and up (more where there are more or longer ones); in a narrower one it says "4 of 12" between the arrows.',
+          'Her numaranın ve her boşluğun, son sayfanın numarası kadar geniş, tek boyda bir yeri vardır; böylece sıra genişliğini hiç değiştirmez. Uzun bir listede geçerli sayfa ortadaki yerde kalır, numaralar altından geçer. Numaralar 420 px ve daha geniş bir kapta görünür (daha çok ya da daha uzunlarsa daha genişinde); daha darında okların arasında "4 of 12" yazar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-pagination-list', title: t('Under a list, with links', 'Bir listenin altında, bağlantılarla') },
+      {
+        type: 'p',
+        text: t(
+          'With `getHref` the numbers and the arrows are real links: they open in a new tab and work before the script does. A router takes a press over in `onPageChange`, with `details.event.preventDefault()`.',
+          '`getHref` ile numaralar ve oklar gerçek bağlantılardır: yeni sekmede açılırlar ve betikten önce de çalışırlar. Bir router basmayı `onPageChange` içinde, `details.event.preventDefault()` ile üstlenir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'pages', type: 'number', description: t('How many pages there are. Or give `total` and `pageSize`.', 'Kaç sayfa olduğu. Ya da `total` ve `pageSize` ver.') },
+          { name: 'total', type: 'number', description: t('How many things the list has.', 'Listede kaç şey olduğu.') },
+          { name: 'pageSize', type: 'number', default: '10', description: t('How many of them a page holds.', 'Bir sayfanın bunlardan kaçını aldığı.') },
+          { name: 'page', type: 'number', description: t('The current page, from 1.', 'Geçerli sayfa, 1\'den başlar.') },
+          { name: 'defaultPage', type: 'number', default: '1', description: t('The page it starts on, when it keeps its own.', 'Sayfayı kendi tuttuğunda başladığı sayfa.') },
+          { name: 'onPageChange', type: '(page, details) => void', description: t('Called with the new page. `details.cancel()` keeps the old one.', 'Yeni sayfayla çağrılır. `details.cancel()` eskisinde kalır.') },
+          { name: 'getHref', type: '(page: number) => string', description: t('The address of a page: the numbers and the arrows are links then.', 'Bir sayfanın adresi: o zaman numaralar ve oklar bağlantıdır.') },
+          { name: 'siblings', type: 'number', default: '1', description: t('How many pages show on each side of the current one.', 'Geçerli sayfanın her iki yanında kaç sayfa göründüğü.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The height of the row: 32, 40 or 48 px.', 'Sıranın yüksekliği: 32, 40 ya da 48 px.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every page and both arrows.', 'Bütün sayfaları ve iki oku durdurur.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Tabs. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Tabs\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'summary', type: '(page, pages) => string', default: '4 of 12', description: t('The words between the arrows where the numbers have no room, also read out when the page changes.', 'Numaralara yer olmadığında okların arasındaki sözcükler; sayfa değişince de okunur.') },
+          { name: 'pageLabel', type: '(page: number) => string', default: 'Page 4', description: t('The accessible name of a page.', 'Bir sayfanın ekran okuyucudaki adı.') },
+          { name: 'previousLabel', type: 'string', default: '\'Previous page\'', description: t('The accessible name of the button that goes back.', 'Geri giden butonun ekran okuyucudaki adı.') },
+          { name: 'nextLabel', type: 'string', default: '\'Next page\'', description: t('The accessible name of the button that goes on.', 'İleri giden butonun ekran okuyucudaki adı.') },
+          { name: 'className', type: 'string', description: t('Where the row stands in its container (`justify-end`; in the middle by default) and the container\'s width.', 'Sıranın kabında nerede durduğu (`justify-end`; varsayılan olarak ortada) ve kabın genişliği.') },
+          { name: '…', type: 'UI SDK Pagination', description: t('`boundaries`, `controller`, and the props of a `nav`.', '`boundaries`, `controller` ve bir `nav`\'ın prop\'ları.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `nav` named Pagination (`aria-label` renames it) with a list of pages; the current one is marked `aria-current="page"`, and the gaps are not read.', 'Sayfaların listesini taşıyan, adı Pagination olan bir `nav` (`aria-label` adını değiştirir); geçerli sayfa `aria-current="page"` ile işaretlenir, boşluklar okunmaz.'),
+          t('Each page is a stop of the Tab key. The focus stays on the page it was on while the row moves, and on an arrow that has come to its end.', 'Her sayfa Tab tuşunun bir durağıdır. Sıra kayarken odak bulunduğu sayfada, sonuna gelmiş bir okta da o okta kalır.'),
+          t('With reduced motion, or without WebGL2, the pill jumps to the new page and nothing slides.', 'Hareketi azalt açıksa ya da WebGL2 yoksa hap yeni sayfaya doğrudan geçer, hiçbir şey kaymaz.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'stepper',
+    group: 'components',
+    title: t('Stepper', 'Stepper'),
+    name: 'GlassStepper',
+    description: t(
+      'The steps of a longer task, and where in it you are. Go on, and a check draws itself in the step you leave while a tube fills up to the next one.',
+      'Uzunca bir işin adımları ve neresinde olduğun. İlerleyince ayrıldığın adımda bir onay işareti kendini çizer, bir tüp de sonraki adıma kadar dolar.',
+    ),
+    verb: t('Advance', 'İlerle'),
+    signature: t('Radio Group\'s wells joined by Progress\' tube: the fill runs on and lights each step as it gets there.', 'Progress\'in tüpüyle birleşen Radio Group yuvaları: dolgu ilerler, vardığı her adımı yakar.'),
+    hero: 'glass-stepper-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A task in three to six parts, done in order: a checkout, a setup, a long form.', 'Sırayla yapılan, üç ile altı parçalı bir iş: ödeme, kurulum, uzun bir form.'),
+          t('Something that moves on by itself through known stages: an order on its way.', 'Bilinen aşamalardan kendi kendine geçen bir şey: yoldaki bir sipariş.'),
+        ],
+        avoid: [
+          t('Work that is measured, not counted in parts: use Progress.', 'Parçalarla sayılmayan, ölçülen bir iş: Progress kullan.'),
+          t('Views that can be looked at in any order: use Tabs.', 'Herhangi bir sırayla bakılabilen görünümler: Tabs kullan.'),
+        ],
+      },
+      { type: 'install', item: 'stepper' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassStepper, GlassStepperNext, GlassStepperPanel, GlassStepperPrevious } from '@/components/liquid-glass/glass-stepper'
+
+const steps = [
+  { value: 'address', label: 'Address' },
+  { value: 'payment', label: 'Payment', description: 'Card or cash' },
+  { value: 'review', label: 'Review' },
+]
+
+<GlassStepper steps={steps} value={step} onValueChange={setStep} aria-label="Checkout">
+  <GlassStepperPanel value="address">…</GlassStepperPanel>
+  <GlassStepperPanel value="payment">…</GlassStepperPanel>
+  <GlassStepperPanel value="review">…</GlassStepperPanel>
+  <GlassStepperPrevious />
+  <GlassStepperNext onClick={() => form.validate(step)} />
+</GlassStepper>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Every step before the current one is done, and a done step can be pressed to go back to it; those ahead are reached with Next, unless `linear={false}`. Where it is not so simple, a step says so itself with `done`, `error` or `disabled`. The `onClick` of `GlassStepperNext` runs first: return `false`, or a Promise of it, and the step stays. On the last step it runs alone, so that is the place to finish. Next and Back are GlassButtons, which need UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.',
+          'Geçerli adımdan önceki her adım bitmiştir ve bitmiş bir adıma basarak ona dönülür; ilerideki adımlara, `linear={false}` değilse, Next ile varılır. İş bu kadar basit değilse adım bunu `done`, `error` ya da `disabled` ile kendi söyler. `GlassStepperNext`\'in `onClick`\'i önce çalışır: `false` ya da onu getiren bir Promise döndürürsen adım yerinde kalır. Son adımda tek başına çalışır; işi bitirmenin yeri orasıdır. Next ve Back birer GlassButton\'dır ve UI SDK\'ya (`@ui-sdk/core` ve `@ui-sdk/react`) ihtiyaç duyar; kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-stepper-vertical', title: t('Vertical, with content under each step', 'Dikey, her adımın altında içeriğiyle') },
+      {
+        type: 'p',
+        text: t(
+          'With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.',
+          '`orientation="vertical"` ile adımlayıcının doğrudan çocuğu olan her `GlassStepperPanel` kendi adımının altında açılır, yanındaki tüp de onunla büyür. Paneller kapalıyken sayfada kalır, içlerine yazılanlar kaybolmaz; `keepMounted={false}` onları çıkarır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-stepper-status', title: t('Only to read', 'Yalnızca okumak için') },
+      {
+        type: 'p',
+        text: t(
+          'With a `value` and no `onValueChange` nothing can be pressed: it shows how far an order has come. An `error` turns the step\'s well red.',
+          '`value` var, `onValueChange` yoksa hiçbir şeye basılmaz: bir siparişin nereye geldiğini gösterir. `error` adımın yuvasını kırmızıya çevirir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'steps', type: '{ value, label, description?, done?, error?, disabled? }[]', description: t('The steps, in order. `done` overrules "every step before the current one", `error` asks to look at it again, and a `disabled` step is passed over.', 'Adımlar, sırasıyla. `done`, "geçerli adımdan öncekilerin hepsi" kuralını geçersiz kılar; `error` yeniden bakılmasını ister, `disabled` olan atlanır.') },
+          { name: 'value / defaultValue', type: 'string', description: t('The current step, or the one it starts on (the first by default).', 'Geçerli adım ya da başladığı adım (varsayılan olarak ilki).') },
+          { name: 'onValueChange', type: '(value) => void', description: t('Called with the step that was pressed, or gone to with Next and Back. With a `value` and without it, nothing can be pressed.', 'Basılan ya da Next ve Back ile gidilen adımla çağrılır. `value` varken bu verilmezse hiçbir şeye basılmaz.') },
+          { name: 'orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: t('Side by side, or under each other with each step\'s panel under it.', 'Yan yana ya da alt alta, her adımın paneli kendi altında.') },
+          { name: 'linear', type: 'boolean', default: 'true', description: t('The steps ahead cannot be pressed: they are reached with Next.', 'İlerideki adımlara basılamaz: onlara Next ile varılır.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Wells of 24, 28 or 36 px.', '24, 28 ya da 36 px\'lik yuvalar.') },
+          { name: 'color', type: 'string', default: '\'#3291FF\'', description: t('The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable.', 'Yuvalar ve dolgu: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
+          { name: 'doneLabel', type: 'string', default: '\'Completed\'', description: t('Read out after the name of a done step.', 'Bitmiş bir adımın adından sonra okunur.') },
+          { name: 'errorLabel', type: 'string', default: '\'Needs attention\'', description: t('Read out after the name of a step with an `error`.', '`error`\'u olan bir adımın adından sonra okunur.') },
+          { name: 'GlassStepperPanel value', type: 'string', description: t('The step it belongs to: it shows while that one is current.', 'Ait olduğu adım: o adım geçerliyken görünür.') },
+          { name: 'GlassStepperPanel keepMounted', type: 'boolean', default: 'true', description: t('Keeps it in the page while another step is current, with what was written in it.', 'Başka bir adım geçerliyken onu, içine yazılanlarla birlikte sayfada tutar.') },
+          { name: 'GlassStepperNext', type: 'GlassButton props', description: t('On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). Says Next unless you write something else in it.', 'Sonraki adıma geçer. `onClick`\'i adımı yerinde tutabilir (`false`) ya da bekletebilir (bir Promise). İçine başka bir şey yazmazsan Next der.') },
+          { name: 'GlassStepperPrevious', type: 'GlassButton props', description: t('Back to the step before. Says Back unless you write something else in it.', 'Önceki adıma döner. İçine başka bir şey yazmazsan Back der.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('An ordered list, named with `aria-label`; the current step is marked `aria-current="step"`, and a done one says so after its name.', '`aria-label` ile adlandırılan sıralı bir liste; geçerli adım `aria-current="step"` ile işaretlenir, bitmiş olan bunu adından sonra söyler.'),
+          t('A step that can be pressed is a button in the Tab order; the others are not stops. The new step\'s name is read out when it changes, and Next and Back keep the focus at their ends.', 'Basılabilen bir adım Tab sırasında bir butondur; ötekiler durak değildir. Adım değişince yenisinin adı okunur; Next ve Back sonlarına geldiklerinde de odağı korur.'),
+          t('In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.', '480 px\'ten dar bir kapta yatay adımlayıcı yalnız geçerli adı gösterir; ekran okuyucu yine hepsini okur.'),
+          t('With reduced motion the check, the fill and the panels are there at once. Without WebGL2 the wells and the tube are plain CSS.', 'Hareketi azalt açıksa işaret, dolgu ve paneller hemen yerindedir. WebGL2 yoksa yuvalar ve tüp düz CSS\'tir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'badge',
     group: 'components',
     title: t('Badge', 'Badge'),
@@ -1896,6 +2205,83 @@ const [plan, setPlan] = useState('pro')
           t('A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.', 'Adını etiketinden alan ve yüzdesini okuyan bir `progressbar`; belirsizken değeri olmadığını söyler.'),
           t('With reduced motion the fill takes its value at once and the running stretch stands still in the middle.', 'Hareketi azalt açıksa dolgu değerini hemen alır, geçen renk parçası ortada durur.'),
           t('Without WebGL2 it is the same track and fill in plain CSS.', 'WebGL2 yoksa aynı ray ve dolgu düz CSS\'tir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'spinner',
+    group: 'components',
+    title: t('Spinner', 'Spinner'),
+    name: 'GlassSpinner',
+    description: t(
+      'Work of unknown length, small: eight strokes that fade round in the colour of the text beside them. For the one large wait of a page, a droplet of glass that runs round a ring.',
+      'Ne kadar süreceği bilinmeyen iş, küçük hâliyle: yanındaki yazının renginde, sırayla solan sekiz çizgi. Sayfanın tek büyük beklemesi içinse bir halkanın çevresinde koşan cam damla.',
+    ),
+    verb: t('Wait', 'Bekle'),
+    signature: t('Eight strokes beside a word, or one droplet that gathers at the top of its ring and is drawn out as it falls.', 'Bir sözcüğün yanında sekiz çizgi ya da halkasının tepesinde toplanıp düşerken uzayan tek bir damla.'),
+    hero: 'glass-spinner-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A second or more of work that cannot say how far it has come: a search, a save, a row on its way.', 'Ne kadar ilerlediğini söyleyemeyen, bir saniye ya da daha uzun bir iş: arama, kaydetme, yoldaki bir satır.'),
+          t('A whole page or board that is opening: `variant="drop"`, once on the page.', 'Açılmakta olan bütün bir sayfa ya da pano: `variant="drop"`, sayfada bir kez.'),
+        ],
+        avoid: [
+          t('Work that knows how far it has come, or a long wait across a form: use Progress.', 'Ne kadar ilerlediğini bilen bir iş ya da bir form boyunca uzun bir bekleme: Progress kullan.'),
+          t('A button that is busy: use Action Button.', 'Meşgul bir buton: Action Button kullan.'),
+          t('Work that is over in a moment: show nothing, or give it a `delay`.', 'Bir anda biten bir iş: hiçbir şey gösterme ya da `delay` ver.'),
+        ],
+      },
+      { type: 'install', item: 'spinner' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+
+<GlassSpinner />
+<GlassSpinner size="sm" label="Looking for flights" showLabel />
+<GlassSpinner delay={400} />
+<GlassSpinner variant="drop" label="Opening the board" showLabel />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The strokes are CSS alone and take the colour of the text around them, so a text colour class colours them. They turn on a layer of their own and keep turning while the page is busy. With a `delay` nothing shows, and nothing is said, for work that is quicker than that; the room is kept, so nothing moves when it does.',
+          'Çizgiler yalnızca CSS\'tir ve çevrelerindeki yazının rengini alır; bir yazı rengi sınıfı onları renklendirir. Kendi katmanlarında dönerler ve sayfa meşgulken de dönmeyi sürdürürler. `delay` verirsen ondan hızlı biten iş için hiçbir şey görünmez ve okunmaz; yeri ayrılır, bu yüzden göründüğünde hiçbir şey kaymaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-spinner-sizes', title: t('Sizes, colours and words', 'Boyutlar, renkler ve sözcükler') },
+      { type: 'demo', id: 'glass-spinner-drop', title: t('A droplet', 'Bir damla') },
+      {
+        type: 'p',
+        text: t(
+          'The droplet is the kit\'s glass: it bends the ring and the page under it, slows down and gathers at the top, and stretches with its own speed on the way round. It is drawn on every frame while it is on screen, so a page has one.',
+          'Damla kitin camıdır: halkayı ve altındaki sayfayı büker, tepede yavaşlayıp toplanır, dönerken kendi hızıyla uzar. Ekranda olduğu sürece her karede çizilir; bu yüzden bir sayfada bir tane olur.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'variant', type: '\'strokes\' | \'drop\'', default: '\'strokes\'', description: t('Eight strokes, for a line of text, a field or a row; or a droplet of glass on a ring, for one large wait.', 'Bir yazı, bir alan ya da bir liste satırı için sekiz çizgi; ya da tek bir büyük bekleme için halka üstünde cam bir damla.') },
+          { name: 'size', type: '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\'', default: '\'md\'', description: t('Strokes of 12, 16, 20, 24 or 32 px; the droplet\'s ring is 32, 48, 64, 80 or 96 px.', '12, 16, 20, 24 ya da 32 px\'lik çizgiler; damlanın halkası 32, 48, 64, 80 ya da 96 px\'tir.') },
+          { name: 'label', type: 'string', default: '\'Loading\'', description: t('What a screen reader says. An empty string leaves it out, where the words are on the page already.', 'Ekran okuyucunun söylediği. Sözcükler zaten sayfadaysa boş dize onu kaldırır.') },
+          { name: 'showLabel', type: 'boolean', default: 'false', description: t('Shows the label: beside the strokes, under the ring.', 'Etiketi gösterir: çizgilerin yanında, halkanın altında.') },
+          { name: 'delay', type: 'number', default: '0', description: t('How long it waits before it shows, in ms.', 'Görünmeden önce ne kadar beklediği, ms.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: a text colour, a text size for the label.', 'Tamamının üzerinde: bir yazı rengi, etiket için bir yazı boyutu.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `status` that says its label once it shows. Say what is being waited for: "Looking for flights" tells more than "Loading".', 'Göründüğünde etiketini söyleyen bir `status`. Neyin beklendiğini yaz: "Uçuşlar aranıyor", "Yükleniyor"dan fazlasını anlatır.'),
+          t('With reduced motion nothing turns or runs: the strokes and the droplet stand still and breathe in opacity.', 'Hareketi azalt açıksa hiçbir şey dönmez ve koşmaz: çizgiler ve damla durur, yalnızca opaklıkları nefes alır gibi değişir.'),
+          t('Without WebGL2 the droplet is a plain frosted one on the same ring.', 'WebGL2 yoksa damla aynı halkada düz, buzlu bir damladır.'),
         ],
       },
     ],
@@ -4145,6 +4531,45 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.2.0',
+    date: '2026-12-24',
+    title: t('Breadcrumb, Pagination, Stepper and Spinner.', 'Breadcrumb, Pagination, Stepper ve Spinner.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'breadcrumb',
+        text: t(
+          'Breadcrumb says where a page is, a link for each level. It measures its room: what does not fit folds into three dots that grow into a menu of the same links.',
+          'Breadcrumb, her düzey için bir bağlantıyla sayfanın nerede olduğunu söyler. Yerini ölçer: sığmayanlar, aynı bağlantıların menüsüne büyüyen üç noktaya katlanır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'pagination',
+        text: t(
+          'Pagination puts the pages of a list under Tabs\' lens, in a row that never changes its width. On a phone it says "4 of 12" between its two arrows.',
+          'Pagination, bir listenin sayfalarını genişliği hiç değişmeyen bir sırada Tabs\'ın merceğinin altına koyar. Telefonda iki okunun arasında "4 of 12" yazar.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'stepper',
+        text: t(
+          'Stepper shows the steps of a task: a check draws itself in the one you leave, and a tube fills up to the next. Stood up, each step opens its content under it.',
+          'Stepper bir işin adımlarını gösterir: ayrıldığın adımda onay işareti kendini çizer, tüp sonrakine kadar dolar. Dikey durunca her adım içeriğini altında açar.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'spinner',
+        text: t(
+          'Spinner is for work of unknown length: eight strokes in the colour of the text beside them, or with `variant="drop"` a droplet of glass that runs round a ring.',
+          'Spinner, ne kadar süreceği bilinmeyen iş içindir: yanındaki yazının renginde sekiz çizgi ya da `variant="drop"` ile bir halkanın çevresinde koşan cam bir damla.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.1.0',
     date: '2026-12-24',

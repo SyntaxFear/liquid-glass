@@ -53,6 +53,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Write | `GlassTextarea` | The input's glass for more than one line: it stretches down as lines are written, and scrolls past the last it has room for. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Stretch | `GlassSelect` | Select whose list swells out of its button as one body of glass, on a neck that stretches and snaps. Ships `GlassPopup` for your own menu or popover. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Whisper | `GlassTooltip` | A few words on a small pane of glass that grows out of the control under the pointer, with its shortcut. Along a row the next ones are there at once. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Trace | `GlassBreadcrumb` | Where a page is: a link for each level above it, the page itself last. Levels that do not fit fold into three dots whose glass grows into a menu. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Page | `GlassPagination` | The pages of a list in one body of glass, the current one under a lens that travels to the next, with a round button at each side. The row keeps its width; on a phone it is "4 of 12" between the arrows. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Advance | `GlassStepper` | The steps of a longer task: round wells joined by a tube that fills as they are done, with a check that draws itself. Side by side, or vertical with a panel under each. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Wait | `GlassSpinner` | Work of unknown length: eight strokes that fade round in the colour of the text beside them, 12 to 32 px. `variant="drop"` is a droplet of glass that runs round a ring, for one large wait. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
