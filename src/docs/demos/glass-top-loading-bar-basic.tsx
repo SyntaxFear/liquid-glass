@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
 
 const bar = createLoadingBar()
@@ -20,6 +21,7 @@ export default function Demo() {
   const [page, setPage] = useState(pages[0])
   useEffect(() => void bar.track(load(pages[0])), [])
   return (
+    // kit-ok: a page
     <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassTopLoadingBar controller={bar} className="absolute" />
       <div aria-hidden className="relative h-36 overflow-hidden" style={{ background: page.sky }}>
@@ -31,17 +33,11 @@ export default function Demo() {
       <div className="p-5">
         <h3 className="text-[17px] leading-6 font-semibold">{page.title}</h3>
         <p className="mt-1 min-h-10 text-sm text-neutral-600 dark:text-neutral-400">{page.text}</p>
-        <nav aria-label="Site" className="mt-4 -ml-3 flex gap-1 text-sm font-medium">
+        <nav aria-label="Site" className="mt-4 flex gap-1">
           {pages.map((to) => (
-            <button
-              key={to.name}
-              type="button"
-              aria-current={to === page ? 'page' : undefined}
-              onClick={async () => setPage(await bar.track(load(to)))}
-              className="h-9 cursor-pointer rounded-full px-3 transition-colors duration-150 outline-none hover:bg-current/8 focus-visible:outline-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10"
-            >
+            <GlassSoftButton key={to.name} variant={to === page ? 'quiet' : 'bare'} aria-current={to === page ? 'page' : undefined} onClick={async () => setPage(await bar.track(load(to)))}>
               {to.name}
-            </button>
+            </GlassSoftButton>
           ))}
         </nav>
       </div>

@@ -23,12 +23,13 @@ export default function Demo() {
   }, [shown])
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-6">
-      <div className="relative w-full overflow-hidden rounded-[20px] border border-black/10 bg-white p-4 dark:border-white/12 dark:bg-[#1c1d20]">
+      {/* kit-ok: a page */}
+      <div className="relative w-full overflow-hidden rounded-[20px] border border-black/10 bg-white p-2 dark:border-white/12 dark:bg-[#1c1d20]">
         <GlassTopLoadingBar controller={bar} color="#ff2d55" label="Loading photos" className="absolute" />
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((colour, i) => (
-            <li key={colour} className="aspect-square rounded-xl bg-black/6 dark:bg-white/8">
-              {i < shown && <span className="block size-full rounded-[inherit] transition-opacity duration-300 starting:opacity-0" style={{ background: colour }} />}
+            <li key={colour} className="aspect-square rounded-[12px] bg-black/6 dark:bg-white/8">
+              {i < shown && <span className="block size-full rounded-[inherit] transition-opacity duration-200 starting:opacity-0" style={{ background: colour }} />}
             </li>
           ))}
         </ul>
