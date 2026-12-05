@@ -122,6 +122,10 @@ One need, one component. They never overlap.
 | Signal | The state of a thing in a row, a table or a header (a service, a deploy) | `GlassStatusDot` | `status-dot` |
 | Measure | The few figures a page is opened for, with how they have changed | `GlassStat`, `GlassStatGroup` | `stat` |
 | Count | A number that makes a show of itself on a landing page, or the time left to a day | `GlassNumberTicker` | `number-ticker` |
+| Fold | One thing to show or put away: details, more settings, the rest of a long text | `GlassCollapsible` | `collapsible` |
+| Scroll | A list or a text longer than its place, a strip of cards that goes on past the side | `GlassScrollArea` | `scroll-area` |
+| Divide | A list beside its detail, an editor's panes: places whose sizes are the visitor's | `GlassResizablePanels` | `resizable-panels` |
+| Frame | A picture, a video or a map whose place must not jump while it loads | `GlassAspectRatio` | `aspect-ratio` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -237,6 +241,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassStatusDot` | `glass-status-dot` | `tone`, `label` (always: it is never colour alone), `showLabel`, `pulse`, `shapes`, `count`, `max`, `size` |
 | `GlassStat` | `glass-stat` | `label`, `value` (or `null`), `format`, `change` (a share: 0.12), `changeFormat`, `goodWhen` (`up`, `down`), `note`, `icon`, `chart` (a `GlassSparkline`), `size`, `variant` (`plain`, `glass`), `upLabel`, `downLabel`, `sameLabel`, `emptyLabel`; `GlassStatGroup`: `columns`, `size`, `variant`, an `aria-label` |
 | `GlassNumberTicker` | `glass-number-ticker` | `value`, `from`, `duration`, `format`, `compact`, `prefix`, `suffix`, `onEnd`; or `until`, `units`, `size`, `variant` (`plain`, `glass`), `onEnd`. A new `key` has it count again |
+| `GlassCollapsible` | `glass-collapsible` | `GlassCollapsibleTrigger` (`asChild`) and `GlassCollapsibleContent` (`p-*` replaces its room); `open` / `defaultOpen` / `onOpenChange`, `disabled`, `controller`; `GlassReadMore` (`lines`, `moreLabel`, `lessLabel`; give it the size of the text) |
+| `GlassScrollArea` | `glass-scroll-area` | `orientation` (`vertical`, `horizontal`, `both`), `edges` (`fade`, `blur`, `line`, `none`), `snap` (`start`, `center`), `arrows`, `type`, `stickToEnd`, `controller`; `className` is the box (`h-72`), `contentClassName` what is scrolled (`p-4`, `gap-3`); name it with `aria-label` |
+| `GlassResizablePanels` | `glass-resizable-panels` | `orientation`, `storageKey`, `layout` / `defaultLayout` / `onLayoutChange` / `onLayoutCommit`, `controller`; in it, one after another, `GlassResizablePanel` (`defaultSize`, `minSize`, `maxSize` as `30` for 30% or `"240px"`, `collapsible`, `collapsedSize`; `data-collapsed` when shut) and `GlassResizableHandle` (`label`, `grabber`, `disabled`); give the whole a height |
+| `GlassAspectRatio` | `glass-aspect-ratio` | `ratio` (`16 / 9`, `"4 / 5"`), `fit`, `position`, `caption` (a glass each: for a picture or two); its one child fills it; `GlassImage` (`src`, `alt`, `placeholder` as a colour or a tiny data URL, `errorLabel`, and every `<img>` prop) |
 
 Every prop, with its default, is in `references/components.md`.
 

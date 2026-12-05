@@ -734,6 +734,33 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-number-ticker.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'collapsible',
+    title: 'GlassCollapsible',
+    description: 'Fold: one part of a page that is shown or put away, a plain row whose chevron turns and content that opens to its own height and is still found by the browser; and GlassReadMore, a text cut after a few lines with a button for the rest. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-collapsible.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'scroll-area',
+    title: 'GlassScrollArea',
+    description: 'Scroll: a box that scrolls and looks the same in every browser, by the browser\'s own scrolling, with a slim thumb that grows under the pointer, edges that fade, blur or draw a line only where there is more, and for a strip snapping and a glass button at each end. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-scroll-area.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'resizable-panels',
+    title: 'GlassResizablePanels',
+    description: 'Divide: panels side by side or one over the other with a line between them that is dragged by a small capsule of glass; limits in percent, px or rem, panels that snap shut, a double press that puts a line back, nesting, and sizes that are remembered from the first paint. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-resizable-panels.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'aspect-ratio',
+    title: 'GlassAspectRatio',
+    description: 'Frame: a frame that keeps its shape for a picture, a video or a map before that is there, with a caption at its foot on a strip of frosted glass; and GlassImage, a picture that waits behind a skeleton, a colour or a tiny copy of itself, fades in, and says when it does not come.',
+    entries: [liquid('glass-aspect-ratio.tsx')],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -4064,6 +4091,301 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           t('A `separator` with its orientation, or nothing at all with `decorative`. It takes no focus.', 'Yönüyle birlikte bir `separator` ya da `decorative` ile hiçbir şey. Odak almaz.'),
           t('The word in the middle stands beside the separator, not in it, so it is read as the text it is.', 'Ortadaki sözcük ayracın içinde değil yanında durur; bu yüzden olduğu gibi, metin olarak okunur.'),
           t('Without WebGL2 the rod of glass is a plain frosted one.', 'WebGL2 yoksa cam çubuk düz, buzlu bir çubuktur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'scroll-area',
+    group: 'components',
+    title: t('Scroll Area', 'Scroll Area'),
+    name: 'GlassScrollArea',
+    description: t(
+      'A box that scrolls, and looks the same in every browser: a slim thumb that comes while it moves and grows under the pointer, and edges that fade only where there is more.',
+      'Kayan ve her tarayıcıda aynı görünen bir kutu: hareket ederken gelen, işaretçinin altında kalınlaşan ince bir tutamak ve yalnızca devamı olan yerde solan kenarlar.',
+    ),
+    verb: t('Scroll', 'Kaydır'),
+    signature: t('The browser\'s own scrolling, with a thumb that keeps out of the way and an edge that says there is more.', 'Tarayıcının kendi kaydırması; ayak altında durmayan bir tutamak ve devamı olduğunu söyleyen bir kenarla.'),
+    hero: 'glass-scroll-area-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A list or a text that has a place of its own on the page and is longer than that.', 'Sayfada kendi yeri olan ve o yerden uzun bir liste ya da metin.'),
+          t('A strip of cards or chips that goes on past the side, with `orientation="horizontal"`.', 'Yandan taşıp devam eden bir kart ya da etiket şeridi, `orientation="horizontal"` ile.'),
+          t('What is in a panel, a column or a window of its own.', 'Bir panelin, bir sütunun ya da kendi penceresinin içindekiler.'),
+        ],
+        avoid: [
+          t('A table: Table has the fade and the scrolling already.', 'Bir tablo: Table\'da solma da kaydırma da zaten var.'),
+          t('Pictures to be looked at one by one: use Lightbox.', 'Teker teker bakılacak resimler: Lightbox kullan.'),
+          t('The page itself: leave its scrolling to the browser.', 'Sayfanın kendisi: onun kaydırmasını tarayıcıya bırak.'),
+        ],
+      },
+      { type: 'install', item: 'scroll-area' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the thumb and its track, when they are seen, the tab stop, following the end of a chat) comes from UI SDK\'s Scroll Area, so Scroll Area needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tutamak ve yolu, ne zaman göründükleri, sekme durağı, bir sohbetin sonunu izlemek) UI SDK\'nın Scroll Area\'sından gelir; bu yüzden Scroll Area `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+<GlassScrollArea aria-label="Guests" className="h-72" contentClassName="p-4">
+  {guests.map((guest) => <Guest key={guest.id} {...guest} />)}
+</GlassScrollArea>
+
+<GlassScrollArea orientation="horizontal" arrows snap="start" aria-label="Rooms" contentClassName="gap-3">
+  {rooms.map((room) => <Room key={room.id} {...room} />)}
+</GlassScrollArea>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The scrolling is the browser\'s own: the wheel, the finger, the keys, the momentum. A wheel over a strip goes on moving the page. `className` is the box, its size and its corners; `contentClassName` is what is scrolled, its room and its gap. The fade is a mask, so it needs no colour of the page behind it; it opens with the first pixels of the scroll, and what the browser brings into sight comes to rest clear of it.',
+          'Kaydırma tarayıcının kendisinindir: tekerlek, parmak, tuşlar, atalet. Bir şeridin üstündeki tekerlek sayfayı kaydırmayı sürdürür. `className` kutudur: boyutu ve köşeleri; `contentClassName` kayan şeydir: iç boşluğu ve aralığı. Solma bir maskedir, arkasındaki sayfanın rengine ihtiyaç duymaz; kaydırmanın ilk pikselleriyle açılır ve tarayıcının görünür kıldığı şey onun dışında durur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-scroll-area-strip', title: t('A strip with buttons', 'Butonlu bir şerit') },
+      {
+        type: 'p',
+        text: t(
+          'With `arrows` a round glass button stands at each end that has more, in place of the thumb: for a mouse that has no sideways wheel. Each press moves on by what is seen. On a touch screen there are none: a finger swipes. `snap` brings a child to rest at the start or in the middle.',
+          '`arrows` ile devamı olan her uçta, tutamağın yerine yuvarlak bir cam buton durur: yana kaymayan tekerlekli bir fare için. Her basış görünen kadar ilerler. Dokunmatik ekranda buton yoktur: parmak kaydırır. `snap` bir children\'ı başta ya da ortada durdurur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-scroll-area-edges', title: t('How more is told', 'Devamının nasıl söylendiği') },
+      {
+        type: 'p',
+        text: t(
+          '`fade` is right almost everywhere. `blur` also takes the last lines out of focus, as if they went under glass; on a phone it only fades. `line` is a hairline that comes with the first line that has gone by, for a box between a header and a footer.',
+          '`fade` hemen her yerde doğrudur. `blur` son satırları camın altına giriyormuş gibi netlikten de çıkarır; telefonda yalnızca solar. `line`, ilk satır geçince gelen ince bir çizgidir: başlıkla altlık arasındaki bir kutu için.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'orientation', type: '\'vertical\' | \'horizontal\' | \'both\'', default: '\'vertical\'', description: t('Which way it scrolls. What scrolls sideways is a row.', 'Hangi yöne kaydığı. Yana kayan şey bir satırdır.') },
+          { name: 'edges', type: '\'fade\' | \'blur\' | \'line\' | \'none\'', default: '\'fade\'', description: t('How a side with more to show looks.', 'Devamı olan bir kenarın nasıl göründüğü.') },
+          { name: 'aria-label / aria-labelledby', type: 'string', description: t('Names the box for a screen reader.', 'Kutuya ekran okuyucu için ad verir.') },
+          { name: 'snap', type: '\'start\' | \'center\'', description: t('It comes to rest on one of the children. For things of one size.', 'children\'lardan birinin üstünde durur. Aynı boyuttaki şeyler için.') },
+          { name: 'arrows', type: 'boolean', default: 'false', description: t('A button at each end of a horizontal strip, in place of the thumb.', 'Yatay bir şeridin her ucunda, tutamağın yerine bir buton.') },
+          { name: 'previousLabel / nextLabel', type: 'string', default: '\'Scroll back\' / \'Scroll on\'', description: t('The buttons\' accessible names. Write them in the page\'s language.', 'Butonların erişilebilir adları. Sayfanın dilinde yaz.') },
+          { name: 'type', type: '\'hover\' | \'scroll\' | \'auto\' | \'always\'', default: '\'hover\'', description: t('When the thumb is seen: while it scrolls or the pointer is over the box, only while it scrolls, whenever there is more, or always.', 'Tutamağın ne zaman göründüğü: kayarken ya da işaretçi kutunun üstündeyken, yalnızca kayarken, devamı olduğu sürece ya da her zaman.') },
+          { name: 'stickToEnd', type: 'boolean', default: 'false', description: t('Stays at the end while the content grows, as a chat does, until somebody scrolls up.', 'İçerik büyürken sonda kalır, bir sohbet gibi; ta ki biri yukarı kaydırana dek.') },
+          { name: 'controller', type: 'ScrollAreaController', description: t('From `createScrollAreaController()`: scrolls it to its start or its end from anywhere.', '`createScrollAreaController()` ile: onu her yerden başına ya da sonuna kaydırır.') },
+          { name: 'className', type: 'string', description: t('On the box: its size (`h-72`, `max-h-80`) and its corners.', 'Kutunun üzerinde: boyutu (`h-72`, `max-h-80`) ve köşeleri.') },
+          { name: 'contentClassName', type: 'string', description: t('On what is scrolled: its room (`p-4`), the gap of a strip (`gap-3`).', 'Kayan şeyin üzerinde: iç boşluğu (`p-4`), bir şeridin aralığı (`gap-3`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('When nothing in it can be reached with Tab, the box itself can, and the arrow keys, Home and End scroll it. Name it with `aria-label` or `aria-labelledby`: it is then a region.', 'İçinde Tab ile ulaşılacak bir şey yoksa kutunun kendisine ulaşılır; ok tuşları, Home ve End onu kaydırır. `aria-label` ya da `aria-labelledby` ile ad ver: o zaman bir bölge olur.'),
+          t('The thumb is for the eye and the pointer: a screen reader is not told of it. A press on it never takes the focus, and neither does one on a button of the strip, which is no stop of its own.', 'Tutamak göz ve işaretçi içindir: ekran okuyucuya söylenmez. Ona basmak odağı almaz; kendi başına bir durak olmayan şerit butonlarına basmak da almaz.'),
+          t('With reduced motion a button goes there at once. Without WebGL2 the buttons are plain frosted ones.', 'Hareketi azalt açıksa buton hemen oraya gider. WebGL2 yoksa butonlar düz, buzlu butonlardır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'resizable-panels',
+    group: 'components',
+    title: t('Resizable Panels', 'Resizable Panels'),
+    name: 'GlassResizablePanels',
+    description: t(
+      'Panels side by side, or one over the other, with a line between them. Drag it by its small capsule of glass to give one more room; go past the least a panel can be, and it snaps shut.',
+      'Yan yana ya da üst üste paneller ve aralarında bir çizgi. Küçük cam kapsülünden sürükleyip birine daha çok yer ver; bir panelin olabileceği en küçük hâli geçersen kapanıverir.',
+    ),
+    verb: t('Divide', 'Böl'),
+    signature: t('A hairline that is easy to take hold of, with a capsule of glass on it that swells under the pointer.', 'Tutması kolay ince bir çizgi; üstünde, işaretçinin altında kabaran camdan bir kapsül.'),
+    hero: 'glass-resizable-panels-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A list beside what is picked in it: mail, files, notes.', 'Bir liste ve yanında ondan seçilen: posta, dosyalar, notlar.'),
+          t('A tool where everybody wants another share of the screen: an editor, a map with its places.', 'Herkesin ekrandan başka bir pay istediği bir araç: bir düzenleyici, yerleriyle bir harita.'),
+        ],
+        avoid: [
+          t('The navigation of an app: use Sidebar, which folds to its icons and is a sheet on a phone.', 'Bir uygulamanın gezinmesi: Sidebar kullan; ikonlarına katlanır, telefonda da bir paneldir.'),
+          t('Two versions of one picture: use Compare Slider.', 'Bir resmin iki hâli: Compare Slider kullan.'),
+          t('A phone: there is rarely room for two panels. Show one at a time.', 'Telefon: iki panele nadiren yer vardır. Birini göster.'),
+        ],
+      },
+      { type: 'install', item: 'resizable-panels' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the drag, over iframes and text too, the limits, the keys and the ARIA) comes from UI SDK\'s Resizable, so Resizable Panels needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (iframe ve yazıların üstünde de sürükleme, sınırlar, tuşlar ve ARIA) UI SDK\'nın Resizable\'ından gelir; bu yüzden Resizable Panels `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+
+<GlassResizablePanels storageKey="mail" className="h-96">
+  <GlassResizablePanel defaultSize="240px" minSize="180px" maxSize={40} collapsible>
+    <GlassScrollArea aria-label="Mail" className="h-full">…</GlassScrollArea>
+  </GlassResizablePanel>
+  <GlassResizableHandle label="Resize the list" />
+  <GlassResizablePanel minSize={30}>…</GlassResizablePanel>
+</GlassResizablePanels>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A size is a share of the whole (`30` is 30%) or has a unit (`"240px"`, `"16rem"`), which holds while the window changes. A panel without one takes what is left. The three parts are written one after another: a panel, a line, a panel. A `collapsible` panel dragged past half of its least size snaps shut in 250 ms, and opens again on the way back; what is in it keeps its width meanwhile, so nothing wraps anew. A double press puts a line back where it began. Each panel is a plain box: what is longer than it goes in a Scroll Area.',
+          'Bir boyut bütünün payıdır (`30`, %30 demektir) ya da birimi vardır (`"240px"`, `"16rem"`); birimli olan, pencere değişirken aynı kalır. Boyutu olmayan panel kalanı alır. Üç parça art arda yazılır: bir panel, bir çizgi, bir panel. En küçük boyutunun yarısını geçecek kadar sürüklenen `collapsible` bir panel 250 ms\'de kapanır, geri dönerken yine açılır; bu sırada içindekiler genişliğini korur, hiçbir satır yeniden kırılmaz. Çift basmak çizgiyi başladığı yere koyar. Her panel düz bir kutudur: ondan uzun olan bir Scroll Area\'ya girer.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-resizable-panels-nested', title: t('Panels in a panel, remembered', 'Panel içinde paneller, hatırlanarak') },
+      {
+        type: 'p',
+        text: t(
+          'A panel can hold panels of its own, with `orientation="vertical"` for one over the other. Where two lines meet, both are taken hold of. With `storageKey` the sizes are kept in the browser, and on the next visit they are there from the first paint.',
+          'Bir panel kendi panellerini tutabilir; üst üste olanlar için `orientation="vertical"`. İki çizginin buluştuğu yerde ikisi birden tutulur. `storageKey` ile boyutlar tarayıcıda saklanır ve bir sonraki ziyarette ilk çizimden itibaren oradadır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-resizable-panels-rail', title: t('Shut to a rail', 'Şeride kapanan') },
+      {
+        type: 'p',
+        text: t(
+          '`collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere.',
+          '`collapsedSize` kapanan panelden bir şey bırakır. O zaman `data-collapsed` taşır; böylece adları gidip ikonları kalabilir (`in-data-collapsed:opacity-0`). `createResizableController()` ile gelen bir controller onu herhangi bir yerdeki butondan kapatır ve açar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassResizablePanels orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: t('Side by side, or one over the other. The second needs a height.', 'Yan yana ya da üst üste. İkincisinin bir yüksekliğe ihtiyacı vardır.') },
+          { name: 'GlassResizablePanels storageKey', type: 'string', description: t('Keeps the sizes in the browser under this name, as they are left. Another key has sizes of its own.', 'Boyutları bırakıldıkları gibi bu adla tarayıcıda saklar. Başka bir anahtarın kendi boyutları vardır.') },
+          { name: 'GlassResizablePanels layout / defaultLayout', type: 'number[]', description: t('The sizes in percent, in order: yours to keep, or those it begins with.', 'Sırayla, yüzde olarak boyutlar: senin tuttuğun ya da başladığı.') },
+          { name: 'GlassResizablePanels onLayoutChange / onLayoutCommit', type: '(layout: number[], details) => void', description: t('Runs all the while the sizes change; and once, when they are left.', 'Boyutlar değiştikçe çalışır; ve bırakıldıklarında bir kez.') },
+          { name: 'GlassResizablePanels …', type: 'UI SDK Resizable', description: t('`disabled`, `step` and `largeStep` for the arrow keys (1% and 10%), `controller`.', '`disabled`, ok tuşları için `step` ve `largeStep` (%1 ve %10), `controller`.') },
+          { name: 'GlassResizablePanels className', type: 'string', description: t('On the whole of it: its size (`h-96`). It fills its place by default.', 'Tamamının üzerinde: boyutu (`h-96`). Varsayılan olarak yerini doldurur.') },
+          { name: 'GlassResizablePanel defaultSize / minSize / maxSize', type: 'number | \'240px\' | \'16rem\'', description: t('Where it begins, its least and its most.', 'Başladığı boyut, en küçüğü ve en büyüğü.') },
+          { name: 'GlassResizablePanel collapsible', type: 'boolean', default: 'false', description: t('It can be shut: dragged past half of its least size, or with Enter on its line.', 'Kapatılabilir: en küçük boyutunun yarısından öteye sürüklenince ya da çizgisinde Enter ile.') },
+          { name: 'GlassResizablePanel collapsedSize', type: 'number | \'56px\'', default: '0', description: t('What is left of it when it is shut.', 'Kapandığında ondan ne kaldığı.') },
+          { name: 'GlassResizablePanel className', type: 'string', description: t('On the box inside a panel: its room (`p-4`), its colour.', 'Bir panelin içindeki kutunun üzerinde: iç boşluğu (`p-4`), rengi.') },
+          { name: 'GlassResizableHandle label', type: 'string', default: '\'Resize\'', description: t('What a screen reader says for the line. Write it in the page\'s language.', 'Ekran okuyucunun çizgi için söylediği. Sayfanın dilinde yaz.') },
+          { name: 'GlassResizableHandle grabber', type: 'boolean', default: 'true', description: t('The capsule of glass on the line. Without it the line is taken hold of just the same.', 'Çizginin üstündeki cam kapsül. Olmasa da çizgi aynı şekilde tutulur.') },
+          { name: 'GlassResizableHandle disabled', type: 'boolean', default: 'false', description: t('This line stays where it is.', 'Bu çizgi yerinde kalır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Each line is a `separator` with a value, its least and its most, and a stop for Tab. Give each a `label` that says which panel it is about.', 'Her çizgi; değeri, en azı ve en çoğu olan bir `separator` ve bir Tab durağıdır. Her birine hangi panelle ilgili olduğunu söyleyen bir `label` ver.'),
+          t('The arrow keys move it, with Shift ten times as far; Home and End go to its ends, and Enter shuts and opens a panel that can be shut.', 'Ok tuşları onu hareket ettirir, Shift ile on kat; Home ve End uçlarına gider, Enter kapanabilen bir paneli kapatır ve açar.'),
+          t('It can be taken hold of 10 px wide with a mouse and 24 with a finger. Escape during a drag puts it back.', 'Fareyle 10 px, parmakla 24 px genişliğinde tutulur. Sürüklerken Escape onu geri koyar.'),
+          t('Nothing in a panel that is shut to nothing can be reached.', 'Tamamen kapanan bir panelin içindeki hiçbir şeye ulaşılmaz.'),
+          t('With reduced motion a panel is shut or open at once. Without WebGL2 the capsule is a plain one.', 'Hareketi azalt açıksa bir panel hemen kapanır ya da açılır. WebGL2 yoksa kapsül düzdür.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'aspect-ratio',
+    group: 'components',
+    title: t('Aspect Ratio', 'Aspect Ratio'),
+    name: 'GlassAspectRatio',
+    description: t(
+      'A frame that keeps its shape for a picture, a video or a map, before that is there too, so the page never jumps. It can have a caption at its foot, on a strip of frosted glass.',
+      'Bir resim, video ya da harita için biçimini koruyan bir çerçeve; içindeki daha gelmeden de öyledir, sayfa hiç zıplamaz. Altında, buzlu camdan bir şeridin üstünde bir yazısı olabilir.',
+    ),
+    verb: t('Frame', 'Çerçevele'),
+    signature: t('The place is there before the picture, and the picture fades in over what waited for it.', 'Yer resimden önce oradadır; resim, onu bekleyenin üstünde belirir.'),
+    hero: 'glass-aspect-ratio-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A picture, a video or an embedded map whose shape is known and which comes later than the page.', 'Biçimi bilinen ve sayfadan sonra gelen bir resim, video ya da gömülü harita.'),
+          t('Pictures of many shapes that have to stand in one row: `fit` and `position` say what is cut.', 'Aynı sırada durması gereken farklı biçimlerde resimler: neyin kesileceğini `fit` ve `position` söyler.'),
+        ],
+        avoid: [
+          t('A picture to be opened and looked at closely: use Lightbox.', 'Açılıp yakından bakılacak bir resim: Lightbox kullan.'),
+          t('Before and after: use Compare Slider.', 'Öncesi ve sonrası: Compare Slider kullan.'),
+          t('Somebody\'s face: use Avatar.', 'Birinin yüzü: Avatar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'aspect-ratio' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAspectRatio, GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+
+<GlassAspectRatio ratio={3 / 2} caption="The last evening, from the pier.">
+  <GlassImage src="/bay.jpg" alt="A boat in a bay" placeholder="#f6b38b" />
+</GlassAspectRatio>
+
+// Any one element fills it:
+<GlassAspectRatio ratio={16 / 9}>
+  <iframe title="Where we are" src="https://…" />
+</GlassAspectRatio>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The frame is as wide as its place and `ratio` gives the height. Its one child fills it: an `<img>`, a `<video>`, an `<iframe>`, your router\'s image, or `GlassImage`, which also does the waiting. `className` can bring a width, corners, or a shape for each size of the page (`aspect-square sm:aspect-video`), which then takes the place of `ratio`. The caption is a glass of its own: right for a picture or two, not for a wall of them.',
+          'Çerçeve yeri kadar geniştir, yüksekliği `ratio` verir. Tek children\'ı onu doldurur: bir `<img>`, `<video>`, `<iframe>`, router\'ının resmi ya da beklemeyi de üstlenen `GlassImage`. `className` bir genişlik, köşeler ya da sayfanın her boyutu için bir biçim getirebilir (`aspect-square sm:aspect-video`); o zaman `ratio`\'nun yerine geçer. Yazının şeridi ayrı bir camdır: bir iki resim için doğrudur, bir duvar dolusu için değil.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-aspect-ratio-loading', title: t('While it loads', 'Yüklenirken') },
+      {
+        type: 'p',
+        text: t(
+          '`placeholder` is what waits: a colour, or the address of a tiny copy of the picture, which is shown out of focus. Without one it is a Skeleton. The picture fades in over that in 300 ms, and one that was there already does not. One that does not come says so and shows its `alt`. Leave `src` out while you do not know it yet.',
+          '`placeholder` bekleyen şeydir: bir renk ya da resmin netliği bozularak gösterilen minik bir kopyasının adresi. Verilmezse bir Skeleton\'dır. Resim onun üstünde 300 ms\'de belirir; zaten orada olan belirmez. Gelmeyen, bunu söyler ve `alt` metnini gösterir. `src`\'yi henüz bilmiyorsan boş bırak.',
+        ),
+      },
+      { type: 'demo', id: 'glass-aspect-ratio-shapes', title: t('One picture, three frames', 'Bir resim, üç çerçeve') },
+      {
+        type: 'p',
+        text: t(
+          '`position` is the part that stays in sight when a frame is narrower than its picture; `fit="contain"` shows all of it, with a quiet ground on both sides.',
+          '`position`, çerçeve resimden dar olduğunda görünür kalan kısımdır; `fit="contain"` hepsini gösterir, iki yanında sessiz bir zeminle.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassAspectRatio ratio', type: 'number | string', default: '16 / 9', description: t('The width for each 1 of height: `3 / 2`, `1`, or as CSS writes it (`"4 / 5"`).', 'Her 1 yüksekliğe düşen genişlik: `3 / 2`, `1` ya da CSS\'in yazdığı gibi (`"4 / 5"`).') },
+          { name: 'GlassAspectRatio fit', type: '\'cover\' | \'contain\'', default: '\'cover\'', description: t('Cuts what is over, or shows all of it.', 'Fazlasını keser ya da hepsini gösterir.') },
+          { name: 'GlassAspectRatio position', type: 'string', default: '\'center\'', description: t('Which part stays in sight, as CSS writes `object-position`.', 'Hangi kısmın görünür kaldığı, CSS\'in `object-position` yazdığı gibi.') },
+          { name: 'GlassAspectRatio caption', type: 'ReactNode', description: t('Words at the foot, on a strip of frosted glass. The frame is then a `figure`.', 'Altta, buzlu camdan bir şeridin üstünde sözcükler. Çerçeve o zaman bir `figure` olur.') },
+          { name: 'GlassAspectRatio className', type: 'string', description: t('Its width, its corners (`rounded-3xl` by default), or a shape for each size of the page.', 'Genişliği, köşeleri (varsayılan `rounded-3xl`) ya da sayfanın her boyutu için bir biçim.') },
+          { name: 'GlassImage src / alt', type: 'string', description: t('The picture, and what it shows. `alt` is always given; `""` for one that says nothing.', 'Resim ve ne gösterdiği. `alt` hep verilir; bir şey söylemeyen için `""`.') },
+          { name: 'GlassImage placeholder', type: 'string', description: t('What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton.', 'Onu bekleyen şey: bir renk ya da minik bir kopyası. Verilmezse bir Skeleton.') },
+          { name: 'GlassImage errorLabel', type: 'string', default: '\'Not loaded\'', description: t('What is said when it does not come. Write it in the page\'s language.', 'Gelmediğinde söylenen. Sayfanın dilinde yaz.') },
+          { name: 'GlassImage className', type: 'string', description: t('On its box: its size and its corners, where it stands without a frame.', 'Kutusunun üzerinde: çerçevesiz durduğu yerde boyutu ve köşeleri.') },
+          { name: 'GlassImage …', type: 'img props', description: t('`srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` and the rest go to the `<img>`.', '`srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` ve diğerleri `<img>`\'ye gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A picture that has not come, or never does, keeps its `alt`. What waits for it is not read out.', 'Gelmemiş ya da hiç gelmeyecek bir resim `alt` metnini korur. Onu bekleyen okunmaz.'),
+          t('With a caption it is a `figure` with a `figcaption`. The caption adds to the `alt`; do not say the same twice.', 'Yazısı varsa `figcaption` taşıyan bir `figure`\'dür. Yazı `alt` metnine ekler; aynı şeyi iki kez söyleme.'),
+          t('Without a script the picture is simply there. Nothing travels, so with reduced motion it is the same; without WebGL2 the strip is a plain frosted panel.', 'Betik çalışmıyorsa resim öylece oradadır. Hiçbir şey yer değiştirmez, hareketi azalt açıkken de aynıdır; WebGL2 yoksa şerit düz, buzlu bir paneldir.'),
         ],
       },
     ],
@@ -11049,6 +11371,105 @@ async function remove() {
     ],
   },
   {
+    slug: 'collapsible',
+    group: 'components',
+    title: t('Collapsible', 'Collapsible'),
+    name: 'GlassCollapsible',
+    description: t(
+      'One part of a page that is shown or put away. Press its row, and what is under it opens to its own height; press again, and it is gone. A long text can be cut after a few lines, with a button for the rest.',
+      'Sayfanın gösterilen ya da kaldırılan tek bir parçası. Satırına bas, altındaki kendi yüksekliği kadar açılır; bir daha bas, gider. Uzun bir metin birkaç satırdan sonra kesilebilir; gerisi için bir butonu olur.',
+    ),
+    verb: t('Fold', 'Katla'),
+    signature: t('A plain row whose chevron turns as what is under it opens, and turns round halfway if you change your mind.', 'Altındaki açılırken oku dönen düz bir satır; fikrini değiştirirsen yarı yoldan geri döner.'),
+    hero: 'glass-collapsible-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Details that some people want and most do not: what a price is made of, the settings few change.', 'Kimilerinin istediği, çoğunun istemediği ayrıntılar: bir fiyatın neyden oluştuğu, az kişinin değiştirdiği ayarlar.'),
+          t('The rest of a list that begins with its first few.', 'İlk birkaçıyla başlayan bir listenin gerisi.'),
+          t('A long text among other things, such as a review or a description: `GlassReadMore`.', 'Başka şeylerin arasındaki uzun bir metin, bir yorum ya da açıklama gibi: `GlassReadMore`.'),
+        ],
+        avoid: [
+          t('Several that belong together, such as questions and answers: use Accordion, a set in glass.', 'Birbirine ait birkaç tane, sorular ve yanıtlar gibi: Accordion kullan, o camdan bir takımdır.'),
+          t('Things inside things, to any depth: use Tree View.', 'İç içe, istenen derinlikte şeyler: Tree View kullan.'),
+          t('What everybody has to read: leave it on the page.', 'Herkesin okuması gereken şey: sayfada bırak.'),
+        ],
+      },
+      { type: 'install', item: 'collapsible' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (what is open, the keys, the ARIA and find in page) comes from UI SDK\'s Collapsible, so Collapsible needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (neyin açık olduğu, tuşlar, ARIA ve sayfada bulma) UI SDK\'nın Collapsible\'ından gelir; bu yüzden Collapsible `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger, GlassReadMore } from '@/components/liquid-glass/glass-collapsible'
+
+<GlassCollapsible>
+  <GlassCollapsibleTrigger>€420 in all</GlassCollapsibleTrigger>
+  <GlassCollapsibleContent>3 nights at €120, cleaning €45, city tax €15.</GlassCollapsibleContent>
+</GlassCollapsible>
+
+<GlassReadMore lines={4} className="text-sm leading-6">{review}</GlassReadMore>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It opens in 250 ms and folds in 200, on the curve of Alert and Tree View, and its words have faded before it is shut. Pressed again on the way, it turns round from where it is. It is plain and takes the colour of the text around it, so it is right on the page, on a panel and on glass. Put away, it is still in the page: the browser\'s own find opens it where it holds the word.',
+          '250 ms\'de açılır, 200 ms\'de katlanır; eğrisi Alert ile Tree View\'unkidir ve kapanmadan önce sözcükleri solmuş olur. Yoldayken yeniden basılırsa olduğu yerden döner. Düzdür ve çevresindeki yazının rengini alır; bu yüzden sayfada, bir panelde ve camın üstünde yerindedir. Kaldırıldığında da sayfadadır: tarayıcının kendi bul özelliği, aranan sözcük içindeyse onu açar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-collapsible-read-more', title: t('Read more', 'Devamını oku') },
+      {
+        type: 'p',
+        text: t(
+          '`GlassReadMore` cuts a text after `lines` lines and lets the last of them fade. They are lines of its own text, so give the size of the text to it. A text with no more than one line over that is simply shown. If Tab or the browser\'s find comes to something in what is cut, all of it opens.',
+          '`GlassReadMore` bir metni `lines` satır sonra keser ve sonuncuyu soldurur. Satırlar kendi yazısının satırlarıdır; bu yüzden yazının boyutunu ona ver. Bunu en çok bir satır aşan bir metin olduğu gibi gösterilir. Tab ya da tarayıcının bul özelliği kesilen kısımdaki bir şeye gelirse hepsi açılır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-collapsible-button', title: t('With a button of yours', 'Kendi butonunla') },
+      {
+        type: 'p',
+        text: t(
+          '`asChild` puts the trigger on an element of yours, which can also stand after what it shows. It has `data-open` while that is open. The glass that is pushed down goes with the edge that pushes it.',
+          '`asChild` tetikleyiciyi kendi elemanına koyar; o, gösterdiği şeyden sonra da durabilir. Açıkken `data-open` taşır. Aşağı itilen cam, onu iten kenarla birlikte gider.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassCollapsible open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open, details) => void', description: t('Whether it is open, when that is yours to keep, or at first; and the change, with its reason.', 'Senin tuttuğun açıklık durumu ya da başlangıçtaki hâli; ve değişiklik, nedeniyle birlikte.') },
+          { name: 'GlassCollapsible disabled', type: 'boolean', default: 'false', description: t('The row does nothing and its words are dim. It can still be reached.', 'Satır bir şey yapmaz ve sözcükleri soluktur. Yine de ulaşılabilir.') },
+          { name: 'GlassCollapsible …', type: 'UI SDK Collapsible', description: t('`onOpenChangeComplete`, and `controller` from `createCollapsibleController()`, which opens it from anywhere.', '`onOpenChangeComplete` ve onu her yerden açan `controller` (`createCollapsibleController()` ile).') },
+          { name: 'GlassCollapsibleTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element instead of the row with its chevron.', 'Onu, oklu satır yerine kendi elemanına koyar.') },
+          { name: 'GlassCollapsibleContent className', type: 'string', description: t('On the box inside: any `p-*` replaces its room, which lines its words up with the row\'s.', 'İçteki kutunun üzerinde: her `p-*`, sözcükleri satırınkilerle hizalayan boşluğun yerine geçer.') },
+          { name: 'GlassCollapsibleContent hiddenUntilFound', type: 'boolean', default: 'true', description: t('Put away, it stays in the page for the browser\'s find. With `false` it leaves the page.', 'Kaldırıldığında tarayıcının bul özelliği için sayfada kalır. `false` ile sayfadan çıkar.') },
+          { name: 'GlassReadMore lines', type: 'number', default: '3', description: t('How many lines show before the rest is asked for.', 'Gerisi istenmeden önce görünen satır sayısı.') },
+          { name: 'GlassReadMore open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: t('Whether all of it shows, yours or its own.', 'Hepsinin görünüp görünmediği; senin ya da kendi tuttuğu.') },
+          { name: 'GlassReadMore moreLabel / lessLabel', type: 'string', default: '\'Read more\' / \'Show less\'', description: t('What its button says. Write it in the page\'s language.', 'Butonunun ne dediği. Sayfanın dilinde yaz.') },
+          { name: 'GlassReadMore className', type: 'string', description: t('On the whole of it: the size of its text, in which the lines are counted, and its width.', 'Tamamının üzerinde: satırların sayıldığı yazı boyutu ve genişliği.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. On a phone it is 44 px tall.', 'Satır, `aria-expanded` taşıyan ve gösterdiği şeye işaret eden bir butondur: Enter ve Space açar. Telefonda 44 px yüksektir.'),
+          t('What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.', 'Kaldırılana Tab ile ulaşılmaz. Odak içindeyse satıra geri döner.'),
+          t('A screen reader reads all of a text in `GlassReadMore`, cut or not.', 'Ekran okuyucu `GlassReadMore` içindeki metnin tamamını okur, kesilmiş olsa da.'),
+          t('With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.', 'Hareketi azalt açıksa hemen oradadır ve yalnızca solar. Camı yoktur; WebGL2 yoksa da aynıdır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'toast',
     group: 'components',
     title: t('Toast', 'Toast'),
@@ -12360,6 +12781,45 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.24.0',
+    date: '2026-12-24',
+    title: t('Collapsible, Scroll Area, Resizable Panels and Aspect Ratio.', 'Collapsible, Scroll Area, Resizable Panels ve Aspect Ratio.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'collapsible',
+        text: t(
+          'Collapsible shows one part of a page or puts it away: a plain row whose chevron turns while what is under it opens to its own height. `GlassReadMore` cuts a long text after a few lines and has a button for the rest.',
+          'Collapsible sayfanın bir parçasını gösterir ya da kaldırır: altındaki kendi yüksekliği kadar açılırken oku dönen düz bir satır. `GlassReadMore` uzun bir metni birkaç satırdan sonra keser; gerisi için bir butonu vardır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'scroll-area',
+        text: t(
+          'Scroll Area is a box that looks the same in every browser while it scrolls as the browser does: a slim thumb that grows under the pointer and edges that fade only where there is more. A strip can snap and have a glass button at each end.',
+          'Scroll Area tarayıcının kendi kaydırmasıyla kayan ama her tarayıcıda aynı görünen bir kutudur: işaretçinin altında kalınlaşan ince bir tutamak ve yalnızca devamı olan yerde solan kenarlar. Bir şerit hizalanarak durabilir ve iki ucunda cam butonlar taşıyabilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'resizable-panels',
+        text: t(
+          'Resizable Panels divide a place between two or more, with a line to drag between them and a small capsule of glass on it that swells under the pointer. Panels snap shut, hold others, and are remembered with `storageKey`.',
+          'Resizable Panels bir yeri iki ya da daha çok panel arasında böler; aralarında sürüklenen bir çizgi ve üstünde, işaretçinin altında kabaran küçük bir cam kapsül vardır. Paneller kapanıverir, başkalarını tutar ve `storageKey` ile hatırlanır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'aspect-ratio',
+        text: t(
+          'Aspect Ratio keeps the shape of a picture, a video or a map before it is there, and can have a caption on a strip of frosted glass. `GlassImage` waits behind a skeleton, a colour or a tiny copy of the picture, and says when it does not come.',
+          'Aspect Ratio bir resmin, videonun ya da haritanın biçimini o gelmeden korur; buzlu camdan bir şeridin üstünde bir yazısı olabilir. `GlassImage` bir skeleton\'ın, bir rengin ya da resmin minik bir kopyasının ardında bekler ve gelmezse bunu söyler.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.23.0',
     date: '2026-12-24',

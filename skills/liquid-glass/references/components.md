@@ -5832,6 +5832,610 @@ Over a picture a hairline is lost. `variant="glass"` is 3 px of the engine's cle
 
 Source: https://liquidglass.onemorethink.dev/docs/separator
 
+# GlassScrollArea
+
+> A box that scrolls, and looks the same in every browser: a slim thumb that comes while it moves and grows under the pointer, and edges that fade only where there is more.
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+const guests = [
+  { name: 'Aiko Tanaka', room: 'Room 4', at: '14:20' },
+  { name: 'Tariq Aziz', room: 'Room 7', at: '15:00' },
+  { name: 'Lena Fischer', room: 'Room 2', at: '15:45' },
+  { name: 'Mei Chen', room: 'Room 11', at: '16:05' },
+  { name: 'Mateo Rojas', room: 'Room 9', at: '17:30' },
+  { name: 'Nino Beridze', room: 'Room 1', at: '18:10' },
+  { name: 'Kwame Mensah', room: 'Room 6', at: '19:00' },
+  { name: 'Elif Demir', room: 'Room 3', at: '20:25' },
+  { name: 'Jonas Berg', room: 'Room 12', at: '21:40' },
+  { name: 'Priya Nair', room: 'Room 8', at: '23:15' },
+]
+
+// Scroll it, or press Tab and use the arrow keys. The names fade out at the foot while there are more of
+// them, and at the head once some have gone by; at either end that side is clear. The thumb is there
+// while the pointer is, and grows under it.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <h3 id="arrivals" className="px-5 pt-4 pb-2 text-[17px] leading-6 font-semibold">
+        Arriving today
+      </h3>
+      <GlassScrollArea aria-labelledby="arrivals" className="h-72 rounded-b-[19px]" contentClassName="px-5 pb-3">
+        <ul>
+          {guests.map(({ name, room, at }) => (
+            <li key={name} className="flex h-14 items-center gap-3">
+              <GlassAvatar name={name} aria-hidden />
+              <span>
+                <span className="block font-medium">{name}</span>
+                <span className="block text-neutral-600 dark:text-neutral-400">{room}</span>
+              </span>
+              <span className="ms-auto text-neutral-600 tabular-nums dark:text-neutral-400">{at}</span>
+            </li>
+          ))}
+        </ul>
+      </GlassScrollArea>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A list or a text that has a place of its own on the page and is longer than that.
+- A strip of cards or chips that goes on past the side, with `orientation="horizontal"`.
+- What is in a panel, a column or a window of its own.
+
+**Not for**
+
+- A table: Table has the fade and the scrolling already.
+- Pictures to be looked at one by one: use Lightbox.
+- The page itself: leave its scrolling to the browser.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
+```
+
+> The behaviour (the thumb and its track, when they are seen, the tab stop, following the end of a chat) comes from UI SDK's Scroll Area, so Scroll Area needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+<GlassScrollArea aria-label="Guests" className="h-72" contentClassName="p-4">
+  {guests.map((guest) => <Guest key={guest.id} {...guest} />)}
+</GlassScrollArea>
+
+<GlassScrollArea orientation="horizontal" arrows snap="start" aria-label="Rooms" contentClassName="gap-3">
+  {rooms.map((room) => <Room key={room.id} {...room} />)}
+</GlassScrollArea>
+```
+
+The scrolling is the browser's own: the wheel, the finger, the keys, the momentum. A wheel over a strip goes on moving the page. `className` is the box, its size and its corners; `contentClassName` is what is scrolled, its room and its gap. The fade is a mask, so it needs no colour of the page behind it; it opens with the first pixels of the scroll, and what the browser brings into sight comes to rest clear of it.
+
+## Examples
+
+### A strip with buttons
+
+```tsx
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+/** A flat picture where you would have a photo: a window, and what is seen from it. */
+const view = (wall: string, sky: string, far: string, near: string, sun: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 120 80"><path fill="${wall}" d="M0 0h120v80H0z"/><path fill="${sky}" d="M28 12h64v48H28z"/><circle cx="74" cy="26" r="6" fill="${sun}"/><path fill="${far}" d="m28 46 14-13 12 9 14-15 24 21v12H28z"/><path fill="${near}" d="M28 52h64v8H28z"/><path fill="#fff" d="M26 10h68v3H26zm0 49h68v4H26zm0-49h3v52h-3zm65 0h3v52h-3zM58.500 12h3v48h-3z"/></svg>`,
+  )}`
+
+const rooms = [
+  { name: 'Harbour room', price: '€120', src: view('#e9d8c4', '#a9d6e5', '#7fa3a8', '#2f6f8f', '#fff4d2') },
+  { name: 'Room at the back', price: '€95', src: view('#d5dfcf', '#dcebd8', '#8fb08a', '#56805c', '#fff4d2') },
+  { name: 'Under the roof', price: '€110', src: view('#e6c9bd', '#f6b38b', '#b0607a', '#6b3f63', '#fff1c9') },
+  { name: 'The corner', price: '€140', src: view('#cfd8e6', '#bcd3f0', '#8a9cc4', '#4d5f8f', '#ffffff') },
+  { name: 'Garden room', price: '€105', src: view('#e8e0c6', '#cfe8dc', '#9dbd7c', '#5d7f3f', '#fff4d2') },
+  { name: 'Old kitchen', price: '€130', src: view('#dccfe0', '#4b3b73', '#7b5a9c', '#31264f', '#ffe2a8') },
+]
+
+// Swipe it, or press the buttons: each press moves on by what is seen, and with `snap` a card comes to
+// rest at the start. A button is there only while there is more on its side. A wheel over the strip
+// goes on scrolling the page.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-xl text-sm leading-5 text-neutral-900 dark:text-white">
+      <h3 id="rooms" className="mb-3 text-[17px] leading-6 font-semibold">
+        Rooms from 12 June
+      </h3>
+      <GlassScrollArea orientation="horizontal" arrows snap="start" aria-labelledby="rooms" contentClassName="gap-3">
+        {rooms.map(({ name, price, src }) => (
+          <figure key={name} className="w-44">
+            <img src={src} alt={`The view from the window of ${name}`} className="aspect-[3/2] w-full rounded-2xl object-cover" />
+            <figcaption className="mt-2 px-1">
+              <span className="block font-medium">{name}</span>
+              <span className="block text-neutral-600 dark:text-neutral-400">{price} a night</span>
+            </figcaption>
+          </figure>
+        ))}
+      </GlassScrollArea>
+    </div>
+  )
+}
+```
+
+With `arrows` a round glass button stands at each end that has more, in place of the thumb: for a mouse that has no sideways wheel. Each press moves on by what is seen. On a touch screen there are none: a finger swipes. `snap` brings a child to rest at the start or in the middle.
+
+### How more is told
+
+```tsx
+import { GlassScrollArea, type GlassScrollAreaProps } from '@/components/liquid-glass/glass-scroll-area'
+
+const edges: GlassScrollAreaProps['edges'][] = ['fade', 'blur', 'line']
+const rules = [
+  'Breakfast is from seven to ten, on the roof when the wind allows it.',
+  'The front door is locked at midnight. Your room key opens it.',
+  'Towels for the beach are in the basket by the stairs.',
+  'Please keep the window shut while the heating is on.',
+  'The ferry to the islands leaves at ten past nine, from the second pier.',
+  'Leave the key at the desk when you go. If nobody is there, the green box is for keys.',
+]
+
+// The same text three times: scroll each, and watch its head and its foot. On a phone `blur` only fades.
+export default function Demo() {
+  return (
+    <div className="grid w-full max-w-2xl gap-6 text-sm leading-5 text-neutral-900 sm:grid-cols-3 dark:text-white">
+      {edges.map((edge) => (
+        <div key={edge}>
+          <h3 id={`edge-${edge}`} className="mb-2 px-4 font-semibold">
+            {edge}
+          </h3>
+          <GlassScrollArea edges={edge} aria-labelledby={`edge-${edge}`} className="h-44" contentClassName="flex flex-col gap-3 px-4">
+            {rules.map((rule) => (
+              <p key={rule}>{rule}</p>
+            ))}
+          </GlassScrollArea>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+`fade` is right almost everywhere. `blur` also takes the last lines out of focus, as if they went under glass; on a phone it only fades. `line` is a hairline that comes with the first line that has gone by, for a box between a header and a footer.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `'vertical' \| 'horizontal' \| 'both'` | `'vertical'` | Which way it scrolls. What scrolls sideways is a row. |
+| `edges` | `'fade' \| 'blur' \| 'line' \| 'none'` | `'fade'` | How a side with more to show looks. |
+| `aria-label / aria-labelledby` | `string` | — | Names the box for a screen reader. |
+| `snap` | `'start' \| 'center'` | — | It comes to rest on one of the children. For things of one size. |
+| `arrows` | `boolean` | `false` | A button at each end of a horizontal strip, in place of the thumb. |
+| `previousLabel / nextLabel` | `string` | `'Scroll back' / 'Scroll on'` | The buttons' accessible names. Write them in the page's language. |
+| `type` | `'hover' \| 'scroll' \| 'auto' \| 'always'` | `'hover'` | When the thumb is seen: while it scrolls or the pointer is over the box, only while it scrolls, whenever there is more, or always. |
+| `stickToEnd` | `boolean` | `false` | Stays at the end while the content grows, as a chat does, until somebody scrolls up. |
+| `controller` | `ScrollAreaController` | — | From `createScrollAreaController()`: scrolls it to its start or its end from anywhere. |
+| `className` | `string` | — | On the box: its size (`h-72`, `max-h-80`) and its corners. |
+| `contentClassName` | `string` | — | On what is scrolled: its room (`p-4`), the gap of a strip (`gap-3`). |
+
+## Accessibility
+
+- When nothing in it can be reached with Tab, the box itself can, and the arrow keys, Home and End scroll it. Name it with `aria-label` or `aria-labelledby`: it is then a region.
+- The thumb is for the eye and the pointer: a screen reader is not told of it. A press on it never takes the focus, and neither does one on a button of the strip, which is no stop of its own.
+- With reduced motion a button goes there at once. Without WebGL2 the buttons are plain frosted ones.
+
+Source: https://liquidglass.onemorethink.dev/docs/scroll-area
+
+# GlassResizablePanels
+
+> Panels side by side, or one over the other, with a line between them. Drag it by its small capsule of glass to give one more room; go past the least a panel can be, and it snaps shut.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+const mail = [
+  { from: 'Lena Fischer', about: 'Two more beds', at: '09:12', text: ['There will be six of us now, not four. Is there room for two more beds in the big room, or shall we take the one next to it as well?', 'We land at 14:20 and need no transfer.', 'Lena'] },
+  { from: 'Tariq Aziz', about: 'The invoice for May', at: '08:40', text: ['Could you send the invoice once more, with the name of the company on it? The address is the same.', 'Thank you, Tariq'] },
+  { from: 'Mei Chen', about: 'A late breakfast', at: 'Yesterday', text: ['Our train is only in at ten. Would there still be something to eat at eleven?', 'Mei'] },
+  { from: 'Mateo Rojas', about: 'Bicycles', at: 'Yesterday', text: ['Do you have bicycles, or is there somebody near the harbour who does?', 'Mateo'] },
+  { from: 'Nino Beridze', about: 'The key', at: 'Monday', text: ['I found the key of room 1 in my coat. It is in the post.', 'Sorry, Nino'] },
+]
+
+// Drag the line, or press Tab until it has the focus and use the arrow keys. The list stops at 160 px;
+// go on past half of that and it snaps shut, and opens again on the way back. A double press puts the
+// line back where it began.
+export default function Demo() {
+  const [at, setAt] = useState(0)
+  const letter = mail[at]
+  return (
+    <GlassResizablePanels className="h-80 max-w-2xl rounded-[20px] border border-black/10 bg-white text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassResizablePanel defaultSize={40} minSize="160px" maxSize={60} collapsible className="rounded-s-[19px] bg-neutral-50 dark:bg-white/4">
+        <GlassScrollArea aria-label="Mail" className="h-full" contentClassName="p-2">
+          <ul>
+            {mail.map(({ from, about, at: when }, i) => (
+              <li key={about}>
+                <button type="button" aria-current={i === at} onClick={() => setAt(i)} className="block w-full cursor-pointer rounded-xl px-3 py-2 text-start outline-none hover:bg-current/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-current:bg-current/8">
+                  <span className="flex gap-2">
+                    <span className="min-w-0 flex-1 truncate font-medium">{from}</span>
+                    <span className="text-[13px] text-neutral-600 dark:text-neutral-400">{when}</span>
+                  </span>
+                  <span className="block truncate text-neutral-600 dark:text-neutral-400">{about}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </GlassScrollArea>
+      </GlassResizablePanel>
+      <GlassResizableHandle label="Resize the list" />
+      <GlassResizablePanel minSize={30}>
+        <GlassScrollArea aria-label="Letter" className="h-full rounded-e-[19px]" contentClassName="px-5 py-4">
+          <h3 className="text-[17px] leading-6 font-semibold">{letter.about}</h3>
+          <p className="mt-0.5 text-neutral-600 dark:text-neutral-400">{letter.from}</p>
+          <div className="mt-4 flex max-w-prose flex-col gap-3">
+            {letter.text.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        </GlassScrollArea>
+      </GlassResizablePanel>
+    </GlassResizablePanels>
+  )
+}
+```
+
+**Use it for**
+
+- A list beside what is picked in it: mail, files, notes.
+- A tool where everybody wants another share of the screen: an editor, a map with its places.
+
+**Not for**
+
+- The navigation of an app: use Sidebar, which folds to its icons and is a sheet on a phone.
+- Two versions of one picture: use Compare Slider.
+- A phone: there is rarely room for two panels. Show one at a time.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/resizable-panels.json
+```
+
+> The behaviour (the drag, over iframes and text too, the limits, the keys and the ARIA) comes from UI SDK's Resizable, so Resizable Panels needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+
+<GlassResizablePanels storageKey="mail" className="h-96">
+  <GlassResizablePanel defaultSize="240px" minSize="180px" maxSize={40} collapsible>
+    <GlassScrollArea aria-label="Mail" className="h-full">…</GlassScrollArea>
+  </GlassResizablePanel>
+  <GlassResizableHandle label="Resize the list" />
+  <GlassResizablePanel minSize={30}>…</GlassResizablePanel>
+</GlassResizablePanels>
+```
+
+A size is a share of the whole (`30` is 30%) or has a unit (`"240px"`, `"16rem"`), which holds while the window changes. A panel without one takes what is left. The three parts are written one after another: a panel, a line, a panel. A `collapsible` panel dragged past half of its least size snaps shut in 250 ms, and opens again on the way back; what is in it keeps its width meanwhile, so nothing wraps anew. A double press puts a line back where it began. Each panel is a plain box: what is longer than it goes in a Scroll Area.
+
+## Examples
+
+### Panels in a panel, remembered
+
+```tsx
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+const days = [
+  { day: 'Friday', plan: 'Ferry at 09:10, lunch on the island' },
+  { day: 'Saturday', plan: 'Market, then the old harbour' },
+  { day: 'Sunday', plan: 'Nothing before eleven' },
+  { day: 'Monday', plan: 'Bus to the airport at 14:30' },
+]
+const notes = ['Bring cash: the small boats take no cards.', 'The bakery behind the mosque opens at six.', 'Ask Elif for the key of the boathouse.', 'Umbrella. It rained every June so far.']
+
+const heading = 'text-[13px] font-medium text-neutral-600 dark:text-neutral-400'
+
+// Panels in a panel: a column beside two that lie one over the other. Take hold where the two lines meet,
+// and both move. The sizes are remembered (`storageKey`): move the lines and load the page again.
+export default function Demo() {
+  return (
+    <GlassResizablePanels storageKey="trip-panels" className="h-96 max-w-2xl rounded-[20px] border border-black/10 bg-white text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassResizablePanel defaultSize={34} minSize={24} maxSize={60}>
+        <GlassScrollArea aria-label="Days" className="h-full rounded-s-[19px]" contentClassName="flex flex-col gap-4 p-4">
+          <h3 className={heading}>Days</h3>
+          {days.map(({ day, plan }) => (
+            <div key={day}>
+              <p className="font-medium">{day}</p>
+              <p className="text-neutral-600 dark:text-neutral-400">{plan}</p>
+            </div>
+          ))}
+        </GlassScrollArea>
+      </GlassResizablePanel>
+      <GlassResizableHandle label="Resize the days" />
+      <GlassResizablePanel>
+        <GlassResizablePanels orientation="vertical" storageKey="trip-panels-side">
+          <GlassResizablePanel defaultSize={58} minSize={30} className="relative rounded-se-[19px] bg-[#bfe0ea] dark:bg-[#23414d]">
+            {/* (Flat shapes where you would have a map.) */}
+            <svg role="img" aria-label="A map of the islands" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" className="size-full rounded-[inherit]">
+              <path className="fill-[#e9e2c8] dark:fill-[#4a4a3a]" d="M0 0h52c4 8-6 13-16 14S14 26 0 24zM70 34c8-6 24-4 26 4s-10 13-20 12-14-10-6-16zM24 52c6-4 16-2 17 4s-8 9-14 8-9-8-3-12z" />
+              <path className="fill-[#a9c48f] dark:fill-[#3c5a3a]" d="M6 4h22c2 5-4 8-10 8S5 10 6 4zm72 32c5-2 11 0 11 4s-7 6-11 5-5-7 0-9z" />
+              <path className="fill-none stroke-[#1e6ef4] dark:stroke-[#7fb0ff]" strokeWidth="1.200" strokeDasharray="3 2.500" d="M34 13c8 12 24 14 36 24M34 13c-6 14-8 26-2 38" />
+              <g className="fill-[#1e6ef4] dark:fill-[#7fb0ff]">
+                <circle cx="34" cy="13" r="2" />
+                <circle cx="71" cy="38" r="2" />
+                <circle cx="32" cy="51" r="2" />
+              </g>
+            </svg>
+          </GlassResizablePanel>
+          <GlassResizableHandle label="Resize the map" />
+          <GlassResizablePanel minSize={20}>
+            <GlassScrollArea aria-label="Notes" className="h-full rounded-ee-[19px]" contentClassName="flex flex-col gap-2 p-4">
+              <h3 className={heading}>Notes</h3>
+              {notes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+            </GlassScrollArea>
+          </GlassResizablePanel>
+        </GlassResizablePanels>
+      </GlassResizablePanel>
+    </GlassResizablePanels>
+  )
+}
+```
+
+A panel can hold panels of its own, with `orientation="vertical"` for one over the other. Where two lines meet, both are taken hold of. With `storageKey` the sizes are kept in the browser, and on the next visit they are there from the first paint.
+
+### Shut to a rail
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar03Icon, InboxIcon, Invoice01Icon, SidebarLeftIcon, UserGroupIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels, createResizableController } from '@/components/liquid-glass/glass-resizable-panels'
+
+const pages = [
+  { name: 'Inbox', icon: InboxIcon },
+  { name: 'Calendar', icon: Calendar03Icon },
+  { name: 'Guests', icon: UserGroupIcon },
+  { name: 'Invoices', icon: Invoice01Icon },
+]
+
+// Shut, this panel keeps 56 px (`collapsedSize`), and what is in it follows `data-collapsed`: the names
+// go and the icons stay. The button does it from elsewhere, through a controller. The line itself has no
+// capsule here (`grabber={false}`), and is taken hold of just the same.
+export default function Demo() {
+  const [panels] = useState(createResizableController)
+  return (
+    <GlassResizablePanels controller={panels} className="h-72 max-w-xl rounded-[20px] border border-black/10 bg-white text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassResizablePanel id="harbour-pages" defaultSize="184px" minSize="144px" maxSize={50} collapsible collapsedSize="56px" className="p-2">
+        <nav aria-label="Pages">
+          {pages.map(({ name, icon }, i) => (
+            <a key={name} href="#harbour" aria-current={i === 0 ? 'page' : undefined} onClick={(event) => event.preventDefault()} className="flex h-10 items-center gap-3 rounded-xl ps-[11px] font-medium outline-none hover:bg-current/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/8">
+              <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
+              <span className="truncate transition-opacity duration-150 in-data-collapsed:opacity-0">{name}</span>
+            </a>
+          ))}
+        </nav>
+      </GlassResizablePanel>
+      <GlassResizableHandle label="Resize the pages" grabber={false} />
+      <GlassResizablePanel className="flex flex-col items-start gap-4 p-4">
+        <GlassButton size="sm" className="w-8 px-0!" aria-label="Fold the pages" onClick={() => panels.collapse('harbour-pages') || panels.expand('harbour-pages')}>
+          <HugeiconsIcon icon={SidebarLeftIcon} />
+        </GlassButton>
+        <div>
+          <h3 className="text-[17px] leading-6 font-semibold">Inbox</h3>
+          <p className="mt-1 text-neutral-600 dark:text-neutral-400">Four letters since this morning.</p>
+        </div>
+      </GlassResizablePanel>
+    </GlassResizablePanels>
+  )
+}
+```
+
+`collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassResizablePanels orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or one over the other. The second needs a height. |
+| `GlassResizablePanels storageKey` | `string` | — | Keeps the sizes in the browser under this name, as they are left. Another key has sizes of its own. |
+| `GlassResizablePanels layout / defaultLayout` | `number[]` | — | The sizes in percent, in order: yours to keep, or those it begins with. |
+| `GlassResizablePanels onLayoutChange / onLayoutCommit` | `(layout: number[], details) => void` | — | Runs all the while the sizes change; and once, when they are left. |
+| `GlassResizablePanels …` | `UI SDK Resizable` | — | `disabled`, `step` and `largeStep` for the arrow keys (1% and 10%), `controller`. |
+| `GlassResizablePanels className` | `string` | — | On the whole of it: its size (`h-96`). It fills its place by default. |
+| `GlassResizablePanel defaultSize / minSize / maxSize` | `number \| '240px' \| '16rem'` | — | Where it begins, its least and its most. |
+| `GlassResizablePanel collapsible` | `boolean` | `false` | It can be shut: dragged past half of its least size, or with Enter on its line. |
+| `GlassResizablePanel collapsedSize` | `number \| '56px'` | `0` | What is left of it when it is shut. |
+| `GlassResizablePanel className` | `string` | — | On the box inside a panel: its room (`p-4`), its colour. |
+| `GlassResizableHandle label` | `string` | `'Resize'` | What a screen reader says for the line. Write it in the page's language. |
+| `GlassResizableHandle grabber` | `boolean` | `true` | The capsule of glass on the line. Without it the line is taken hold of just the same. |
+| `GlassResizableHandle disabled` | `boolean` | `false` | This line stays where it is. |
+
+## Accessibility
+
+- Each line is a `separator` with a value, its least and its most, and a stop for Tab. Give each a `label` that says which panel it is about.
+- The arrow keys move it, with Shift ten times as far; Home and End go to its ends, and Enter shuts and opens a panel that can be shut.
+- It can be taken hold of 10 px wide with a mouse and 24 with a finger. Escape during a drag puts it back.
+- Nothing in a panel that is shut to nothing can be reached.
+- With reduced motion a panel is shut or open at once. Without WebGL2 the capsule is a plain one.
+
+Source: https://liquidglass.onemorethink.dev/docs/resizable-panels
+
+# GlassAspectRatio
+
+> A frame that keeps its shape for a picture, a video or a map, before that is there too, so the page never jumps. It can have a caption at its foot, on a strip of frosted glass.
+
+```tsx
+import { GlassAspectRatio, GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+
+/** A flat picture where you would have a photo. */
+const bay = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1100" viewBox="0 0 200 110"><path fill="#f6b38b" d="M0 0h200v110H0z"/><path fill="#f9cba0" d="M0 32h200v38H0z"/><circle cx="146" cy="38" r="13" fill="#fff1c9"/><path fill="#b0607a" d="m0 62 32-24 22 16 26-23 38 32 28-14 54 21v20H0z"/><path fill="#2f6f8f" d="M0 70h200v40H0z"/><path fill="#3f86a6" d="M0 78h200v4H0zm0 14h200v4H0z"/><path fill="#fff1c9" d="M128 74h36v2h-36zm6 6h24v2h-24zm-4 7h32v2h-32z"/><path fill="#fdf6ea" d="M72 48v34h22c-2-15-10-28-22-34zm-3 8v26H54c1-11 7-21 15-26z"/><path fill="#c8402f" d="M50 85h50c-3 7-8 9-13 9H61c-6 0-10-4-11-9z"/></svg>',
+)}`
+
+// The frame has its shape before the picture is there, so nothing under it moves when it comes; until
+// then the picture's main colour holds its place. The caption lies on frosted glass, 8 px in from the
+// edge, with corners that run along the frame's.
+export default function Demo() {
+  return (
+    <GlassAspectRatio ratio={3 / 2} caption="The last evening, from the pier at Batumi." className="max-w-md">
+      <GlassImage src={bay} alt="A boat with white sails in a bay, the sun low behind the hills" placeholder="#f6b38b" />
+    </GlassAspectRatio>
+  )
+}
+```
+
+**Use it for**
+
+- A picture, a video or an embedded map whose shape is known and which comes later than the page.
+- Pictures of many shapes that have to stand in one row: `fit` and `position` say what is cut.
+
+**Not for**
+
+- A picture to be opened and looked at closely: use Lightbox.
+- Before and after: use Compare Slider.
+- Somebody's face: use Avatar.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/aspect-ratio.json
+```
+
+## Usage
+
+```tsx
+import { GlassAspectRatio, GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+
+<GlassAspectRatio ratio={3 / 2} caption="The last evening, from the pier.">
+  <GlassImage src="/bay.jpg" alt="A boat in a bay" placeholder="#f6b38b" />
+</GlassAspectRatio>
+
+// Any one element fills it:
+<GlassAspectRatio ratio={16 / 9}>
+  <iframe title="Where we are" src="https://…" />
+</GlassAspectRatio>
+```
+
+The frame is as wide as its place and `ratio` gives the height. Its one child fills it: an `<img>`, a `<video>`, an `<iframe>`, your router's image, or `GlassImage`, which also does the waiting. `className` can bring a width, corners, or a shape for each size of the page (`aspect-square sm:aspect-video`), which then takes the place of `ratio`. The caption is a glass of its own: right for a picture or two, not for a wall of them.
+
+## Examples
+
+### While it loads
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassAspectRatio, GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+
+/** The same flat picture, as large as a photo and as the 24 px copy a server would send with the page. */
+const pass = (width: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${(width * 2) / 3}" viewBox="0 0 180 120"><path fill="#bfe0ea" d="M0 0h180v120H0z"/><circle cx="142" cy="28" r="11" fill="#fff4d2"/><path fill="#8fb3c4" d="m0 74 34-38 24 24 30-42 38 46 22-18 32 30v44H0z"/><path fill="#fff" d="m34 36 10 10-7 2-5-4-6 5-4-1zM88 18l14 17-9-2-6 5-7-6-5 4z"/><path fill="#5d8a6b" d="M0 84c30-14 62-8 90 0s60 8 90-4v40H0z"/><path fill="#41684f" d="M0 98c40-8 80 2 110 6s50 0 70-6v22H0z"/></svg>`,
+  )}`
+
+const waits = [
+  { name: 'A skeleton' },
+  { name: 'Its main colour', placeholder: '#8fb3c4' },
+  { name: 'A tiny copy, out of focus', placeholder: pass(24) },
+  { name: 'One that never comes', placeholder: '#8fb3c4', lost: true },
+]
+
+// What holds the place while a picture is on its way. Press the button to wait for them again: each
+// fades in over what waited, and nothing on the page moves. The last one says that it did not come.
+export default function Demo() {
+  const [here, setHere] = useState(true)
+  useEffect(() => {
+    if (here) return
+    const timer = setTimeout(() => setHere(true), 1800)
+    return () => clearTimeout(timer)
+  }, [here])
+  return (
+    <div className="flex w-full max-w-lg flex-col items-center gap-6 text-sm leading-5 text-neutral-900 dark:text-white">
+      <ul className="grid w-full grid-cols-2 gap-x-4 gap-y-5">
+        {waits.map(({ name, placeholder, lost }) => (
+          <li key={name}>
+            <GlassAspectRatio ratio={3 / 2} className="rounded-2xl">
+              <GlassImage src={here ? (lost ? 'data:image/png,lost' : pass(1800)) : undefined} alt="A road over a mountain pass" placeholder={placeholder} />
+            </GlassAspectRatio>
+            <p className="mt-2 px-1 text-neutral-600 dark:text-neutral-400">{name}</p>
+          </li>
+        ))}
+      </ul>
+      <GlassButton size="sm" disabled={!here} onClick={() => setHere(false)}>
+        Load again
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+`placeholder` is what waits: a colour, or the address of a tiny copy of the picture, which is shown out of focus. Without one it is a Skeleton. The picture fades in over that in 300 ms, and one that was there already does not. One that does not come says so and shows its `alt`. Leave `src` out while you do not know it yet.
+
+### One picture, three frames
+
+```tsx
+import { GlassAspectRatio } from '@/components/liquid-glass/glass-aspect-ratio'
+
+/** A flat picture where you would have a photo: a lighthouse, at the right of a wide one. */
+const coast = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 180 120"><path fill="#f7c59f" d="M0 0h180v120H0z"/><path fill="#fbe0c3" d="M0 44h180v30H0z"/><path fill="#2f6f8f" d="M0 80h180v40H0z"/><path fill="#4487a5" d="M0 87h180v3H0zm0 12h180v3H0z"/><path fill="#fdf6ea" d="M30 58v24h16c-1-11-7-20-16-24zm-3 6v18H17c1-8 5-15 10-18z"/><path fill="#8a2f38" d="M14 84h36c-2 5-6 7-10 7H22c-4 0-7-3-8-7z"/><path fill="#4b3b47" d="M100 120c2-20 12-32 30-32s30 14 34 32z"/><path fill="#fff" d="M123 32h14l6 58h-26z"/><path fill="#c8402f" d="M121.700 46h16.600l1.300 13h-19.200zM119 72h22l1.400 14h-24.800z"/><path fill="#2b2b33" d="M120 28h20v5h-20z"/><path fill="#fff4d2" d="M125 18h10v10h-10z"/><path fill="#c8402f" d="m123 18 7-8 7 8z"/></svg>',
+)}`
+
+const shapes = [
+  { ratio: 1, position: '78% 50%', says: '1, at 78%' },
+  { ratio: '4 / 5', position: '0% 50%', says: '4 / 5, at 0%' },
+  { ratio: 1, fit: 'contain', says: '1, contain' },
+] as const
+
+// One picture in three frames. `position` says which part of it stays in sight where the frame is
+// narrower, and `fit="contain"` shows all of it. The child is a plain `<img>` here: any element fills
+// the frame, a `<video>` or an `<iframe>` too.
+export default function Demo() {
+  return (
+    <ul className="grid w-full max-w-xl grid-cols-3 items-start gap-3 text-[13px] leading-[18px] sm:gap-5">
+      {shapes.map(({ says, ...frame }) => (
+        <li key={says}>
+          <GlassAspectRatio {...frame} className="rounded-2xl">
+            <img src={coast} alt="A lighthouse on a rock, and a boat" />
+          </GlassAspectRatio>
+          <p className="mt-2 px-1 text-neutral-600 dark:text-neutral-400">{says}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+`position` is the part that stays in sight when a frame is narrower than its picture; `fit="contain"` shows all of it, with a quiet ground on both sides.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassAspectRatio ratio` | `number \| string` | `16 / 9` | The width for each 1 of height: `3 / 2`, `1`, or as CSS writes it (`"4 / 5"`). |
+| `GlassAspectRatio fit` | `'cover' \| 'contain'` | `'cover'` | Cuts what is over, or shows all of it. |
+| `GlassAspectRatio position` | `string` | `'center'` | Which part stays in sight, as CSS writes `object-position`. |
+| `GlassAspectRatio caption` | `ReactNode` | — | Words at the foot, on a strip of frosted glass. The frame is then a `figure`. |
+| `GlassAspectRatio className` | `string` | — | Its width, its corners (`rounded-3xl` by default), or a shape for each size of the page. |
+| `GlassImage src / alt` | `string` | — | The picture, and what it shows. `alt` is always given; `""` for one that says nothing. |
+| `GlassImage placeholder` | `string` | — | What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton. |
+| `GlassImage errorLabel` | `string` | `'Not loaded'` | What is said when it does not come. Write it in the page's language. |
+| `GlassImage className` | `string` | — | On its box: its size and its corners, where it stands without a frame. |
+| `GlassImage …` | `img props` | — | `srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` and the rest go to the `<img>`. |
+
+## Accessibility
+
+- A picture that has not come, or never does, keeps its `alt`. What waits for it is not read out.
+- With a caption it is a `figure` with a `figcaption`. The caption adds to the `alt`; do not say the same twice.
+- Without a script the picture is simply there. Nothing travels, so with reduced motion it is the same; without WebGL2 the strip is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/aspect-ratio
+
 # GlassKbd
 
 > The keys to press, drawn as the caps they are on, with the signs of the visitor's own keyboard. A cap can go down while the real key is held.
@@ -18252,6 +18856,200 @@ Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a
 - With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
 
 Source: https://liquidglass.onemorethink.dev/docs/accordion
+
+# GlassCollapsible
+
+> One part of a page that is shown or put away. Press its row, and what is under it opens to its own height; press again, and it is gone. A long text can be cut after a few lines, with a button for the rest.
+
+```tsx
+import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
+import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
+
+const costs = [
+  { what: '3 nights at €120', price: '€360' },
+  { what: 'Cleaning', price: '€45' },
+  { what: 'City tax, 2 guests', price: '€15' },
+]
+
+// Press the row: the chevron turns and what the price is made of folds away; press it again, and the
+// panel grows by what is in it, no more. The browser's own find (⌘F) opens it too: look for
+// "Cleaning" while it is shut.
+export default function Demo() {
+  return (
+    <div className="h-72 w-full max-w-sm">
+      <div className="rounded-[20px] border border-black/10 bg-white p-2 text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+        <div className="px-3 pt-2 pb-3">
+          <p className="text-[17px] leading-6 font-semibold">Harbour House</p>
+          <p className="mt-0.5 text-neutral-600 dark:text-neutral-400">12 to 15 June, 2 guests</p>
+        </div>
+        <GlassCollapsible defaultOpen>
+          <GlassCollapsibleTrigger className="tabular-nums">€420 in all</GlassCollapsibleTrigger>
+          <GlassCollapsibleContent>
+            <dl className="flex flex-col gap-2 tabular-nums">
+              {costs.map(({ what, price }) => (
+                <div key={what} className="flex justify-between gap-4">
+                  <dt className="text-neutral-600 dark:text-neutral-400">{what}</dt>
+                  <dd>{price}</dd>
+                </div>
+              ))}
+            </dl>
+          </GlassCollapsibleContent>
+        </GlassCollapsible>
+        <GlassSeparator className="mx-3 my-2" />
+        <p className="px-3 pt-1 pb-2 text-neutral-600 dark:text-neutral-400">Free to cancel until 5 June.</p>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Details that some people want and most do not: what a price is made of, the settings few change.
+- The rest of a list that begins with its first few.
+- A long text among other things, such as a review or a description: `GlassReadMore`.
+
+**Not for**
+
+- Several that belong together, such as questions and answers: use Accordion, a set in glass.
+- Things inside things, to any depth: use Tree View.
+- What everybody has to read: leave it on the page.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/collapsible.json
+```
+
+> The behaviour (what is open, the keys, the ARIA and find in page) comes from UI SDK's Collapsible, so Collapsible needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger, GlassReadMore } from '@/components/liquid-glass/glass-collapsible'
+
+<GlassCollapsible>
+  <GlassCollapsibleTrigger>€420 in all</GlassCollapsibleTrigger>
+  <GlassCollapsibleContent>3 nights at €120, cleaning €45, city tax €15.</GlassCollapsibleContent>
+</GlassCollapsible>
+
+<GlassReadMore lines={4} className="text-sm leading-6">{review}</GlassReadMore>
+```
+
+It opens in 250 ms and folds in 200, on the curve of Alert and Tree View, and its words have faded before it is shut. Pressed again on the way, it turns round from where it is. It is plain and takes the colour of the text around it, so it is right on the page, on a panel and on glass. Put away, it is still in the page: the browser's own find opens it where it holds the word.
+
+## Examples
+
+### Read more
+
+```tsx
+import { GlassReadMore } from '@/components/liquid-glass/glass-collapsible'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+
+const reviews = [
+  {
+    name: 'Tariq Aziz',
+    stay: 'Stayed in May',
+    text: 'We came for two nights and stayed for five. The rooms look over the harbour, and from six in the morning you can watch the boats come in with the night’s catch. Breakfast is on the roof when the wind allows it: bread from the corner, white cheese, and tomatoes that taste of something. The stairs are steep and there is no lift, so pack light or ask Ines at the desk, who will carry more than you can. If you sleep lightly, take a room at the back.',
+  },
+  { name: 'Mei Chen', stay: 'Stayed in April', text: 'Quiet, clean, and five minutes from the ferry. We would come back.' },
+]
+
+// The first review is cut after three lines, the last of them fading out; the button opens it to its
+// whole length, and puts it away again. The second is short, so it has no button.
+export default function Demo() {
+  return (
+    <ul className="flex w-full max-w-md flex-col gap-7 text-neutral-900 dark:text-white">
+      {reviews.map(({ name, stay, text }) => (
+        <li key={name} className="flex flex-col gap-3">
+          <div className="flex items-center gap-3 text-sm leading-5">
+            <GlassAvatar name={name} aria-hidden />
+            <div>
+              <p className="font-medium">{name}</p>
+              <p className="text-neutral-600 dark:text-neutral-400">{stay}</p>
+            </div>
+          </div>
+          <GlassReadMore lines={3} className="text-[15px] leading-6">
+            {text}
+          </GlassReadMore>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+`GlassReadMore` cuts a text after `lines` lines and lets the last of them fade. They are lines of its own text, so give the size of the text to it. A text with no more than one line over that is simply shown. If Tab or the browser's find comes to something in what is cut, all of it opens.
+
+### With a button of yours
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FerryBoatIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
+
+const boats = [
+  { at: '09:10', to: 'Büyükada' },
+  { at: '10:40', to: 'Heybeliada' },
+  { at: '12:05', to: 'Büyükada' },
+  { at: '14:30', to: 'Burgazada' },
+  { at: '17:15', to: 'Kınalıada' },
+]
+
+const Boat = ({ at, to }: { at: string; to: string }) => (
+  <li className="flex h-11 items-center gap-3 px-3">
+    <HugeiconsIcon icon={FerryBoatIcon} size={18} className="opacity-60" />
+    <span className="font-medium">{to}</span>
+    <span className="ms-auto text-neutral-600 tabular-nums dark:text-neutral-400">{at}</span>
+  </li>
+)
+
+// The trigger can be a button of yours (`asChild`), and stand after what it shows. `open` is kept here,
+// so that the button can say what it does next. The glass goes with the edge that pushes it down.
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <GlassCollapsible open={open} onOpenChange={setOpen} className="flex h-72 w-full max-w-sm flex-col text-sm text-neutral-900 dark:text-white">
+      <ul>{boats.slice(0, 2).map((boat) => <Boat key={boat.at} {...boat} />)}</ul>
+      <GlassCollapsibleContent className="p-0">
+        <ul>{boats.slice(2).map((boat) => <Boat key={boat.at} {...boat} />)}</ul>
+      </GlassCollapsibleContent>
+      <GlassCollapsibleTrigger asChild>
+        <GlassButton size="sm" className="mt-3 self-center">
+          {open ? 'Fewer boats' : 'All of today'}
+        </GlassButton>
+      </GlassCollapsibleTrigger>
+    </GlassCollapsible>
+  )
+}
+```
+
+`asChild` puts the trigger on an element of yours, which can also stand after what it shows. It has `data-open` while that is open. The glass that is pushed down goes with the edge that pushes it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassCollapsible open / defaultOpen / onOpenChange` | `boolean / boolean / (open, details) => void` | — | Whether it is open, when that is yours to keep, or at first; and the change, with its reason. |
+| `GlassCollapsible disabled` | `boolean` | `false` | The row does nothing and its words are dim. It can still be reached. |
+| `GlassCollapsible …` | `UI SDK Collapsible` | — | `onOpenChangeComplete`, and `controller` from `createCollapsibleController()`, which opens it from anywhere. |
+| `GlassCollapsibleTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of the row with its chevron. |
+| `GlassCollapsibleContent className` | `string` | — | On the box inside: any `p-*` replaces its room, which lines its words up with the row's. |
+| `GlassCollapsibleContent hiddenUntilFound` | `boolean` | `true` | Put away, it stays in the page for the browser's find. With `false` it leaves the page. |
+| `GlassReadMore lines` | `number` | `3` | How many lines show before the rest is asked for. |
+| `GlassReadMore open / defaultOpen / onOpenChange` | `boolean / boolean / (open) => void` | — | Whether all of it shows, yours or its own. |
+| `GlassReadMore moreLabel / lessLabel` | `string` | `'Read more' / 'Show less'` | What its button says. Write it in the page's language. |
+| `GlassReadMore className` | `string` | — | On the whole of it: the size of its text, in which the lines are counted, and its width. |
+
+## Accessibility
+
+- The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. On a phone it is 44 px tall.
+- What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.
+- A screen reader reads all of a text in `GlassReadMore`, cut or not.
+- With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.
+
+Source: https://liquidglass.onemorethink.dev/docs/collapsible
 
 # GlassToaster
 
