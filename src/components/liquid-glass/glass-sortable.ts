@@ -87,6 +87,8 @@ type Hand = {
   pointer: Point
   grab: Point
   went: boolean
+  /** Where the pointer took it. */
+  taken: Point
   /** Where the face is in the window, as last written, and its speed there (px/s). */
   at: Point
   speed: Point
@@ -97,8 +99,8 @@ type Hand = {
   tilt: Spring
   /** Let go in a new place: the timer until the rows have to be in their new order. */
   waits: number
-  /** What scrolls around it, and whether that goes by steps (a box that snaps). */
-  scrollers: { box: HTMLElement; steps: boolean }[]
+  /** What scrolls around it, whether that goes by steps (a box that snaps), and how deep in its first and its last edge the pointer has been all along (px): from there on they pull. */
+  scrollers: { box: HTMLElement; steps: boolean; deep: Record<'x' | 'y', [number, number]> }[]
 }
 
 export type Sortable = {
@@ -305,7 +307,8 @@ export function createSortable(does: () => SortableDoes): Sortable {
 
   /** What scrolls around a list is scrolled from here now. (Told not to hold on to a row of its own choice, as Firefox does while rows pass each other.) */
   const lead = (h: Hand, list: List) => {
-    h.scrollers = scrollersOf(list.el).map((box) => ({ box, steps: getComputedStyle(box).scrollSnapType !== 'none' }))
+    const was = h.scrollers
+    h.scrollers = scrollersOf(list.el).map((box) => was.find((one) => one.box === box) ?? { box, steps: getComputedStyle(box).scrollSnapType !== 'none', deep: { x: [Infinity, Infinity], y: [Infinity, Infinity] } })
     for (const { box } of h.scrollers) {
       calmed.add(box)
       box.style.overflowAnchor = 'none'
@@ -411,7 +414,17 @@ export function createSortable(does: () => SortableDoes): Sortable {
     return layout === 'vertical' ? { x: lane.x, y: band(y, r.top, r.bottom - h.size.h) } : { x: band(x, r.left, r.right - h.size.w), y: lane.y }
   }
 
-  /** Scrolls what the pointer is at the edge of: the innermost box that still can, each way. */
+  /** How far there is to go until the rest of the lists is in sight, that way (px). */
+  const unseen = (axis: 'x' | 'y', way: number, from: number, to: number) => {
+    const all = [...lists.values()].map((list) => list.el.getBoundingClientRect())
+    return way < 0 ? from - Math.min(...all.map((r) => (axis === 'x' ? r.left : r.top))) : Math.max(...all.map((r) => (axis === 'x' ? r.right : r.bottom))) - to
+  }
+
+  /**
+   * Scrolls what the pointer is at the edge of: the innermost box that still can, each way. An edge
+   * pulls from where the hand took the row: one that lies there can be carried sideways, and nothing
+   * runs away under it. And what is around the lists only brings the rest of them into sight.
+   */
   const scroll = (h: Hand, dt: number) => {
     if (!h.went) return false
     const { layout } = h.list.how()
@@ -419,28 +432,37 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const open = { x: free || layout === 'horizontal', y: free || layout === 'vertical' }
     let scrolled = false
     let pulled = false
-    for (const { box, steps } of h.scrollers) {
+    for (const { box, steps, deep } of h.scrollers) {
       const page = box === document.scrollingElement
       const r = box.getBoundingClientRect()
-      const way = {
-        x: open.x ? pull(h.pointer.x, page ? 0 : Math.max(0, r.left), page ? innerWidth : Math.min(innerWidth, r.right)) : 0,
-        y: open.y ? pull(h.pointer.y, page ? 0 : Math.max(0, r.top), page ? innerHeight : Math.min(innerHeight, r.bottom)) : 0,
-      }
-      for (const [axis, side, most] of [['x', 'scrollLeft', box.scrollWidth - box.clientWidth], ['y', 'scrollTop', box.scrollHeight - box.clientHeight]] as const) {
-        if (!way[axis] || most < 1) continue
+      for (const [axis, side, near, far, size, most] of [
+        ['x', 'scrollLeft', r.left, r.right, innerWidth, box.scrollWidth - box.clientWidth],
+        ['y', 'scrollTop', r.top, r.bottom, innerHeight, box.scrollHeight - box.clientHeight],
+      ] as const) {
+        const [from, to] = page ? [0, size] : [Math.max(0, near), Math.min(size, far)]
+        // (Not in the window: nothing of it can be pointed at.)
+        if (to <= from) continue
+        const [at, taken, ends] = [h.pointer[axis], h.taken[axis], deep[axis]]
+        const edge = Math.min(SCROLL.edge, (to - from) / 4)
+        ends[0] = Math.min(ends[0], Math.max(0, from + edge - Math.max(at, taken)))
+        ends[1] = Math.min(ends[1], Math.max(0, Math.min(at, taken) - to + edge))
+        const way = open[axis] ? pull(at, from - ends[0], to + ends[1]) : 0
+        if (!way || most < 1) continue
+        // (A board of lists has room of its own past the last of them, which comes along.)
+        if (box !== h.list.el && unseen(axis, way, from, to) <= (page ? 0 : -SCROLL.edge)) continue
         if (steps) {
           // (The browser finds the place it snaps to.)
           const now = performance.now()
           turn ||= now + STEP.first
           if (now >= turn) {
-            box.scrollBy({ [axis === 'x' ? 'left' : 'top']: Math.sign(way[axis]) * 0.8 * (axis === 'x' ? box.clientWidth : box.clientHeight), behavior: still() ? 'instant' : 'smooth' })
+            box.scrollBy({ [axis === 'x' ? 'left' : 'top']: Math.sign(way) * 0.8 * (axis === 'x' ? box.clientWidth : box.clientHeight), behavior: still() ? 'instant' : 'smooth' })
             turn = now + STEP.next
           }
           open[axis] = false
           pulled = scrolled = true
           continue
         }
-        carry[axis] += way[axis] * SCROLL.speed * dt
+        carry[axis] += way * SCROLL.speed * dt
         const by = Math.trunc(carry[axis])
         const was = box[side]
         // (Whole px: a browser may drop the rest. And at once: the page may be told to scroll smoothly.)
@@ -539,7 +561,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const from = list.rows.indexOf(row)
     const at = { x: r.left, y: r.top }
     const size = { w: r.width, h: r.height }
-    hand = { value: row.dataset.sortableRow as string, row, face, home: list, from, list, index: from, stand: null, size, k: list.k, by, led: by === 'keys', pointer, grab: { x: pointer.x - r.left, y: pointer.y - r.top }, went: false, at, speed: { x: 0, y: 0 }, off: slide(), lift: spring(), tilt: spring(), waits: 0, scrollers: [] }
+    hand = { value: row.dataset.sortableRow as string, row, face, home: list, from, list, index: from, stand: null, size, k: list.k, by, led: by === 'keys', pointer, grab: { x: pointer.x - r.left, y: pointer.y - r.top }, went: false, taken: pointer, at, speed: { x: 0, y: 0 }, off: slide(), lift: spring(), tilt: spring(), waits: 0, scrollers: [] }
     lead(hand, list)
     keep(hand, true)
     arrange(list)

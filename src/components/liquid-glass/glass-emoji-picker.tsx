@@ -632,7 +632,10 @@ function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageK
               <span className="text-[28px] leading-none" style={{ fontFamily: FONT }}>
                 {shown(pointed, tone)}
               </span>
-              <span className="line-clamp-2 min-w-0 first-letter:uppercase">{pointed.name}</span>
+              <span className="line-clamp-2 min-w-0">
+                {/* (Safari finds no first letter in the box that cuts the lines, only in one inside it.) */}
+                <span className="block first-letter:uppercase">{pointed.name}</span>
+              </span>
             </>
           ) : (
             <span className={QUIET_ON_GLASS}>{labels.hint}</span>

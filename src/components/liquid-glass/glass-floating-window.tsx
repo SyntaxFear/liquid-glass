@@ -732,7 +732,8 @@ function Pane({
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            <div className={`min-h-full ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
+            {/* (Cut here too: the glass of a control reaches past the control, and there would be bars to scroll to it.) */}
+            <div className={`min-h-full overflow-clip ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
           </div>
         </div>
         <button

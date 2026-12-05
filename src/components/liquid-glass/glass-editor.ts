@@ -1117,6 +1117,9 @@ export function createEditor(first: string, options: Options) {
       },
       blur: () => {
         pressed = false
+        // (Its place is kept here. Left on the page, Safari has the caret blink on in a field that no longer has the focus.)
+        const now = document.getSelection()
+        if (document.activeElement !== element && now?.isCollapsed && element.contains(now.anchorNode)) now.removeAllRanges()
         tell()
       },
     }

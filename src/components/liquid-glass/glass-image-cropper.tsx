@@ -564,6 +564,15 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
     finish()
   }
   const byKey = () => void delete frame.dataset.hand
+  // Safari on a Mac tells of a trackpad's pinch in events of its own (and would zoom the page): here it is the wheel, as in other browsers. (On a phone they come with the fingers, which are heard already.)
+  let pinched = 1
+  const pinch = (event: Event) => {
+    event.preventDefault()
+    const { scale, clientX, clientY } = event as UIEvent & { scale: number; clientX: number; clientY: number }
+    if (event.type === 'gesturechange' && !fingers.size) stage.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 * Math.log(scale / pinched), ctrlKey: true, clientX, clientY, bubbles: true, cancelable: true }))
+    pinched = scale
+  }
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) stage.addEventListener(type, pinch)
   stage.addEventListener('keydown', byKey)
   stage.addEventListener('pointermove', move)
   stage.addEventListener('pointerup', up)
@@ -607,6 +616,7 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
       size.disconnect()
       inSight.disconnect()
       document.removeEventListener('keydown', escape, true)
+      for (const type of ['gesturestart', 'gesturechange', 'gestureend']) stage.removeEventListener(type, pinch)
       stage.removeEventListener('keydown', byKey)
       stage.removeEventListener('pointermove', move)
       stage.removeEventListener('pointerup', up)

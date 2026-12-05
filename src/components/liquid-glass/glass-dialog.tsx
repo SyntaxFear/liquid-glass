@@ -37,7 +37,7 @@
 
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogProps } from '@ui-sdk/react/dialog'
-import { Children, createContext, useContext, useMemo, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
@@ -145,6 +145,41 @@ export function usePaneGlass(optics?: GlassOptics) {
 export const PANE_GLASS = { tint: TINT, blur: BLUR, dim: DIM }
 export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']>) => `${ACTION} ${LOOK[variant]}`
 
+/** The button that was pressed last, where the press gave the focus to what is around it (the page, a pane) and not to the button. Heard once for all dialogs: the page takes the same listener only once. */
+let pressed: HTMLElement | null = null
+const press = ({ target }: Event) => {
+  const button = target instanceof Element ? target.closest<HTMLElement>('button,a[href],[role=button]') : null
+  const now = document.activeElement
+  pressed = now !== button && now?.contains(button) ? button : null
+}
+const taken = () => {
+  pressed = null
+}
+
+/**
+ * Gives the focus back in Safari. UI SDK gives it back to the trigger, or to what had it; but a
+ * dialog that your own `open` or a controller opens has no trigger, and Safari gives a button that
+ * is pressed no focus. Then it goes back to that button, as in every other browser. For the content
+ * of every dialog of the kit: `seen` hears the focus come in.
+ */
+export function useOpener() {
+  const from = useRef<{ pane?: Element; button: HTMLElement | null }>({ button: null })
+  useEffect(() => {
+    addEventListener('click', press, true)
+    addEventListener('focusin', taken)
+  }, [])
+  return useMemo(
+    () => ({
+      finalFocus: () => from.current.button,
+      seen: ({ currentTarget: pane }: FocusEvent<HTMLElement>) => {
+        const button = pressed && !pane.contains(pressed) ? pressed : null
+        if (button || from.current.pane !== pane) from.current = { pane, button }
+      },
+    }),
+    [],
+  )
+}
+
 /** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
 const DIALOG = { Trigger: DialogTrigger, Backdrop: DialogBackdrop, Content: DialogContent, Title: DialogTitle, Description: DialogDescription, Close: DialogClose }
 // (Only the type of the controller a trigger outside takes differs.)
@@ -187,11 +222,12 @@ export function GlassDialogTrigger({ children, asChild = false, className, mater
  * 28rem wide at most (20rem for an alert); it is never a scroll box itself (the glass is drawn a little past its
  * edge), so long content scrolls in an element of its own inside (`min-h-0 overflow-y-auto`).
  */
-export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, onKeyDown, ...rest }: GlassDialogContentProps) {
+export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, onKeyDown, onFocus, ...rest }: GlassDialogContentProps) {
   const modal = useContext(Modal)
   const parts = useContext(Parts)
   const { Backdrop: DialogBackdrop, Content: DialogContent } = parts
   const glass = usePaneGlass(optics)
+  const opener = useOpener()
   const place = inline ? 'absolute z-50' : 'fixed'
   const within = inline ? 'max-h-[calc(100%-2rem)]' : 'max-h-[calc(100dvh-2rem)]'
   return (
@@ -214,6 +250,11 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
             event.currentTarget.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
           }
           onKeyDown?.(event)
+        }}
+        finalFocus={opener.finalFocus}
+        onFocus={(event) => {
+          opener.seen(event)
+          onFocus?.(event)
         }}
         render={
           <GlassCard
