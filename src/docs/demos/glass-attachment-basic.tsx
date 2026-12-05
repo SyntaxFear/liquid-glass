@@ -1,0 +1,41 @@
+import { useState } from 'react'
+
+import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
+
+/** A flat picture where you would have a photo. */
+const picture = (shapes: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 120 90">${shapes}</svg>`)}`
+
+const all = [
+  {
+    file: { name: 'Harbour in the evening.jpg', size: 2_400_000 },
+    alt: 'A harbour in the evening',
+    src: picture('<path fill="#f6b38b" d="M0 0h120v90H0z"/><circle cx="84" cy="34" r="10" fill="#fff1c9"/><path fill="#b0607a" d="m0 54 22-20 16 14 20-22 28 28 34-14v20H0z"/><path fill="#2f6f8f" d="M0 58h120v32H0z"/><path fill="#fdf6ea" d="M44 38v26h18c-2-12-9-22-18-26z"/><path fill="#c8402f" d="M30 66h38c-3 6-7 8-11 8H41c-6 0-9-3-11-8z"/>'),
+  },
+  {
+    file: { name: 'The street.png', size: 1_100_000 },
+    alt: 'Three houses on a street',
+    src: picture('<path fill="#a9d6e5" d="M0 0h120v90H0z"/><path fill="#d9a441" d="M6 36h34v42H6z"/><path fill="#c8553d" d="M40 26h38v52H40z"/><path fill="#588b8b" d="M78 34h36v44H78z"/><path fill="#fdf6ea" d="M13 44h8v10h-8zm14 0h8v10h-8zm20-8h8v10h-8zm15 0h8v10h-8zm22 8h8v10h-8zm15 0h8v10h-8z"/><path fill="#3a2417" d="M18 62h10v16H18zm36-10h11v26H54zm36 12h11v14H90z"/><path fill="#6b7f5a" d="M0 78h120v12H0z"/>'),
+  },
+  { file: { name: 'Boarding passes, Ana and Mateo, Tbilisi to Lisbon.pdf', size: 312_000 } },
+]
+
+// Press a picture: it flies up, and the arrow keys go on to the next one. The cross takes something away,
+// and so does Delete: it goes, the rest closes up, and the focus is on what stands there now.
+export default function Demo() {
+  const [files, setFiles] = useState(all)
+  return (
+    <div className="flex min-h-36 w-full max-w-md items-center justify-center text-neutral-900 dark:text-white">
+      {files.length ? (
+        <GlassAttachmentGroup aria-label="Attachments">
+          {files.map((one) => (
+            <GlassAttachment key={one.file.name} {...one} onRemove={() => setFiles((before) => before.filter((other) => other !== one))} />
+          ))}
+        </GlassAttachmentGroup>
+      ) : (
+        <button type="button" onClick={() => setFiles(all)} className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
+          Bring them back
+        </button>
+      )}
+    </div>
+  )
+}
