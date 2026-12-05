@@ -24,6 +24,7 @@
 // UI SDK owns the behaviour; the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
@@ -155,7 +156,7 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       render: typedInput,
       // The caret never leaves the field: there, Enter is the press on Retry.
       onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== 'Enter' || status !== 'error' || !controller.isOpen() || event.defaultPrevented || event.nativeEvent.isComposing) return
+        if (event.key !== 'Enter' || status !== 'error' || !controller.isOpen() || event.defaultPrevented || isComposing(event)) return
         event.preventDefault()
         reload()
       },

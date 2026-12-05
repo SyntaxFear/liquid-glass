@@ -25,6 +25,7 @@
 // Under reduced motion it fades. Without WebGL2 it is a plain frosted pill.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
@@ -144,7 +145,7 @@ export function GlassActionBar({
     // (In a dialog it is asked first, and the dialog stays.)
     const inside = !!place.current?.closest(layer)
     const key = (event: KeyboardEvent) => {
-      if (!clear.current || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (!clear.current || event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
       const at = event.target as Element
       const over = at.closest?.(layer)
       if (over && !over.contains(place.current)) return

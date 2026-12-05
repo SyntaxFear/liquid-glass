@@ -34,6 +34,7 @@
 // material. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it only fades. Without WebGL2
 // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandList, createCommandController, type CommandController, type CommandData } from '@ui-sdk/react/command'
 import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog'
@@ -430,7 +431,7 @@ function Inside({
             enterKeyHint="go"
             onKeyDown={(event) => {
               // With nothing to run, Enter does not send a form around the palette; and it is the press on Retry, since the caret never leaves the field.
-              if (event.key !== 'Enter' || control.getValue() !== null || event.nativeEvent.isComposing) return
+              if (event.key !== 'Enter' || control.getValue() !== null || isComposing(event)) return
               event.preventDefault()
               if (status === 'error') reload()
             }}

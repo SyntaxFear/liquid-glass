@@ -30,7 +30,7 @@ import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spri
 import { CLOSE } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, POP, usePageBody, useValue } from './glass-parts'
 
 export type GlassWindowCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
 
@@ -519,10 +519,6 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
 
 // ── The window ──────────────────────────────────────────────────────────────
 
-const noChange = () => () => {}
-/** (Its place is read from the browser, so it is only drawn there.) */
-const usePageBody = () => useSyncExternalStore<HTMLElement | null>(noChange, () => document.body, () => null)
-
 const BUTTON = `${CLOSE} opacity-80`
 
 type PaneProps = Omit<GlassFloatingWindowProps, 'open' | 'defaultOpen' | 'onOpenChange'> & { leaving: boolean; close: () => void; back: { current: Element | null }; asked: { current: boolean } }
@@ -759,6 +755,7 @@ function Pane({
 
 export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenChange, ...rest }: GlassFloatingWindowProps) {
   const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  // (Its place is read from the browser, so it is only drawn there.)
   const body = usePageBody()
   // Closed, it stays until it has gone (150 ms).
   const [there, setThere] = useState(open)
