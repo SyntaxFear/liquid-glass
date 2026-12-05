@@ -83,7 +83,7 @@ export function GlassTooltipContent({ children, className = '', sideOffset = 10,
 
 /** The keys that do the same (the tooltip's `shortcut`), written as the visitor's own keyboard has them. */
 export function GlassTooltipShortcut({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof TooltipShortcut>, 'className' | 'render'>) {
-  return <TooltipShortcut className={`ms-1.5 opacity-60 ${className}`} {...rest} />
+  return <TooltipShortcut className={`ms-1.5 opacity-50 ${className}`} {...rest} />
 }
 
 export default GlassTooltip

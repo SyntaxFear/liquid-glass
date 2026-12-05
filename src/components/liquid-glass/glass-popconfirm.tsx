@@ -31,8 +31,9 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, PICKED, POP, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
+import { Glyph, POP, SURFACE_INK, TONE, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
 
@@ -47,7 +48,7 @@ export type GlassPopconfirmProps = {
   confirmLabel?: ReactNode
   /** The answer that leaves everything as it is. Default `Cancel`. */
   cancelLabel?: ReactNode
-  /** The colour of the answer that does it: `red` where something is destroyed. Default `blue`. */
+  /** The colour of the answer that does it: `red`, in red words as a dialog's `destructive` answer, where something is destroyed. Default `blue`. */
   tone?: 'blue' | 'red'
   /** Does it. Return a promise and the question stays, busy, until it settles. */
   onConfirm?: () => unknown
@@ -81,11 +82,8 @@ export type GlassPopconfirmProps = {
 
 /** Its words, by the tone of the glass; and nothing of the cell or the line it is written in. */
 const WORDS = `text-start font-normal whitespace-normal ${SURFACE_INK}`
-/** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. */
+/** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (kit-ok: 30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
 const QUESTION = 'group/glass w-72 max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
-const ANSWER = `inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap select-none aria-disabled:cursor-default ${PRESS} ${FOCUS}`
-/** (White words of 14 px need a deeper red than the system's, as GlassBanner's do.) */
-const SOLID = { blue: `${PICKED} hover:brightness-95`, red: 'bg-[#e0202a] text-white hover:brightness-95' }
 /** A press this soon after it is asked (ms) is the second half of a double click on the button. It answers nothing, though an answer may have come up under it. */
 const TOO_SOON = 400
 
@@ -161,11 +159,11 @@ export function GlassPopconfirm({
 
   const busy = state === 'busy'
   const inside = (
-    <div data-glass-list="" className="flex flex-col gap-3.5">
+    <div data-glass-list="" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1 px-2 pt-1.5 wrap-break-word">
-        <PopoverTitle className="text-[15px] leading-5 font-semibold text-pretty">{title}</PopoverTitle>
+        <PopoverTitle className="text-base leading-[22px] font-semibold tracking-tight text-pretty">{title}</PopoverTitle>
         {state === 'failed' ? (
-          <p role="alert" className="text-sm leading-5 text-pretty text-red-700 group-data-[glass-tone=dark]/glass:text-red-400 group-data-[glass-tone=light]/glass:text-red-700 dark:text-red-400">
+          <p role="alert" className={`text-sm leading-5 text-pretty ${TONE.red.text}`}>
             {errorLabel}
           </p>
         ) : (
@@ -173,19 +171,20 @@ export function GlassPopconfirm({
         )}
       </div>
       {/* Side by side in one width, or, where one needs more than half, the one that does it above the other. */}
-      <div className="flex flex-wrap-reverse gap-2 *:grow *:basis-[calc(50%-4px)]">
+      <div className="flex flex-wrap-reverse gap-2.5 *:grow *:basis-[calc(50%-5px)]">
         {/* (Busy, they keep the focus they have.) */}
-        <button type="button" data-glass-pick="" aria-disabled={busy || undefined} onClick={(event) => answer(event, false)} className={`${ANSWER} ${SOFT} aria-disabled:opacity-40`}>
+        <GlassSoftButton size="lg" aria-disabled={busy || undefined} onClick={(event) => answer(event, false)}>
           {cancelLabel}
-        </button>
-        <button type="button" data-glass-pick="" aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={(event) => answer(event, true)} className={`${ANSWER} ${SOLID[tone]}`}>
+        </GlassSoftButton>
+        {/* (The one that is at work is not dimmed: its spinner is what there is to see.) */}
+        <GlassSoftButton size="lg" variant={tone === 'red' ? 'danger' : 'solid'} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={(event) => answer(event, true)} className="aria-busy:cursor-progress! aria-busy:opacity-100!">
           <span className="grid place-items-center *:col-start-1 *:row-start-1">
             <span className={`transition-opacity duration-150 ${busy || state === 'done' ? 'opacity-0' : ''}`}>{confirmLabel}</span>
             {busy && <GlassSpinner size="sm" label="" />}
             {/* (Still, on purpose: a surface that closes waits for whatever moves in it.) */}
             {state === 'done' && <Glyph name="check" />}
           </span>
-        </button>
+        </GlassSoftButton>
       </div>
       <span role="status" className="sr-only">
         {busy ? pendingLabel : ''}
