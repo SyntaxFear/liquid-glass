@@ -105,7 +105,7 @@ export function GlassHoverCardTrigger({ children, asChild = false, className = '
   const mark = { [LINK]: id }
   if (asChild) return <HoverCardTrigger {...mark} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
   return (
-    <HoverCardTrigger {...mark} className={`rounded-sm font-medium underline decoration-current/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current ${FOCUS} ${className}`} {...rest}>
+    <HoverCardTrigger {...mark} className={`rounded-[2px] font-medium underline decoration-current/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current ${FOCUS} ${className}`} {...rest}>
       {children}
     </HoverCardTrigger>
   )

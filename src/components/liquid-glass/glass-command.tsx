@@ -48,7 +48,8 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { FOCUS_INSIDE, Glyph, GROUP_LABEL, LINE, PRESS, QUIET_ON_GLASS, ROW, SOFT, useValue } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
 export { createCommandController } from '@ui-sdk/react/command'
@@ -408,20 +409,18 @@ function Inside({
       >
         <div className="relative flex h-14 shrink-0 items-center">
           {pages.length ? (
-            <button
+            <GlassSoftButton
               key={here}
-              type="button"
-              data-glass-pick=""
               aria-label={`${back}: ${page?.label ?? pages.at(-1)}`}
               onClick={() => {
                 control.pop()
                 control.focus()
               }}
-              className={`ms-3 flex h-8 max-w-1/2 shrink-0 cursor-pointer items-center gap-1 rounded-full ps-2 pe-3 text-[13px] font-medium motion-safe:transition-[background-color,scale,opacity,translate] motion-safe:starting:-translate-x-2 starting:opacity-0 rtl:motion-safe:starting:translate-x-2 ${SOFT} ${PRESS} ${FOCUS_INSIDE}`}
+              className="ms-3 max-w-1/2 gap-1! ps-2! starting:opacity-0 motion-safe:transition-[background-color,scale,opacity,translate]! motion-safe:starting:-translate-x-2 rtl:motion-safe:starting:translate-x-2"
             >
               <Glyph name="chevron-left" />
               <span className="truncate">{(page?.label ?? pages.at(-1) ?? '').replace(/…$/, '')}</span>
-            </button>
+            </GlassSoftButton>
           ) : (
             <Glyph name="search" className="pointer-events-none absolute start-[21px] size-[18px] opacity-60" />
           )}
@@ -436,7 +435,7 @@ function Inside({
               event.preventDefault()
               if (status === 'error') reload()
             }}
-            className={`h-full min-w-0 flex-1 bg-transparent pe-5 text-[17px] font-medium outline-none placeholder:font-normal placeholder:text-current/50 ${pages.length ? 'ps-3' : 'ps-12'}`}
+            className={`h-full min-w-0 flex-1 bg-transparent pe-5 text-base font-medium outline-none placeholder:font-normal placeholder:text-current/60 ${pages.length ? 'ps-3' : 'ps-12'}`}
           />
         </div>
         <span aria-hidden className={`mx-4 h-px shrink-0 ${LINE}`} />
@@ -462,21 +461,18 @@ function Inside({
                 <span role="alert" className="min-w-0 py-2.5 leading-5">
                   {errorLabel}
                 </span>
-                <button
-                  type="button"
-                  data-glass-pick=""
+                <GlassSoftButton
                   onClick={() => {
                     reload()
                     control.focus()
                   }}
-                  className={`h-8 shrink-0 cursor-pointer rounded-full px-3 text-[13px] font-medium ${SOFT} ${PRESS} ${FOCUS_INSIDE}`}
                 >
                   {retryLabel}
-                </button>
+                </GlassSoftButton>
               </div>
             )}
             {/* On the page at all times, empty while something matches, so that its message is announced. */}
-            <CommandEmpty className="flex flex-1 items-center justify-center gap-2.5 text-center text-sm opacity-70 not-empty:min-h-24 not-empty:p-4">
+            <CommandEmpty className="flex flex-1 items-center justify-center gap-2.5 text-center text-sm opacity-60 not-empty:min-h-24 not-empty:p-4">
               {({ empty: none }) =>
                 !none || status === 'error' ? null : status === 'loading' ? (
                   <span className="flex items-center gap-2.5 transition-opacity delay-150 starting:opacity-0">
