@@ -17,14 +17,21 @@
 // in a `<section>` of its own, and its pill leaves with it. In a GlassMessageScroller a flat list does:
 // there one pill pushes the other out.
 // It is read, so it is plain: the lines are GlassSeparator's, and the pill is frosted by CSS, since there
-// may be one for every day of a year. A screen reader meets a separator and then the words, as text: what
+// may be one for every day of a year; on dark glass it is dark, whatever the page is. A screen reader meets a separator and then the words, as text: what
 // is written inside a separator is never read out. GlassSeparator needs UI SDK's packages.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 
-import { EDGE, FOCUS, INK, QUIET, TONE, type GlassTone } from './glass-parts'
+import { FOCUS, INK, QUIET, TONE, type GlassTone } from './glass-parts'
 import { GlassSeparator } from './glass-separator'
+
+/**
+ * A pill over words that go by, frosted by CSS: dark or light by the page, and by the glass around it where
+ * there is any. (GlassMessage's actions lie on it too, under a finger.)
+ */
+export const FROST_PILL =
+  'rounded-full border border-black/8 bg-white/75 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md backdrop-saturate-150 dark:border-white/8 dark:bg-[#2c2d31]/75 [[data-glass-tone=light]_&]:border-black/8 [[data-glass-tone=light]_&]:bg-white/75 [[data-glass-tone=dark]_&]:border-white/8 [[data-glass-tone=dark]_&]:bg-[#2c2d31]/75'
 
 export type GlassMarkerProps = {
   /** What it says: a day, a count, what happened. */
@@ -61,7 +68,7 @@ export function GlassMarker({ children, variant = 'line', sticky = false, tone =
       // (As wide as the list, and out of the way of what goes by beside the pill. Glass does not picture it: what is
       // sticky is drawn there without the edges of the box it scrolls in, so a field under a chat would show it.)
       <div data-glass-marker="sticky" data-glass-skip="" className={`pointer-events-none sticky z-1 flex justify-center ${has('top') ? '' : 'top-2'} ${room} ${className}`} {...rest}>
-        <span className={`pointer-events-auto min-w-0 truncate rounded-full border bg-white/75 px-3 text-[13px] leading-[26px] font-medium shadow-[0_1px_4px_rgb(0_0_0/0.06)] backdrop-blur-md backdrop-saturate-150 dark:bg-[#2c2d31]/75 ${EDGE} ${tone === 'neutral' ? INK : ink}`}>{words}</span>
+        <span className={`pointer-events-auto min-w-0 truncate px-3 text-[13px] leading-[26px] font-medium ${FROST_PILL} ${tone === 'neutral' ? INK : ink}`}>{words}</span>
       </div>
     )
   if (variant === 'plain')
@@ -80,8 +87,10 @@ export function GlassMarker({ children, variant = 'line', sticky = false, tone =
 /** A word that is pressed, in a line of small text: Undo, Show. (20 px to see, 44 to press. GlassMessage's and GlassAttachment's Try again, too.) */
 export function GlassMarkerAction({ children, className = '', ...rest }: GlassMarkerActionProps) {
   return (
+    // kit-ok: a word in a line of small text and as tall as it: a soft button of 28 px would push the lines apart
     <button
       type="button"
+      data-glass-pick=""
       className={`relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-40 ${TONE.blue.text} ${FOCUS} ${className}`}
       {...rest}
     >
