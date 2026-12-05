@@ -44,6 +44,9 @@
 // glass where it landed, and that light fades in its place: it does not widen with the glass as
 // the others' does, and nothing spills past its edge.
 // GlassMenu is built on it.
+// A field that opens a list (`<GlassPopupAnchor popup={popup} field droplet="apart" />`, with
+// `stretch`) holds still under the pointer, keeps its own corners however tall it grows, and can let
+// its clear button out of its end as GlassInput does: `droplet` is GlassLayer's.
 // The light of a press follows the kit's rule (above GLOW in engine.ts): the control is a button
 // and takes the flash of a press, which here goes on to open the surface; the surface is a
 // surface, and a press in it is lit by the engine's own light (LIGHT), where it lands. The list
@@ -62,7 +65,7 @@ import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
-import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
+import { GlassStyles, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, FROSTED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
 
 const DESIGN_HEIGHT = 120
@@ -125,6 +128,8 @@ const RIDE = ['--glass-ride-x', '--glass-ride-y', '--glass-zoom', '--glass-clip'
 /** The bridge forms fast; once the thread has broken, what is left of the tension lets go at once. */
 const ATTACH = { omega: 28, zeta: 1 }
 const LET_GO = { omega: 16, zeta: 1 }
+/** A field's droplet: apart, the body ends this far from the field's end (× its height), as GlassLayer's does. */
+const APART = 1.25
 /** How far through the opening the near edge has crossed the gap, and the list shows. */
 const NEAR_EDGE = 0.3
 /** Closed, the control answers the pointer as GlassButton does (GlassLayer's own values). */
@@ -247,6 +252,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let holdEl: HTMLElement | null = null
   let triggerView: GlassView | null = null
   let panelView: GlassView | null = null
+  /** A field's droplet, drawn by itself while the surface is on its way (see `setTrigger`). */
+  let dropView: GlassView | null = null
 
   const open: Spring = { x: 0, v: 0 }
   const bridge: Spring = { x: 0, v: 0 }
@@ -317,6 +324,22 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let pressed = false
   /** The control is a field: it holds still under the pointer, whatever is pressed in it. */
   let isField = false
+  /** A field's own corners, where they are tighter than round ends (a field of several lines); null = round. */
+  let corner: number | null = null
+  /** Its text runs right to left: its end is on the left. */
+  let rtl = false
+  /** A field's droplet (its clear button): what is asked for, how far out it is, and how much it is on its way in (as GlassLayer's `closing`). */
+  let droplet: GlassDroplet = 'none'
+  const bud: Spring = { x: 0, v: 0 }
+  let budClosing = 0
+  const stepBud = (dt: number, still: boolean) => {
+    const goal = droplet === 'apart' ? 1 : 0
+    budClosing = still ? 1 - goal : clamp(budClosing + (goal ? -1 : 1) * dt * 12)
+    if (!still) return stepSpring(bud, goal, goal ? SPRINGS.dropletOut : SPRINGS.dropletIn, dt)
+    bud.x = goal
+    bud.v = 0
+    return false
+  }
   /**
    * Opened or shut from the keyboard (Enter, Space, an arrow, Escape, a choice made with Enter),
    * the surface is there or gone at once, with no motion: a key is pressed many times a day and
@@ -456,6 +479,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const dirty = () => {
     if (triggerView) triggerView.dirty = true
     if (panelView) panelView.dirty = true
+    if (dropView) dropView.dirty = true
     engine?.wake()
   }
 
@@ -599,6 +623,19 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       cy: a.top + a.height / 2 + dir * (TUNE.triggerSag * hold - TUNE.triggerJolt * rc) + (morphs ? way * MORPH.throw * thrown : 0),
       hx: ((a.width / 2) * sk + grow * swX.x) * stretch.x - 1.5 * hold + 3.2 * rc,
       hy: ((a.height / 2) * sk + grow * swY.x) * stretch.y + hold - 2 * rc,
+    }
+    // A field's droplet, the sums of GlassLayer's: the body pulls back from it on a bridge that
+    // thins and breaks. (Here the lens's centre is the body's own, so the body itself moves.)
+    let budded: GlassLens['droplet']
+    const apart = droplet === 'none' ? 0 : clamp(bud.x, 0, 1.06)
+    if (apart > 0.001) {
+      const side = rtl ? -1 : 1
+      const pull = a.height * APART * apart
+      const bridge = a.height * 0.34 * smooth(0, 0.15, apart) * (1 - smooth(0.8, 1, apart))
+      const dip = Math.hypot(body.hy, pull / 2) - body.hy
+      body.hx -= pull / 2
+      body.cx -= (side * pull) / 2
+      budded = { x: a.left + a.width / 2 + side * (a.width / 2 - a.height / 2) - body.cx, r: body.hy, k: lerp(bridge, Math.min(bridge, 4 * dip), budClosing) }
     }
     let blob: GlassLens['blob']
     /** How far the surface sticks out of the control, 0–1: its shadow comes with it. */
@@ -769,7 +806,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // label is still there to lie on the glass. Once the label has gone and the glass is the card's,
     // the surface's canvas draws it whole and the control's rests.
     const whole = !!grown && card >= 0.999 && t >= MENU.labelTo
-    return { a, c, sc, stretch, seam, body, blob, t, card, out, sway, ride, lit, edge, morph, grow: grown, onPanel, parted: grows ? whole : morphs ? !!blob && card >= 0.999 : card > 0 && !joined }
+    const parted = grows ? whole : morphs ? !!blob && card >= 0.999 : card > 0 && !joined
+    // What melts into the control takes the surface's glass there, and a droplet that rests beside
+    // it would take it too: until the surface has let go, that droplet is drawn by itself.
+    const alone = !!budded && !!blob && !parted && budded.k < 0.5 && !!dropView
+    return { a, c, sc, stretch, seam, body, budded, alone, blob, t, card, out, sway, ride, lit, edge, morph, grow: grown, onPanel, parted }
   }
   // One measurement per frame. Both canvases draw the same shape, and each writes styles as
   // it draws: a second measurement after those writes would lay the page out again.
@@ -899,10 +940,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       cy: s.body.cy - box.T,
       hx: s.body.hx,
       hy: s.body.hy,
-      radius: 999,
+      radius: corner ?? 999,
       bodyX: 0,
+      droplet: s.alone ? undefined : s.budded,
       blob: s.blob,
-      bevel: DESIGN_HEIGHT * 0.42,
+      // (Within a field's tighter corner, as GlassLayer keeps it: deeper, its bands would meet in seams.)
+      bevel: corner === null ? DESIGN_HEIGHT * 0.42 : Math.min(DESIGN_HEIGHT * 0.42, (corner / unit) * 1.2),
+      band: corner === null ? undefined : DESIGN_HEIGHT * 0.42 * 0.35,
       // The engine scales the shadow with `strength`, so both leave together as the card arrives.
       shadow: 0.12 * lerp(0.55, 1, s.t),
       shadowSoftness: 34 * lerp(0.6, 1, s.t),
@@ -1069,6 +1113,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 0.5
       }
     }
+    if (isField) {
+      const style = getComputedStyle(host)
+      const own = parseFloat(style.borderTopLeftRadius) || 0
+      rtl = style.direction === 'rtl'
+      corner = own >= Math.min(host.offsetWidth, host.offsetHeight) / 2 - 0.5 ? null : own
+    }
     lightTone = light
     const tone = light ? 'light' : 'dark'
     if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone
@@ -1081,7 +1131,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
-  const setTrigger = (canvas: HTMLCanvasElement | null, field = false) => {
+  const setTrigger = (canvas: HTMLCanvasElement | null, field = false, dropCanvas: HTMLCanvasElement | null = null) => {
     const el = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     engine = getGlassEngine()
@@ -1322,7 +1372,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         wasOpen = now
         // The popup first: the control's swell reads where it has got to.
         const morphing = advance(dt, snap)
-        return stepSwell(dt, snap) || morphing
+        const budding = stepBud(dt, still)
+        return stepSwell(dt, snap) || morphing || budding
       },
       lens: (refresh) => {
         if (refresh) readColours()
@@ -1476,6 +1527,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     el.addEventListener('pointercancel', onUp)
     el.addEventListener('pointerenter', onEnter)
     el.addEventListener('pointerleave', onLeave)
+    // A field that grows by a line (useGrow) says so on the frame it does.
+    if (field) el.addEventListener('glass-measure', dirty)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
       dirty()
@@ -1493,7 +1546,41 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     e.add(view)
+    const dropCtx = dropCanvas?.getContext('2d')
+    if (dropCanvas && dropCtx) {
+      const behind = newPage()
+      pages.push(behind)
+      dropView = {
+        canvas: dropCanvas,
+        ctx: dropCtx,
+        dirty: true,
+        visible: true,
+        step: () => moving,
+        lens: () => {
+          const s = shape()
+          const d = s?.alone && s.budded
+          if (!s || !d) return null
+          const cx = s.body.cx + d.x
+          const reach = Math.ceil(d.r + TRIGGER_PAD)
+          const box = { L: Math.floor(cx) - reach, T: Math.floor(s.body.cy) - reach, W: 2 * reach + 1, H: 2 * reach + 1 + Math.ceil(d.r) }
+          return {
+            ...lensFor(box, { ...s, blob: undefined }, behind, dirty),
+            cx: cx - box.L,
+            hx: d.r,
+            reflection: mirrorOf(box, s.a.height),
+            glow: s.lit && { ...s.lit, x: s.lit.x - d.x },
+            screenX: cx,
+            left: box.L - s.a.left - s.edge.hostLeft,
+            top: box.T - s.a.top - s.edge.hostTop,
+          }
+        },
+        lost: () => {},
+      }
+      e.add(dropView)
+    }
     return () => {
+      if (dropView) e.remove(dropView)
+      dropView = null
       removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointerdown', onPointer, { capture: true })
       el.removeEventListener('pointerdown', onGate, { capture: true })
@@ -1504,6 +1591,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       el.removeEventListener('pointercancel', onUp)
       el.removeEventListener('pointerenter', onEnter)
       el.removeEventListener('pointerleave', onLeave)
+      el.removeEventListener('glass-measure', dirty)
       for (const name of ['--glass-sway-y', '--glass-sway-sx', '--glass-sway-sy', '--glass-label', '--glass-label-blur', '--glass-lit']) el.style.removeProperty(name)
       delete el.dataset.glassAnchor
       delete el.dataset.glassMorphing
@@ -1588,6 +1676,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
                 hx: s.blob.hx,
                 hy: s.blob.hy,
                 radius: s.blob.r,
+                droplet: undefined,
                 blob: undefined,
                 // The same light, seen from the surface's own centre.
                 // (A light kept to the control never reaches it.)
@@ -1696,7 +1785,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (next) host.dataset.glassTempo = next
     else delete host.dataset.glassTempo
   }
-  return { setTrigger, setPanel, setTempo, setSurface }
+  /** A field's droplet goes out or comes back in, with nothing made again. */
+  const setDroplet = (next: GlassDroplet) => {
+    if (droplet === next) return
+    droplet = next
+    dirty()
+  }
+  return { setTrigger, setPanel, setTempo, setSurface, setDroplet }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>
@@ -1753,10 +1848,13 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   )
 }
 
-/** The anchor's share of the glass: the first child of the control that opens the popup. `field`: that control is a field (GlassInputGroup), which holds still under the pointer as every field does: no swell, no pull. Default `false`, a button. */
-export function GlassPopupAnchor({ popup, field = false }: { popup: GlassPopup; field?: boolean }) {
+/** The anchor's share of the glass: the first child of the control that opens the popup. `field`: that control is a field (GlassInputGroup), which holds still under the pointer as every field does: no swell, no pull. Default `false`, a button. `droplet`: the field's clear button, out of its end (`apart`) or melted into it (`merged`), as GlassLayer's. Default `none`. */
+export function GlassPopupAnchor({ popup, field = false, droplet = 'none' }: { popup: GlassPopup; field?: boolean; droplet?: GlassDroplet }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => popup.setTrigger(canvasRef.current, field), [popup, field])
+  const dropRef = useRef<HTMLCanvasElement>(null)
+  const drops = droplet !== 'none'
+  useEffect(() => popup.setDroplet(droplet), [popup, droplet])
+  useEffect(() => popup.setTrigger(canvasRef.current, field, dropRef.current), [popup, field, drops])
   return (
     <>
       <GlassStyles />
@@ -1764,6 +1862,7 @@ export function GlassPopupAnchor({ popup, field = false }: { popup: GlassPopup; 
         {CSS}
       </style>
       <canvas ref={canvasRef} aria-hidden style={canvasStyle} />
+      {drops && <canvas ref={dropRef} aria-hidden style={canvasStyle} />}
     </>
   )
 }
