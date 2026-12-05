@@ -137,6 +137,10 @@ One need, one component. They never overlap.
 | Watch | A video to be watched, with captions and full screen; or a live picture | `GlassVideoPlayer` | `video-player` |
 | Listen | A voice message, a recording, a song | `GlassAudioPlayer` | `audio-player` |
 | Speak | A voice message, or speaking into a field | `GlassVoiceInput` | `voice-input` |
+| Say | A chat message, an assistant's answer as it is written, a typing indicator, a comment | `GlassMessage` | `message` |
+| Keep up | The scrolling box of a chat or an assistant, with older messages to load and new ones to jump to | `GlassMessageScroller` | `message-scroller` |
+| Mark | A day between messages, where the unread ones begin, somebody who joined | `GlassMarker` | `marker` |
+| Attach | Files and pictures in a message, or over the field one is writing in | `GlassAttachment` | `attachment` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -267,6 +271,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassVideoPlayer` | `glass-video-player` | `label` (always), `src` or `<source>` / `<track>` children, `poster`, `speeds`, `color`, `labels`, `className` (`aspect-*`, `max-w-*`), every `<video>` prop, `ref` (the `<video>`: give it a stream); a file from another address needs `crossOrigin` and CORS for the glass |
 | `GlassAudioPlayer` | `glass-audio-player` | `src`, `label`, `variant` (`compact`, `card` with `title`, `artist`, `cover`, `onPrevious`, `onNext`), `peaks` (0 to 1; else read from the file), `duration` (known before the file is), `speeds`, `tone` (`current` on a coloured bubble), `labels`, every `<audio>` prop |
 | `GlassVoiceInput` | `glass-voice-input` | `onSend({ blob, duration, text })`, `mode` (`press`, `hold`), `transcribe` / `onTranscript(text, final)` / `lang`, `maxDuration`, `onOpenChange` (make way: `{!open && <GlassInput />}`), `onCancel`, `onProblem`, `size`, `labels`, `className` (its open width) |
+| `GlassMessage` | `glass-message` | `from` (`me`, `them`), `variant` (`bubble`, `plain`), `name`, `avatar`, `time`, `status` (`sending`, `sent`, `read`, `failed`) with `onRetry`, `streaming` (empty: three dots), `attachments`, `reactions` with `onReact`, `actions` (`GlassMessageAction` with `label`), `joined`, `labels`, `bubbleClassName`; messages are siblings, or their runs do not join |
+| `GlassMessageScroller` | `glass-message-scroller` | messages as children, the oldest first, with `GlassMarker sticky` between days; a height in `className`, `aria-label`, `onReachStart` (return a promise; leave it out when there is nothing older), `newLabel`, `jumpLabel`, `loadingLabel`, `edges`, `contentClassName`; `memo` your row in a long conversation |
+| `GlassMarker` | `glass-marker` | the words as children, `variant` (`line`, `plain`), `sticky` (each day in a `<section>`, or flat in a `GlassMessageScroller`), `tone`, `icon`, `action` with `GlassMarkerAction` |
+| `GlassAttachment` | `glass-attachment` | `file` (a `File` or `{ name, type, size }`), `src`, `alt`, `variant` (`tile`, `row`), `size`, `status` (`uploading`, `failed`), `progress` (0 to 1), `href` or `onClick`, `onRemove`, `onRetry`; in `GlassAttachmentGroup` (`layout="strip"` over a field, `size`, `lightbox`); one `GlassLightbox` around a conversation joins all its pictures |
 
 Every prop, with its default, is in `references/components.md`.
 

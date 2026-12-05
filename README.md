@@ -139,6 +139,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Watch | `GlassVideoPlayer` | A video with its controls in one pill of clear glass that bends the moving picture: a play lens that melts away, a timeline, sound, captions, speed, picture in picture and full screen, with the usual keys. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Listen | `GlassAudioPlayer` | A voice note in one row or a song as a card: the sound is drawn as bars, read from the file, and a drop that swells into a lens moves along them; one is heard at a time. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Speak | `GlassVoiceInput` | A round glass button that swells into a pill while it records: a live level, the time, cancel and send; pressed, or held and slid away to cancel. Gives a Blob and, where the browser hears them, the words. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Say | `GlassMessage` | One turn of a conversation: a bubble or an assistant's plain answer, runs that join, words that fade in as they stream, typing dots, status with retry, reactions, attachments, actions. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Keep up | `GlassMessageScroller` | The box a conversation lives in: follows the newest while you are at the end, holds its place to the pixel when you are not or older ones load, a glass button that counts the new ones, sticky days, `onReachStart`. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Mark | `GlassMarker` | A line in a conversation or a list that is not one of its items: a day, 3 new messages, somebody who joined; between hairlines, alone, or a pill that stays at the top while its day goes by. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Attach | `GlassAttachment` | A file or a picture that goes with a message or a question: tile or row, a ring while it uploads, retry, remove; a group wraps or scrolls as a strip and opens its pictures in a Lightbox. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 

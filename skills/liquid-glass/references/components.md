@@ -8467,7 +8467,7 @@ export default function Demo() {
 | `pressSpeed / pressBounce` | `number` | `16 / 0.4` | The spring that opens and closes the lens. |
 | `trackColor` | `string` | — | Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit's grey. |
 | `buffered` | `number` | — | A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`. |
-| `format` | `(value: number) => string` | — | How a screen reader says the value: "1 minute 20 seconds" for 80. |
+| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | — | How a screen reader says the value: `Intl.NumberFormat` options, or your own words ("1 minute 20 seconds" for 80). |
 
 ## Accessibility
 
@@ -20694,6 +20694,822 @@ Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a
 - With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
 
 Source: https://liquidglass.onemorethink.dev/docs/accordion
+
+# GlassMessage
+
+> One turn of a conversation: a friend's, yours, or an assistant's long answer. Messages by one person join into a run, and an answer that is on its way comes in word by word.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowTurnBackwardIcon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+import { GlassMessage, GlassMessageAction, type GlassMessageReaction } from '@/components/liquid-glass/glass-message'
+
+const trip = [
+  { id: 1, name: 'Nino Beridze', time: '9:41', text: 'The minibus leaves at seven, from platform 3.' },
+  { id: 2, name: 'Nino Beridze', time: '9:41', text: 'By the bakery' },
+  { id: 3, from: 'me', time: '9:43', text: 'I have the tickets.' },
+  { id: 4, from: 'me', time: '9:43', text: 'And coffee for all of us' },
+  { id: 5, name: 'Kwame Mensah', time: '9:44', text: 'Then I bring the bread.' },
+] as const
+
+const answers: Record<number, GlassMessageReaction[]> = { 2: [{ emoji: '🥐', count: 2, label: 'Kwame and Mei' }], 4: [{ emoji: '❤️', label: 'Nino' }] }
+
+// Messages by one person join by themselves: one name, one picture, one time. Rest the pointer on one, or
+// go to it with Tab, for what can be done with it; on a phone, tap it. The smile opens a bar of glass to
+// answer with, and an answer that is there already is given or taken back with a press.
+export default function Demo() {
+  const [reactions, setReactions] = useState(answers)
+  const react = (id: number, emoji: string) =>
+    setReactions((all) => {
+      const those = all[id] ?? []
+      const one = those.find((other) => other.emoji === emoji)
+      const count = (one?.count ?? (one ? 1 : 0)) + (one?.mine ? -1 : 1)
+      const next = { ...one, emoji, count, mine: !one?.mine }
+      return { ...all, [id]: (one ? those.map((other) => (other === one ? next : other)) : [...those, next]).filter((other) => other.count !== 0) }
+    })
+  return (
+    <div className="w-full max-w-md">
+      {trip.map(({ id, text, ...message }) => (
+        <GlassMessage
+          key={id}
+          {...message}
+          avatar={'name' in message && <GlassAvatar name={message.name} aria-hidden />}
+          status={id === 4 ? 'read' : undefined}
+          reactions={reactions[id]}
+          onReact={(emoji) => react(id, emoji)}
+          actions={
+            <>
+              <GlassCopyButton variant="soft" size="sm" iconOnly value={text} />
+              <GlassMessageAction label="Reply">
+                <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
+              </GlassMessageAction>
+            </>
+          }
+        >
+          {text}
+        </GlassMessage>
+      ))}
+      <GlassMessage streaming joined={false} name="Mei Chen" avatar={<GlassAvatar name="Mei Chen" aria-hidden />} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A chat between people, with pictures, times, reactions and what became of a message.
+- An assistant's answers, as they are being written (`variant="plain"`, `streaming`).
+- A comment or a reply under something.
+
+**Not for**
+
+- The box they scroll in, that keeps up with the newest: put them in a Message Scroller.
+- A day, or somebody who joined: use Marker.
+- News from the app that goes by itself: use Toast.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+```
+
+> The bar of reactions opens in UI SDK's Popover, so Message needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no message, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glass-message'
+
+<GlassMessage
+  name="Ana Beridze"
+  avatar={<GlassAvatar name="Ana Beridze" aria-hidden />}
+  time="14:02"
+  reactions={[{ emoji: '👍', count: 2, mine: true }]}
+  onReact={(emoji) => react(emoji)}
+  actions={<GlassMessageAction label="Reply" onClick={reply}><ReplyIcon /></GlassMessageAction>}
+>
+  Are you at the gate?
+</GlassMessage>
+<GlassMessage from="me" time="14:03" status="read">Two minutes.</GlassMessage>
+
+<GlassMessage variant="plain" streaming={writing}>
+  <Markdown>{answer}</Markdown>
+</GlassMessage>
+```
+
+Give every message its `name`, `avatar` and `time`. Those that stand right after one another as siblings and are by the same author join by themselves: the name is over the first, the picture and the time are at the last, and the corners between them are small. `joined` says it for you: `false` begins a new run after an hour, and where the server writes the page and more than two people talk, it has the first paint right.
+
+`streaming` is for a message on its way. With nothing in it yet it is three dots, for a person who types and for an assistant that thinks. Then its words fade in as they arrive, with a caret after the last one. They have their place at once, so no line that is written moves again. Nothing is wrapped round them, so rendered Markdown may come in as well as a string. In a long conversation wrap your row in React's `memo`: then only the message that grows is rendered again.
+
+## Examples
+
+### An answer being written
+
+```tsx
+import { useEffect, useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ThumbsDownIcon, ThumbsUpIcon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glass-message'
+
+const answer = `## Two days in Kakheti
+
+Stay in Sighnaghi and leave the car there. The wall is best before nine, when the buses have not come yet.
+
+- Saturday: the wall, then lunch at the market in Bodbe
+- Sunday: Gremi, and the cellar at Napareuli
+
+Book the cellar today. It takes twelve people, and it was full on both of the last weekends.`
+
+/** A few lines of Markdown, set as they come. (Yours is a library: react-markdown, marked…) */
+function Markdown({ children }: { children: string }) {
+  return children.split('\n\n').map((block, i) =>
+    block.startsWith('## ') ? (
+      <h2 key={i}>{block.slice(3)}</h2>
+    ) : block.startsWith('- ') ? (
+      <ul key={i}>
+        {block.split('\n').map((line, n) => (
+          <li key={n}>{line.replace(/^- ?/, '')}</li>
+        ))}
+      </ul>
+    ) : (
+      block && <p key={i}>{block}</p>
+    ),
+  )
+}
+
+// Ask again: three dots while it thinks, then the words come in out of nothing with a caret after the
+// last. A line that is written never moves again. The buttons under it have their room from the start, and
+// come once it is whole.
+export default function Demo() {
+  const [length, setLength] = useState(0)
+  const [turn, setTurn] = useState(0)
+  useEffect(() => {
+    let at = 0
+    let timer = setTimeout(function write() {
+      at = Math.min(answer.length, at + 3 + Math.round(Math.random() * 9))
+      setLength(at)
+      if (at < answer.length) timer = setTimeout(write, 30 + Math.random() * 50)
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [turn])
+  const again = () => {
+    setLength(0)
+    setTurn((before) => before + 1)
+  }
+  return (
+    <div className="flex min-h-[31rem] w-full max-w-lg flex-col">
+      <GlassMessage from="me">Two days in Kakheti, with a car. What would you do?</GlassMessage>
+      <GlassMessage
+        variant="plain"
+        streaming={length < answer.length}
+        actions={
+          <>
+            <GlassCopyButton variant="soft" size="sm" iconOnly value={answer} />
+            <GlassMessageAction label="Good answer">
+              <HugeiconsIcon icon={ThumbsUpIcon} />
+            </GlassMessageAction>
+            <GlassMessageAction label="Bad answer">
+              <HugeiconsIcon icon={ThumbsDownIcon} />
+            </GlassMessageAction>
+          </>
+        }
+      >
+        {length > 0 && <Markdown>{answer.slice(0, length)}</Markdown>}
+      </GlassMessage>
+      <GlassButton size="sm" className="mt-auto self-center" onClick={again}>
+        Ask again
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+`variant="plain"` has no bubble: the answer takes the whole width and is set as `GlassProse`. Its `actions` stand under it, and their room is kept while it is written, so nothing jumps at the end.
+
+### Sending, sent, read
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassMessage, type GlassMessageProps } from '@/components/liquid-glass/glass-message'
+
+const sent: { id: number; text: string; status: GlassMessageProps['status']; time?: string }[] = [
+  { id: 1, text: 'Landed. The bags took an hour.', status: 'read', time: '18:20' },
+  { id: 2, text: 'I am in the taxi now', status: 'sent', time: '18:34' },
+  { id: 3, text: 'Is the key still under the blue pot?', status: 'failed' },
+]
+
+// The last one was not sent: try again, and the word under it goes from Sending to Sent to Read. What
+// failed keeps its word wherever it stands in the run; the others are said once, under the last.
+export default function Demo() {
+  const [messages, setMessages] = useState(sent)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const send = (id: number) => {
+    const set = (status: GlassMessageProps['status'], time?: string) => setMessages((all) => all.map((one) => (one.id === id ? { ...one, status, time } : one)))
+    set('sending')
+    timers.current = [window.setTimeout(set, 1200, 'sent', '18:41'), window.setTimeout(set, 2800, 'read', '18:42')]
+  }
+  return (
+    <div className="w-full max-w-sm">
+      {messages.map(({ id, text, ...message }) => (
+        <GlassMessage key={id} from="me" {...message} onRetry={() => send(id)}>
+          {text}
+        </GlassMessage>
+      ))}
+    </div>
+  )
+}
+```
+
+`status` is one word under the last message of a run, and it changes letter by letter. `failed` stays with the message it is about, with a button when there is an `onRetry`. All words are in `labels`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | What is said: text, or anything. A line break in a string is kept. |
+| `from` | `'me' \| 'them'` | `'them'` | Whose it is: yours at the end in blue, theirs at the start on a soft fill. |
+| `variant` | `'bubble' \| 'plain'` | `'bubble'` | A bubble, or an answer with no bubble, as wide as its place. |
+| `name` | `string` | — | Who says it: over the first of a run, and read out with each. |
+| `avatar` | `ReactNode` | — | Their picture, a `GlassAvatar`: beside the last of a run. |
+| `time` | `ReactNode` | — | When, written as you want it: under the last of a run, beside the others under the pointer. |
+| `status` | `'sending' \| 'sent' \| 'read' \| 'failed'` | — | What became of yours. |
+| `onRetry` | `() => void` | — | Sends a failed one again; with it there is a button. |
+| `streaming` | `boolean` | `false` | It is on its way: three dots while it is empty, then its words fade in as they come. |
+| `attachments` | `ReactNode` | — | Files and pictures over the bubble: a `GlassAttachmentGroup`. |
+| `reactions` | `{ emoji, count?, mine?, label? }[]` | — | The emoji it was answered with, on the bubble's edge. `label` says who. |
+| `onReact` | `(emoji: string) => void` | — | Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar. |
+| `actions` | `ReactNode` | — | What can be done with it: two or three `GlassMessageAction`, or a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |
+| `joined` | `boolean` | — | Whether it goes on from the one above. Default: when that is by the same author. |
+| `labels` | `Partial<GlassMessageLabels>` | — | The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English. |
+| `bubbleClassName` | `string` | — | On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners. |
+| `className` | `string` | — | On the whole row: its margins. |
+| `GlassMessageAction label` | `string` | — | What the button does: its accessible name, and shown when the pointer rests on it. |
+
+## Accessibility
+
+- Each is an `article` named by its author. Tab reaches one that something can be done with, and Tab again its buttons; a tap does the same on a touch screen.
+- While it is on its way it is `aria-busy`. In a Message Scroller it is read out once, when it is whole.
+- White on its blue is 4.6:1. A status is a word, never a colour alone.
+- With reduced motion the dots only fade, the bubble does not open and nothing travels. In a browser without the CSS Custom Highlight API the words are there at once.
+
+Source: https://liquidglass.onemorethink.dev/docs/message
+
+# GlassMessageScroller
+
+> The box a conversation lives in. It keeps up with the newest while you are at the end, and holds what you read in its place when you are not.
+
+```tsx
+import { Fragment, useEffect, useRef, useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassMarker } from '@/components/liquid-glass/glass-marker'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
+import { GlassTextarea, createInputController } from '@/components/liquid-glass/glass-textarea'
+
+type Message = { id: number; day: string; time: string; text: string; name?: string }
+
+const nino = 'Nino Beridze'
+const kwame = 'Kwame Mensah'
+const days: { day: string; said: [time: string, text: string, name?: string][] }[] = [
+  { day: 'Monday', said: [['8:02', 'Who is in for Svaneti, from Friday to Sunday?', nino], ['8:10', 'Me, if I can leave work at noon.', kwame], ['8:31', 'In. I have a tent for three.'], ['8:33', 'No tent. My aunt has a house in Mestia', nino], ['8:33', 'With a stove', nino], ['8:40', 'Then I bring wood, not a tent.']] },
+  { day: 'Tuesday', said: [['12:15', 'The pass is open. I called the ranger.', kwame], ['12:16', 'Snow above 2,700 m, so boots.', kwame], ['12:40', 'Boots it is.'], ['19:05', 'There are four seats in the minibus on Friday. Shall I take them?', nino], ['19:06', 'Yes, please.'], ['19:20', 'Take them', kwame]] },
+  { day: 'Today', said: [['9:41', 'We have the seats. It leaves at seven, from platform 3.', nino], ['9:41', 'By the bakery', nino], ['9:43', 'I will be there at half past six.'], ['9:44', 'Then I bring the bread.', kwame]] },
+]
+const all: Message[] = days.flatMap(({ day, said }) => said.map(([time, text, name]) => ({ day, time, text, name }))).map((one, id) => ({ ...one, id }))
+const answers = ['Did anybody ask about the dog?', 'She can come. My aunt likes dogs.', 'Has everybody got a torch?', 'I have two.']
+
+// Write something: it lands at the end, and an answer comes. Then scroll up. What you read stays where it is,
+// the day stays at the top, older messages are loaded as you get there, and once an answer has come a
+// button says so and takes you back.
+export default function Demo() {
+  const [field] = useState(createInputController)
+  const [from, setFrom] = useState(9)
+  const [more, setMore] = useState<Message[]>([])
+  const [typing, setTyping] = useState(false)
+  const messages = [...all.slice(from), ...more]
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const say = (text: string, name?: string) => setMore((before) => [...before, { id: all.length + before.length, day: 'Today', time: '9:45', text, name }])
+  const send = (text: string) => {
+    if (!text.trim()) return
+    say(text.trim())
+    field.clear()
+    const answer = answers[timers.current.length % 8 >> 1]
+    timers.current.push(
+      window.setTimeout(setTyping, 700, true),
+      window.setTimeout(() => {
+        setTyping(false)
+        say(answer, nino)
+      }, 2400),
+    )
+  }
+  const load = () => new Promise<void>((done) => setTimeout(() => (setFrom((before) => Math.max(0, before - 5)), done()), 700))
+  const avatar = (name: string) => <GlassAvatar name={name} aria-hidden />
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <GlassMessageScroller aria-label="Trip to Svaneti" onReachStart={from ? load : undefined} className="h-96 rounded-[24px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+        {messages.map(({ id, day, ...message }, i) => (
+          <Fragment key={id}>
+            {day !== messages[i - 1]?.day && <GlassMarker sticky>{day}</GlassMarker>}
+            <GlassMessage from={message.name ? 'them' : 'me'} name={message.name} time={message.time} avatar={message.name && avatar(message.name)}>
+              {message.text}
+            </GlassMessage>
+          </Fragment>
+        ))}
+        {typing && <GlassMessage key="typing" streaming name={nino} avatar={avatar(nino)} />}
+      </GlassMessageScroller>
+      <GlassTextarea controller={field} rows={1} maxRows={4} submitShortcut="enter" onSubmit={send} aria-label="Message" placeholder="Message" className="w-full" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A chat between people, with older messages to load and new ones that come at any time.
+- An assistant's conversation, where an answer grows line by line.
+- A log or a feed that is read from its newest end.
+
+**Not for**
+
+- A list that is read from its start: use Scroll Area.
+- A conversation that is the page itself, with no box: leave its scrolling to the browser.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message-scroller.json
+```
+
+> The scrolling is Scroll Area's and the button is a GlassButton, so Message Scroller needs `@ui-sdk/core` and `@ui-sdk/react`; holding the place, the count, the days and the keys are the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassMarker } from '@/components/liquid-glass/glass-marker'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
+
+<GlassMessageScroller aria-label="Trip to Svaneti" className="h-96" onReachStart={older ? loadOlder : undefined}>
+  {messages.map((message) => (
+    <Fragment key={message.id}>
+      {message.newDay && <GlassMarker sticky>{message.day}</GlassMarker>}
+      <GlassMessage from={message.mine ? 'me' : 'them'} name={message.author} time={message.time}>
+        {message.text}
+      </GlassMessage>
+    </Fragment>
+  ))}
+</GlassMessageScroller>
+```
+
+Give it a height, and the messages, the oldest first. It looks at what is in the page and not at your data, so there is nothing to tell it: what comes after the last one is new, what comes before the first is older. Your own message (`from="me"`) always goes to the end. Under a finger, or while a text is being marked, it waits.
+
+`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in Safari too, which has no scroll anchoring of its own.
+
+## Examples
+
+### An answer that grows
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
+
+const questions = [
+  { asked: 'Which bread for a three-day walk?', answer: 'Take shotis puri for the first day only: it is hard by the evening.\n\nFor the days after, a dense rye keeps, and does not mind being sat on. Cut it before you leave. A loaf of 800 g is enough for two people, with cheese and walnuts beside it.\n\nWrap it in cloth and not in plastic, or the crust goes soft and the inside goes damp.' },
+  { asked: 'And water, up on the pass?', answer: 'There are two springs on the way up, the last one an hour under the pass. After that there is none until the river on the other side, about four hours on.\n\nFill three litres each at the second spring. The river comes from the glacier and is grey with stone: let it stand for ten minutes, then filter it.\n\nIn a dry September the first spring may be gone. Ask at the last house in the village; they know that day by day.' },
+]
+
+// Ask: the question goes up, and the answer is kept in view as it is written, line by line, without a jump.
+// Scroll up while it writes, and it writes on under you: nothing you read moves, and the button takes you
+// back to the end.
+export default function Demo() {
+  const [asked, setAsked] = useState(1)
+  const [length, setLength] = useState(Infinity)
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const writes = length < questions[(asked - 1) % 2].answer.length
+  const ask = () => {
+    const { answer } = questions[asked % 2]
+    setAsked(asked + 1)
+    setLength(0)
+    let at = 0
+    const write = () => {
+      at += 4 + Math.round(Math.random() * 8)
+      setLength(at)
+      if (at < answer.length) timer.current = window.setTimeout(write, 40)
+    }
+    timer.current = window.setTimeout(write, 1000)
+  }
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-3">
+      <GlassMessageScroller aria-label="Packing" className="h-96 w-full rounded-[24px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+        {Array.from({ length: asked }, (_, i) => {
+          const { asked: question, answer } = questions[i % 2]
+          const last = i === asked - 1
+          return [
+            <GlassMessage key={`${i}-asked`} from="me">
+              {question}
+            </GlassMessage>,
+            <GlassMessage key={`${i}-answer`} variant="plain" name="Guide" streaming={last && writes}>
+              {last ? answer.slice(0, length) : answer}
+            </GlassMessage>,
+          ]
+        })}
+      </GlassMessageScroller>
+      <GlassButton onClick={ask} disabled={writes}>
+        Ask the next one
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+Each new line moves the rest up smoothly while you are at the end. A turn of the wheel upwards lets go at once; back at the end it follows again. An answer is counted as new, and read out, when it is whole.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | The conversation, the oldest first: `GlassMessage`, `GlassMarker`, and anything of yours between them. |
+| `aria-label / aria-labelledby` | `string` | — | Names the conversation for a screen reader. |
+| `onReachStart` | `() => void \| Promise<unknown>` | — | Runs when the start comes near, to load what is older. A promise keeps the spinner turning. |
+| `newLabel` | `(count: number) => string` | `'3 new messages'` | What the button says once something new has come. |
+| `jumpLabel` | `string` | `'Go to the newest'` | The button's accessible name while nothing is new. |
+| `loadingLabel` | `string` | `'Loading older messages'` | What a screen reader hears while older ones are loaded. |
+| `edges` | `'fade' \| 'blur' \| 'line' \| 'none'` | `'fade'` | How a side with more to show looks, as on Scroll Area. With sticky days the upper one is clear, so that they do not fade. |
+| `className` | `string` | — | On the box: its size (`h-96`) and its corners. |
+| `contentClassName` | `string` | `'p-4'` | On the conversation: its room. |
+
+## Accessibility
+
+- It is a `log`. Each message is read out politely and once, with its author, when it is whole: never an answer word by word, and never your own.
+- Tab reaches the newest message, ↑ and ↓ go from one to the next, Home and End to the oldest and the newest. Tab again goes to what can be done with that message, and then out of the box. A message longer than the box is scrolled by the arrows first.
+- The button takes no focus from the field one is writing in; pressed with a key, it hands the focus to the newest message.
+- With reduced motion it is at the end at once and a new message only fades in. Without WebGL2 the button is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/message-scroller
+
+# GlassMarker
+
+> A line in a conversation or a list that is not one of its items: a new day, where the unread ones begin, somebody who has joined.
+
+```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassMarker, GlassMarkerAction } from '@/components/liquid-glass/glass-marker'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+
+const lena = { name: 'Lena Fischer', avatar: <GlassAvatar name="Lena Fischer" aria-hidden /> }
+
+// Three things that nobody said: a day, somebody who came, and where the unread ones begin. The first has
+// lines on both sides, the second is words alone with something to press, the third is in a colour.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-md">
+      <GlassMessage {...lena} time="21:12">
+        The room by the harbour is free again
+      </GlassMessage>
+      <GlassMarker>Today</GlassMarker>
+      <GlassMessage from="me" time="8:05" status="read">
+        Take it, please.
+      </GlassMessage>
+      <GlassMarker variant="plain" action={<GlassMarkerAction>Say hello</GlassMarkerAction>}>
+        Aylin joined the trip
+      </GlassMarker>
+      <GlassMarker tone="blue">2 new messages</GlassMarker>
+      <GlassMessage {...lena}>It is ours until Sunday.</GlassMessage>
+      <GlassMessage {...lena} time="8:20">
+        Breakfast is in it
+      </GlassMessage>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A day between messages, or in any list that has days.
+- Where something begins: 3 new messages, Archived.
+- What merely happened: somebody joined, another model answers now.
+
+**Not for**
+
+- A line between two parts of a page or a card: use Separator.
+- News that has to be seen and dealt with: use Alert.
+- Things that happened, one under the other, with their times: use Timeline.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/marker.json
+```
+
+> The lines are GlassSeparator, so Marker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassMarker, GlassMarkerAction } from '@/components/liquid-glass/glass-marker'
+
+<GlassMarker>Yesterday</GlassMarker>
+<GlassMarker tone="red">3 new messages</GlassMarker>
+<GlassMarker variant="plain" action={<GlassMarkerAction onClick={undo}>Undo</GlassMarkerAction>}>
+  Ana left the trip
+</GlassMarker>
+
+<section>
+  <GlassMarker sticky>Today</GlassMarker>
+  …
+</section>
+```
+
+Between hairlines it divides: what is under it is another day, or not read yet. As words alone (`variant="plain"`) it only tells what happened. `tone` colours the words and the lines. It keeps 16 px of room over and under it; a margin of yours takes their place.
+
+## Examples
+
+### It stays while its day goes by
+
+```tsx
+import { GlassMarker } from '@/components/liquid-glass/glass-marker'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+const days = [
+  { day: 'Friday', walks: ['Mestia to Zhabeshi, 16 km', 'Supper at Lali’s', 'Zhabeshi to the lift, 3 km', 'Last bus at 18:40'] },
+  { day: 'Saturday', walks: ['Over the pass to Adishi, 11 km', 'The river: go before noon', 'Tea at the tower', 'Adishi to the glacier, 6 km'] },
+  { day: 'Sunday', walks: ['Down to Iprali, 18 km', 'Lunch at the bridge', 'Iprali to Ushguli, 12 km', 'The jeep leaves at 17:00'] },
+]
+
+// Any list has days, letters, places. Each stands in a section of its own, so its pill stays at the top for
+// as long as that section goes by, and leaves with it. Nothing here runs: it is CSS.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-[15px] leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassScrollArea aria-label="The walk" edges="none" className="h-72 rounded-[19px]" contentClassName="px-5 pb-4">
+        {days.map(({ day, walks }) => (
+          <section key={day} aria-label={day}>
+            <GlassMarker sticky className="my-3">
+              {day}
+            </GlassMarker>
+            <ul>
+              {walks.map((walk) => (
+                <li key={walk} className="flex h-12 items-center border-t border-black/10 first:border-0 dark:border-white/12">
+                  {walk}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </GlassScrollArea>
+    </div>
+  )
+}
+```
+
+With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | What it says: a day, a count, what happened. |
+| `variant` | `'line' \| 'plain'` | `'line'` | The words between two hairlines, or alone. |
+| `sticky` | `boolean` | `false` | A pill that stays at the top of what scrolls while the element it stands in goes by. |
+| `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | The colour of the words, and of the lines. |
+| `icon` | `ReactNode` | — | A mark before the words. |
+| `action` | `ReactNode` | — | What can be done about it: a `GlassMarkerAction`, a word that is pressed. It takes the props of a button. |
+| `className` | `string` | — | On the whole of it: its margins, and for a pill how far from the top it stays (`top-*`). |
+
+## Accessibility
+
+- Between lines it is a `separator` with the words beside it as text: words written inside a separator are never read out.
+- The words are 4.5:1 in every tone, and say what the colour means.
+- In a Message Scroller one that comes while the conversation is open is read out, like a message.
+
+Source: https://liquidglass.onemorethink.dev/docs/marker
+
+# GlassAttachment
+
+> A file or a picture that goes with a message or a question: a tile or a row, with a ring while it is on its way. In a group a picture opens in a Lightbox.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
+
+/** A flat picture where you would have a photo. */
+const picture = (shapes: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 120 90">${shapes}</svg>`)}`
+
+const all = [
+  {
+    file: { name: 'Harbour in the evening.jpg', size: 2_400_000 },
+    alt: 'A harbour in the evening',
+    src: picture('<path fill="#f6b38b" d="M0 0h120v90H0z"/><circle cx="84" cy="34" r="10" fill="#fff1c9"/><path fill="#b0607a" d="m0 54 22-20 16 14 20-22 28 28 34-14v20H0z"/><path fill="#2f6f8f" d="M0 58h120v32H0z"/><path fill="#fdf6ea" d="M44 38v26h18c-2-12-9-22-18-26z"/><path fill="#c8402f" d="M30 66h38c-3 6-7 8-11 8H41c-6 0-9-3-11-8z"/>'),
+  },
+  {
+    file: { name: 'The street.png', size: 1_100_000 },
+    alt: 'Three houses on a street',
+    src: picture('<path fill="#a9d6e5" d="M0 0h120v90H0z"/><path fill="#d9a441" d="M6 36h34v42H6z"/><path fill="#c8553d" d="M40 26h38v52H40z"/><path fill="#588b8b" d="M78 34h36v44H78z"/><path fill="#fdf6ea" d="M13 44h8v10h-8zm14 0h8v10h-8zm20-8h8v10h-8zm15 0h8v10h-8zm22 8h8v10h-8zm15 0h8v10h-8z"/><path fill="#3a2417" d="M18 62h10v16H18zm36-10h11v26H54zm36 12h11v14H90z"/><path fill="#6b7f5a" d="M0 78h120v12H0z"/>'),
+  },
+  { file: { name: 'Boarding passes, Ana and Mateo, Tbilisi to Lisbon.pdf', size: 312_000 } },
+]
+
+// Press a picture: it flies up, and the arrow keys go on to the next one. The cross takes something away,
+// and so does Delete: it goes, the rest closes up, and the focus is on what stands there now.
+export default function Demo() {
+  const [files, setFiles] = useState(all)
+  return (
+    <div className="flex min-h-36 w-full max-w-md items-center justify-center text-neutral-900 dark:text-white">
+      {files.length ? (
+        <GlassAttachmentGroup aria-label="Attachments">
+          {files.map((one) => (
+            <GlassAttachment key={one.file.name} {...one} onRemove={() => setFiles((before) => before.filter((other) => other !== one))} />
+          ))}
+        </GlassAttachmentGroup>
+      ) : (
+        <button type="button" onClick={() => setFiles(all)} className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
+          Bring them back
+        </button>
+      )}
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Files that go with what somebody is writing, over the field.
+- Pictures and files in a message.
+
+**Not for**
+
+- Choosing and dropping files, with a list of them: use File Upload.
+- A gallery: use Lightbox with a layout of your own.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/attachment.json
+```
+
+> The ring is GlassProgressCircle and the pictures open in a GlassLightbox, so Attachment needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such part. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
+
+<GlassAttachmentGroup aria-label="Attachments">
+  {files.map(({ id, file, status, progress }) => (
+    <GlassAttachment
+      key={id}
+      file={file}
+      status={status}
+      progress={progress}
+      onRetry={() => send(id)}
+      onRemove={() => remove(id)}
+    />
+  ))}
+</GlassAttachmentGroup>
+
+<GlassAttachment file={{ size: 2400000, name: 'Map.pdf' }} href="/map.pdf" download />
+```
+
+`file` is a `File` of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass, and takes the colour of the text around it: it is right on the page, in a card of glass and in a field.
+
+A group with `layout="strip"` is one line that scrolls sideways and fades where there is more, for over a field: what is added comes into sight. With `onRemove` a cross stands on the corner; what is taken away goes softly, the rest closes up, and the focus is on what stands there now.
+
+## Examples
+
+### On its way, and failed
+
+```tsx
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassAttachment, GlassAttachmentGroup, type GlassAttachmentProps } from '@/components/liquid-glass/glass-attachment'
+
+const tower = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 80 80"><path fill="#cfe3ee" d="M0 0h80v80H0z"/><path fill="#7a9bb0" d="m0 60 24-34 16 18 14-22 26 38v20H0z"/><path fill="#6d5a45" d="M33 26h16v54H33z"/><path fill="#4d3f30" d="M31 22h20v6H31zm7 14h6v8h-6z"/></svg>')}`
+
+type File = Pick<GlassAttachmentProps, 'status' | 'progress'>
+
+// Press the one that failed: the ring fills, and when it is full its veil goes. Until anybody knows how far
+// it is, the ring runs round.
+export default function Demo() {
+  const [picture, setPicture] = useState<File>({ status: 'failed' })
+  const [table, setTable] = useState<File>({ status: 'failed' })
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearInterval), [])
+  const send = (set: (file: File) => void) => {
+    let progress = 0
+    set({ status: 'uploading', progress })
+    const timer = window.setInterval(() => {
+      progress = Math.min(1, progress + 0.07)
+      set(progress < 1 ? { status: 'uploading', progress } : {})
+      if (progress === 1) clearInterval(timer)
+    }, 120)
+    timers.current.push(timer)
+  }
+  return (
+    <GlassAttachmentGroup aria-label="On their way" className="w-full max-w-lg justify-center text-neutral-900 dark:text-white">
+      <GlassAttachment file={{ name: 'Tower in Mestia.jpg' }} src={tower} status="uploading" progress={0.6} />
+      <GlassAttachment file={{ name: 'Tower, from the back.jpg' }} src={tower} status="uploading" />
+      <GlassAttachment file={{ name: 'Tower at noon.jpg' }} src={tower} {...picture} onRetry={() => send(setPicture)} />
+      <GlassAttachment file={{ name: 'The walk.gpx', size: 48_000 }} variant="tile" />
+      <GlassAttachment file={{ name: 'Insurance.pdf', size: 860_000 }} status="uploading" progress={0.35} />
+      <GlassAttachment file={{ name: 'Who pays for what.xlsx', size: 48_000 }} failedLabel="No signal" {...table} onRetry={() => send(setTable)} />
+    </GlassAttachmentGroup>
+  )
+}
+```
+
+`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `failedLabel` can say why.
+
+### In a conversation
+
+```tsx
+import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassLightbox } from '@/components/liquid-glass/glass-lightbox'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+
+/** Flat pictures where you would have photos. */
+const picture = (shapes: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 120 90">${shapes}</svg>`)}`
+const pass = picture('<path fill="#bfe0ea" d="M0 0h120v90H0z"/><circle cx="94" cy="20" r="8" fill="#fff4d2"/><path fill="#8fb3c4" d="m0 58 24-30 16 18 20-32 26 36 14-14 20 24v30H0z"/><path fill="#fff" d="m60 14 9 13-6-1-4 4-5-5-3 3z"/><path fill="#5d8a6b" d="M0 64c30-10 80 8 120-4v30H0z"/>')
+const hut = picture('<path fill="#1f2a4d" d="M0 0h120v90H0z"/><path fill="#2c3a66" d="m0 60 30-28 20 16 22-26 48 38v30H0z"/><circle cx="96" cy="18" r="7" fill="#fdf0c8"/><path fill="#16321f" d="M0 68h120v22H0z"/><path fill="#6d4a35" d="M42 50h36v22H42z"/><path fill="#8a3b2c" d="m36 50 24-16 24 16z"/><path fill="#fdf0c8" d="M54 56h12v16H54z"/>')
+
+// The pictures of two messages stand in one Lightbox, put around the whole conversation: press one, and
+// the arrow keys go on to the other. The file is a link.
+export default function Demo() {
+  return (
+    <GlassLightbox>
+      <div className="w-full max-w-md">
+        <GlassMessage
+          name="Kwame Mensah"
+          avatar={<GlassAvatar name="Kwame Mensah" aria-hidden />}
+          time="17:20"
+          attachments={
+            <GlassAttachmentGroup>
+              <GlassAttachment file={{ name: 'IMG_2041.jpg' }} src={pass} alt="The pass, with a little snow" className="h-36 w-48" />
+            </GlassAttachmentGroup>
+          }
+        >
+          The pass is behind us.
+        </GlassMessage>
+        <GlassMessage
+          from="me"
+          time="17:32"
+          status="sent"
+          attachments={
+            <GlassAttachmentGroup>
+              <GlassAttachment file={{ name: 'IMG_0077.jpg' }} src={hut} alt="The hut at night" size="lg" />
+              <GlassAttachment file={{ name: 'Beds for three.pdf', size: 86_000 }} href="#beds" />
+            </GlassAttachmentGroup>
+          }
+        >
+          And this is where you sleep
+        </GlassMessage>
+      </div>
+    </GlassLightbox>
+  )
+}
+```
+
+A group goes into a message's `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile's.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `file` | `File \| { name, type?, size? }` | — | The file, or its name, type and size in bytes. |
+| `src` | `string` | — | Its picture, where it is not in the `File` itself: one on your server, the first page of a document. |
+| `alt` | `string` | — | For a picture: what it shows. Default: the file's name. |
+| `caption` | `ReactNode` | — | For a picture: a line under it when it is open. |
+| `variant` | `'tile' \| 'row'` | — | A square, or a row with its name, kind and size. Default: a tile for a picture, a row for a file. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tiles of 48, 64 or 128 px, rows of 48, 64 or 64. |
+| `status` | `'uploading' \| 'failed'` | — | Where it is. Left out, it is there. |
+| `progress` | `number` | — | How much of it is there, from 0 to 1. Without it the ring runs round. |
+| `href / download` | `string / boolean \| string` | — | A file that is a link, and whether it is saved. |
+| `onClick` | `(event) => void` | — | Without `href` it is a button. A picture in a group then no longer opens by itself. |
+| `onRemove` | `() => void` | — | Takes it away: a cross on its corner; Delete and Backspace do the same. |
+| `onRetry` | `() => void` | — | Sends one that failed again. |
+| `uploadingLabel / failedLabel / retryLabel / removeLabel` | `string` | `'Uploading' / 'Could not be uploaded' / 'Try again' / 'Remove'` | The words it brings itself. Write them in the page's language. |
+| `locale` | `string` | — | The language of its size and its percentage. Default: the page's. |
+| `GlassAttachmentGroup layout` | `'wrap' \| 'strip'` | `'wrap'` | As many lines as it takes, or one that scrolls sideways. |
+| `GlassAttachmentGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of what is in it, where that gives none. |
+| `GlassAttachmentGroup lightbox` | `boolean` | `true` | Whether a press on a picture opens it. |
+
+## Accessibility
+
+- A group is a list, and one tab stop: the arrow keys, Home and End go from one control in it to the next. Name it with `aria-label`.
+- The whole name of a file is read out, also where it is cut. The ring is a `progressbar` with the file's name, and a failure is said once.
+- When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.
+- With reduced motion things only fade. There is no glass in it, so it looks the same without WebGL2.
+
+Source: https://liquidglass.onemorethink.dev/docs/attachment
 
 # GlassCollapsible
 

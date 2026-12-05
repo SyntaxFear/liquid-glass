@@ -837,6 +837,34 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-voice-input.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'message',
+    title: 'GlassMessage',
+    description: 'Say: one turn of a conversation, as a bubble or as an assistant\'s plain answer; runs by one author join by themselves, words fade in while it streams, three dots before that; status with retry, reactions, attachments and actions. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-message.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'message-scroller',
+    title: 'GlassMessageScroller',
+    description: 'Keep up: the box a conversation lives in; at the end it follows smoothly what comes, scrolled up it holds its place while older ones load above, and a glass button counts the new ones and goes there; sticky days push one another out, ↑ and ↓ go from message to message. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-message-scroller.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'marker',
+    title: 'GlassMarker',
+    description: 'Mark: a line in a conversation or a list that is not one of its items: a day, 3 new messages, somebody who joined; words between hairlines or alone, in a tone, with an action, or a frosted pill that stays at the top while its day goes by. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-marker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'attachment',
+    title: 'GlassAttachment',
+    description: 'Attach: a file or a picture that goes with a message or a question, as a tile or a row; a ring while it is on its way, Try again when it failed, a cross that takes it away; in a group pictures open in GlassLightbox, wrapped or as a strip that scrolls. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-attachment.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -12556,6 +12584,442 @@ async function remove() {
     ],
   },
   {
+    slug: 'message',
+    group: 'components',
+    title: t('Message', 'Message'),
+    name: 'GlassMessage',
+    description: t(
+      'One turn of a conversation: a friend\'s, yours, or an assistant\'s long answer. Messages by one person join into a run, and an answer that is on its way comes in word by word.',
+      'Bir konuşmanın tek sırası: bir arkadaşınki, seninki ya da bir asistanın uzun cevabı. Aynı kişinin mesajları bir dizide birleşir; yolda olan bir cevap sözcük sözcük gelir.',
+    ),
+    verb: t('Say', 'Söyle'),
+    signature: t('Three dots open into the first words, and every word after them fades in where it will stay.', 'Üç nokta ilk sözcüklere açılır, sonraki her sözcük kalacağı yerde belirir.'),
+    hero: 'glass-message-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A chat between people, with pictures, times, reactions and what became of a message.', 'İnsanlar arasında bir sohbet: resimler, saatler, tepkiler ve bir mesajın akıbetiyle.'),
+          t('An assistant\'s answers, as they are being written (`variant="plain"`, `streaming`).', 'Bir asistanın cevapları, yazılırken (`variant="plain"`, `streaming`).'),
+          t('A comment or a reply under something.', 'Bir şeyin altındaki yorum ya da yanıt.'),
+        ],
+        avoid: [
+          t('The box they scroll in, that keeps up with the newest: put them in a Message Scroller.', 'İçinde kaydıkları ve en yenisine yetişen kutu: onları bir Message Scroller\'a koy.'),
+          t('A day, or somebody who joined: use Marker.', 'Bir gün ya da katılan biri: Marker kullan.'),
+          t('News from the app that goes by itself: use Toast.', 'Uygulamadan gelen ve kendi kendine giden haber: Toast kullan.'),
+        ],
+      },
+      { type: 'install', item: 'message' },
+      {
+        type: 'note',
+        text: t(
+          'The bar of reactions opens in UI SDK\'s Popover, so Message needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no message, and the rest is the kit\'s own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Tepki çubuğu UI SDK\'nın Popover\'ında açılır; bu yüzden Message `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. UI SDK\'da mesaj yoktur, gerisi kitin kendisinindir. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glass-message'
+
+<GlassMessage
+  name="Ana Beridze"
+  avatar={<GlassAvatar name="Ana Beridze" aria-hidden />}
+  time="14:02"
+  reactions={[{ emoji: '👍', count: 2, mine: true }]}
+  onReact={(emoji) => react(emoji)}
+  actions={<GlassMessageAction label="Reply" onClick={reply}><ReplyIcon /></GlassMessageAction>}
+>
+  Are you at the gate?
+</GlassMessage>
+<GlassMessage from="me" time="14:03" status="read">Two minutes.</GlassMessage>
+
+<GlassMessage variant="plain" streaming={writing}>
+  <Markdown>{answer}</Markdown>
+</GlassMessage>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Give every message its `name`, `avatar` and `time`. Those that stand right after one another as siblings and are by the same author join by themselves: the name is over the first, the picture and the time are at the last, and the corners between them are small. `joined` says it for you: `false` begins a new run after an hour, and where the server writes the page and more than two people talk, it has the first paint right.',
+          'Her mesaja `name`, `avatar` ve `time` ver. Kardeş olarak art arda duran ve aynı kişiden gelenler kendiliğinden birleşir: ad ilkinin üstünde, resim ve saat sonuncudadır, aralarındaki köşeler küçüktür. `joined` bunu sen söylersin: `false` bir saat sonra yeni bir dizi başlatır; sayfayı sunucu yazıyorsa ve ikiden çok kişi konuşuyorsa ilk görünümü doğru kılar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`streaming` is for a message on its way. With nothing in it yet it is three dots, for a person who types and for an assistant that thinks. Then its words fade in as they arrive, with a caret after the last one. They have their place at once, so no line that is written moves again. Nothing is wrapped round them, so rendered Markdown may come in as well as a string. In a long conversation wrap your row in React\'s `memo`: then only the message that grows is rendered again.',
+          '`streaming` yolda olan bir mesaj içindir. İçinde henüz bir şey yokken üç noktadır: yazan bir insan ve düşünen bir asistan için. Sonra sözcükleri geldikçe belirir, sonuncunun ardında bir imleç durur. Yerlerini hemen alırlar; yazılmış hiçbir satır bir daha kımıldamaz. Çevrelerine hiçbir şey sarılmaz, bu yüzden bir dize gibi işlenmiş Markdown da gelebilir. Uzun bir konuşmada satırını React\'in `memo`suna sar: o zaman yalnızca büyüyen mesaj yeniden çizilir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-message-answer', title: t('An answer being written', 'Yazılan bir cevap') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="plain"` has no bubble: the answer takes the whole width and is set as `GlassProse`. Its `actions` stand under it, and their room is kept while it is written, so nothing jumps at the end.',
+          '`variant="plain"` balonsuzdur: cevap bütün genişliği alır ve `GlassProse` olarak düzenlenir. `actions` altında durur; yazılırken yerleri ayrılıdır, sonunda hiçbir şey sıçramaz.',
+        ),
+      },
+      { type: 'demo', id: 'glass-message-status', title: t('Sending, sent, read', 'Gönderiliyor, gönderildi, okundu') },
+      {
+        type: 'p',
+        text: t(
+          '`status` is one word under the last message of a run, and it changes letter by letter. `failed` stays with the message it is about, with a button when there is an `onRetry`. All words are in `labels`.',
+          '`status`, dizinin son mesajının altındaki tek sözcüktür ve harf harf değişir. `failed` ait olduğu mesajda kalır; `onRetry` varsa bir butonla. Bütün sözcükler `labels` içindedir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('What is said: text, or anything. A line break in a string is kept.', 'Söylenen: yazı ya da herhangi bir şey. Bir dizedeki satır sonu korunur.') },
+          { name: 'from', type: '\'me\' | \'them\'', default: '\'them\'', description: t('Whose it is: yours at the end in blue, theirs at the start on a soft fill.', 'Kimin olduğu: seninki sonda mavi, onlarınki başta yumuşak bir dolguda.') },
+          { name: 'variant', type: '\'bubble\' | \'plain\'', default: '\'bubble\'', description: t('A bubble, or an answer with no bubble, as wide as its place.', 'Balon ya da yeri kadar geniş, balonsuz bir cevap.') },
+          { name: 'name', type: 'string', description: t('Who says it: over the first of a run, and read out with each.', 'Kimin söylediği: dizinin ilkinin üstünde; her biriyle birlikte okunur.') },
+          { name: 'avatar', type: 'ReactNode', description: t('Their picture, a `GlassAvatar`: beside the last of a run.', 'Resimleri, bir `GlassAvatar`: dizinin sonuncusunun yanında.') },
+          { name: 'time', type: 'ReactNode', description: t('When, written as you want it: under the last of a run, beside the others under the pointer.', 'Ne zaman, istediğin biçimde: dizinin sonuncusunun altında; ötekilerde işaretçi üstündeyken yanlarında.') },
+          { name: 'status', type: '\'sending\' | \'sent\' | \'read\' | \'failed\'', description: t('What became of yours.', 'Seninkinin akıbeti.') },
+          { name: 'onRetry', type: '() => void', description: t('Sends a failed one again; with it there is a button.', 'Gönderilemeyeni yeniden gönderir; verilirse bir buton olur.') },
+          { name: 'streaming', type: 'boolean', default: 'false', description: t('It is on its way: three dots while it is empty, then its words fade in as they come.', 'Yolda: boşken üç nokta, sonra sözcükleri geldikçe belirir.') },
+          { name: 'attachments', type: 'ReactNode', description: t('Files and pictures over the bubble: a `GlassAttachmentGroup`.', 'Balonun üstündeki dosyalar ve resimler: bir `GlassAttachmentGroup`.') },
+          { name: 'reactions', type: '{ emoji, count?, mine?, label? }[]', description: t('The emoji it was answered with, on the bubble\'s edge. `label` says who.', 'Yanıt olarak verilen emojiler, balonun kenarında. `label` kimler olduğunu söyler.') },
+          { name: 'onReact', type: '(emoji: string) => void', description: t('Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar.', 'Basılan emojiyle çalışır: vermek ya da geri almak için. Verilirse çubuğu açan bir buton olur.') },
+          { name: 'actions', type: 'ReactNode', description: t('What can be done with it: two or three `GlassMessageAction`, or a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`.', 'Onunla yapılabilecekler: iki üç `GlassMessageAction` ya da `variant="soft" size="sm" iconOnly` ile bir `GlassCopyButton`.') },
+          { name: 'joined', type: 'boolean', description: t('Whether it goes on from the one above. Default: when that is by the same author.', 'Üsttekinin devamı olup olmadığı. Varsayılan: o da aynı kişidense.') },
+          { name: 'labels', type: 'Partial<GlassMessageLabels>', description: t('The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English.', 'Kendi getirdiği sözcükler: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Varsayılan: İngilizce.') },
+          { name: 'bubbleClassName', type: 'string', description: t('On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners.', 'Balonun ya da balonsuz olanın yazısının üzerinde: renkleri (`bg-*`, `text-*`), köşeleri.') },
+          { name: 'className', type: 'string', description: t('On the whole row: its margins.', 'Bütün satırın üzerinde: dış boşlukları.') },
+          { name: 'GlassMessageAction label', type: 'string', description: t('What the button does: its accessible name, and shown when the pointer rests on it.', 'Butonun ne yaptığı: erişilebilir adı; işaretçi üstünde durunca da görünür.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Each is an `article` named by its author. Tab reaches one that something can be done with, and Tab again its buttons; a tap does the same on a touch screen.', 'Her biri, yazarının adını taşıyan bir `article`dır. Tab, kendisiyle bir şey yapılabilenlere ulaşır, bir Tab daha butonlarına; dokunmatik ekranda bir dokunuş aynısını yapar.'),
+          t('While it is on its way it is `aria-busy`. In a Message Scroller it is read out once, when it is whole.', 'Yoldayken `aria-busy` durumundadır. Bir Message Scroller içinde bir kez, tamamlanınca okunur.'),
+          t('White on its blue is 4.6:1. A status is a word, never a colour alone.', 'Mavisinin üstündeki beyaz 4,6:1\'dir. Durum bir sözcüktür, asla yalnızca bir renk değil.'),
+          t('With reduced motion the dots only fade, the bubble does not open and nothing travels. In a browser without the CSS Custom Highlight API the words are there at once.', 'Hareketi azalt açıksa noktalar yalnızca solar, balon açılmaz, hiçbir şey yer değiştirmez. CSS Custom Highlight API\'si olmayan bir tarayıcıda sözcükler hemen oradadır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'message-scroller',
+    group: 'components',
+    title: t('Message Scroller', 'Message Scroller'),
+    name: 'GlassMessageScroller',
+    description: t(
+      'The box a conversation lives in. It keeps up with the newest while you are at the end, and holds what you read in its place when you are not.',
+      'Bir konuşmanın yaşadığı kutu. Sondayken en yenisine yetişir, değilken okuduğunu yerinde tutar.',
+    ),
+    verb: t('Keep up', 'Yetiş'),
+    signature: t('What comes moves the rest up smoothly; scrolled up, not a pixel moves, and a glass button says how many are new.', 'Gelen, ötekileri yumuşakça yukarı iter; yukarı kaydırılmışken tek piksel oynamaz ve cam bir buton kaç yeni olduğunu söyler.'),
+    hero: 'glass-message-scroller-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A chat between people, with older messages to load and new ones that come at any time.', 'İnsanlar arasında bir sohbet: yüklenecek eski mesajlar ve her an gelebilecek yenileriyle.'),
+          t('An assistant\'s conversation, where an answer grows line by line.', 'Bir asistanla konuşma; cevabın satır satır büyüdüğü yer.'),
+          t('A log or a feed that is read from its newest end.', 'En yeni ucundan okunan bir günlük ya da akış.'),
+        ],
+        avoid: [
+          t('A list that is read from its start: use Scroll Area.', 'Başından okunan bir liste: Scroll Area kullan.'),
+          t('A conversation that is the page itself, with no box: leave its scrolling to the browser.', 'Kutusu olmayan, sayfanın kendisi olan bir konuşma: kaydırmasını tarayıcıya bırak.'),
+        ],
+      },
+      { type: 'install', item: 'message-scroller' },
+      {
+        type: 'note',
+        text: t(
+          'The scrolling is Scroll Area\'s and the button is a GlassButton, so Message Scroller needs `@ui-sdk/core` and `@ui-sdk/react`; holding the place, the count, the days and the keys are the kit\'s own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Kaydırma Scroll Area\'nındır, buton bir GlassButton\'dır; bu yüzden Message Scroller `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Yeri tutmak, sayaç, günler ve tuşlar kitin kendisinindir. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMarker } from '@/components/liquid-glass/glass-marker'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
+
+<GlassMessageScroller aria-label="Trip to Svaneti" className="h-96" onReachStart={older ? loadOlder : undefined}>
+  {messages.map((message) => (
+    <Fragment key={message.id}>
+      {message.newDay && <GlassMarker sticky>{message.day}</GlassMarker>}
+      <GlassMessage from={message.mine ? 'me' : 'them'} name={message.author} time={message.time}>
+        {message.text}
+      </GlassMessage>
+    </Fragment>
+  ))}
+</GlassMessageScroller>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Give it a height, and the messages, the oldest first. It looks at what is in the page and not at your data, so there is nothing to tell it: what comes after the last one is new, what comes before the first is older. Your own message (`from="me"`) always goes to the end. Under a finger, or while a text is being marked, it waits.',
+          'Ona bir yükseklik ver, bir de mesajları, en eskisi başta. Verine değil sayfada olana bakar, bu yüzden ona söylenecek bir şey yoktur: sonuncudan sonra gelen yenidir, ilkinden önce gelen eskidir. Kendi mesajın (`from="me"`) hep sona gider. Bir parmağın altındayken ya da bir yazı seçilirken bekler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in Safari too, which has no scroll anchoring of its own.',
+          '`onReachStart`, en eskiler yaklaşınca çalışır. Bir promise döndür, sonuçlanana dek bir çark döner; aynıları için iki kez sorulmaz. Daha eskisi kalmayınca prop\'u verme. Üstüne ne yüklenirse yüklensin, görünen ilk mesaj pikseli pikseline yerinde kalır; kaydırmayı kendisi sabitlemeyen Safari\'de de.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-message-scroller-answer', title: t('An answer that grows', 'Büyüyen bir cevap') },
+      {
+        type: 'p',
+        text: t(
+          'Each new line moves the rest up smoothly while you are at the end. A turn of the wheel upwards lets go at once; back at the end it follows again. An answer is counted as new, and read out, when it is whole.',
+          'Sondayken her yeni satır ötekileri yumuşakça yukarı iter. Tekerleği yukarı çevirmek hemen bırakır; sona dönünce yeniden izler. Bir cevap tamamlanınca yeni sayılır ve okunur.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('The conversation, the oldest first: `GlassMessage`, `GlassMarker`, and anything of yours between them.', 'Konuşma, en eskisi başta: `GlassMessage`, `GlassMarker` ve aralarında senin olan her şey.') },
+          { name: 'aria-label / aria-labelledby', type: 'string', description: t('Names the conversation for a screen reader.', 'Konuşmaya ekran okuyucu için ad verir.') },
+          { name: 'onReachStart', type: '() => void | Promise<unknown>', description: t('Runs when the start comes near, to load what is older. A promise keeps the spinner turning.', 'Başa yaklaşınca, eskileri yüklemek için çalışır. Bir promise çarkı döndürür.') },
+          { name: 'newLabel', type: '(count: number) => string', default: '\'3 new messages\'', description: t('What the button says once something new has come.', 'Yeni bir şey gelince butonun söylediği.') },
+          { name: 'jumpLabel', type: 'string', default: '\'Go to the newest\'', description: t('The button\'s accessible name while nothing is new.', 'Yeni bir şey yokken butonun erişilebilir adı.') },
+          { name: 'loadingLabel', type: 'string', default: '\'Loading older messages\'', description: t('What a screen reader hears while older ones are loaded.', 'Eskiler yüklenirken ekran okuyucunun duyduğu.') },
+          { name: 'edges', type: '\'fade\' | \'blur\' | \'line\' | \'none\'', default: '\'fade\'', description: t('How a side with more to show looks, as on Scroll Area. With sticky days the upper one is clear, so that they do not fade.', 'Devamı olan bir kenarın nasıl göründüğü, Scroll Area\'daki gibi. Yapışkan günler varsa üstteki açıktır; solmasınlar diye.') },
+          { name: 'className', type: 'string', description: t('On the box: its size (`h-96`) and its corners.', 'Kutunun üzerinde: boyutu (`h-96`) ve köşeleri.') },
+          { name: 'contentClassName', type: 'string', default: '\'p-4\'', description: t('On the conversation: its room.', 'Konuşmanın üzerinde: iç boşluğu.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is a `log`. Each message is read out politely and once, with its author, when it is whole: never an answer word by word, and never your own.', 'Bir `log`dur. Her mesaj, yazarıyla birlikte, tamamlanınca, nazikçe ve bir kez okunur: bir cevap asla sözcük sözcük okunmaz, kendi mesajların da okunmaz.'),
+          t('Tab reaches the newest message, ↑ and ↓ go from one to the next, Home and End to the oldest and the newest. Tab again goes to what can be done with that message, and then out of the box. A message longer than the box is scrolled by the arrows first.', 'Tab en yeni mesaja ulaşır; ↑ ve ↓ birinden ötekine, Home ve End en eskisine ve en yenisine gider. Bir Tab daha o mesajla yapılabileceklere, sonra kutunun dışına çıkar. Kutudan uzun bir mesajı oklar önce kaydırır.'),
+          t('The button takes no focus from the field one is writing in; pressed with a key, it hands the focus to the newest message.', 'Buton, yazılan alandan odağı almaz; tuşla basılınca odağı en yeni mesaja verir.'),
+          t('With reduced motion it is at the end at once and a new message only fades in. Without WebGL2 the button is a plain frosted one.', 'Hareketi azalt açıksa hemen sondadır ve yeni mesaj yalnızca belirir. WebGL2 yoksa buton düz, buzlu bir butondur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'marker',
+    group: 'components',
+    title: t('Marker', 'Marker'),
+    name: 'GlassMarker',
+    description: t(
+      'A line in a conversation or a list that is not one of its items: a new day, where the unread ones begin, somebody who has joined.',
+      'Bir konuşmada ya da listede, öğelerden biri olmayan bir satır: yeni bir gün, okunmamışların başladığı yer, katılan biri.',
+    ),
+    verb: t('Mark', 'Not düş'),
+    signature: t('A pill that stays at the top while its day goes by, and is pushed out by the next.', 'Günü geçerken yukarıda duran ve sonrakinin ittiği bir hap.'),
+    hero: 'glass-marker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A day between messages, or in any list that has days.', 'Mesajların arasında ya da günleri olan herhangi bir listede bir gün.'),
+          t('Where something begins: 3 new messages, Archived.', 'Bir şeyin başladığı yer: 3 yeni mesaj, Arşivlendi.'),
+          t('What merely happened: somebody joined, another model answers now.', 'Yalnızca olan bir şey: biri katıldı, artık başka bir model cevap veriyor.'),
+        ],
+        avoid: [
+          t('A line between two parts of a page or a card: use Separator.', 'Bir sayfanın ya da kartın iki bölümü arasında bir çizgi: Separator kullan.'),
+          t('News that has to be seen and dealt with: use Alert.', 'Görülmesi ve ilgilenilmesi gereken haber: Alert kullan.'),
+          t('Things that happened, one under the other, with their times: use Timeline.', 'Olan şeyler, alt alta, zamanlarıyla: Timeline kullan.'),
+        ],
+      },
+      { type: 'install', item: 'marker' },
+      {
+        type: 'note',
+        text: t(
+          'The lines are GlassSeparator, so Marker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Çizgiler GlassSeparator\'dır; bu yüzden Marker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMarker, GlassMarkerAction } from '@/components/liquid-glass/glass-marker'
+
+<GlassMarker>Yesterday</GlassMarker>
+<GlassMarker tone="red">3 new messages</GlassMarker>
+<GlassMarker variant="plain" action={<GlassMarkerAction onClick={undo}>Undo</GlassMarkerAction>}>
+  Ana left the trip
+</GlassMarker>
+
+<section>
+  <GlassMarker sticky>Today</GlassMarker>
+  …
+</section>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Between hairlines it divides: what is under it is another day, or not read yet. As words alone (`variant="plain"`) it only tells what happened. `tone` colours the words and the lines. It keeps 16 px of room over and under it; a margin of yours takes their place.',
+          'İnce çizgilerin arasında böler: altındaki başka bir gündür ya da henüz okunmamıştır. Yalnızca sözcüklerle (`variant="plain"`) sadece olanı söyler. `tone` sözcükleri ve çizgileri renklendirir. Üstünde ve altında 16 px boşluk bırakır; senin verdiğin bir boşluk onun yerini alır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-marker-sticky', title: t('It stays while its day goes by', 'Günü geçerken kalır') },
+      {
+        type: 'p',
+        text: t(
+          'With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.',
+          '`sticky` ile, kayan şeyin üst kenarından 8 px aşağıda duran bir haptır (`top-*` başka söyler); içinde durduğu eleman orada olduğu sürece kalır: her günü kendi `<section>`ına koy. Bir Message Scroller\'da mesajlarla aynı düz listede durabilirler; her biri öncekini iter. Hap CSS ile buzlanır, betik çalıştırmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('What it says: a day, a count, what happened.', 'Söylediği: bir gün, bir sayı, olan şey.') },
+          { name: 'variant', type: '\'line\' | \'plain\'', default: '\'line\'', description: t('The words between two hairlines, or alone.', 'Sözcükler iki ince çizgi arasında ya da tek başına.') },
+          { name: 'sticky', type: 'boolean', default: 'false', description: t('A pill that stays at the top of what scrolls while the element it stands in goes by.', 'İçinde durduğu eleman geçerken, kayan şeyin üstünde kalan bir hap.') },
+          { name: 'tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'neutral\'', description: t('The colour of the words, and of the lines.', 'Sözcüklerin ve çizgilerin rengi.') },
+          { name: 'icon', type: 'ReactNode', description: t('A mark before the words.', 'Sözcüklerden önce bir işaret.') },
+          { name: 'action', type: 'ReactNode', description: t('What can be done about it: a `GlassMarkerAction`, a word that is pressed. It takes the props of a button.', 'Bununla ilgili yapılabilecek: basılan bir sözcük olan `GlassMarkerAction`. Bir butonun prop\'larını alır.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its margins, and for a pill how far from the top it stays (`top-*`).', 'Tamamının üzerinde: dış boşlukları; hap için üstten ne kadar uzakta durduğu (`top-*`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Between lines it is a `separator` with the words beside it as text: words written inside a separator are never read out.', 'Çizgiler arasındayken, sözcükleri yanında yazı olarak duran bir `separator`dır: ayırıcının içine yazılan sözcükler hiç okunmaz.'),
+          t('The words are 4.5:1 in every tone, and say what the colour means.', 'Sözcükler her tonda 4,5:1\'dir ve rengin ne demek olduğunu söyler.'),
+          t('In a Message Scroller one that comes while the conversation is open is read out, like a message.', 'Bir Message Scroller\'da, konuşma açıkken gelen bir işaret, bir mesaj gibi okunur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'attachment',
+    group: 'components',
+    title: t('Attachment', 'Attachment'),
+    name: 'GlassAttachment',
+    description: t(
+      'A file or a picture that goes with a message or a question: a tile or a row, with a ring while it is on its way. In a group a picture opens in a Lightbox.',
+      'Bir mesajla ya da soruyla giden dosya veya resim: bir kare ya da satır, yoldayken üstünde bir halka. Bir grupta resim, Lightbox\'ta açılır.',
+    ),
+    verb: t('Attach', 'Ekle'),
+    signature: t('A ring fills over the picture, and when it is full its veil goes; take one away and the rest closes up.', 'Resmin üstünde bir halka dolar, dolunca örtüsü kalkar; birini alınca kalanlar toplanır.'),
+    hero: 'glass-attachment-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Files that go with what somebody is writing, over the field.', 'Birinin yazdığıyla gidecek dosyalar, alanın üstünde.'),
+          t('Pictures and files in a message.', 'Bir mesajdaki resimler ve dosyalar.'),
+        ],
+        avoid: [
+          t('Choosing and dropping files, with a list of them: use File Upload.', 'Dosya seçmek ve bırakmak, listesiyle birlikte: File Upload kullan.'),
+          t('A gallery: use Lightbox with a layout of your own.', 'Bir galeri: kendi düzeninle Lightbox kullan.'),
+        ],
+      },
+      { type: 'install', item: 'attachment' },
+      {
+        type: 'note',
+        text: t(
+          'The ring is GlassProgressCircle and the pictures open in a GlassLightbox, so Attachment needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such part. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Halka GlassProgressCircle\'dır, resimler bir GlassLightbox\'ta açılır; bu yüzden Attachment `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. UI SDK\'da böyle bir parça yoktur. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
+
+<GlassAttachmentGroup aria-label="Attachments">
+  {files.map(({ id, file, status, progress }) => (
+    <GlassAttachment
+      key={id}
+      file={file}
+      status={status}
+      progress={progress}
+      onRetry={() => send(id)}
+      onRemove={() => remove(id)}
+    />
+  ))}
+</GlassAttachmentGroup>
+
+<GlassAttachment file={{ size: 2400000, name: 'Map.pdf' }} href="/map.pdf" download />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`file` is a `File` of the browser\'s, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass, and takes the colour of the text around it: it is right on the page, in a card of glass and in a field.',
+          '`file`, tarayıcının bir `File`ı ya da sunucunun onun hakkında bildiğidir: `{ name, type, size }`, resmi için `src`. Resim bir karedir, gerisi satır; ikisi de 64 px yüksekliktedir, tek sırada dururlar. Camı yoktur ve çevresindeki yazının rengini alır: sayfada, cam bir kartta ve bir alanda yerindedir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A group with `layout="strip"` is one line that scrolls sideways and fades where there is more, for over a field: what is added comes into sight. With `onRemove` a cross stands on the corner; what is taken away goes softly, the rest closes up, and the focus is on what stands there now.',
+          '`layout="strip"` ile grup, yana kayan ve devamı olan yerde solan tek bir sıradır; bir alanın üstü için: eklenen görünür kılınır. `onRemove` ile köşede bir çarpı durur; alınan yumuşakça gider, kalanlar toplanır, odak artık orada duranda olur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-attachment-states', title: t('On its way, and failed', 'Yolda ve başarısız') },
+      {
+        type: 'p',
+        text: t(
+          '`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `failedLabel` can say why.',
+          '`progress` 0\'dan 1\'e gider; verilmezse halka döner. `status` kaldırılınca halka kapanır ve örtüsü kalkar. Başarısız olanın, `onRetry` varsa bir butonu olur; `failedLabel` nedenini söyleyebilir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-attachment-message', title: t('In a conversation', 'Bir konuşmada') },
+      {
+        type: 'p',
+        text: t(
+          'A group goes into a message\'s `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile\'s.',
+          'Grup, bir mesajın `attachments`ına girer. Kendi resimleri için bir Lightbox getirir. Bütün konuşmanın çevresine tek bir `GlassLightbox` koy; ok tuşları hepsini dolaşır. Senin verdiğin bir boyut (`className="h-36 w-48"`) kareninkinin yerini alır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'file', type: 'File | { name, type?, size? }', description: t('The file, or its name, type and size in bytes.', 'Dosya ya da adı, türü ve bayt olarak boyutu.') },
+          { name: 'src', type: 'string', description: t('Its picture, where it is not in the `File` itself: one on your server, the first page of a document.', 'Resmi, `File`ın kendisinde değilse: sunucundaki resim, bir belgenin ilk sayfası.') },
+          { name: 'alt', type: 'string', description: t('For a picture: what it shows. Default: the file\'s name.', 'Resim için: ne gösterdiği. Varsayılan: dosyanın adı.') },
+          { name: 'caption', type: 'ReactNode', description: t('For a picture: a line under it when it is open.', 'Resim için: açıkken altındaki satır.') },
+          { name: 'variant', type: '\'tile\' | \'row\'', description: t('A square, or a row with its name, kind and size. Default: a tile for a picture, a row for a file.', 'Bir kare ya da adı, türü ve boyutuyla bir satır. Varsayılan: resim için kare, dosya için satır.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Tiles of 48, 64 or 128 px, rows of 48, 64 or 64.', '48, 64 ya da 128 px kareler; 48, 64 ya da 64 px satırlar.') },
+          { name: 'status', type: '\'uploading\' | \'failed\'', description: t('Where it is. Left out, it is there.', 'Nerede olduğu. Verilmezse yerindedir.') },
+          { name: 'progress', type: 'number', description: t('How much of it is there, from 0 to 1. Without it the ring runs round.', 'Ne kadarının geldiği, 0\'dan 1\'e. Verilmezse halka döner.') },
+          { name: 'href / download', type: 'string / boolean | string', description: t('A file that is a link, and whether it is saved.', 'Bağlantı olan bir dosya ve kaydedilip kaydedilmeyeceği.') },
+          { name: 'onClick', type: '(event) => void', description: t('Without `href` it is a button. A picture in a group then no longer opens by itself.', '`href` yoksa bir butondur. Gruptaki bir resim o zaman kendiliğinden açılmaz.') },
+          { name: 'onRemove', type: '() => void', description: t('Takes it away: a cross on its corner; Delete and Backspace do the same.', 'Onu alır: köşesinde bir çarpı; Delete ve Backspace aynısını yapar.') },
+          { name: 'onRetry', type: '() => void', description: t('Sends one that failed again.', 'Başarısız olanı yeniden gönderir.') },
+          { name: 'uploadingLabel / failedLabel / retryLabel / removeLabel', type: 'string', default: '\'Uploading\' / \'Could not be uploaded\' / \'Try again\' / \'Remove\'', description: t('The words it brings itself. Write them in the page\'s language.', 'Kendi getirdiği sözcükler. Sayfanın dilinde yaz.') },
+          { name: 'locale', type: 'string', description: t('The language of its size and its percentage. Default: the page\'s.', 'Boyutunun ve yüzdesinin dili. Varsayılan: sayfanınki.') },
+          { name: 'GlassAttachmentGroup layout', type: '\'wrap\' | \'strip\'', default: '\'wrap\'', description: t('As many lines as it takes, or one that scrolls sideways.', 'Gerektiği kadar satır ya da yana kayan tek satır.') },
+          { name: 'GlassAttachmentGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of what is in it, where that gives none.', 'İçindekilerin boyutu, kendileri vermediğinde.') },
+          { name: 'GlassAttachmentGroup lightbox', type: 'boolean', default: 'true', description: t('Whether a press on a picture opens it.', 'Bir resme basmanın onu açıp açmadığı.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A group is a list, and one tab stop: the arrow keys, Home and End go from one control in it to the next. Name it with `aria-label`.', 'Grup bir listedir ve tek bir sekme durağıdır: ok tuşları, Home ve End içindeki bir kontrolden ötekine gider. `aria-label` ile ad ver.'),
+          t('The whole name of a file is read out, also where it is cut. The ring is a `progressbar` with the file\'s name, and a failure is said once.', 'Kesildiği yerde de dosyanın adı bütün okunur. Halka, dosyanın adını taşıyan bir `progressbar`dır; başarısızlık bir kez söylenir.'),
+          t('When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.', 'Sonuncusu alınınca odağı ait olduğu yere, altındaki alana koy: grup gitmiştir.'),
+          t('With reduced motion things only fade. There is no glass in it, so it looks the same without WebGL2.', 'Hareketi azalt açıksa yalnızca solarlar. İçinde cam yoktur; WebGL2 olmadan da aynı görünür.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'collapsible',
     group: 'components',
     title: t('Collapsible', 'Collapsible'),
@@ -14102,6 +14566,45 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.29.0',
+    date: '2026-12-24',
+    title: t('Message, Message Scroller, Marker and Attachment.', 'Message, Message Scroller, Marker ve Attachment.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'message',
+        text: t(
+          'Message is one turn of a conversation: a bubble, or an assistant\'s long answer whose words fade in as they are written. Messages by one person join, and each may have a status, reactions, files and things to do with it.',
+          'Message bir konuşmanın tek sırasıdır: bir balon ya da sözcükleri yazıldıkça beliren uzun bir asistan cevabı. Aynı kişinin mesajları birleşir; her birinin durumu, tepkileri, dosyaları ve onunla yapılabilecekler olabilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'message-scroller',
+        text: t(
+          'Message Scroller is the box a conversation lives in: it follows the newest while you are at the end, holds its place to the pixel when you have scrolled up or older messages load, and a glass button counts what is new and takes you there.',
+          'Message Scroller bir konuşmanın yaşadığı kutudur: sondayken en yeniyi izler, yukarı kaydırdığında ya da eski mesajlar yüklendiğinde yerini pikseli pikseline tutar; cam bir buton yenileri sayar ve seni oraya götürür.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'marker',
+        text: t(
+          'Marker is the line in a conversation that nobody said: a day, 3 new messages, somebody who joined. As a pill it stays at the top while its day goes by.',
+          'Marker, konuşmada kimsenin söylemediği satırdır: bir gün, 3 yeni mesaj, katılan biri. Hap olarak, günü geçerken yukarıda kalır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'attachment',
+        text: t(
+          'Attachment is a file or a picture that goes with a message: a tile or a row, a ring while it is on its way, Try again when it failed. In a group a press on a picture opens it in a Lightbox.',
+          'Attachment bir mesajla giden dosya ya da resimdir: bir kare ya da satır, yoldayken bir halka, başarısız olunca yeniden dene. Bir grupta resme basınca Lightbox\'ta açılır.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.28.0',
     date: '2026-12-24',
