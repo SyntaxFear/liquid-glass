@@ -24,18 +24,21 @@
 // controls in it; a mouse goes 4 px first, so that a click stays a click. Near an edge what is there
 // scrolls. A screen reader hears every move (`announce`).
 //
-// One thing is glass, and only while a row is in the hand: the pane under it. The rows are plain, in
-// GlassListbox's panel, sizes and corners. All that moves is glass-sortable.ts, which draws nothing and
+// The rows are plain and rest on one GlassPanel, in GlassListbox's sizes and corners. What is in the hand has
+// a glass of its own under it, for as long as it is there. All that moves is glass-sortable.ts, which draws nothing and
 // which other components stand on. No packages: React alone. Under reduced motion the rows change
 // places at once. Without WebGL2 the pane is a plain frosted one, and everything moves as it does with it.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Component, createContext, useContext, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { Component, createContext, useContext, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 
 import { GlassCard } from './glass-card'
+import { GlassEmptyState } from './glass-empty-state'
 import { useGrow } from './glass-grow'
-import { FOCUS_INSIDE, Glyph, INK, LIST_ROWS, PANEL, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { Glyph, LIST_ROWS, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { SORTABLE_CSS, createSortable, type Sortable, type SortableDoes, type SortableHow, type SortableLayout, type SortablePlace } from './glass-sortable'
 
@@ -92,7 +95,7 @@ export type GlassSortableListProps<T extends GlassSortableItem = GlassSortableIt
   renderItem?: (item: T, index: number) => ReactNode
   /** Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. Default `md`, as Listbox's. */
   size?: GlassSortableListSize
-  /** `panel`: on a plain panel of its own. `bare`: with nothing under it, for a card or a panel of yours. Default `panel`. */
+  /** `panel`: on a GlassPanel of its own. `bare`: with nothing under it, for a card or a panel of yours. Default `panel`. */
   variant?: 'panel' | 'bare'
   /** Shown while there is nothing in it. Default `Nothing here`. */
   empty?: ReactNode
@@ -287,23 +290,27 @@ export type GlassSortableHandleProps = {
   /** In place of the grip. */
   children?: ReactNode
   className?: string
-} & Omit<ComponentProps<'button'>, 'children' | 'className' | 'type'>
+} & Omit<GlassSoftButtonProps, 'children' | 'className' | 'type' | 'size' | 'variant' | 'iconOnly' | 'asChild'>
 
 /** What a row is taken by, and its one tab stop: a grip, 40 px wide and as tall as the row. For a row you draw yourself, with `handle="own"`. */
 export function GlassSortableHandle({ children, className = '', ...rest }: GlassSortableHandleProps) {
   const { name, help, disabled } = useContext(Row)
   return (
-    <button
-      type="button"
+    // (A soft button as large as the end of its row: its focus ring lies inside, and it needs no room around it.)
+    <GlassSoftButton
+      variant="bare"
+      iconOnly
       data-sortable-handle=""
+      // (No choice: what is taken up has a glass of its own, and a light where it lay would stay for as long as it is held.)
+      data-glass-pick={undefined}
       aria-label={name}
       aria-describedby={help}
       disabled={disabled}
-      className={`grid min-h-6 w-10 shrink-0 cursor-grab place-items-center self-stretch rounded-[inherit] opacity-55 transition-opacity duration-150 select-none [-webkit-touch-callout:none] hover:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-100 in-data-lifted:cursor-grabbing in-data-lifted:opacity-100 ${FOCUS_INSIDE} ${className}`}
+      className={`h-auto! min-h-6 w-10! cursor-grab! self-stretch rounded-[inherit]! before:hidden! [-webkit-touch-callout:none] focus-visible:-outline-offset-2! disabled:cursor-not-allowed! disabled:opacity-100! in-data-lifted:cursor-grabbing! in-data-lifted:opacity-100 ${className}`}
       {...rest}
     >
       {children ?? <Glyph name="grip" />}
-    </button>
+    </GlassSoftButton>
   )
 }
 
@@ -352,10 +359,11 @@ function SortableRows<T extends GlassSortableItem>({
   const row = (item: T, index: number) => {
     const off = disabled || !!item.disabled
     return (
-      <li key={item.value} data-sortable-row={item.value} data-disabled={item.disabled ? '' : undefined} className={`relative min-w-0 shrink-0 data-sortable-room:bg-current/6 ${has('rounded-', itemClassName) ? (itemClassName.match(/(^|\s)!?rounded-\S+/g) ?? []).join(' ') : ROW_CORNERS}`}>
+      <li key={item.value} data-sortable-row={item.value} data-disabled={item.disabled ? '' : undefined} className={`relative min-w-0 shrink-0 data-sortable-room:bg-current/5 ${has('rounded-', itemClassName) ? (itemClassName.match(/(^|\s)!?rounded-\S+/g) ?? []).join(' ') : ROW_CORNERS}`}>
         <Row.Provider value={{ name: `${handleLabel} ${item.label}`, help, disabled: off }}>
           <div
-            className={`relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! ${has('rounded-', itemClassName) ? '' : ROW_CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/5'} ${itemClassName}`}
+            className={`relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! data-lifted:ring-0! ${has('rounded-', itemClassName) ? '' : ROW_CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/10'} ${itemClassName}`}
+            data-glass-item={handle || off ? undefined : ''}
           >
             {handle === 'start' && <GlassSortableHandle />}
             {renderItem ? (
@@ -373,7 +381,7 @@ function SortableRows<T extends GlassSortableItem>({
             {handle === 'end' && <GlassSortableHandle className={renderItem || item.trailing !== undefined ? '' : 'ms-auto'} />}
             {/* The whole row is taken by the pointer; the keyboard and a screen reader still have a button for it, which shows only its ring. */}
             {!handle && !off && (
-              <GlassSortableHandle className="pointer-events-none absolute inset-0 w-auto!">
+              <GlassSortableHandle className="pointer-events-none absolute! inset-0 w-auto!">
                 <span />
               </GlassSortableHandle>
             )}
@@ -383,11 +391,12 @@ function SortableRows<T extends GlassSortableItem>({
     )
   }
 
+  const Ground = panel ? GlassPanel : 'div'
   const width = has('w-|max-w-|size-|flex-1', className) ? '' : 'w-full'
-  const corners = has('rounded-', className)
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
-    <div ref={root} data-disabled={disabled ? '' : undefined} className={`relative flex flex-col ${width} ${panel ? `overflow-clip ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL}` : ''} ${className}`}>
+    // (Cut only where its edge goes after the rows.)
+    <Ground ref={root} data-disabled={disabled ? '' : undefined} className={`flex flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
       <ul
         ref={list}
         role="list"
@@ -404,9 +413,14 @@ function SortableRows<T extends GlassSortableItem>({
       >
         {items.map(row)}
       </ul>
-      {!items.length && <p className={`pointer-events-none absolute inset-0 grid place-items-center px-4 text-center text-sm transition-opacity duration-150 peer-has-[>[data-sortable-room]]:opacity-0 ${panel ? QUIET : 'opacity-70'}`}>{empty}</p>}
+      {!items.length && !!empty && (
+        // (Where there is one row's room, it is one line.)
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-center text-sm transition-opacity duration-150 peer-has-[>[data-sortable-room]]:opacity-0">
+          {typeof empty !== 'string' ? empty : tall ? <GlassEmptyState size="sm" title={empty} /> : <p className={`px-4 ${QUIET}`}>{empty}</p>}
+        </div>
+      )}
       {children}
-    </div>
+    </Ground>
   )
 }
 
