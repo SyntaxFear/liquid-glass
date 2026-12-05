@@ -1,0 +1,266 @@
+'use client'
+
+// GlassBanner — one line for everybody, across the page: news, an outage, a trial that ends on Friday.
+//
+//   <GlassBanner
+//     action={<GlassBannerAction asChild><a href="/routes">See the timetable</a></GlassBannerAction>}
+//     dismissible
+//     storageKey="night-trains"
+//   >
+//     Night trains to Batumi are back.
+//   </GlassBanner>
+//
+//   <GlassBanner tone="orange">Payments are slow today. We are on it.</GlassBanner>
+//   <GlassBanner messages={[{ text: 'Free changes until May', action: … }, { text: … }]} />
+//
+// Put it first in the page: it takes its own 44 px and the page begins under it, then it stays at the
+// top of the window as the page goes by (`sticky={false}` lets it go too). With `side="bottom"` it
+// comes last in the page and stays at the foot of the window.
+// It is a strip of the kit's frosted glass, as wide as the page. With a `tone` it is one flat colour.
+// Closed, it slides out and the page moves up into its place. With a `storageKey` it stays closed in
+// that browser: a page from a server hides it before the first paint, so nothing jumps.
+// Several `messages` take turns every six seconds. They wait while the pointer or the focus is on
+// them, and a button stops them. All of them are there for a screen reader and for Tab: one whose
+// link has the focus comes forward.
+// What is about one thing on the page is a GlassAlert, and news that goes by itself a GlassToast.
+// No packages: React alone. Under reduced motion it and its messages only fade. Without WebGL2 it is
+// a plain frosted strip. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
+
+import { CLOSE, FOLD, GlassAlertAction, useFold, useWritten, type GlassAlertActionProps } from './glass-alert'
+import { GlassCard, type GlassCardProps } from './glass-card'
+import { GlassStyles } from './glass-layer'
+import { Glyph, PICKED, TONE, useValue, type GlassTone } from './glass-parts'
+
+export type GlassBannerMessage = {
+  /** What it says: one line. */
+  text: ReactNode
+  /** What can be done about it: a GlassBannerAction. */
+  action?: ReactNode
+}
+
+export type GlassBannerProps = {
+  /** What it says: one line. */
+  children?: ReactNode
+  /** What can be done about it: one GlassBannerAction. */
+  action?: ReactNode
+  /** Several messages that take turns, in place of `children` and `action`. */
+  messages?: readonly GlassBannerMessage[]
+  /** How long each message is shown, in ms. Default 6000. */
+  interval?: number
+  /** One flat colour in place of the glass: `neutral`, `blue`, `green`, `orange` or `red`. */
+  tone?: GlassTone
+  /** Where it stands: `top`, first in the page, or `bottom`, last in it. Default `top`. */
+  side?: 'top' | 'bottom'
+  /** It stays at that edge of the window as the page scrolls. Default true. */
+  sticky?: boolean
+  /** Gives it a button that closes it. Default false. */
+  dismissible?: boolean
+  /** Remembers that it was closed, in this browser, under this name. News of its own needs a name of its own. */
+  storageKey?: string
+  /** Whether it is there: yours to keep, with `onOpenChange`. */
+  open?: boolean
+  /** Whether it is there at first, when it keeps that itself. Default true. */
+  defaultOpen?: boolean
+  /** Runs with `false` when it is closed with its button. */
+  onOpenChange?: (open: boolean) => void
+  /** What a screen reader says for the button that closes it. Default `Close`. */
+  closeLabel?: string
+  /** The same for the button that stops the messages. Default `Pause`. */
+  pauseLabel?: string
+  /** The same for the button that sets them going again. Default `Play`. */
+  playLabel?: string
+  /** On the whole of it: its place (`top-14`, under a header of yours), its layer (`z-*`). */
+  className?: string
+} & Pick<GlassCardProps, 'surface'> &
+  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+
+/** The flat colours. White words of 14 px need a deeper green and red than the system's; its orange carries dark ones. */
+const SOLID: Record<GlassTone, string> = {
+  neutral: TONE.neutral.solid,
+  blue: PICKED,
+  green: 'bg-[#168529] text-white',
+  orange: 'bg-[#ff8d28] text-neutral-950 dark:bg-[#ff9230]',
+  red: 'bg-[#e0202a] text-white',
+}
+/** It pictures this much more of the page above and below itself, and reads from that as the page goes by. */
+const SLACK = { y: 128, fixedWidth: true }
+
+/** What is kept in the browser. Where it keeps nothing (a private window), the banner comes back. */
+const isKept = (key?: string) => {
+  try {
+    return !!key && localStorage.getItem(key) === 'closed'
+  } catch {
+    return false
+  }
+}
+const keep = (key: string) => {
+  try {
+    localStorage.setItem(key, 'closed')
+  } catch {}
+}
+const never = () => () => {}
+/** Run by the browser as it reads the page, on the element it is written in: a banner that was closed is never drawn. */
+const WAS_CLOSED = `try{var b=document.currentScript.parentNode;if(localStorage.getItem(b.dataset.glassBanner)==='closed')b.style.display='none'}catch(e){}`
+
+const Flat = createContext(false)
+
+/** Which message is in front, and whether they take turns: not while they are held, unless that was asked for. */
+function useTurns(count: number, interval: number, on: boolean) {
+  const [turn, setTurn] = useState({ at: 0, moved: false })
+  const [over, setOver] = useState(false)
+  const [within, setWithin] = useState(false)
+  // What the button said last: `true` goes on under the pointer that pressed it, until that has left.
+  const [asked, setAsked] = useState<boolean>()
+  const held = (set: (held: boolean) => void) => (on: boolean) => {
+    set(on)
+    if (!on && asked) setAsked(undefined)
+  }
+  const at = turn.at < count ? turn.at : 0
+  const goes = asked ?? !(over || within)
+  useEffect(() => {
+    if (!on || !goes || count < 2) return
+    const timer = setTimeout(() => setTurn({ at: (at + 1) % count, moved: true }), Math.max(1000, interval || 6000))
+    return () => clearTimeout(timer)
+  }, [on, goes, count, at, interval])
+  return { at, moved: turn.moved, show: (next: number) => next !== at && setTurn({ at: next, moved: true }), setOver: held(setOver), setWithin: held(setWithin), plays: asked ?? true, setAsked }
+}
+
+export function GlassBanner({
+  children,
+  action,
+  messages,
+  interval = 6000,
+  tone,
+  side = 'top',
+  sticky = true,
+  dismissible = false,
+  storageKey,
+  open: given,
+  defaultOpen = true,
+  onOpenChange,
+  closeLabel = 'Close',
+  pauseLabel = 'Pause',
+  playLabel = 'Play',
+  surface,
+  className = '',
+  ...rest
+}: GlassBannerProps) {
+  const kept = useSyncExternalStore(never, () => isKept(storageKey), () => false)
+  const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  const lines = messages ?? [{ text: children, action }]
+  const shown = open && !kept && lines.length > 0
+  const inner = useRef<HTMLDivElement>(null)
+  const { there, folded } = useFold(inner, shown)
+  const written = useWritten()
+  const many = lines.length > 1
+  const { at, moved, show, setOver, setWithin, plays, setAsked } = useTurns(lines.length, interval, shown)
+  if (!there) return null
+
+  const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
+  const button = `${CLOSE} ${tone ? 'opacity-85!' : ''}`
+  const List = many ? 'ul' : 'div'
+  const Line = many ? 'li' : 'div'
+  const row = (
+    <div className={`flex min-h-11 items-center gap-2 px-2 ${has(side) ? '' : side === 'top' ? 'pt-[env(safe-area-inset-top)]' : 'pb-[env(safe-area-inset-bottom)]'}`}>
+      {/* (As wide as the button at the other end: the words are in the middle of the page.) */}
+      {many ? (
+        <button type="button" aria-label={plays ? pauseLabel : playLabel} onClick={() => setAsked(!plays)} className={button}>
+          <Glyph name={plays ? 'pause' : 'play'} strokeWidth={2.4} />
+        </button>
+      ) : (
+        dismissible && <span aria-hidden className="w-7 shrink-0 max-sm:hidden" />
+      )}
+      <List className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)]">
+        {lines.map((line, i) => (
+          <Line
+            key={i}
+            // Each comes up out of a blur, as a label that changes in a button does (GlassSwap); the one before is gone sooner.
+            data-glass-in={many && moved && i === at ? '' : undefined}
+            onFocus={many ? () => show(i) : undefined}
+            className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center ${many ? `transition-opacity duration-100 ${i === at ? '[animation-delay:.08s]!' : 'pointer-events-none opacity-0'}` : ''}`}
+          >
+            <span className="min-w-0 wrap-anywhere text-balance">{line.text}</span>
+            {line.action}
+          </Line>
+        ))}
+      </List>
+      {dismissible ? (
+        <button
+          type="button"
+          aria-label={closeLabel}
+          onClick={() => {
+            if (storageKey) keep(storageKey)
+            setOpen(false)
+          }}
+          className={button}
+        >
+          <Glyph name="close" strokeWidth={2.4} className="size-3.5!" />
+        </button>
+      ) : (
+        many && <span aria-hidden className="w-7 shrink-0 max-sm:hidden" />
+      )}
+    </div>
+  )
+  return (
+    <div
+      role="region"
+      aria-label="Announcement"
+      {...rest}
+      // No glass pictures it: it stands over the page, its own glass included.
+      data-glass-skip=""
+      data-glass-banner={storageKey ?? ''}
+      data-folded={folded ? '' : undefined}
+      inert={folded}
+      // (A script may have hidden it before React came.)
+      suppressHydrationWarning
+      onPointerEnter={(event) => {
+        rest.onPointerEnter?.(event)
+        if (event.pointerType === 'mouse') setOver(true)
+      }}
+      onPointerLeave={(event) => {
+        rest.onPointerLeave?.(event)
+        setOver(false)
+      }}
+      onFocus={(event) => {
+        rest.onFocus?.(event)
+        setWithin(true)
+      }}
+      onBlur={(event) => {
+        rest.onBlur?.(event)
+        if (!event.currentTarget.contains(event.relatedTarget)) setWithin(false)
+      }}
+      // It is cut at its sides, where the glass goes on (below), and at the edge it slides out by. At the
+      // top the shadow of its glass falls on the page; at the foot it would make the page longer.
+      className={`${FOLD} w-full text-sm leading-5 font-medium ${side === 'top' ? 'content-end overflow-x-clip [clip-path:inset(0_0_-6rem)]' : 'overflow-clip'} ${sticky ? 'sticky' : 'relative'} ${sticky && !has(side) ? (side === 'top' ? 'top-0' : 'bottom-0') : ''} ${has('z') ? '' : 'z-40'} ${className}`}
+    >
+      {written && storageKey && (
+        // (html-ok: a line of this file's own; the name is read from the element, not written into the script.)
+        <script dangerouslySetInnerHTML={{ __html: WAS_CLOSED }} />
+      )}
+      <GlassStyles />
+      {/* It keeps its height while the room for it goes, and slides out over the edge of the page. */}
+      <div ref={inner} className={`flex min-h-0 flex-col ${side === 'top' ? 'justify-end' : ''}`}>
+        <Flat.Provider value={!!tone && tone !== 'neutral'}>
+          {tone ? (
+            <div className={`shrink-0 ${SOLID[tone]}`}>{row}</div>
+          ) : (
+            // (The glass is longer than the page is wide, so that its two ends are out of sight.)
+            <GlassCard surface={surface} slack={SLACK} className="-mx-6 shrink-0 rounded-none border-0! px-6 shadow-[0_0.5px_0_rgb(0_0_0/0.15)] dark:shadow-[0_0.5px_0_rgb(255_255_255/0.2)]">
+              {row}
+            </GlassCard>
+          )}
+        </Flat.Provider>
+      </div>
+    </div>
+  )
+}
+
+/** The one thing to press in a banner: a soft pill, 28 px tall. */
+export function GlassBannerAction({ className = '', ...rest }: GlassAlertActionProps) {
+  // (On a flat colour it is a shade darker, not lighter: its white words stay at 4.5:1.)
+  return <GlassAlertAction className={`h-7! px-3! ${useContext(Flat) ? 'bg-black/12! hover:bg-black/20!' : ''} ${className}`} {...rest} />
+}
+
+export default GlassBanner
