@@ -40,8 +40,8 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, useValue, type GlassTone } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { FOCUS, LINE, POP, still, useValue, type GlassTone } from './glass-parts'
+import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
 
@@ -233,7 +233,6 @@ const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
 const DRAW = { duration: 600, easing: 'cubic-bezier(0.4,0,0.2,1)' }
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
 /** Whether two lists, or two records of lists, say the same. */

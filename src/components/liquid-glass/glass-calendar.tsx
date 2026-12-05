@@ -48,7 +48,7 @@ import { clamp } from './engine'
 import { GlassCard } from './glass-card'
 import { usePageLocale, useToday, weekNumber, weekdaysOf } from './glass-dates'
 import { FOCUS, Glyph, PICKED, QUIET_ON_GLASS, SOFT, TONE, type GlassTone } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { SURFACE_CARD } from './glass-surface'
 
 export { createCalendarController } from '@ui-sdk/react/calendar'
 

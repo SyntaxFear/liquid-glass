@@ -16,7 +16,7 @@ export default function Demo() {
           <span className="absolute -bottom-52 -left-24 size-80 rounded-full bg-[#0a7d55]" />
           <span className="absolute -right-20 -bottom-60 size-80 rounded-full bg-[#ff6b3d]" />
         </div>
-        <GlassAvatar size="2xl" glass name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
+        <GlassAvatar size="2xl" variant="glass" name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
       </div>
       <p className="mt-11 text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Ana Beridze</p>
       <p className="mb-6 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Guide, north coast</p>

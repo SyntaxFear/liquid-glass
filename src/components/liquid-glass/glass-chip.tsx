@@ -23,7 +23,7 @@
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, PICKED, TONE, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, PICKED, SLIDE, TONE, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassChipSize = 'sm' | 'md' | 'lg'
@@ -165,7 +165,6 @@ export function GlassChip(props: GlassChipProps) {
 
 /** How a chip leaves, how the others take its place, and how one comes. */
 const LEAVE = { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)', fill: 'forwards' } as const
-const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
 /**
  * Chips that come and go, in place of a list that jumps. The row remembers where each chip stands;

@@ -6,13 +6,13 @@
 //   <GlassAvatar name="Ana Beridze" src="/people/ana.jpg" />
 //   <GlassAvatar name="Mateo Silva" status="online" />                   // initials, and a dot on the edge
 //   <GlassAvatar name="Design" shape="rounded"><PenIcon /></GlassAvatar>  // your own mark
-//   <GlassAvatar name="Ana Beridze" src="/people/ana.jpg" size="2xl" glass />
+//   <GlassAvatar name="Ana Beridze" src="/people/ana.jpg" size="2xl" variant="glass" />
 //
 // `name` is who it is: the initials, the colour behind them (always the same one for a name) and
 // what a screen reader says. Beside that name in print, say it once: give the avatar `aria-hidden`.
 // `status` and `badge` stand on the edge, in a notch cut out of the picture: the page shows through
 // it, so it is right on any ground. It is read, not touched, so it is plain: a line inside the
-// edge, no engine, and a list of hundreds costs nothing. `glass` sets one, large, in a rim of glass.
+// edge, no engine, and a list of hundreds costs nothing. `variant="glass"` sets one, large, in a rim of glass.
 //
 // The picture fades in once it is there; the initials wait a moment for it, so one that comes at
 // once never shows them first. UI SDK's Avatar owns that (whether the picture is on its way, there
@@ -47,8 +47,8 @@ export type GlassAvatarProps = {
   badgeLabel?: string
   /** The colour behind the initials, any CSS colour that carries white. Default: one of eight, chosen by the name. */
   color?: string
-  /** A rim of clear glass round the picture, drawn by the engine: for one large avatar, not for a list (in a GlassAvatarGroup it has none). Default false. */
-  glass?: boolean
+  /** `glass`: a rim of clear glass round the picture, drawn by the engine, for one large avatar, not for a list (in a GlassAvatarGroup it has none). Default `plain`. */
+  variant?: 'plain' | 'glass'
   /** On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`… */
   imageProps?: Omit<ComponentProps<typeof AvatarImage>, 'src' | 'alt' | 'className' | 'render'>
   /** In place of the initials: an icon, an emoji, letters of your own. */
@@ -154,7 +154,7 @@ export function GlassAvatar({
   badge,
   badgeLabel,
   color,
-  glass = false,
+  variant = 'plain',
   imageProps,
   children,
   className = '',
@@ -167,7 +167,7 @@ export function GlassAvatar({
   const ground = color ?? (name ? groundOf(name) : undefined)
   const label = [name, statusLabel, badgeLabel].filter(Boolean).join(', ')
 
-  const rim = glass && !group ? s.rim : 0
+  const rim = variant === 'glass' && !group ? s.rim : 0
   const room = rim && ROOM
   const dot = status && onEdge(s.dot, s, shape, 'bottom', room)
   const mark = badge != null && onEdge(s.badge, s, shape, dot ? 'top' : 'bottom', room)

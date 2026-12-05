@@ -28,10 +28,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
 
-import { CLOSE, FOLD, GlassAlertAction, useFold, useWritten, type GlassAlertActionProps } from './glass-alert'
+import { CLOSE, FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, PICKED, TONE, isKept, keep, type GlassTone } from './glass-parts'
+import { Glyph, PICKED, TONE, isKept, keep, useWritten, type GlassTone } from './glass-parts'
 
 export type GlassBannerMessage = {
   /** What it says: one line. */

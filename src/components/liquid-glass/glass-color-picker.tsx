@@ -54,7 +54,7 @@ import type { GlassTempo } from './engine'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassSwap } from './glass-layer'
-import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, SOFT, useValue } from './glass-parts'
+import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 
@@ -487,7 +487,6 @@ function useMixer({ value: given, defaultValue, onValueChange, onValueCommit, al
   }
 }
 
-const TONES = 'text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
 /** The pane alone, always open, in the page. */
 export function GlassColorPanel({ className = '', ...props }: GlassColorPanelProps) {
@@ -526,7 +525,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
             tabIndex={0}
             aria-label={`${name}, ${value.toUpperCase()}`}
             disabled={state.disabled}
-            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] border border-black/10 bg-white/60 font-medium whitespace-nowrap select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${TONES}`}
+            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] border border-black/10 bg-white/60 font-medium whitespace-nowrap select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${SURFACE_INK}`}
           >
             <GlassPopupAnchor popup={popup} />
             <Disc color={value} className={showValue ? s.disc : s.alone} />
@@ -537,7 +536,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
               </>
             )}
           </PopoverTrigger>
-          <PopoverContent data-glass-popup="" data-glass-skip="" aria-label={name} sideOffset={12} className={`group/glass w-68 rounded-[32px] p-3 ${TONES}`}>
+          <PopoverContent data-glass-popup="" data-glass-skip="" aria-label={name} sideOffset={12} className={`group/glass w-68 rounded-[32px] p-3 ${SURFACE_INK}`}>
             <GlassPopupSurface popup={popup} />
             <Mixer state={state} {...mixer} />
           </PopoverContent>
