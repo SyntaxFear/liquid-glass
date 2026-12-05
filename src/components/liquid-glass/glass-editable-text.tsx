@@ -70,7 +70,7 @@ export type GlassEditableTextProps = {
   /** The pencil's name, read out before the text. Default `Edit`. */
   editLabel?: string
   /** What a screen reader says while it is being saved. Default `Saving`. */
-  savingLabel?: string
+  pendingLabel?: string
   /** The message when saving fails, or a function that makes one from what `onSave` threw. Default `Could not save`. */
   errorLabel?: string | ((error: unknown) => string)
   /** On the element: its font, its size, its colour, its width. */
@@ -118,7 +118,7 @@ export function GlassEditableText({
   disabled = false,
   label = 'Text',
   editLabel = 'Edit',
-  savingLabel = 'Saving',
+  pendingLabel = 'Saving',
   errorLabel = 'Could not save',
   className = '',
   onClick,
@@ -337,7 +337,7 @@ export function GlassEditableText({
               }}
               className={`grid size-7 cursor-pointer place-items-center rounded-full transition-opacity duration-150 outline-none ${pending !== null ? '' : 'opacity-0 group-hover/editable:opacity-70 focus-visible:opacity-70 pointer-coarse:opacity-70'}`}
             >
-              {pending !== null ? <GlassSpinner size="sm" label={savingLabel} delay={150} /> : <Glyph name="pencil" />}
+              {pending !== null ? <GlassSpinner size="sm" label={pendingLabel} delay={150} /> : <Glyph name="pencil" />}
             </button>
           </span>
         )}

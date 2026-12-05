@@ -33,11 +33,12 @@ import { Component, memo, useDeferredValue, useId, useImperativeHandle, useLayou
 import { CheckboxPlain } from './controls/Checkbox'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from './glass-button-group'
+import { usePageLocale } from './glass-dates'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInput } from './glass-input'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { EASE, FOCUS_INSIDE, Glyph, INK, POP, QUIET, useValue } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
 
@@ -182,7 +183,7 @@ export type GlassDataTableProps<Row> = {
   toolbar?: ReactNode
   /** The table's own words, in your language: those you give replace the English ones. */
   labels?: Partial<GlassDataTableLabels>
-  /** The language whose alphabet sorts text. Default `en`. */
+  /** The language whose alphabet sorts text. Default: the page's (`<html lang>`). */
   locale?: string
   /** On the whole: its width (that of its place by default) and its height (`max-h-120`), in which the rows scroll. */
   className?: string
@@ -230,8 +231,7 @@ function sorted<Row>(items: Item<Row>[], sort: GlassDataTableSort[], columns: Gl
 
 // ── Rows that change places ─────────────────────────────────────────────────
 
-/** 250 ms, the kit's move of a plain part; at most this many rows, and only those in sight. */
-const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+/** At most this many rows slide, and only those in sight. */
 const MOST = 60
 
 /** The box the rows scroll in (GlassTable's). */
@@ -525,7 +525,7 @@ export function GlassDataTable<Row>({
   total: givenTotal,
   toolbar,
   labels: ownLabels,
-  locale = 'en',
+  locale: ownLocale,
   className = '',
   ref,
   ...rest
@@ -553,6 +553,7 @@ export function GlassDataTable<Row>({
       return words.every((word) => matchRanges(text, word, 'contains').length)
     })
   }, [all, shown, asked, manual])
+  const locale = usePageLocale(ownLocale)
   const inOrder = useMemo(() => (manual ? found : sorted(found, sort, columns, locale)), [found, sort, columns, locale, manual])
   const total = manual ? (givenTotal ?? data.length) : inOrder.length
   const pages = pageSize ? Math.max(1, Math.ceil(total / pageSize)) : 1

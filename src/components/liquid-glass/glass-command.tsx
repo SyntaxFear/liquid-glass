@@ -43,11 +43,12 @@ import { fuzzyScore, matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassCard } from './glass-card'
-import { PANE_GLASS, useOpener, usePaneGlass } from './glass-dialog'
-import { matched } from './glass-field-list'
+import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
+import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, GROUP_LABEL, LINE, PRESS, QUIET_ON_GLASS, ROW, SOFT, useGrow, useValue } from './glass-parts'
+import { matched } from './glass-matched'
+import { FOCUS_INSIDE, Glyph, GROUP_LABEL, LINE, PRESS, QUIET_ON_GLASS, ROW, SOFT, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 
 export { createCommandController } from '@ui-sdk/react/command'
@@ -541,7 +542,7 @@ function Falling({ shortcut, onClose }: { shortcut: string | null; onClose: () =
     if (ref.current?.parentElement) followGlass(ref.current.parentElement)
   }, [])
   useShortcut(shortcut, onClose, { layer: ref })
-  return <span ref={ref} aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+  return <span ref={ref} aria-hidden className={PANE_SHADOW} />
 }
 
 /** The palette over the page, under `shortcut`. It closes once the command that was run is done. */

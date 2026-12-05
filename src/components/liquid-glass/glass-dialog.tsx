@@ -143,6 +143,8 @@ export function usePaneGlass(optics?: GlassOptics) {
   }, [optics])
 }
 export const PANE_GLASS = { tint: TINT, blur: BLUR, dim: DIM }
+/** The soft shadow under it, on an empty element behind what it holds. */
+export const PANE_SHADOW = 'pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]'
 export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']>) => `${ACTION} ${LOOK[variant]}`
 
 /** The button that was pressed last, where the press gave the focus to what is around it (the page, a pane) and not to the button. Heard once for all dialogs: the page takes the same listener only once. */
@@ -268,7 +270,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
         {...rest}
       >
         {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+        <span aria-hidden className={PANE_SHADOW} />
         {children}
       </DialogContent>
     </>
