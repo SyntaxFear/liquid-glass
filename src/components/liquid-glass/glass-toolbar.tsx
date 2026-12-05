@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, type GlassLayerProps } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { Glyph, useValue, type GlassTone } from './glass-parts'
+import { Glyph, PRESS, useValue, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassToggleGroup, GlassToggleGroupItem, ToggleRow } from './glass-toggle-group'
@@ -520,7 +520,7 @@ export function GlassToolbarToggleGroup<V extends string = string, Multiple exte
 // ── Tools ───────────────────────────────────────────────────────────────────
 
 /** In one body a tool answers the pointer with a fill of its own. (In a small body the whole of it does, as Button Group's.) */
-const FILL = 'transition-[color,background-color] duration-150 hover:bg-current/6 active:bg-current/12'
+const FILL = `${PRESS} hover:bg-current/10 active:bg-current/15`
 const RED = 'text-red-600 dark:text-red-400 [[data-glass-tone=dark]_&]:text-red-400 [[data-glass-tone=light]_&]:text-red-600'
 
 type Hint = { label: string; shortcut?: string }
