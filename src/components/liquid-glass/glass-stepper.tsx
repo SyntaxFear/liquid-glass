@@ -28,7 +28,7 @@
 // kit's own; Next and Back are GlassButtons, which need UI SDK's packages. Without WebGL2 the wells
 // and the tube are plain CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { useGlassCap } from './controls/Checkbox'
 import { roundRect } from './controls/glass/draw'
@@ -94,8 +94,9 @@ const sizes = {
 }
 /** From a well to the tube (px): clear of the cap, which is a little larger than its well, and of the tube's own glass. */
 const GAP = 10
-/** The least a vertical tube is long (px). */
+/** The least a vertical tube is long (px), and with it the least a step is tall. */
 const SHORTEST = 20
+const least = (size: keyof typeof sizes) => sizes[size].well + 2 * GAP + SHORTEST
 const ERROR = '#ff383c'
 /** Going on, the next well lights this long (ms) after the tube before it began to fill: as the fill gets there. */
 const REACH = 280
@@ -114,7 +115,8 @@ type Stepper = {
   size: keyof typeof sizes
   color?: string
   vertical: boolean
-  go: (step: GlassStep | undefined) => void
+  /** `from`: the step it was asked on. Someone who has left it since is not moved. */
+  go: (step: GlassStep | undefined, from: number) => void
 }
 const StepperContext = createContext<Stepper | null>(null)
 const useStepper = () => {
@@ -243,24 +245,39 @@ export function GlassStepper<T extends string>({
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const pressed = useRef(-1)
-  const [current, setCurrent] = useValue<T | undefined>(value, defaultValue ?? steps[0]?.value, (next) => next !== undefined && onValueChange?.(next))
-  const index = steps.findIndex((step) => step.value === current)
+  const [current, setCurrent] = useValue<T | undefined>(value, defaultValue, (next) => next !== undefined && onValueChange?.(next))
+  const index = steps.findIndex((step, i) => (current === undefined ? i === 0 : step.value === current))
   const reached = useReached(index)
   const vertical = orientation === 'vertical'
   const live = value === undefined || !!onValueChange
   const s = sizes[size]
 
-  const stepper = useMemo<Stepper>(() => ({ steps, index, id, size, color, vertical, go: (step) => step && setCurrent(step.value as T) }), [steps, index, id, size, color, vertical, setCurrent])
-
-  // A panel that opens moves what is under it: the glass there follows.
-  const before = useRef(index)
+  /** The step on the page now, for an answer that comes late (-2: none, it has been taken out). */
+  const at = useRef(index)
   useEffect(() => {
-    if (before.current !== index && vertical && root.current) followGlass(root.current)
+    at.current = index
+    return () => void (at.current = -2)
+  }, [index])
+
+  const stepper = useMemo<Stepper>(
+    () => ({ steps, index, id, size, color, vertical, go: (step, from) => step && from === at.current && setCurrent(step.value as T) }),
+    [steps, index, id, size, color, vertical, setCurrent],
+  )
+
+  const before = useRef(index)
+  useLayoutEffect(() => {
+    if (before.current === index || !root.current) return
+    // The focus of someone who pressed Next inside a panel goes along to the next one: shut, a panel would drop it.
+    const panel = (i: number) => root.current?.querySelector<HTMLElement>(`[role=group][aria-labelledby="${id}-${i}"]`)
+    if (panel(before.current)?.contains(document.activeElement)) panel(index)?.focus({ preventScroll: true })
+    // A panel that opens moves what is under it: the glass there follows.
+    if (vertical) followGlass(root.current)
     before.current = index
-  }, [index, vertical])
+  }, [index, vertical, id])
 
   const all = Children.toArray(children)
-  const isPanel = (child: ReactNode): child is ReactElement<GlassStepperPanelProps> => isValidElement(child) && child.type === GlassStepperPanel
+  // (A panel is told by its `value`, not by its type: handed over by a server component it has another one.)
+  const stepOf = (child: ReactNode) => (isValidElement<{ value?: unknown }>(child) ? steps.findIndex((step) => step.value === child.props.value) : -1)
   const passed = Math.min(index, reached + 1)
   const Step = live ? 'button' : 'span'
 
@@ -275,17 +292,17 @@ export function GlassStepper<T extends string>({
             // What it shows follows the fill; what it is does not wait.
             const done = step.done ?? i < passed
             const words = (
-              <span className={`flex min-w-0 flex-col ${vertical ? `text-start ${s.level}` : 'max-w-full items-center text-center @max-[479px]:sr-only'}`}>
-                <span id={`${id}-${step.value}`} className={`font-medium text-pretty transition-colors duration-150 ${s.label} ${isCurrent ? 'text-neutral-900 dark:text-white' : `text-neutral-600 dark:text-neutral-400 ${open ? 'group-hover/step:text-neutral-900 dark:group-hover/step:text-white' : ''}`}`}>
+              <span className={`flex min-w-0 flex-col ${vertical ? `text-start ${s.level}` : 'max-w-full items-center text-center @max-[480px]:sr-only'}`}>
+                <span id={`${id}-${i}`} className={`max-w-full font-medium text-pretty break-words transition-colors duration-150 ${s.label} ${isCurrent ? 'text-neutral-900 dark:text-white' : `text-neutral-600 dark:text-neutral-400 ${open ? 'group-hover/step:text-neutral-900 dark:group-hover/step:text-white' : ''}`}`}>
                   {step.label}
                 </span>
-                {step.description && <span className={`text-pretty text-neutral-600 dark:text-neutral-400 ${s.description}`}>{step.description}</span>}
+                {step.description && <span className={`max-w-full text-pretty break-words text-neutral-600 dark:text-neutral-400 ${s.description}`}>{step.description}</span>}
                 {(isDone || step.error) && <span className="sr-only">{step.error ? errorLabel : doneLabel}</span>}
               </span>
             )
             const last = i === steps.length - 1
             return (
-              <li key={step.value} aria-current={isCurrent ? 'step' : undefined} className={vertical ? 'relative' : 'relative flex min-w-0 flex-1 flex-col items-center px-1'} style={vertical && !last ? { minHeight: s.well + 2 * GAP + SHORTEST } : undefined}>
+              <li key={step.value} aria-current={isCurrent ? 'step' : undefined} className={vertical ? 'relative' : 'relative flex min-w-0 flex-1 flex-col items-center px-1'} style={vertical && !last ? { minHeight: least(size) } : undefined}>
                 {!last && (
                   <Tube
                     full={done}
@@ -312,7 +329,7 @@ export function GlassStepper<T extends string>({
                   <Well number={i + 1} lit={done || i <= Math.min(index, reached)} done={done} error={!!step.error} pressed={() => pressed.current === i} still={!open} />
                   {words}
                 </Step>
-                {vertical && all.filter((child) => isPanel(child) && child.props.value === step.value)}
+                {vertical && all.filter((child) => stepOf(child) === i)}
               </li>
             )
           })}
@@ -322,7 +339,7 @@ export function GlassStepper<T extends string>({
           <span className={`block font-medium text-neutral-900 dark:text-white ${s.label}`}>{steps[index]?.label}</span>
           {steps[index]?.description && <span className={`block text-neutral-600 dark:text-neutral-400 ${s.description}`}>{steps[index].description}</span>}
         </p>
-        {vertical ? all.filter((child) => !isPanel(child)) : children}
+        {vertical ? all.filter((child) => stepOf(child) < 0) : children}
       </StepperContext.Provider>
     </div>
   )
@@ -331,21 +348,47 @@ export function GlassStepper<T extends string>({
 /** What a step holds, shown while it is the current one. In a vertical stepper it opens under its step. */
 export function GlassStepperPanel({ value, keepMounted = true, className = '', children, ...rest }: GlassStepperPanelProps) {
   const { steps, index, id, vertical, size } = useStepper()
-  const current = steps[index]?.value === value
+  const i = steps.findIndex((step) => step.value === value)
+  const current = i >= 0 && i === index
+  // Without `keepMounted` what it holds goes when it has shut, not while it closes: what is under it would jump.
+  const [held, setHeld] = useState(current)
+  if (current && !held) setHeld(true)
+  useEffect(() => {
+    if (current) return
+    const timer = setTimeout(() => setHeld(false), 300)
+    return () => clearTimeout(timer)
+  }, [current])
+  // What a shut step has to spare for its tube goes as its panel comes: under one that shuts and one that opens, nothing dips.
+  const last = i === steps.length - 1
+  const [spare, setSpare] = useState(0)
+  useLayoutEffect(() => {
+    const words = vertical && !last && document.getElementById(`${id}-${i}`)?.parentElement
+    if (!words) return setSpare(0)
+    const measure = () => setSpare(Math.max(0, least(size) - Math.max(sizes[size].well, words.offsetHeight)))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(words)
+    return () => observer.disconnect()
+  }, [vertical, last, id, i, size])
+  const group = { role: 'group', tabIndex: -1, 'aria-labelledby': i < 0 ? undefined : `${id}-${i}` }
+  const inside = (keepMounted || held) && children
   if (!vertical) {
-    if (!current && !keepMounted) return null
     return (
-      <div role="group" aria-labelledby={`${id}-${value}`} hidden={!current} className={`transition-opacity duration-200 starting:opacity-0 ${className}`} {...rest}>
-        {children}
+      <div {...group} hidden={!current} className={`outline-none transition-opacity duration-200 starting:opacity-0 ${className}`} {...rest}>
+        {inside}
       </div>
     )
   }
   return (
-    <div className={`grid transition-[grid-template-rows,visibility] ${EASE} ${current ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'}`} style={{ paddingInlineStart: sizes[size].well + 12 }}>
+    // (Visible at once on its way in, so that it can take the focus.)
+    <div
+      className={`grid ${EASE} ${current ? 'grid-rows-[1fr] transition-[grid-template-rows,margin-bottom]' : 'invisible grid-rows-[0fr] transition-[grid-template-rows,margin-bottom,visibility]'}`}
+      style={{ paddingInlineStart: sizes[size].well + 12, marginBottom: current ? 0 : spare }}
+    >
       {/* (Cut while it opens, with 16 px to spare for the glass inside, which reaches a little past its edge.) */}
       <div className="-mx-4 min-h-0 overflow-hidden">
-        <div role="group" aria-labelledby={`${id}-${value}`} className={`px-4 pt-2 pb-6 transition-opacity duration-150 ${current ? '' : 'opacity-0'} ${className}`} {...rest}>
-          {(current || keepMounted) && children}
+        <div {...group} className={`px-4 pt-2 pb-6 outline-none transition-opacity duration-150 ${current ? '' : 'opacity-0'} ${className}`} {...rest}>
+          {inside}
         </div>
       </div>
     </div>
@@ -355,7 +398,8 @@ export function GlassStepperPanel({ value, keepMounted = true, className = '', c
 /**
  * On to the next step: a GlassButton, with its props. `onClick` runs first: return `false`, or a
  * Promise of it, to stay; a Promise keeps the button pending until it settles, and one that fails
- * stays too. On the last step it only runs your `onClick` (without one it is disabled there).
+ * stays too, and so does one that settles after the step was left another way. On the last step it
+ * only runs your `onClick`, or sends the form with `type="submit"` (without either it is disabled there).
  */
 export function GlassStepperNext({ children = 'Next', onClick, disabled, ...rest }: GlassButtonProps) {
   const stepper = useStepper()
@@ -363,9 +407,9 @@ export function GlassStepperNext({ children = 'Next', onClick, disabled, ...rest
   return (
     <GlassButton
       focusableWhenDisabled
-      disabled={disabled || (!to && !onClick)}
+      disabled={disabled || (!to && !onClick && rest.type !== 'submit')}
       onClick={(event, ...more) => {
-        const go = (stay: unknown) => void (stay !== false && !event.defaultPrevented && stepper.go(to))
+        const go = (stay: unknown) => void (stay !== false && !event.defaultPrevented && stepper.go(to, stepper.index))
         const answer: unknown = onClick?.(event, ...more)
         return answer instanceof Promise ? answer.then(go) : go(answer)
       }}
@@ -385,8 +429,9 @@ export function GlassStepperPrevious({ children = 'Back', onClick, disabled, ...
       focusableWhenDisabled
       disabled={disabled || !to}
       onClick={(event, ...more) => {
-        onClick?.(event, ...more)
-        if (!event.defaultPrevented) stepper.go(to)
+        const answer = onClick?.(event, ...more)
+        if (!event.defaultPrevented) stepper.go(to, stepper.index)
+        return answer
       }}
       {...rest}
     >
