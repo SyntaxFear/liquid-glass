@@ -5739,7 +5739,7 @@ const [volume, setVolume] = useState(60)
           { name: 'pressSpeed / pressBounce', type: 'number', default: '16 / 0.4', description: t('The spring that opens and closes the lens.', 'Merceği açıp kapatan yay.') },
           { name: 'trackColor', type: 'string', description: t('Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit\'s grey.', 'Dolmayan kısmın rengi: hex, rgb() ya da adlandırılmış bir renk. Varsayılan: kitin grisi.') },
           { name: 'buffered', type: 'number', description: t('A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`.', 'Rayın bu değere kadar ikinci bir katı (bir filmin yüklenen kısmı). Yarı saydam bir `trackColor` ile görünür.') },
-          { name: 'format', type: '(value: number) => string', description: t('How a screen reader says the value: "1 minute 20 seconds" for 80.', 'Ekran okuyucunun değeri nasıl söylediği: 80 için "1 dakika 20 saniye".') },
+          { name: 'format', type: 'Intl.NumberFormatOptions | ((value: number) => string)', description: t('How a screen reader says the value: `Intl.NumberFormat` options, or your own words ("1 minute 20 seconds" for 80).', 'Ekran okuyucunun değeri nasıl söylediği: `Intl.NumberFormat` seçenekleri ya da kendi sözlerin (80 için "1 dakika 20 saniye").') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
