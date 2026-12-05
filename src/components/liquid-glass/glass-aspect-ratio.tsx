@@ -56,8 +56,8 @@ export type GlassImageProps = {
   className?: string
 } & Omit<ComponentProps<'img'>, 'src' | 'alt' | 'placeholder' | 'className' | 'children'>
 
-/** How long a picture takes to come in, and what waited for it to go (ms): `duration-300`, below. */
-const FADE = 300
+/** How long a picture takes to come in, and what waited for it to go (ms): `duration-200`, below. */
+const FADE = 200
 
 /** `fit` and `position`, for whatever in the frame can have them. (`--glass-foot` is the room a strip of one line takes.) */
 const FITS = '[object-fit:var(--glass-fit,cover)] [object-position:var(--glass-position,center)]'
@@ -97,7 +97,7 @@ export function GlassAspectRatio({ ratio = 16 / 9, fit = 'cover', position = 'ce
       {...rest}
     >
       {/* (Its quiet ground is here, not on the frame: the strip of glass would read its tone from that.) */}
-      <div className={`absolute inset-0 rounded-[inherit] bg-black/5 dark:bg-white/8 ${FILLS}`} onTransitionRun={look}>
+      <div className={`absolute inset-0 rounded-[inherit] bg-current/5 ${FILLS}`} onTransitionRun={look}>
         {children}
       </div>
       {/* A line just inside the edge: a pale picture has one on a pale page too. */}
@@ -151,7 +151,7 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
     <span className={`@container relative block size-full overflow-clip ${className}`}>
       {waits && (
         // (What waited goes late and the picture comes early, so that nothing shines through between them.)
-        <span aria-hidden className={`absolute inset-0 transition-opacity duration-300 ease-in ${done ? 'opacity-0' : ''}`}>
+        <span aria-hidden className={`absolute inset-0 transition-opacity duration-200 ease-in ${done ? 'opacity-0' : ''}`}>
           {placeholder === undefined ? (
             <GlassSkeleton shape="block" label="" className="size-full rounded-none" />
           ) : /^(data:|blob:|https?:|\.*\/)/.test(placeholder) ? (
@@ -179,10 +179,10 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
           onError?.(event)
         }}
         // (It fades in, never out: on its way out Firefox would show its `alt` over what waits.)
-        className={`relative block size-full ${FITS} ${phase === 'waiting' ? 'opacity-0' : 'transition-opacity duration-300 ease-out'} ${phase === 'failed' ? 'opacity-0' : ''}`}
+        className={`relative block size-full ${FITS} ${phase === 'waiting' ? 'opacity-0' : 'transition-opacity duration-200 ease-out'} ${phase === 'failed' ? 'opacity-0' : ''}`}
       />
       {phase === 'failed' && (
-        <span className={`absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 pt-4 pb-[var(--glass-foot,1rem)] text-center text-[13px] leading-[18px] transition-opacity duration-300 starting:opacity-0 ${QUIET}`}>
+        <span className={`absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 pt-4 pb-[var(--glass-foot,1rem)] text-center text-[13px] leading-[18px] transition-opacity duration-200 starting:opacity-0 ${QUIET}`}>
           <Glyph name="error" className="size-5" />
           {/* (In a small frame the mark says it alone.) */}
           <span className={`font-medium @max-[120px]:sr-only ${INK}`}>{errorLabel}</span>

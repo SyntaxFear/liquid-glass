@@ -15,7 +15,7 @@
 // around it.
 //
 // `until` is a time: the days, hours, minutes and seconds to it stand in cells, named in the page's
-// language. Plain, or with `variant="glass"` on one GlassCard, for over a picture.
+// language. Each cell a small plate, or with `variant="glass"` on one GlassCard, for over a picture.
 //
 // A screen reader hears the final number, once, and the time that is left when it is asked for. It needs
 // UI SDK's packages, which the page's language (glass-dates.ts) is built on. Under reduced motion the number
@@ -26,7 +26,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { INK, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { INK, PLATE, QUIET, QUIET_ON_GLASS } from './glass-parts'
 
 export type GlassNumberTickerUnit = 'days' | 'hours' | 'minutes' | 'seconds'
 
@@ -64,7 +64,7 @@ export type GlassNumberTickerUntilProps = Shared & {
   units?: GlassNumberTickerUnit[]
   /** The cells: 56, 64 or 80 px wide, and more for a long name or number. Default `md`. */
   size?: 'sm' | 'md' | 'lg'
-  /** `plain` cells, or all of them on one card of `glass`, for over a picture. Default `plain`. */
+  /** `plain`: a small plate for each cell. `glass`: all of them on one GlassCard, for over a picture. Default `plain`. */
   variant?: 'plain' | 'glass'
   value?: undefined
 }
@@ -135,7 +135,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
 const UNITS: GlassNumberTickerUnit[] = ['days', 'hours', 'minutes', 'seconds']
 const SECONDS: Record<GlassNumberTickerUnit, number> = { days: 86400, hours: 3600, minutes: 60, seconds: 1 }
 const CELLS = {
-  sm: { cell: 'w-14 rounded-xl px-1.5 py-1.5', number: 'text-lg', name: 'text-[11px] leading-4' },
+  sm: { cell: 'w-14 rounded-[14px] px-1 py-1.5', number: 'text-lg', name: 'text-xs leading-4' },
   md: { cell: 'w-16 rounded-2xl px-2 py-2.5', number: 'text-[28px]', name: 'text-xs' },
   lg: { cell: 'w-20 rounded-[20px] px-3 py-3', number: 'text-[40px]', name: 'text-[13px] leading-5' },
 }
@@ -191,7 +191,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
         <span
           key={unit}
           aria-hidden
-          className={`relative flex min-w-min flex-1 flex-col items-center whitespace-nowrap ${s.cell} ${glass ? (i ? 'before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-current/15' : '') : 'border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]'}`}
+          className={`relative flex min-w-min flex-1 flex-col items-center whitespace-nowrap ${s.cell} ${glass ? (i ? 'before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-current/15' : '') : PLATE}`}
         >
           {/* (Before the clock is known its place is kept, and then it is there: only the time that goes by rolls.) */}
           <span className={`font-semibold tracking-tight tabular-nums ${s.number} ${left === null ? 'invisible' : ''}`}>
