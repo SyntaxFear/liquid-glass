@@ -258,11 +258,13 @@ export type GlassCounterProps = {
   /** As Intl.NumberFormat takes them. */
   locales?: Intl.LocalesArgument
   format?: Intl.NumberFormatOptions
+  /** What it says, already written: by a field that formats its own number (GlassNumberInput). Default: `value`, by `locales` and `format`. */
+  text?: string
   className?: string
 }
 
-export function GlassCounter({ value, follow = false, locales, format, className }: GlassCounterProps) {
-  const text = new Intl.NumberFormat(locales, format).format(value)
+export function GlassCounter({ value, follow = false, locales, format, text: written, className }: GlassCounterProps) {
+  const text = written ?? new Intl.NumberFormat(locales, format).format(value)
   const reel = useRef<HTMLSpanElement>(null)
   // What React itself puts in the reel, once: the number as plain text, there before any script. The drums take its place and React never writes there again.
   const first = useRef(text).current
