@@ -36,9 +36,11 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime, type GlassMediaState } from './glass-media'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { FOCUS_INSIDE, Glyph, PRESS } from './glass-parts'
+import { Glyph } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
+import { GlassStatusDot } from './glass-status-dot'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from './glass-tooltip'
 
 /** The words of the player: what its buttons are called, and what it says when something is wrong. */
@@ -142,20 +144,24 @@ const ICONS = {
 } as const
 
 const Mark = ({ name }: { name: keyof typeof ICONS }) => (
-  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="size-5!">
     <path d={ICONS[name]} />
   </svg>
 )
 
-/** A round control in the pill: 40 px, and as tall as the pill for a finger. */
-const CONTROL = `relative grid h-10 min-w-10 shrink-0 cursor-pointer place-items-center rounded-full text-[13px] font-semibold tabular-nums select-none after:absolute after:-inset-1 hover:bg-current/12 aria-pressed:bg-current/20 data-[open]:bg-current/20 [&>svg]:size-5 ${PRESS} ${FOCUS_INSIDE}`
+/** What a control in the pill has besides GlassSoftButton's own: it is as tall as the pill for a finger, and one that is on, or has its menu open, says so by a fill. */
+const CONTROL = 'after:absolute after:-inset-x-0.5 after:-inset-y-1 aria-pressed:bg-current/15 aria-pressed:opacity-100 data-[open]:bg-current/15 data-[open]:opacity-100'
+/** The speed is a word and not a mark: it never steps back (4.5:1), so the pointer is answered by a fill, as in a row. */
+const WORD = 'w-auto! min-w-10 px-1! opacity-100! tabular-nums hover:bg-current/10'
+/** What is said over the picture, on GlassMarker's frost as it is on a dark page. */
+const FROST = 'rounded-full border border-white/15 bg-[#2c2d31]/75 text-white backdrop-blur-md backdrop-saturate-150'
 
 /** A control, with its name and its key in a tooltip. */
 function Control({ label, shortcut, className = '', ...rest }: { label: string; shortcut?: string } & ComponentProps<'button'>) {
   return (
     <GlassTooltip shortcut={shortcut} type="label">
       <GlassTooltipTrigger asChild>
-        <button type="button" aria-label={label} className={`${CONTROL} ${className}`} {...rest} />
+        <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={label} className={`${CONTROL} ${className}`} {...rest} />
       </GlassTooltipTrigger>
       <GlassTooltipContent sideOffset={12}>
         {label}
@@ -278,7 +284,7 @@ function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) 
           <span
             aria-hidden
             data-video-preview=""
-            className="pointer-events-none absolute bottom-full left-0 mb-4 flex h-7 items-center rounded-full bg-[#1c1d20] px-2.5 text-[13px] font-medium tabular-nums transition-opacity duration-150 starting:opacity-0"
+            className={`pointer-events-none absolute bottom-full left-0 mb-4 flex h-7 items-center px-2.5 text-[13px] font-medium tabular-nums transition-opacity duration-150 starting:opacity-0 ${FROST}`}
             style={{ translate: `calc(${under.x}px - 50%)` }}
           >
             {clock.show(under.time)}
@@ -344,6 +350,7 @@ function Captions({ track, up }: { track?: TextTrack; up: boolean }) {
     const write = () => {
       const lines = Array.from(track.activeCues ?? [], (cue) => {
         const line = document.createElement('span')
+        // kit-ok: a line of subtitles has a ground that breaks with it, as every player's; a pill or a frost cannot be broken over lines.
         line.className = 'box-decoration-clone rounded-md bg-black/75 px-2 py-0.5'
         line.append((cue as VTTCue).getCueAsHTML())
         return line
@@ -709,7 +716,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
 
       <Captions track={captions.tracks[captions.at]} up={shown} />
       <div className={`pointer-events-none absolute inset-y-0 grid w-1/3 place-items-center ${said.side === 'left' ? 'left-0' : said.side === 'right' ? 'right-0' : 'left-1/3'}`}>
-        <span role="status" className={`rounded-full bg-black/65 px-3.5 text-[15px] leading-9 font-semibold tabular-nums transition-opacity ${said.shown ? 'duration-100' : 'opacity-0 duration-200'}`}>
+        <span role="status" className={`px-3.5 text-[15px] leading-9 font-semibold tabular-nums transition-opacity duration-150 ${FROST} ${said.shown ? '' : 'opacity-0'}`}>
           {said.shown || said.text ? said.text : ''}
         </span>
       </div>
@@ -717,23 +724,22 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
       {/* Gone, the pill is not only unseen: it lies outside the box, and the engine draws nothing there. */}
       <div
         data-glass-skip=""
-        className={`absolute inset-x-2 bottom-2 transition-opacity duration-150 group-data-idle/video:pointer-events-none group-data-idle/video:translate-y-[300%] group-data-idle/video:opacity-0 group-data-idle/video:[transition:opacity_.3s,translate_0s_.3s] ${media.failed ? 'hidden' : ''}`}
+        className={`absolute inset-x-2 bottom-2 transition-opacity duration-150 group-data-idle/video:pointer-events-none group-data-idle/video:translate-y-[300%] group-data-idle/video:opacity-0 group-data-idle/video:[transition:opacity_.15s,translate_0s_.15s] ${media.failed ? 'hidden' : ''}`}
       >
         {/* (Time runs from the left in every language, and so do the controls of a player.) */}
-        <div ref={pill} dir="ltr" data-glass-host="" className="flex items-center rounded-full border border-white/15 bg-black/45 p-[3px] text-white backdrop-blur-md [--glass-surface:#2a2c31]">
+        <div ref={pill} dir="ltr" data-glass-host="" className="flex items-center gap-1 rounded-full border border-white/15 bg-black/45 p-[3px] text-white backdrop-blur-md [--glass-surface:#2a2c31]">
           <GlassLayer surface="clear" look={PILL} backdrop={ROOT} disabled={!readable} swell={false} />
           <Control label={media.ended ? words.replay : playing ? words.pause : words.play} shortcut="k" onClick={toggle}>
-            <Glyph name={icon} className={media.ended ? '' : 'size-6!'} />
+            <Glyph name={icon} className={media.ended ? 'size-5!' : 'size-6!'} />
           </Control>
           {media.live ? (
-            <span className="flex flex-1 items-center gap-2 px-1.5 text-[13px] leading-5 font-medium">
-              <span aria-hidden className="size-2 rounded-full bg-[#ff4245]" />
-              {words.live}
+            <span className="flex min-w-0 flex-1 px-1.5">
+              <GlassStatusDot tone="red" pulse={playing} label={words.live} className="text-[13px] leading-5" />
             </span>
           ) : (
             <Timeline video={video} media={media} clock={clock} label={words.timeline} color={color} onHold={hold} />
           )}
-          <Control label={media.muted ? words.unmute : words.mute} shortcut="m" onClick={toggleSound} className="hidden @min-[480px]:grid">
+          <Control label={media.muted ? words.unmute : words.mute} shortcut="m" onClick={toggleSound} className="@max-[480px]:hidden">
             <Mark name={!level ? 'muted' : level < 0.5 ? 'quiet' : 'volume'} />
           </Control>
           {/* (A phone has keys for it, and does not let a page touch it.) */}
@@ -741,17 +747,17 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
             <RangeSlider label="" ariaLabel={words.volume} showValue={false} size="sm" theme="dark" color="#ffffff" trackColor="rgb(255 255 255 / 0.24)" min={0} max={1} step={0.01} value={level} format={{ style: 'percent' }} onChange={sound} />
           </div>
           {captions.tracks.length > 0 && (
-            <Control label={words.captions} shortcut="c" aria-pressed={captions.at >= 0} onClick={captions.toggle} className="hidden @min-[480px]:grid">
+            <Control label={words.captions} shortcut="c" aria-pressed={captions.at >= 0} onClick={captions.toggle} className="@max-[480px]:hidden">
               <Mark name="captions" />
             </Control>
           )}
           {choices && (
             <GlassMenu onOpenChange={(open) => setMenu(open && root.current ? { width: root.current.clientWidth, dir: getComputedStyle(root.current).direction } : null)}>
               <GlassMenuTrigger asChild>
-                <button type="button" aria-label={`${words.options}, ${clock.rate(media.rate)}`} className={CONTROL}>
+                <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={`${words.options}, ${clock.rate(media.rate)}`} className={`${CONTROL} ${speeds.length ? WORD : ''}`}>
                   <Anchor />
-                  {speeds.length ? clock.rate(media.rate) : <Glyph name="more" />}
-                </button>
+                  {speeds.length ? clock.rate(media.rate) : <Glyph name="more" className="size-5!" />}
+                </GlassSoftButton>
               </GlassMenuTrigger>
               <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12} className={MENU_SCROLLS}>
                 {speeds.length > 0 && (
@@ -799,7 +805,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
             </GlassMenu>
           )}
           {can.pip && (
-            <Control label={words.pictureInPicture} onClick={togglePip} className="hidden @min-[640px]:grid">
+            <Control label={words.pictureInPicture} onClick={togglePip} className="@max-[640px]:hidden">
               <Mark name="pip" />
             </Control>
           )}

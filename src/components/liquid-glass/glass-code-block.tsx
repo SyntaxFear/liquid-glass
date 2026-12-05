@@ -13,7 +13,7 @@
 //   <GlassCodeBlock files={[{ name: 'npm', lang: 'bash', code: 'npm i tide' }, { name: 'pnpm', lang: 'bash', code: 'pnpm add tide' }]} />
 //   <p>Call <GlassInlineCode>open()</GlassInlineCode> first.</p>
 //
-// It is read, so it is plain, on a panel. A line that is too long scrolls and fades out where there is more,
+// It lies on a GlassPanel, one pane for all of it. A line that is too long scrolls and fades out where there is more,
 // or breaks with `wrap`. With several `files` there are GlassTabs over it.
 // In a shell a line that begins with `$ ` is a command: the sign is neither marked nor copied, and lines
 // without one are what the command said, quiet, and not copied with the button either. `diff` reads a `+`, a `-`
@@ -21,21 +21,23 @@
 // is afterwards. (`lang="diff"` is a patch as such, and is copied whole.)
 //
 // The colours come from glass-code-tokens.ts, a small reader of ts, tsx, js, json, css, html and bash, each
-// 4.5:1 on either page. For another language, or a theme, bring a reader of yours (Shiki's tokens, say):
+// 4.5:1 on light glass and on dark: they follow the glass, not the page. For another language, or a theme, bring a reader of yours (Shiki's tokens, say):
 //
 //   <GlassCodeBlock lang="rust" code={code} highlight={(code, lang) => lines} />
 //
 // All of it is there before the script runs. The tabs and the button that copies are the kit's, and need
-// UI SDK's packages. Under reduced motion it unfolds at once. Without WebGL2 only the tabs look another way.
+// UI SDK's packages. Under reduced motion it unfolds at once. Without WebGL2 the panel is frosted by CSS.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
-import { GlassAlertAction } from './glass-alert'
 import { isPatch, linesOf, tokensOf, type GlassCodeKind, type GlassCodeLang, type GlassCodeToken } from './glass-code-tokens'
 import { GlassCopyButton } from './glass-copy-button'
-import { EASE, EDGE, Glyph, INK, PANEL, QUIET, TONE, useValue } from './glass-parts'
+import { followGlass } from './glass-layer'
+import { GlassPanel } from './glass-panel'
+import { EASE, Glyph, QUIET, TONE, useValue } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassTabs } from './glass-tabs'
 import { ProseStyles } from './glass-typography'
 
@@ -78,7 +80,7 @@ export type GlassCodeBlockProps = {
   copy?: boolean
   /** Letters of 12, 13 or 14 px. Default `md`. */
   size?: 'sm' | 'md' | 'lg'
-  /** `panel`: on a plain panel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours. Default `panel`. */
+  /** `panel`: on a GlassPanel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours. Default `panel`. */
   variant?: 'panel' | 'bare'
   /** Reads the code in place of the kit's own: the lines, each its runs of letters with a `kind`, a `className` or a `style`. Keep the function the same between renders. */
   highlight?: (code: string, lang: string) => GlassCodeToken[][]
@@ -96,15 +98,20 @@ export type GlassCodeBlockProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue'>
 
-/** 4.5:1 on the panel, on a marked line and on one that was added or taken out, in either theme. */
+/** 4.5:1 on the panel, on a marked line and on one that was added or taken out. By the page, and once there is glass around it by the tone of that. */
 const KIND: Record<GlassCodeKind, string> = {
-  comment: 'text-neutral-600 dark:text-neutral-400',
+  comment: QUIET,
   string: TONE.green.text,
   number: TONE.orange.text,
-  keyword: 'text-blue-700 dark:text-blue-300',
-  title: 'text-violet-700 dark:text-violet-300',
-  tag: 'text-rose-700 dark:text-rose-300',
-  name: 'text-cyan-800 dark:text-cyan-300',
+  keyword: 'text-blue-700 dark:text-blue-300 [[data-glass-tone=light]_&]:text-blue-700 [[data-glass-tone=dark]_&]:text-blue-300',
+  title: 'text-violet-700 dark:text-violet-300 [[data-glass-tone=light]_&]:text-violet-700 [[data-glass-tone=dark]_&]:text-violet-300',
+  tag: 'text-rose-700 dark:text-rose-300 [[data-glass-tone=light]_&]:text-rose-700 [[data-glass-tone=dark]_&]:text-rose-300',
+  name: 'text-cyan-800 dark:text-cyan-300 [[data-glass-tone=light]_&]:text-cyan-800 [[data-glass-tone=dark]_&]:text-cyan-300',
+}
+/** The sign before a line that was added or taken out, in the green and the red of TONE. */
+const SIGN = {
+  '+': 'after:text-green-800 dark:after:text-green-400 [[data-glass-tone=light]_&]:after:text-green-800 [[data-glass-tone=dark]_&]:after:text-green-400',
+  '-': 'after:text-red-700 dark:after:text-red-400 [[data-glass-tone=light]_&]:after:text-red-700 [[data-glass-tone=dark]_&]:after:text-red-400',
 }
 
 /** (`button`: how far down the one that copies stands on the code, level with the first line.) */
@@ -239,7 +246,7 @@ export function GlassCodeBlock({
         data-sign={shell === 'command' ? '$' : sign === '-' ? '−' : sign}
         data-marked={mark ? '' : undefined}
         // (Drawn by CSS, the number and the sign are neither marked with the pointer nor copied. Where a line breaks, it goes on two letters in.)
-        className={`relative block min-h-[1lh] no-underline ${beside ? 'pe-12' : 'pe-4'} ${wrap ? 'ps-[calc(1rem+var(--numbers)+var(--signs)+2ch)] -indent-[2ch] before:indent-0 after:indent-0' : 'ps-[calc(1rem+var(--numbers)+var(--signs))]'} ${mark ? 'shadow-[inset_3px_0_#0088ff] dark:shadow-[inset_3px_0_#0091ff]' : ''} ${numbers ? `before:absolute before:start-4 before:w-[calc(var(--numbers)-1.25rem)] before:text-end before:text-neutral-600 before:content-[attr(data-line)] dark:before:text-neutral-400` : ''} ${sign || shell === 'command' ? `after:absolute after:start-[calc(1rem+var(--numbers))] after:top-0 after:content-[attr(data-sign)] ${sign === '+' ? 'after:text-green-800 dark:after:text-green-400' : sign ? 'after:text-red-700 dark:after:text-red-400' : quiet === QUIET ? 'after:text-neutral-600 dark:after:text-neutral-400' : 'after:opacity-70'}` : ''} ${wash} ${shell === 'said' ? quiet : ''}`}
+        className={`relative block min-h-[1lh] no-underline ${beside ? 'pe-12' : 'pe-4'} ${wrap ? 'ps-[calc(1rem+var(--numbers)+var(--signs)+2ch)] -indent-[2ch] before:indent-0 after:indent-0' : 'ps-[calc(1rem+var(--numbers)+var(--signs))]'} ${mark ? 'shadow-[inset_3px_0_#0088ff] dark:shadow-[inset_3px_0_#0091ff]' : ''} ${numbers ? `before:absolute before:start-4 before:w-[calc(var(--numbers)-1.25rem)] before:text-end before:content-[attr(data-line)] ${shell === 'said' ? '' : 'before:opacity-70'}` : ''} ${sign || shell === 'command' ? `after:absolute after:start-[calc(1rem+var(--numbers))] after:top-0 after:content-[attr(data-sign)] ${sign ? SIGN[sign] : 'after:opacity-70'}` : ''} ${wash} ${shell === 'said' ? quiet : ''}`}
       >
         {tokens.map(({ text, kind, className: own, style }, k) =>
           kind || own || style ? (
@@ -255,20 +262,21 @@ export function GlassCodeBlock({
     )
   }
 
+  const Ground = panel ? GlassPanel : 'div'
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const button = copy && (
     <GlassCopyButton variant="soft" size="sm" iconOnly value={text} label={copyLabel} disabled={!text} className="shrink-0" />
   )
   return (
-    // (`not-prose`: a GlassProse around it leaves it alone.)
-    <div
+    // (`not-prose`: a GlassProse around it leaves it alone. Its corners are the panel's own, or yours.)
+    <Ground
       ref={root}
-      className={`not-prose flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${panel ? `${INK} ${has('rounded') ? PANEL.replace('rounded-[20px] ', '') : PANEL}` : ''} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${className}`}
       style={{ ...place, ...style }}
       {...rest}
     >
       {head && (
-        <div className={`flex shrink-0 items-center gap-3 border-b pe-2 ${panel ? EDGE : 'border-current/15'} ${files?.length ? 'min-h-13 ps-2' : 'min-h-11 ps-4'}`}>
+        <div className={`flex shrink-0 items-center gap-3 border-b border-current/15 pe-2 ${files?.length ? 'min-h-13 ps-2' : 'min-h-11 ps-4'}`}>
           {!!files?.length && <GlassTabs size="sm" aria-label={filesLabel} value={file?.name ?? null} onValueChange={setName} options={files.map((one) => ({ value: one.name, label: one.name }))} />}
           {named && (
             <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${files?.length ? 'text-end' : ''} ${quiet}`}>
@@ -308,22 +316,24 @@ export function GlassCodeBlock({
       </div>
       {folds && (
         <div className="flex shrink-0 justify-center py-2.5">
-          <GlassAlertAction
+          <GlassSoftButton
             aria-expanded={open}
             aria-controls={`${id}-more`}
             onClick={() => {
               setOpen(!open)
+              // (Its own glass grows with it, and what stands under it is pushed.)
+              followGlass(document.body)
               // (Folded from far down in it: its head comes back into view, and not what stands after it.)
               const top = root.current?.getBoundingClientRect().top ?? 0
               if (open && top < 0) root.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
             }}
           >
             {open ? lessLabel : moreLabel(lines.length)}
-            <Glyph name="chevron-down" className={`-me-1 size-3.5! transition-[rotate] ${EASE} ${open ? 'rotate-180' : ''}`} />
-          </GlassAlertAction>
+            <Glyph name="chevron-down" className={`-me-1 transition-[rotate] duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+          </GlassSoftButton>
         </div>
       )}
-    </div>
+    </Ground>
   )
 }
 
