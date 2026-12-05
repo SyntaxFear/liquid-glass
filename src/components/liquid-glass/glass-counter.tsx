@@ -23,7 +23,8 @@ import { useEffect, useRef } from 'react'
  *   smaller one. The page's own always turns one way, so one step down is nine numbers round:
  *   right for a counter, wrong under a thumb;
  * - the number is formatted with Intl.NumberFormat (`locales`, `format`), is on the page before
- *   any script has run, and is read out as one text.
+ *   any script has run, and is read out as one text;
+ * - on a page that reads from the right the digits still stand from the left, as in every number.
  * Under reduced motion the new number is simply there.
  */
 export const REEL = {
@@ -335,7 +336,8 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       <style href="glass-counter" precedence="default">
         {CSS}
       </style>
-      <span ref={reel} aria-hidden className="t-reel" suppressHydrationWarning>
+      {/* (Here, not on the element around it: your `ms-auto` there is the page's.) */}
+      <span ref={reel} aria-hidden dir="ltr" className="t-reel" suppressHydrationWarning>
         {first}
       </span>
       <span className="sr-only">{text}</span>

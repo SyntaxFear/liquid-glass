@@ -17,6 +17,17 @@ export function useSyncedState<T>(value: T, onChange?: (value: T) => void) {
   return [state, update] as const
 }
 
+/**
+ * A pointer that moves the kit's own knob or thumb sets the value past UI SDK, which tells the form
+ * around the control of every other change. This one tells it too, from the input the form reads:
+ * `input` as the value changes, `change` once it is let go.
+ */
+export function tellForm(from: Element | null | undefined, ...types: ('input' | 'change')[]) {
+  queueMicrotask(() => {
+    if (from?.isConnected) for (const type of types) from.dispatchEvent(new Event(type, { bubbles: true }))
+  })
+}
+
 export const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]'
 

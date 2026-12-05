@@ -95,6 +95,8 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
   return (
     <Field
       name={name}
+      // (By which the form finds it.)
+      data-name={name}
       data-orientation={orientation}
       invalid={told || invalid}
       // While the form is being sent nothing in it can be changed.
