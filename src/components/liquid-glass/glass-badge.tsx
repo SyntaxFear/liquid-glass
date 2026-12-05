@@ -16,8 +16,8 @@
 import { useEffect, useRef } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
-import { GlassStyles } from './glass-layer'
-import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
+import { GlassCanvas, GlassStyles } from './glass-layer'
+import { getGlassEngine, glassHostOf, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 
 export type GlassBadgeProps = {
   children: string
@@ -40,7 +40,7 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const host = canvas?.parentElement
+    const host = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     const engine = getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
@@ -248,11 +248,7 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
       className={`pointer-events-none inline-flex h-[22px] w-16 items-center overflow-visible rounded-full bg-[#3291FF] text-xs leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
     >
       <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      <GlassCanvas ref={canvasRef} z={0} />
       <span className="sr-only">{children}</span>
       {/* CSS fallback until the glass draws (and without WebGL2). */}
       <span

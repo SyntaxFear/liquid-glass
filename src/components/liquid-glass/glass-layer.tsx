@@ -42,7 +42,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -54,6 +54,7 @@ import {
   clamp,
   cohesionSoftness,
   getGlassEngine,
+  glassHostOf,
   lerp,
   mixRgb,
   rgbCss,
@@ -544,6 +545,23 @@ export function GlassStyles() {
   )
 }
 
+/** (An element with a name of its own: nobody's `[&>span]` means it.) */
+const Around = 'glass-canvas' as string as 'span'
+/**
+ * The canvas a glass is drawn on, in its host. It is larger than the host: the shadow, a swell and
+ * a droplet need the room. A page counts a box that stands out of another into its own width, and
+ * on a phone it could then be dragged sideways for a field 16 px in from its edge. Contained
+ * (`contain: layout`), what stands out is painted there and counts for nothing. `z`: under what the
+ * host holds (-1), or over it.
+ */
+export function GlassCanvas({ ref, z = -1, style }: { ref: Ref<HTMLCanvasElement>; z?: number; style?: CSSProperties }) {
+  return (
+    <Around aria-hidden style={{ position: 'absolute', inset: 0, zIndex: z, contain: 'layout', pointerEvents: 'none' }}>
+      <canvas ref={ref} style={{ position: 'absolute', maxWidth: 'none', width: 0, height: 0, ...style }} />
+    </Around>
+  )
+}
+
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
@@ -614,7 +632,7 @@ export function GlassLayer({
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const host = canvas?.parentElement
+    const host = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     const engine = disabled ? null : getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
@@ -1499,11 +1517,7 @@ export function GlassLayer({
   return (
     <>
       <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      <GlassCanvas ref={canvasRef} />
     </>
   )
 }

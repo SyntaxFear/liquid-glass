@@ -64,8 +64,8 @@
 import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
-import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
-import { GlassStyles, whenSettled, type GlassDroplet } from './glass-layer'
+import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
+import { GlassCanvas, GlassStyles, whenSettled, type GlassDroplet } from './glass-layer'
 import { DEFAULT_SURFACE, FROSTED, OPENED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { SURFACE_CARD } from './glass-surface'
@@ -168,9 +168,9 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 [data-glass-popup][data-glass-arriving] :is([role=listbox],[role=menu],[data-glass-list]){overflow:hidden}
 [data-glass-popup][data-glass-off] :is([role=listbox],[role=menu],[data-glass-list]){transition:opacity .16s ease}
 [data-glass-popup][data-glass-off]:is([data-starting-style],[data-ending-style]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:0}
-[data-glass-anchor]>:not(canvas){translate:0 var(--glass-sway-y,0px);scale:var(--glass-sway-sx,1) var(--glass-sway-sy,1);filter:var(--glass-lit,none)}
+[data-glass-anchor]>:not(canvas,glass-canvas){translate:0 var(--glass-sway-y,0px);scale:var(--glass-sway-sx,1) var(--glass-sway-sy,1);filter:var(--glass-lit,none)}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){translate:var(--glass-ride-x,0px) var(--glass-ride-y,0px);scale:var(--glass-zoom,1);clip-path:var(--glass-clip,none);filter:var(--glass-list-lit,) var(--glass-soft,)}
-[data-glass-anchor][data-glass-morphing]>:not(canvas){filter:var(--glass-lit,) blur(var(--glass-label-blur,0px)) opacity(var(--glass-label,1))}
+[data-glass-anchor][data-glass-morphing]>:not(canvas,glass-canvas){filter:var(--glass-lit,) blur(var(--glass-label-blur,0px)) opacity(var(--glass-label,1))}
 [data-glass-hold]{position:absolute;width:0;height:0;opacity:1;pointer-events:none}
 [data-glass-card-shadow]{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 20px 48px oklch(0 0 0 / .105),0 3px 10px oklch(0 0 0 / .045)}
 [data-glass-popup][data-glass-tone=dark]>[data-glass-card-shadow]{box-shadow:0 22px 55px oklch(0 0 0 / .34)}
@@ -1145,7 +1145,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   }
 
   const setTrigger = (canvas: HTMLCanvasElement | null, field = false, dropCanvas: HTMLCanvasElement | null = null, bare = false) => {
-    const el = canvas?.parentElement
+    const el = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     engine = getGlassEngine()
     if (!canvas || !el || !ctx || !engine) return () => {}
@@ -1626,7 +1626,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
 
   let panelPage: Page | null = null
   const setPanel = (canvas: HTMLCanvasElement | null, hold: HTMLElement | null, cardShadow: HTMLElement | null) => {
-    const el = canvas?.parentElement
+    const el = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     if (!canvas || !el || !ctx) return () => {}
     const e = getGlassEngine()
@@ -1869,8 +1869,6 @@ export const OVER_EDGE = 'data-[side=bottom]:[transform:translateY(calc(var(--an
 
 export const GlassPopupContext = createContext<GlassPopup | null>(null)
 
-const canvasStyle = { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 } as const
-
 /** The surface's share of the glass: the first child of the popup's content. */
 export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -1879,7 +1877,7 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   useEffect(() => morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current), [morph])
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden style={canvasStyle} />
+      <GlassCanvas ref={canvasRef} />
       <span ref={holdRef} aria-hidden data-glass-hold="" />
       <span ref={shadowRef} aria-hidden data-glass-card-shadow="" />
     </>
@@ -1899,8 +1897,8 @@ export function GlassPopupAnchor({ popup, field = false, droplet = 'none', bare 
       <style href="liquid-glass-popup" precedence="default">
         {CSS}
       </style>
-      <canvas ref={canvasRef} aria-hidden style={canvasStyle} />
-      {drops && <canvas ref={dropRef} aria-hidden style={canvasStyle} />}
+      <GlassCanvas ref={canvasRef} />
+      {drops && <GlassCanvas ref={dropRef} />}
     </>
   )
 }

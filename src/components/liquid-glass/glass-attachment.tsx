@@ -16,7 +16,7 @@
 // `file` is a File of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for
 // its picture. A picture is a `tile`, everything else a `row` with its name, cut in the middle, its kind and
 // its size; `variant` says otherwise. `status` is where it is: `uploading`, with a ring over it (`progress`,
-// from 0 to 1; without one it runs round), or `failed`, with Try again.
+// from 0 to 1; without one it runs round), or `failed`, with Retry.
 //
 // In a group a press on a picture opens it in a GlassLightbox, where the others of the group are too. Put a
 // GlassLightbox of your own around a whole conversation, and they are all in that one. A file is a link with
@@ -72,7 +72,7 @@ export type GlassAttachmentProps = {
   uploadingLabel?: string
   /** What it says when it failed; say why, if you know. Default `Could not be uploaded`. */
   failedLabel?: string
-  /** The button that sends it again. Default `Try again`. */
+  /** The button that sends it again. Default `Retry`. */
   retryLabel?: string
   /** What a screen reader says for the cross, before the name. Default `Remove`. */
   removeLabel?: string
@@ -147,7 +147,7 @@ export function GlassAttachment({
   onRetry,
   uploadingLabel = 'Uploading',
   failedLabel = 'Could not be uploaded',
-  retryLabel = 'Try again',
+  retryLabel = 'Retry',
   removeLabel = 'Remove',
   locale: given,
   className = '',
