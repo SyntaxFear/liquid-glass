@@ -116,6 +116,7 @@ export function GlassScrollArea({
   contentClassName = '',
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  onScroll,
   ...rest
 }: GlassScrollAreaProps) {
   const viewport = useRef<HTMLDivElement>(null)
@@ -162,6 +163,8 @@ export function GlassScrollArea({
       <ScrollAreaViewport
         ref={viewport}
         {...named}
+        // (A scroll event does not rise: on the root it would never be heard.)
+        onScroll={onScroll}
         // (Only the way it is meant to go: the glass of a button reaches a little past it, and would make the other way scroll too.)
         className={`min-h-0 grow ${orientation === 'vertical' ? 'overflow-x-hidden!' : orientation === 'horizontal' ? 'overflow-y-hidden!' : ''} overscroll-x-contain rounded-[inherit] outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${snap ? `${orientation === 'both' ? 'snap-both' : orientation === 'vertical' ? 'snap-y' : 'snap-x'} snap-mandatory` : ''}`}
         style={

@@ -104,14 +104,16 @@ type DialProps = { box: number; thick: number; hole: number; rings: Ring[]; segm
 const share = (length: number, radius: number) => length / (2 * Math.PI * Math.max(radius, 1))
 
 /** How far a ring has come, from 0 to 1. */
-const shareOf = ({ value, max = 100 }: { value: number; max?: number }) => (max > 0 && saturate(value / max)) || 0
+const shareOf = ({ value, max }: { value: number; max: number }) => saturate(value / max) || 0
+
+/** From one piece of the ring to the next, middle line to middle line, in shares of a turn: their round ends, and what is seen between those. */
+const apart = (thick: number, radius: number) => share(thick + Math.max(2, thick * 0.5), radius)
 
 /** The middle line of each piece of the ring, in shares of a turn from the top. Its ends are round and go past it by half the ring's thickness. */
 function piecesOf(segments: number, thick: number, radius: number): [from: number, to: number][] {
-  const n = Math.max(1, Math.floor(segments))
-  if (n === 1) return [[0, 1]]
-  const pad = Math.min(share(thick + Math.max(2, thick * 0.5), radius) / 2, 0.5 / n)
-  return Array.from({ length: n }, (_, i) => [i / n + pad, (i + 1) / n - pad])
+  if (segments === 1) return [[0, 1]]
+  const pad = apart(thick, radius) / 2
+  return Array.from({ length: segments }, (_, i) => [i / segments + pad, (i + 1) / segments - pad])
 }
 
 /** Where a whole ring is drawn to: its round ends would meet before it is full, so they keep a gap between them until it is. */
@@ -127,7 +129,7 @@ function Plain({ box, thick, rings, segments, running }: DialProps) {
       <svg {...svg}>
         {rings.map((ring, i) =>
           piecesOf(segments, thick, ring.radius).map(([from, to], n) => {
-            const full = running ? 0 : saturate(upTo(ring, thick, segments) * Math.max(1, Math.floor(segments)) - n)
+            const full = running ? 0 : saturate(upTo(ring, thick, segments) * segments - n)
             const d = way(from, to, ring.radius)
             return (
               <g key={`${i}-${n}`}>
@@ -253,22 +255,25 @@ export function GlassProgressCircle({
   const small = size === 'xs' || size === 'sm'
   const glass = tube && !small
   // (With nothing to do there is nothing done.)
-  const max = most > 0 ? most : 100
-  const value = most > 0 ? come : 0
-  const all = rings ?? [{ value, max, color }]
+  const known = (come: number, most = 100) => (most > 0 ? { value: come, max: most } : { value: 0, max: 100 })
+  const { value, max } = known(come, most)
+  const all = rings?.map((ring) => ({ ...ring, ...known(ring.value, ring.max) })) ?? [{ value, max, color }]
   const thick = all.length > 1 ? s.many : s.ring
   // (The tube goes past the ring by what Progress' goes past its track.)
   const room = glass ? (((TUBE - TRACK) / 2) * thick) / TRACK : 0
   const hole = Math.max(0, s.box / 2 - 2 * room - all.length * thick - (all.length - 1) * s.gap)
+  const dials = all.map((ring, i) => ({ radius: Math.max(thick / 2, s.box / 2 - room - thick / 2 - i * (thick + s.gap)), part: shareOf(ring), color: ring.color ?? (rings && COLOURS[i % COLOURS.length]) }))
+  // (Pieces that would be all gap are no pieces: more of them than there is room for, and the ring is whole.)
+  const pieces = Math.max(1, Math.floor(segments) || 1)
   const dial: DialProps = {
     box: s.box,
     thick,
     hole,
-    segments,
+    segments: dials.every(({ radius }) => apart(thick, radius) < 1 / pieces) ? pieces : 1,
     running: indeterminate,
-    rings: all.map((ring, i) => ({ radius: Math.max(thick / 2, s.box / 2 - room - thick / 2 - i * (thick + s.gap)), part: shareOf(ring), color: ring.color ?? (rings && COLOURS[i % COLOURS.length]) })),
+    rings: dials,
   }
-  const done = celebrate && !indeterminate && dial.rings.every((ring) => ring.part >= 1)
+  const done = celebrate && !indeterminate && all.length > 0 && dials.every((ring) => ring.part >= 1)
   // The check draws itself for a ring that closes, not for one that was closed when it came.
   const closed = useRef(done)
   useEffect(() => {
@@ -279,11 +284,11 @@ export function GlassProgressCircle({
     <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>
       <GlassStyles />
       {glass ? <Tube {...dial} /> : <Plain {...dial} />}
-      <span className={`absolute grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1 ${INK}`} style={{ inset: s.box / 2 - hole }}>
+      <span className={`absolute grid place-content-center place-items-center [&>*]:col-start-1 [&>*]:row-start-1 ${INK}`} style={{ inset: s.box / 2 - hole }}>
         <span className={`leading-none font-semibold transition-opacity duration-150 ${s.text} ${done ? 'opacity-0' : ''}`}>
           {children ??
             (showValue && !small && !rings && !indeterminate && (
-              <ProgressValue aria-hidden>{({ text }) => <GlassCounter value={value} text={text} follow className="block" />}</ProgressValue>
+              <ProgressValue aria-hidden>{({ text }) => <GlassCounter value={value} text={text} follow className={`block ${size === 'md' && text.length > 3 ? 'text-[10px] tracking-tighter' : ''}`} />}</ProgressValue>
             ))}
         </span>
         {done && (
@@ -305,8 +310,8 @@ export function GlassProgressCircle({
             {label}
           </span>
         )}
-        {rings.map((ring, i) => (
-          <Progress key={i} value={ring.value} max={ring.max} format={format} locale={locale} aria-label={ring.label} className="sr-only" />
+        {rings.map(({ label }, i) => (
+          <Progress key={i} value={indeterminate ? null : all[i].value} max={all[i].max} format={format} locale={locale} aria-label={label} className="sr-only" />
         ))}
       </div>
     )

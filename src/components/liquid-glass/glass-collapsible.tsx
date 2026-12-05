@@ -144,10 +144,13 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
   // It is as tall as it is now, then as tall as it will be, and goes from one to the other: at rest its height is CSS alone.
   const [whole, setWhole] = useState(open)
   const from = useRef(0)
+  const seen = useRef(false)
   const move = useRef<Animation>(null)
   useLayoutEffect(() => {
     if (whole === open) return
     from.current = box.current!.offsetHeight
+    const { top, bottom } = box.current!.getBoundingClientRect()
+    seen.current = bottom > 0 && top < innerHeight
     setWhole(open)
   }, [whole, open])
   useLayoutEffect(() => {
@@ -159,8 +162,8 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
     move.current?.cancel()
     const now = el.offsetHeight
     followGlass(document.body)
-    if (!whole) {
-      // Put away from its end, with its beginning far above: it is short at once, and brought back into sight.
+    if (!whole && seen.current) {
+      // Put away from its end, with its beginning far above: it is short at once, and brought back into sight. (Put away by your code while it is out of sight, it leaves the page where it is.)
       const top = () => root.current!.getBoundingClientRect().top
       const before = top()
       root.current!.scrollIntoView({ block: 'nearest', behavior: 'instant' })

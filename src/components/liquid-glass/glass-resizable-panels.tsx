@@ -86,6 +86,8 @@ const beginnings = (panels: HTMLElement[], upright: boolean) => {
     return size === '' ? undefined : px === null ? parseFloat(size) : (px / room) * 100
   })
 }
+/** In a dialog that is still growing UI SDK reads the panels too small, and "240px" would come out as 260. */
+const misread = (root: HTMLElement, panels: HTMLElement[]) => Math.abs(root.getBoundingClientRect().width / root.offsetWidth - 1) > 0.002 && panels.some((el) => /(px|rem)$/.test(el.dataset.glassPanel!))
 /** All of them as they began: those that say nothing share what the others leave. */
 const wholeOf = (sizes: (number | undefined)[]) => {
   const left = Math.max(0, 100 - sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0))
@@ -117,17 +119,19 @@ export function GlassResizablePanels({ children, storageKey, className = '', con
   }
   useEffect(() => () => clearTimeout(gliding.current), [])
 
-  // What was left under this key. (UI SDK measures the panels in a microtask of its own, asked for before this one: both are before the first paint. It is no change of the visitor's, so nobody is told.)
+  // What was left under this key, or where they begin. (UI SDK measures the panels in a microtask of its own, asked for before this one: both are before the first paint. It is no change of the visitor's, so nobody is told.)
   const restoring = useRef(false)
   const used = useRef(remembers)
   useLayoutEffect(() => {
     let there = true
     const another = used.current !== remembers
     used.current = remembers
-    if (remembers === undefined) return
+    if (remembers === undefined && another) return
     queueMicrotask(() => {
       if (!there || !root.current) return
-      const next = read(remembers, control.getLayout().length) ?? (another ? (defaultLayout ?? wholeOf(beginnings(panelsOf(root.current), upright))) : null)
+      const kept = remembers === undefined ? null : read(remembers, control.getLayout().length)
+      const panels = panelsOf(root.current)
+      const next = kept ?? (layout ? null : another || (!defaultLayout && misread(root.current, panels)) ? (defaultLayout ?? wholeOf(beginnings(panels, upright))) : null)
       if (!next) return
       restoring.current = true
       control.setLayout(next)

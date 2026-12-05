@@ -22,7 +22,7 @@
 // (glass-dates.ts) is built on. Under reduced motion the new number is simply there. Without WebGL2 the
 // card is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useContext, type HTMLAttributes, type ReactNode } from 'react'
+import { Children, createContext, useContext, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
@@ -102,6 +102,7 @@ const LINES = 'relative px-5 py-4 before:absolute before:inset-y-4 before:-start
 const Group = createContext<{ size: GlassStatSize; glass: boolean } | null>(null)
 
 const writer = (format: Format | undefined, locale: string) => (typeof format === 'function' ? format : new Intl.NumberFormat(locale, format).format)
+const isWords = (what: ReactNode) => what != null && what !== '' && typeof what !== 'boolean'
 const isNumber = (value: number | null | undefined): value is number => value != null && !Number.isNaN(value)
 
 export function GlassStat({
@@ -157,7 +158,7 @@ export function GlassStat({
         </span>
         {chart}
       </dd>
-      {(moved || note) && (
+      {(moved || isWords(note)) && (
         <dd className={`mt-1 flex flex-wrap items-center gap-x-1.5 ${s.note}`}>
           {moved && (
             <span className={`inline-flex items-center font-medium transition-colors duration-200 ${glass ? 'gap-1.5' : `gap-0.5 ${tone === 'none' ? QUIET : TONE[tone].text}`}`}>
@@ -174,7 +175,7 @@ export function GlassStat({
               <span className="sr-only">{way === 'same' ? sameLabel : `${way === 'up' ? upLabel : downLabel} ${by}`}</span>
             </span>
           )}
-          {note && <span className={`min-w-0 ${quiet}`}>{note}</span>}
+          {isWords(note) && <span className={`min-w-0 ${quiet}`}>{note}</span>}
         </dd>
       )}
     </>
@@ -198,16 +199,49 @@ export function GlassStat({
   )
 }
 
+/** Figures too long for their row are not cut: there stand two in it then, or one. (What a column needs, CSS cannot ask.) */
+function useFewer(across: number) {
+  const list = useRef<HTMLDListElement>(null)
+  const width = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = list.current!
+    if (across === 1) return
+    const fit = () => {
+      for (const most of across === 4 ? ['', '2', '1'] : ['', '1']) {
+        el.dataset.most = most
+        const all = el.getBoundingClientRect()
+        const rows = [...el.children].map((one) => one.getBoundingClientRect())
+        if (rows.every(({ left, right }) => left > all.left - 1 && right < all.right + 1)) break
+      }
+    }
+    fit()
+    const room = new ResizeObserver(fit)
+    room.observe(width.current!)
+    // (A new number is new drums.)
+    const figures = new MutationObserver(fit)
+    figures.observe(el, { childList: true, characterData: true, subtree: true })
+    return () => {
+      room.disconnect()
+      figures.disconnect()
+      delete el.dataset.most
+    }
+  }, [across])
+  return { list, width }
+}
+
 /** Several of them side by side, as many as there is room for, with hairlines between. */
 export function GlassStatGroup({ children, columns, size = 'md', variant = 'plain', className = '', ...rest }: GlassStatGroupProps) {
   const glass = variant === 'glass'
   const many = Children.toArray(children).length
   // As many as leave no lonely one behind: six are two rows of three, eight two of four.
-  const across = columns ?? (many <= 4 ? (Math.max(1, many) as 1 | 2 | 3 | 4) : many % 4 && many % 4 !== 3 ? 3 : 4)
+  const across = columns ?? (many <= 4 ? (Math.max(1, many) as 1 | 2 | 3 | 4) : many % 4 === 0 || many % 4 === 3 || many % 3 === 1 ? 4 : 3)
+  const { list: rows, width } = useFewer(across)
   const list = (
     // (On the page the first of a row begins where the page does: the room around the figures lies outside.)
     <div className="@container flow-root overflow-clip rounded-[inherit]">
-      <dl className={`grid grid-cols-1 ${COLUMNS[across]} ${glass ? '' : `-mx-5 -my-4 ${INK}`}`}>
+      {/* (As wide as the group and of no height, so that only its width is watched.) */}
+      <span ref={width} className="block" />
+      <dl ref={rows} className={`grid grid-cols-1 ${COLUMNS[across]} data-[most='2']:grid-cols-[repeat(2,minmax(min-content,1fr))]! data-[most='1']:grid-cols-1! ${glass ? '' : `-mx-5 -my-4 ${INK}`}`}>
         {children}
       </dl>
     </div>

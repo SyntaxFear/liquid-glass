@@ -10,7 +10,9 @@
 // The digits roll on GlassCounter's drums, which is what it is made of. For a number that changes because
 // something happened (a slider, a new order) use GlassCounter, or GlassStat: this one makes a show of a
 // number that stands still. It counts once, when half of it is in view; a new `key` has it count again.
-// It has the room of its final width from the start, so nothing beside it moves. Its size, weight and colour are those of the text around it.
+// It has the room of its final width from the start, so nothing beside it moves (counting down from a number
+// with more digits, it gives up their room as it sets off). Its size, weight and colour are those of the text
+// around it.
 //
 // `until` is a time: the days, hours, minutes and seconds to it stand in cells, named in the page's
 // language. Plain, or with `variant="glass"` on one GlassCard, for over a picture.
@@ -42,7 +44,7 @@ export type GlassNumberTickerCountProps = Shared & {
   value: number
   /** Where it begins. Default 0. */
   from?: number
-  /** How long it takes, from the first digit setting off to the last standing still, in ms. Default 1800. */
+  /** How long it takes, from the first digit setting off to the last standing still, in ms: about a second at the least, for the landing keeps its own time. Default 1800. */
   duration?: number
   /** How it is written: the options of Intl.NumberFormat (`{ style: 'currency', currency: 'EUR' }`), or a function. */
   format?: Intl.NumberFormatOptions | ((value: number) => string)
@@ -60,7 +62,7 @@ export type GlassNumberTickerUntilProps = Shared & {
   until: Date | number | string
   /** Which cells there are. The first takes what is over: without `days`, 52 hours. Default all four. */
   units?: GlassNumberTickerUnit[]
-  /** The cells: 56, 64 or 80 px wide at the least. Default `md`. */
+  /** The cells: 56, 64 or 80 px wide, and more for a long name or number. Default `md`. */
   size?: 'sm' | 'md' | 'lg'
   /** `plain` cells, or all of them on one card of `glass`, for over a picture. Default `plain`. */
   variant?: 'plain' | 'glass'
@@ -133,9 +135,9 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
 const UNITS: GlassNumberTickerUnit[] = ['days', 'hours', 'minutes', 'seconds']
 const SECONDS: Record<GlassNumberTickerUnit, number> = { days: 86400, hours: 3600, minutes: 60, seconds: 1 }
 const CELLS = {
-  sm: { cell: 'min-w-14 rounded-xl px-1.5 py-1.5', number: 'text-lg', name: 'text-[11px] leading-4' },
-  md: { cell: 'min-w-16 rounded-2xl px-2 py-2.5', number: 'text-[28px]', name: 'text-xs' },
-  lg: { cell: 'min-w-20 rounded-[20px] px-3 py-3', number: 'text-[40px]', name: 'text-[13px] leading-5' },
+  sm: { cell: 'w-14 rounded-xl px-1.5 py-1.5', number: 'text-lg', name: 'text-[11px] leading-4' },
+  md: { cell: 'w-16 rounded-2xl px-2 py-2.5', number: 'text-[28px]', name: 'text-xs' },
+  lg: { cell: 'w-20 rounded-[20px] px-3 py-3', number: 'text-[40px]', name: 'text-[13px] leading-5' },
 }
 
 /** The seconds that are left, up to the last one begun, or null before the clock is known (on the server, and while hydrating). */
@@ -143,13 +145,19 @@ function useLeft(time: number, onEnd?: () => void) {
   const [left, setLeft] = useState<number | null>(null)
   const ended = useRef(onEnd)
   ended.current = onEnd
+  // The time that was told to have come: each is told once.
+  const told = useRef<number>(undefined)
   useEffect(() => {
-    if (Number.isNaN(time)) return
+    if (Number.isNaN(time)) return setLeft(null)
     let timer = 0
     const tick = () => {
       const ms = Math.max(0, time - Date.now())
       setLeft(Math.ceil(ms / 1000))
-      if (!ms) return ended.current?.()
+      if (!ms) {
+        if (told.current !== time) ended.current?.()
+        told.current = time
+        return
+      }
       // (On the second, not a second later. A timer sleeps for no more than 24 days, and this one for no more than a second.)
       timer = window.setTimeout(tick, ms % 1000 || 1000)
     }
@@ -183,7 +191,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
         <span
           key={unit}
           aria-hidden
-          className={`relative flex flex-1 flex-col items-center ${s.cell} ${glass ? (i ? 'before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-current/15' : '') : 'border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]'}`}
+          className={`relative flex min-w-min flex-1 flex-col items-center whitespace-nowrap ${s.cell} ${glass ? (i ? 'before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-current/15' : '') : 'border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]'}`}
         >
           {/* (Before the clock is known its place is kept, and then it is there: only the time that goes by rolls.) */}
           <span className={`font-semibold tracking-tight tabular-nums ${s.number} ${left === null ? 'invisible' : ''}`}>
