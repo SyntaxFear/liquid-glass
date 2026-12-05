@@ -7,7 +7,7 @@
 import { scrubTo } from '@ui-sdk/core/number'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
-import { useRef, type PointerEvent } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 
 import { GlassCounter } from '../glass-counter'
 import { drawTrack, scaleOptics } from './glass/draw'
@@ -15,7 +15,7 @@ import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } f
 import { glassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
 import { Icon, type IconName } from './Icon'
-import { useElementSize, useSyncedState, type Theme } from './shared'
+import { tellForm, useElementSize, useSyncedState, type Theme } from './shared'
 
 export type RangeSliderProps = {
   value?: number
@@ -94,6 +94,14 @@ export function RangeSlider({
   const sim = useRef({ value: { x: fraction, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring, stretch: 0, pressed: false })
   // One pointer at a time (a second finger changes nothing). `before`: the value the press found, put back if the browser takes the touch for a scroll before it has moved the thumb.
   const drag = useRef<{ id: number; startX: number; startFraction: number; before: number; moved: boolean } | null>(null)
+  // A value of the pointer's is told to the form once it stands, and `change` as the pointer lets go of one.
+  const own = useRef({ set: false, told: false })
+  const hidden = () => areaRef.current?.parentElement?.querySelector('[data-slot="slider-input"]') ?? areaRef.current
+  useEffect(() => {
+    if (!own.current.set) return
+    own.current = { set: false, told: true }
+    tellForm(hidden(), 'input')
+  })
   const scale = Math.min(1, Math.max(MIN_LENS, lensScale)) || 1
   const full = { ...sliderOptics, refraction, dispersion, rimIntensity, magnification }
   // At 1 nothing is scaled: the lens and its optics are the ones the slider has always had.
@@ -159,14 +167,19 @@ export function RangeSlider({
     },
   })
 
+  const setOwn = (next: number) => {
+    if (next !== current) own.current.set = true
+    setCurrent(next)
+  }
   const setFraction = (f: number) => {
     const raw = min + saturate(f) * (max - min)
-    setCurrent(scrubTo(raw, { min, max, step }).value)
+    setOwn(scrubTo(raw, { min, max, step }).value)
   }
   const localX = (e: PointerEvent<HTMLDivElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || drag.current) return
+    // (Off by the field or the fieldset around it.)
+    if (e.currentTarget.hasAttribute('data-disabled') || e.button !== 0 || drag.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
     sim.current.pressed = true
     const x = localX(e)
@@ -191,7 +204,9 @@ export function RangeSlider({
     const d = drag.current
     if (d && e.pointerId !== d.id) return
     // A touch the page took for a scroll leaves the value as it found it.
-    if (d && e.type === 'pointercancel' && !d.moved) setCurrent(d.before)
+    if (d && e.type === 'pointercancel' && !d.moved) setOwn(d.before)
+    if (own.current.told) tellForm(hidden(), 'change')
+    own.current.told = false
     drag.current = null
     sim.current.pressed = false
   }
@@ -199,12 +214,12 @@ export function RangeSlider({
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   const Frame = label === null ? 'div' : Field
   return (
-    <Frame data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
+    <Frame data-theme={theme} className={`flex w-full max-w-md flex-col gap-2 ${label === null ? 'group-data-[orientation=horizontal]/field:w-48' : ''}`}>
       {(label || showValue) && (
         // (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
         <div className={`flex items-center justify-between px-1 text-[13px] font-medium ${label === null ? 'group-data-[orientation=vertical]/field:-mt-7' : ''}`}>
           {label !== null && <FieldLabel className="text-neutral-900 dark:text-white">{label}</FieldLabel>}
-          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
+          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto group-data-[disabled]/field:opacity-40 ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
         </div>
       )}
       <Slider
@@ -215,7 +230,7 @@ export function RangeSlider({
         step={step}
         largeStep={(max - min) / 10}
         name={name}
-        className="flex items-center gap-4 text-neutral-500"
+        className="flex items-center gap-4 text-neutral-500 data-[disabled]:opacity-40"
       >
         {startIcon !== 'none' && <Icon name={startIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
         <SliderTrack
@@ -224,7 +239,7 @@ export function RangeSlider({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="relative flex-1 cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
+          className="relative flex-1 cursor-grab data-[disabled]:cursor-not-allowed touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
           style={{ height: areaH }}
         >
           <canvas
