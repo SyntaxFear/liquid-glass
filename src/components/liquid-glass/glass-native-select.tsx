@@ -178,7 +178,7 @@ export function GlassNativeSelect<V extends string = string>({
         tell(event.currentTarget.value)
       }}
       style={{ paddingInlineStart: s.pad }}
-      // (The list that opens takes the select's colours on some systems, where white words on glass would be white on white.)
+      // kit-ok: the system's own list. It takes the select's colours on some systems, where white words on glass would be white on white.
       className={`h-full w-full min-w-0 cursor-pointer appearance-none truncate rounded-[inherit] bg-transparent font-medium outline-none has-[[data-placeholder]:checked]:text-current/60 disabled:cursor-not-allowed disabled:opacity-100 [&_:is(option,optgroup)]:bg-white [&_:is(option,optgroup)]:text-neutral-900 dark:[&_:is(option,optgroup)]:bg-neutral-900 dark:[&_:is(option,optgroup)]:text-white ${ENDS[size].room}`}
     >
       {placeholder !== undefined && (
@@ -198,6 +198,8 @@ export function GlassNativeSelect<V extends string = string>({
     <span
       ref={host}
       data-glass-host={soft ? undefined : ''}
+      // (On a surface of glass a press lights it, as on every soft control.)
+      data-glass-pick={soft ? '' : undefined}
       style={{ height: s.h }}
       className={`group/glass relative inline-flex shrink-0 items-center has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[#3291FF] has-[select:disabled]:opacity-40 ${s.text} ${corners} ${width} ${soft ? 'bg-current/10 transition-[background-color] duration-150 not-has-[select:disabled]:hover:bg-current/15' : INPUT_GLASS.fallback.clear} ${className}`}
     >

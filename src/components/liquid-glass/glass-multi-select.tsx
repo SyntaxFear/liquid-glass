@@ -86,8 +86,10 @@ export const LINES: Record<GlassInputSize, { chip: GlassChipSize; box: string; i
   lg: { chip: 'lg', box: 'min-h-[46px] py-[7px] has-[[data-glass-chip]]:-ms-[11px]', input: 'h-8' },
 }
 /** A chip that the next press of a key acts on: marked by Backspace, or reached with the arrow keys. */
-export const MARKED = 'bg-[#1e6ef4]! text-white!'
-const REACHED = 'has-[>span:focus]:bg-[#1e6ef4]! has-[>span:focus]:text-white! [&>span]:outline-none'
+export const MARKED = 'bg-[#1e6ef4]! text-white! [[data-glass-tone]_&]:text-white!'
+const REACHED = 'has-[>span:focus]:bg-[#1e6ef4]! has-[>span:focus]:text-white! [[data-glass-tone]_&]:has-[>span:focus]:text-white! [&>span]:outline-none'
+/** A chip in the field's glass: Search's soft fill, in the colour of the glass's own words. (A field that is off dims as a whole.) */
+export const IN_FIELD = 'bg-current/10 opacity-100!'
 
 const NONE: never[] = []
 
@@ -159,8 +161,7 @@ export function GlassMultiSelect<V extends string = string>({
           onRemove={readOnly ? undefined : () => remove(v)}
           removeLabel={removeLabel}
           tabStop={false}
-          // (A field that is off dims as a whole.)
-          className={`opacity-100! ${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
+          className={`${IN_FIELD} ${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
         >
           {label(v)}
         </GlassChip>

@@ -208,7 +208,7 @@ const Eye = () => (
     </g>
   </svg>
 )
-const LID = 'transition-[scale,translate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
+const LID = `transition-[scale,translate] ${EASE}`
 
 export function GlassPasswordInput({
   strength = false,
@@ -356,7 +356,7 @@ export function GlassPasswordInput({
         <div className={`mt-2.5 flex items-center gap-3 px-4 ${OFF}`}>
           <div role="meter" aria-label={strengthLabel} aria-valuemin={0} aria-valuemax={4} aria-valuenow={level} aria-valuetext={word || undefined} className="flex h-1.5 min-w-0 flex-1 gap-0.5 overflow-clip rounded-full">
             {strengthLabels.map((_, i) => (
-              <span key={i} className="flex-1 bg-current/10 text-neutral-900 dark:text-white">
+              <span key={i} className={`flex-1 bg-current/10 ${INK}`}>
                 <span
                   style={{ transitionDelay: i < level ? `${i * 40}ms` : undefined }}
                   className={`block h-full origin-left transition-[scale,background-color] rtl:origin-right ${EASE} ${i < level ? '' : 'scale-x-0'} ${TONE[TONES[Math.max(level, 1) - 1]].solid}`}
@@ -387,9 +387,10 @@ export function GlassPasswordInput({
             const met = passes(rule, text)
             return (
               <li key={rule.label} className={`flex items-start gap-2 transition-colors ${EASE} ${met ? INK : wrong ? TONE.red.text : QUIET}`}>
-                <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0">
-                  <circle cx="8" cy="8" r="5.5" className={`transition-opacity ${EASE} ${met ? 'opacity-0' : 'opacity-60'}`} />
-                  <path d="m3.5 8.4 3 3 6-6.6" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset,opacity] ${EASE} ${TONE.green.text} ${met ? '[stroke-dashoffset:0]' : 'opacity-0 [stroke-dashoffset:1]'}`} />
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0">
+                  <circle cx="12" cy="12" r="8.25" className={`transition-opacity ${EASE} ${met ? 'opacity-0' : 'opacity-60'}`} />
+                  {/* kit-ok: Glyph's check, here as a line that is drawn, as GlassChip draws it */}
+                  <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset,opacity] ${EASE} ${TONE.green.text} ${met ? '[stroke-dashoffset:0]' : 'opacity-0 [stroke-dashoffset:1]'}`} />
                 </svg>
                 <span>
                   {rule.label}
