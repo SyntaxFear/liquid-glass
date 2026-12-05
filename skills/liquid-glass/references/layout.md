@@ -8,7 +8,7 @@ Each component page shows one glass on its own. A real screen (an editor, a dash
 
 ## Three surfaces
 
-The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it. What opens out of them keeps its own frosted glass in Card's frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).
+The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it, and so do the controls made like them: the other fields and pickers, Toggle, Split Button, Toolbar, Menubar, Pagination. What opens out of them keeps its own frosted glass in Card's frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).
 
 ```tsx
 import { GlassSurfaceProvider } from '@/components/liquid-glass/glass-surface'
@@ -30,9 +30,9 @@ Clear glass shows what is behind it: colour, an image, text, shapes. Over a flat
 
 A row of controls is 40 or 48 px tall, and everything in it takes the `size` that gives that height. Set density with `size`, never by scaling or by overriding the height.
 
-- A 40 px row: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and `GlassTabs` at `md` (their default), `GlassSlideToConfirm` at `sm`.
-- A 48 px row: the same four at `lg`, `GlassSlideToConfirm` at `md`, and `GlassSelect` and `GlassSearch`, which are 48 px and take no `size`. A row that holds a select or a search is a 48 px row.
-- A compact 32 px row: `GlassButton`, `GlassActionButton` and `GlassButtonGroup` at `sm`. `GlassTabs` at `sm` is 36 px.
+- A 40 px row: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and `GlassTabs` at `md` (their default), `GlassSlideToConfirm` at `sm`. Every field and picker (`GlassInput`, `GlassCombobox`, `GlassDatePicker`…) and what is made like Button and Button Group (`GlassToggle`, `GlassToolbar`, `GlassMenubar`, `GlassPagination`…) has the heights of `GlassButton`.
+- A 48 px row: the same four at `lg`, `GlassSlideToConfirm` at `md`, and `GlassSelect` and `GlassSearch`, which are 48 px and take no `size`. A row that holds a select or a search is a 48 px row; in a 40 px row of fields use `GlassNativeSelect` or `GlassCombobox`, which have a `size`.
+- A compact 32 px row: `GlassButton`, `GlassActionButton` and `GlassButtonGroup` at `sm`. `GlassTabs` at `sm` is 36 px, and `GlassFilters` is a step lower than the rest: 32 px at `md`, 40 at `lg`.
 - `Switch` (22, 28, 36 px) and `Checkbox` (18, 22, 28 px) sit centred in the row. `RangeSlider` and `GlassSlideToConfirm` fill the width of their container; `GlassSelect` is 256 px wide unless `className` gives it a width (`w-full`), and `GlassSearch` takes its width from `className`.
 
 ## Icons for actions, words for choices
@@ -121,7 +121,7 @@ Look for each of these in what you built. Each is a mistake a first draft of a s
 - A word on a transport or editing action (`>Undo<`, `>Play<`, `>+2s<`) → an icon with an `aria-label`.
 - Two values of `size` in one row, or `h-*` and `scale-*` on a glass control → one `size` for the row: 40 or 48 px.
 - `gap-1` or `gap-0.5` between `GlassButton`s → `gap-2` or more, or one `GlassButtonGroup`.
-- `GlassBadge` with a space or more than about six letters in it → a plain element.
+- `GlassBadge` with a space or more than about six letters in it → `GlassChip` or `GlassStatusDot`.
 - `opacity-*` on a button that cannot be used → `disabled`.
 - `GlassCard` around a sidebar, an inspector or the whole page → a plain panel.
 - Clear glass over a panel of one flat colour → `material="tinted"` and a `bg-*` class.

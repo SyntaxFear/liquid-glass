@@ -931,7 +931,7 @@ const EVERY_PAGE: DocPage[] = [
       {
         type: 'list',
         items: [
-          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files with no graphics library; only Slider, Switch and Checkbox keep a renderer of their own, a second context in the same plain WebGL2. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında, grafik kütüphanesi olmadan; yalnızca Slider, Switch ve Checkbox kendi çizicisini kullanır, o da aynı düz WebGL2 ile ikinci bir bağlamdır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
+          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files with no graphics library; only the knobs and wells (Slider, Switch, Checkbox, Radio Group, Progress and what is made like them) keep a renderer of their own, a second context in the same plain WebGL2. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında, grafik kütüphanesi olmadan; yalnızca topuzlar ve yuvalar (Slider, Switch, Checkbox, Radio Group, Progress ve onlar gibi yapılanlar) kendi çizicisini kullanır, o da aynı düz WebGL2 ile ikinci bir bağlamdır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
           t('**Your DOM.** The glass is a canvas behind your own elements, so any router, any styling and your own markup keep working.', '**Senin DOM\'un.** Cam, senin öğelerinin arkasındaki bir tuvaldir; her router, her stil ve kendi işaretlemen çalışmaya devam eder.'),
           t('**Free at rest.** The render loop runs only while a spring moves and stops completely when nothing does.', '**Dururken bedava.** Çizim döngüsü yalnız bir yay hareket ederken çalışır, hiçbir şey kıpırdamıyorsa tamamen durur.'),
         ],
@@ -1042,8 +1042,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it. What opens out of them keeps its own frosted glass in Card\'s frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).',
-          'Kit üç tür cam çizer. Varsayılan `hybrid` ortada buzlu ve sakindir, bu yüzden üstünde yazı okunur; kenarı berraktır ve arkasını büker. Işığı imlecin olduğu yandan gelir. Koyu sayfada ışığı `liquid` camının ışığıdır. `liquid` baştan sona berraktır, kenarı parlaktır. `frosted` kenarına kadar sütlüdür ve Card\'ın varsayılan camıdır; Card ayrıca `clear` olabilir. Tabs ve Tab Bar\'ın üstünde gezen mercek `hybrid` ve `liquid` camda berraktır. Yalnız cam değişir; hareket, klavye ve prop\'lar aynı kalır. Bütün uygulama için bir kez ver ya da tek bir bileşene kendi `surface` değerini ver: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search ve Input alıyor. Bunlardan açılan yüzeyler, Dialog gibi, kendi buzlu camında kalır ve Card\'ın çerçevesini taşır; öteki bileşenlerin tek bir camı var. `tint`, `blur` ve `optics` `liquid` içindir: bunlardan birini verdiğin bileşen, kendi `surface` değeri ya da bir sağlayıcı başka bir şey demedikçe `liquid` kalır. `hybrid`\'in de üzerine kurulduğu `frosted` yüzeyinin optiği açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı.',
+          'The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it, and so do the controls made like them: the other fields and pickers, Toggle, Split Button, Toolbar, Menubar, Pagination. What opens out of them keeps its own frosted glass in Card\'s frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).',
+          'Kit üç tür cam çizer. Varsayılan `hybrid` ortada buzlu ve sakindir, bu yüzden üstünde yazı okunur; kenarı berraktır ve arkasını büker. Işığı imlecin olduğu yandan gelir. Koyu sayfada ışığı `liquid` camının ışığıdır. `liquid` baştan sona berraktır, kenarı parlaktır. `frosted` kenarına kadar sütlüdür ve Card\'ın varsayılan camıdır; Card ayrıca `clear` olabilir. Tabs ve Tab Bar\'ın üstünde gezen mercek `hybrid` ve `liquid` camda berraktır. Yalnız cam değişir; hareket, klavye ve prop\'lar aynı kalır. Bütün uygulama için bir kez ver ya da tek bir bileşene kendi `surface` değerini ver: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search ve Input alıyor; onlar gibi yapılan kontroller de öyle: öteki alanlar ve seçiciler, Toggle, Split Button, Toolbar, Menubar, Pagination. Bunlardan açılan yüzeyler, Dialog gibi, kendi buzlu camında kalır ve Card\'ın çerçevesini taşır; öteki bileşenlerin tek bir camı var. `tint`, `blur` ve `optics` `liquid` içindir: bunlardan birini verdiğin bileşen, kendi `surface` değeri ya da bir sağlayıcı başka bir şey demedikçe `liquid` kalır. `hybrid`\'in de üzerine kurulduğu `frosted` yüzeyinin optiği açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı.',
         ),
       },
       {
@@ -1082,16 +1082,16 @@ export function Hero() {
         type: 'list',
         items: [
           t(
-            'A 40 px row: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and `GlassTabs` at `md` (their default), `GlassSlideToConfirm` at `sm`.',
-            '40 px\'lik satır: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` ve `GlassTabs` `md` boyda (varsayılanları), `GlassSlideToConfirm` `sm` boyda.',
+            'A 40 px row: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and `GlassTabs` at `md` (their default), `GlassSlideToConfirm` at `sm`. Every field and picker (`GlassInput`, `GlassCombobox`, `GlassDatePicker`…) and what is made like Button and Button Group (`GlassToggle`, `GlassToolbar`, `GlassMenubar`, `GlassPagination`…) has the heights of `GlassButton`.',
+            '40 px\'lik satır: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` ve `GlassTabs` `md` boyda (varsayılanları), `GlassSlideToConfirm` `sm` boyda. Her alan ve seçici (`GlassInput`, `GlassCombobox`, `GlassDatePicker`…) ile Button ve Button Group gibi yapılanlar (`GlassToggle`, `GlassToolbar`, `GlassMenubar`, `GlassPagination`…) `GlassButton` ile aynı boylardadır.',
           ),
           t(
-            'A 48 px row: the same four at `lg`, `GlassSlideToConfirm` at `md`, and `GlassSelect` and `GlassSearch`, which are 48 px and take no `size`. A row that holds a select or a search is a 48 px row.',
-            '48 px\'lik satır: aynı dördü `lg` boyda, `GlassSlideToConfirm` `md` boyda, bir de 48 px olan ve `size` almayan `GlassSelect` ile `GlassSearch`. İçinde select ya da arama olan satır 48 px\'lik satırdır.',
+            'A 48 px row: the same four at `lg`, `GlassSlideToConfirm` at `md`, and `GlassSelect` and `GlassSearch`, which are 48 px and take no `size`. A row that holds a select or a search is a 48 px row; in a 40 px row of fields use `GlassNativeSelect` or `GlassCombobox`, which have a `size`.',
+            '48 px\'lik satır: aynı dördü `lg` boyda, `GlassSlideToConfirm` `md` boyda, bir de 48 px olan ve `size` almayan `GlassSelect` ile `GlassSearch`. İçinde select ya da arama olan satır 48 px\'lik satırdır; alanlardan oluşan 40 px\'lik bir satırda `size` alan `GlassNativeSelect` ya da `GlassCombobox` kullan.',
           ),
           t(
-            'A compact 32 px row: `GlassButton`, `GlassActionButton` and `GlassButtonGroup` at `sm`. `GlassTabs` at `sm` is 36 px.',
-            'Sıkışık, 32 px\'lik satır: `GlassButton`, `GlassActionButton` ve `GlassButtonGroup` `sm` boyda. `GlassTabs` `sm` boyda 36 px\'tir.',
+            'A compact 32 px row: `GlassButton`, `GlassActionButton` and `GlassButtonGroup` at `sm`. `GlassTabs` at `sm` is 36 px, and `GlassFilters` is a step lower than the rest: 32 px at `md`, 40 at `lg`.',
+            'Sıkışık, 32 px\'lik satır: `GlassButton`, `GlassActionButton` ve `GlassButtonGroup` `sm` boyda. `GlassTabs` `sm` boyda 36 px\'tir; `GlassFilters` ise ötekilerden bir basamak alçaktır: `md` boyda 32, `lg` boyda 40 px.',
           ),
           t(
             '`Switch` (22, 28, 36 px) and `Checkbox` (18, 22, 28 px) sit centred in the row. `RangeSlider` and `GlassSlideToConfirm` fill the width of their container; `GlassSelect` is 256 px wide unless `className` gives it a width (`w-full`), and `GlassSearch` takes its width from `className`.',
@@ -1232,8 +1232,8 @@ export function Toolbar() {
             '`GlassButton`\'lar arasında `gap-1` ya da `gap-0.5` → `gap-2` ya da fazlası, ya da tek bir `GlassButtonGroup`.',
           ),
           t(
-            '`GlassBadge` with a space or more than about six letters in it → a plain element.',
-            'İçinde boşluk ya da altı harften fazlası olan `GlassBadge` → düz bir öğe.',
+            '`GlassBadge` with a space or more than about six letters in it → `GlassChip` or `GlassStatusDot`.',
+            'İçinde boşluk ya da altı harften fazlası olan `GlassBadge` → `GlassChip` ya da `GlassStatusDot`.',
           ),
           t(
             '`opacity-*` on a button that cannot be used → `disabled`.',
@@ -1468,7 +1468,7 @@ and do not modify the files in components/liquid-glass/.`,
         avoid: [
           t('Plain links and instant actions: use GlassButton.', 'Sıradan bağlantılar ve anlık eylemler: GlassButton kullan.'),
           t('Toggling back and forth between two states: use GlassTabs.', 'İki durum arasında gidip gelmek: GlassTabs kullan.'),
-          t('More than one per screen: the droplet is the kit\'s one gooey effect, keep it special.', 'Ekran başına birden fazla: damla setin tek yapışkan efekti, özel kalsın.'),
+          t('More than one per screen: the droplet says which action the screen is for.', 'Ekran başına birden fazlası: damla, ekranın hangi eylem için var olduğunu söyler.'),
         ],
       },
       { type: 'install', item: 'action-button' },
@@ -1824,7 +1824,7 @@ const [tab, setTab] = useState('home')
     name: 'GlassNavbar',
     description: t(
       'The bar at the top of a site: its name, its links and what one comes to do, in one floating pill of glass that the page goes by under. Scrolled, it gives back 8 px and frosts more.',
-      'Bir sitenin tepesindeki çubuk: adı, bağlantıları ve yapılmaya gelinen şey, sayfanın altından geçtiği, yüzen tek bir cam hapta. Sayfa kayınca 8 px geri verir ve daha çok buzlanır.',
+      'Bir sitenin tepesindeki çubuk: adı, bağlantıları ve asıl eylemi, sayfanın altından geçtiği, yüzen tek bir cam hapta. Sayfa kayınca 8 px geri verir ve daha çok buzlanır.',
     ),
     verb: t('Lead', 'Öncülük et'),
     signature: t('One pill for the whole site: the page goes by under it, and the current link lies under a lens that travels to the next.', 'Bütün site için tek bir hap: sayfa altından geçer, geçerli bağlantı da bir sonrakine yol alan bir merceğin altındadır.'),
@@ -1834,7 +1834,7 @@ const [tab, setTab] = useState('home')
         type: 'when',
         use: [
           t('A site with a handful of sections: a product, a shop, a magazine.', 'Birkaç bölümü olan bir site: bir ürün, bir mağaza, bir dergi.'),
-          t('A long page whose way elsewhere has to stay at hand.', 'Başka yere giden yolun hep elde kalması gereken uzun bir sayfa.'),
+          t('A long page whose way elsewhere has to stay at hand.', 'Başka bir yere gitme yolunun hep el altında olması gereken uzun bir sayfa.'),
         ],
         avoid: [
           t('An app one works in all day, with many places to go: use Sidebar.', 'İçinde bütün gün çalışılan, gidilecek çok yeri olan bir uygulama: Sidebar kullan.'),
@@ -1953,7 +1953,7 @@ const [tab, setTab] = useState('home')
         type: 'when',
         use: [
           t('An app one works in for hours, with more places to go than a bar has room for.', 'İçinde saatlerce çalışılan, bir çubuğa sığmayacak kadar çok gidilecek yeri olan bir uygulama.'),
-          t('Places that come in groups, or have places of their own under them.', 'Gruplar hâlinde gelen ya da altında kendi yerleri olan yerler.'),
+          t('Places that come in groups, or have places of their own under them.', 'Gruplar hâlinde toplanan ya da altında başka yerler olan yerler.'),
         ],
         avoid: [
           t('A site with a handful of pages: use Navbar.', 'Birkaç sayfası olan bir site: Navbar kullan.'),
@@ -2012,7 +2012,7 @@ const [tab, setTab] = useState('home')
         type: 'p',
         text: t(
           'The parts have the names of shadcn/ui\'s Sidebar with `Glass` before them, so an app moves over by its imports. Two things are different: the page one is on is `current` and not `isActive`, and groups and items fold by themselves with `collapsible`.',
-          'Parçalar shadcn/ui\'daki Sidebar\'ın adlarını, başlarında `Glass` ile taşır; böylece bir uygulama yalnızca import\'larıyla geçer. İki şey farklıdır: bulunulan sayfa `isActive` değil `current`\'tır ve gruplar ile öğeler `collapsible` ile kendileri katlanır.',
+          'Parçalar shadcn/ui\'daki Sidebar\'ın adlarını, başlarında `Glass` ile taşır; böylece bir uygulama yalnızca import\'larını değiştirerek geçer. İki şey farklıdır: bulunulan sayfa `isActive` değil `current`\'tır ve gruplar ile öğeler `collapsible` ile kendileri katlanır.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -2530,7 +2530,7 @@ const steps = [
         type: 'p',
         text: t(
           'Every step before the current one is done, and a done step can be pressed to go back to it; those ahead are reached with Next, unless `linear={false}`. Where it is not so simple, a step says so itself with `done`, `error` or `disabled`. The `onClick` of `GlassStepperNext` runs first: return `false`, or a Promise of it, and the step stays. On the last step it runs alone, so that is the place to finish. Next and Back are GlassButtons, which need UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.',
-          'Geçerli adımdan önceki her adım bitmiştir ve bitmiş bir adıma basarak ona dönülür; ilerideki adımlara, `linear={false}` değilse, Next ile varılır. İş bu kadar basit değilse adım bunu `done`, `error` ya da `disabled` ile kendi söyler. `GlassStepperNext`\'in `onClick`\'i önce çalışır: `false` ya da onu getiren bir Promise döndürürsen adım yerinde kalır. Son adımda tek başına çalışır; işi bitirmenin yeri orasıdır. Next ve Back birer GlassButton\'dır ve UI SDK\'ya (`@ui-sdk/core` ve `@ui-sdk/react`) ihtiyaç duyar; kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
+          'Geçerli adımdan önceki her adım bitmiştir ve bitmiş bir adıma basarak ona dönülür; ilerideki adımlara, `linear={false}` değilse, Next ile varılır. İş bu kadar basit değilse adım bunu `done`, `error` ya da `disabled` ile kendi söyler. `GlassStepperNext`\'in `onClick`\'i önce çalışır: `false` ya da onu getiren bir Promise döndürürsen adım yerinde kalır. Son adımda yalnızca `onClick` çalışır; işi bitirmenin yeri orasıdır. Next ve Back birer GlassButton\'dır ve UI SDK\'ya (`@ui-sdk/core` ve `@ui-sdk/react`) ihtiyaç duyar; kurulum komutu onu, bileşenin yazıldığı tam sürümle ekler.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -2595,7 +2595,7 @@ const steps = [
         type: 'when',
         use: [t('One short word on a card or a tab: New, Beta, Live.', 'Bir kartta ya da sekmede tek kısa kelime: Yeni, Beta, Canlı.')],
         avoid: [
-          t('Counts or status that must be read at a glance: the text is moving.', 'Bir bakışta okunması gereken sayı ya da durum: yazı hareket ediyor.'),
+          t('Counts or status that must be read at a glance: the text is moving. Use Chip or Status Dot.', 'Bir bakışta okunması gereken sayı ya da durum: yazı hareket ediyor. Chip ya da Status Dot kullan.'),
           t('Several on one screen: the motion competes.', 'Bir ekranda birkaç tane: hareketler yarışır.'),
         ],
       },
@@ -2859,7 +2859,7 @@ const steps = [
           { name: 'onPressedChange', type: '(pressed: boolean) => void', description: t('Runs with the new state when it is pressed.', 'Basılınca yeni durumla çalışır.') },
           { name: 'onRemove', type: '() => void', description: t('Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed.', 'Ona kendisini kaldıran bir buton ekler; o butona, Delete\'e ya da Backspace\'e basılınca çalışır.') },
           { name: 'removeLabel', type: 'string', default: '\'Remove\'', description: t('What a screen reader says for that button, before the chip\'s own words. Write it in the page\'s language.', 'Ekran okuyucunun o buton için, chip\'in kendi sözcüklerinden önce söylediği. Sayfanın dilinde yaz.') },
-          { name: 'tabStop', type: 'boolean', default: 'true', description: t('Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.', 'Tab\'ın kaldırma butonuna ulaşıp ulaşmadığı. Çipleri için kendi tuşları olan bir alanda `false`.') },
+          { name: 'tabStop', type: 'boolean', default: 'true', description: t('Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.', 'Tab\'ın kaldırma butonuna ulaşıp ulaşmadığı. Chip\'leri için kendi tuşları olan bir alanda `false`.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed or taken away.', 'Basılamaz ve kaldırılamaz.') },
           { name: 'className', type: 'string', description: t('Corners or a colour of your own (`rounded-lg`, `bg-*`). A chip that is on is always blue.', 'Kendi köşelerin ya da rengin (`rounded-lg`, `bg-*`). Açık olan bir chip hep mavidir.') },
           { name: 'GlassChipGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default.', 'İçindeki chip\'lerin boyutu. Aralarındaki boşluğu `className`\'indeki `gap-*` belirler, varsayılan 8 px.') },
@@ -2895,7 +2895,7 @@ const steps = [
         use: [
           t('Who wrote, owns or comes along: beside a name in a list, a message or a table.', 'Kimin yazdığı, kimin sorumlu olduğu ya da kimin geldiği: bir listede, mesajda ya da tabloda adın yanında.'),
           t('A team, a place or an app, with `shape="rounded"` and a mark of its own.', 'Bir ekip, yer ya da uygulama: `shape="rounded"` ve kendi işaretiyle.'),
-          t('One large face at the head of a page, in a rim of glass (`glass`).', 'Bir sayfanın başında tek bir büyük yüz, camdan bir çerçevede (`glass`).'),
+          t('One large face at the head of a page, in a rim of glass (`variant="glass"`).', 'Bir sayfanın başında tek bir büyük yüz, camdan bir çerçevede (`variant="glass"`).'),
         ],
         avoid: [
           t('Several people of one thing: use Avatar Group.', 'Aynı şeye ait birkaç kişi: Avatar Group kullan.'),
@@ -2944,8 +2944,8 @@ const steps = [
       {
         type: 'p',
         text: t(
-          'With `glass` the picture is set in a rim of the engine\'s clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.',
-          '`glass` ile resim, arkasındaki sayfayı büken berrak camdan bir çerçeveye oturur; avatarın boyutu değişmez. Bir resmin ya da rengin üstündeki tek bir büyük avatar içindir; düz bir sayfada bükülecek bir şey yoktur.',
+          'With `variant="glass"` the picture is set in a rim of the engine\'s clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.',
+          '`variant="glass"` ile resim, arkasındaki sayfayı büken berrak camdan bir çerçeveye oturur; avatarın boyutu değişmez. Bir resmin ya da rengin üstündeki tek bir büyük avatar içindir; düz bir sayfada bükülecek bir şey yoktur.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -2961,7 +2961,7 @@ const steps = [
           { name: 'badge', type: 'ReactNode', description: t('A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot\'s corner, or the one above where there is a dot.', 'Kenarda küçük, yuvarlak bir şey: bir onay işareti, bir uygulamanın simgesi, başka bir resim. Noktanın köşesinde durur; nokta varsa üsttekinde.') },
           { name: 'badgeLabel', type: 'string', description: t('What a screen reader says for the badge.', 'Ekran okuyucunun rozet için söylediği.') },
           { name: 'color', type: 'string', description: t('The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name.', 'Baş harflerin arkasındaki renk: beyazı taşıyan herhangi bir CSS rengi. Varsayılan, ada göre seçilen sekiz renkten biri.') },
-          { name: 'glass', type: 'boolean', default: 'false', description: t('A rim of clear glass round the picture: for one large avatar, not for a list.', 'Resmin çevresinde berrak camdan bir çerçeve: bir liste için değil, tek bir büyük avatar için.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('`glass`: a rim of clear glass round the picture, for one large avatar, not for a list.', '`glass`: resmin çevresinde berrak camdan bir çerçeve; bir liste için değil, tek bir büyük avatar için.') },
           { name: 'imageProps', type: 'img props', description: t('On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…', '`<img>` üzerinde: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…') },
           { name: 'children', type: 'ReactNode', description: t('In place of the initials: an icon, an emoji, letters of your own.', 'Baş harflerin yerine: bir ikon, bir emoji ya da kendi harflerin.') },
           { name: 'className', type: 'string', description: t('Its place, or a size and corners of your own (`size-9`, `rounded-xl`): the dot and its notch keep their place.', 'Yeri ya da kendi boyutun ve köşelerin (`size-9`, `rounded-xl`): nokta ve çentiği yerini korur.') },
@@ -4256,7 +4256,7 @@ const columns: GlassDataTableColumn<Order>[] = [
           { name: 'total', type: 'number', description: t('With `manual`: how many rows there are on all pages.', '`manual` ile: bütün sayfalardaki satır sayısı.') },
           { name: 'toolbar', type: 'ReactNode', description: t('Controls of your own, between the filter and the column menu.', 'Süzgeç ile sütun menüsü arasında kendi kontrollerin.') },
           { name: 'labels', type: 'Partial<GlassDataTableLabels>', description: t('The table\'s own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.', 'Tablonun kendi sözleri, senin dilinde: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.') },
-          { name: 'locale', type: 'string', default: '\'en\'', description: t('The language whose alphabet sorts text.', 'Yazıları alfabesine göre sıralayan dil.') },
+          { name: 'locale', type: 'string', description: t('The language whose alphabet sorts text. By default the page\'s.', 'Yazıları alfabesine göre sıralayan dil. Varsayılan olarak sayfanınki.') },
           { name: 'className', type: 'string', description: t('On the whole: its width and its height (`max-h-120`), in which the rows scroll.', 'Bütünün üzerinde: genişliği ve satırların içinde kaydığı yüksekliği (`max-h-120`).') },
           { name: '…', type: 'GlassTable', description: t('`density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`.', '`density`, `stickyHeader`, `stickyColumn`, `stack` (başlık o zaman sıralayan bir satır olarak kalır), `variant` ve `<table>`\'ın `aria-label` gibi yerel prop\'ları.') },
           { name: 'column accessor', type: 'keyof Row | (row) => unknown', description: t('What its cells hold. Sorting and the filter go by it.', 'Hücrelerinin tuttuğu değer. Sıralama ve süzgeç buna bakar.') },
@@ -5029,7 +5029,7 @@ const code = useRef<HTMLDivElement>(null)
       'A box that scrolls, and looks the same in every browser: a slim thumb that comes while it moves and grows under the pointer, and edges that fade only where there is more.',
       'Kayan ve her tarayıcıda aynı görünen bir kutu: hareket ederken gelen, işaretçinin altında kalınlaşan ince bir tutamak ve yalnızca devamı olan yerde solan kenarlar.',
     ),
-    verb: t('Scroll', 'Kaydır'),
+    verb: t('Scroll', 'Dolaş'),
     signature: t('The browser\'s own scrolling, with a thumb that keeps out of the way and an edge that says there is more.', 'Tarayıcının kendi kaydırması; ayak altında durmayan bir tutamak ve devamı olduğunu söyleyen bir kenarla.'),
     hero: 'glass-scroll-area-basic',
     blocks: [
@@ -5729,7 +5729,7 @@ useShortcut('mod+shift+k', openCommands)
           t('Picking a value on a continuous range: volume, brightness, opacity.', 'Sürekli bir aralıkta değer seçmek: ses, parlaklık, opaklık.'),
         ],
         avoid: [
-          t('Exact numbers the user must type: use a number input.', 'Kullanıcının yazması gereken kesin sayılar: sayı girişi kullan.'),
+          t('Exact numbers the user must type: use Number Input.', 'Kullanıcının yazması gereken kesin sayılar: Number Input kullan.'),
           t('Confirming one action: that is Slide to Confirm.', 'Tek bir eylemi onaylamak: o iş Slide to Confirm\'in.'),
         ],
       },
@@ -6041,7 +6041,7 @@ const [color, setColor] = useState('#1e6ef4')
         ],
         avoid: [
           t('A value on a scale that is no judgement, like a volume: use Slider.', 'Yargı olmayan, ses düzeyi gibi bir ölçek değeri: Slider kullan.'),
-          t('Yes or no, liked or not: use a Button that stays down, or Switch.', 'Evet ya da hayır, beğendim ya da beğenmedim: basılı kalan bir Button ya da Switch kullan.'),
+          t('Yes or no, liked or not: use Toggle, or Switch.', 'Evet ya da hayır, beğendim ya da beğenmedim: Toggle ya da Switch kullan.'),
           t('How far something has come: use Progress.', 'Bir şeyin ne kadar ilerlediği: Progress kullan.'),
         ],
       },
@@ -6490,7 +6490,7 @@ const [plan, setPlan] = useState('pro')
     name: 'GlassField',
     description: t(
       'The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.',
-      'Tek bir kontrolün çevresindeki sözcükler: adı, bir ipucu ve kontrolden geçemediğinde mesajı; hem basmak hem de ekran okuyucu için ona bağlı.',
+      'Tek bir kontrolün çevresindeki sözcükler: adı, bir ipucu ve kontrolden geçemediğinde mesajı; hem basıldığında hem de ekran okuyucuda ona bağlı.',
     ),
     verb: t('Ask', 'Sor'),
     signature: t('What is read stays plain, what is touched is glass: the message rises in under its control and makes its own room.', 'Okunan düz kalır, dokunulan camdır: mesaj kontrolünün altında belirir ve kendi yerini açar.'),
@@ -6571,7 +6571,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           { name: 'GlassFieldHint', type: 'p props', description: t('Describes its field; right in a `GlassFieldset`, the group.', 'Alanını açıklar; doğrudan bir `GlassFieldset` içindeyse grubu.') },
           { name: 'GlassFieldsetLegend', type: 'legend props', description: t('The group\'s name.', 'Grubun adı.') },
           { name: 'GlassFieldRow', type: 'div props', description: t('Fields side by side; two of them stand one under the other where the row is under 480 px.', 'Yan yana alanlar; satır 480 px\'in altındaysa ikisi alt alta durur.') },
-          { name: 'className', type: 'string', description: t('On any of the parts. A `w-*` of yours replaces the full width of the field, the fieldset and the row.', 'Parçaların herhangi birinde. Verdiğin `w-*`; alanın, grubun ve satırın tam genişliğinin yerini alır.') },
+          { name: 'className', type: 'string', description: t('On any of the parts. A `w-*` of yours replaces the full width of the field, the fieldset and the row.', 'Parçaların herhangi birinde. Verdiğin `w-*` alanın, grubun ve satırın tam genişliğinin yerini alır.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -6638,7 +6638,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
     <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
   </GlassField>
   <GlassFormMessage sent="You are in." />
-  <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+  <GlassFormSubmit pendingLabel="Joining" successLabel="Joined">Join</GlassFormSubmit>
 </GlassForm>`,
       },
       {
@@ -6661,7 +6661,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
         type: 'p',
         text: t(
           'Reset puts the first values back in every native field, in Select and in Number Input. Switch, Checkbox, Radio Group and Slider hold their value themselves and keep it: give them a new `key` in `onReset`.',
-          'Sıfırlama; bütün yerel alanlara, Select\'e ve Number Input\'a ilk değerlerini geri koyar. Switch, Checkbox, Radio Group ve Slider değerlerini kendileri tutar ve korur: `onReset` içinde onlara yeni bir `key` ver.',
+          'Sıfırlama bütün yerel alanlara, Select\'e ve Number Input\'a ilk değerlerini geri koyar. Switch, Checkbox, Radio Group ve Slider değerlerini kendileri tutar ve korur: `onReset` içinde onlara yeni bir `key` ver.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -6674,7 +6674,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           { name: 'GlassForm …', type: 'form props', description: t('Every native form prop: `onReset`, `noValidate`, `autoComplete`, `className`…', 'Her yerel form prop\'u: `onReset`, `noValidate`, `autoComplete`, `className`…') },
           { name: 'GlassFormSubmit children', type: 'string', default: '\'Submit\'', description: t('What the button says at rest.', 'Butonun durağan hâlde söylediği.') },
           { name: 'GlassFormSubmit pendingLabel', type: 'string', default: '\'Sending\'', description: t('What it says while the form is being sent. Write it in the page\'s language.', 'Form gönderilirken söylediği. Sayfanın dilinde yaz.') },
-          { name: 'GlassFormSubmit sentLabel', type: 'string', default: '\'Sent\'', description: t('What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start.', 'Form gönderildikten sonra, bir değer değişene kadar söylediği. Buton baştan üçünün en uzunu kadar geniştir.') },
+          { name: 'GlassFormSubmit successLabel', type: 'string', default: '\'Sent\'', description: t('What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start.', 'Form gönderildikten sonra, bir değer değişene kadar söylediği. Buton baştan üçünün en uzunu kadar geniştir.') },
           { name: 'GlassFormSubmit …', type: 'GlassButton props', description: t('Tinted in Apple\'s blue by default; a `bg-*` of yours or `material="clear"` replaces it.', 'Varsayılan olarak Apple\'ın mavisiyle renkli; kendi `bg-*`\'ın ya da `material="clear"` onun yerini alır.') },
           { name: 'GlassFormReset', type: 'GlassButton props', description: t('Puts the first values back. Off while the form is being sent.', 'İlk değerleri geri koyar. Form gönderilirken kapalıdır.') },
           { name: 'GlassFormMessage sent', type: 'ReactNode', description: t('The line once the form was sent.', 'Form gönderildikten sonraki satır.') },
@@ -6688,7 +6688,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
         type: 'list',
         items: [
           t('A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.', 'Başarısız bir gönderim odağı ilk yanlış alana taşır; mesajı onu açıklar. Özet ayrıca duyurulmaz: adını başlığından alan bir düğme grubudur.'),
-          t('While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `sentLabel` are read out.', 'Gönderilirken form ve butonu `aria-busy`, alanlar `inert`\'tir ve odak butonda bekler; `pendingLabel` ile `sentLabel` okunur.'),
+          t('While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `successLabel` are read out.', 'Gönderilirken form ve butonu `aria-busy`, alanlar `inert`\'tir ve odak butonda bekler; `pendingLabel` ile `successLabel` okunur.'),
           t('`GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.', '`GlassFormMessage` bir şey ters gidince `alert`, gönderilince `status`\'tür.'),
           t('With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.', 'Hareketi azalt açıksa hiçbir şey sallanmaz ve etiketler solarak değişir; WebGL2 yoksa butonlar düzdür.'),
         ],
@@ -6973,7 +6973,7 @@ router.on('end', bar.done)
       {
         type: 'when',
         use: [
-          t('A second or more of work that cannot say how far it has come: a search, a save, a row on its way.', 'Ne kadar ilerlediğini söyleyemeyen, bir saniye ya da daha uzun bir iş: arama, kaydetme, yoldaki bir satır.'),
+          t('A second or more of work that cannot say how far it has come: a search, a save, a row on its way.', 'Ne kadar ilerlediğini söyleyemeyen, bir saniye ya da daha uzun bir iş: arama, kaydetme, yüklenen bir satır.'),
           t('A whole page or board that is opening: `variant="drop"`, once on the page.', 'Açılmakta olan bütün bir sayfa ya da pano: `variant="drop"`, sayfada bir kez.'),
         ],
         avoid: [
@@ -7083,7 +7083,7 @@ router.on('end', bar.done)
         type: 'p',
         text: t(
           'A line is one line of the text around it, so a skeleton with a `text-sm` is as tall as the small text that will stand there. With `loading` and children it is the place itself: what comes fades in over 200 ms as the skeleton fades out from under it. The children are not rendered before that, so they may count on what has come. `className` belongs to the place and stays; to give one bar a width of its own, put a skeleton in `fallback`.',
-          'Bir satır, çevresindeki yazının bir satırıdır; bu yüzden `text-sm` alan bir skeleton, orada duracak küçük yazı kadar yüksektir. `loading` ve children ile yerin kendisi olur: gelen 200 ms içinde belirirken skeleton altından solarak gider. Children ondan önce render edilmez; gelmiş olana güvenebilir. `className` yere aittir ve kalır; tek bir çubuğa kendi genişliğini vermek için `fallback`\'e bir skeleton koy.',
+          'Bir satır, çevresindeki yazının bir satırıdır; bu yüzden `text-sm` alan bir skeleton, orada duracak küçük yazı kadar yüksektir. `loading` ve children verirsen yerin kendisi olur: gelen 200 ms içinde belirirken skeleton altından solarak gider. Children ondan önce render edilmez; gelmiş olana güvenebilir. `className` yere aittir ve kalır; tek bir çubuğa kendi genişliğini vermek için `fallback`\'e bir skeleton koy.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -7876,10 +7876,10 @@ const [stops, setStops] = useState([
     name: 'GlassKanban',
     description: t(
       'Cards in columns: what is to do, what is on its way, what is done. Take a card and it comes off the board as a pane of glass that leans as it goes; the column it is over makes room for it.',
-      'Sütunlarda kartlar: yapılacaklar, yolda olanlar, bitenler. Bir kartı al, gittikçe eğilen camdan bir levha olarak panodan ayrılsın; üstünde olduğu sütun ona yer açar.',
+      'Sütunlarda kartlar: yapılacaklar, yolda olanlar, bitenler. Bir kartı al, sen taşıdıkça eğilen camdan bir levha olarak panodan ayrılsın; üstünde olduğu sütun ona yer açar.',
     ),
-    verb: t('Board', 'Panola'),
-    signature: t('Sortable List\'s hand over quiet columns: the card is glass while it travels, and plain again where it lands.', 'Sessiz sütunların üstünde Sortable List\'in eli: kart yol alırken cam, indiği yerde yine düzdür.'),
+    verb: t('Board', 'Panoya diz'),
+    signature: t('Sortable List\'s hand over quiet columns: the card is glass while it travels, and plain again where it lands.', 'Sessiz sütunların üstünde Sortable List\'in sürüklemesi: kart yol alırken cam, indiği yerde yine düzdür.'),
     hero: 'glass-kanban-basic',
     blocks: [
       {
@@ -7890,7 +7890,7 @@ const [stops, setStops] = useState([
         ],
         avoid: [
           t('One list to put in order, or two to pass things between: use Sortable List.', 'Sıraya konacak tek liste ya da aralarında bir şeyler geçen iki liste: Sortable List kullan.'),
-          t('Many things with many values each, to sort and to filter: use Data Table.', 'Her birinde çok değer olan, sıralanıp süzülecek çok şey: Data Table kullan.'),
+          t('Many things with many values each, to sort and to filter: use Data Table.', 'Her birinin birçok değeri olan, sıralanıp süzülecek pek çok şey: Data Table kullan.'),
           t('The steps of one task: use Stepper.', 'Tek bir işin adımları: Stepper kullan.'),
         ],
       },
@@ -7986,13 +7986,14 @@ const [cards, setCards] = useState([
       {
         type: 'when',
         use: [
-          t('Two to five actions on the same thing: a message toolbar, map controls, a split button.', 'Aynı şey üzerinde iki ila beş eylem: bir ileti araç çubuğu, harita kontrolleri, bölünmüş buton.'),
+          t('Two to five actions on the same thing: what can be done with a message, map controls.', 'Aynı şey üzerinde iki ila beş eylem: bir iletiyle yapılabilecekler, harita kontrolleri.'),
           t('A main action with its options next to it, divided by a separator.', 'Yanında seçenekleriyle bir ana eylem; aralarında bir ayraç.'),
         ],
         avoid: [
           t('Choosing between options, where one stays selected: use Tabs.', 'Birinin seçili kaldığı seçenekler arasında seçim: Tabs kullan.'),
           t('A single action: use Button.', 'Tek bir eylem: Button kullan.'),
           t('Unrelated actions: one body says they belong together.', 'İlişkisiz eylemler: tek gövde, birbirlerine ait olduklarını söyler.'),
+          t('One usual action with a few variations of the same: use Split Button. Many tools that have to fit any width: use Toolbar.', 'Alışılmış tek bir eylem ve birkaç çeşidi: Split Button kullan. Her genişliğe sığması gereken çok sayıda araç: Toolbar kullan.'),
         ],
       },
       { type: 'install', item: 'button-group' },
@@ -8249,13 +8250,13 @@ useShortcut('mod+z', undo)
           { name: 'GlassToolbarButton destructive', type: 'boolean', default: 'false', description: t('Red, for what cannot be undone.', 'Kırmızı: geri alınamayan işler için.') },
           { name: 'GlassToolbarButton disabled', type: 'boolean', default: 'false', description: t('It cannot be used; the arrow keys still reach it. Every tool takes it.', 'Kullanılamaz; ok tuşları yine ulaşır. Her araç bunu alır.') },
           { name: 'GlassToolbarButton asChild', type: 'boolean', default: 'false', description: t('Renders it on your own link, empty: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`.', 'Onu kendi boş bağlantına koyar: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`.') },
-          { name: 'GlassToolbarToggle pressed / defaultPressed / onPressedChange', type: 'boolean / boolean / (pressed: boolean) => void', description: t('By itself: whether it is on, yours to keep or its own.', 'Tek başına: açık olup olmadığı, sende ya da kendinde.') },
+          { name: 'GlassToolbarToggle pressed / defaultPressed / onPressedChange', type: 'boolean / boolean / (pressed: boolean) => void', description: t('By itself: whether it is on, yours to keep or its own.', 'Tek başına: açık olup olmadığı; sen tutarsın ya da kendisi tutar.') },
           { name: 'GlassToolbarToggle value', type: 'string', description: t('In a `GlassToolbarToggleGroup`: what it adds to the group\'s value.', 'Bir `GlassToolbarToggleGroup` içinde: grubun değerine eklediği.') },
-          { name: 'GlassToolbarToggleGroup value / defaultValue / onValueChange', type: 'string | null (string[] with multiple)', description: t('What is on, yours to keep or its own.', 'Açık olan, sende ya da kendinde.') },
+          { name: 'GlassToolbarToggleGroup value / defaultValue / onValueChange', type: 'string | null (string[] with multiple)', description: t('What is on, yours to keep or its own.', 'Açık olan; sen tutarsın ya da kendisi tutar.') },
           { name: 'GlassToolbarToggleGroup multiple', type: 'boolean', default: 'false', description: t('Several can be on at once: the value is then an array.', 'Birkaçı aynı anda açık olabilir: değer o zaman bir dizidir.') },
           { name: 'GlassToolbarToggleGroup deselectable', type: 'boolean', default: 'true', description: t('Without `multiple`: whether pressing the one that is on lets it go.', '`multiple` yokken: açık olana basmanın onu bırakıp bırakmadığı.') },
           { name: 'GlassToolbarSelect options', type: '{ value, label, icon?, disabled? }[]', description: t('What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves.', 'Seçilebilecekler. Çubuk seçileni gösterir ve en uzunu için yer tutar; böylece yanındaki hiçbir şey kımıldamaz.') },
-          { name: 'GlassToolbarSelect value / defaultValue / onValueChange', type: 'string | null', description: t('The chosen one, yours to keep or its own. With none it shows its `label`.', 'Seçilen, sende ya da kendinde. Seçilen yoksa `label` görünür.') },
+          { name: 'GlassToolbarSelect value / defaultValue / onValueChange', type: 'string | null', description: t('The chosen one, yours to keep or its own. With none it shows its `label`.', 'Seçilen; sen tutarsın ya da kendisi tutar. Seçilen yoksa `label` görünür.') },
           { name: 'GlassToolbarMenu children', type: 'ReactNode', description: t('Menu\'s parts: items, checkboxes, radios, groups. See its page.', 'Menu\'nün parçaları: öğeler, onay kutuları, radyolar, gruplar. Sayfasına bak.') },
         ],
       },
@@ -8383,7 +8384,7 @@ import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
     name: 'GlassToggle',
     description: t(
       'A button that stays down: Pin, Mute, Favourite. Coloured glass floods it from where the press landed, and runs back out where you press it again.',
-      'Basılı kalan bir buton: Sabitle, Sessize al, Favori. Renkli cam onu bastığın yerden kaplar ve yeniden bastığın yerde çekilir.',
+      'Basılı kalan bir buton: Sabitle, Sessize al, Favori. Renkli cam onu bastığın yerden kaplar ve yeniden bastığında o noktaya doğru çekilir.',
     ),
     verb: t('Pin', 'Sabitle'),
     signature: t('Press it near an edge: the colour comes from there, and the outline of the icon fills.', 'Kenarına yakın bas: renk oradan gelir, ikonun çizgisinin içi dolar.'),
@@ -8436,7 +8437,7 @@ const [pinned, setPinned] = useState(false)
         type: 'p',
         text: t(
           'The words on each tone can be read: white on blue, red and black, near black on green and orange. Keep the tones for what they say, and give the button the same name in both states, Mute and not Unmute: a screen reader adds whether it is pressed.',
-          'Her tonun üstündeki yazı okunur: mavi, kırmızı ve siyahta beyaz, yeşil ve turuncuda siyaha yakın. Tonları söyledikleri şeye sakla ve butona iki durumda da aynı adı ver, Sessizi aç değil Sessize al: basılı olup olmadığını ekran okuyucu ekler.',
+          'Her tonun üstündeki yazı okunur: mavi, kırmızı ve siyahta beyaz, yeşil ve turuncuda siyaha yakın. Tonları söyledikleri şeye sakla ve butona iki durumda da aynı adı ver: "Sesi aç" değil, hep "Sessize al". Basılı olup olmadığını ekran okuyucu ekler.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -8482,7 +8483,7 @@ const [pinned, setPinned] = useState(false)
       'Toggles that belong together, in one body of glass. Any number of them stay down, or one, or none; two that are pressed side by side become one shape.',
       'Birbirine ait toggle\'lar, tek bir cam gövdede. İstediğin kadarı, yalnızca biri ya da hiçbiri basılı kalır; yan yana basılı duran ikisi tek bir şekil olur.',
     ),
-    verb: t('Mode', 'Kipe al'),
+    verb: t('Mode', 'Kip seç'),
     signature: t('Press Italic beside Bold, and the two fills join into one.', 'Kalın\'ın yanındaki İtalik\'e bas, iki dolgu birleşip tek olur.'),
     hero: 'glass-toggle-group-basic',
     blocks: [
@@ -9925,7 +9926,7 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
           { name: 'storageKey', type: 'string', description: t('Opens it by itself the first time, and remembers under this name, in this browser, that it was seen.', 'İlk seferinde kendiliğinden açar ve görüldüğünü bu tarayıcıda bu adla hatırlar.') },
           { name: 'onFinish', type: '() => void', description: t('Runs when the last step is done, and not when the tour is skipped.', 'Son adım bitince çalışır; tur atlanınca çalışmaz.') },
           { name: 'dim', type: 'number', default: '0.4', description: t('How dark the page goes around the window, 0–1. On a dark page 0.6.', 'Sayfanın pencerenin çevresinde ne kadar karardığı, 0–1. Koyu sayfada 0.6.') },
-          { name: 'nextLabel / backLabel / skipLabel / doneLabel', type: 'string', default: '\'Next\' / \'Back\' / \'Skip\' / \'Done\'', description: t('What the buttons say. Write them in the page\'s language.', 'Butonların söyledikleri. Sayfanın dilinde yaz.') },
+          { name: 'nextLabel / previousLabel / skipLabel / doneLabel', type: 'string', default: '\'Next\' / \'Back\' / \'Skip\' / \'Done\'', description: t('What the buttons say. Write them in the page\'s language.', 'Butonların söyledikleri. Sayfanın dilinde yaz.') },
           { name: 'countLabel', type: '(step, steps) => string', default: '\'2 of 5\'', description: t('What a screen reader says for the dots; past five steps it is written in their place.', 'Ekran okuyucunun noktalar için söylediği; beş adımdan sonra noktaların yerine yazılır.') },
           { name: 'className', type: 'string', description: t('On the card: its width (22rem by default) and its corners.', 'Kartın üzerinde: genişliği (varsayılan 22rem) ve köşeleri.') },
         ],
@@ -9934,10 +9935,10 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
       {
         type: 'list',
         items: [
-          t('A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.', 'Başlığıyla adlandırılan kalıcı bir iletişim kutusu. Odak İleri\'ye gider ve adımdan adıma orada kalır, her yeni adım söylenir; sonunda odak eski yerine döner.'),
+          t('A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.', 'Başlığıyla adlandırılan, sayfayı bekleten (modal) bir iletişim kutusu. Odak İleri\'ye gider ve adımdan adıma orada kalır, her yeni adım söylenir; sonunda odak eski yerine döner.'),
           t('→ and ← go on and back (turned round where the text runs right to left), Escape skips the tour. In a field inside the card the arrows move the caret.', '→ ve ← ileri ve geri gider (sağdan sola yazılan metinde tersine), Escape turu atlar. Kartın içindeki bir alanda oklar imleci oynatır.'),
           t('On an `interactive` step Tab goes from the card into the target and back.', '`interactive` bir adımda Tab karttan hedefe gider ve döner.'),
-          t('With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.', 'Hareketi azalt açıksa ve WebGL2 yoksa hiçbir şey yolculuk etmez: her adım görünür yere kaydırılmış olarak hemen oradadır.'),
+          t('With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.', 'Hareketi azalt açıksa ve WebGL2 yoksa hiçbir şey yol almaz: her adım görünür yere kaydırılmış olarak hemen oradadır.'),
         ],
       },
     ],
@@ -9960,12 +9961,12 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
         type: 'when',
         use: [
           t('Finding one thing among several kinds of things from a single field: apps, files, people, actions.', 'Tek bir alandan birkaç türün içinde tek bir şeyi bulmak: uygulamalar, dosyalar, kişiler, eylemler.'),
-          t('A command palette that lives on the page instead of in a dialog.', 'Bir pencerede değil, sayfanın üstünde duran bir komut paleti.'),
           t('Sources that answer at different speeds: each layer joins the list when it is ready.', 'Farklı hızlarda cevap veren kaynaklar: her katman hazır olduğunda listeye katılır.'),
         ],
         avoid: [
           t('Picking a value for a form: use Select.', 'Bir form için değer seçmek: Select kullan.'),
           t('A handful of known actions: use Menu or Dropdown Menu.', 'Bilinen birkaç eylem: Menu ya da Dropdown Menu kullan.'),
+          t('Running the commands of an app from the keyboard: use Command.', 'Bir uygulamanın komutlarını klavyeden çalıştırmak: Command kullan.'),
           t('Filtering one list of one kind of thing: a plain input does it. The layers are the point here.', 'Tek türden tek bir listeyi süzmek: düz bir giriş alanı yeter. Buradaki mesele katmanlar.'),
         ],
       },
@@ -10530,7 +10531,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It is text and nothing more: no pencil, and a press does nothing.', 'Yalnızca yazıdır: kalem yoktur ve basmak bir şey yapmaz.') },
           { name: 'label', type: 'string', default: '\'Text\'', description: t('What the text is, for a screen reader in the field: `Board name`.', 'Yazının ne olduğu, alandaki ekran okuyucu için: `Pano adı`.') },
           { name: 'editLabel', type: 'string', default: '\'Edit\'', description: t('The pencil\'s name, read out before the text.', 'Kalemin adı; yazıdan önce okunur.') },
-          { name: 'savingLabel', type: 'string', default: '\'Saving\'', description: t('What a screen reader says while it is being saved.', 'Kaydedilirken ekran okuyucunun söylediği.') },
+          { name: 'pendingLabel', type: 'string', default: '\'Saving\'', description: t('What a screen reader says while it is being saved.', 'Kaydedilirken ekran okuyucunun söylediği.') },
           { name: 'errorLabel', type: 'string | (error) => string', default: '\'Could not save\'', description: t('The message when saving fails, or a function that makes one from what `onSave` threw.', 'Kaydetme başarısız olunca görünen mesaj ya da onu `onSave`in fırlattığından yapan bir fonksiyon.') },
           { name: 'className', type: 'string', description: t('On the element: its font, its size, its colour, its width.', 'Elemanın üzerinde: yazı tipi, boyutu, rengi, genişliği.') },
           { name: '…', type: 'HTML', description: t('Every other native prop goes to the element.', 'Diğer bütün yerel prop\'lar elemana gider.') },
@@ -10571,7 +10572,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
         avoid: [
           t('A rough value out of a range, where the exact figure matters less: use Slider.', 'Kesin rakamın daha az önemli olduğu, aralıktan kabaca bir değer: Slider kullan.'),
           t('Digits that are not an amount (a card, a postcode, a code): use Input with `inputMode="numeric"`.', 'Miktar olmayan rakamlar (kart, posta kodu, kod): `inputMode="numeric"` ile Input kullan.'),
-          t('A date or a time: use Date Reel.', 'Tarih ya da saat: Date Reel kullan.'),
+          t('A date or a time: use Date Picker or Time Picker.', 'Tarih ya da saat: Date Picker ya da Time Picker kullan.'),
         ],
       },
       { type: 'install', item: 'number-input' },
@@ -10727,7 +10728,7 @@ import { GlassPasswordInput } from '@/components/liquid-glass/glass-password-inp
           { name: 'rules', type: '{ label: string; test: RegExp | ((password: string) => boolean) }[]', description: t('What a password must have, as a list that is ticked while it is written. One that breaks a rule is not sent.', 'Parolada bulunması gerekenler; yazılırken işaretlenen bir liste. Bir kurala uymayan parola gönderilmez.') },
           { name: 'metLabel', type: 'string', default: "'met'", description: t('What a screen reader says after a rule that is met.', 'Karşılanan bir kuraldan sonra ekran okuyucunun söylediği.') },
           { name: 'unmetLabel', type: 'string', default: "'not met'", description: t('And after one that is not.', 'Karşılanmayan bir kuraldan sonra söylediği.') },
-          { name: 'showLabel', type: 'string', default: "'Show password'", description: t('The eye\'s accessible name. That it is pressed says the rest.', 'Gözün erişilebilir adı. Gerisini basılı olması söyler.') },
+          { name: 'toggleLabel', type: 'string', default: "'Show password'", description: t('The eye\'s accessible name. That it is pressed says the rest.', 'Gözün erişilebilir adı. Gerisini basılı olması söyler.') },
           { name: 'capsLockLabel', type: 'string', default: "'Caps Lock is on'", description: t('What the field says while Caps Lock is on; in a narrow field only its mark is seen.', 'Caps Lock açıkken alanda yazan; dar bir alanda yalnızca işareti görünür.') },
           { name: 'value / defaultValue / onValueChange', type: 'UI SDK Password Input', description: t('The password, for a controlled field, or the one it starts with; and the change, with its reason.', 'Kontrollü alan için parola ya da başladığı değer; ve değişiklik, nedeniyle birlikte.') },
           { name: 'visible / defaultVisible / onVisibleChange', type: 'boolean', description: t('Whether it is shown: yours to control, or as it starts; and the change, with its reason (`toggle-press`, `form-submit`…).', 'Gösterilip gösterilmediği: senin denetiminde ya da başlangıçtaki hâli; ve değişiklik, nedeniyle birlikte (`toggle-press`, `form-submit`…).') },
@@ -11377,7 +11378,7 @@ const [mine, setMine] = useState<string | null>(null)
         type: 'props',
         rows: [
           { name: 'onEmojiSelect', type: '(emoji: string, { name }) => void', description: t('Called with the emoji that was taken, in the chosen skin tone, and its English name.', 'Alınan emojiyle, seçilen ten renginde, ve İngilizce adıyla çağrılır.') },
-          { name: 'tone / defaultTone / onToneChange', type: '0 | 1 | 2 | 3 | 4 | 5', default: '0', description: t('The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first.', 'Ten rengi: 0 sarı, 1\'den 5\'e en açıktan en koyuya. Senin kontrolünde ya da yalnızca başta.') },
+          { name: 'skinTone / defaultSkinTone / onSkinToneChange', type: '0 | 1 | 2 | 3 | 4 | 5', default: '0', description: t('The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first.', 'Ten rengi: 0 sarı, 1\'den 5\'e en açıktan en koyuya. Senin kontrolünde ya da yalnızca başta.') },
           { name: 'storageKey', type: 'string | null', default: "'glass-emoji'", description: t('Where the browser keeps what was taken and the skin tone; pickers with the same one share them.', 'Tarayıcının alınanları ve ten rengini sakladığı yer; aynı anahtarı kullanan seçiciler paylaşır.') },
           { name: 'frequent', type: 'string[]', description: t('What stands first until enough has been taken.', 'Yeterince emoji alınana kadar başta duranlar.') },
           { name: 'labels', type: 'Partial<GlassEmojiLabels>', description: t('Every word it brings itself, for a page in another language. The names and search words of the emoji are English.', 'Kendi getirdiği bütün sözcükler, başka dildeki bir sayfa için. Emojilerin adları ve arama sözcükleri İngilizcedir.') },
@@ -11419,7 +11420,7 @@ const [mine, setMine] = useState<string | null>(null)
     name: 'GlassFileUpload',
     description: t(
       'A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows, each on its way by itself.',
-      'Dosyalar için buzlu camdan bir kuyu. Üstüne bir dosya getirdiğinde cam şişer ve işaretçiye doğru eğilir; bıraktığında dosyalar altında satır satır durur, her biri kendi yolunda.',
+      'Dosyalar için buzlu camdan bir yuva. Üstüne bir dosya getirdiğinde cam şişer ve işaretçiye doğru eğilir; bıraktığında dosyalar altında satır satır durur, her biri kendi yolunda.',
     ),
     verb: t('Drop', 'Bırak'),
     signature: t('Glass that comes to meet the file: it swells, leans after it, and its dashed line runs until you let go.', 'Dosyayı karşılayan cam: şişer, ona doğru eğilir ve sen bırakana kadar kesik çizgisi akar.'),
@@ -11430,7 +11431,7 @@ const [mine, setMine] = useState<string | null>(null)
         use: [
           t('Files that go with something: papers for a booking, receipts, pictures of a flat.', 'Bir şeyle birlikte giden dosyalar: bir rezervasyonun belgeleri, fişler, bir dairenin fotoğrafları.'),
           t('One picture of a person or a team (`variant="avatar"`).', 'Bir kişinin ya da ekibin tek resmi (`variant="avatar"`).'),
-          t('A place with no room for a well: a button and its rows (`variant="button"`).', 'Kuyuya yer olmayan bir yer: bir buton ve satırları (`variant="button"`).'),
+          t('A place with no room for a well: a button and its rows (`variant="button"`).', 'Yuvaya yer olmayan bir yer: bir buton ve satırları (`variant="button"`).'),
         ],
         avoid: [
           t('Choosing the part of a picture that shows: use Image Cropper, after this.', 'Bir resmin görünecek kısmını seçmek: bunun ardından Image Cropper kullan.'),
@@ -11476,7 +11477,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
         type: 'p',
         text: t(
           'Three files are sent at a time and the rest wait. × stops one that is on its way (`signal`) or takes one away, and a file that failed has Retry; a string that `upload` rejects with is what its row says. Taking the whole of it off the page stops what is left. A file that does not go in is named under the well with the reason. The glass is Input\'s, so a well and a field stand in one form as one material.',
-          'Aynı anda üç dosya gönderilir, kalanlar bekler. ×, yoldaki dosyayı durdurur (`signal`) ya da dosyayı kaldırır; başarısız olan dosyada Retry vardır ve `upload` bir metinle reddederse satırda o yazar. Bileşen sayfadan kalkınca geri kalanlar da durur. Alınmayan dosyanın adı, nedeniyle birlikte kuyunun altında yazar. Cam Input\'unkidir; kuyu ile alan bir formda tek bir malzeme olarak durur.',
+          'Aynı anda üç dosya gönderilir, kalanlar bekler. ×, yoldaki dosyayı durdurur (`signal`) ya da dosyayı kaldırır; başarısız olan dosyada Retry vardır ve `upload` bir metinle reddederse satırda o yazar. Bileşen sayfadan kalkınca geri kalanlar da durur. Alınmayan dosyanın adı, nedeniyle birlikte yuvanın altında yazar. Cam Input\'unkidir; yuva ile alan bir formda tek bir malzeme olarak durur.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -11530,8 +11531,8 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
           { name: 'validate', type: '(file: File) => string | null', description: t('A check of your own: what it returns is the reason the file is left out, written after its name.', 'Kendi denetimin: döndürdüğü metin, dosyanın adından sonra yazılan alınmama nedenidir.') },
           { name: 'value / defaultValue / onValueChange', type: 'File[]', description: t('The files, when they are yours to keep, or the first ones; and the change, with what came and what went (`details.added`, `details.removed`).', 'Sen tutuyorsan dosyalar ya da baştakiler; ve değişiklik, gelen ve gidenlerle birlikte (`details.added`, `details.removed`).') },
           { name: 'name', type: 'string', description: t('The form sends the files under this name.', 'Form dosyaları bu adla gönderir.') },
-          { name: 'variant', type: '\'well\' | \'button\' | \'avatar\'', default: '\'well\'', description: t('A well, a Button alone, or a round well for one picture.', 'Bir kuyu, yalnızca bir Button ya da tek resim için yuvarlak bir kuyu.') },
-          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128.', '64 px (tek satır), 160 ya da 224\'lük bir kuyu; 32, 40 ya da 48\'lik bir buton; 64, 96 ya da 128\'lik bir resim.') },
+          { name: 'variant', type: '\'well\' | \'button\' | \'avatar\'', default: '\'well\'', description: t('A well, a Button alone, or a round well for one picture.', 'Bir yuva, yalnızca bir Button ya da tek resim için yuvarlak bir yuva.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128.', '64 px (tek satır), 160 ya da 224\'lük bir yuva; 32, 40 ya da 48\'lik bir buton; 64, 96 ya da 128\'lik bir resim.') },
           { name: 'children', type: 'ReactNode', default: '\'Drop files here, or choose them\'', description: t('What it says; `Choose files` where there is no mouse to drop with. On an `avatar` only a screen reader says it.', 'Üstünde yazan; bırakacak bir fare yoksa `Choose files`. `avatar`\'da onu yalnızca ekran okuyucu söyler.') },
           { name: 'hint', type: 'ReactNode', description: t('A quiet line under it: what may go in.', 'Altında sakin bir satır: neyin alınacağı.') },
           { name: 'icon', type: 'ReactNode', description: t('An icon of yours in place of the arrow, or of the camera.', 'Okun ya da kameranın yerine kendi ikonun.') },
@@ -11542,7 +11543,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
           { name: 'shake', type: 'boolean', default: 'true', description: t('Shake as Input does when a required file is missing or one cannot go in.', 'Gerekli bir dosya eksikse ya da biri alınamıyorsa Input gibi sallanır.') },
           { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
           { name: 'locale', type: 'string', description: t('The language of sizes and percentages. Default: the page\'s (`<html lang>`).', 'Boyutların ve yüzdelerin dili. Varsayılan: sayfanınki (`<html lang>`).') },
-          { name: 'dropLabel / refuseLabel', type: 'string', default: '\'Let go to add\' / \'This cannot go here\'', description: t('What the well says while files are over it.', 'Dosyalar üstündeyken kuyuda yazan.') },
+          { name: 'dropLabel / refuseLabel', type: 'string', default: '\'Let go to add\' / \'This cannot go here\'', description: t('What the well says while files are over it.', 'Dosyalar üstündeyken yuvada yazan.') },
           { name: 'rejectLabel', type: '(file: File, reason: string) => string', description: t('Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned.', 'Bir dosyanın neden alınmadığı, senin sözcüklerinle. `reason`: `file-type`, `file-too-large`, `file-too-small`, `too-many-files` ya da `validate`\'in döndürdüğü.') },
           { name: 'rejectedLabel / closeLabel', type: '(count: number) => string / string', default: '\'3 files were left out\' / \'Close\'', description: t('The heading over several of those, and the button that closes them.', 'Bunlardan birkaçının üstündeki başlık ve onları kapatan buton.') },
           { name: 'waitingLabel / uploadingLabel / uploadedLabel / failedLabel', type: 'string', default: '\'Waiting\' / \'Uploading\' / \'Uploaded\' / \'Could not be uploaded\'', description: t('How a file stands, on its row and for a screen reader.', 'Dosyanın durumu, satırında ve ekran okuyucu için.') },
@@ -11558,10 +11559,10 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
       {
         type: 'list',
         items: [
-          t('The whole well is one button: Tab reaches it, Enter and Space open the picker. Dropping is never the only way in.', 'Kuyunun tamamı tek bir butondur: Tab ile ulaşılır, Enter ve Boşluk seçiciyi açar. Sürükleyip bırakmak hiçbir zaman tek yol değildir.'),
+          t('The whole well is one button: Tab reaches it, Enter and Space open the picker. Dropping is never the only way in.', 'Yuvanın tamamı tek bir butondur: Tab ile ulaşılır, Enter ve Boşluk seçiciyi açar. Sürükleyip bırakmak hiçbir zaman tek yol değildir.'),
           t('The rows are a list with one tab stop: the arrow keys, Home and End move along it, Delete or Backspace takes a file away, and Tab goes on to that row\'s buttons. When a row goes, the focus is on the next one.', 'Satırlar tek bir sekme durağı olan bir listedir: ok tuşları, Home ve End içinde gezinir, Delete ya da Backspace dosyayı kaldırır, Tab o satırın butonlarına geçer. Bir satır gidince odak sonrakindedir.'),
           t('A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.', 'Ekran okuyucu kaç dosyanın geldiğini, kaçının neden alınmadığını ve her birinin ne zaman ulaştığını ya da başarısız olduğunu söyler. Her çubuk, dosyasının adını taşıyan bir `progressbar`\'dır.'),
-          t('With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.', 'Hareketi azalt açıksa cam yerinde kalır ve satırlar solarak gelir; WebGL2 yoksa düz, buzlu bir kuyudur.'),
+          t('With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.', 'Hareketi azalt açıksa cam yerinde kalır ve satırlar solarak gelir; WebGL2 yoksa düz, buzlu bir yuvadır.'),
         ],
       },
     ],
@@ -11801,6 +11802,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
         avoid: [
           t('A little more about one control: use Popover, which comes out of its button and leaves the page usable.', 'Tek bir kontrol hakkında biraz daha fazlası: butonundan çıkan ve sayfayı kullanılabilir bırakan Popover kullan.'),
           t('A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.', 'Bir eylem listesi: Menu ya da Dropdown Menu kullan. Bir değer seçmek: Select kullan.'),
+          t('A small question that belongs to one button, a row to delete: use Popconfirm.', 'Tek bir butona ait küçük bir soru, silinecek bir satır gibi: Popconfirm kullan.'),
           t('News that asks nothing of the visitor (saved, copied): do not take the page away for it.', 'Ziyaretçiden bir şey istemeyen haberler (kaydedildi, kopyalandı): bunun için sayfayı elinden alma.'),
           t('Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.', 'Sık yapılan ve geri alınabilen bir şeyden (bir dosyayı çöpe taşımak) ya da sayfa yüklenirken bir şeyden önce sormak: yalnızca geri alınamayacak olandan önce sor.'),
         ],
@@ -12103,7 +12105,7 @@ async function remove() {
           { name: 'GlassLightbox maxZoom', type: 'number', default: '4', description: t('How far it zooms in: 1 is the whole picture on the screen.', 'Ne kadar yakınlaştığı: 1, resmin tamamının ekranda olmasıdır.') },
           { name: 'GlassLightbox dim', type: 'number', default: '0.72', description: t('How dark the page goes (0–1). White words stand on it: keep it over 0.6.', 'Sayfanın ne kadar karardığı (0–1). Üstünde beyaz yazı durur: 0.6\'nın üstünde tut.') },
           { name: 'GlassLightbox label', type: 'string', default: '\'Pictures\'', description: t('What a screen reader says for the whole of it.', 'Ekran okuyucunun bütünü için söylediği.') },
-          { name: 'GlassLightbox counterLabel', type: '(position: number, count: number) => string', description: t('Which one of them it is, shown at the top and read out. Default `2 of 6`.', 'Kaçıncı resim olduğu; üstte görünür ve okunur. Varsayılan `2 of 6`.') },
+          { name: 'GlassLightbox countLabel', type: '(position: number, count: number) => string', description: t('Which one of them it is, shown at the top and read out. Default `2 of 6`.', 'Kaçıncı resim olduğu; üstte görünür ve okunur. Varsayılan `2 of 6`.') },
           { name: 'GlassLightbox closeLabel / previousLabel / nextLabel', type: 'string', default: '\'Close\' / \'Previous\' / \'Next\'', description: t('The names of the buttons, in the page\'s language.', 'Butonların adları, sayfanın dilinde.') },
           { name: 'GlassLightbox loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'This picture cannot be shown\'', description: t('While a large picture is on its way, and in place of one that cannot be shown.', 'Büyük bir resim yoldayken ve gösterilemeyen bir resmin yerinde.') },
           { name: 'GlassLightbox className', type: 'string', description: t('On what opens over the page.', 'Sayfanın üstünde açılanda.') },
@@ -13398,7 +13400,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
     name: 'GlassCollapsible',
     description: t(
       'One part of a page that is shown or put away. Press its row, and what is under it opens to its own height; press again, and it is gone. A long text can be cut after a few lines, with a button for the rest.',
-      'Sayfanın gösterilen ya da kaldırılan tek bir parçası. Satırına bas, altındaki kendi yüksekliği kadar açılır; bir daha bas, gider. Uzun bir metin birkaç satırdan sonra kesilebilir; gerisi için bir butonu olur.',
+      'Sayfanın gösterilip gizlenebilen tek bir parçası. Satırına bas, altındaki kendi yüksekliği kadar açılır; bir daha bas, gider. Uzun bir metin birkaç satırdan sonra kesilebilir; gerisi için bir butonu olur.',
     ),
     verb: t('Fold', 'Katla'),
     signature: t('A plain row whose chevron turns as what is under it opens, and turns round halfway if you change your mind.', 'Altındaki açılırken oku dönen düz bir satır; fikrini değiştirirsen yarı yoldan geri döner.'),
@@ -13442,7 +13444,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
         type: 'p',
         text: t(
           'It opens in 250 ms and folds in 200, on the curve of Alert and Tree View, and its words have faded before it is shut. Pressed again on the way, it turns round from where it is. It is plain and takes the colour of the text around it, so it is right on the page, on a panel and on glass. Put away, it is still in the page: the browser\'s own find opens it where it holds the word.',
-          '250 ms\'de açılır, 200 ms\'de katlanır; eğrisi Alert ile Tree View\'unkidir ve kapanmadan önce sözcükleri solmuş olur. Yoldayken yeniden basılırsa olduğu yerden döner. Düzdür ve çevresindeki yazının rengini alır; bu yüzden sayfada, bir panelde ve camın üstünde yerindedir. Kaldırıldığında da sayfadadır: tarayıcının kendi bul özelliği, aranan sözcük içindeyse onu açar.',
+          '250 ms\'de açılır, 200 ms\'de katlanır; eğrisi Alert ile Tree View\'unkidir ve kapanmadan önce sözcükleri solmuş olur. Yoldayken yeniden basılırsa olduğu yerden döner. Düzdür ve çevresindeki yazının rengini alır; bu yüzden sayfada, bir panelde ve camın üstünde yerindedir. Gizliyken de sayfadadır: tarayıcının kendi bul özelliği, aranan sözcük içindeyse onu açar.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -13471,7 +13473,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           { name: 'GlassCollapsible …', type: 'UI SDK Collapsible', description: t('`onOpenChangeComplete`, and `controller` from `createCollapsibleController()`, which opens it from anywhere.', '`onOpenChangeComplete` ve onu her yerden açan `controller` (`createCollapsibleController()` ile).') },
           { name: 'GlassCollapsibleTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element instead of the row with its chevron.', 'Onu, oklu satır yerine kendi elemanına koyar.') },
           { name: 'GlassCollapsibleContent className', type: 'string', description: t('On the box inside: any `p-*` replaces its room, which lines its words up with the row\'s.', 'İçteki kutunun üzerinde: her `p-*`, sözcükleri satırınkilerle hizalayan boşluğun yerine geçer.') },
-          { name: 'GlassCollapsibleContent hiddenUntilFound', type: 'boolean', default: 'true', description: t('Put away, it stays in the page for the browser\'s find. With `false` it leaves the page.', 'Kaldırıldığında tarayıcının bul özelliği için sayfada kalır. `false` ile sayfadan çıkar.') },
+          { name: 'GlassCollapsibleContent hiddenUntilFound', type: 'boolean', default: 'true', description: t('Put away, it stays in the page for the browser\'s find. With `false` it leaves the page.', 'Gizliyken tarayıcının bul özelliği için sayfada kalır. `false` ile sayfadan çıkar.') },
           { name: 'GlassReadMore lines', type: 'number', default: '3', description: t('How many lines show before the rest is asked for.', 'Gerisi istenmeden önce görünen satır sayısı.') },
           { name: 'GlassReadMore open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: t('Whether all of it shows, yours or its own.', 'Hepsinin görünüp görünmediği; senin ya da kendi tuttuğu.') },
           { name: 'GlassReadMore moreLabel / lessLabel', type: 'string', default: '\'Read more\' / \'Show less\'', description: t('What its button says. Write it in the page\'s language.', 'Butonunun ne dediği. Sayfanın dilinde yaz.') },
@@ -13483,7 +13485,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
         type: 'list',
         items: [
           t('The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. On a phone it is 44 px tall.', 'Satır, `aria-expanded` taşıyan ve gösterdiği şeye işaret eden bir butondur: Enter ve Space açar. Telefonda 44 px yüksektir.'),
-          t('What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.', 'Kaldırılana Tab ile ulaşılmaz. Odak içindeyse satıra geri döner.'),
+          t('What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.', 'Gizli olana Tab ile ulaşılmaz. Odak içindeyse satıra geri döner.'),
           t('A screen reader reads all of a text in `GlassReadMore`, cut or not.', 'Ekran okuyucu `GlassReadMore` içindeki metnin tamamını okur, kesilmiş olsa da.'),
           t('With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.', 'Hareketi azalt açıksa hemen oradadır ve yalnızca solar. Camı yoktur; WebGL2 yoksa da aynıdır.'),
         ],
@@ -13759,7 +13761,7 @@ page?.end()`,
     name: 'GlassEmptyState',
     description: t(
       'Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats a little, a few words, and a button that puts the first thing there.',
-      'Burada henüz bir şey yok ve ne yapılabileceği: hafifçe süzülen buzlu camdan bir diskte bir işaret, birkaç sözcük ve oraya ilk şeyi koyan bir buton.',
+      'Burada henüz bir şey olmadığını ve ne yapılabileceğini söyler: hafifçe süzülen buzlu camdan bir diskte bir işaret, birkaç sözcük ve oraya ilk şeyi koyan bir buton.',
     ),
     verb: t('Invite', 'Davet et'),
     signature: t('A disc of glass that floats over a few words and one button; in a table or a list, the same without the glass.', 'Birkaç sözcüğün ve bir butonun üstünde süzülen camdan bir disk; tabloda ya da listede aynısının camsızı.'),
@@ -13891,7 +13893,7 @@ page?.end()`,
         type: 'p',
         text: t(
           'Put it first in the page (last, with `side="bottom"`): it is 44 px of the page itself, so nothing is hidden behind it, and it stays at the edge of the window as the page scrolls. With a `storageKey` it stays closed in that browser once it was closed; a page that comes from a server hides it before the first paint, so nothing jumps. Give new news a new key.',
-          'Onu sayfanın başına koy (`side="bottom"` ile sonuna): sayfanın kendi 44 px\'idir, bu yüzden arkasında hiçbir şey gizlenmez ve sayfa kayarken pencerenin kenarında kalır. `storageKey` ile bir kez kapatıldı mı o tarayıcıda kapalı kalır; sunucudan gelen sayfa onu ilk çizimden önce gizler, böylece hiçbir şey zıplamaz. Yeni habere yeni bir anahtar ver.',
+          'Onu sayfanın başına koy (`side="bottom"` ile sonuna): sayfada kendi 44 px\'lik yerini kaplar, bu yüzden arkasında hiçbir şey gizlenmez ve sayfa kayarken pencerenin kenarında kalır. `storageKey` ile bir kez kapatıldı mı o tarayıcıda kapalı kalır; sunucudan gelen sayfa onu ilk çizimden önce gizler, böylece hiçbir şey zıplamaz. Yeni habere yeni bir anahtar ver.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -13958,8 +13960,8 @@ page?.end()`,
           t('A touch screen, where turning a wheel is quicker than typing digits.', 'Bir makarayı çevirmenin rakam yazmaktan daha hızlı olduğu dokunmatik ekran.'),
         ],
         avoid: [
-          t('A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK\'s Date Input.', 'İnsanların ezbere bildiği (bir doğum günü) ya da çok uzak bir tarih: yazmak daha hızlıdır. UI SDK\'nın Date Input\'unu kullan.'),
-          t('Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.', 'Bir günü haftada ya da ayda nereye düştüğüne bakarak seçmek: bunu bir takvim gösterir, makara göstermez.'),
+          t('A date people know by heart (a birthday) or one far off: typing it is quicker. Use Date Picker.', 'İnsanların ezbere bildiği (bir doğum günü) ya da çok uzak bir tarih: yazmak daha hızlıdır. Date Picker kullan.'),
+          t('Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not. Use Calendar.', 'Bir günü haftada ya da ayda nereye düştüğüne bakarak seçmek: bunu bir takvim gösterir, makara göstermez. Calendar kullan.'),
         ],
       },
       { type: 'install', item: 'date-reel' },
@@ -14383,7 +14385,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       'From one day to another, in one field. Type both dates, or open two months side by side: press the first day and a band stretches from it to the pointer until the last one is pressed.',
       'Bir günden ötekine, tek bir alanda. İki tarihi de yaz ya da yan yana iki ayı aç: ilk güne bas; sonuncuya basılana kadar oradan işaretçiye bir bant esner.',
     ),
-    verb: t('Span', 'Aralıkla'),
+    verb: t('Span', 'Kapsa'),
     signature: t('Two dates in one field, and a band that stretches after the pointer from the first day to the last.', 'Tek alanda iki tarih ve ilk günden sonuncuya, işaretçinin ardından esneyen bir bant.'),
     hero: 'glass-date-range-picker-basic',
     blocks: [
@@ -15469,7 +15471,7 @@ const EVERY_RELEASE: Release[] = [
         page: 'file-upload',
         text: t(
           'File Upload takes files into the page: a well of glass that swells and leans after a file carried over it, and a row for each with its progress, Retry and a button that stops it. Also as a button alone, or a round well for one picture.',
-          'File Upload dosyaları sayfaya alır: üstüne getirilen dosyaya doğru şişip eğilen camdan bir kuyu ve her dosya için ilerlemesi, Retry\'ı ve durdurma butonuyla bir satır. Yalnızca bir buton ya da tek resim için yuvarlak bir kuyu olarak da var.',
+          'File Upload dosyaları sayfaya alır: üstüne getirilen dosyaya doğru şişip eğilen camdan bir yuva ve her dosya için ilerlemesi, Retry\'ı ve durdurma butonuyla bir satır. Yalnızca bir buton ya da tek resim için yuvarlak bir yuva olarak da var.',
         ),
       },
       {
@@ -15655,8 +15657,8 @@ const EVERY_RELEASE: Release[] = [
         kind: 'new',
         page: 'avatar',
         text: t(
-          'Avatar shows a person or a team: a picture, or initials on a colour that is always theirs. A status dot or a badge stands in a notch cut out of the edge, and `glass` sets one large avatar in a rim of glass.',
-          'Avatar bir kişiyi ya da ekibi gösterir: bir resim ya da hep kendilerine ait bir rengin üstünde baş harfler. Durum noktası ya da rozet, kenardan kesilmiş bir çentikte durur; `glass` büyük bir avatarı camdan bir çerçeveye oturtur.',
+          'Avatar shows a person or a team: a picture, or initials on a colour that is always theirs. A status dot or a badge stands in a notch cut out of the edge, and `variant="glass"` sets one large avatar in a rim of glass.',
+          'Avatar bir kişiyi ya da ekibi gösterir: bir resim ya da hep kendilerine ait bir rengin üstünde baş harfler. Durum noktası ya da rozet, kenardan kesilmiş bir çentikte durur; `variant="glass"` büyük bir avatarı camdan bir çerçeveye oturtur.',
         ),
       },
       {

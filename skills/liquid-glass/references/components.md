@@ -439,7 +439,7 @@ export default function Demo() {
 
 - Plain links and instant actions: use GlassButton.
 - Toggling back and forth between two states: use GlassTabs.
-- More than one per screen: the droplet is the kit's one gooey effect, keep it special.
+- More than one per screen: the droplet says which action the screen is for.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
@@ -2470,7 +2470,7 @@ export default function Demo() {
 
 **Not for**
 
-- Counts or status that must be read at a glance: the text is moving.
+- Counts or status that must be read at a glance: the text is moving. Use Chip or Status Dot.
 - Several on one screen: the motion competes.
 
 ```bash
@@ -3110,7 +3110,7 @@ export default function Demo() {
 
 - Who wrote, owns or comes along: beside a name in a list, a message or a table.
 - A team, a place or an app, with `shape="rounded"` and a mark of its own.
-- One large face at the head of a page, in a rim of glass (`glass`).
+- One large face at the head of a page, in a rim of glass (`variant="glass"`).
 
 **Not for**
 
@@ -3208,7 +3208,7 @@ export default function Demo() {
           <span className="absolute -bottom-52 -left-24 size-80 rounded-full bg-[#0a7d55]" />
           <span className="absolute -right-20 -bottom-60 size-80 rounded-full bg-[#ff6b3d]" />
         </div>
-        <GlassAvatar size="2xl" glass name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
+        <GlassAvatar size="2xl" variant="glass" name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
       </div>
       <p className="mt-11 text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Ana Beridze</p>
       <p className="mb-6 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Guide, north coast</p>
@@ -3217,7 +3217,7 @@ export default function Demo() {
 }
 ```
 
-With `glass` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
+With `variant="glass"` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
 
 ## API reference
 
@@ -3232,7 +3232,7 @@ With `glass` the picture is set in a rim of the engine's clear glass, which bend
 | `badge` | `ReactNode` | — | A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot's corner, or the one above where there is a dot. |
 | `badgeLabel` | `string` | — | What a screen reader says for the badge. |
 | `color` | `string` | — | The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name. |
-| `glass` | `boolean` | `false` | A rim of clear glass round the picture: for one large avatar, not for a list. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | `glass`: a rim of clear glass round the picture, for one large avatar, not for a list. |
 | `imageProps` | `img props` | — | On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`… |
 | `children` | `ReactNode` | — | In place of the initials: an icon, an emoji, letters of your own. |
 | `className` | `string` | — | Its place, or a size and corners of your own (`size-9`, `rounded-xl`): the dot and its notch keep their place. |
@@ -5700,7 +5700,7 @@ The whole has a height here, and the rows scroll in it under the header and besi
 | `total` | `number` | — | With `manual`: how many rows there are on all pages. |
 | `toolbar` | `ReactNode` | — | Controls of your own, between the filter and the column menu. |
 | `labels` | `Partial<GlassDataTableLabels>` | — | The table's own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`. |
-| `locale` | `string` | `'en'` | The language whose alphabet sorts text. |
+| `locale` | `string` | — | The language whose alphabet sorts text. By default the page's. |
 | `className` | `string` | — | On the whole: its width and its height (`max-h-120`), in which the rows scroll. |
 | `…` | `GlassTable` | — | `density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`. |
 | `column accessor` | `keyof Row \| (row) => unknown` | — | What its cells hold. Sorting and the filter go by it. |
@@ -8403,7 +8403,7 @@ export default function Demo() {
 
 **Not for**
 
-- Exact numbers the user must type: use a number input.
+- Exact numbers the user must type: use Number Input.
 - Confirming one action: that is Slide to Confirm.
 
 ```bash
@@ -8885,7 +8885,7 @@ export default function Demo() {
 **Not for**
 
 - A value on a scale that is no judgement, like a volume: use Slider.
-- Yes or no, liked or not: use a Button that stays down, or Switch.
+- Yes or no, liked or not: use Toggle, or Switch.
 - How far something has come: use Progress.
 
 ```bash
@@ -9852,7 +9852,7 @@ export default function Demo() {
         {/* The line beside its button: it comes and goes without moving anything. */}
         <div className="flex items-center gap-4">
           <GlassFormMessage sent="You are in. Look for our letter." className="ps-4" />
-          <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined" className="ms-auto">
+          <GlassFormSubmit pendingLabel="Joining" successLabel="Joined" className="ms-auto">
             Join
           </GlassFormSubmit>
         </div>
@@ -9897,7 +9897,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
     <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
   </GlassField>
   <GlassFormMessage sent="You are in." />
-  <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+  <GlassFormSubmit pendingLabel="Joining" successLabel="Joined">Join</GlassFormSubmit>
 </GlassForm>
 ```
 
@@ -9945,7 +9945,7 @@ export default function Demo() {
       <div className="flex items-center gap-3">
         <GlassFormMessage sent="Booked for Friday, at eight." className="ps-4" />
         <GlassFormReset className="ms-auto" />
-        <GlassFormSubmit pendingLabel="Booking" sentLabel="Booked">
+        <GlassFormSubmit pendingLabel="Booking" successLabel="Booked">
           Book
         </GlassFormSubmit>
       </div>
@@ -9968,7 +9968,7 @@ Reset puts the first values back in every native field, in Select and in Number 
 | `GlassForm …` | `form props` | — | Every native form prop: `onReset`, `noValidate`, `autoComplete`, `className`… |
 | `GlassFormSubmit children` | `string` | `'Submit'` | What the button says at rest. |
 | `GlassFormSubmit pendingLabel` | `string` | `'Sending'` | What it says while the form is being sent. Write it in the page's language. |
-| `GlassFormSubmit sentLabel` | `string` | `'Sent'` | What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start. |
+| `GlassFormSubmit successLabel` | `string` | `'Sent'` | What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start. |
 | `GlassFormSubmit …` | `GlassButton props` | — | Tinted in Apple's blue by default; a `bg-*` of yours or `material="clear"` replaces it. |
 | `GlassFormReset` | `GlassButton props` | — | Puts the first values back. Off while the form is being sent. |
 | `GlassFormMessage sent` | `ReactNode` | — | The line once the form was sent. |
@@ -9979,7 +9979,7 @@ Reset puts the first values back in every native field, in Select and in Number 
 ## Accessibility
 
 - A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.
-- While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `sentLabel` are read out.
+- While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `successLabel` are read out.
 - `GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.
 - With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.
 
@@ -12314,7 +12314,7 @@ export default function Demo() {
 
 **Use it for**
 
-- Two to five actions on the same thing: a message toolbar, map controls, a split button.
+- Two to five actions on the same thing: what can be done with a message, map controls.
 - A main action with its options next to it, divided by a separator.
 
 **Not for**
@@ -12322,6 +12322,7 @@ export default function Demo() {
 - Choosing between options, where one stays selected: use Tabs.
 - A single action: use Button.
 - Unrelated actions: one body says they belong together.
+- One usual action with a few variations of the same: use Split Button. Many tools that have to fit any width: use Toolbar.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json
@@ -16042,7 +16043,7 @@ With `interactive` the target works while it is shown, under the pointer and wit
 | `storageKey` | `string` | — | Opens it by itself the first time, and remembers under this name, in this browser, that it was seen. |
 | `onFinish` | `() => void` | — | Runs when the last step is done, and not when the tour is skipped. |
 | `dim` | `number` | `0.4` | How dark the page goes around the window, 0–1. On a dark page 0.6. |
-| `nextLabel / backLabel / skipLabel / doneLabel` | `string` | `'Next' / 'Back' / 'Skip' / 'Done'` | What the buttons say. Write them in the page's language. |
+| `nextLabel / previousLabel / skipLabel / doneLabel` | `string` | `'Next' / 'Back' / 'Skip' / 'Done'` | What the buttons say. Write them in the page's language. |
 | `countLabel` | `(step, steps) => string` | `'2 of 5'` | What a screen reader says for the dots; past five steps it is written in their place. |
 | `className` | `string` | — | On the card: its width (22rem by default) and its corners. |
 
@@ -16154,13 +16155,13 @@ export default function Demo() {
 **Use it for**
 
 - Finding one thing among several kinds of things from a single field: apps, files, people, actions.
-- A command palette that lives on the page instead of in a dialog.
 - Sources that answer at different speeds: each layer joins the list when it is ready.
 
 **Not for**
 
 - Picking a value for a form: use Select.
 - A handful of known actions: use Menu or Dropdown Menu.
+- Running the commands of an app from the keyboard: use Command.
 - Filtering one list of one kind of thing: a plain input does it. The layers are the point here.
 
 ```bash
@@ -17094,7 +17095,7 @@ export default function Demo() {
 | `disabled` | `boolean` | `false` | It is text and nothing more: no pencil, and a press does nothing. |
 | `label` | `string` | `'Text'` | What the text is, for a screen reader in the field: `Board name`. |
 | `editLabel` | `string` | `'Edit'` | The pencil's name, read out before the text. |
-| `savingLabel` | `string` | `'Saving'` | What a screen reader says while it is being saved. |
+| `pendingLabel` | `string` | `'Saving'` | What a screen reader says while it is being saved. |
 | `errorLabel` | `string \| (error) => string` | `'Could not save'` | The message when saving fails, or a function that makes one from what `onSave` threw. |
 | `className` | `string` | — | On the element: its font, its size, its colour, its width. |
 | `…` | `HTML` | — | Every other native prop goes to the element. |
@@ -17159,7 +17160,7 @@ export default function Demo() {
 
 - A rough value out of a range, where the exact figure matters less: use Slider.
 - Digits that are not an amount (a card, a postcode, a code): use Input with `inputMode="numeric"`.
-- A date or a time: use Date Reel.
+- A date or a time: use Date Picker or Time Picker.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
@@ -17355,7 +17356,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="Your password is changed." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Saving" sentLabel="Saved" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Saving" successLabel="Saved" className="ms-auto">
           Save
         </GlassFormSubmit>
       </div>
@@ -17379,7 +17380,7 @@ Each of the `rules` is ticked as it is met. A password that breaks one is not se
 | `rules` | `{ label: string; test: RegExp \| ((password: string) => boolean) }[]` | — | What a password must have, as a list that is ticked while it is written. One that breaks a rule is not sent. |
 | `metLabel` | `string` | `'met'` | What a screen reader says after a rule that is met. |
 | `unmetLabel` | `string` | `'not met'` | And after one that is not. |
-| `showLabel` | `string` | `'Show password'` | The eye's accessible name. That it is pressed says the rest. |
+| `toggleLabel` | `string` | `'Show password'` | The eye's accessible name. That it is pressed says the rest. |
 | `capsLockLabel` | `string` | `'Caps Lock is on'` | What the field says while Caps Lock is on; in a narrow field only its mark is seen. |
 | `value / defaultValue / onValueChange` | `UI SDK Password Input` | — | The password, for a controlled field, or the one it starts with; and the change, with its reason. |
 | `visible / defaultVisible / onVisibleChange` | `boolean` | — | Whether it is shown: yours to control, or as it starts; and the change, with its reason (`toggle-press`, `form-submit`…). |
@@ -17505,7 +17506,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="The guide will be called." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Saving" sentLabel="Saved" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Saving" successLabel="Saved" className="ms-auto">
           Save
         </GlassFormSubmit>
       </div>
@@ -17665,7 +17666,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="The door is open." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Opening" sentLabel="Open" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Opening" successLabel="Open" className="ms-auto">
           Open
         </GlassFormSubmit>
       </div>
@@ -17814,7 +17815,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="They are invited." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Inviting" sentLabel="Invited" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Inviting" successLabel="Invited" className="ms-auto">
           Invite
         </GlassFormSubmit>
       </div>
@@ -18446,7 +18447,7 @@ GlassEmojiPanel is the same pane, always open in the page. To put the picker on 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `onEmojiSelect` | `(emoji: string, { name }) => void` | — | Called with the emoji that was taken, in the chosen skin tone, and its English name. |
-| `tone / defaultTone / onToneChange` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | `0` | The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first. |
+| `skinTone / defaultSkinTone / onSkinToneChange` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | `0` | The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first. |
 | `storageKey` | `string \| null` | `'glass-emoji'` | Where the browser keeps what was taken and the skin tone; pickers with the same one share them. |
 | `frequent` | `string[]` | — | What stands first until enough has been taken. |
 | `labels` | `Partial<GlassEmojiLabels>` | — | Every word it brings itself, for a page in another language. The names and search words of the emoji are English. |
@@ -19194,6 +19195,7 @@ export default function Demo() {
 
 - A little more about one control: use Popover, which comes out of its button and leaves the page usable.
 - A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.
+- A small question that belongs to one button, a row to delete: use Popconfirm.
 - News that asks nothing of the visitor (saved, copied): do not take the page away for it.
 - Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.
 
@@ -19788,7 +19790,7 @@ export default function Demo() {
 | `GlassLightbox maxZoom` | `number` | `4` | How far it zooms in: 1 is the whole picture on the screen. |
 | `GlassLightbox dim` | `number` | `0.72` | How dark the page goes (0–1). White words stand on it: keep it over 0.6. |
 | `GlassLightbox label` | `string` | `'Pictures'` | What a screen reader says for the whole of it. |
-| `GlassLightbox counterLabel` | `(position: number, count: number) => string` | — | Which one of them it is, shown at the top and read out. Default `2 of 6`. |
+| `GlassLightbox countLabel` | `(position: number, count: number) => string` | — | Which one of them it is, shown at the top and read out. Default `2 of 6`. |
 | `GlassLightbox closeLabel / previousLabel / nextLabel` | `string` | `'Close' / 'Previous' / 'Next'` | The names of the buttons, in the page's language. |
 | `GlassLightbox loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While a large picture is on its way, and in place of one that cannot be shown. |
 | `GlassLightbox className` | `string` | — | On what opens over the page. |
@@ -23244,8 +23246,8 @@ export default function Demo() {
 
 **Not for**
 
-- A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK's Date Input.
-- Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.
+- A date people know by heart (a birthday) or one far off: typing it is quicker. Use Date Picker.
+- Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not. Use Calendar.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-reel.json
