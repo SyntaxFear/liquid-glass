@@ -842,8 +842,11 @@ export function GlassLayer({
         answered = answering
         if (still) {
           press.x = growX.x = growY.x = press.v = growX.v = growY.v = 0
+          const stood = drop.x
           drop.x = hasDroplet && dropletRef.current === 'apart' ? 1 : 0
           drop.v = 0
+          // (No spring runs that would have it drawn: the droplet is found only as the first picture is made.)
+          if (drop.x !== stood) view.dirty = true
           for (const b of budSprings) {
             b.x = drop.x
             b.v = 0
