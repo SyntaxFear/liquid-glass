@@ -1969,9 +1969,9 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
         rows: [
           { name: 'GlassSidebarProvider open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is open: yours to keep, or what it starts with when this browser remembers nothing.', 'Açık olup olmadığı: sen yönetirsin ya da bu tarayıcı bir şey hatırlamıyorken başlangıcını verirsin.') },
           { name: 'GlassSidebarProvider onOpenChange', type: '(open: boolean) => void', description: t('Runs when it folds and unfolds.', 'Katlanınca ve açılınca çalışır.') },
-          { name: 'GlassSidebarProvider storageKey', type: 'string | null', default: "'glass-sidebar'", description: t('The name it is remembered under in this browser. `null` remembers nothing.', 'Bu tarayıcıda hangi adla hatırlandığı. `null` hiçbir şey hatırlamaz.') },
+          { name: 'GlassSidebarProvider storageKey', type: 'string | null', default: "'glass-sidebar'", description: t('The name it is remembered under in this browser. `null` remembers nothing, and where `open` is yours nothing is read.', 'Bu tarayıcıda hangi adla hatırlandığı. `null` hiçbir şey hatırlamaz; `open` sendeyse hiçbir şey okunmaz.') },
           { name: 'GlassSidebarProvider shortcut', type: 'string | null', default: "'mod+b'", description: t('The keys that fold it. Not in a text that is being edited, where ⌘B is bold.', 'Onu katlayan tuşlar. Düzenlenen bir metinde çalışmaz; orada ⌘B kalındır.') },
-          { name: 'side', type: "'start' | 'end'", default: "'start'", description: t('The side of the page it stands on, and its sheet comes from.', 'Sayfanın durduğu ve panelinin geldiği yanı.') },
+          { name: 'side', type: "'start' | 'end'", default: "'start'", description: t('The side of the page it stands on, and its sheet comes from. Two sidebars on one page want a provider each.', 'Sayfanın durduğu ve panelinin geldiği yanı. Bir sayfadaki iki kenar çubuğunun her biri kendi provider\'ını ister.') },
           { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('A panel of the page, or a pane that floats 12 px from the edges.', 'Sayfanın bir paneli ya da kenarlardan 12 px uzakta yüzen bir cam.') },
           { name: 'label', type: 'string', default: "'Sidebar'", description: t('What a screen reader calls the sheet on a phone.', 'Ekran okuyucunun telefondaki panele verdiği ad.') },
           { name: 'className', type: 'string', description: t('Its width open (`w-72`; 16rem by default).', 'Açıkkenki genişliği (`w-72`; varsayılan 16rem).') },
@@ -1987,7 +1987,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
           { name: 'GlassSidebarMenuButton / MenuSubButton asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a router\'s link). Its class and its handlers stay.', 'Onu kendi elemanına (bir router bağlantısına) koyar. Elemanın sınıfı ve olayları kalır.') },
           { name: 'GlassSidebarMenuBadge', type: 'span props', description: t('A count at the end of the row; a dot on the icon when the sidebar is folded.', 'Satırın sonunda bir sayı; kenar çubuğu katlıyken ikonun üstünde bir nokta.') },
           { name: 'GlassSidebarMenuSub / MenuSubItem / MenuSubButton', type: 'ul / li / a props', description: t('The links under an item, in line with its name.', 'Bir öğenin altındaki, adıyla aynı hizada duran bağlantılar.') },
-          { name: 'GlassSidebarTrigger label / asChild', type: 'string / boolean', default: "'Toggle sidebar' / false", description: t('The button that folds it and brings the sheet; or your own, a GlassButton.', 'Onu katlayan ve paneli getiren düğme; ya da kendi düğmen, bir GlassButton.') },
+          { name: 'GlassSidebarTrigger label / asChild', type: 'string / boolean', default: "'Toggle sidebar' / false", description: t('The button that folds it and brings the sheet; or your own, a GlassButton: its class and its `onClick` stay.', 'Onu katlayan ve paneli getiren düğme; ya da kendi düğmen, bir GlassButton: sınıfı ve `onClick`\'i kalır.') },
           { name: 'GlassSidebarRail label', type: 'string', default: "'Toggle sidebar'", description: t('The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last.', 'İç kenarı boyunca uzanan, basılan ya da sürüklenen şerit ve işaretçi üstünde durunca söylediği. En sona koy.') },
         ],
       },
@@ -2263,8 +2263,8 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
       {
         type: 'p',
         text: t(
-          'The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
-          '`article` içindeki h2 ve h3\'ler tarayıcıda bulunur, `id`\'si olmayana verilir ve değiştikçe izlenir. `from` bakılacak başka bir yer, `levels` başka başlıklardır. Liste sunucunun gönderdiği sayfada olsun istersen başlıkları kendin ver: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
+          'The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. What is `aria-hidden` in a heading (the `#` of a link to itself) is left out. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
+          '`article` içindeki h2 ve h3\'ler tarayıcıda bulunur, `id`\'si olmayana verilir ve değiştikçe izlenir. Başlığın içinde `aria-hidden` olan (kendine giden bağlantının `#` işareti) listeye girmez. `from` bakılacak başka bir yer, `levels` başka başlıklardır. Liste sunucunun gönderdiği sayfada olsun istersen başlıkları kendin ver: `items={[{ id: \'sea\', label: \'By the sea\', level: 3 }]}`.',
         ),
       },
       {

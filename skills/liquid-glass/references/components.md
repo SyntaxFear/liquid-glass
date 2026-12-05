@@ -1421,9 +1421,9 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | --- | --- | --- | --- |
 | `GlassSidebarProvider open / defaultOpen` | `boolean` | `true` | Whether it is open: yours to keep, or what it starts with when this browser remembers nothing. |
 | `GlassSidebarProvider onOpenChange` | `(open: boolean) => void` | — | Runs when it folds and unfolds. |
-| `GlassSidebarProvider storageKey` | `string \| null` | `'glass-sidebar'` | The name it is remembered under in this browser. `null` remembers nothing. |
+| `GlassSidebarProvider storageKey` | `string \| null` | `'glass-sidebar'` | The name it is remembered under in this browser. `null` remembers nothing, and where `open` is yours nothing is read. |
 | `GlassSidebarProvider shortcut` | `string \| null` | `'mod+b'` | The keys that fold it. Not in a text that is being edited, where ⌘B is bold. |
-| `side` | `'start' \| 'end'` | `'start'` | The side of the page it stands on, and its sheet comes from. |
+| `side` | `'start' \| 'end'` | `'start'` | The side of the page it stands on, and its sheet comes from. Two sidebars on one page want a provider each. |
 | `variant` | `'plain' \| 'glass'` | `'plain'` | A panel of the page, or a pane that floats 12 px from the edges. |
 | `label` | `string` | `'Sidebar'` | What a screen reader calls the sheet on a phone. |
 | `className` | `string` | — | Its width open (`w-72`; 16rem by default). |
@@ -1439,7 +1439,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarMenuButton / MenuSubButton asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its handlers stay. |
 | `GlassSidebarMenuBadge` | `span props` | — | A count at the end of the row; a dot on the icon when the sidebar is folded. |
 | `GlassSidebarMenuSub / MenuSubItem / MenuSubButton` | `ul / li / a props` | — | The links under an item, in line with its name. |
-| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The button that folds it and brings the sheet; or your own, a GlassButton. |
+| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The button that folds it and brings the sheet; or your own, a GlassButton: its class and its `onClick` stay. |
 | `GlassSidebarRail label` | `string` | `'Toggle sidebar'` | The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last. |
 
 ## Accessibility
@@ -1976,7 +1976,7 @@ import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-c
 </div>
 ```
 
-The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: 'sea', label: 'By the sea', level: 3 }]}`.
+The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. What is `aria-hidden` in a heading (the `#` of a link to itself) is left out. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: 'sea', label: 'By the sea', level: 3 }]}`.
 
 A press goes there smoothly, stops where the heading's `scroll-margin-top` says, puts the heading in the address and moves the focus to it. The heading that is being read is blue. Near the end of the page, where the last ones can no longer reach the top, they still take their turn. It follows a text that scrolls in a box of its own as well as the page.
 
