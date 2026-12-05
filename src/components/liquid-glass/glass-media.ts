@@ -129,12 +129,12 @@ function followTime(el: HTMLMediaElement, tell: (time: number) => void) {
   }
 }
 
-/** Where it is (seconds), as finely as `grain` says: a change smaller than that renders nothing. `held` keeps it as it is, while a hand is moving it. */
+/** Where it is (seconds), as finely as `grain` says: a change smaller than that renders nothing, unless it is another second on the clock. `held` keeps it as it is, while a hand is moving it. */
 export function useGlassMediaTime(ref: RefObject<HTMLMediaElement | null>, grain: { current: number }, held?: { current: boolean }) {
   const [time, setTime] = useState(0)
   useEffect(() => {
     const el = ref.current
-    if (el) return followTime(el, (now) => !held?.current && setTime((was) => (Math.abs(now - was) < grain.current && now > 0 ? was : now)))
+    if (el) return followTime(el, (now) => !held?.current && setTime((was) => (Math.abs(now - was) < grain.current && Math.floor(now) === Math.floor(was) && now > 0 ? was : now)))
   }, [ref, grain, held])
   return [time, setTime] as const
 }

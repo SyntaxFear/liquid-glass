@@ -202,14 +202,16 @@ type Take = {
   level: () => number
   /** How long it has been listening, or did (seconds). */
   length: () => number
+  /** It listens no more: its time was up, or the microphone has gone. */
+  over: () => boolean
   /** It listens no more, and keeps what it has. */
   stop: () => void
   send: () => Promise<GlassRecording>
   drop: () => void
 }
 
-/** One recording. `ear` is made at the press itself: a browser lets a sound be looked at only from there on. */
-function record(stream: MediaStream, ear: AudioContext, mimeType: string | undefined, words: ReturnType<typeof listen> | null): Take {
+/** One recording. `ear` is made at the press itself: a browser lets a sound be looked at only from there on. `onOver` runs once it listens no more. */
+function record(stream: MediaStream, ear: AudioContext, mimeType: string | undefined, words: ReturnType<typeof listen> | null, onOver: () => void): Take {
   const recorder = new MediaRecorder(stream, mimeType && MediaRecorder.isTypeSupported(mimeType) ? { mimeType } : undefined)
   const parts: Blob[] = []
   const began = performance.now()
@@ -224,6 +226,7 @@ function record(stream: MediaStream, ear: AudioContext, mimeType: string | undef
     recorder.onstop = () => {
       ended ||= performance.now()
       close()
+      onOver()
       done(new Blob(parts, { type: recorder.mimeType || parts[0]?.type }))
     }
   })
@@ -248,6 +251,7 @@ function record(stream: MediaStream, ear: AudioContext, mimeType: string | undef
       return Math.min(1, Math.max(0, (20 * Math.log10(power || 1e-6) - QUIET) / (LOUD - QUIET)))
     },
     length,
+    over: () => ended > 0,
     stop,
     send: async () => {
       stop()
@@ -276,6 +280,8 @@ function Level({ take }: { take: Take | null }) {
     let since = 0
     let peak = 0
     const step = (dt: number) => {
+      // (What was heard stays there to be seen.)
+      if (take.over()) return false
       peak = Math.max(peak, take.level())
       since += dt * 1000
       for (; since >= BAR.every; since -= BAR.every) {
@@ -421,9 +427,21 @@ export function GlassVoiceInput({
   /** Every press is a turn: what comes late, for one that is over, is let go of. */
   const turn = useRef(0)
 
+  // While it is held: by whom, from where, and how far it has been slid.
+  const hold = useRef<{ id: number; x: number; at: number } | null>(null)
+  /** The click that ends a hold is no press of its own. */
+  const spent = useRef(false)
+  const [held, setHeld] = useState(false)
+  const [slid, setSlid] = useState(0)
+
+  /** It waits to be sent, and listens no more. */
+  const [over, setOver] = useState(false)
   const go = (next: Stage) => {
     setStage(next)
-    if (next !== 'idle' && next !== 'asking') setSeen({ stage: next, take: taken.current })
+    if (next === 'idle' || next === 'asking') return
+    setSeen({ stage: next, take: taken.current })
+    // (Escape is for whoever pressed it: Safari gives a button no focus for a press. Somebody who writes elsewhere by now goes on.)
+    if (document.activeElement?.contains(host.current)) main.current?.focus({ preventScroll: true })
   }
   const fail = (problem: GlassVoiceInputProblem) => {
     go(problem)
@@ -431,6 +449,7 @@ export function GlassVoiceInput({
   }
   const begin = async () => {
     const mine = ++turn.current
+    setOver(false)
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined' || typeof AudioContext === 'undefined') return fail('unsupported')
     hush()
     const ear = new AudioContext()
@@ -451,7 +470,7 @@ export function GlassVoiceInput({
     void ear.resume()
     const hears = transcribe ? listen(lang ?? (document.documentElement.lang || navigator.language), (said, final) => mine === turn.current && latest.current.onTranscript?.(said, final)) : null
     try {
-      taken.current = record(stream, ear, mimeType, hears)
+      taken.current = record(stream, ear, mimeType, hears, () => mine === turn.current && taken.current && setOver(true))
     } catch {
       hears?.drop()
       drop()
@@ -469,6 +488,9 @@ export function GlassVoiceInput({
   }
   const cancel = () => {
     turn.current++
+    hold.current = null
+    setHeld(false)
+    setSlid(0)
     const take = taken.current
     taken.current = null
     take?.drop()
@@ -513,16 +535,10 @@ export function GlassVoiceInput({
   }, [stage])
   useSwell(host, open, tall, () => setSeen(null))
 
-  // ── Held ──
-  const hold = useRef<{ id: number; x: number; at: number } | null>(null)
-  /** The click that ends a hold is no press of its own. */
-  const spent = useRef(false)
-  const [held, setHeld] = useState(false)
-  const [slid, setSlid] = useState(0)
   const armed = held && stage === 'on' && slid >= AWAY
   const onDown = (event: PointerEvent<HTMLButtonElement>) => {
     spent.current = false
-    if (mode !== 'hold' || event.button || stage === 'on' || stage === 'asking') return
+    if (mode !== 'hold' || event.button || stage === 'on' || stage === 'asking' || event.currentTarget.matches(':disabled')) return
     event.currentTarget.setPointerCapture(event.pointerId)
     hold.current = { id: event.pointerId, x: event.clientX, at: performance.now() }
     spent.current = true
@@ -574,7 +590,7 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none aria-disabled:opacity-40 ${row} ${text} ${BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >
@@ -597,7 +613,7 @@ export function GlassVoiceInput({
               <>
                 <Level take={take} />
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <span aria-hidden className={`size-2 rounded-full motion-safe:animate-pulse ${TONE.red.solid}`} />
+                  <span aria-hidden className={`size-2 rounded-full ${over ? 'bg-current opacity-40' : `motion-safe:animate-pulse ${TONE.red.solid}`}`} />
                   <Elapsed take={take} most={maxDuration} onMost={() => take?.stop()} />
                 </span>
               </>
@@ -626,7 +642,8 @@ export function GlassVoiceInput({
         style={{ width: tall, height: tall, translate: slid ? `calc(${-slid}px * var(--way, 1))` : undefined }}
       >
         <span aria-hidden className={`absolute inset-1 rounded-full transition-[opacity,scale,background-color] ${armed ? 'bg-[#ff383c]' : TONE.blue.solid} ${on ? 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]' : 'scale-60 opacity-0 duration-150 motion-reduce:scale-100'}`} />
-        <span className={`relative grid place-items-center transition-colors duration-150 ${on ? 'text-white' : ''}`}>
+        {/* (Changed under the pointer as it is pressed, the mark would keep the button from getting the focus.) */}
+        <span className={`pointer-events-none relative grid place-items-center transition-colors duration-150 ${on ? 'text-white' : ''}`}>
           <GlassSwap>
             {slow ? (
               <GlassSpinner key="busy" size="sm" label="" />
@@ -641,7 +658,7 @@ export function GlassVoiceInput({
         </span>
       </button>
       <span role="status" className="sr-only">
-        {on ? words.recording : ''}
+        {on && !over ? words.recording : ''}
       </span>
     </div>
   )

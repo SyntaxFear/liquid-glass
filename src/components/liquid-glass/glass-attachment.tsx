@@ -173,6 +173,8 @@ export function GlassAttachment({
   const box = `${has('size|h') ? '' : high} ${has('size|w') ? '' : wide} ${has('max-w') ? '' : 'max-w-full'}`
 
   const uploading = status === 'uploading'
+  // (Of a file whose length is not known a share is not a number.)
+  const share = progress !== undefined && Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : undefined
   // (The ring takes the place of a mark, and lies over a picture.)
   const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
   const face = tile ? (
@@ -184,7 +186,7 @@ export function GlassAttachment({
     <>
       <span className="relative shrink-0">
         {thumb}
-        {!failed && <Ring uploading={uploading} progress={progress} label={`${uploadingLabel} ${file.name}`} round={s.thumb} />}
+        {!failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={s.thumb} />}
       </span>
       <span className="block min-w-0 flex-1 text-start">
         <GlassFileName name={file.name} className={`font-medium ${s.name}`} />
@@ -199,7 +201,7 @@ export function GlassAttachment({
           </span>
         ) : (
           <span className={`block truncate tabular-nums opacity-70 ${s.second}`}>
-            <bdi>{uploading && progress !== undefined ? new Intl.NumberFormat(locale, { style: 'percent' }).format(progress) : [ending.toUpperCase(), file.size !== undefined && formatFileSize(file.size, locale)].filter(Boolean).join(' · ')}</bdi>
+            <bdi>{uploading && share !== undefined ? new Intl.NumberFormat(locale, { style: 'percent' }).format(share) : [ending.toUpperCase(), file.size !== undefined && formatFileSize(file.size, locale)].filter(Boolean).join(' · ')}</bdi>
           </span>
         )}
       </span>
@@ -241,7 +243,7 @@ export function GlassAttachment({
           {face}
         </span>
       )}
-      {tile && !failed && <Ring uploading={uploading} progress={progress} label={`${uploadingLabel} ${file.name}`} round={round} />}
+      {tile && !failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={round} />}
       {failed && tile && (
         <span className={`absolute inset-0 grid place-items-center bg-white/75 inset-ring-2 inset-ring-[#ff383c] dark:bg-[#1c1d20]/75 dark:inset-ring-[#ff4245] ${round}`}>
           {onRetry ? (
