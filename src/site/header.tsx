@@ -14,7 +14,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { CATALOG, PAGES, SOON, VERSION } from '@/docs/content'
+import { CATALOG, KINDS, SOON, START, VERSION, type NavPage } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
 import { GitHubMark, Rivets, VersionTag, Wordmark, column } from './chrome'
@@ -110,11 +110,10 @@ const item = 'group flex rounded-lg transition-colors duration-100 hover:bg-mute
 
 function DocsPanel({ locale }: { locale: Locale }) {
   const t = UI[locale]
-  const start = PAGES.filter((p) => p.group === 'start')
   return (
     <div className="flex w-[min(520px,calc(100vw-2rem))] flex-col gap-1 p-2">
       <ul className="flex flex-col gap-0.5">
-        {start.map((p) => (
+        {START.pages.map((p) => (
           <li key={p.slug}>
             <NavigationMenuLink asChild>
               <DocLink page={p} locale={locale} className={`${item} flex-col gap-1 px-3 py-2.5`}>
@@ -234,10 +233,10 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
           style={{ translate: `${hl?.x ?? 0}px 0`, width: hl?.w ?? 0, opacity: shown ? 1 : 0 }}
         />
         {trigger('docs', t.docs)}
-        {/* A link, not a menu: the set has outgrown a panel. It opens the docs index, whose grid shows them all. */}
+        {/* A link, not a menu: the set has outgrown a panel. It opens the page that shows them all. */}
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
-            <Link to="/{-$locale}/docs" params={p} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
+            <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: 'components' }} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
               {t.components}
             </Link>
           </NavigationMenuLink>
@@ -277,6 +276,7 @@ function MobileMenu({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false)
   const p = { locale: localeParam(locale) }
   const closeRef = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
 
   // The sheet exists below the dock's breakpoint only; widening the window closes it.
   useEffect(() => {
@@ -294,6 +294,13 @@ function MobileMenu({ locale }: { locale: Locale }) {
       {node}
     </SheetClose>
   )
+  const link = (x: NavPage) =>
+    close(
+      <DocLink page={x} locale={locale} className={row}>
+        {x.title[locale]}
+      </DocLink>,
+      x.slug,
+    )
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -306,10 +313,14 @@ function MobileMenu({ locale }: { locale: Locale }) {
         side="top"
         overlay={false}
         aria-describedby={undefined}
-        // Focus lands on the close button, where the menu button was.
+        // Focus lands on the close button, where the menu button was. The list is many screens long:
+        // it opens at the page one is on, when that is not on its first screen.
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           closeRef.current?.focus()
+          const nav = list.current
+          const at = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+          if (nav && at && at.offsetTop + at.offsetHeight > nav.clientHeight) nav.scrollTop = at.offsetTop - (nav.clientHeight - at.offsetHeight) / 2
         }}
         className="bottom-0 border-b-0 md:hidden"
       >
@@ -336,18 +347,11 @@ function MobileMenu({ locale }: { locale: Locale }) {
             </div>
           </div>
         </div>
-        <div className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-10`}>
+        <div ref={list} className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-10`}>
           <nav aria-label={t.nav.primary} className="flex flex-col gap-7">
             <div className="flex flex-col">
               <p className={group}>{t.nav.docs}</p>
-              {PAGES.filter((x) => x.group === 'start').map((x) =>
-                close(
-                  <DocLink page={x} locale={locale} className={row}>
-                    {x.title[locale]}
-                  </DocLink>,
-                  x.slug,
-                ),
-              )}
+              {START.pages.map(link)}
               {close(
                 <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={row}>
                   {t.changelog.title}
@@ -360,23 +364,19 @@ function MobileMenu({ locale }: { locale: Locale }) {
                 </Link>,
               )}
             </div>
-            <div className="flex flex-col">
-              <p className={group}>{t.nav.components}</p>
-              {CATALOG.map((x) =>
-                close(
-                  <DocLink page={x} locale={locale} className={row}>
-                    {x.title[locale]}
-                  </DocLink>,
-                  x.slug,
-                ),
-              )}
-              {SOON.map((x) => (
-                <p key={x.slug} className="flex h-11 items-center justify-between gap-3 px-3 text-body text-faint">
-                  {x.title[locale]}
-                  <span className="text-caption">{t.docs.soon}</span>
-                </p>
-              ))}
-            </div>
+            {KINDS.map((k, i) => (
+              <div key={k.id} className="flex flex-col">
+                <p className={group}>{k.title[locale]}</p>
+                {k.pages.map(link)}
+                {i === KINDS.length - 1 &&
+                  SOON.map((x) => (
+                    <p key={x.slug} className="flex h-11 items-center justify-between gap-3 px-3 text-body text-faint">
+                      {x.title[locale]}
+                      <span className="text-caption">{t.docs.soon}</span>
+                    </p>
+                  ))}
+              </div>
+            ))}
           </nav>
         </div>
       </SheetContent>
@@ -392,7 +392,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const home = /^\/(tr\/?)?$/.test(path)
   const section = /\/docs\/ai\/?$/.test(path)
     ? 'ai'
-    : CATALOG.some((x) => path.replace(/\/$/, '').endsWith(`/docs/${x.slug}`))
+    : [{ slug: 'components' }, ...CATALOG].some((x) => path.replace(/\/$/, '').endsWith(`/docs/${x.slug}`))
       ? 'components'
       : path.includes('/docs')
         ? 'docs'

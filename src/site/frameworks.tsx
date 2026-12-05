@@ -1,4 +1,4 @@
-import { FRAMEWORKS } from '@/docs/content'
+import { FRAMEWORKS } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
 import { Rivets } from './chrome'
