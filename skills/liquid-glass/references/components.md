@@ -3383,6 +3383,417 @@ Short answers stand side by side with `direction="horizontal"`. `color` is the c
 
 Source: https://liquidglass.onemorethink.dev/docs/radio-group
 
+# GlassField
+
+> The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press Continue with the fields empty: each one that is wrong shakes and says so under itself, and
+// what is below makes room. Put it right and the message goes. The label, the hint and the message
+// are tied to the input: a press on the label puts the caret in it.
+// Behind them, only the Press demo's fine grid on the page's own colour: plain DOM, every cell
+// draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [saved, setSaved] = useState(false)
+  return (
+    <div className="relative isolate flex min-h-[26rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <form
+        className="flex w-full max-w-lg flex-col gap-5"
+        onInput={() => setSaved(false)}
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSaved(true)
+        }}
+      >
+        <GlassFieldRow>
+          <GlassField name="first">
+            <GlassFieldLabel>First name</GlassFieldLabel>
+            <GlassInput required autoComplete="given-name" clearable={false} className="w-full" />
+            <GlassFieldError match="valueMissing">Enter your first name.</GlassFieldError>
+          </GlassField>
+          <GlassField name="middle">
+            <GlassFieldLabel optional="Optional">Middle name</GlassFieldLabel>
+            <GlassInput autoComplete="additional-name" clearable={false} className="w-full" />
+          </GlassField>
+        </GlassFieldRow>
+        <GlassField name="email">
+          <GlassFieldLabel>Email</GlassFieldLabel>
+          <GlassInput type="email" required autoComplete="email" placeholder="you@example.com" className="w-full" clearLabel="Clear email" />
+          <GlassFieldHint>The boarding pass goes here.</GlassFieldHint>
+          <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+          <GlassFieldError match="typeMismatch">Enter a whole email address.</GlassFieldError>
+        </GlassField>
+        <GlassButton type="submit" material="tinted" className="self-end bg-[#0088ff] text-white dark:bg-[#0091ff]">
+          {saved ? 'Saved' : 'Continue'}
+        </GlassButton>
+      </form>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A label, a hint or an error for any control of the kit, or for an input of your own.
+- A row of settings: the words at the start, a Switch or a Select at the end.
+- Several fields under one name (`GlassFieldset`), or two side by side (`GlassFieldRow`).
+
+**Not for**
+
+- Sending the values, waiting for the answer and showing what the server said: put the fields in a Form.
+- A few words about a button: use Tooltip.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
+> The behaviour (which control the field is for, the ids, the ARIA, the browser's own checks and when a message shows) comes from UI SDK's Field, so Field needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+<GlassField name="email">
+  <GlassFieldLabel>Email</GlassFieldLabel>
+  <GlassInput type="email" required className="w-full" />
+  <GlassFieldHint>The boarding pass goes here.</GlassFieldHint>
+  <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+  <GlassFieldError match="typeMismatch">Enter a whole email address.</GlassFieldError>
+</GlassField>
+```
+
+The field finds the control in it by itself: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider or a plain `<input>`. Over a field of glass the words line up with the text in it; over a control with no body they begin where it does. The message is `GlassInputError`'s pill, with its motion, but here it stays until the value is right, and what is below moves down for it, so in a long form every message can be read.
+
+## Examples
+
+### Rows of settings
+
+```tsx
+import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+
+const people = [
+  { value: 'everyone', label: 'Everyone' },
+  { value: 'admins', label: 'Admins' },
+  { value: 'nobody', label: 'Nobody' },
+]
+
+// Rows of settings: the words at the start, the control at the end. A press on a label flips its
+// switch or goes to its list. The panel is plain: what is read is not glass, what is touched is.
+export default function Demo() {
+  return (
+    <div className="w-full max-w-md divide-y divide-black/10 rounded-[20px] border border-black/10 bg-white px-5 dark:divide-white/15 dark:border-white/15 dark:bg-neutral-900">
+      <GlassField orientation="horizontal" name="summary" className="py-4">
+        <GlassFieldLabel>Weekly summary</GlassFieldLabel>
+        <GlassFieldHint>Every Monday, at nine</GlassFieldHint>
+        <Switch label="" checked />
+      </GlassField>
+      <GlassField orientation="horizontal" name="mentions" className="py-4">
+        <GlassFieldLabel>Mentions</GlassFieldLabel>
+        <GlassFieldHint>When someone writes your name</GlassFieldHint>
+        <Switch label="" checked={false} />
+      </GlassField>
+      <GlassField orientation="horizontal" name="invite" className="py-4">
+        <GlassFieldLabel>Who can invite</GlassFieldLabel>
+        <GlassSelect label="Who can invite" options={people} defaultValue="admins" className="w-36!" />
+      </GlassField>
+      <GlassField orientation="horizontal" name="digest" disabled className="py-4">
+        <GlassFieldLabel>Digest by post</GlassFieldLabel>
+        <GlassFieldHint>Not where you live yet</GlassFieldHint>
+        <Switch label="" checked={false} disabled />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+`orientation="horizontal"` puts the label and the hint at the start and the control at the end, level with each other.
+
+### A group under one name
+
+```tsx
+import { GlassField, GlassFieldHint, GlassFieldLabel, GlassFieldset, GlassFieldsetLegend } from '@/components/liquid-glass/glass-field'
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
+import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+
+const speeds = [
+  { value: 'day', label: 'Tomorrow, before noon' },
+  { value: 'week', label: 'This week' },
+]
+
+// One group under one name, with a hint of its own. The kit's controls bring their labels
+// themselves; in a field they leave the name to it (`label={null}`, `label=""`).
+export default function Demo() {
+  return (
+    <GlassFieldset className="max-w-sm">
+      <GlassFieldsetLegend>Delivery</GlassFieldsetLegend>
+      <GlassFieldHint>To 14 Rua da Prata, Lisbon</GlassFieldHint>
+      <GlassField name="speed">
+        <GlassFieldLabel>Speed</GlassFieldLabel>
+        <RadioGroup label={null} direction="horizontal" options={speeds} />
+      </GlassField>
+      <GlassField name="tip">
+        <GlassFieldLabel optional="Optional">Tip for the driver, in euros</GlassFieldLabel>
+        <RangeSlider label={null} value={2} max={10} />
+      </GlassField>
+      <GlassField name="neighbour">
+        <Checkbox label="Leave it with a neighbour" checked={false} />
+        <GlassFieldHint>Or we come back the next day.</GlassFieldHint>
+      </GlassField>
+    </GlassFieldset>
+  )
+}
+```
+
+A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassField name` | `string` | — | The name the control submits under, and the one a Form's messages find the field by. |
+| `GlassField orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | The label over the control, or the words at the start and the control at the end. |
+| `GlassField invalid` | `boolean` | — | Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser's checks show once a submit has failed. |
+| `GlassField disabled` | `boolean` | `false` | Turns the control off and dims the words. |
+| `GlassFieldLabel optional` | `ReactNode` | — | A quiet word after the label, for a field that may be left empty. Write it in the page's language. |
+| `GlassFieldError match` | `ValidityKey \| boolean` | — | When this message shows: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |
+| `GlassFieldError hideAfter` | `number` | `0` | How long the message stays (ms); `0` keeps it while the value is wrong. |
+| `GlassFieldError onShownChange` | `(shown: boolean) => void` | — | Called as the message comes in and as it starts to go. |
+| `GlassFieldset disabled` | `boolean` | `false` | Turns off every control in the group. |
+| `GlassFieldHint` | `p props` | — | Describes its field; right in a `GlassFieldset`, the group. |
+| `GlassFieldsetLegend` | `legend props` | — | The group's name. |
+| `GlassFieldRow` | `div props` | — | Fields side by side; two of them stand one under the other where the row is under 480 px. |
+| `className` | `string` | — | On any of the parts. A `w-*` of yours replaces the full width of the field, the fieldset and the row. |
+
+## Accessibility
+
+- The label names the control and a press on it goes there; the hint and the message describe it.
+- A failed check marks the control `aria-invalid` and moves the focus to the first one that is wrong. The pill is a picture of the message, hidden from screen readers; the message itself stays while the value is wrong.
+- A group is a native `<fieldset>` named by its legend.
+- With reduced motion the message fades in where it stands, its room is there at once and nothing shakes.
+
+Source: https://liquidglass.onemorethink.dev/docs/field
+
+# GlassForm
+
+> A form that knows what is wrong with it and says so once. It takes you to the first field that fails, waits while it is sent, and puts what the server answers under the field it is about.
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+/** The server: it takes a second, and knows one address already. */
+const join = async (email: string) => {
+  await new Promise((done) => setTimeout(done, 1200))
+  return email !== 'mina@example.com'
+}
+
+// Press Join with the fields empty: the caret goes to the first one that is wrong. Fill them in and
+// press it again: the fields wait while the button says so. With mina@example.com the answer comes
+// back under the field it is about.
+// Behind the form, only the Press demo's fine grid on the page's own colour: plain DOM, every cell
+// draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex min-h-[26rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassForm
+        className="max-w-80"
+        onSubmit={async ({ email }: { email: string }) => {
+          if (!(await join(email))) return { email: 'That address has an account.' }
+        }}
+      >
+        <GlassField name="name">
+          <GlassFieldLabel>Name</GlassFieldLabel>
+          <GlassInput required autoComplete="name" clearable={false} className="w-full" />
+          <GlassFieldError match="valueMissing">Enter your name.</GlassFieldError>
+        </GlassField>
+        <GlassField name="email">
+          <GlassFieldLabel>Email</GlassFieldLabel>
+          <GlassInput type="email" required autoComplete="email" placeholder="mina@example.com" clearable={false} className="w-full" />
+          <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+          <GlassFieldError match="typeMismatch">Enter a whole email address.</GlassFieldError>
+        </GlassField>
+        {/* The line beside its button: it comes and goes without moving anything. */}
+        <div className="flex items-center gap-4">
+          <GlassFormMessage sent="You are in. Look for our letter." className="ps-4" />
+          <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined" className="ms-auto">
+            Join
+          </GlassFormSubmit>
+        </div>
+      </GlassForm>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Several values sent together: signing up, booking, an address.
+- A server that can refuse a value (an address that is taken) after the browser has passed it.
+
+**Not for**
+
+- One action with nothing to fill in: use Action Button.
+- Settings that apply as they are changed: use Field in rows.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+```
+
+> The browser checks and collects the values; when a message shows and where the focus goes come from UI SDK's Field, so Form needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+
+<GlassForm
+  onSubmit={async ({ email }: { email: string }) => {
+    const answer = await join(email)
+    if (answer.taken) return { email: 'That address has an account.' }
+  }}
+>
+  <GlassField name="email">
+    <GlassFieldLabel>Email</GlassFieldLabel>
+    <GlassInput type="email" required className="w-full" />
+    <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+  </GlassField>
+  <GlassFormMessage sent="You are in." />
+  <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+</GlassForm>
+```
+
+`onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus; a new value takes its message away. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.
+
+## Examples
+
+### With a summary
+
+```tsx
+import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormMessage, GlassFormReset, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+
+const book = () => new Promise<void>((done) => setTimeout(done, 1200))
+
+// Press Book at once: with `summary` everything that is missing also stands over the fields, and
+// each line goes to its own. A line leaves as its field is put right. Reset puts the first values back.
+export default function Demo() {
+  return (
+    <GlassForm summary="Before we can book" className="max-w-lg" onSubmit={book}>
+      <GlassFieldRow>
+        <GlassField name="name">
+          <GlassFieldLabel>Name</GlassFieldLabel>
+          <GlassInput required autoComplete="name" clearable={false} className="w-full" />
+          <GlassFieldError match="valueMissing">Who is it for?</GlassFieldError>
+        </GlassField>
+        <GlassField name="phone">
+          <GlassFieldLabel>Phone</GlassFieldLabel>
+          <GlassInput required type="tel" autoComplete="tel" clearable={false} className="w-full" />
+          <GlassFieldError match="valueMissing">Which number can we call?</GlassFieldError>
+        </GlassField>
+      </GlassFieldRow>
+      <GlassField name="guests">
+        <GlassFieldLabel>Guests</GlassFieldLabel>
+        <GlassNumberInput defaultValue={2} min={1} max={8} />
+        <GlassFieldHint>More than eight? Call us.</GlassFieldHint>
+      </GlassField>
+      <GlassField name="note">
+        <GlassFieldLabel optional="Optional">Note</GlassFieldLabel>
+        <GlassTextarea rows={2} placeholder="A high chair, a birthday" className="w-full" />
+      </GlassField>
+      <div className="flex items-center gap-3">
+        <GlassFormMessage sent="Booked for Friday, at eight." className="ps-4" />
+        <GlassFormReset className="ms-auto" />
+        <GlassFormSubmit pendingLabel="Booking" sentLabel="Booked">
+          Book
+        </GlassFormSubmit>
+      </div>
+    </GlassForm>
+  )
+}
+```
+
+A long form can list everything that is wrong over its fields: give `summary` a heading. Each line goes to its field, and leaves as the field is put right.
+
+Reset puts the first values back in every native field, in Select and in Number Input. Switch, Checkbox, Radio Group and Slider hold their value themselves and keep it: give them a new `key` in `onReset`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassForm onSubmit` | `(values, event) => void \| { name: message } \| Promise` | — | Runs with the values once every check has passed. Left out, the form is the browser's own (`action`, `method`). |
+| `GlassForm onSubmitError` | `(error: unknown) => void` | — | Called with what `onSubmit` threw or rejected with, when that was not `{ name: message }`. |
+| `GlassForm summary` | `ReactNode` | — | A heading: with it, what is wrong is also listed over the fields. |
+| `GlassForm …` | `form props` | — | Every native form prop: `onReset`, `noValidate`, `autoComplete`, `className`… |
+| `GlassFormSubmit children` | `string` | `'Submit'` | What the button says at rest. |
+| `GlassFormSubmit pendingLabel` | `string` | `'Sending'` | What it says while the form is being sent. Write it in the page's language. |
+| `GlassFormSubmit sentLabel` | `string` | `'Sent'` | What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start. |
+| `GlassFormSubmit …` | `GlassButton props` | — | Tinted in Apple's blue by default; a `bg-*` of yours or `material="clear"` replaces it. |
+| `GlassFormReset` | `GlassButton props` | — | Puts the first values back. Off while the form is being sent. |
+| `GlassFormMessage sent` | `ReactNode` | — | The line once the form was sent. |
+| `GlassFormMessage failed` | `ReactNode` | `'Something went wrong. Try again.'` | The line when it could not be sent and nothing else says why. Write it in the page's language. |
+| `GlassFormMessage children` | `ReactNode` | — | A line of your own, in place of the form's. |
+| `GlassFormMessage tone` | `'red' \| 'green'` | `'red'` | The colour of your own line: red is read out at once, green when there is a pause. |
+
+## Accessibility
+
+- A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.
+- While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `sentLabel` are read out.
+- `GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.
+- With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.
+
+Source: https://liquidglass.onemorethink.dev/docs/form
+
 # Progress
 
 > A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.
@@ -5541,6 +5952,349 @@ Submit a form with a value that fails its check (`required`, `type="email"`, `pa
 - Without WebGL2 it is a plain frosted field with a clear button at its end.
 
 Source: https://liquidglass.onemorethink.dev/docs/input
+
+# GlassInputGroup
+
+> One field of Input's glass that holds an input and the controls that belong to it: a Copy button, a unit, a count. Around a textarea they stand in a bar under the text.
+
+```tsx
+import { useRef, useState } from 'react'
+
+import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, GlassInputGroupText } from '@/components/liquid-glass/glass-input-group'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press Copy: it lies in the field's own glass, and says Copied for a moment. A press on `https://`
+// puts the caret in the input, as a press on a label would.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain
+// DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [link, setLink] = useState('board.example/porto')
+  const [copied, setCopied] = useState(false)
+  const back = useRef(0)
+  const copy = () => {
+    void navigator.clipboard?.writeText(`https://${link}`).catch(() => {})
+    setCopied(true)
+    clearTimeout(back.current)
+    back.current = window.setTimeout(() => setCopied(false), 1600)
+  }
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassInputGroup size="lg" className="w-96 max-w-full">
+        <GlassInputGroupText>https://</GlassInputGroupText>
+        <GlassInputGroupInput aria-label="Link to the board" value={link} onValueChange={setLink} spellCheck={false} />
+        <GlassInputGroupButton onClick={copy}>{copied ? 'Copied' : 'Copy'}</GlassInputGroupButton>
+      </GlassInputGroup>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A button that acts on this one value: copy it, show it, make a new one.
+- A value with a unit or a currency that can be changed.
+- A box to write in with its tools and its count underneath.
+
+**Not for**
+
+- Fixed words or an icon beside the text, or only a clear button: use Input.
+- A number that is stepped up and down: use Number Input.
+- Buttons with no field among them: use Button Group.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input-group.json
+```
+
+> The behaviour (the native field, a press on a text that goes to it, the form and UI SDK's Field) comes from UI SDK's Input, so Input Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, GlassInputGroupText } from '@/components/liquid-glass/glass-input-group'
+
+<GlassInputGroup className="w-96">
+  <GlassInputGroupText>https://</GlassInputGroupText>
+  <GlassInputGroupInput aria-label="Link to the board" value={link} onValueChange={setLink} />
+  <GlassInputGroupButton onClick={copy}>{copied ? 'Copied' : 'Copy'}</GlassInputGroupButton>
+</GlassInputGroup>
+```
+
+Write what stands in it in reading order. The glass, the text, the sizes and the shake of a value that fails its check are Input's, so the two stand in one form as one material; wrap it in a `GlassField` for a label and errors. There is one body of glass however much it holds: a button in it is a soft capsule, 8 px less tall than the field and 4 px in, so its round end runs along the field's. Its label changes as every glass button's does.
+
+## Examples
+
+### A unit to choose
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput } from '@/components/liquid-glass/glass-input-group'
+
+const units = [
+  { short: 'kg', name: 'Kilograms' },
+  { short: 'lb', name: 'Pounds' },
+  { short: 'st', name: 'Stones' },
+]
+
+// Press the unit: the list swells out of the whole field, on a neck that stretches and snaps. The
+// GlassDropdownMenu goes around the group, and its trigger on the button.
+export default function Demo() {
+  const [unit, setUnit] = useState(units[0])
+  return (
+    <div className="flex h-72 w-64 max-w-full items-start">
+      <GlassField name="weight">
+        <GlassFieldLabel>Weight of the parcel</GlassFieldLabel>
+        <GlassDropdownMenu>
+          <GlassInputGroup size="lg" className="w-full">
+            <GlassInputGroupInput inputMode="decimal" defaultValue="4.2" />
+            <GlassDropdownMenuTrigger asChild>
+              <GlassInputGroupButton aria-label={`Unit: ${unit.name}`}>
+                {unit.short}
+                <HugeiconsIcon icon={ArrowDown01Icon} />
+              </GlassInputGroupButton>
+            </GlassDropdownMenuTrigger>
+          </GlassInputGroup>
+          <GlassDropdownMenuContent align="end">
+            {units.map((u) => (
+              <GlassDropdownMenuItem key={u.short} onSelect={() => setUnit(u)}>
+                {u.name}
+              </GlassDropdownMenuItem>
+            ))}
+          </GlassDropdownMenuContent>
+        </GlassDropdownMenu>
+      </GlassField>
+    </div>
+  )
+}
+```
+
+Put a `GlassDropdownMenu` around the group and its trigger on a button in it, as with a Button Group: the list swells out of the whole field, which holds still under the pointer.
+
+### A box with its bar
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Attachment01Icon, SmileIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupSeparator, GlassInputGroupText, GlassInputGroupTextarea } from '@/components/liquid-glass/glass-input-group'
+
+const MOST = 140
+
+// Write a few lines: the glass grows with them and the bar goes down with its edge. What comes after
+// the text stands in that bar, and `ms-auto` sends the rest of it to the end.
+export default function Demo() {
+  const [text, setText] = useState('')
+  return (
+    <GlassInputGroup className="w-96 max-w-full">
+      <GlassInputGroupTextarea aria-label="Update for the team" placeholder="What changed today?" maxLength={MOST} value={text} onValueChange={setText} />
+      <GlassInputGroupButton aria-label="Attach a file" className="px-0">
+        <HugeiconsIcon icon={Attachment01Icon} />
+      </GlassInputGroupButton>
+      <GlassInputGroupButton aria-label="Add an emoji" className="px-0">
+        <HugeiconsIcon icon={SmileIcon} />
+      </GlassInputGroupButton>
+      <GlassInputGroupText className="ms-auto">{MOST - text.length} left</GlassInputGroupText>
+      <GlassInputGroupSeparator />
+      <GlassInputGroupButton disabled={!text.trim()} onClick={() => setText('')}>
+        Post
+      </GlassInputGroupButton>
+    </GlassInputGroup>
+  )
+}
+```
+
+With `GlassInputGroupTextarea` in place of the input, what comes after it stands in a bar under the text, and the glass grows with the lines. `ms-auto` on one of them sends it, and what follows, to the end.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassInputGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. What is in it follows. |
+| `GlassInputGroup disabled` | `boolean` | `false` | Turns off the input and every button in it. |
+| `GlassInputGroup shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
+| `GlassInputGroup material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
+| `GlassInputGroup surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. Under a menu, the menu's own `surface` does. |
+| `GlassInputGroup className` | `string` | — | On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`. |
+| `GlassInputGroupInput …` | `UI SDK Input` | — | Every native input prop, and `value`, `defaultValue`, `onValueChange` and `controller` (from `createInputController()`). |
+| `GlassInputGroupTextarea rows` | `number` | `2` | The lines it has room for while empty. |
+| `GlassInputGroupTextarea maxRows` | `number` | `8` | The lines it grows to; past them the text scrolls. |
+| `GlassInputGroupTextarea …` | `UI SDK Textarea` | — | Every native textarea prop, and `submitShortcut` and `onSubmit` as on Textarea. |
+| `GlassInputGroupButton asChild` | `boolean` | `false` | Puts the button on your own element (a router link) instead of a `<button>`. |
+| `GlassInputGroupButton className` | `string` | — | `px-0` makes it a disc, for an icon; give it an `aria-label` then. |
+| `GlassInputGroupText` | `span props` | — | What is only read: `https://`, a unit, a count, a shortcut. A press on it goes to the input. |
+| `GlassInputGroupSeparator` | `className` | — | A hairline between two of them. |
+
+## Accessibility
+
+- A native input or textarea, named by its Field's label or an `aria-label`; each button is a stop of its own after it, in reading order.
+- A button that is only an icon needs an `aria-label`. It can be pressed over the whole height of the field.
+- A failed check marks the input `aria-invalid` and moves the focus to it.
+- With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.
+
+Source: https://liquidglass.onemorethink.dev/docs/input-group
+
+# GlassNumberInput
+
+> A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press plus or minus, or hold one: the figure rolls the way it goes. At 1 and at 12 the field gives a
+// small nudge and stops. Press the figure to write another; the arrow keys and the wheel step it too.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain
+// DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassField name="guests" className="w-48">
+        <GlassFieldLabel>Guests</GlassFieldLabel>
+        <GlassNumberInput size="lg" defaultValue={9} min={1} max={12} decrementLabel="One guest fewer" incrementLabel="One guest more" />
+      </GlassField>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A small amount that is mostly changed by one or two: guests, copies, a quantity.
+- An exact figure with a unit, a currency or a percent.
+
+**Not for**
+
+- A rough value out of a range, where the exact figure matters less: use Slider.
+- Digits that are not an amount (a card, a postcode, a code): use Input with `inputMode="numeric"`.
+- A date or a time: use Date Reel.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
+```
+
+> The behaviour (reading and writing numbers in the page's language, the steps, the holding, the keys, the wheel and what the form gets) comes from UI SDK's Number Input, so Number Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+
+<GlassField name="guests">
+  <GlassFieldLabel>Guests</GlassFieldLabel>
+  <GlassNumberInput defaultValue={2} min={1} max={12} />
+</GlassField>
+```
+
+Press a button, or hold it and the number runs until you let go or the range ends. The figure is Slider's counter: its drums turn the way the value went, and a new step catches them where they are. Press the figure, or reach it with Tab, and it is a plain field with a caret; leave it, and what was written is read, put on a step and between `min` and `max`. A step past either end gives the field a small nudge, Input's shake at half its width, once for each press.
+
+## Examples
+
+### Formats, and chevrons at the end
+
+```tsx
+import { GlassField, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+
+// The number is written as the page's language writes it, and read back the same way: type 1,300 or
+// 1300. The form gets 1300. `stacked` puts both buttons at the end, for a column of figures.
+export default function Demo() {
+  return (
+    <GlassFieldRow className="max-w-lg">
+      <GlassField name="budget">
+        <GlassFieldLabel>Budget</GlassFieldLabel>
+        <GlassNumberInput className="w-full" defaultValue={1250} min={0} step={50} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} />
+      </GlassField>
+      <GlassField name="discount">
+        <GlassFieldLabel>Discount</GlassFieldLabel>
+        <GlassNumberInput className="w-full" defaultValue={0.15} min={0} max={1} step={0.05} format={{ style: 'percent' }} />
+      </GlassField>
+      <GlassField name="weight">
+        <GlassFieldLabel>Weight</GlassFieldLabel>
+        <GlassNumberInput className="w-full" layout="stacked" defaultValue={72.5} min={0} step={0.5} format={{ style: 'unit', unit: 'kilogram' }} />
+      </GlassField>
+      <GlassField name="seat">
+        <GlassFieldLabel>Seat height</GlassFieldLabel>
+        <GlassNumberInput className="w-full" layout="stacked" defaultValue={46} min={38} max={58} format={{ style: 'unit', unit: 'centimeter' }} />
+      </GlassField>
+    </GlassFieldRow>
+  )
+}
+```
+
+`format` takes the options of `Intl.NumberFormat`: a currency, a unit, a percent (a fraction: 15% is `0.15`). Typing accepts the same format or the bare number, and the form gets the number as it is. `layout="stacked"` puts both buttons at the end, for a column of figures; on a phone the two wide buttons of `split` are easier to press.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / defaultValue / onValueChange` | `number \| null` | — | The number, `null` for an empty field: yours to control, or the one it starts with; and the change, with its reason (`increment-press`, `step-key`, `input-change`…). |
+| `onValueCommit` | `(value, details) => void` | — | Runs once an interaction has ended: a button or a key let go, a written number taken. For saving. |
+| `min / max` | `number` | — | The ends of the range. A written number past them is put back to the nearest. |
+| `step` | `number` | `1` | How far one step goes (0.01 for a percent). |
+| `largeStep` | `number` | `10 steps` | How far Page Up, Page Down and Shift with an arrow key or a button go. |
+| `smallStep` | `number` | `a tenth of a step` | How far Alt with an arrow key goes. |
+| `format` | `Intl.NumberFormatOptions` | — | How the number is written: `{ style: 'currency', currency: 'EUR' }`, a unit, a percent. |
+| `locale` | `string` | — | The language it is written in. Default: the page's. |
+| `wheel` | `boolean` | `true` | The wheel steps it, only while the field has the focus. |
+| `layout` | `'split' \| 'stacked'` | `'split'` | Minus and plus at the two ends, or two chevrons at the end. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. |
+| `decrementLabel` | `string` | `'Decrease'` | The minus's accessible name. Write it in the page's language. |
+| `incrementLabel` | `string` | `'Increase'` | The plus's accessible name. |
+| `name / form` | `string` | — | Submits the number as it is, `1234.5`, never as it is written. |
+| `disabled / readOnly / required` | `boolean` | `false` | As on a native input. |
+| `controller` | `NumberInputController` | — | From `createNumberInputController()`: reads, sets and steps it from anywhere. |
+| `material / surface / shake` | `GlassInputGroup props` | — | The glass, and the shake of a value that fails its check, as on Input Group. |
+| `className` | `string` | — | On the glass: its width (8, 10 or 12rem by `size`), its corners and, for tinted glass, its `bg-*`. |
+| `inputClassName` | `string` | — | On the native input inside. |
+| `…` | `input props` | — | Every other native input prop goes to the input: `placeholder`, `aria-label`, `autoFocus`… |
+
+## Accessibility
+
+- A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down by ten, Home and End go to the ends of the range.
+- The buttons are named, and out of the tab order: the keys do the same from the field. At an end the button says it is unavailable.
+- The drums are a picture of the number, hidden from screen readers; the field holds the number itself.
+- With reduced motion the new number is simply there and the field does not nudge; without WebGL2 it is a plain frosted field.
+
+Source: https://liquidglass.onemorethink.dev/docs/number-input
 
 # GlassTextarea
 

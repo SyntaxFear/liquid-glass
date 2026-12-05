@@ -60,6 +60,10 @@ One need, one component. They never overlap.
 | Tag | A state in a list, filters that can be on together, chosen things that can be taken off | `GlassChip` | `chip` |
 | Part | A line between two parts, between facts in a row, or "or" between two choices | `GlassSeparator` | `separator` |
 | Key | A shortcut or a key, beside what it does or in a line of text | `GlassKbd` | `kbd` |
+| Ask | A label, a hint or an error for any control, a row of settings, a group of fields under one name | `GlassField` | `field` |
+| Submit | A whole form: checks, a wait while it is sent, messages from the server under their fields | `GlassForm` | `form` |
+| Join | A field with something to press in it (copy, show, a unit), or a textarea with a bar of controls | `GlassInputGroup` | `input-group` |
+| Step | An amount changed by steps or typed: guests, a quantity, a price, a weight | `GlassNumberInput` | `number-input` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -113,6 +117,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassChip` | `glass-chip` | `tone`, `size`, `dot`, `icon` (or a `GlassAvatar`), `pressed` / `defaultPressed` / `onPressedChange` (filters), `onRemove`, `removeLabel`, `disabled`; `GlassChipGroup` (`size`, an `aria-label`) wraps them, moves the focus with the arrow keys and slides the rest when one goes |
 | `GlassSeparator` | `glass-separator` | `orientation`, `variant` (`plain`, `glass`), `inset`, `decorative`; its children are the word or the icon in the middle |
 | `GlassKbd` | `glass-kbd` | `keys` (`mod+shift+k`, as `useShortcut` takes them), `size` (`sm`, `md`), `listen`, `label`; children for one cap of your own |
+| `GlassField` | `glass-field` | `GlassFieldLabel` (`optional`), `GlassFieldHint`, `GlassFieldError` (`match`), `GlassFieldset` + `GlassFieldsetLegend`, `GlassFieldRow`; `name`, `orientation="horizontal"`, `invalid`, `disabled`. Inside it: `label=""` on Switch and Checkbox, `label={null}` on RadioGroup and RangeSlider |
+| `GlassForm` | `glass-form` | `onSubmit(values, event)` (a Promise keeps it pending; return or reject with `{ name: message }`), `onSubmitError`, `summary`; `GlassFormSubmit` (`pendingLabel`, `sentLabel`), `GlassFormReset`, `GlassFormMessage` (`sent`, `failed`) |
+| `GlassInputGroup` | `glass-input-group` | `GlassInputGroupInput`, `GlassInputGroupTextarea` (`rows`, `maxRows`), `GlassInputGroupText`, `GlassInputGroupButton` (`px-0` for an icon, `asChild`), `GlassInputGroupSeparator`; `size`, `disabled`, `shake`; inside a `GlassDropdownMenu` the list swells out of the field |
+| `GlassNumberInput` | `glass-number-input` | `value` / `defaultValue` / `onValueChange` (number or null), `min`, `max`, `step`, `format` (Intl options), `layout` (`split`, `stacked`), `size`, `decrementLabel`, `incrementLabel`, `name` |
 
 Every prop, with its default, is in `references/components.md`.
 
