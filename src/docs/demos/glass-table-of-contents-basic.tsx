@@ -14,6 +14,7 @@ const PARTS = [
 // The headings are found: `from` says where the text is. On a phone the same list is a pill that floats
 // over the text, says which part you are in, and opens into the list.
 export default function Demo() {
+  // kit-ok: a page, with the pill over its text
   return (
     <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20]">
       <div className="flex gap-8">
