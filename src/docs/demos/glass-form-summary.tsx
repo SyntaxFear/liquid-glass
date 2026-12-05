@@ -35,7 +35,7 @@ export default function Demo() {
       <div className="flex items-center gap-3">
         <GlassFormMessage sent="Booked for Friday, at eight." className="ps-4" />
         <GlassFormReset className="ms-auto" />
-        <GlassFormSubmit pendingLabel="Booking" sentLabel="Booked">
+        <GlassFormSubmit pendingLabel="Booking" successLabel="Booked">
           Book
         </GlassFormSubmit>
       </div>

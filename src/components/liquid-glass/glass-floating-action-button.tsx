@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, u
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassReveal, GlassSwap, followGlass } from './glass-layer'
-import { Glyph, SPRING, useValue } from './glass-parts'
+import { Glyph, SPRING, useScrolledDown, useValue } from './glass-parts'
 
 export type GlassFloatingAction = {
   /** Its word. */
@@ -89,44 +89,6 @@ const LIST: Record<Position, string> = { 'bottom-start': 'start-0 items-start', 
 const SLACK = { y: 256 }
 /** The one that goes furthest sets off first, so that none passes another, and the next this long after it (s). A droplet's word opens over the end of its way, from here on (0–1). */
 const DROPLETS = { stagger: 0.035, opens: 0.45 }
-/** A scroll shorter than this (px) says nothing about which way one is going. */
-const SCROLLED = 8
-
-/** Whether the page, or the box it floats over, is on its way down. `onScroll` is told how far down that page is, each time it scrolls (GlassNavbar). */
-export function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean, onScroll?: (at: number) => void) {
-  const [down, setDown] = useState(false)
-  const told = useRef(onScroll)
-  told.current = onScroll
-  useEffect(() => {
-    if (!on) return
-    const last = new WeakMap<Element, number>()
-    const hear = (event: Event) => {
-      const el = root.current
-      const page = document.scrollingElement
-      const box = event.target instanceof Element ? event.target : page
-      if (!el || !box || el.contains(box)) return
-      if (box !== page) {
-        const a = box.getBoundingClientRect()
-        const b = el.getBoundingClientRect()
-        if (b.left < a.left || b.right > a.right || b.top < a.top || b.bottom > a.bottom) return
-      }
-      // (Pulled past its ends, a page on a phone comes back by itself.)
-      const at = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
-      told.current?.(at)
-      const from = last.get(box) ?? (last.set(box, at), at)
-      if (at > 0 && Math.abs(at - from) < SCROLLED) return
-      last.set(box, at)
-      setDown(at > from)
-    }
-    window.addEventListener('scroll', hear, { capture: true, passive: true })
-    return () => {
-      window.removeEventListener('scroll', hear, { capture: true })
-      setDown(false)
-    }
-  }, [root, on])
-  return down
-}
-
 /**
  * The droplets' way out of the button and back in. Each stands where CSS has it; on the way it is
  * drawn between the button's middle and there, small at first, a circle until near the end, when it

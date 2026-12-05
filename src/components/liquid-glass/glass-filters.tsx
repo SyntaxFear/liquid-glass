@@ -48,7 +48,7 @@ import { GlassContextMenuContent } from './glass-context-menu'
 import { usePageLocale } from './glass-dates'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, QUIET, SOFT, useValue } from './glass-parts'
+import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, QUIET, SOFT, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 
@@ -481,7 +481,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
         collisionPadding={8}
         initialFocus={input}
         finalFocus={() => (draft ? add : what.current ? what : how).current}
-        className={`group/glass flex max-h-[max(var(--available-height),11rem)] flex-col text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
+        className={`group/glass flex max-h-[max(var(--available-height),11rem)] flex-col ${SURFACE_INK} ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
         onKeyDown={(event) => {
           // (Not the Enter of a form around it.)
           if (event.key !== 'Enter' || event.defaultPrevented || isComposing(event) || !(event.target instanceof HTMLInputElement)) return
