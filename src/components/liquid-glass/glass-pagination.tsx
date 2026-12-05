@@ -24,7 +24,7 @@ import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from
 import { GlassButton } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { Glyph } from './glass-parts'
+import { Glyph, SLIDE } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { COVERED, LABEL_OVER_TEXT } from './glass-tabs'
 
@@ -75,7 +75,6 @@ const STEPS: [number, string, string][] = [
 
 /** The track the lens travels on is lit by the lens, not by the press under it, as in Tabs. */
 const TRACK = { pointerLight: false }
-const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
 /**
  * A page that has another slot than before goes there from the one it had, and one that was not there

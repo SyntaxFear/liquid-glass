@@ -20,7 +20,7 @@ export default function Demo() {
       </GlassField>
       <div className="flex items-center gap-4">
         <GlassFormMessage sent="The door is open." className="ps-4" />
-        <GlassFormSubmit pendingLabel="Opening" sentLabel="Open" className="ms-auto">
+        <GlassFormSubmit pendingLabel="Opening" successLabel="Open" className="ms-auto">
           Open
         </GlassFormSubmit>
       </div>

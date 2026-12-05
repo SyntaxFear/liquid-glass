@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { EASE, FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -96,7 +96,7 @@ export type GlassNavigationMenuCardProps = Omit<GlassNavigationMenuLinkProps, 'i
 // ── One glass for all the panels ────────────────────────────────────────────
 
 /** How far (px) the contents of two panels slide as one gives way to the other, and how: the new one as every plain part of the kit moves, the old one gone sooner. */
-const CROSS = { by: 12, in: { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }, out: { duration: 150, easing: 'ease-out' } }
+const CROSS = { by: 12, in: SLIDE, out: { duration: 150, easing: 'ease-out' } }
 
 type Panels = {
   /** The glass that goes along the bar, as Menubar's. */

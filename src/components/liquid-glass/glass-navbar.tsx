@@ -37,10 +37,9 @@ import { Children, cloneElement, createContext, useCallback, useContext, useEffe
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { useScrolledDown } from './glass-floating-action-button'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, PICKED, PRESS, SOFT, TONE } from './glass-parts'
+import { FOCUS_INSIDE, PICKED, PRESS, SETTLE, SOFT, TONE, useScrolledDown } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 
 export type GlassNavbarProps = {
@@ -103,8 +102,6 @@ export type GlassNavbarActionProps = {
 const SLACK = { y: 128, fixedWidth: true }
 /** Scrolled this far (px) it is the smaller one; and past the second, more than its own height, it may go. */
 const FROM = { small: 8, away: 80 }
-/** How it changes its size: useGrow's spring, there within 250 ms and never past it. */
-const SHRINK = { omega: Math.sqrt(545), zeta: 1 }
 /** How much of the material it is made of (GlassCard's `tintAmount`), at the top of the page and scrolled. */
 const AMOUNT = [0.5, 1]
 /**
@@ -169,7 +166,7 @@ function useShrink(inside: RefObject<HTMLElement | null>, small: boolean) {
     const engine = getGlassEngine()
     if (!engine || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
     return engine.drive((dt) => {
-      const moving = stepSpring(at, goal, SHRINK, Math.min(dt, 1 / 30))
+      const moving = stepSpring(at, goal, SETTLE, Math.min(dt, 1 / 30))
       if (moving) write()
       else land()
       return moving
