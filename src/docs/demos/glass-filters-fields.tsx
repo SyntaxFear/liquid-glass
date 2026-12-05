@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
 import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
 
 type Guest = { name: string; from: string; arrives: string; nights: number }
@@ -34,7 +35,7 @@ export default function Demo() {
     <div className="flex min-h-[28rem] w-full max-w-lg flex-col gap-4 text-neutral-900 dark:text-white">
       <GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} total={guests.length} />
       <p className="text-[15px] leading-6">{shown.map(({ name }) => name).join(', ') || 'Nobody'}</p>
-      <pre className="overflow-x-auto text-xs leading-5 text-neutral-600 dark:text-neutral-400">{filters.map((filter) => JSON.stringify(filter)).join('\n')}</pre>
+      <GlassCodeBlock size="sm" lang="json" label="What you are given" code={filters.map((filter) => JSON.stringify(filter)).join('\n') || '[]'} />
     </div>
   )
 }

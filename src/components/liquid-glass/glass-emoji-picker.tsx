@@ -52,11 +52,13 @@ import {
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassCard } from './glass-card'
+import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
-import { EASE, FOCUS_INSIDE, Glyph, GROUP_LABEL, POP, PRESS, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
+import { EASE, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
+import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
 /** 0: as it comes, yellow. 1 to 5: from the lightest skin to the darkest, Unicode's own five. */
@@ -343,7 +345,7 @@ const Line = memo(function Line({ id, index, row, tone, at, title }: { id: strin
             aria-selected={i === at}
             data-glass-pick=""
             data-cell={`${index} ${i}`}
-            className="grid size-9 cursor-pointer place-items-center rounded-[12px] select-none aria-selected:bg-current/10 [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-90 motion-safe:aria-selected:not-active:[&>span]:scale-115"
+            className="grid size-9 cursor-pointer place-items-center rounded-[14px] select-none aria-selected:bg-current/10 [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-[0.97] motion-safe:aria-selected:not-active:[&>span]:scale-115"
           >
             <span aria-hidden>{shown(one, tone)}</span>
           </div>
@@ -374,7 +376,6 @@ const Kind = ({ name, className = 'size-4' }: { name: Section | 'smile'; classNa
     </svg>
   )
 
-const DISC = `grid shrink-0 cursor-pointer place-items-center rounded-full ${PRESS} ${FOCUS_INSIDE}`
 /** The turn each part of the pane arrives in: the ones next to the button first, whichever side of it the pane is on. */
 const TURN = ['[--glass-i:0] in-data-[side=top]:[--glass-i:2]', '[--glass-i:1]', '[--glass-i:2] in-data-[side=top]:[--glass-i:0]']
 
@@ -559,7 +560,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
   const current = searching ? -1 : kinds.indexOf(at.kind)
   return (
     <div data-glass-list="" className="flex min-h-0 flex-1 flex-col gap-2">
-      <div data-glass-item="" className={`flex h-10 shrink-0 items-center gap-1 ${TURN[0]}`}>
+      <div data-glass-item="" className={`flex h-10 shrink-0 items-center gap-2 ${TURN[0]}`}>
         {toning ? (
           <Tones label={labels.tone} names={labels.tones} tone={tone} onChoose={chooseTone} onLeave={() => chooseTone(tone)} />
         ) : (
@@ -587,9 +588,9 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
                 className="h-full min-w-0 flex-1 bg-transparent px-2 text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm"
               />
             </div>
-            <button ref={hand} type="button" data-glass-pick="" aria-label={`${labels.tone}, ${labels.tones[tone]}`} aria-haspopup="true" onClick={() => setToning(true)} className={`size-10 text-[20px] leading-none hover:bg-current/10 ${DISC}`} style={{ fontFamily: FONT }}>
+            <GlassSoftButton ref={hand} size="lg" iconOnly aria-label={`${labels.tone}, ${labels.tones[tone]}`} aria-haspopup="true" onClick={() => setToning(true)} className="text-[20px]! leading-none!" style={{ fontFamily: FONT }}>
               <span aria-hidden>{toned('✋', tone)}</span>
-            </button>
+            </GlassSoftButton>
           </>
         )}
       </div>
@@ -619,7 +620,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
             <Line key={from + i} id={id} index={from + i} row={row} tone={tone} at={active?.row === from + i ? active.at : -1} title={row.head && labels[row.head]} />
           ))}
         </div>
-        {searching && !count && <p className={`absolute inset-0 grid place-items-center text-sm leading-5 ${QUIET_ON_GLASS}`}>{labels.empty}</p>}
+        {searching && !count && <GlassEmptyState size="sm" kind="search" role={undefined} title={labels.empty} className="absolute inset-0" />}
       </div>
       <span role="status" className="sr-only">
         {searching ? (count ? labels.found(count) : labels.empty) : ''}
@@ -641,13 +642,14 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
             <span className={QUIET_ON_GLASS}>{labels.hint}</span>
           )}
         </div>
-        <div ref={tabs} role="group" aria-label={labels.kinds} className="relative isolate flex">
-          <span aria-hidden className={`absolute start-0 top-0 -z-1 size-8 rounded-full bg-current/10 transition-[translate,opacity] ${EASE} ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
+        <div ref={tabs} role="group" aria-label={labels.kinds} className="relative isolate flex gap-1">
+          <span aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-[translate,opacity] ${EASE} ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
           {kinds.map((kind, i) => (
-            <button
+            <GlassSoftButton
               key={kind}
-              type="button"
-              data-glass-pick=""
+              size="sm"
+              variant="bare"
+              iconOnly
               aria-label={labels[kind]}
               aria-current={i === current || undefined}
               onClick={() => {
@@ -655,10 +657,10 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
                 if (searching) search('')
                 else go()
               }}
-              className={`size-8 transition-opacity ${DISC} ${i === current ? '' : 'opacity-60 hover:opacity-100'}`}
+              className="aria-[current]:opacity-100 [&_svg]:size-4!"
             >
               <Kind name={kind} />
-            </button>
+            </GlassSoftButton>
           ))}
         </div>
       </div>
@@ -686,9 +688,10 @@ function Tones({ label, names, tone, onChoose, onLeave }: { label: string; names
       style={{ fontFamily: FONT }}
     >
       {names.map((name, i) => (
-        <button key={i} type="button" role="radio" aria-checked={i === tone} aria-label={name} data-glass-pick="" onClick={() => onChoose(i as GlassSkinTone)} className={`h-8 w-11 hover:bg-current/10 aria-checked:bg-current/15 ${DISC}`}>
+        // (A hand is a picture: it is not dimmed as an icon is.)
+        <GlassSoftButton key={i} variant="bare" iconOnly role="radio" aria-checked={i === tone} aria-label={name} onClick={() => onChoose(i as GlassSkinTone)} className="text-[20px]! opacity-100! hover:bg-current/10 aria-checked:bg-current/15!">
           <span aria-hidden>{toned('✋', i)}</span>
-        </button>
+        </GlassSoftButton>
       ))}
     </div>
   )
@@ -853,7 +856,7 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
           className={`group/item min-w-0! px-0! ${s.cell} ${s.text} leading-none`}
         >
           {/* (What says it is chosen moves with it.) */}
-          <span data-face="" className={`grid origin-bottom place-items-center rounded-full transition-[transform] duration-100 ease-out group-aria-pressed/item:bg-current/15 motion-reduce:transform-none! ${s.cell}`} style={{ fontFamily: FONT }}>
+          <span data-face="" className={`grid origin-bottom place-items-center rounded-full transition-[transform] duration-150 ease-out group-aria-pressed/item:bg-current/15 motion-reduce:transform-none! ${s.cell}`} style={{ fontFamily: FONT }}>
             <span aria-hidden className="block">
               {emoji}
             </span>
