@@ -72,6 +72,8 @@ const sizes: Record<GlassInputSize, { corners: string; text: string; room: strin
   md: { corners: 'rounded-[20px]', text: 'text-[16px] leading-6 sm:text-sm sm:leading-5', room: 'px-4 py-[7px] sm:py-[9px]' },
   lg: { corners: 'rounded-[24px]', text: 'text-[16px] leading-6', room: 'px-[18px] py-[11px]' },
 }
+/** The same for the field that holds a text of more than one line and its controls (GlassInputGroup). */
+export const TEXTAREA_SIZES = sizes
 
 export function GlassTextarea({
   size = 'md',

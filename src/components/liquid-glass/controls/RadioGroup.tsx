@@ -17,8 +17,8 @@ export type RadioGroupProps = {
   /** The value of the chosen option. Default: the first option's. */
   value?: string
   onChange?: (value: string) => void
-  /** Names the group, over the options. An empty string leaves it out: name it with `ariaLabel` then. */
-  label?: string
+  /** Names the group, over the options. An empty string leaves it out: name it with `ariaLabel` then. `null`: the GlassField around it names it. */
+  label?: string | null
   ariaLabel?: string
   theme?: Theme
   /** Colour of the chosen option's well: a hex, rgb() or named colour, not a CSS variable. Defaults to the kit's blue. */
@@ -113,8 +113,10 @@ export function RadioGroup({
   swell = 1.18,
 }: RadioGroupProps) {
   const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange)
+  // (In a field of yours it has none of its own, which would keep that one's name from it.)
+  const Frame = label === null ? 'div' : Field
   return (
-    <Field data-theme={theme} className="flex flex-col gap-3">
+    <Frame data-theme={theme} className="flex flex-col gap-3">
       {label && <FieldLabel className="text-[13px] font-medium text-neutral-500">{label}</FieldLabel>}
       <RadioGroupControl
         value={selected}
@@ -128,7 +130,7 @@ export function RadioGroup({
           <RadioItem key={option.value} option={option} selected={option.value === selected} disabled={disabled || !!option.disabled} well={wellSizes[size]} color={color} swell={swell} />
         ))}
       </RadioGroupControl>
-    </Field>
+    </Frame>
   )
 }
 

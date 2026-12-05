@@ -23,7 +23,8 @@ export type RangeSliderProps = {
   min?: number
   max?: number
   step?: number
-  label?: string
+  /** Names the slider, over it. `null`: the GlassField around it names it. */
+  label?: string | null
   /** Submits the value with the form around it under this name. */
   name?: string
   theme?: Theme
@@ -195,12 +196,15 @@ export function RangeSlider({
     sim.current.pressed = false
   }
 
+  // (In a field of yours it has none of its own, which would keep that one's name from it.)
+  const Frame = label === null ? 'div' : Field
   return (
-    <Field data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
+    <Frame data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
       {(label || showValue) && (
-        <div className="flex items-center justify-between px-1 text-[13px] font-medium">
-          <FieldLabel className="text-neutral-900 dark:text-white">{label}</FieldLabel>
-          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className="text-neutral-500" />}
+        // (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
+        <div className={`flex items-center justify-between px-1 text-[13px] font-medium ${label === null ? 'group-data-[orientation=vertical]/field:-mt-7' : ''}`}>
+          {label !== null && <FieldLabel className="text-neutral-900 dark:text-white">{label}</FieldLabel>}
+          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
         </div>
       )}
       <Slider
@@ -252,7 +256,7 @@ export function RangeSlider({
         </SliderTrack>
         {endIcon !== 'none' && <Icon name={endIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
       </Slider>
-    </Field>
+    </Frame>
   )
 }
 
