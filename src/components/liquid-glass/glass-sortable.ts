@@ -25,6 +25,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
+import { still } from './glass-parts'
 
 /** A place in a list, counted without the one that is moving: from 0. */
 export type SortablePlace = { list: string; index: number }
@@ -147,7 +148,6 @@ export const SORTABLE_CSS = '@layer components{:where([data-sortable-row]>[popov
 const rowsOf = (list: List) => ([...list.el.children] as HTMLElement[]).filter((row) => row.dataset.sortableRow !== undefined)
 const spring = (): Spring => ({ x: 0, v: 0 })
 const slide = (): Slide => ({ x: spring(), y: spring() })
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** How large it is seen, against its own px. (`offsetWidth` is a whole number: less than a px apart they are the same.) */
 const scaleOf = (el: HTMLElement) => {
   const { width } = el.getBoundingClientRect()

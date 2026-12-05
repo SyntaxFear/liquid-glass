@@ -1,15 +1,14 @@
 'use client'
 
 // The plain parts the components share, so that a row, a label, a hairline or a mark is the same one
-// everywhere: classes, a few glyphs, three hooks, and what a browser remembers. No glass, no engine of its own.
+// everywhere: classes, a few glyphs, hooks, and what a browser remembers. No glass and no engine: a table
+// or a chip brings none along. (A glass host that grows with its content is glass-grow.ts.)
 // Everything the visitor touches is glass (glass-button.tsx, glass-input.tsx, GlassCard…); what they
 // read lies on the page or on a surface in these words and colours. (Each constant is one literal:
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
-
-import { getGlassEngine, stepSpring, type Spring } from './engine'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -52,6 +51,20 @@ export const ROW =
 /** The surface those rows lie on: `<GlassCard {...SURFACE_CARD} className={LIST_SURFACE} />`, or a GlassPopupSurface. */
 export const LIST_SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
+/** The words on a surface that has opened, dark or light by the tone of its glass, where it is not a list of those rows (a date picker's pane, a question). */
+export const SURFACE_INK = 'text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+
+// ── Rows of a list that stays on the page (GlassListbox, GlassSortableList) ──
+
+/** 32, 40 or 48 px with `one` line, 44, 52 or 60 with `two`. */
+export const LIST_ROWS = {
+  sm: { row: 'gap-2 px-3 text-[13px] leading-[18px] [&_svg]:size-3.5', one: 'h-8', two: 'h-11', second: 'text-xs leading-4' },
+  md: { row: 'gap-2.5 px-3.5 text-[15px] leading-5 [&_svg]:size-4', one: 'h-10', two: 'h-13', second: 'text-[13px] leading-[18px]' },
+  lg: { row: 'gap-3 px-4 text-[17px] leading-6 [&_svg]:size-[18px]', one: 'h-12', two: 'h-15', second: 'text-sm leading-5' },
+}
+/** Their corners: the panel's less the room around the rows. */
+export const ROW_CORNERS = 'rounded-[14px]'
+
 // ── Motion ──────────────────────────────────────────────────────────────────
 
 /**
@@ -65,6 +78,15 @@ export const POP =
 export const SPRING = 'linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)'
 /** A plain part that moves on the page: 250 ms, nothing under reduced motion. */
 export const EASE = 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
+/** The same for `element.animate()`; ask `still()` first. */
+export const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+/** Whether the visitor asked for less motion. */
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/**
+ * A glass host that goes to a new size or place from script: critically damped, within 2% of it by
+ * 250 ms (Search's quick opening). It never swings: it goes there many times a day, or a minute.
+ */
+export const SETTLE = { omega: Math.sqrt(545), zeta: 1 }
 
 // ── Colours ─────────────────────────────────────────────────────────────────
 
@@ -179,65 +201,42 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
 const never = () => () => {}
 /** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
 export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, () => document.body, () => undefined)
+/** True while React takes over what the server wrote, and false in a page that the browser made. */
+export const useWritten = () => useSyncExternalStore(never, () => false, () => true)
 
-/**
- * The glass's edge following what is inside it: critically damped, within 2% of its place by 250 ms
- * (Search's quick opening). It never swings: a line is written many times a minute.
- */
-const GROW = { omega: Math.sqrt(545), zeta: 1 }
-
-/**
- * A glass host whose height follows its content: what is `inside` (all that is in the host's flow) has
- * its new size at once and the host goes there on the engine's frame, before the glass draws, so the
- * glass has the host's size of that same frame. The height stays written at rest: left to CSS, the
- * host would be at its new size for a moment before the glass sets off. At once for the first size, a
- * new width and reduced motion. Both elements are there from the start, or from when `on` turns true.
- */
-export function useGrow(host: RefObject<HTMLElement | null>, inside: RefObject<HTMLElement | null>, on = true) {
-  useLayoutEffect(() => {
-    const el = host.current
-    const text = inside.current
-    if (!on || !el || !text) return
-    const spring: Spring = { x: 0, v: 0 }
-    let goal = 0
-    let width = 0
-    let release: (() => void) | null = null
-    const land = () => {
-      release?.()
-      release = null
-      spring.v = 0
-      el.style.height = `${goal}px`
-      el.dispatchEvent(new Event('glass-measure'))
+/** A scroll shorter than this (px) says nothing about which way one is going. */
+const SCROLLED = 8
+/** Whether the page, or the box that `root` floats over, is on its way down. `onScroll` is told how far down that page is, each time it scrolls (GlassNavbar). */
+export function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean, onScroll?: (at: number) => void) {
+  const [down, setDown] = useState(false)
+  const told = useRef(onScroll)
+  told.current = onScroll
+  useEffect(() => {
+    if (!on) return
+    const last = new WeakMap<Element, number>()
+    const hear = (event: Event) => {
+      const el = root.current
+      const page = document.scrollingElement
+      const box = event.target instanceof Element ? event.target : page
+      if (!el || !box || el.contains(box)) return
+      if (box !== page) {
+        const a = box.getBoundingClientRect()
+        const b = el.getBoundingClientRect()
+        if (b.left < a.left || b.right > a.right || b.top < a.top || b.bottom > a.bottom) return
+      }
+      // (Pulled past its ends, a page on a phone comes back by itself.)
+      const at = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
+      told.current?.(at)
+      const from = last.get(box) ?? (last.set(box, at), at)
+      if (at > 0 && Math.abs(at - from) < SCROLLED) return
+      last.set(box, at)
+      setDown(at > from)
     }
-    const observer = new ResizeObserver(() => {
-      // (Out of sight it has no size: it keeps the one it had. With nothing in it, it still has a width.)
-      if (!text.offsetWidth) return
-      const { paddingTop, paddingBottom } = getComputedStyle(el)
-      const next = text.offsetHeight + parseFloat(paddingTop) + parseFloat(paddingBottom) + el.offsetHeight - el.clientHeight
-      const from = goal
-      if (next === from && text.offsetWidth === width) return
-      const engine = getGlassEngine()
-      const still = text.offsetWidth !== width || !engine || matchMedia('(prefers-reduced-motion: reduce)').matches
-      goal = next
-      width = text.offsetWidth
-      if (still) return land()
-      if (!release) spring.x = from
-      el.style.height = `${spring.x.toFixed(2)}px`
-      release ??= engine.drive((dt) => {
-        if (!release) return false
-        const moving = stepSpring(spring, goal, GROW, Math.min(dt, 1 / 30))
-        el.style.height = `${spring.x.toFixed(2)}px`
-        el.dispatchEvent(new Event('glass-measure'))
-        if (!moving) land()
-        return moving
-      })
-    })
-    observer.observe(text)
+    window.addEventListener('scroll', hear, { capture: true, passive: true })
     return () => {
-      observer.disconnect()
-      release?.()
-      release = null
-      el.style.height = ''
+      window.removeEventListener('scroll', hear, { capture: true })
+      setDown(false)
     }
-  }, [host, inside, on])
+  }, [root, on])
+  return down
 }

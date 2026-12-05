@@ -113,6 +113,34 @@ export function frameOf(dark: boolean, body = 1): NonNullable<GlassLens['frame']
 /** `hybrid`, over `frosted`: how clear the rim is, how wide it is and how far it bends at the very edge (shares of the glass's shorter side, and the most each may be), and how much its light follows the pointer. On a dark page its body stays darker over bright colour, so that white text reads there (4.5:1). */
 export const HYBRID = { clear: 0.9, band: 0.24, bandMost: 24, bend: 0.5, bendMost: 34, follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } }
 
+/**
+ * The glass of everything that opens over the page: the surface that swells out of a control wears it
+ * from the moment it leaves it (glass-popup.tsx), and a dialog's pane has the same values
+ * (glass-dialog.tsx). It is tuned over a page of text: a 60% tint, white on a light page and black on
+ * a dark one, a 10.25 px frost that lets 11% of the sharp page through and is a little heavier at the
+ * rim, what shows through 1.5 times as vivid, and a bend that stays close to the edge.
+ */
+export const OPENED = { tint: 0.6, darkTint: 0.6, dark: [0, 0, 0] as Rgb, blur: 10.25, frostMix: 0.89, frostEdge: 1.15, saturation: 1.5, bendCurve: 12, bendDepth: 0.7 }
+/**
+ * The same glass as a GlassCard's props, for a card that belongs to a surface and lies beside it
+ * (a menu's submenu): `<GlassCard {...SURFACE_CARD} />`.
+ */
+export const SURFACE_CARD = {
+  surface: 'liquid' as const,
+  tint: OPENED.tint,
+  blur: OPENED.blur,
+  optics: {
+    frame: true,
+    borderAlpha: 0,
+    frostMix: OPENED.frostMix,
+    frostEdge: OPENED.frostEdge,
+    saturation: OPENED.saturation,
+    bendDepth: OPENED.bendDepth,
+    bendCurve: OPENED.bendCurve,
+    dark: { tintColor: '#000000', borderAlpha: 0 },
+  },
+}
+
 /** The face of glass this large. `amount`: GlassLook.amount, on `frosted`. `floating`: it stands off the page (a tab bar), and casts the deeper shadow. */
 export function faceOf(surface: Exclude<GlassSurface, 'liquid'> | 'clear', width: number, height: number, dark: boolean, floating = false, amount = 0.5): GlassFace {
   const tone = dark ? FROSTED.dark : FROSTED.light
