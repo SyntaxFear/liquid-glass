@@ -27,6 +27,7 @@
 // the chips. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxInput, type ComboboxProps } from '@ui-sdk/react/combobox'
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
@@ -332,7 +333,7 @@ export function GlassTagsInput({
               }}
               onKeyDown={(event) => {
                 onKeyDown?.(event)
-                if (event.defaultPrevented || event.nativeEvent.isComposing) return
+                if (event.defaultPrevented || isComposing(event)) return
                 const el = event.currentTarget
                 if (event.key === 'Enter' && el.value.trim() && !(open && controller.getHighlighted() !== null)) {
                   event.preventDefault()
@@ -413,7 +414,7 @@ function Editing({ tag, label, onDone }: { tag: string; label: string; onDone: (
         // The keys are its own while it is written in, not the chip's.
         onKeyDown={(event) => {
           event.stopPropagation()
-          if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return
+          if (isComposing(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return
           event.preventDefault()
           done(event.key === 'Enter' ? [text] : null, 'key')
         }}

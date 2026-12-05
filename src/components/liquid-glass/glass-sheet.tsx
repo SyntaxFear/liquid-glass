@@ -31,12 +31,13 @@
 // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, type DrawerProps } from '@ui-sdk/react/drawer'
-import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogFooter, PANE_GLASS, paneButton, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
+import { usePageBody } from './glass-parts'
 
 export { createDrawerController } from '@ui-sdk/react/drawer'
 
@@ -105,20 +106,15 @@ const EDGE: Record<Side, string> = {
 /** Dialog's layout, with room for the grabber on the side the pane is pulled by. */
 const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
 
-/**
- * It stands in the page's `body`, not beside its trigger: UI SDK lets a mouse drag the pane by
- * whatever is not a control, and looks for a control all the way up the page, so a sheet written
- * inside a tab panel (which the keyboard can reach, as a control can) could not be pulled at all.
- */
-const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(noChange, () => document.body, () => undefined)
-const noChange = () => () => {}
-
 const isVertical = (side: Side) => side === 'bottom' || side === 'top'
 
 const Sheet = createContext<{ side: Side; steps: boolean; dimmed: boolean }>({ side: 'bottom', steps: false, dimmed: true })
 
 export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true, driver = 'pointer', container, physics, ...options }: GlassSheetProps) {
   const motion = useMemo(() => ({ ...PHYSICS, ...physics }), [physics])
+  // It stands in the page's `body`, not beside its trigger: UI SDK lets a mouse drag the pane by
+  // whatever is not a control, and looks for a control all the way up the page, so a sheet written
+  // inside a tab panel (which the keyboard can reach, as a control can) could not be pulled at all.
   const body = usePageBody()
   const steps = (snapPoints?.length ?? 1) > 1
   const dimmed = modal !== false
