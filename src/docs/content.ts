@@ -701,6 +701,39 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-table-of-contents.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'progress-circle',
+    title: 'GlassProgressCircle',
+    description: 'Ring: progress in the round, a ring that springs to its value in a tube of clear glass, with the value rolling in the middle or an icon of yours; four sizes (the small two plain SVG), indeterminate, in steps, several rings one in another, and a check once it is full. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-progress-circle.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'top-loading-bar',
+    title: 'GlassTopLoadingBar',
+    description: 'Rush: the thin line along the top of the window while a page is on its way, with a bead of clear glass at its head. It sets off at once, slows towards nine tenths, runs out and fades; a controller counts work that overlaps and tracks promises, and nothing shows for work under 120 ms. Works with any router.',
+    entries: [liquid('glass-top-loading-bar.tsx')],
+  },
+  {
+    name: 'status-dot',
+    title: 'GlassStatusDot',
+    description: 'Signal: how something is, in a dot and a word, with a ring that grows out of it for what goes on right now, a form for each tone besides its colour, and a number in place of the dot for how many.',
+    entries: [liquid('glass-status-dot.tsx')],
+  },
+  {
+    name: 'stat',
+    title: 'GlassStat',
+    description: 'Measure: one figure that matters, with its digits rolling to a new value, an arrow and a tone for its change (fewer can be good), a note, an icon and a sparkline; and a group of them, one to four across by the room it has, plain or on one glass card. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-stat.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'number-ticker',
+    title: 'GlassNumberTicker',
+    description: 'Count: a number that counts up on rolling drums as it comes into view, in the room of its final width, with a duration, any Intl format, a prefix and a suffix; or down to a time, in cells of days, hours, minutes and seconds named in the page\'s language. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-number-ticker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2505,6 +2538,94 @@ const steps = [
     ],
   },
   {
+    slug: 'status-dot',
+    group: 'components',
+    title: t('Status Dot', 'Status Dot'),
+    name: 'GlassStatusDot',
+    description: t(
+      'How something is, in a dot and a word: Operational, Building, Down. A ring grows out of the dot for what goes on right now, and a form for each tone tells them apart without the colours.',
+      'Bir şeyin durumu, bir nokta ve bir sözcükle: Çalışıyor, Derleniyor, Kapalı. Şu anda süren şey için noktadan bir halka büyür; her tonun kendi biçimi, onları renkler olmadan da ayırır.',
+    ),
+    verb: t('Signal', 'Belirt'),
+    signature: t('A dot with a word to it, and every two seconds a ring that grows out of it and fades.', 'Yanında bir sözcükle bir nokta; iki saniyede bir içinden büyüyüp solan bir halka.'),
+    hero: 'glass-status-dot-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The state of a thing in a row, a table or a header: a service, a deploy, a train.', 'Bir satırda, tabloda ya da başlıkta bir şeyin durumu: bir servis, bir yayın, bir tren.'),
+          t('Something that is live or goes on right now (`pulse`).', 'Canlı olan ya da şu anda süren bir şey (`pulse`).'),
+          t('How many are in a state (`count`).', 'Kaç tanesinin bir durumda olduğu (`count`).'),
+        ],
+        avoid: [
+          t('Whether a person is there: Avatar has a `status` of its own.', 'Birinin orada olup olmadığı: Avatar\'ın kendi `status`\'u vardır.'),
+          t('News that needs a sentence, or something done about it: use Alert.', 'Bir cümle ya da yapılacak bir şey isteyen haber: Alert kullan.'),
+          t('A word that should catch the eye, like "New": use Badge.', '"Yeni" gibi göze çarpması gereken bir sözcük: Badge kullan.'),
+        ],
+      },
+      { type: 'install', item: 'status-dot' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+
+<GlassStatusDot tone="green" label="Operational" />
+<GlassStatusDot tone="blue" pulse label="Building" />
+<GlassStatusDot tone="red" shapes label="Down" showLabel={false} />
+<GlassStatusDot tone="orange" count={3} label="Warnings" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The word takes the colour of the text around it, so the whole of it may lie on the page, in a table or on glass. Say the state in the word: the tone only repeats it. The colours are a shade deeper than the system\'s on a light page, so that a dot this small is seen there.',
+          'Sözcük çevresindeki yazının rengini alır; bu yüzden bütünü sayfada, bir tabloda ya da camın üstünde durabilir. Durumu sözcükle söyle: ton yalnızca onu tekrarlar. Renkler açık bir sayfada sisteminkilerden bir ton koyudur; bu kadar küçük bir nokta orada da görünsün diye.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-status-dot-shapes', title: t('A form for each tone', 'Her tona bir biçim') },
+      {
+        type: 'p',
+        text: t(
+          'With `shapes` green is a disc, blue a ring, orange a triangle, red a square and neutral a bar. Use it where dots stand close together or without their words; `showLabel={false}` keeps the word for a screen reader.',
+          '`shapes` ile yeşil bir disk, mavi bir halka, turuncu bir üçgen, kırmızı bir kare, nötr bir çizgi olur. Noktaların yan yana ya da sözcüksüz durduğu yerde kullan; `showLabel={false}` sözcüğü ekran okuyucuya bırakır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-status-dot-count', title: t('How many', 'Kaç tane') },
+      {
+        type: 'p',
+        text: t(
+          '`count` puts a number in place of the dot, on drums that roll; past `max` it says 99+.',
+          '`count`, noktanın yerine tamburlar üzerinde dönen bir sayı koyar; `max`\'ı geçince 99+ yazar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tone', type: "'neutral' | 'blue' | 'green' | 'orange' | 'red'", default: "'neutral'", description: t('Off, under way, well, take care, down.', 'Kapalı, sürüyor, iyi, dikkat, çalışmıyor.') },
+          { name: 'label', type: 'ReactNode', description: t('The state in a word or two. Left out, the dot is only for the eye: for beside words that say it.', 'Durum, bir iki sözcükle. Verilmezse nokta yalnızca göz içindir: onu zaten söyleyen sözcüklerin yanında.') },
+          { name: 'showLabel', type: 'boolean', default: 'true', description: t('`false` keeps the label for a screen reader.', '`false` etiketi yalnızca ekran okuyucuya bırakır.') },
+          { name: 'pulse', type: 'boolean', default: 'false', description: t('It is live, or goes on right now: every two seconds a ring grows out of the dot and fades.', 'Canlı ya da şu anda sürüyor: iki saniyede bir noktadan bir halka büyüyüp solar.') },
+          { name: 'shapes', type: 'boolean', default: 'false', description: t('A form for each tone besides its colour.', 'Her tona renginin yanında bir de biçim.') },
+          { name: 'count', type: 'number', description: t('How many are in this state, in place of the dot.', 'Kaç tanesinin bu durumda olduğu, noktanın yerinde.') },
+          { name: 'max', type: 'number', default: '99', description: t('Past this many it says so with a plus.', 'Bundan fazlasını bir artıyla söyler.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('A dot of 6, 8 or 10 px, and its words at 13, 14 or 15.', '6, 8 ya da 10 px\'lik bir nokta ve 13, 14 ya da 15 px\'lik sözcükleri.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its place, a text size or colour.', 'Bütünün üzerinde: yeri, bir yazı boyutu ya da rengi.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The state is always words: on the page, or for a screen reader alone. The dot itself is not read.', 'Durum her zaman sözcüktür: sayfada ya da yalnızca ekran okuyucu için. Noktanın kendisi okunmaz.'),
+          t('It does not announce a change. Where someone waits for one, put it in an element with `role="status"`.', 'Bir değişikliği kendiliğinden duyurmaz. Birinin beklediği yerde onu `role="status"` olan bir elemanın içine koy.'),
+          t('With reduced motion the ring of `pulse` stands still round the dot.', 'Hareketi azalt açıksa `pulse` halkası noktanın çevresinde hareketsiz durur.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'chip',
     group: 'components',
     title: t('Chip', 'Chip'),
@@ -3657,6 +3778,197 @@ const months = [
           t('The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.', 'Altı renk, yaygın renk körlüğü türlerinde, açıkta da koyuda da birbirinden ayrılır ve hiçbir zaman tek işaret değildir. `children` ile çizdiğin yalnızca göz içindir: onu sözle de söyle.'),
           t('A sparkline without an `aria-label` is not read out: the number beside it says it.', '`aria-label` verilmemiş bir sparkline okunmaz: yanındaki sayı onu söyler.'),
           t('With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.', 'Hareketi azalt açıksa çizimler solarak gelir, mercek her noktada hemen belirir. WebGL2 yoksa mercek düz bir halka, yanındaki cam da buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'stat',
+    group: 'components',
+    title: t('Stat', 'Stat'),
+    name: 'GlassStat',
+    description: t(
+      'One figure that matters: what it is, how much, and which way it goes. Its digits roll to a new value, an arrow says up or down, and the colour says whether that is good.',
+      'Önemli tek bir sayı: ne olduğu, ne kadar olduğu ve ne yöne gittiği. Basamakları yeni değere dönerek gelir, bir ok yukarı mı aşağı mı gittiğini, renk de bunun iyi olup olmadığını söyler.',
+    ),
+    verb: t('Measure', 'Ölç'),
+    signature: t('Digits that roll the way the figure went, and fewer cancelled in green.', 'Sayının gittiği yöne dönen basamaklar; azalan iptaller ise yeşil.'),
+    hero: 'glass-stat-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The few figures someone opens a page for: income, bookings, what is still open.', 'Birinin sayfayı açma nedeni olan birkaç sayı: gelir, rezervasyonlar, hâlâ açık olanlar.'),
+          t('A figure beside the same one from before.', 'Önceki hâlinin yanında bir sayı.'),
+        ],
+        avoid: [
+          t('How a figure went over time, to be read off: use Chart. A Sparkline beside a Stat only shows its shape.', 'Bir sayının zaman içinde nasıl gittiğini okumak: Chart kullan. Stat\'ın yanındaki Sparkline yalnızca biçimini gösterir.'),
+          t('A number that makes a show of itself on a landing page: use Number Ticker.', 'Bir tanıtım sayfasında kendini gösteren bir sayı: Number Ticker kullan.'),
+          t('Many figures to compare: use Table.', 'Karşılaştırılacak çok sayıda sayı: Table kullan.'),
+        ],
+      },
+      { type: 'install', item: 'stat' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
+import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
+
+<GlassStatGroup aria-label="This month">
+  <GlassStat label="Nights booked" value={962} change={0.124} note="from last month" />
+  <GlassStat label="Income" value={80310} format={{ style: 'currency', currency: 'EUR' }} />
+  <GlassStat label="Cancelled" value={31} change={-0.08} goodWhen="down" />
+  <GlassStat label="Guests" value={612} chart={<GlassSparkline data={weeks} area />} />
+</GlassStatGroup>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.',
+          'Bir grup onları, pencereye göre değil kendi yerine göre bir ila dört yan yana dizer; ince çizgiler yalnızca aralarındadır: her birine yaklaşık 150 px, uzun bir sayıya daha fazlası. `change` bir paydır, %12 için 0.12; başka türlü yazmak için `changeFormat` kullan. UI SDK\'nın paketlerini gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`): sayfanın dili onlarla okunur; kurulum komutu ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-stat-glass', title: t('On glass', 'Camın üstünde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="glass"` lays the whole group on one GlassCard, for over a picture. Coloured words would not read over every picture, so there good and bad is a disc behind the arrow.',
+          '`variant="glass"` bütün grubu, bir resmin üstünde durması için tek bir GlassCard\'a koyar. Renkli sözcükler her resmin üstünde okunmaz; bu yüzden orada iyi ve kötü, okun arkasındaki bir disktir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-stat-sizes', title: t('Sizes, and what is not there yet', 'Boyutlar ve henüz olmayan') },
+      {
+        type: 'p',
+        text: t(
+          'One that stands alone is a list of its own. `format` may be a function, a `value` of `null` is a dash that a screen reader hears as "No data", and a change that rounds to nothing is no change.',
+          'Tek başına duran, kendi listesidir. `format` bir fonksiyon olabilir; `null` olan bir `value`, ekran okuyucunun "No data" diye okuduğu bir çizgidir; yuvarlanınca sıfır olan değişim, değişim değildir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'label', type: 'ReactNode', description: t('What the figure is of.', 'Sayının neyin sayısı olduğu.') },
+          { name: 'value', type: 'number | null', description: t('The figure, on drums that roll to it (GlassCounter). `null`: there is none yet.', 'Sayı; basamakları tambur üzerinde dönerek gelir (GlassCounter). `null`: henüz yok.') },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: t('How it is written.', 'Nasıl yazıldığı.') },
+          { name: 'change', type: 'number | null', description: t('How far it has moved: 0.12 for 12% up, -0.05 for 5% down.', 'Ne kadar değiştiği: %12 artış için 0.12, %5 düşüş için -0.05.') },
+          { name: 'changeFormat', type: 'NumberFormatOptions | (value) => string', description: t('How the change is written, without its sign, which the arrow says. By default a percentage with one decimal at most.', 'Değişimin, okun söylediği işareti olmadan nasıl yazıldığı. Varsayılan olarak en fazla bir ondalıklı yüzde.') },
+          { name: 'goodWhen', type: "'up' | 'down'", default: "'up'", description: t('Which way is good news, and green.', 'Hangi yönün iyi haber, yani yeşil olduğu.') },
+          { name: 'note', type: 'ReactNode', description: t('After the change, what it is on: "from last month".', 'Değişimden sonra, neye göre olduğu: "geçen aydan".') },
+          { name: 'icon', type: 'ReactNode', description: t('Before the label.', 'Etiketin önünde.') },
+          { name: 'chart', type: 'ReactNode', description: t('Beside the figure, or under it where there is no room: a GlassSparkline.', 'Sayının yanında, yer yoksa altında: bir GlassSparkline.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The figure at 20, 28 or 40 px. In a group, the group\'s.', 'Sayı 20, 28 ya da 40 px. Bir grupta, grubunki.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('`glass`: on a GlassCard. In a group, the group\'s.', '`glass`: bir GlassCard üstünde. Bir grupta, grubunki.') },
+          { name: 'locale', type: 'string', description: t('The language of the numbers. By default the page\'s.', 'Sayıların dili. Varsayılan olarak sayfanınki.') },
+          { name: 'upLabel / downLabel / sameLabel', type: 'string', default: "'Up' / 'Down' / 'No change'", description: t('What a screen reader says for the arrow.', 'Ekran okuyucunun ok için söylediği.') },
+          { name: 'emptyLabel', type: 'string', default: "'No data'", description: t('What it says where there is no figure.', 'Sayı yokken söylediği.') },
+          { name: 'GlassStatGroup columns', type: '1 | 2 | 3 | 4', description: t('The most that stand side by side, where there is room. By default by how many there are, so that none is left alone in a row where it can be helped.', 'Yer varken en fazla kaçının yan yana durduğu. Varsayılan olarak sayılarına göre; mümkünse hiçbiri bir satırda yalnız kalmaz.') },
+          { name: 'GlassStatGroup size / variant', type: "'sm' | 'md' | 'lg' / 'plain' | 'glass'", description: t('For all of them; `glass` is one card.', 'Hepsi için; `glass` tek bir karttır.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width, its place.', 'Bütünün üzerinde: genişliği, yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.', 'Bir `<dl>`: her etiket, sayısı ve değişimiyle. Gruba, sayıların neyin olduğunu söyleyen bir `aria-label` ver.'),
+          t('The change is read in words, "Up 12.4% from last month", and never told by colour alone.', 'Değişim sözcüklerle okunur, "Up 12.4% from last month", ve asla yalnızca renkle söylenmez.'),
+          t('With reduced motion a new number is simply there. Without WebGL2 the card is a plain frosted panel.', 'Hareketi azalt açıksa yeni sayı hemen oradadır. WebGL2 yoksa kart düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'number-ticker',
+    group: 'components',
+    title: t('Number Ticker', 'Number Ticker'),
+    name: 'GlassNumberTicker',
+    description: t(
+      'A number that moves by itself. It counts up as it comes into view, each digit on a drum of its own, or down to a day, in cells of days, hours, minutes and seconds.',
+      'Kendi kendine hareket eden bir sayı. Görünüre gelirken her basamağı kendi tamburunda dönerek yukarı sayar; ya da gün, saat, dakika ve saniye hücrelerinde bir güne doğru geri sayar.',
+    ),
+    verb: t('Count', 'Say'),
+    signature: t('Drums that set off one after the other and land on a spring, and nothing beside them moves.', 'Birbiri ardına yola çıkıp yayla yerine oturan tamburlar; yanlarındaki hiçbir şey kımıldamaz.'),
+    hero: 'glass-number-ticker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A figure to be proud of on a landing page.', 'Bir tanıtım sayfasında gurur duyulan bir sayı.'),
+          t('The time to an opening, a launch or the end of an offer (`until`).', 'Bir açılışa, bir yayına ya da bir teklifin sonuna kalan süre (`until`).'),
+        ],
+        avoid: [
+          t('A figure people work with: use Stat, which shows it at once.', 'İnsanların birlikte çalıştığı bir sayı: Stat kullan; onu hemen gösterir.'),
+          t('A number that changes because someone did something: use GlassCounter, the drums this is made of.', 'Biri bir şey yaptığı için değişen bir sayı: bunun yapıldığı tamburlar olan GlassCounter\'ı kullan.'),
+          t('More than a few on one page: they stop being looked at.', 'Bir sayfada birkaçtan fazlası: artık bakılmaz olurlar.'),
+        ],
+      },
+      { type: 'install', item: 'number-ticker' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+
+<GlassNumberTicker value={12480} suffix=" nights" className="text-6xl font-semibold" />
+<GlassNumberTicker value={0.986} from={0.5} format={{ style: 'percent' }} />
+
+// Down to a time, by the visitor's own clock:
+<GlassNumberTicker until="2027-06-01T09:00" onEnd={openBooking} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It counts once, when half of it is in view. Each digit goes straight to its place, the first setting off first, all of it in `duration`. It has the room of its final width from the start, and its size, weight and colour are those of the text around it. A new `value` later on rolls from where it stands; a new `key` has it count from the beginning. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.',
+          'Yarısı görününce bir kez sayar. Her basamak doğrudan yerine gider, ilki önce yola çıkar, tamamı `duration` içinde biter. Son genişliğinin yeri baştan ayrılmıştır; boyutu, kalınlığı ve rengi çevresindeki yazınınkidir. Sonradan gelen yeni bir `value`, durduğu yerden döner; yeni bir `key` onu baştan saydırır. UI SDK\'nın paketlerini gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`): sayfanın dili onlarla okunur; kurulum komutu ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-number-ticker-until', title: t('Down to a time', 'Bir zamana doğru') },
+      {
+        type: 'p',
+        text: t(
+          'The units are named in the page\'s language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.',
+          'Birimler sayfanın diliyle yazılır. `units` hangi hücrelerin olduğunu söyler; fazlasını ilki alır: `days` yoksa 52 saat. `variant="glass"` hepsini tek bir GlassCard\'a koyar. `onEnd` zaman gelince, geçmiş bir zaman içinse hemen çalışır; böylece geç açılan bir sayfa da doğru olur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-number-ticker-formats', title: t('Money, shares and units', 'Para, paylar ve birimler') },
+      {
+        type: 'p',
+        text: t(
+          '`format` takes the options of `Intl.NumberFormat`, or a function; `compact` writes €1.3M. `prefix` and `suffix` stand still beside the number.',
+          '`format`, `Intl.NumberFormat` seçeneklerini ya da bir fonksiyon alır; `compact` €1.3M yazar. `prefix` ve `suffix` sayının yanında hareketsiz durur.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number', description: t('The number it counts to.', 'Saydığı sayı.') },
+          { name: 'from', type: 'number', default: '0', description: t('Where it begins; larger than `value`, it counts down.', 'Başladığı yer; `value`\'dan büyükse geriye sayar.') },
+          { name: 'duration', type: 'number', default: '1800', description: t('How long it takes, from the first digit setting off to the last standing still (ms).', 'İlk basamağın yola çıkışından sonuncunun durmasına kadar geçen süre (ms).') },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: t('How the number is written.', 'Sayının nasıl yazıldığı.') },
+          { name: 'compact', type: 'boolean', default: 'false', description: t('Short: 12.5K for 12,480.', 'Kısa: 12,480 için 12.5K.') },
+          { name: 'prefix / suffix', type: 'ReactNode', description: t('Before and after the number, and still.', 'Sayının önünde ve ardında, hareketsiz.') },
+          { name: 'until', type: 'Date | number | string', description: t('In place of `value`: the time it counts down to. A string without a zone is by the visitor\'s own clock.', '`value` yerine: geri saydığı zaman. Saat dilimi olmayan bir dize, ziyaretçinin kendi saatine göredir.') },
+          { name: 'units', type: "('days' | 'hours' | 'minutes' | 'seconds')[]", description: t('With `until`: which cells there are. By default all four.', '`until` ile: hangi hücrelerin olduğu. Varsayılan olarak dördü de.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('With `until`: cells 56, 64 or 80 px wide at the least.', '`until` ile: en az 56, 64 ya da 80 px genişliğinde hücreler.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('With `until`: plain cells, or all of them on one card of glass.', '`until` ile: düz hücreler ya da hepsi tek bir cam kartta.') },
+          { name: 'onEnd', type: '() => void', description: t('Runs once, when the drums stand still or the time has come.', 'Tamburlar durduğunda ya da zaman geldiğinde bir kez çalışır.') },
+          { name: 'locale', type: 'string', description: t('The language of the number and the units. By default the page\'s.', 'Sayının ve birimlerin dili. Varsayılan olarak sayfanınki.') },
+          { name: 'className', type: 'string', description: t('The size, weight and colour of the number; its place.', 'Sayının boyutu, kalınlığı ve rengi; yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A screen reader hears the final number, once: the drums are hidden from it.', 'Ekran okuyucu son sayıyı bir kez duyar: tamburlar ondan gizlidir.'),
+          t('With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.', '`until` ile bir `timer`\'dır: ulaşıldığında kalan süreyi okur, her saniyeyi duyurmaz. Ona bir `aria-label` ver ve sonunda ne olduğunu bir `role="status"` içinde söyle.'),
+          t('With reduced motion the number is simply there. Without WebGL2 the card is a plain frosted panel.', 'Hareketi azalt açıksa sayı hemen oradadır. WebGL2 yoksa kart düz, buzlu bir paneldir.'),
+          t('Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.', '0-9 dışındaki rakamlar (Farsça, Bengalce) tambursuz, oldukları gibi yazılır.'),
         ],
       },
     ],
@@ -4891,6 +5203,197 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           t('A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.', 'Adını etiketinden alan ve yüzdesini okuyan bir `progressbar`; belirsizken değeri olmadığını söyler.'),
           t('With reduced motion the fill takes its value at once and the running stretch stands still in the middle.', 'Hareketi azalt açıksa dolgu değerini hemen alır, geçen renk parçası ortada durur.'),
           t('Without WebGL2 it is the same track and fill in plain CSS.', 'WebGL2 yoksa aynı ray ve dolgu düz CSS\'tir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'progress-circle',
+    group: 'components',
+    title: t('Progress Circle', 'Progress Circle'),
+    name: 'GlassProgressCircle',
+    description: t(
+      'Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. Four sizes, from one that stands in a line of text to one of its own; several rings can lie one in another.',
+      'Yuvarlağa bükülmüş Progress: berrak bir cam tüpün içinde dolan bir halka, ortasında dönerek değişen değer. Bir yazı satırında durandan tek başına durana dört boyut; birkaç halka iç içe de durabilir.',
+    ),
+    verb: t('Ring', 'Halkala'),
+    signature: t('A tube with no ends: the colour springs round it, closes, and leaves a check in the middle.', 'Ucu olmayan bir tüp: renk çevresinde yaylanır, kapanır ve ortada bir onay işareti bırakır.'),
+    hero: 'glass-progress-circle-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Work that says how far it has come where a bar has no room: a row of a list, a tile, beside a word.', 'Çubuk için yer olmayan yerde ne kadar ilerlediğini söyleyen bir iş: bir liste satırı, bir karo, bir sözcüğün yanı.'),
+          t('A goal and how much of it is done: steps, a budget, a quota.', 'Bir hedef ve ne kadarının tamamlandığı: adımlar, bir bütçe, bir kota.'),
+          t('Two to four goals that belong together (`rings`).', 'Birbirine ait iki ila dört hedef (`rings`).'),
+        ],
+        avoid: [
+          t('A wait across a form or a page: use Progress. A bar is easier to read off.', 'Bir form ya da sayfa boyunca bekleme: Progress kullan. Çubuğu okumak daha kolaydır.'),
+          t('Work that cannot say how far it is and is over in a moment: use Spinner.', 'Ne kadar ilerlediğini söyleyemeyen, kısa süren bir iş: Spinner kullan.'),
+          t('A value someone sets: use Knob.', 'Birinin ayarladığı bir değer: Knob kullan.'),
+        ],
+      },
+      { type: 'install', item: 'progress-circle' },
+      {
+        type: 'note',
+        text: t(
+          'What a screen reader hears comes from UI SDK\'s Progress, so Progress Circle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Ekran okuyucunun söyledikleri UI SDK\'nın Progress\'inden gelir; bu yüzden Progress Circle `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+
+<GlassProgressCircle size="lg" value={sent} max={total} celebrate label="Uploading" />
+<GlassProgressCircle indeterminate aria-label="Preparing" />
+
+// In a line of text or a row of a list:
+<GlassProgressCircle size="xs" value={3} max={8} label="3 of 8 photos" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The track, the colours, the tube and the spring are those of Progress. The fill ends in a round cap; close to full it keeps a small gap, so that 97% does not look like 100%. While nobody knows how far the work is (`indeterminate`) a stretch of colour runs round, and once there is a value it runs on to the top and the fill begins there.',
+          'Ray, renkler, tüp ve yay Progress\'inkilerdir. Dolgu yuvarlak bir uçla biter; dolmaya yakınken küçük bir boşluk bırakır, böylece %97, %100 gibi görünmez. İşin ne kadar ilerlediği bilinmezken (`indeterminate`) bir renk parçası halkayı döner; bir değer gelince tepeye kadar koşar ve dolgu oradan başlar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-progress-circle-rings', title: t('Rings in rings', 'Halka içinde halka') },
+      {
+        type: 'p',
+        text: t(
+          '`rings` go from the outside in and lie under one pane of glass, a disc with a hole in it. Each has a name for a screen reader; for the eye, write beside them which is which. `children` stand in the middle.',
+          '`rings` dıştan içe sıralanır ve tek bir camın, ortası delik bir diskin altında durur. Her birinin ekran okuyucu için bir adı vardır; göz için hangisinin ne olduğunu yanlarına yaz. `children` ortada durur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-progress-circle-sizes', title: t('In a list, and in steps', 'Bir listede ve adım adım') },
+      {
+        type: 'p',
+        text: t(
+          '`xs` and `sm` are plain SVG with no glass, so a list may have hundreds. `segments` parts the ring for work that goes in steps. With `celebrate` a full ring gets a check; one that is full from the start has it at once, without the motion.',
+          '`xs` ve `sm` camsız, düz SVG\'dir; bu yüzden bir listede yüzlercesi olabilir. `segments`, adım adım ilerleyen iş için halkayı parçalara böler. `celebrate` ile dolan halkaya bir onay işareti gelir; baştan dolu olanda işaret hareketsiz, hemen oradadır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number', default: '0', description: t('How far the work has come, from 0 to `max`.', 'İşin ne kadar ilerlediği, 0 ile `max` arasında.') },
+          { name: 'max', type: 'number', default: '100', description: t('The value when it is done.', 'İş bittiğindeki değer.') },
+          { name: 'indeterminate', type: 'boolean', default: 'false', description: t('Under way, but how far is unknown: a stretch of colour runs round.', 'İş sürüyor ama ne kadar ilerlediği bilinmiyor: bir renk parçası halkayı döner.') },
+          { name: 'rings', type: '{ label, value, max?, color? }[]', description: t('Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red.', '`value` yerine, dıştan içe iç içe en fazla dört halka. Kendiliğinden mavi, yeşil, turuncu ve kırmızıdırlar.') },
+          { name: 'segments', type: 'number', default: '1', description: t('The ring in this many pieces, for work that goes in steps.', 'Adım adım ilerleyen iş için halkanın kaç parça olduğu.') },
+          { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", description: t('20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle.', 'Tüpüyle birlikte 20, 32, 48 ya da 96 px. `md`\'den itibaren tüp camdır ve ortada değere yer vardır.') },
+          { name: 'label', type: 'ReactNode', description: t('Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`.', 'Adı: `xs` ve `sm`\'nin yanında, `md` ve `lg`\'nin altında. Yoksa bir `aria-label` ver.') },
+          { name: 'children', type: 'ReactNode', description: t('What stands in the middle in place of the value: an icon, a word.', 'Ortada değerin yerinde duran şey: bir ikon, bir sözcük.') },
+          { name: 'showValue', type: 'boolean', default: 'true', description: t('The value in the middle, on drums that roll to it (GlassCounter).', 'Ortadaki değer; basamakları tambur üzerinde dönerek gelir (GlassCounter).') },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: t('How the value is written, in the middle and for a screen reader. By default as a percentage.', 'Değerin hem ortada hem ekran okuyucu için nasıl yazıldığı. Varsayılan olarak yüzde.') },
+          { name: 'locale', type: 'string', description: t('The language of the figure. By default the page\'s.', 'Rakamın dili. Varsayılan olarak sayfanınki.') },
+          { name: 'celebrate', type: 'boolean', default: 'false', description: t('Once it is full, a check draws itself in the middle.', 'Dolunca ortada bir onay işareti çizilir.') },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: t('The filled part: a hex, `rgb()` or named colour, not a CSS variable.', 'Dolu kısım: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
+          { name: 'tube', type: 'boolean', default: 'true', description: t('The glass tube at `md` and `lg`; `false` leaves the plain ring.', '`md` ve `lg`\'deki cam tüp; `false` düz halkayı bırakır.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its place.', 'Bütünün üzerinde: yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.', 'Adını etiketinden alan ve değerini `format`\'ın yazdığı gibi söyleyen bir `progressbar`; belirsizken değeri olmadığını söyler. `rings`, her halka için bir tane içeren bir gruptur.'),
+          t('Colour alone does not tell rings apart: write beside them what each is.', 'Halkaları yalnızca renk ayırmaz: yanlarına her birinin ne olduğunu yaz.'),
+          t('With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.', 'Hareketi azalt açıksa değerini hemen alır, dönen renk parçası altta durur (küçükler yalnızca opaklıkla nefes alır). WebGL2 yoksa her boyutta düz halkadır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'top-loading-bar',
+    group: 'components',
+    title: t('Top Loading Bar', 'Top Loading Bar'),
+    name: 'GlassTopLoadingBar',
+    description: t(
+      'The thin line along the top of the window while a page is on its way. It sets off at once, slows down as the wait grows, and runs out when the page is there, with a bead of clear glass at its head.',
+      'Bir sayfa yoldayken pencerenin üstü boyunca uzanan ince çizgi. Hemen yola çıkar, bekleyiş uzadıkça yavaşlar, sayfa gelince sona koşar; ucunda berrak camdan bir boncuk vardır.',
+    ),
+    verb: t('Rush', 'Hızlan'),
+    signature: t('A line that hurries off and then holds back, with a drop of glass running at its head.', 'Aceleyle yola çıkıp sonra kendini tutan bir çizgi; ucunda koşan bir cam damlası.'),
+    hero: 'glass-top-loading-bar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Going from one page to the next, where the old one stays until the new one is there.', 'Yenisi gelene kadar eskisinin kaldığı bir sayfadan ötekine geçiş.'),
+          t('Work the whole page waits for and nobody has to look at.', 'Bütün sayfanın beklediği ama kimsenin bakması gerekmeyen bir iş.'),
+        ],
+        avoid: [
+          t('One part of the page that is on its way: use Skeleton.', 'Sayfanın yolda olan tek bir parçası: Skeleton kullan.'),
+          t('Work someone has started and waits for: use Progress, or Action Button.', 'Birinin başlatıp beklediği bir iş: Progress ya da Action Button kullan.'),
+        ],
+      },
+      { type: 'install', item: 'top-loading-bar' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
+
+// Once, outside of React:
+export const bar = createLoadingBar()
+
+// Once, near the root of your app:
+<GlassTopLoadingBar controller={bar} />
+
+// From anywhere, a promise or a router's events:
+const trips = await bar.track(fetchTrips())
+router.on('start', bar.start)
+router.on('end', bar.done)
+
+// Or where your router says it with a boolean:
+<GlassTopLoadingBar loading={navigation.state === 'loading'} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Nobody knows how long a page takes, so on its own the line slows down towards nine tenths of the way and waits there. Work that is over within 120 ms (`delay`) shows nothing. Several at a time are counted and the line runs out after the last; something new that begins while it runs out carries it on from where it is.',
+          'Bir sayfanın ne kadar süreceğini kimse bilmez; bu yüzden çizgi kendi başına yolun onda dokuzuna doğru yavaşlar ve orada bekler. 120 ms (`delay`) içinde biten iş hiçbir şey göstermez. Aynı anda birkaçı sayılır ve çizgi sonuncusundan sonra sona koşar; o koşarken başlayan yeni bir iş onu bulunduğu yerden sürdürür.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-top-loading-bar-known', title: t('Where you know how far', 'Ne kadar ilerlediğini bildiğinde') },
+      {
+        type: 'p',
+        text: t(
+          '`bar.set` takes a share from 0 to 1 and never goes back. The bar stands at the top of the window by itself; `className="absolute"` puts it at the top of a box that is `relative`, and `top-14` under a header of yours.',
+          '`bar.set`, 0 ile 1 arasında bir pay alır ve asla geri gitmez. Çubuk kendiliğinden pencerenin üstünde durur; `className="absolute"` onu `relative` olan bir kutunun üstüne, `top-14` ise senin başlığının altına koyar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'controller', type: 'GlassLoadingBarController', description: t('What starts and ends it: `createLoadingBar()`.', 'Onu başlatan ve bitiren: `createLoadingBar()`.') },
+          { name: 'loading', type: 'boolean', default: 'false', description: t('The same with a boolean: it runs for as long as this is true.', 'Aynısı bir boolean ile: bu true olduğu sürece ilerler.') },
+          { name: 'delay', type: 'number', default: '120', description: t('Work that is over sooner than this (ms) shows nothing.', 'Bundan (ms) önce biten iş hiçbir şey göstermez.') },
+          { name: 'color', type: 'string', description: t('The colour of the line, any CSS colour; the bead takes a little of it. By default the kit\'s blue.', 'Çizginin rengi, herhangi bir CSS rengi; boncuk ondan biraz alır. Varsayılan olarak kitin mavisi.') },
+          { name: 'label', type: 'string', default: "'Loading'", description: t('What a screen reader calls it.', 'Ekran okuyucunun ona verdiği ad.') },
+          { name: 'className', type: 'string', description: t('Its place (`top-14`, `absolute`) and its layer (`z-*`).', 'Yeri (`top-14`, `absolute`) ve katmanı (`z-*`).') },
+          { name: 'createLoadingBar() start', type: '() => void', description: t('Something has begun. Every `start` has a `done` of its own.', 'Bir şey başladı. Her `start`\'ın kendi `done`\'ı vardır.') },
+          { name: 'createLoadingBar() done', type: '(all?: boolean) => void', description: t('One of them is over; the line runs out with the last. `done(true)` ends all of them, for a router that says `start` twice and `done` once.', 'Biri bitti; çizgi sonuncuyla sona koşar. `done(true)` hepsini bitirir: `start`\'ı iki, `done`\'ı bir kez söyleyen bir router için.') },
+          { name: 'createLoadingBar() set', type: '(progress: number) => void', description: t('How far it has come, from 0 to 1, where that is known.', 'Biliniyorsa ne kadar ilerlediği, 0 ile 1 arasında.') },
+          { name: 'createLoadingBar() track', type: '(promise) => promise', description: t('Counts a promise until it settles, either way, and gives it back.', 'Bir promise\'i, nasıl biterse bitsin sonuçlanana kadar sayar ve geri verir.') },
+          { name: 'createLoadingBar() get / subscribe', type: '() => { busy, progress } / (change) => () => void', description: t('What is under way, and being told when that changes: for a bar or a cursor of your own.', 'Neyin sürdüğü ve değişince haber verilmesi: kendi çubuğun ya da imlecin için.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `progressbar` that is there only while it shows. It says a number only where you gave one with `set`: a guess is not told as a fact.', 'Yalnızca görünürken var olan bir `progressbar`. Sayıyı ancak sen `set` ile verdiysen söyler: tahmin, gerçek gibi söylenmez.'),
+          t('It does not say that the new page is there. Move the focus to its heading, or change the document\'s title, as your router does.', 'Yeni sayfanın geldiğini söylemez. Router\'ının yaptığı gibi odağı sayfanın başlığına taşı ya da belgenin adını değiştir.'),
+          t('With reduced motion nothing travels: the line is there from side to side, breathes in opacity and fades. Without WebGL2 the bead is a plain frosted one.', 'Hareketi azalt açıksa hiçbir şey yol almaz: çizgi bir uçtan bir uca durur, opaklıkla nefes alır ve solar. WebGL2 yoksa boncuk düz ve buzludur.'),
         ],
       },
     ],
@@ -11854,6 +12357,53 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.23.0',
+    date: '2026-12-24',
+    title: t('Progress Circle, Top Loading Bar, Status Dot, Stat and Number Ticker.', 'Progress Circle, Top Loading Bar, Status Dot, Stat ve Number Ticker.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'progress-circle',
+        text: t(
+          'Progress Circle is Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. It goes from 20 px in a line of text to several rings one in another, and leaves a check when it is full.',
+          'Progress Circle, yuvarlağa bükülmüş Progress\'tir: berrak bir cam tüpte dolan bir halka, ortasında dönerek değişen değer. Bir yazı satırındaki 20 px\'ten iç içe birkaç halkaya kadar gider ve dolunca bir onay işareti bırakır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'top-loading-bar',
+        text: t(
+          'Top Loading Bar is the thin line along the top of the window while a page is on its way: it hurries off, slows down as the wait grows and runs out when the page is there, with a bead of glass at its head. Start it from any router, or hand it a promise.',
+          'Top Loading Bar, bir sayfa yoldayken pencerenin üstündeki ince çizgidir: aceleyle yola çıkar, bekleyiş uzadıkça yavaşlar, sayfa gelince sona koşar; ucunda bir cam boncuk vardır. Onu herhangi bir router\'dan başlat ya da ona bir promise ver.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'status-dot',
+        text: t(
+          'Status Dot says how something is in a dot and a word. A ring grows out of it for what goes on right now, and with `shapes` each tone has a form of its own.',
+          'Status Dot bir şeyin durumunu bir nokta ve bir sözcükle söyler. Şu anda süren şey için içinden bir halka büyür; `shapes` ile her tonun kendi biçimi olur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'stat',
+        text: t(
+          'Stat is one figure that matters: its digits roll the way it went, an arrow says up or down and the colour whether that is good. A group stands one to four across, by the room it has.',
+          'Stat önemli tek bir sayıdır: basamakları gittiği yöne döner, ok yukarı mı aşağı mı olduğunu, renk bunun iyi olup olmadığını söyler. Bir grup, yerine göre bir ila dört yan yana durur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'number-ticker',
+        text: t(
+          'Number Ticker counts up as it comes into view, each digit on a drum of its own, or down to a time in cells of days, hours, minutes and seconds.',
+          'Number Ticker görünüre gelirken her basamağı kendi tamburunda dönerek yukarı sayar; ya da gün, saat, dakika ve saniye hücrelerinde bir zamana doğru geri sayar.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.22.0',
     date: '2026-12-24',

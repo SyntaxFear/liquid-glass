@@ -2723,6 +2723,160 @@ Without a position class the badge sits in the line like any inline element. Giv
 
 Source: https://liquidglass.onemorethink.dev/docs/badge
 
+# GlassStatusDot
+
+> How something is, in a dot and a word: Operational, Building, Down. A ring grows out of the dot for what goes on right now, and a form for each tone tells them apart without the colours.
+
+```tsx
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+
+const services = [
+  { name: 'Bookings', tone: 'green', label: 'Operational', note: '99.98%' },
+  { name: 'Payments', tone: 'orange', label: 'Slow', note: '99.71%' },
+  { name: 'Website', tone: 'blue', label: 'Deploying', note: '100%', live: true },
+  { name: 'Messages', tone: 'red', label: 'Down', note: '97.20%', live: true },
+  { name: 'Old app', tone: 'neutral', label: 'Switched off', note: '' },
+] as const
+
+// Five states, each in a dot and a word. The two that go on right now have a ring that grows out of the
+// dot every two seconds and fades; under reduced motion it stands still round it.
+export default function Demo() {
+  return (
+    <ul className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-sm text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      {services.map(({ name, tone, label, note, ...service }) => (
+        <li key={name} className="flex h-12 items-center gap-4 border-b border-black/10 px-4 last:border-0 dark:border-white/12">
+          <span className="w-20 font-medium">{name}</span>
+          <GlassStatusDot tone={tone} label={label} pulse={'live' in service} className="flex-1" />
+          <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{note}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+**Use it for**
+
+- The state of a thing in a row, a table or a header: a service, a deploy, a train.
+- Something that is live or goes on right now (`pulse`).
+- How many are in a state (`count`).
+
+**Not for**
+
+- Whether a person is there: Avatar has a `status` of its own.
+- News that needs a sentence, or something done about it: use Alert.
+- A word that should catch the eye, like "New": use Badge.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/status-dot.json
+```
+
+## Usage
+
+```tsx
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+
+<GlassStatusDot tone="green" label="Operational" />
+<GlassStatusDot tone="blue" pulse label="Building" />
+<GlassStatusDot tone="red" shapes label="Down" showLabel={false} />
+<GlassStatusDot tone="orange" count={3} label="Warnings" />
+```
+
+The word takes the colour of the text around it, so the whole of it may lie on the page, in a table or on glass. Say the state in the word: the tone only repeats it. The colours are a shade deeper than the system's on a light page, so that a dot this small is seen there.
+
+## Examples
+
+### A form for each tone
+
+```tsx
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+
+const tones = ['green', 'blue', 'orange', 'red', 'neutral'] as const
+const word = { green: 'On time', blue: 'Boarding', orange: 'Late', red: 'Cancelled', neutral: 'Not today' }
+const trains = [
+  { to: 'Batumi', week: ['green', 'green', 'orange', 'green', 'red', 'green', 'blue'] },
+  { to: 'Zugdidi', week: ['green', 'orange', 'orange', 'green', 'green', 'neutral', 'neutral'] },
+  { to: 'Gori', week: ['green', 'green', 'green', 'green', 'green', 'green', 'green'] },
+] as const
+
+// Dots without their words, close together: with `shapes` each tone has a form as well, so the week reads
+// without its colours too. A screen reader hears the word of each. Under them the three sizes of the key.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-6 text-neutral-900 dark:text-white">
+      <ul className="flex flex-col gap-3 text-sm">
+        {trains.map(({ to, week }) => (
+          <li key={to} className="flex items-center justify-between">
+            <span className="font-medium">{to}</span>
+            <span className="flex gap-5">
+              {week.map((tone, day) => (
+                <GlassStatusDot key={day} size="lg" shapes tone={tone} label={word[tone]} showLabel={false} />
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-5 dark:border-white/15">
+        {tones.map((tone) => (
+          <GlassStatusDot key={tone} size="sm" shapes tone={tone} label={word[tone]} className="text-neutral-600 dark:text-neutral-400" />
+        ))}
+      </div>
+    </div>
+  )
+}
+```
+
+With `shapes` green is a disc, blue a ring, orange a triangle, red a square and neutral a bar. Use it where dots stand close together or without their words; `showLabel={false}` keeps the word for a screen reader.
+
+### How many
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+
+// How many are in a state, in place of the dot. Close one: it leaves the orange count and rolls into the
+// green one. The words around them tell a screen reader, as a status, what has changed.
+export default function Demo() {
+  const [open, setOpen] = useState(4)
+  return (
+    <div className="flex flex-col items-center gap-7">
+      <div role="status" className="flex gap-6 text-neutral-900 dark:text-white">
+        <GlassStatusDot tone="orange" count={open} label="Open" />
+        <GlassStatusDot tone="green" count={128 - open} label="Closed" />
+        <GlassStatusDot tone="neutral" count={0} label="Waiting" />
+      </div>
+      <GlassButton onClick={() => setOpen(open ? open - 1 : 4)}>{open ? 'Close one' : 'Open them again'}</GlassButton>
+    </div>
+  )
+}
+```
+
+`count` puts a number in place of the dot, on drums that roll; past `max` it says 99+.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | Off, under way, well, take care, down. |
+| `label` | `ReactNode` | — | The state in a word or two. Left out, the dot is only for the eye: for beside words that say it. |
+| `showLabel` | `boolean` | `true` | `false` keeps the label for a screen reader. |
+| `pulse` | `boolean` | `false` | It is live, or goes on right now: every two seconds a ring grows out of the dot and fades. |
+| `shapes` | `boolean` | `false` | A form for each tone besides its colour. |
+| `count` | `number` | — | How many are in this state, in place of the dot. |
+| `max` | `number` | `99` | Past this many it says so with a plus. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A dot of 6, 8 or 10 px, and its words at 13, 14 or 15. |
+| `className` | `string` | — | On the whole of it: its place, a text size or colour. |
+
+## Accessibility
+
+- The state is always words: on the page, or for a screen reader alone. The dot itself is not read.
+- It does not announce a change. Where someone waits for one, put it in an element with `role="status"`.
+- With reduced motion the ring of `pulse` stands still round the dot.
+
+Source: https://liquidglass.onemorethink.dev/docs/status-dot
+
 # GlassChip
 
 > A short word in a capsule that marks a thing or narrows a list. Press one that filters and it fills with blue as a check draws in; take one away and the ones after it slide into its place.
@@ -5164,6 +5318,337 @@ The ring has its sum in the middle, and the part you point at takes its place. A
 
 Source: https://liquidglass.onemorethink.dev/docs/chart
 
+# GlassStat
+
+> One figure that matters: what it is, how much, and which way it goes. Its digits roll to a new value, an arrow says up or down, and the colour says whether that is good.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassTabs } from '@/components/liquid-glass'
+import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
+import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
+
+const euros = { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 } as const
+const spans = {
+  week: { nights: 214, nightsBy: 0.06, income: 18420, incomeBy: 0.112, off: 9, offBy: 0.5, line: [22, 31, 28, 35, 30, 41, 27] },
+  month: { nights: 962, nightsBy: 0.124, income: 80310, incomeBy: 0.087, off: 31, offBy: -0.08, line: [180, 205, 198, 240, 232, 268] },
+  year: { nights: 9870, nightsBy: 0.21, income: 812600, incomeBy: 0.264, off: 402, offBy: -0.115, line: [410, 520, 760, 1080, 1240, 980, 1310, 1420] },
+}
+
+// Choose another span: every digit rolls to its new value, up for more and down for less. The arrow says
+// which way a figure went and the colour whether that is good: fewer cancelled is green.
+export default function Demo() {
+  const [span, setSpan] = useState<keyof typeof spans>('month')
+  const now = spans[span]
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-8">
+      <GlassStatGroup aria-label={`This ${span}`}>
+        <GlassStat label="Nights booked" value={now.nights} change={now.nightsBy} note={`from last ${span}`} chart={<GlassSparkline data={now.line} className="h-7 w-14" />} />
+        <GlassStat label="Income" value={now.income} format={euros} change={now.incomeBy} note={`from last ${span}`} />
+        <GlassStat label="Cancelled" value={now.off} change={now.offBy} goodWhen="down" note={`from last ${span}`} />
+      </GlassStatGroup>
+      <GlassTabs
+        aria-label="Span"
+        value={span}
+        onValueChange={setSpan}
+        options={[
+          { value: 'week', label: 'Week' },
+          { value: 'month', label: 'Month' },
+          { value: 'year', label: 'Year' },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- The few figures someone opens a page for: income, bookings, what is still open.
+- A figure beside the same one from before.
+
+**Not for**
+
+- How a figure went over time, to be read off: use Chart. A Sparkline beside a Stat only shows its shape.
+- A number that makes a show of itself on a landing page: use Number Ticker.
+- Many figures to compare: use Table.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/stat.json
+```
+
+## Usage
+
+```tsx
+import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
+import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
+
+<GlassStatGroup aria-label="This month">
+  <GlassStat label="Nights booked" value={962} change={0.124} note="from last month" />
+  <GlassStat label="Income" value={80310} format={{ style: 'currency', currency: 'EUR' }} />
+  <GlassStat label="Cancelled" value={31} change={-0.08} goodWhen="down" />
+  <GlassStat label="Guests" value={612} chart={<GlassSparkline data={weeks} area />} />
+</GlassStatGroup>
+```
+
+A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+
+## Examples
+
+### On glass
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { DropletIcon, MountainIcon } from '@hugeicons/core-free-icons'
+
+import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
+
+// Over a picture the group lies on one pane of glass, and good or bad is a disc behind the arrow. Four
+// figures: side by side where there is room, two and two on a phone, and the hairlines go where they are.
+export default function Demo() {
+  return (
+    <div className="relative flex h-80 w-full max-w-2xl items-end overflow-hidden rounded-[28px] bg-[#7dd3fc] p-3">
+      <div aria-hidden className="absolute top-8 right-20 size-20 rounded-full bg-[#fde68a]" />
+      <div aria-hidden className="absolute -bottom-44 -left-10 size-96 rounded-full bg-[#0f766e]" />
+      <div aria-hidden className="absolute -right-16 -bottom-56 size-[28rem] rounded-full bg-[#134e4a]" />
+      <GlassStatGroup variant="glass" size="sm" aria-label="Yesterday on the trail" className="relative">
+        <GlassStat label="Walked" value={18.4} format={{ style: 'unit', unit: 'kilometer' }} change={0.09} />
+        <GlassStat icon={<HugeiconsIcon icon={MountainIcon} />} label="Climbed" value={940} format={{ style: 'unit', unit: 'meter' }} change={0.22} />
+        <GlassStat icon={<HugeiconsIcon icon={DropletIcon} />} label="Water" value={1.8} format={{ style: 'unit', unit: 'liter' }} change={-0.14} />
+        <GlassStat label="Resting pulse" value={58} change={-0.03} goodWhen="down" />
+      </GlassStatGroup>
+    </div>
+  )
+}
+```
+
+`variant="glass"` lays the whole group on one GlassCard, for over a picture. Coloured words would not read over every picture, so there good and bad is a disc behind the arrow.
+
+### Sizes, and what is not there yet
+
+```tsx
+import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
+import { GlassStat } from '@/components/liquid-glass/glass-stat'
+
+const minutes = (value: number) => `${Math.floor(value / 60)} min ${value % 60} s`
+
+// One alone, large, with a line of the year beside it. Under it the smaller ones: a figure written by a
+// function, one that has not moved, and one there is none of yet.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-9">
+      <GlassStat size="lg" label="Guests this year" value={6120} change={0.18} note="from 2025" chart={<GlassSparkline data={[210, 260, 420, 610, 780, 640, 820, 910]} area className="h-14 w-40" />} />
+      <div className="flex flex-wrap justify-between gap-6">
+        <GlassStat size="sm" label="To first answer" value={258} format={minutes} change={-0.31} goodWhen="down" />
+        <GlassStat size="sm" label="Guides" value={24} change={0} note="from May" />
+        <GlassStat size="sm" label="Rating" value={null} note="After ten reviews" />
+      </div>
+    </div>
+  )
+}
+```
+
+One that stands alone is a list of its own. `format` may be a function, a `value` of `null` is a dash that a screen reader hears as "No data", and a change that rounds to nothing is no change.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | — | What the figure is of. |
+| `value` | `number \| null` | — | The figure, on drums that roll to it (GlassCounter). `null`: there is none yet. |
+| `format` | `NumberFormatOptions \| (value) => string` | — | How it is written. |
+| `change` | `number \| null` | — | How far it has moved: 0.12 for 12% up, -0.05 for 5% down. |
+| `changeFormat` | `NumberFormatOptions \| (value) => string` | — | How the change is written, without its sign, which the arrow says. By default a percentage with one decimal at most. |
+| `goodWhen` | `'up' \| 'down'` | `'up'` | Which way is good news, and green. |
+| `note` | `ReactNode` | — | After the change, what it is on: "from last month". |
+| `icon` | `ReactNode` | — | Before the label. |
+| `chart` | `ReactNode` | — | Beside the figure, or under it where there is no room: a GlassSparkline. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The figure at 20, 28 or 40 px. In a group, the group's. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | `glass`: on a GlassCard. In a group, the group's. |
+| `locale` | `string` | — | The language of the numbers. By default the page's. |
+| `upLabel / downLabel / sameLabel` | `string` | `'Up' / 'Down' / 'No change'` | What a screen reader says for the arrow. |
+| `emptyLabel` | `string` | `'No data'` | What it says where there is no figure. |
+| `GlassStatGroup columns` | `1 \| 2 \| 3 \| 4` | — | The most that stand side by side, where there is room. By default by how many there are, so that none is left alone in a row where it can be helped. |
+| `GlassStatGroup size / variant` | `'sm' \| 'md' \| 'lg' / 'plain' \| 'glass'` | — | For all of them; `glass` is one card. |
+| `className` | `string` | — | On the whole of it: its width, its place. |
+
+## Accessibility
+
+- A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.
+- The change is read in words, "Up 12.4% from last month", and never told by colour alone.
+- With reduced motion a new number is simply there. Without WebGL2 the card is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/stat
+
+# GlassNumberTicker
+
+> A number that moves by itself. It counts up as it comes into view, each digit on a drum of its own, or down to a day, in cells of days, hours, minutes and seconds.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+
+// It counts up as it comes into view: each digit rolls on a drum of its own to its place, one after the
+// other from the start, and lands there on a spring. Nothing beside it moves, since it has the room of its
+// final width from the first. A new `key` has it count again.
+export default function Demo() {
+  const [turn, setTurn] = useState(0)
+  return (
+    <div className="flex flex-col items-center gap-8 text-center">
+      <p className="text-neutral-900 dark:text-white">
+        <GlassNumberTicker key={turn} value={12480} suffix={<span className="ms-2 text-2xl font-medium tracking-normal text-neutral-600 dark:text-neutral-400">nights</span>} className="text-6xl font-semibold tracking-tight" />
+        <span className="mt-2 block text-sm text-neutral-600 dark:text-neutral-400">slept in the mountains, by 3,120 guests</span>
+      </p>
+      <GlassButton onClick={() => setTurn(turn + 1)}>Count again</GlassButton>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A figure to be proud of on a landing page.
+- The time to an opening, a launch or the end of an offer (`until`).
+
+**Not for**
+
+- A figure people work with: use Stat, which shows it at once.
+- A number that changes because someone did something: use GlassCounter, the drums this is made of.
+- More than a few on one page: they stop being looked at.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-ticker.json
+```
+
+## Usage
+
+```tsx
+import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+
+<GlassNumberTicker value={12480} suffix=" nights" className="text-6xl font-semibold" />
+<GlassNumberTicker value={0.986} from={0.5} format={{ style: 'percent' }} />
+
+// Down to a time, by the visitor's own clock:
+<GlassNumberTicker until="2027-06-01T09:00" onEnd={openBooking} />
+```
+
+It counts once, when half of it is in view. Each digit goes straight to its place, the first setting off first, all of it in `duration`. It has the room of its final width from the start, and its size, weight and colour are those of the text around it. A new `value` later on rolls from where it stands; a new `key` has it count from the beginning. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+
+## Examples
+
+### Down to a time
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+
+const DAY = 86_400_000
+
+// Down to a time: the digits of each cell roll back as the seconds go. Press the button for one that is
+// ten seconds away, and see what `onEnd` does. Under it the same on one pane of glass, over a picture.
+export default function Demo() {
+  const [until, setUntil] = useState(() => Date.now() + 12 * DAY + 5 * 3_600_000 + 150_000)
+  const [soon, setSoon] = useState(() => Date.now() + 4 * 3_600_000 + 90_000)
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex w-full flex-col items-center gap-8">
+      <div className="flex flex-col items-center gap-4">
+        <p role="status" className="text-sm font-medium text-neutral-900 dark:text-white">
+          {open ? 'Booking is open' : 'Booking for the summer opens in'}
+        </p>
+        <GlassNumberTicker until={until} onEnd={() => setOpen(true)} />
+        <GlassButton
+          size="sm"
+          onClick={() => {
+            setOpen(false)
+            setUntil(Date.now() + 10_000)
+          }}
+        >
+          Ten seconds
+        </GlassButton>
+      </div>
+      <div className="relative flex h-56 w-full max-w-md items-end justify-center overflow-hidden rounded-[28px] bg-[#1e3a8a] p-4">
+        <div aria-hidden className="absolute top-6 left-10 size-14 rounded-full bg-[#fde68a]" />
+        <div aria-hidden className="absolute -right-10 -bottom-32 size-72 rounded-full bg-[#7e22ce]" />
+        <div aria-hidden className="absolute -bottom-40 -left-12 size-72 rounded-full bg-[#0f766e]" />
+        <GlassNumberTicker variant="glass" until={soon} units={['hours', 'minutes', 'seconds']} onEnd={() => setSoon(Date.now() + 4 * 3_600_000)} aria-label="Until the night train leaves" />
+      </div>
+    </div>
+  )
+}
+```
+
+The units are named in the page's language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.
+
+### Money, shares and units
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+
+const number = 'block text-[28px] leading-9 font-semibold tracking-tight text-neutral-900 dark:text-white'
+
+// Each is written as it will be at the end: the unit, the sign and the point stand still, and only digits
+// roll. The last one counts down, from the hours it took to the hours it takes.
+export default function Demo() {
+  const [turn, setTurn] = useState(0)
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-8">
+      <dl key={turn} className="grid w-full grid-cols-2 gap-x-8 gap-y-6 text-sm text-neutral-600 dark:text-neutral-400">
+        {[
+          { name: 'Shared with partners', ticker: <GlassNumberTicker value={1284000} compact format={{ style: 'currency', currency: 'EUR' }} /> },
+          { name: 'Would come again', ticker: <GlassNumberTicker value={0.986} from={0.5} format={{ style: 'percent', minimumFractionDigits: 1 }} /> },
+          { name: 'Rating of guides', ticker: <GlassNumberTicker value={4.92} suffix=" of 5" /> },
+          { name: 'To plan a trip', ticker: <GlassNumberTicker value={12} from={48} format={{ style: 'unit', unit: 'hour', unitDisplay: 'long' }} /> },
+        ].map(({ name, ticker }) => (
+          <div key={name} className="flex flex-col-reverse">
+            <dt>{name}</dt>
+            <dd className={number}>{ticker}</dd>
+          </div>
+        ))}
+      </dl>
+      <GlassButton onClick={() => setTurn(turn + 1)}>Count again</GlassButton>
+    </div>
+  )
+}
+```
+
+`format` takes the options of `Intl.NumberFormat`, or a function; `compact` writes €1.3M. `prefix` and `suffix` stand still beside the number.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | — | The number it counts to. |
+| `from` | `number` | `0` | Where it begins; larger than `value`, it counts down. |
+| `duration` | `number` | `1800` | How long it takes, from the first digit setting off to the last standing still (ms). |
+| `format` | `NumberFormatOptions \| (value) => string` | — | How the number is written. |
+| `compact` | `boolean` | `false` | Short: 12.5K for 12,480. |
+| `prefix / suffix` | `ReactNode` | — | Before and after the number, and still. |
+| `until` | `Date \| number \| string` | — | In place of `value`: the time it counts down to. A string without a zone is by the visitor's own clock. |
+| `units` | `('days' \| 'hours' \| 'minutes' \| 'seconds')[]` | — | With `until`: which cells there are. By default all four. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | With `until`: cells 56, 64 or 80 px wide at the least. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | With `until`: plain cells, or all of them on one card of glass. |
+| `onEnd` | `() => void` | — | Runs once, when the drums stand still or the time has come. |
+| `locale` | `string` | — | The language of the number and the units. By default the page's. |
+| `className` | `string` | — | The size, weight and colour of the number; its place. |
+
+## Accessibility
+
+- A screen reader hears the final number, once: the drums are hidden from it.
+- With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.
+- With reduced motion the number is simply there. Without WebGL2 the card is a plain frosted panel.
+- Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.
+
+Source: https://liquidglass.onemorethink.dev/docs/number-ticker
+
 # GlassSeparator
 
 > A hairline between two things, across or upright, with a word or an icon in its middle if you give it one. Over a picture it can be a thin rod of clear glass.
@@ -7150,6 +7635,357 @@ export default function Demo() {
 - Without WebGL2 it is the same track and fill in plain CSS.
 
 Source: https://liquidglass.onemorethink.dev/docs/progress
+
+# GlassProgressCircle
+
+> Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. Four sizes, from one that stands in a line of text to one of its own; several rings can lie one in another.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+
+// Press Upload: how long it takes is not known at first, so a stretch of colour runs round in the tube.
+// Then the parts arrive, each as late as it likes: the fill runs on to the top and springs after them,
+// and the number rolls. At the end the ring closes, and a check draws itself in the middle.
+export default function Demo() {
+  const [sent, setSent] = useState<number | null>(64)
+  useEffect(() => {
+    if (sent === 100 || sent === 64) return
+    const id = setTimeout(() => setSent(sent === null ? 12 : Math.min(100, sent + 11 + Math.round(Math.random() * 22))), sent === null ? 2200 : 620)
+    return () => clearTimeout(id)
+  }, [sent])
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <GlassProgressCircle size="lg" celebrate indeterminate={sent === null} value={sent ?? 0} label={sent === null ? 'Preparing' : sent === 100 ? 'Uploaded' : 'Uploading'} />
+      <GlassButton onClick={() => setSent(null)}>{sent === 100 ? 'Upload again' : 'Upload'}</GlassButton>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Work that says how far it has come where a bar has no room: a row of a list, a tile, beside a word.
+- A goal and how much of it is done: steps, a budget, a quota.
+- Two to four goals that belong together (`rings`).
+
+**Not for**
+
+- A wait across a form or a page: use Progress. A bar is easier to read off.
+- Work that cannot say how far it is and is over in a moment: use Spinner.
+- A value someone sets: use Knob.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress-circle.json
+```
+
+> What a screen reader hears comes from UI SDK's Progress, so Progress Circle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+
+<GlassProgressCircle size="lg" value={sent} max={total} celebrate label="Uploading" />
+<GlassProgressCircle indeterminate aria-label="Preparing" />
+
+// In a line of text or a row of a list:
+<GlassProgressCircle size="xs" value={3} max={8} label="3 of 8 photos" />
+```
+
+The track, the colours, the tube and the spring are those of Progress. The fill ends in a round cap; close to full it keeps a small gap, so that 97% does not look like 100%. While nobody knows how far the work is (`indeterminate`) a stretch of colour runs round, and once there is a value it runs on to the top and the fill begins there.
+
+## Examples
+
+### Rings in rings
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { DropletIcon, MountainIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+
+// Three goals of one day on the trail, one ring in another under a single pane of glass, with an icon in
+// the middle. Drink a glass of water and the innermost ring goes on. The list beside them says which is
+// which: colour alone would not.
+export default function Demo() {
+  const [glasses, setGlasses] = useState(5)
+  const goals = [
+    { label: 'Steps', value: 14200, max: 18000, color: '#3291FF', text: '14,200 of 18,000' },
+    { label: 'Climb', value: 640, max: 900, color: '#34c759', text: '640 of 900 m' },
+    { label: 'Water', value: glasses, max: 8, color: '#ff8d28', text: `${glasses} of 8 glasses` },
+  ]
+  return (
+    <div className="flex flex-col items-center gap-7">
+      <div className="flex items-center gap-7">
+        <GlassProgressCircle size="lg" aria-label="Today on the trail" rings={goals}>
+          <HugeiconsIcon icon={MountainIcon} className="size-5" />
+        </GlassProgressCircle>
+        <ul className="flex flex-col gap-2.5 text-[13px] leading-5">
+          {goals.map(({ label, color, text }) => (
+            <li key={label} className="flex items-center gap-2.5">
+              <span className="size-2 rounded-full" style={{ background: color }} />
+              <span className="font-medium text-neutral-900 dark:text-white">{label}</span>
+              <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <GlassButton icon={<HugeiconsIcon icon={DropletIcon} />} iconPosition="start" onClick={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}>
+        {glasses === 8 ? 'Start again' : 'Drink a glass'}
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+`rings` go from the outside in and lie under one pane of glass, a disc with a hole in it. Each has a name for a screen reader; for the eye, write beside them which is which. `children` stand in the middle.
+
+### In a list, and in steps
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+
+const maps = [
+  { name: 'Svaneti', size: '148 MB', got: 100 },
+  { name: 'Kazbegi', size: '92 MB', got: 71 },
+  { name: 'Lagodekhi', size: '64 MB', got: 18 },
+  { name: 'Tusheti', size: '120 MB', got: null },
+]
+const steps = ['Bag', 'Tent', 'Stove', 'Food', 'Map']
+
+// The two small sizes are plain rings, for rows and lines of text; the last map has not begun, so its
+// ring runs. Beneath them a ring in five pieces, for work that goes in steps: press Next and one more
+// fills, and the last one brings a check.
+export default function Demo() {
+  const [packed, setPacked] = useState(2)
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-8">
+      <ul className="text-sm text-neutral-900 dark:text-white">
+        {maps.map(({ name, size, got }) => (
+          <li key={name} className="flex h-12 items-center gap-3 border-b border-black/10 last:border-0 dark:border-white/15">
+            <span className="flex-1 font-medium">{name}</span>
+            <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{size}</span>
+            <GlassProgressCircle size="xs" celebrate value={got ?? 0} indeterminate={got === null} aria-label={`Map of ${name}`} />
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center gap-4">
+        <GlassProgressCircle value={packed} max={steps.length} segments={steps.length} celebrate format={(value) => `${value}/${steps.length}`} aria-label="Packed" />
+        <p className="flex-1 text-sm">
+          <span className="block font-medium text-neutral-900 dark:text-white">{packed === steps.length ? 'All packed' : steps[packed]}</span>
+          <span className="text-neutral-600 dark:text-neutral-400">{packed === steps.length ? 'See you at the trailhead' : `Step ${packed + 1} of ${steps.length}`}</span>
+        </p>
+        <GlassButton size="sm" onClick={() => setPacked(packed === steps.length ? 0 : packed + 1)}>
+          {packed === steps.length ? 'Unpack' : 'Next'}
+        </GlassButton>
+      </div>
+    </div>
+  )
+}
+```
+
+`xs` and `sm` are plain SVG with no glass, so a list may have hundreds. `segments` parts the ring for work that goes in steps. With `celebrate` a full ring gets a check; one that is full from the start has it at once, without the motion.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | `0` | How far the work has come, from 0 to `max`. |
+| `max` | `number` | `100` | The value when it is done. |
+| `indeterminate` | `boolean` | `false` | Under way, but how far is unknown: a stretch of colour runs round. |
+| `rings` | `{ label, value, max?, color? }[]` | — | Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red. |
+| `segments` | `number` | `1` | The ring in this many pieces, for work that goes in steps. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle. |
+| `label` | `ReactNode` | — | Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`. |
+| `children` | `ReactNode` | — | What stands in the middle in place of the value: an icon, a word. |
+| `showValue` | `boolean` | `true` | The value in the middle, on drums that roll to it (GlassCounter). |
+| `format` | `NumberFormatOptions \| (value) => string` | — | How the value is written, in the middle and for a screen reader. By default as a percentage. |
+| `locale` | `string` | — | The language of the figure. By default the page's. |
+| `celebrate` | `boolean` | `false` | Once it is full, a check draws itself in the middle. |
+| `color` | `string` | `'#3291FF'` | The filled part: a hex, `rgb()` or named colour, not a CSS variable. |
+| `tube` | `boolean` | `true` | The glass tube at `md` and `lg`; `false` leaves the plain ring. |
+| `className` | `string` | — | On the whole of it: its place. |
+
+## Accessibility
+
+- A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.
+- Colour alone does not tell rings apart: write beside them what each is.
+- With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.
+
+Source: https://liquidglass.onemorethink.dev/docs/progress-circle
+
+# GlassTopLoadingBar
+
+> The thin line along the top of the window while a page is on its way. It sets off at once, slows down as the wait grows, and runs out when the page is there, with a bead of clear glass at its head.
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
+
+const bar = createLoadingBar()
+
+const pages = [
+  { name: 'Trips', title: 'Three days in Svaneti', text: 'Mestia, the towers of Ushguli, and the glacier under Shkhara.', sky: '#0f766e', hill: '#134e4a', snow: '#ccfbf1', takes: 1700 },
+  { name: 'Guides', title: 'Nino, Tariku and Ana', text: 'They know every path, and which of them is under snow.', sky: '#b45309', hill: '#7c2d12', snow: '#fde68a', takes: 3200 },
+  { name: 'Prices', title: 'From 240 lari a day', text: 'With a guide, two meals and a bed. Children pay half.', sky: '#1d4ed8', hill: '#1e3a8a', snow: '#dbeafe', takes: 60 },
+]
+
+/** As your router or your fetch does: here is the page, after a while. */
+const load = (page: (typeof pages)[number]) => new Promise<typeof page>((done) => setTimeout(() => done(page), page.takes))
+
+// A site in a window, whose first page is on its way as you come. Press Guides: the line sets off along the
+// top, slows down as the wait grows, and runs out when the page is there; its bead bends the picture under
+// it. Prices is there in 60 ms, so nothing shows for it. Press two in a row, and the line waits for both.
+export default function Demo() {
+  const [page, setPage] = useState(pages[0])
+  useEffect(() => void bar.track(load(pages[0])), [])
+  return (
+    <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassTopLoadingBar controller={bar} className="absolute" />
+      <div aria-hidden className="relative h-36 overflow-hidden" style={{ background: page.sky }}>
+        <div className="absolute top-3 right-14 size-14 rounded-full" style={{ background: page.snow }} />
+        <div className="absolute -bottom-20 -left-6 size-52 rounded-full" style={{ background: page.hill }} />
+        <div className="absolute top-0 left-24 h-24 w-3" style={{ background: page.snow }} />
+        <div className="absolute top-0 left-40 h-14 w-3" style={{ background: page.hill }} />
+      </div>
+      <div className="p-5">
+        <h3 className="text-[17px] leading-6 font-semibold">{page.title}</h3>
+        <p className="mt-1 min-h-10 text-sm text-neutral-600 dark:text-neutral-400">{page.text}</p>
+        <nav aria-label="Site" className="mt-4 -ml-3 flex gap-1 text-sm font-medium">
+          {pages.map((to) => (
+            <button
+              key={to.name}
+              type="button"
+              aria-current={to === page ? 'page' : undefined}
+              onClick={async () => setPage(await bar.track(load(to)))}
+              className="h-9 cursor-pointer rounded-full px-3 transition-colors duration-150 outline-none hover:bg-current/8 focus-visible:outline-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10"
+            >
+              {to.name}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Going from one page to the next, where the old one stays until the new one is there.
+- Work the whole page waits for and nobody has to look at.
+
+**Not for**
+
+- One part of the page that is on its way: use Skeleton.
+- Work someone has started and waits for: use Progress, or Action Button.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/top-loading-bar.json
+```
+
+## Usage
+
+```tsx
+import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
+
+// Once, outside of React:
+export const bar = createLoadingBar()
+
+// Once, near the root of your app:
+<GlassTopLoadingBar controller={bar} />
+
+// From anywhere, a promise or a router's events:
+const trips = await bar.track(fetchTrips())
+router.on('start', bar.start)
+router.on('end', bar.done)
+
+// Or where your router says it with a boolean:
+<GlassTopLoadingBar loading={navigation.state === 'loading'} />
+```
+
+Nobody knows how long a page takes, so on its own the line slows down towards nine tenths of the way and waits there. Work that is over within 120 ms (`delay`) shows nothing. Several at a time are counted and the line runs out after the last; something new that begins while it runs out carries it on from where it is.
+
+## Examples
+
+### Where you know how far
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
+
+const bar = createLoadingBar()
+const photos = ['#0a5fd6', '#0f766e', '#b45309', '#7e22ce', '#be123c', '#15803d']
+
+// Here the page knows how far it is: `bar.set` after each photo, so the line goes from one to the next and
+// a screen reader is told the number. In a colour of its own, along the top of its box.
+export default function Demo() {
+  const [shown, setShown] = useState(photos.length)
+  useEffect(() => {
+    if (shown === photos.length) return
+    bar.start()
+    return () => bar.done()
+  }, [shown === photos.length])
+  useEffect(() => {
+    if (shown === photos.length) return
+    if (shown) bar.set(shown / photos.length)
+    const id = setTimeout(() => setShown(shown + 1), 420 + (shown % 3) * 320)
+    return () => clearTimeout(id)
+  }, [shown])
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <div className="relative w-full overflow-hidden rounded-[20px] border border-black/10 bg-white p-4 dark:border-white/12 dark:bg-[#1c1d20]">
+        <GlassTopLoadingBar controller={bar} color="#ff2d55" label="Loading photos" className="absolute" />
+        <ul className="grid grid-cols-3 gap-2">
+          {photos.map((colour, i) => (
+            <li key={colour} className="aspect-square rounded-xl bg-black/6 dark:bg-white/8">
+              {i < shown && <span className="block size-full rounded-[inherit] transition-opacity duration-300 starting:opacity-0" style={{ background: colour }} />}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <GlassButton onClick={() => setShown(0)}>Load again</GlassButton>
+    </div>
+  )
+}
+```
+
+`bar.set` takes a share from 0 to 1 and never goes back. The bar stands at the top of the window by itself; `className="absolute"` puts it at the top of a box that is `relative`, and `top-14` under a header of yours.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `controller` | `GlassLoadingBarController` | — | What starts and ends it: `createLoadingBar()`. |
+| `loading` | `boolean` | `false` | The same with a boolean: it runs for as long as this is true. |
+| `delay` | `number` | `120` | Work that is over sooner than this (ms) shows nothing. |
+| `color` | `string` | — | The colour of the line, any CSS colour; the bead takes a little of it. By default the kit's blue. |
+| `label` | `string` | `'Loading'` | What a screen reader calls it. |
+| `className` | `string` | — | Its place (`top-14`, `absolute`) and its layer (`z-*`). |
+| `createLoadingBar() start` | `() => void` | — | Something has begun. Every `start` has a `done` of its own. |
+| `createLoadingBar() done` | `(all?: boolean) => void` | — | One of them is over; the line runs out with the last. `done(true)` ends all of them, for a router that says `start` twice and `done` once. |
+| `createLoadingBar() set` | `(progress: number) => void` | — | How far it has come, from 0 to 1, where that is known. |
+| `createLoadingBar() track` | `(promise) => promise` | — | Counts a promise until it settles, either way, and gives it back. |
+| `createLoadingBar() get / subscribe` | `() => { busy, progress } / (change) => () => void` | — | What is under way, and being told when that changes: for a bar or a cursor of your own. |
+
+## Accessibility
+
+- A `progressbar` that is there only while it shows. It says a number only where you gave one with `set`: a guess is not told as a fact.
+- It does not say that the new page is there. Move the focus to its heading, or change the document's title, as your router does.
+- With reduced motion nothing travels: the line is there from side to side, breathes in opacity and fades. Without WebGL2 the bead is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/top-loading-bar
 
 # GlassSpinner
 
