@@ -110,7 +110,7 @@ export type GlassMessageActionProps = {
   className?: string
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'aria-label'>
 
-const LABELS: GlassMessageLabels = { me: 'You', sending: 'Sending', sent: 'Sent', read: 'Read', failed: 'Not sent', retry: 'Try again', typing: 'Typing', react: 'React' }
+const LABELS: GlassMessageLabels = { me: 'You', sending: 'Sending', sent: 'Sent', read: 'Read', failed: 'Not sent', retry: 'Retry', typing: 'Typing', react: 'React' }
 
 // ── How messages stand together ─────────────────────────────────────────────
 

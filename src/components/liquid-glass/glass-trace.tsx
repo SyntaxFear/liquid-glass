@@ -193,21 +193,24 @@ function timeOf(ms: number, locale: string) {
 /**
  * Slide to Confirm's shimmer: the words are dim, and the same words lie lit under a band that crosses them.
  * The band and its words move against each other: two transforms, and nothing is painted for it.
+ * (Two sets of keyframes: Safari plays one set and its `reverse` out of step, and the words show twice.)
  * (gradient-ok: a mask, the shape of the band.)
  */
 const BAND = 'linear-gradient(90deg,#0000,#000,#0000) center / 45% 100% no-repeat'
-const CSS = '@keyframes glass-trace{from{transform:translateX(-75%)}to{transform:translateX(75%)}}'
-const RUNS = 'motion-safe:[animation:glass-trace_2s_linear_infinite] rtl:[animation-direction:reverse]'
+const CSS = '@keyframes glass-trace{from{transform:translateX(-75%)}to{transform:translateX(75%)}}@keyframes glass-trace-back{from{transform:translateX(75%)}to{transform:translateX(-75%)}}'
+const RUNS = 'motion-safe:[animation:glass-trace_2s_linear_infinite] rtl:motion-safe:[animation:glass-trace-back_2s_linear_infinite]'
+const STAYS = 'motion-safe:[animation:glass-trace-back_2s_linear_infinite] rtl:motion-safe:[animation:glass-trace_2s_linear_infinite]'
 
 function Shimmer({ children }: { children: ReactNode }) {
   return (
-    <span className="relative inline-block max-w-full">
+    // (The band goes past the end of the words, and at a phone's edge would make the page wider.)
+    <span className="relative inline-block max-w-full overflow-x-clip">
       <style href="glass-trace" precedence="default">
         {CSS}
       </style>
       <span className="motion-safe:opacity-65">{children}</span>
       <span aria-hidden className={`absolute inset-0 overflow-clip motion-reduce:hidden ${RUNS}`} style={{ mask: BAND, WebkitMask: BAND }}>
-        <span className="absolute inset-0 motion-safe:[animation:glass-trace_2s_linear_infinite_reverse] rtl:[animation-direction:normal]">{children}</span>
+        <span className={`absolute inset-0 ${STAYS}`}>{children}</span>
       </span>
     </span>
   )

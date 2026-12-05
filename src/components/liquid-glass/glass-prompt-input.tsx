@@ -27,8 +27,8 @@
 // button sends). While `running`, or while a Promise from `onSend` is on its way, the button is Stop. What was
 // written goes at once when it is sent, and comes back if that Promise fails.
 // `accept` says which files may go with it: chosen, dropped on the box or pasted into it, they stand over the
-// text as GlassAttachments. With `upload` they are on their way as soon as they are there, and it is sent once
-// they have arrived. `commands` open at a slash at the very start, `mentions` at an @; `onSend` is told who was
+// text as GlassAttachments. With `upload` they are on their way as soon as they are there, and nothing is sent
+// before they have arrived. `commands` open at a slash at the very start, `mentions` at an @; `onSend` is told who was
 // mentioned. `voice` writes what is said where the browser can hear words; where it cannot, give it a function
 // that turns a recording into them.
 //
@@ -55,6 +55,7 @@ import { GlassSwap } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
 import { FOCUS, Glyph, TONE, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+import { useSideFade } from './glass-side-fade'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
 import { GlassVoiceInput, type GlassRecording, type GlassVoiceInputLabels } from './glass-voice-input'
@@ -122,7 +123,7 @@ const LABELS: GlassPromptInputLabels = {
   drop: 'Let go to add',
   uploading: 'Uploading',
   failed: 'Could not be uploaded',
-  retry: 'Try again',
+  retry: 'Retry',
   remove: 'Remove',
   rejected: (file, reason) => `${cutFileName(file.name)} ${reason === 'file-too-large' ? 'is too large.' : reason === 'too-many-files' ? 'is one file too many.' : 'is not a kind of file that goes here.'}`,
   loading: 'Loading',
@@ -215,6 +216,20 @@ const keepDraft = (key: string, text: string) => {
   } catch {}
 }
 
+/** How long a parent that keeps the text may take to answer before what was written is taken for refused (ms). */
+const LATE = 300
+
+/** Who of those that were chosen is in the text, in its order. (Ana is not in "@Anabel", nor in the "@Ana Maria" that was chosen too: the longest name first.) */
+const mentionedIn = (text: string, met: ReadonlyMap<string, string>) => {
+  const names = [...met.keys()].sort((a, b) => b.length - a.length)
+  const found = new Set<string>()
+  for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+    const name = names.find((one) => text.startsWith(one, at + 1) && !/^[\p{L}\p{N}]/u.test(text.slice(at + 1 + one.length)))
+    if (name !== undefined) found.add(met.get(name)!)
+  }
+  return [...found]
+}
+
 const hears = () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
 const isTouch = () => matchMedia('(pointer: coarse)').matches
 
@@ -256,31 +271,61 @@ export function GlassPromptInput<Result = unknown>({
   /** What went wrong, in the box: a file that was left out, a list that did not come. */
   const [note, setNote] = useState('')
 
+  /** What stood there before one spoke, what of the words had been heard by then, and all of them. */
+  const spoken = useRef({ before: '', heard: '', all: '', writes: false, over: false })
+
   // ── The text ──
   // (The field keeps it. Here is only what the rest of the box has to know: whether there is any.)
   const [filled, setFilled] = useState((value ?? defaultValue ?? '').trim() !== '')
   const key = useRef(storageKey)
-  /** What has been told and has not come back as `value` yet: a parent may answer late, when more has been written. */
-  const told = useRef<string[]>([])
+  const area = useRef<HTMLTextAreaElement>(null)
+  /** What has been told and has not come back as `value` yet: a parent may answer late, when more has been written. (`prompt`: this one has answered at once.) */
+  const told = useRef({ texts: [] as string[], turn: 0, value, prompt: false, puts: false })
+  const [tells, setTells] = useState(0)
   const onText = (text: string) => {
     setFilled(text.trim() !== '')
     setNote('')
     if (key.current) keepDraft(key.current, text)
-    if (value !== undefined) told.current.push(text)
+    // (What is typed while one speaks is kept: what is heard from there on comes after it.)
+    if (!spoken.current.writes) Object.assign(spoken.current, { before: text, heard: spoken.current.all })
+    if (told.current.puts) return
+    if (value !== undefined) {
+      told.current.texts.push(text)
+      setTells((n) => n + 1)
+    }
     onValueChange?.(text)
   }
   useLayoutEffect(() => {
+    const t = told.current
+    const now = t.turn !== tells
+    const moved = t.value !== value
+    Object.assign(t, { turn: tells, value })
     if (value === undefined) return
-    const echo = told.current.indexOf(value)
-    told.current.splice(0, echo + 1)
-    // (Not what was said here: it is a text of the parent's own.)
-    if (echo < 0 && value !== field.getValue()) {
+    /** The text is what the parent says. (The caret stays where it was in what is left of the parent's answer.) */
+    const put = () => {
+      const el = t.texts.length && document.activeElement === area.current ? area.current : null
+      const caret = el ? Math.max(0, el.selectionStart - Math.max(0, el.value.length - value.length)) : 0
+      Object.assign(t, { texts: [], puts: true })
       field.setValue(value)
-      told.current = []
+      t.puts = false
+      el?.setSelectionRange(caret, caret)
     }
-  }, [value, field])
+    if (moved) {
+      const echo = t.texts.indexOf(value)
+      // (Not what was said here: it is a text of the parent's own.)
+      if (echo < 0 && value !== field.getValue()) put()
+      else t.texts.splice(0, echo < 0 ? t.texts.length : echo + 1)
+      if (now && !t.texts.length) t.prompt = true
+    }
+    if (!t.texts.length || value === field.getValue()) return
+    // One that answers at once and has not is one that refused; another is given a moment.
+    if (t.prompt && now && !moved) return put()
+    const timer = setTimeout(put, LATE)
+    return () => clearTimeout(timer)
+  }, [value, tells, field])
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
+  const [hearing, setHearing] = useState<'on' | 'reading' | null>(null)
   /** Every sending is a turn: one that settles after another has begun, or in another conversation, frees nothing. */
   const turn = useRef(0)
   useLayoutEffect(() => {
@@ -291,6 +336,7 @@ export function GlassPromptInput<Result = unknown>({
       turn.current++
       setBusy(false)
       setFiles([])
+      setHearing(null)
     }
     if (!storageKey) return
     const kept = draftOf(storageKey)
@@ -298,8 +344,10 @@ export function GlassPromptInput<Result = unknown>({
   }, [storageKey, field])
 
   // ── The files ──
-  const results = useRef(new Map<File, Result>())
-  const { jobOf, retry } = useSending<Result>(files, upload, (result, file) => results.current.set(file, result), () => {})
+  const results = useRef(new WeakMap<File, Result>())
+  // (One that has arrived and comes back with a sending that failed is not sent up again.)
+  const sends = upload && ((file: File, how: { signal: AbortSignal; onProgress: (share: number) => void }) => (results.current.has(file) ? Promise.resolve(results.current.get(file)!) : upload(file, how)))
+  const { jobOf, retry } = useSending<Result>(files, sends, (result, file) => results.current.set(file, result), () => {})
   const waits = files.some((file) => (jobOf(file)?.state ?? 'sent') !== 'sent')
 
   // ── Who is mentioned, and what is commanded ──
@@ -346,7 +394,6 @@ export function GlassPromptInput<Result = unknown>({
     alive.current = true
     return () => void (alive.current = false)
   }, [])
-  const [hearing, setHearing] = useState<'on' | 'reading' | null>(null)
   const running = given ?? busy
   const can = !disabled && !running && !waits && !hearing && (filled || files.length > 0)
   const send = () => {
@@ -355,8 +402,7 @@ export function GlassPromptInput<Result = unknown>({
     const prompt: GlassPrompt<Result> = {
       text: text.trim(),
       files: files.map((file) => ({ file, result: results.current.get(file) })),
-      // (Ana is not in "@Anabel".)
-      mentions: [...new Set([...met.current].filter(([name]) => text.split(`@${name}`).slice(1).some((after) => !/^[\p{L}\p{N}]/u.test(after))).map(([, who]) => who))],
+      mentions: mentionedIn(text, met.current),
     }
     const mine = ++turn.current
     const name = key.current
@@ -370,6 +416,7 @@ export function GlassPromptInput<Result = unknown>({
       setFiles((now) => (now.length ? now : files))
     }
     field.clear()
+    spoken.current.over = true
     setFiles([])
     setNote('')
     if (!isTouch()) field.focus()
@@ -402,22 +449,33 @@ export function GlassPromptInput<Result = unknown>({
   }
 
   // ── Speaking ──
-  const before = useRef('')
-  const say = (words: string) => field.setValue([before.current.trimEnd(), words.trim()].filter(Boolean).join(' '))
+  /** All that is heard comes after what stood there before. */
+  const say = (all: string) => {
+    const s = spoken.current
+    // (The last words come a moment after Done: what they belong to may have been sent by then.)
+    if (s.over) return
+    const words = (all.startsWith(s.heard) ? all.slice(s.heard.length) : all).trim()
+    Object.assign(s, { all, writes: true })
+    field.setValue(words ? [s.before.trimEnd(), words].filter(Boolean).join(' ') : s.before)
+    s.writes = false
+  }
+  const beginToSpeak = () => Object.assign(spoken.current, { before: field.getValue(), heard: '', all: '', over: false })
   const read = async (recording: GlassRecording) => {
+    // (The last words come a moment later: in another conversation by then, they are not for it.)
+    const here = () => alive.current && key.current === storageKey
+    if (!here()) return
     if (typeof voice !== 'function') return recording.text ? say(recording.text) : undefined
-    const name = key.current
     setHearing('reading')
     try {
       const words = await voice(recording)
-      if (!alive.current || key.current !== name) return
+      if (!here()) return
       // (What was typed while it was being read is before it.)
-      before.current = field.getValue()
+      beginToSpeak()
       say(words)
     } catch {
       // (Your function says what went wrong. The text is as it was.)
     } finally {
-      if (alive.current) setHearing(null)
+      if (here()) setHearing(null)
     }
   }
   // (Found out once it is on the page: the server cannot know.)
@@ -428,6 +486,7 @@ export function GlassPromptInput<Result = unknown>({
     'aria-label': rest['aria-labelledby'] ? undefined : (rest.placeholder ?? labels.message),
     enterKeyHint: 'send' as const,
     ...rest,
+    ref: area,
     controller: field,
     rows,
     maxRows,
@@ -439,6 +498,8 @@ export function GlassPromptInput<Result = unknown>({
   // (While files are carried over it, what is in the box steps back for the words that say what will happen.)
   const row = 'transition-opacity duration-150 group-data-[drops]/prompt:opacity-20'
   const stops = running && !!onStop
+  const tools = useRef<HTMLDivElement>(null)
+  useSideFade(tools)
   const box = (
     <GlassInputGroup size="lg" surface={surface} disabled={disabled} className={`w-full! ${/(^|\s)!?rounded-/.test(boxClassName) ? '' : 'rounded-[26px]'} ${boxClassName}`}>
       {files.length > 0 && (
@@ -471,20 +532,23 @@ export function GlassPromptInput<Result = unknown>({
         </p>
       )}
       {/* (The row stands at the foot of the glass, wherever that is on its way to a new line. Its room is kept here.) */}
-      <div aria-hidden className="h-[43px] w-full" />
+      <div aria-hidden className="h-[calc(2.5rem+3px)] w-full" />
       <div className={`absolute inset-x-0 bottom-0 flex items-center gap-1 p-1.5 ${row}`}>
         {/* (Off, all of it is dimmed once, with the glass. Under the pill of the voice, which opens over them, they are out of reach.) */}
-        <div inert={hearing === 'on'} className={`flex min-w-0 flex-1 items-center gap-1 transition-opacity duration-150 ${hearing === 'on' ? 'opacity-0' : ''}`}>
-          {accept !== undefined && (
-            <FileInputTrigger
-              render={
-                <GlassInputGroupButton aria-label={labels.attach} className={`${ROUND} ${QUIET}`}>
-                  <Glyph name="plus" />
-                </GlassInputGroupButton>
-              }
-            />
-          )}
-          {children}
+        <div ref={tools} inert={hearing === 'on'} className={`min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] transition-opacity duration-150 ${hearing === 'on' ? 'opacity-0' : ''}`}>
+          {/* (More than there is room for, on a small phone, scroll sideways: they never lie under the microphone.) */}
+          <div className="flex w-min min-w-full items-center gap-1">
+            {accept !== undefined && (
+              <FileInputTrigger
+                render={
+                  <GlassInputGroupButton aria-label={labels.attach} className={`${ROUND} ${QUIET}`}>
+                    <Glyph name="plus" />
+                  </GlassInputGroupButton>
+                }
+              />
+            )}
+            {children}
+          </div>
         </div>
         {mic && (
           <span className="grid size-10 shrink-0 place-items-center">
@@ -492,19 +556,22 @@ export function GlassPromptInput<Result = unknown>({
               <GlassSpinner size="md" />
             ) : (
               <GlassVoiceInput
+                // (Another conversation: what was being said was for the last one.)
+                key={storageKey}
                 variant="soft"
                 transcribe={typeof voice !== 'function'}
                 sendIcon={<Glyph name="check" strokeWidth={2.6} />}
                 disabled={disabled || running}
                 labels={{ record: 'Dictate', send: 'Done', denied: 'No microphone access', unsupported: 'Cannot record here', ...labels.voice }}
                 onOpenChange={(open) => {
-                  if (open) before.current = field.getValue()
+                  if (open) beginToSpeak()
                   setHearing((now) => (open ? 'on' : now === 'on' ? null : now))
                 }}
                 onTranscript={say}
-                onCancel={() => field.setValue(before.current)}
+                onCancel={() => field.setValue(spoken.current.before)}
                 onSend={read}
-                className={`absolute! end-[50px] bottom-1.5 w-[calc(100%-56px)] ${disabled ? 'opacity-100!' : ''}`}
+                // (Around the middle of its place in the row, which grows with the page's letters; it does not.)
+                className={`absolute! end-[calc(4.375rem-20px)] bottom-[calc(1.625rem-20px)] w-[calc(100%-4.75rem+20px)] group-has-[textarea:disabled]/glass:opacity-100!`}
               />
             )}
           </span>
@@ -513,6 +580,7 @@ export function GlassPromptInput<Result = unknown>({
           type="button"
           data-glass-pick=""
           aria-label={stops ? labels.stop : labels.send}
+          disabled={disabled}
           aria-disabled={(!can && !stops) || undefined}
           aria-busy={(running && !stops) || undefined}
           // (The second click of a double one on Send is not a press on the Stop that has come in its place.)
@@ -555,8 +623,7 @@ export function GlassPromptInput<Result = unknown>({
     >
       <FileInputDropzone className="contents">
         {({ dragAccept }) => (
-          // (The glass is drawn on a canvas that reaches far past the box, which on a phone is as wide as the page: cut 8 px outside it, the page does not scroll sideways for it.)
-          <div data-drops={dragAccept ? '' : undefined} onKeyDownCapture={early} className="group/prompt @container/prompt -mx-2 flex flex-col overflow-x-clip px-2">
+          <div data-drops={dragAccept ? '' : undefined} onKeyDownCapture={early} className="group/prompt @container/prompt flex flex-col">
             {suggestions && <Starters shown={!filled && !files.length && !running && !disabled} suggestions={suggestions} onSelect={(words) => (field.setValue(words), field.focus())} />}
             {lists ? (
               <TriggerMenu
@@ -689,19 +756,21 @@ function Anchor() {
 
 /** Which model answers: its name at the end of the row, and a menu of the others. */
 export function GlassPromptModel<V extends string>({ models, value, defaultValue, onValueChange, label = 'Model', disabled, className = '' }: GlassPromptModelProps<V>) {
-  const [chosen, setChosen] = useValue<V | undefined>(value, defaultValue ?? models[0]?.value, (next) => next !== undefined && onValueChange?.(next))
-  const model = models.find((one) => one.value === chosen)
+  const [chosen, setChosen] = useValue<V | undefined>(value, defaultValue, (next) => next !== undefined && onValueChange?.(next))
+  // (The first until one is chosen, also when they come late.)
+  const model = models.find((one) => one.value === chosen) ?? (value === undefined ? models[0] : undefined)
   return (
     <GlassMenu>
       <GlassMenuTrigger asChild>
-        <GlassInputGroupButton aria-label={`${label}: ${model?.label ?? ''}`} disabled={disabled} className={`text-sm! min-w-0 shrink! ps-3.5 pe-3 ${/(^|\s)m[sxe]?-/.test(className) ? '' : 'ms-auto'} ${QUIET} ${className}`}>
+        {/* (As wide as its name, and cut to 5rem where there is no room: in a row that scrolls it would never be cut by itself.) */}
+        <GlassInputGroupButton aria-label={`${label}: ${model?.label ?? ''}`} disabled={disabled} className={`text-sm! w-20 max-w-max min-w-0 shrink! grow ps-3.5 pe-3 ${/(^|\s)m[sxe]?-/.test(className) ? '' : 'ms-auto'} ${QUIET} ${className}`}>
           <span className="min-w-0 truncate">{model?.label}</span>
           <Glyph name="chevron-down" className="size-3.5! opacity-70" />
           <Anchor />
         </GlassInputGroupButton>
       </GlassMenuTrigger>
       <GlassMenuContent side="top" align="end" aria-label={label} className="max-w-[calc(100vw-1rem)]">
-        <GlassMenuRadioGroup value={chosen} onValueChange={(next) => setChosen(next as V)}>
+        <GlassMenuRadioGroup value={model?.value} onValueChange={(next) => setChosen(next as V)}>
           {models.map((one) => (
             <GlassMenuRadioItem key={one.value} value={one.value} disabled={one.disabled} className={`data-[disabled]:opacity-40 ${one.description ? 'h-13!' : ''}`}>
               <span className="min-w-0">
