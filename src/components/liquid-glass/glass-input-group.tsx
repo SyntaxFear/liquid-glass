@@ -46,7 +46,7 @@ import { Children, cloneElement, createContext, useContext, useImperativeHandle,
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
-import { FOCUS_INSIDE, LINE, PRESS, QUIET_ON_GLASS, SOFT } from './glass-parts'
+import { LINE, softButton } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -95,13 +95,15 @@ export type GlassInputGroupButtonProps = {
 type Group = { size: GlassInputSize; disabled: boolean }
 const GroupContext = createContext<Group>({ size: 'md', disabled: false })
 
-// What lies in the glass at each size: a button 8 px less tall than the field, and a hairline half as tall as that.
+// What lies in the glass at each size: a button 8 px less tall than the field (GlassSoftButton's of 32 and 40 px,
+// and in the smallest field its 28 px one, 4 px lower), and a hairline half as tall as that.
 const buttons: Record<GlassInputSize, string> = {
-  sm: 'h-6 min-w-6 gap-1 text-xs [&_svg]:size-3.5',
-  md: 'h-8 min-w-8 gap-1.5 text-[13px] [&_svg]:size-4',
-  lg: 'h-10 min-w-10 gap-2 text-[15px] [&_svg]:size-[18px]',
+  sm: `${softButton('sm')} h-6! min-w-6`,
+  md: `${softButton('md')} min-w-8`,
+  lg: `${softButton('lg')} min-w-10`,
 }
-const room: Record<GlassInputSize, string> = { sm: 'px-2.5', md: 'px-3', lg: 'px-4' }
+/** The room at its ends, which gives way to yours. */
+const ROOM = /(?<=^|\s)px-\S+/
 const rules: Record<GlassInputSize, string> = { sm: 'h-3', md: 'h-4', lg: 'h-5' }
 
 // In a row: a text or the input keeps an input's room at the field's end, a button only 4 px (the
@@ -186,21 +188,21 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
   )
 }
 
-/** What is only read: `https://`, a unit, a count, the keys of a shortcut. A press on it goes to the input. */
+/** What is only read: `https://`, a unit, a count, the keys of a shortcut; as quiet as GlassInput's `start` and `end`. A press on it goes to the input. */
 export function GlassInputGroupText({ className = '', ...rest }: GlassInputGroupTextProps) {
-  return <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums select-none group-has-[textarea]/glass:px-3 ${QUIET_ON_GLASS} ${className}`} {...rest} />
+  return <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums opacity-60 select-none group-has-[textarea]/glass:px-3 ${className}`} {...rest} />
 }
 
-/** A control of the field: a soft capsule in its glass. A label or an icon that changes comes in as in every glass button. */
+/** A control of the field: GlassSoftButton's soft capsule in its glass. A label or an icon that changes comes in as in every glass button. */
 export function GlassInputGroupButton({ children, asChild = false, type = 'button', disabled, className = '', ...rest }: GlassInputGroupButtonProps) {
   const { size, disabled: off } = useContext(GroupContext)
-  const ends = /(^|\s)!?p[xse]?-/.test(className) ? '' : room[size]
-  // (A press anywhere in the field's height is meant for it. In a field that is off it is dimmed once, with the field.)
+  const look = /(^|\s)!?p[xse]?-/.test(className) ? buttons[size].replace(ROOM, '') : buttons[size]
+  // (A press anywhere in the field's height is meant for it. In a field that is off it is dimmed once, with the field. Its ring stands inside its edge: the glass cuts what is outside.)
   const shared = {
     ...rest,
     'data-slot': 'input-group-button',
     'data-glass-pick': '',
-    className: `relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap select-none after:absolute after:-inset-y-1 after:inset-x-0 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 group-has-[:is(input,textarea):disabled]/glass:opacity-100 [&_svg]:shrink-0 ${buttons[size]} ${ends} ${SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
+    className: `${look} after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:-outline-offset-2! group-has-[:is(input,textarea):disabled]/glass:opacity-100! ${className}`,
   }
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
@@ -209,6 +211,7 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
     return cloneElement(child, { ...shared, ...spent, className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
   }
   return (
+    // kit-ok: GlassSoftButton's classes and not the part itself, because the room at its ends is yours to replace without a `!`
     <button type={type} disabled={disabled || off} {...shared}>
       <GlassSwap>{children}</GlassSwap>
     </button>

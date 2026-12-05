@@ -170,7 +170,9 @@ export function GlassNumberInput({
         // (At an end it says so but is not turned off: a press there is answered by the nudge.)
         render={({ disabled: spent, ...props }, state) => {
           const off = turnedOff || (spent && !state.atBound)
-          return split ? <GlassInputGroupButton {...props} disabled={off} className="px-0" /> : <button {...props} disabled={off} className={halves[way]} />
+          if (split) return <GlassInputGroupButton {...props} disabled={off} className="px-0" />
+          // kit-ok: half of one soft capsule, which no button of the kit is; its fill and its press are GlassSoftButton's
+          return <button {...props} disabled={off} className={halves[way]} />
         }}
         // (Before UI SDK steps and puts the focus in the field.)
         onPointerDownCapture={() => {
@@ -238,7 +240,7 @@ export function GlassNumberInput({
         button('up', 'plus')
       ) : (
         // (It stands at the field's end as a button of the group does.)
-        <span data-slot="input-group-button" className={`-my-px flex h-[calc(100%+2px)] shrink-0 flex-col ${stacks[size]}`}>
+        <span data-slot="input-group-button" className={`-my-px flex h-[calc(100%+2px)] shrink-0 flex-col transition-[scale] duration-150 has-[button:active:not([aria-disabled=true],:disabled)]:scale-[0.97] motion-reduce:scale-100! ${stacks[size]}`}>
           {button('up', 'chevron-up')}
           {button('down', 'chevron-down')}
         </span>

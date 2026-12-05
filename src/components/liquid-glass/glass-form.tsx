@@ -25,7 +25,7 @@
 // of that name, which gets the focus; a message for a name no GlassField has, and a rejection that is
 // an Error, go to GlassFormMessage. A new value takes its field's message away.
 // `summary` is a heading: with it, everything that is wrong is also listed over the fields, each
-// line a way to its field. A long form wants it; a short one does not.
+// line a way to its field: a red GlassAlert, which unfolds and folds away. A long form wants it; a short one does not.
 //
 // GlassFormSubmit is a GlassButton that says how it goes (Save, Saving, Saved) and is as wide as
 // its longest word from the start; GlassFormReset puts the first values back; GlassFormMessage is
@@ -40,10 +40,12 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
+import { GlassAlert } from './glass-alert'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassFieldFormContext, fieldWidth } from './glass-field'
 import { GlassSwap, followGlass } from './glass-layer'
-import { FOCUS, Glyph, INK, PANEL, TONE } from './glass-parts'
+import { FOCUS, Glyph, TONE } from './glass-parts'
+import { GlassSpinner } from './glass-spinner'
 
 /** What a form holds: a string or a File for each name, an array where a name comes more than once. */
 export type GlassFormValues = Record<string, FormDataEntryValue | FormDataEntryValue[]>
@@ -233,10 +235,10 @@ type Wrong = { field: HTMLElement; label: string; message: string }
 /** Everything that is wrong, over the fields. It reads what the fields say, so it never says anything else, and a line goes as its field is put right. */
 function Summary({ heading }: { heading: ReactNode }) {
   const id = useId()
-  const box = useRef<HTMLDivElement>(null)
+  const mark = useRef<HTMLSpanElement>(null)
   const [wrong, setWrong] = useState<Wrong[]>([])
   useEffect(() => {
-    const form = box.current?.closest('form')
+    const form = mark.current?.closest('form')
     if (!form) return
     const read = () => {
       const next = Array.from(form.querySelectorAll<HTMLElement>(WRONG), (field) => ({
@@ -251,35 +253,37 @@ function Summary({ heading }: { heading: ReactNode }) {
     watch.observe(form, { subtree: true, childList: true, characterData: true, attributeFilter: ['data-invalid'] })
     return () => watch.disconnect()
   }, [])
-  // It pushes the fields down, and their glass with them.
+  // A line that goes takes the fields up, and their glass with them. (As it unfolds, GlassAlert says so itself.)
   useLayoutEffect(() => {
-    const form = box.current?.closest('form')
+    const form = mark.current?.closest('form')
     if (form) followGlass(form)
   }, [wrong.length])
+  // (On its way out it still says what it said.)
+  const last = useRef(wrong)
+  if (wrong.length) last.current = wrong
   return (
-    <div ref={box} role="group" aria-labelledby={id} hidden={!wrong.length} className={`px-5 py-4 text-sm leading-5 ${PANEL}`}>
-      <p id={id} className={`font-semibold ${INK}`}>
-        {heading}
-      </p>
-      <ul className="mt-1">
-        {wrong.map(({ field, label, message }, i) => (
-          <li key={i}>
-            <button type="button" onClick={() => focusField(field)} className={`cursor-pointer rounded-md py-0.5 text-start underline-offset-2 hover:underline ${TONE.red.text} ${FOCUS}`}>
-              {label && <span className="font-medium">{label}: </span>}
-              {message}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      {/* (By which it finds its form while there is nothing to say.) */}
+      <span ref={mark} hidden />
+      {/* (A group and not an alert: the focus goes to the first field that is wrong, and that is what is read.) */}
+      <GlassAlert tone="red" role="group" aria-labelledby={id} open={wrong.length > 0} title={<span id={id}>{heading}</span>}>
+        <ul>
+          {last.current.map(({ field, label, message }, i) => (
+            <li key={i}>
+              {/* kit-ok: a line of text that wraps and leads to its field, as a link does */}
+              <button type="button" onClick={() => focusField(field)} className={`cursor-pointer rounded-[6px] py-0.5 text-start underline-offset-2 hover:underline ${FOCUS}`}>
+                {label && <span className="font-medium">{label}: </span>}
+                {message}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </GlassAlert>
+    </>
   )
 }
 
-const Spinner = () => (
-  <svg data-glass-spin="" aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
-  </svg>
-)
+const Spinner = () => <GlassSpinner size="sm" label="" />
 
 /** What the button says: letter by letter, as every glass button's label changes. (An element of its own: the GlassSwap around a button's label sees it stay the same.) */
 function Words({ idle, pending, sent }: { idle: string; pending: string; sent: string }) {
