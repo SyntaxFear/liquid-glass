@@ -24,9 +24,8 @@
 import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
-import { useWritten } from './glass-alert'
 import { GlassLayer, followGlass } from './glass-layer'
-import { FOCUS, SPRING } from './glass-parts'
+import { FOCUS, SPRING, useWritten } from './glass-parts'
 
 export { createResizableController }
 

@@ -43,9 +43,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttribute
 import { GlassCard } from './glass-card'
 import { CheckWell, RadioWell } from './glass-choice-card'
 import { paneButton } from './glass-dialog'
+import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, PICKED, useGrow } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, PICKED } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSpinner } from './glass-spinner'
 

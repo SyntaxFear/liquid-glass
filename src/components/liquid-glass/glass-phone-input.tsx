@@ -33,11 +33,10 @@ import { matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type FormEvent } from 'react'
 
 import { tellForm } from './controls/shared'
-import { useWritten } from './glass-alert'
 import { usePageLocale } from './glass-dates'
 import { GlassFieldList, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
-import { Glyph } from './glass-parts'
+import { Glyph, useWritten } from './glass-parts'
 import { PHONE_COUNTRIES, digitsOf, isWholePhone, phoneCountry, phoneShape, phoneValue, readPhone, tidyPhone, writePhone, type PhoneNumber } from './glass-phone-data'
 
 export type GlassPhoneDetails = {
