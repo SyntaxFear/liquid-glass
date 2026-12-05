@@ -53,9 +53,10 @@ import { useSending } from './glass-file-upload'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea, type GlassInputGroupButtonProps } from './glass-input-group'
 import { GlassSwap } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
-import { FOCUS, Glyph, TONE, useValue } from './glass-parts'
+import { Glyph, TONE, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { useSideFade } from './glass-side-fade'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
 import { GlassVoiceInput, type GlassRecording, type GlassVoiceInputLabels } from './glass-voice-input'
@@ -197,9 +198,8 @@ const PARTS: GlassFieldListParts = { Content: TriggerMenuContent, List: TriggerM
 
 /** A round control in the row: 40 px, 6 px in from the edge of the glass, so its end and the corner (26) run round one centre. */
 const ROUND = 'size-10 px-0!'
-/** A quiet one has no ground until the pointer is on it. */
-const QUIET = 'bg-transparent! hover:bg-current/8!'
-const RED = 'text-red-700 group-data-[glass-tone=dark]/glass:text-red-400 group-data-[glass-tone=light]/glass:text-red-700 dark:text-red-400'
+/** A quiet one is GlassSoftButton's `bare`: no ground, and its words come forward under the pointer. */
+const BARE = 'bg-transparent! opacity-70 transition-[background-color,color,scale,opacity]! hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100'
 
 /** The draft under a name; an empty one is none. */
 const draftOf = (key: string) => {
@@ -495,8 +495,8 @@ export function GlassPromptInput<Result = unknown>({
     onKeyDown: onKey,
     defaultValue: value ?? defaultValue,
   } satisfies ComponentProps<typeof GlassInputGroupTextarea>
-  // (While files are carried over it, what is in the box steps back for the words that say what will happen.)
-  const row = 'transition-opacity duration-150 group-data-[drops]/prompt:opacity-20'
+  // (While files are carried over it, what is in the box makes way for the words that say what will happen.)
+  const row = 'transition-opacity duration-150 group-data-[drops]/prompt:opacity-0'
   const stops = running && !!onStop
   const tools = useRef<HTMLDivElement>(null)
   useSideFade(tools)
@@ -527,7 +527,7 @@ export function GlassPromptInput<Result = unknown>({
       )}
       {lists ? <TriggerMenuInput render={<GlassInputGroupTextarea {...text} />} /> : <GlassInputGroupTextarea {...text} />}
       {note && (
-        <p role="alert" className={`w-full px-[15px] pb-1.5 text-[13px] leading-5 wrap-anywhere ${RED}`}>
+        <p role="alert" className={`w-full px-[15px] pb-1.5 text-[13px] leading-5 wrap-anywhere ${TONE.red.text}`}>
           {note}
         </p>
       )}
@@ -541,7 +541,7 @@ export function GlassPromptInput<Result = unknown>({
             {accept !== undefined && (
               <FileInputTrigger
                 render={
-                  <GlassInputGroupButton aria-label={labels.attach} className={`${ROUND} ${QUIET}`}>
+                  <GlassInputGroupButton aria-label={labels.attach} className={`${ROUND} ${BARE}`}>
                     <Glyph name="plus" />
                   </GlassInputGroupButton>
                 }
@@ -576,16 +576,17 @@ export function GlassPromptInput<Result = unknown>({
             )}
           </span>
         )}
-        <button
-          type="button"
-          data-glass-pick=""
+        <GlassSoftButton
+          size="lg"
+          variant={stops ? 'quiet' : 'solid'}
+          iconOnly
           aria-label={stops ? labels.stop : labels.send}
           disabled={disabled}
           aria-disabled={(!can && !stops) || undefined}
           aria-busy={(running && !stops) || undefined}
           // (The second click of a double one on Send is not a press on the Stop that has come in its place.)
           onClick={(event: MouseEvent) => (stops ? event.detail < 2 && onStop?.() : send())}
-          className={`relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color,scale,opacity] duration-150 active:scale-[0.97] aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:opacity-40 group-has-[textarea:disabled]/glass:opacity-100! motion-reduce:active:scale-100 ${FOCUS} ${stops ? 'bg-neutral-900 text-white group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 dark:bg-white dark:text-neutral-900' : TONE.blue.solid}`}
+          className="group-has-[textarea:disabled]/glass:opacity-100! aria-busy:opacity-100!"
         >
           <GlassSwap>
             {stops ? (
@@ -596,7 +597,7 @@ export function GlassPromptInput<Result = unknown>({
               <Glyph key="send" name="arrow-up" className="size-5!" strokeWidth={2.2} />
             )}
           </GlassSwap>
-        </button>
+        </GlassSoftButton>
       </div>
       <span aria-hidden className={`pointer-events-none absolute inset-1.5 flex items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-[#0088ff]/60 bg-[#0088ff]/8 font-medium opacity-0 transition-opacity duration-150 group-data-[drops]/prompt:opacity-100 ${TONE.blue.text}`}>
         <Glyph name="plus" strokeWidth={2.4} />
@@ -717,7 +718,7 @@ export function GlassPromptTool({ children, icon, pressed, defaultPressed, onPre
         onClick?.(event)
         if (turns && !event.defaultPrevented) setOn(!on)
       }}
-      className={`text-sm! transition-[background-color,color,scale]! @max-[30rem]/prompt:size-10 @max-[30rem]/prompt:px-0 px-3.5 ${turns && on ? `${TONE.blue.wash} ${TONE.blue.text} hover:bg-[#0088ff]/20 dark:hover:bg-[#0091ff]/25` : QUIET} ${className}`}
+      className={`text-sm! @max-[30rem]/prompt:size-10 @max-[30rem]/prompt:px-0 px-3.5 ${turns && on ? `transition-[background-color,color,scale,opacity]! ${TONE.blue.wash} ${TONE.blue.text} hover:bg-[#0088ff]/20 dark:hover:bg-[#0091ff]/25` : BARE} ${className}`}
       {...rest}
     >
       {icon}
@@ -763,9 +764,9 @@ export function GlassPromptModel<V extends string>({ models, value, defaultValue
     <GlassMenu>
       <GlassMenuTrigger asChild>
         {/* (As wide as its name, and cut to 5rem where there is no room: in a row that scrolls it would never be cut by itself.) */}
-        <GlassInputGroupButton aria-label={`${label}: ${model?.label ?? ''}`} disabled={disabled} className={`text-sm! w-20 max-w-max min-w-0 shrink! grow ps-3.5 pe-3 ${/(^|\s)m[sxe]?-/.test(className) ? '' : 'ms-auto'} ${QUIET} ${className}`}>
+        <GlassInputGroupButton aria-label={`${label}: ${model?.label ?? ''}`} disabled={disabled} className={`text-sm! w-20 max-w-max min-w-0 shrink! grow ps-3.5 pe-3 ${/(^|\s)m[sxe]?-/.test(className) ? '' : 'ms-auto'} ${BARE} ${className}`}>
           <span className="min-w-0 truncate">{model?.label}</span>
-          <Glyph name="chevron-down" className="size-3.5! opacity-70" />
+          <Glyph name="chevron-down" className="size-3.5!" />
           <Anchor />
         </GlassInputGroupButton>
       </GlassMenuTrigger>
@@ -775,7 +776,7 @@ export function GlassPromptModel<V extends string>({ models, value, defaultValue
             <GlassMenuRadioItem key={one.value} value={one.value} disabled={one.disabled} className={`data-[disabled]:opacity-40 ${one.description ? 'h-13!' : ''}`}>
               <span className="min-w-0">
                 <span className="block truncate leading-5">{one.label}</span>
-                {one.description && <span className="block truncate text-[13px] leading-[18px] font-normal opacity-70">{one.description}</span>}
+                {one.description && <span className="block truncate text-[13px] leading-[18px] font-normal opacity-60">{one.description}</span>}
               </span>
             </GlassMenuRadioItem>
           ))}

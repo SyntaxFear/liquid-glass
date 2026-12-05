@@ -34,10 +34,11 @@ import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, fileEnding, fileKind, formatFileSize, useFileUrl, type GlassFileLike } from './glass-file'
 import { GlassLightbox, GlassLightboxImage, ShelfContext } from './glass-lightbox'
 import { GlassMarkerAction } from './glass-marker'
-import { FOCUS, Glyph, PRESS, TONE } from './glass-parts'
+import { FOCUS, Glyph, PLATE, PRESS, TONE } from './glass-parts'
 import { GlassProgressCircle } from './glass-progress-circle'
 import { useRoving } from './glass-roving'
 import { useSideFade } from './glass-side-fade'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassAttachmentSize = 'sm' | 'md' | 'lg'
 
@@ -96,19 +97,28 @@ export type GlassAttachmentGroupProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
 
 type Size = [high: string, wide: string]
-/** A tile: its size, its corners, and how a file that is no picture stands in it: the mark, and its ending under that. */
-const TILE: Record<GlassAttachmentSize, { size: Size; round: string; mark: string; kind: string }> = {
-  sm: { size: ['h-12', 'w-12'], round: 'rounded-[12px]', mark: '[&>svg]:size-6', kind: 'sr-only' },
-  md: { size: ['h-16', 'w-16'], round: 'rounded-[16px]', mark: '[&>svg]:size-6 [&>svg]:-translate-y-2', kind: 'absolute inset-x-1 bottom-1.5 text-[11px] leading-4' },
-  lg: { size: ['h-32', 'w-32'], round: 'rounded-[20px]', mark: '[&>svg]:size-10 [&>svg]:-translate-y-2.5', kind: 'absolute inset-x-2 bottom-5 text-[13px] leading-5' },
+/** A tile: its size, its corners, how a file that is no picture stands in it (the mark, and its ending under that), and how far round Retry a press on it counts: to the tile's edge. */
+const TILE: Record<GlassAttachmentSize, { size: Size; round: string; mark: string; kind: string; reach: string }> = {
+  sm: { size: ['h-12', 'w-12'], round: 'rounded-[12px]', mark: '[&>svg]:size-6', kind: 'sr-only', reach: 'before:absolute before:-inset-2!' },
+  md: { size: ['h-16', 'w-16'], round: 'rounded-[16px]', mark: '[&>svg]:size-6 [&>svg]:-translate-y-2', kind: 'absolute inset-x-1 bottom-1.5 text-xs leading-4', reach: 'before:absolute before:-inset-4!' },
+  lg: { size: ['h-32', 'w-32'], round: 'rounded-[20px]', mark: '[&>svg]:size-10 [&>svg]:-translate-y-2.5', kind: 'absolute inset-x-2 bottom-5 text-[13px] leading-5', reach: 'before:absolute before:-inset-12!' },
 }
 /** A row is as tall as a tile. Its corners and those of what is in it run round one centre: 16 px, less the 8 between them. */
-const ROW_MD = { size: ['h-16', 'w-60'] as Size, round: 'rounded-[16px]', pad: 'gap-2.5 p-2 pe-4', thumb: 'size-12 rounded-lg', name: 'text-sm leading-5', second: 'text-[13px] leading-5' }
+const ROW_MD = { size: ['h-16', 'w-60'] as Size, round: 'rounded-[16px]', pad: 'gap-2.5 p-2 pe-4', thumb: 'size-12 rounded-[8px]', name: 'text-sm leading-5', second: 'text-[13px] leading-5' }
 const ROW: Record<GlassAttachmentSize, typeof ROW_MD> = {
-  sm: { size: ['h-12', 'w-48'], round: 'rounded-[12px]', pad: 'gap-2 p-1.5 pe-3', thumb: 'size-9 rounded-md', name: 'text-[13px] leading-[18px]', second: 'text-xs leading-[18px]' },
+  sm: { size: ['h-12', 'w-48'], round: 'rounded-[12px]', pad: 'gap-2 p-1.5 pe-3', thumb: 'size-9 rounded-[6px]', name: 'text-[13px] leading-[18px]', second: 'text-xs leading-[18px]' },
   md: ROW_MD,
   lg: ROW_MD,
 }
+/** Over a picture whose ring turns, or that did not get there: light or dark by the page, and by the glass around it where there is any. */
+const VEIL = 'bg-white/75 dark:bg-[#1c1d20]/75 [[data-glass-tone=light]_&]:bg-white/75 [[data-glass-tone=dark]_&]:bg-[#1c1d20]/75'
+/** The cross on the corner is Toast's: an opaque disc, since it lies on pictures, with a hair of shadow. */
+const DISC =
+  // kit-ok: Toast's white disc, by its classes
+  'bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] dark:hover:text-white [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:bg-neutral-800 [[data-glass-tone=dark]_&]:text-neutral-300 [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=dark]_&]:hover:text-white'
+/** A row on the page is a plate, as the message beside it is. On glass, where a plate would be a second pane, it is a soft fill. */
+const ON_PAGE = `${PLATE} in-data-[glass-tone]:bg-current/10! in-data-[glass-tone]:shadow-none! in-data-[glass-tone]:ring-0!`
+const ON_PAGE_PRESSED = 'transition-[background-color,scale,filter]! hover:brightness-95 dark:hover:brightness-110 in-data-[glass-tone]:hover:bg-current/15! in-data-[glass-tone]:hover:brightness-100!'
 /** A ring that is full is still seen for this long (ms), and then its veil goes. */
 const FULL = 350
 
@@ -125,7 +135,7 @@ function Ring({ uploading, progress, label, round }: { uploading: boolean; progr
   }, [uploading, there])
   if (!there) return null
   return (
-    <span aria-hidden={uploading ? undefined : true} className={`pointer-events-none absolute inset-0 grid place-items-center bg-white/80 transition-opacity duration-200 dark:bg-[#1c1d20]/80 ${round} ${uploading ? '' : 'opacity-0 delay-350'}`}>
+    <span aria-hidden={uploading ? undefined : true} className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 ${VEIL} ${round} ${uploading ? '' : 'opacity-0 delay-350'}`}>
       <GlassProgressCircle size="sm" aria-label={label} value={uploading ? (progress ?? 0) * 100 : 100} indeterminate={uploading && progress === undefined} />
     </span>
   )
@@ -207,8 +217,8 @@ export function GlassAttachment({
       </span>
     </>
   )
-  const look = `relative flex size-full items-center overflow-hidden ${round} ${tile ? '' : `bg-current/8 ${s.pad}`}`
-  const pressed = `cursor-pointer outline-offset-2 ${PRESS} ${FOCUS} ${tile ? '' : 'hover:bg-current/12'}`
+  const look = `relative flex size-full items-center overflow-hidden ${round} ${tile ? '' : `${ON_PAGE} ${s.pad}`}`
+  const pressed = `cursor-pointer outline-offset-2 ${PRESS} ${FOCUS} ${tile ? '' : ON_PAGE_PRESSED}`
   const named = { 'aria-label': tile ? alt : undefined, title: tile ? file.name : undefined }
   // (While it is on its way, or did not get there, there is nothing to open.)
   const opens = tile && picture && !!url && !!shelf && !status && !onClick && !href && group?.lightbox !== false
@@ -231,11 +241,12 @@ export function GlassAttachment({
           {thumb}
         </GlassLightboxImage>
       ) : href && !failed ? (
-        <a href={href} download={download} onClick={onClick} className={`${look} ${pressed}`} {...named}>
+        <a href={href} download={download} data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...named}>
           {face}
         </a>
       ) : onClick && !failed ? (
-        <button type="button" onClick={onClick} className={`${look} ${pressed}`} {...named}>
+        // kit-ok: all of the tile or the row is the button, with a picture or two lines in it
+        <button type="button" data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...named}>
           {face}
         </button>
       ) : (
@@ -245,11 +256,11 @@ export function GlassAttachment({
       )}
       {tile && !failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={round} />}
       {failed && tile && (
-        <span className={`absolute inset-0 grid place-items-center bg-white/75 inset-ring-2 inset-ring-[#ff383c] dark:bg-[#1c1d20]/75 dark:inset-ring-[#ff4245] ${round}`}>
+        <span className={`absolute inset-0 grid place-items-center inset-ring-2 inset-ring-[#ff383c] dark:inset-ring-[#ff4245] ${VEIL} ${round}`}>
           {onRetry ? (
-            <button type="button" aria-label={`${retryLabel}: ${file.name}`} title={failedLabel} onClick={() => onRetry()} className={`grid size-8 cursor-pointer place-items-center rounded-full before:absolute before:inset-0 ${TONE.red.wash} ${TONE.red.text} ${PRESS} ${FOCUS}`}>
+            <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} title={failedLabel} onClick={() => onRetry()} className={t.reach}>
               <Glyph name="retry" strokeWidth={2.4} />
-            </button>
+            </GlassSoftButton>
           ) : (
             <Glyph name="error" className={`size-6 ${TONE.red.text}`} />
           )}
@@ -260,14 +271,16 @@ export function GlassAttachment({
         {failed ? `${cutFileName(file.name)}: ${failedLabel}` : ''}
       </span>
       {onRemove && (
-        // (20 px to see, 32 to press: on the corner, half out of it.)
+        // (22 px to see, 34 to press: on the corner, half out of it.)
+        // kit-ok: Toast's cross, opaque and smaller than any soft button
         <button
           type="button"
+          data-glass-pick=""
           aria-label={`${removeLabel} ${file.name}`}
           onClick={() => onRemove()}
-          className={`absolute -end-1.5 -top-1.5 z-1 grid size-5 cursor-pointer place-items-center rounded-full shadow-sm before:absolute before:-inset-1.5 ${TONE.neutral.solid} ${PRESS} ${FOCUS}`}
+          className={`absolute -end-1.5 -top-1.5 z-1 grid size-5.5 cursor-pointer place-items-center rounded-full before:absolute before:-inset-1.5 ${DISC} ${PRESS} ${FOCUS}`}
         >
-          <Glyph name="close" strokeWidth={3} className="size-3" />
+          <Glyph name="close" strokeWidth={2.75} className="size-2.5!" />
         </button>
       )}
     </div>

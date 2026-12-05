@@ -43,7 +43,8 @@ import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } fr
 import { usePageLocale } from './glass-dates'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from './glass-hover-card'
 import { followGlass } from './glass-layer'
-import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, useValue } from './glass-parts'
+import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, softButton, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
 
@@ -208,7 +209,7 @@ function Shimmer({ children }: { children: ReactNode }) {
       <style href="glass-trace" precedence="default">
         {CSS}
       </style>
-      <span className="motion-safe:opacity-65">{children}</span>
+      <span className="motion-safe:opacity-60">{children}</span>
       <span aria-hidden className={`absolute inset-0 overflow-clip motion-reduce:hidden ${RUNS}`} style={{ mask: BAND, WebkitMask: BAND }}>
         <span className={`absolute inset-0 ${STAYS}`}>{children}</span>
       </span>
@@ -218,12 +219,12 @@ function Shimmer({ children }: { children: ReactNode }) {
 
 /** Shut, it points to the side. */
 const Fold = () => (
-  <span className="flex h-5 items-center opacity-70">
+  <span className="flex h-5 items-center opacity-60">
     <Glyph name="chevron-down" className={`size-3.5! transition-[rotate] ${EASE} -rotate-90 rtl:rotate-90 [[data-open]>span>&]:rotate-0`} />
   </span>
 )
 /** A line one can press: as wide as its words, with 24 px and more to press. */
-const PRESSED = `relative isolate flex min-w-0 max-w-full cursor-pointer items-start gap-1.5 text-start select-none before:absolute before:-inset-x-2 before:-inset-y-1.5 before:-z-1 before:rounded-[10px] before:transition-[background-color] before:duration-150 hover:before:bg-current/5 focus-visible:before:outline-2 focus-visible:before:outline-solid focus-visible:before:outline-[#3291FF] outline-none`
+const PRESSED = `relative isolate flex min-w-0 max-w-full cursor-pointer items-start gap-1.5 text-start select-none before:absolute before:-inset-x-2 before:-inset-y-1.5 before:-z-1 before:rounded-[14px] before:transition-[background-color] before:duration-150 hover:before:bg-current/10 focus-visible:before:outline-2 focus-visible:before:outline-solid focus-visible:before:outline-[#3291FF] outline-none`
 
 /** What stands under a step's line. While it is written only its last lines show, and the first of those fade. */
 function Detail({ live, children }: { live: boolean; children: ReactNode }) {
@@ -259,8 +260,8 @@ function Step({ step, last, fresh, locale, labels }: { step: GlassTraceStep; las
   const has = detail !== undefined && detail !== null && detail !== false && detail !== ''
   const line = (
     <>
-      <span className={`min-w-0 font-medium wrap-anywhere ${running ? '' : 'opacity-80'}`}>{running ? <Shimmer>{title}</Shimmer> : title}</span>
-      {failed && <span className={`shrink-0 font-medium ${TONE.red.text} group-data-[glass-tone=dark]/glass:text-red-400 group-data-[glass-tone=light]/glass:text-red-700`}>{labels.failed}</span>}
+      <span className="min-w-0 font-medium wrap-anywhere">{running ? <Shimmer>{title}</Shimmer> : title}</span>
+      {failed && <span className={`shrink-0 font-medium ${TONE.red.text}`}>{labels.failed}</span>}
       {!running && time !== undefined && time > 0 && <span className="shrink-0 tabular-nums opacity-70">{timeOf(time, locale)}</span>}
     </>
   )
@@ -272,7 +273,7 @@ function Step({ step, last, fresh, locale, labels }: { step: GlassTraceStep; las
     >
       <div className={`min-h-0 ${comes ? 'overflow-clip' : ''}`}>
         <div className={`relative flex gap-2.5 ${last ? '' : 'pb-4'}`}>
-          <span className={`flex h-5 w-4 shrink-0 items-center justify-center [&_img]:size-4 [&_svg]:size-4 ${failed ? `${TONE.red.text} group-data-[glass-tone=dark]/glass:text-red-400 group-data-[glass-tone=light]/glass:text-red-700` : running ? '' : 'opacity-70'}`}>
+          <span className={`flex h-5 w-4 shrink-0 items-center justify-center [&_img]:size-4 [&_svg]:size-4 ${failed ? TONE.red.text : running ? '' : 'opacity-70'}`}>
             {running ? <GlassSpinner size="sm" label="" /> : failed ? <Glyph name="error" /> : (icon ?? (kind ? KIND[kind] : <GlassStatusDot size="sm" />))}
           </span>
           {!last && <span aria-hidden className={`absolute start-[7.5px] top-[23px] bottom-[3px] w-px ${LINE}`} />}
@@ -286,12 +287,14 @@ function Step({ step, last, fresh, locale, labels }: { step: GlassTraceStep; las
                 }}
               >
                 <GlassCollapsibleTrigger asChild>
-                  <button type="button" className={PRESSED}>
+                  {/* kit-ok: a line of text that is pressed, as wide as its words and on as many lines as they take */}
+                  <button type="button" data-glass-pick="" className={PRESSED}>
                     {line}
                     <Fold />
                   </button>
                 </GlassCollapsibleTrigger>
-                <GlassCollapsibleContent className="pt-1.5 pb-0.5 opacity-80" {...panel}>
+                {/* (Words step back. What is not words, a table or code, has quiet parts of its own, and would be dimmed twice.) */}
+                <GlassCollapsibleContent className={`pt-1.5 pb-0.5 ${typeof detail === 'string' ? 'opacity-70' : ''}`} {...panel}>
                   <Detail live={live}>{detail}</Detail>
                 </GlassCollapsibleContent>
               </GlassCollapsible>
@@ -328,7 +331,8 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
     <div className={`w-full text-sm leading-5 ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
-          <button type="button" className={`${PRESSED} w-fit`}>
+          {/* kit-ok: a line of text that is pressed, as the lines of its steps are */}
+          <button type="button" data-glass-pick="" className={`${PRESSED} w-fit`}>
             <span className={`min-w-0 font-medium wrap-anywhere ${running ? '' : 'opacity-70'}`}>
               {running ? <Shimmer>{(!root.open && now?.title) || labels.working}</Shimmer> : known ? labels.worked(timeOf(time, locale)) : labels.steps(count)}
             </span>
@@ -387,17 +391,17 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
   const list = useRef<HTMLUListElement>(null)
   // (One more than there is room for is simply shown.)
   const cut = !all && sources.length > max + 1
-  const chip = `relative inline-flex h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-[background-color] duration-150 ${SOFT} ${FOCUS}`
+  const chip = `${softButton('sm')} max-w-full min-w-0 shrink! gap-1.5! [&_svg]:size-4!`
   // The button for the rest is gone once it is pressed: the first of the rest has the focus.
   useLayoutEffect(() => {
     if (all) list.current?.querySelectorAll('a')[max]?.focus()
   }, [all, max])
   if (!sources.length) return null
   return (
-    <ul ref={list} aria-label={label} className={`flex flex-wrap gap-1.5 ${className}`} {...rest}>
+    <ul ref={list} aria-label={label} className={`flex flex-wrap gap-1.5 pointer-coarse:gap-y-4 ${className}`} {...rest}>
       {(cut ? sources.slice(0, max) : sources).map((source, i) => {
         const link = (
-          <a href={source.url} target="_blank" rel="noreferrer" title={own ? source.title : undefined} className={chip}>
+          <a href={source.url} target="_blank" rel="noreferrer" title={own ? source.title : undefined} data-glass-pick="" className={chip}>
             {!own && <span className="tabular-nums opacity-70">{i + 1}</span>}
             {iconOf(source)}
             <span className="min-w-0 truncate">{siteOf(source)}</span>
@@ -418,9 +422,9 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
       })}
       {cut && (
         <li>
-          <button type="button" onClick={() => setAll(true)} className={`cursor-pointer ${chip}`}>
+          <GlassSoftButton size="sm" onClick={() => setAll(true)}>
             {moreLabel(sources.length - max)}
-          </button>
+          </GlassSoftButton>
         </li>
       )}
     </ul>
@@ -439,7 +443,7 @@ export function GlassCitations({ sources, children }: { /** The pages. The first
               {iconOf(source)}
               <span className="min-w-0 truncate opacity-70">{siteOf(source)}</span>
             </span>
-            <a href={source.url} target="_blank" rel="noreferrer" className={`mt-1.5 block rounded-sm font-semibold text-pretty hover:underline ${FOCUS}`}>
+            <a href={source.url} target="_blank" rel="noreferrer" className={`mt-1.5 block rounded-[4px] font-semibold text-pretty hover:underline ${FOCUS}`}>
               {source.title}
             </a>
             {source.excerpt && <span className="mt-1.5 line-clamp-4 text-sm leading-5 text-pretty opacity-70">{source.excerpt}</span>}
@@ -462,7 +466,7 @@ export type GlassCitationProps = {
 export function GlassCitation({ n, label = 'Source', className = '', ...rest }: GlassCitationProps) {
   const source = useContext(Cited)?.[n - 1]
   // (While an answer is written its number may come before its page has.)
-  const look = `relative -top-px mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-[11px] leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
+  const look = `relative -top-px mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-xs leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
   if (!source) return <span className={`${look} bg-current/10`}>{n}</span>
   return (
     <GlassHoverCardTrigger asChild payload={source}>
@@ -471,7 +475,8 @@ export function GlassCitation({ n, label = 'Source', className = '', ...rest }: 
         target="_blank"
         rel="noreferrer"
         aria-label={`${label} ${n}: ${source.title}`}
-        className={`${look} transition-[background-color,color] duration-150 after:absolute after:-inset-0.5 data-[open]:bg-[#1e6ef4] data-[open]:text-white ${SOFT} ${FOCUS}`}
+        data-glass-pick=""
+        className={`${look} transition-[background-color,color] duration-150 after:absolute after:-inset-0.5 data-[open]:bg-[#1e6ef4]! data-[open]:text-white! ${SOFT} ${FOCUS}`}
         {...rest}
       >
         {n}

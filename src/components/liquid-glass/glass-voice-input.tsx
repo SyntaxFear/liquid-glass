@@ -32,7 +32,8 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_FALLBACK, type GlassButtonSize } from './glass-button'
 import { GlassLayer, GlassSwap, followGlass } from './glass-layer'
 import { hush, useGlassClock } from './glass-media'
-import { FOCUS_INSIDE, Glyph, PRESS, SOFT, TONE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, TONE } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 
@@ -116,9 +117,9 @@ export type GlassVoiceInputProps = {
 
 /** Each size in px, and what stands in it: the round controls lie 4 px inside the pill. */
 const SIZES: Record<GlassVoiceInputSize, { tall: number; row: string; round: string; text: string; mark: string }> = {
-  sm: { tall: 32, row: 'h-[32px]', round: 'size-[24px]', text: 'text-[13px]', mark: 'size-4' },
-  md: { tall: 40, row: 'h-[40px]', round: 'size-[32px]', text: 'text-[13px]', mark: 'size-[18px]' },
-  lg: { tall: 48, row: 'h-[48px]', round: 'size-[40px]', text: 'text-sm', mark: 'size-5' },
+  sm: { tall: 32, row: 'h-[32px]', round: 'size-[24px]!', text: 'text-[13px]', mark: 'size-4' },
+  md: { tall: 40, row: 'h-[40px]', round: 'size-[32px]!', text: 'text-[13px]', mark: 'size-[18px]' },
+  lg: { tall: 48, row: 'h-[48px]', round: 'size-[40px]!', text: 'text-sm', mark: 'size-5' },
 }
 /** How its far edge goes out, about 1% past its place (a sheet's landing), and comes home: faster, and never past it. */
 const PACE = { out: { omega: 18, zeta: 0.82 }, home: { omega: 28, zeta: 1 } }
@@ -605,7 +606,7 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color] duration-150 ${open ? 'bg-current/8' : 'hover:bg-current/8'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity] duration-150 ${open ? 'bg-current/10' : 'opacity-70 hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >
@@ -613,16 +614,16 @@ export function GlassVoiceInput({
       {!soft && <GlassLayer surface={surface} pull={mode === 'press'} optics={held && stage === 'on' ? UNLIT : undefined} />}
       {seen && (
         <div inert={!open} className="absolute -inset-px overflow-clip rounded-[inherit]">
-          <div className={`flex h-full items-center gap-3 ps-1.25 transition-opacity ease-out ${open ? 'duration-200 starting:opacity-0' : 'opacity-0 duration-100'}`} style={{ paddingInlineEnd: tall + 8 }}>
+          <div className={`flex h-full items-center gap-3 ps-1.25 transition-opacity ease-out ${open ? 'duration-200 starting:opacity-0' : 'opacity-0 duration-150'}`} style={{ paddingInlineEnd: tall + 8 }}>
             {held && seen.stage === 'on' ? (
-              <span className={`flex shrink-0 items-center gap-1 ps-1.5 ${armed ? 'text-red-600 in-data-[glass-tone=dark]:text-red-400' : 'opacity-70'}`}>
+              <span className={`flex shrink-0 items-center gap-1 ps-1.5 ${armed ? TONE.red.text : 'opacity-70'}`}>
                 <Glyph name="chevron-left" className="size-3.5" />
                 {armed ? words.letGo : words.slide}
               </span>
             ) : (
-              <button type="button" data-glass-pick="" aria-label={words.cancel} onClick={cancel} className={`relative grid shrink-0 cursor-pointer place-items-center rounded-full after:absolute after:-inset-1.5 ${round} ${SOFT} ${PRESS} ${FOCUS_INSIDE}`}>
-                <Glyph name="close" className="size-3.5" strokeWidth={2.4} />
-              </button>
+              <GlassSoftButton iconOnly aria-label={words.cancel} onClick={cancel} className={`after:absolute after:-inset-1.5 focus-visible:-outline-offset-2! ${round}`}>
+                <Glyph name="close" className="size-3.5!" strokeWidth={2.4} />
+              </GlassSoftButton>
             )}
             {seen.stage === 'on' ? (
               <>
@@ -640,6 +641,7 @@ export function GlassVoiceInput({
           </div>
         </div>
       )}
+      {/* kit-ok: the button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger */}
       <button
         ref={main}
         type="button"
