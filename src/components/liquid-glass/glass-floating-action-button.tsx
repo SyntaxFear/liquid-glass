@@ -60,7 +60,7 @@ export type GlassFloatingActionButtonProps = {
   defaultOpen?: boolean
   /** Runs as they come out and go back in. */
   onOpenChange?: (open: boolean) => void
-  /** 44 or 56 px. Default `md`. */
+  /** 48 or 56 px. Default `md`. */
   size?: 'sm' | 'md'
   /** Where it stands along the bottom edge. Default `bottom-end`. */
   position?: 'bottom-start' | 'bottom-center' | 'bottom-end'
@@ -73,9 +73,10 @@ export type GlassFloatingActionButtonProps = {
 
 type Position = NonNullable<GlassFloatingActionButtonProps['position']>
 
-/** The button; the size of an action's GlassButton, its height, and how far in it stands to have its icon over the button's. */
+/** The button (`sm` is GlassButton's `lg`); the size of an action's GlassButton, its height, and how far in it stands to have its icon over the button's. */
 const SIZE = {
-  sm: { button: 'h-11! min-w-11 px-[11px]! text-[15px]! [&_svg]:size-5!', across: 44, action: 'md', pad: 'px-[11px]!', tall: 40, inset: 'mx-0.5' },
+  sm: { button: 'min-w-12 px-[14px]!', across: 48, action: 'md', pad: 'px-[11px]!', tall: 40, inset: 'mx-1' },
+  // kit-ok: 56 px, between Button's `lg` and `xl`: it is found without looking, and 64 would hide a whole row of a phone's list.
   md: { button: 'h-14! min-w-14 px-[15px]! text-base! [&_svg]:size-6!', across: 56, action: 'lg', pad: 'px-[14px]!', tall: 48, inset: 'mx-1' },
 } as const
 const EDGE = 'bottom-[max(1rem,env(safe-area-inset-bottom))]'

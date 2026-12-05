@@ -2,6 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const mail = [
   ['Ibrahim Sesay', 'The boat is ready', 'New rope, new lamp, and she no longer leaks.'],
@@ -19,17 +20,17 @@ const mail = [
 // is back. It is blue here (`material="tinted"`, and its colour in `buttonClassName`).
 export default function Demo() {
   return (
-    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassPanel className="w-full max-w-sm overflow-clip rounded-[28px]">
       <ul tabIndex={0} aria-label="Inbox" className="h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF]">
         {mail.map(([from, subject, text]) => (
           <li key={from} className="px-5 py-3 text-sm leading-5">
             <span className="block text-base leading-6 font-semibold">{from}</span>
             <span className="block">{subject}</span>
-            <span className="block truncate text-neutral-600 dark:text-neutral-400">{text}</span>
+            <span className="block truncate opacity-70">{text}</span>
           </li>
         ))}
       </ul>
       <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-blue-600 text-white" />
-    </div>
+    </GlassPanel>
   )
 }

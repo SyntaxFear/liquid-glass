@@ -8,6 +8,7 @@ import { Radio, RadioGroup as RadioGroupControl } from '@ui-sdk/react/radio'
 import { useId, useRef } from 'react'
 
 import { useGlassCap } from './Checkbox'
+import { INK, LABEL, QUIET } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
 export type RadioOption = { value: string; label: string; description?: string; disabled?: boolean }
@@ -88,9 +89,9 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
         {canvas}
       </Radio>
       <label htmlFor={id} className={`relative flex flex-col justify-center select-none ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40'}`} style={{ minHeight: well }}>
-        <span className="text-[13px] leading-5 font-medium text-neutral-900 dark:text-white">{option.label}</span>
+        <span className={`text-[13px] leading-5 font-medium ${INK}`}>{option.label}</span>
         {option.description && (
-          <span id={`${id}-description`} className="text-[12px] text-neutral-500">
+          <span id={`${id}-description`} className={`text-xs ${QUIET}`}>
             {option.description}
           </span>
         )}
@@ -118,7 +119,7 @@ export function RadioGroup({
   const Frame = label === null ? 'div' : Field
   return (
     <Frame data-theme={theme} className="flex flex-col gap-3">
-      {label && <FieldLabel className="text-[13px] font-medium text-neutral-500">{label}</FieldLabel>}
+      {label && <FieldLabel className={LABEL}>{label}</FieldLabel>}
       <RadioGroupControl
         value={selected}
         onValueChange={(next) => next !== null && setSelected(next)}

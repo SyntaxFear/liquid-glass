@@ -8,8 +8,8 @@
 //   <p>Your booking is <GlassCopyButton value="NX-4821" variant="text" />.</p>   // the text itself
 //   <GlassCopyButton value={() => fetchInvite()} label="Copy invite" />          // made when it is pressed
 //
-// `variant` is where it stands: `glass`, a GlassButton on the page; `soft`, a quiet fill inside
-// something that is glass or a panel already; `text`, a word of the sentence that is pressed itself.
+// `variant` is where it stands: `glass`, a GlassButton on the page; `soft`, a GlassSoftButton
+// inside something that is glass or a panel already; `text`, a word of the sentence that is pressed itself.
 // If the text could not be copied (no permission, a request that failed) the button says that, never
 // Copied. A screen reader hears either, once.
 // The button has room for both words from the start, so nothing beside it moves.
@@ -24,7 +24,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ButtonHTML
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassStyles, GlassSwap } from './glass-layer'
-import { FOCUS, Glyph, PRESS, SOFT } from './glass-parts'
+import { FOCUS, Glyph } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
 export type GlassCopyButtonSize = 'sm' | 'md' | 'lg'
@@ -32,7 +33,7 @@ export type GlassCopyButtonSize = 'sm' | 'md' | 'lg'
 export type GlassCopyButtonProps = {
   /** The text to copy, or a function that gives it, at once or as a promise. */
   value: string | (() => string | Promise<string>)
-  /** `glass`: a button on the page. `soft`: a quiet fill, inside another surface. `text`: the text itself, in a line of text. Default `glass`. */
+  /** `glass`: a button on the page. `soft`: a GlassSoftButton, inside another surface. `text`: the text itself, in a line of text. Default `glass`. */
   variant?: 'glass' | 'soft' | 'text'
   /** What it says. With `variant="text"` and `iconOnly` a screen reader says it. Default `Copy`. */
   label?: string
@@ -44,7 +45,7 @@ export type GlassCopyButtonProps = {
   iconOnly?: boolean
   /** With `variant="text"`: the words to show, when they are not the value. */
   children?: ReactNode
-  /** 32, 40 or 48 px tall; `soft`, which stands inside something, 28, 32 or 40. `text` is as large as the text around it. Default `md`. */
+  /** 32, 40 or 48 px tall; `soft`, which stands inside something, 28, 32 or 40, as GlassSoftButton's. `text` is as large as the text around it. Default `md`. */
   size?: GlassCopyButtonSize
   /** How long it says so (ms); `0` stays, as on GlassActionButton. Default 2000. */
   resetAfter?: number
@@ -56,12 +57,6 @@ export type GlassCopyButtonProps = {
 } & Pick<GlassButtonProps, 'material' | 'surface' | 'tint' | 'pull' | 'tempo'> &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'value'>
 
-/** In a surface it is as tall as an item of a GlassButtonGroup, which lies in one too. */
-const SOFT_SIZE: Record<GlassCopyButtonSize, { box: string; square: string }> = {
-  sm: { box: 'h-7 gap-1.5 px-3 text-[13px] [&_svg]:size-3.5', square: 'w-7 px-0!' },
-  md: { box: 'h-8 gap-1.5 px-3.5 text-[13px] [&_svg]:size-4', square: 'w-8 px-0!' },
-  lg: { box: 'h-10 gap-2 px-4.5 text-[15px] [&_svg]:size-[18px]', square: 'w-10 px-0!' },
-}
 /** A value that takes longer than this to come (ms) is waited for with a spinner. */
 const PATIENCE = 200
 
@@ -114,9 +109,10 @@ function Mark() {
   return (
     <GlassSwap>
       {said === 'copied' ? (
-        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0">
-          <path data-glass-draw="" d="m5 12.5 4.5 4.5L19 7.5" />
-        </svg>
+        // (The dash that draws it in is inherited by the glyph's path.)
+        <span data-glass-draw="" className="inline-flex shrink-0">
+          <Glyph name="check" />
+        </span>
       ) : said === 'busy' ? (
         <GlassSpinner size="sm" label="" />
       ) : (
@@ -224,7 +220,6 @@ export function GlassCopyButton({
   const common = { type: 'button' as const, 'aria-busy': said === 'busy' || undefined, 'data-state': said, onClick: press, ...rest }
   // (Its name stays: what has happened is said once, by the status.)
   const named = { 'aria-label': label, ...common }
-  const soft = SOFT_SIZE[size]
   return (
     <Look.Provider value={{ said, iconOnly, labels }}>
       {variant === 'glass' ? (
@@ -232,27 +227,23 @@ export function GlassCopyButton({
           <Face />
         </GlassButton>
       ) : variant === 'soft' ? (
-        // (A press lights the glass it lies in, as a choice in a menu does.)
+        <GlassSoftButton size={size} iconOnly={iconOnly} data-glass-tempo={tempo} className={className} {...named}>
+          <GlassStyles />
+          <Face />
+        </GlassSoftButton>
+      ) : (
+        // kit-ok: a word of the sentence that is pressed itself, as large as the text and wrapping with it: no soft button can.
         <button
           data-glass-pick=""
           data-glass-tempo={tempo}
-          className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none before:absolute before:inset-x-0 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${soft.box} ${iconOnly ? soft.square : ''} ${SOFT} ${PRESS} ${FOCUS} ${className}`}
-          {...named}
-        >
-          <GlassStyles />
-          <Face />
-        </button>
-      ) : (
-        <button
-          data-glass-tempo={tempo}
-          className={`-mx-1 inline max-w-full cursor-pointer rounded-md px-1 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS} ${className}`}
+          className={`-mx-1.5 inline max-w-full cursor-pointer rounded-full px-1.5 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS} ${className}`}
           {...common}
         >
           <GlassStyles />
           <span className="sr-only">{label} </span>
           {children ?? (typeof value === 'string' ? value : null)}
           {/* (It stays with the last word.) */}
-          <span className="ms-1.5 inline-flex align-[-0.08em] opacity-70">
+          <span className="ms-1.5 inline-flex align-[-0.08em] opacity-60">
             <Mark />
           </span>
         </button>
