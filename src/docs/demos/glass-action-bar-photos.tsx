@@ -25,11 +25,13 @@ const PHOTOS = [
 export default function Demo() {
   const [chosen, setChosen] = useState<string[]>(['Dunes'])
   const many = chosen.length > 1
+  // kit-ok: a page, which goes by under the bar
   return (
     <div className="h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20]">
       <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {PHOTOS.map(({ name, sky, land }) => {
           const on = chosen.includes(name)
+          // kit-ok: a picture that is pressed, and no button on it
           return (
             <button
               key={name}
@@ -37,7 +39,7 @@ export default function Demo() {
               aria-pressed={on}
               aria-label={name}
               onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
-              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
+              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
               style={{ background: sky }}
             >
               <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
