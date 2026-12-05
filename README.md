@@ -66,6 +66,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Submit | `GlassForm` | A form that goes to the first field that is wrong, holds still while it is sent and puts what the server answers under the field it is about. Its button says how it goes. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Join | `GlassInputGroup` | One field of the input's glass that holds an input and the controls that belong to it: a Copy button, a unit to choose, a count. Around a textarea they stand in a bar under the text. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Step | `GlassNumberInput` | A number with a minus and a plus at its two ends in one field of glass. The figure rolls to its new value, and is a plain field while it is written in; currencies, units and percents. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Stand in | `GlassSkeleton` | The shape of what is on its way: lines as tall as the text around them, circles, blocks. One light crosses all of them together, and with `loading` what comes fades in where the skeleton stood. |
+| Warn | `GlassAlert` | A message that stays on the page where it matters, in one of five tones with its mark and its actions. Closed, it folds away and what is under it moves up. `variant="glass"` is for over a picture. |
+| Announce | `GlassBanner` | One line for everybody across the top or the foot of the page, in frosted glass or one flat colour. It takes its own 44 px, stays as the page scrolls, remembers being closed (`storageKey`) and lets several `messages` take turns. |
+| Invite | `GlassEmptyState` | Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats, a few words, a main button and a quiet one. `size="sm"` is plain, for a table or a list. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
