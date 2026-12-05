@@ -27,7 +27,7 @@ import { Children, type ComponentProps, type ReactElement, type ReactNode } from
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
 import { POP } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { SURFACE_CARD } from './glass-surface'
 
 export { createTooltipController } from '@ui-sdk/react/tooltip'
 

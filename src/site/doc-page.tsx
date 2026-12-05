@@ -192,12 +192,13 @@ export function Preview({ id, locale, title, tempo = false, className = '' }: { 
 function Install({ item, locale }: { item: string; locale: Locale }) {
   const t = UI[locale].docs
   const manual = pageBySlug('installation')!
+  const needs = REGISTRY.find((i) => i.name === item)?.dependencies?.length
   return (
     <div className="flex flex-col gap-3">
       <InstallCommand item={item} locale={locale} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ui text-muted-foreground">
         <Badge size="lg" className="font-mono">
-          {t.noDeps}
+          {needs ? '@ui-sdk/core · @ui-sdk/react' : t.noDeps}
         </Badge>
         {item !== 'liquid-glass' && (
           <DocLink page={manual} locale={locale} className="underline-offset-4 hover:text-foreground hover:underline">

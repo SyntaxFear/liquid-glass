@@ -43,8 +43,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent,
 import { CheckboxPlain } from './controls/Checkbox'
 import { GlassCard } from './glass-card'
 import { PAST, PEAK, STEPS } from './glass-listbox'
-import { EASE, Glyph, INK, LINE, PANEL, QUIET, QUIET_ON_GLASS, TONE, useValue } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { EASE, Glyph, INK, LINE, PANEL, QUIET, QUIET_ON_GLASS, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
+import { SURFACE_CARD } from './glass-surface'
 import { GlassSpinner } from './glass-spinner'
 
 export { createTreeController } from '@ui-sdk/react/tree'
@@ -162,10 +162,6 @@ const SIZE: Record<GlassTreeViewSize, { row: string; icon: string; step: number;
 }
 /** The room before the first level's chevron. */
 const EDGE = 8
-/** The panel's corners less the room around the rows, as GlassListbox's. */
-const CORNERS = 'rounded-[14px]'
-const STILL = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
 const rowsIn = (el: Element) => [...el.querySelectorAll<HTMLElement>('[data-tree-row]')].filter((row) => !row.closest('[data-closed]'))
 const itemOf = (row: Element) => row.parentElement as HTMLElement
@@ -189,7 +185,7 @@ function useHighlight(sheet: RefObject<HTMLElement | null>) {
       })
       const at = chosen.indexOf(true)
       const mark = at >= 0 && at === chosen.lastIndexOf(true) ? (rows[at].querySelector('[data-tree-mark]') as HTMLElement) : null
-      if (mark && on && mark !== on && slides && on.isConnected && !STILL()) {
+      if (mark && on && mark !== on && slides && on.isConnected && !still()) {
         const far = on.getBoundingClientRect().top - mark.getBoundingClientRect().top
         const late = slide?.playState === 'running'
         slide?.cancel()
@@ -508,7 +504,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
     if (!was || !page) return
     if (was.focus) rowsIn(page).map(itemOf).find((el) => el.dataset.value === was.moved)?.focus()
     setSaid(was.said)
-    if (STILL()) return
+    if (still()) return
     const top = page.getBoundingClientRect().top
     for (const row of rowsIn(page)) {
       const old = was.rows.get(itemOf(row).dataset.value as string)
@@ -605,9 +601,9 @@ export function GlassTreeView<Multiple extends boolean = false>({
             // (On glass, a press on a row lights the pane there, as on any list of choices.)
             data-glass-pick={glass && !state.disabled ? '' : undefined}
             style={indent}
-            className={`group/row relative flex items-center gap-2 pe-3 font-medium whitespace-nowrap select-none [-webkit-touch-callout:none] transition-[background-color,opacity] duration-150 ${CORNERS} ${s.row} ${s.icon} [&_svg]:shrink-0 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:-outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid [[data-moving]_&]:opacity-40 data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-[#3291FF] data-drop:outline-solid ${state.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer not-in-data-dragging:hover:bg-current/5'} ${state.selected ? 'font-semibold' : ''}`}
+            className={`group/row relative flex items-center gap-2 pe-3 font-medium whitespace-nowrap select-none [-webkit-touch-callout:none] transition-[background-color,opacity] duration-150 ${ROW_CORNERS} ${s.row} ${s.icon} [&_svg]:shrink-0 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:-outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid [[data-moving]_&]:opacity-40 data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-[#3291FF] data-drop:outline-solid ${state.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer not-in-data-dragging:hover:bg-current/5'} ${state.selected ? 'font-semibold' : ''}`}
           >
-            <span aria-hidden data-tree-mark="" className={`pointer-events-none absolute inset-0 -z-1 bg-current/10 group-data-joins-down/row:rounded-b-none group-data-joins-up/row:rounded-t-none ${CORNERS} ${state.selected ? '' : 'opacity-0'}`} />
+            <span aria-hidden data-tree-mark="" className={`pointer-events-none absolute inset-0 -z-1 bg-current/10 group-data-joins-down/row:rounded-b-none group-data-joins-up/row:rounded-t-none ${ROW_CORNERS} ${state.selected ? '' : 'opacity-0'}`} />
             {/* (Its gap to the icon is 4 px: the row's own 8, less 4. A leaf keeps the room, so that names stand in one line.) */}
             <span className="-me-1 grid shrink-0 place-items-center" style={{ width: s.step - 4 }}>
               {state.branch &&
@@ -714,7 +710,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
               <span className="absolute -top-px h-0.5 w-full rounded-full bg-[#3291FF]" />
               <span className="absolute -start-1 -top-1 size-2 rounded-full bg-[#3291FF]" />
             </span>
-            <div ref={ghost} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-1 flex max-w-48 items-center gap-2 border px-3 font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 ${CORNERS} ${s.row} ${s.icon} [&_svg]:shrink-0 border-black/10 bg-white dark:border-white/15 dark:bg-[#2c2d31] ${INK} ${lifted ? '' : 'invisible opacity-0 transition-none'}`}>
+            <div ref={ghost} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-1 flex max-w-48 items-center gap-2 border px-3 font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 ${ROW_CORNERS} ${s.row} ${s.icon} [&_svg]:shrink-0 border-black/10 bg-white dark:border-white/15 dark:bg-[#2c2d31] ${INK} ${lifted ? '' : 'invisible opacity-0 transition-none'}`}>
               {lifted?.icon}
               <span className="truncate">{lifted?.label}</span>
             </div>
