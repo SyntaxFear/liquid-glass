@@ -39,8 +39,9 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, PICKED, PRESS, SETTLE, SOFT, TONE, useScrolledDown } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, softButton, useScrolledDown } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassNavbarProps = {
   /** A GlassNavbarBrand, GlassNavbarLinks and GlassNavbarActions, any of them. */
@@ -128,7 +129,7 @@ const InSheet = createContext<(() => void) | null>(null)
 export const useNavbar = () => ({ inBar: !!useContext(Bar), closeSheet: useContext(InSheet) })
 /** What is seen where the links have room, and what is where they have none. */
 export const WITH_ROOM = 'max-md:hidden in-data-[folded]:hidden'
-const WITHOUT_ROOM = 'hidden max-md:grid in-data-[folded]:grid'
+const WITHOUT_ROOM = 'hidden! max-md:inline-flex! in-data-[folded]:inline-flex!'
 
 // ── The bar ─────────────────────────────────────────────────────────────────
 
@@ -341,7 +342,8 @@ export function GlassNavbarLinks({ children, 'aria-label': label = 'Main', menuL
   )
 }
 
-const ROUND = `relative size-10 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color] duration-150 before:absolute before:-inset-0.5 hover:bg-current/10 ${FOCUS_INSIDE}`
+/** A control of the bar is pressed 2 px past its edge too: 44 px for a thumb. */
+const EDGE_ROOM = 'before:absolute before:-inset-0.5'
 
 /** Two lines that turn into a cross. */
 function Lines({ crossed }: { crossed: boolean }) {
@@ -372,15 +374,15 @@ export function GlassNavbarMenu({ children, label = 'Menu', closeLabel = 'Close'
   return (
     <GlassSheet side="top" open={open} onOpenChange={setOpen}>
       <GlassSheetTrigger asChild>
-        <button ref={button} type="button" aria-label={label} data-glass-pick="" className={`col-start-4 row-start-1 ms-1 ${ROUND} ${WITHOUT_ROOM}`}>
+        <GlassSoftButton ref={button} size="lg" variant="bare" iconOnly aria-label={label} className={`col-start-4 row-start-1 ms-1 ${EDGE_ROOM} ${WITHOUT_ROOM}`}>
           <Lines crossed={open} />
-        </button>
+        </GlassSoftButton>
       </GlassSheetTrigger>
       {/* (Its cross lies where the button of a bar on a phone is.) */}
       <GlassSheetContent className="gap-2! px-2! pt-2!">
         <div className="flex items-center justify-between ps-4">
           <GlassSheetTitle>{label}</GlassSheetTitle>
-          <DrawerClose aria-label={closeLabel} data-glass-pick="" className={`grid ${ROUND}`}>
+          <DrawerClose aria-label={closeLabel} data-glass-pick="" className={`${softButton('lg', 'bare', true)} ${EDGE_ROOM}`}>
             <Lines crossed={open} />
           </DrawerClose>
         </div>
@@ -420,12 +422,13 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         children,
         {
           ...props,
+          'data-glass-item': '',
           onClick: (event) => {
             onClick?.(event)
             // (Opened in a tab of its own, it leaves this page as it is.)
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey) close()
           },
-          className: `${SHEET_ROW} hover:bg-current/5 aria-[current]:bg-current/10 ${className}`,
+          className: `${SHEET_ROW} transition-[background-color] duration-150 hover:bg-current/10 aria-[current]:bg-current/10 ${className}`,
         },
         plain,
       )
@@ -436,7 +439,7 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         {
           ...props,
           'data-glass-navbar-link': '',
-          className: `relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-[background-color] duration-150 select-none not-aria-[current]:hover:bg-current/6 [[data-glass-moving]_&]:transition-none ${FOCUS_INSIDE} ${className}`,
+          className: `relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
         },
         (words) => (
           <>
@@ -456,16 +459,18 @@ export function GlassNavbarActions({ children, className = '', ...rest }: GlassN
   )
 }
 
-/** A button of the bar, 40 px tall: a soft fill or a solid one, since glass never lies on glass. */
+/** A button of the bar: GlassSoftButton's look at 40 px, since glass never lies on glass. */
 export function GlassNavbarAction({ children, variant = 'quiet', asChild = false, className = '', ...rest }: GlassNavbarActionProps) {
   return put(
+    // kit-ok: GlassSoftButton's classes, for they go on your element or on this one (`put`)
     <button type="button" />,
     asChild,
     children,
     {
       ...rest,
       'data-glass-pick': '',
-      className: `relative inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full ${/(^|\s)!?px?-/.test(className) ? '' : 'px-4'} text-sm font-semibold whitespace-nowrap select-none before:absolute before:-inset-0.5 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 ${variant === 'solid' ? `${PICKED} hover:brightness-95` : SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
+      // (Yours in place of its room at the sides: the order of the classes would not say which one wins.)
+      className: `${/(^|\s)!?px?-/.test(className) ? softButton('lg', variant).replace('px-5', 'min-w-10') : softButton('lg', variant)} ${EDGE_ROOM} ${className}`,
     },
     plain,
   )
