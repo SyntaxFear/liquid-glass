@@ -248,10 +248,10 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
     const { vertical } = rules()
     rtl = getComputedStyle(root).direction === 'rtl'
     // A label is there as long as the line has not come to it: `from` is where it has gone, `to` the side it is safe on.
-    const box = root.getBoundingClientRect()
+    // (As it is laid out, not as it is seen: a dialog on its way in is smaller.)
     labels = [...root.querySelectorAll<HTMLElement>('[data-compare-label]')].map((el) => {
-      const { left, right, top, bottom } = el.getBoundingClientRect()
-      const [low, high] = vertical ? [top - box.top, bottom - box.top] : [left - box.left, right - box.left]
+      const [low, long] = vertical ? [el.offsetTop, el.offsetHeight] : [el.offsetLeft, el.offsetWidth]
+      const high = low + long
       const first = (el.dataset.compareLabel === 'before') !== (rtl && !vertical)
       return first ? { el, from: high + 4, to: Infinity } : { el, from: low - 4, to: -Infinity }
     })

@@ -22,6 +22,7 @@
 // Without WebGL2 it is a plain frosted panel, and moves the same.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -77,7 +78,7 @@ export type GlassFloatingWindowProps = {
   minimizeLabel?: string
   /** The button that closes it. Default `Close`. */
   closeLabel?: string
-  /** On the window: its corners (`rounded-*`), its layer (`z-*`, 50 by default). */
+  /** On the window: its layer (`z-*`; 50 and up by default, the one in use on top). (Its corners are its own: they go over into the pill's.) */
   className?: string
   /** On what holds your content: its padding (`p-0` for a picture that fills it). */
   bodyClassName?: string
@@ -309,6 +310,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
   const box = (): Box => ({ x: now.x.x, y: now.y.x, w: now.w.x, h: now.h.x })
 
   const down = (event: PointerEvent, el: HTMLElement, sides: Sides | null) => {
+    deaf?.()
     if (drag || event.button !== 0 || (docked && (sides || rules().minimized))) return
     // Caught where it is.
     release?.()
@@ -391,6 +393,8 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     Object.assign(now, { x: { x, v: 0 }, y: { x: clamp(y, room.y, room.y + room.h - h), v: 0 }, w: { x: w, v: 0 }, h: { x: h, v: 0 } })
     draw()
   }
+  /** The click that may follow a drag is heard by nobody. After a finger's none comes: what waits for it goes with the next press. */
+  let deaf: (() => void) | null = null
   const drop = () => {
     if (!drag) return
     drag.el.removeEventListener('pointermove', move)
@@ -410,7 +414,16 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     drop()
     if (!moved) return go(PACE.land)
     // The press that ends a drag is not one on the pill.
-    el.addEventListener('click', (click) => click.stopPropagation(), { once: true, capture: true })
+    const hush = (click: MouseEvent) => {
+      // (A key's click has no `detail`: it is always meant.)
+      if (click.detail > 0) click.stopPropagation()
+      deaf?.()
+    }
+    el.addEventListener('click', hush, true)
+    deaf = () => {
+      el.removeEventListener('click', hush, true)
+      deaf = null
+    }
     const [first, last] = [trail.find((point) => event.timeStamp - point.t < 100), trail.at(-1)]
     const time = first && last && event.timeStamp - last.t < 80 ? last.t - first.t : 0
     const v = time > 8 && !sides && !still() ? { x: ((last!.x - first!.x) / time) * 1000, y: ((last!.y - first!.y) / time) * 1000 } : { x: 0, y: 0 }
@@ -512,7 +525,7 @@ const usePageBody = () => useSyncExternalStore<HTMLElement | null>(noChange, () 
 
 const BUTTON = `${CLOSE} opacity-80`
 
-type PaneProps = Omit<GlassFloatingWindowProps, 'open' | 'defaultOpen' | 'onOpenChange'> & { leaving: boolean; close: () => void; back: { current: Element | null } }
+type PaneProps = Omit<GlassFloatingWindowProps, 'open' | 'defaultOpen' | 'onOpenChange'> & { leaving: boolean; close: () => void; back: { current: Element | null }; asked: { current: boolean } }
 
 function Pane({
   children,
@@ -543,6 +556,7 @@ function Pane({
   leaving,
   close,
   back,
+  asked,
   ...rest
 }: PaneProps) {
   const id = useId()
@@ -621,6 +635,14 @@ function Pane({
     pressed.current = false
   }, [minimized])
 
+  // As it goes, the focus goes back where it came from. (Not as it is asked to: your code may keep it open.
+  // `asked`, because in Safari a button that was pressed has no focus to tell by.)
+  useLayoutEffect(() => {
+    if (!leaving || !(asked.current || inner.current?.parentElement?.contains(document.activeElement))) return
+    const to = back.current
+    if (to instanceof HTMLElement && to.isConnected) to.focus({ preventScroll: true })
+  }, [leaving])
+
   const press = (sides: Sides | null) => (event: ReactPointerEvent<HTMLElement>) => float.current?.down(event.nativeEvent, event.currentTarget, sides)
   const has = (what: string, where: string) => new RegExp(`(^|\\s)!?(${what})-`).test(where)
   const name = (
@@ -659,7 +681,7 @@ function Pane({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         rest.onKeyDown?.(event)
-        if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return
+        if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
         event.preventDefault()
         if (!float.current?.cancel()) close()
       }}
@@ -753,13 +775,15 @@ export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenCha
     if (open && root.current && document.activeElement !== document.body) back.current = document.activeElement
     root.current = true
   }, [open])
+  /** One of its own buttons or Escape asked for it. */
+  const asked = useRef(false)
   const close = () => {
-    const to = back.current
+    asked.current = true
     setOpen(false)
-    if (to instanceof HTMLElement && to.isConnected) to.focus({ preventScroll: true })
+    setTimeout(() => (asked.current = false))
   }
   if (!there || !body) return null
-  const window = <Pane key={rest.storageKey} {...rest} leaving={!open} close={close} back={back} />
+  const window = <Pane key={rest.storageKey} {...rest} leaving={!open} close={close} back={back} asked={asked} />
   return rest.inline ? window : createPortal(window, body)
 }
 

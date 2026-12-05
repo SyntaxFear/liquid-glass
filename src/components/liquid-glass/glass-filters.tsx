@@ -35,6 +35,7 @@
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels. Without WebGL2 the panes are
 // plain and frosted. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { formatDate, isISODate } from '@ui-sdk/react/date'
 import { NumberInput, NumberInputControl } from '@ui-sdk/react/number-input'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
@@ -283,7 +284,7 @@ function wordsOf(field: GlassFilterField, value: GlassFilterValue, locale: strin
   const write = (one: string | number | boolean | null) => {
     const day = field.type === 'date' ? dayIn(one) : null
     if (day) return formatDate(day, locale, { day: 'numeric', month: 'short', year: 'numeric' })
-    return isNothing(one) ? '…' : field.type === 'number' ? new Intl.NumberFormat(locale, field.format).format(Number(one)) : String(one)
+    return isNothing(one) ? '…' : field.type === 'number' && !Number.isNaN(Number(one)) ? new Intl.NumberFormat(locale, field.format).format(Number(one)) : String(one)
   }
   return Array.isArray(value) ? value.map(write).join(' – ') : write(value)
 }
@@ -306,7 +307,7 @@ function Options({ field, value, onValue, labels }: EditorProps & { field: Glass
   const chosen = [value].flat().filter((one): one is string => typeof one === 'string')
   const found = query.trim() ? field.options.filter(({ label }) => matchRanges(label, query, 'contains').length) : field.options
   const keys = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return
+    if (isComposing(event) || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return
     event.preventDefault()
     if (event.key === 'ArrowDown') return pane.current?.querySelector<HTMLElement>('[role=option]')?.focus()
     // (Enter takes the first one found, or takes it away.)
@@ -483,7 +484,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
         className={`group/glass flex max-h-[max(var(--available-height),11rem)] flex-col text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
         onKeyDown={(event) => {
           // (Not the Enter of a form around it.)
-          if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return
+          if (event.key !== 'Enter' || event.defaultPrevented || isComposing(event) || !(event.target instanceof HTMLInputElement)) return
           event.preventDefault()
           onOpen(false)
         }}
@@ -522,6 +523,8 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
 // ── The row ─────────────────────────────────────────────────────────────────
 
 const NONE: GlassFilter[] = []
+/** What was written stays this long (ms) after its pane has shut, for a `value` of yours that comes later. */
+const LATE = 500
 /** What the arrow keys go along: the row's own controls, not those of a pane that is open. */
 const STOPS = ':is([data-glass-filter],[data-glass-chip] button):enabled:not([inert] *)'
 
@@ -564,10 +567,20 @@ export function GlassFilters<Row>({
   className = '',
   ...rest
 }: GlassFiltersProps<Row>) {
-  const [value, setValue] = useValue(given, defaultValue, onValueChange)
+  const [held, setHeld] = useValue(given, defaultValue, onValueChange)
+  // What was written in a pane, as you were told it, until your `value` says it too: that may come later
+  // (from the address of the page, in a transition), and the pane and its letters do not wait for it.
+  // `told` are the values you have had meanwhile. Any other is a change of your own, and counts.
+  const [ahead, setAhead] = useState<{ list: GlassFilter[]; told: string[] } | null>(null)
+  if (ahead) {
+    const now = JSON.stringify(held)
+    if (now === JSON.stringify(ahead.list) || !ahead.told.includes(now)) setAhead(null)
+  }
+  const value = ahead?.list ?? held
   const [match, setMatch] = useValue(givenMatch, defaultMatch, onMatchChange)
   // The one that is not whole: it stands where it will be, and you are not told of it.
   const [draft, setDraft] = useState<{ at: number; filter: GlassFilter; fresh?: boolean } | null>(null)
+  /** The key of the one whose pane is open: its place changes when one before it goes. */
   const [open, setOpen] = useState<number | null>(null)
   const locale = usePageLocale(ownLocale)
   const row = useRef<HTMLDivElement>(null)
@@ -580,13 +593,24 @@ export function GlassFilters<Row>({
   const plain: GlassFilterField[] = fields
   const list = draft ? [...value.slice(0, draft.at), draft.filter, ...value.slice(draft.at)] : value
   const keys = useKeys(list)
+  const opened = open !== null && keys.includes(open)
+  const setValue = (next: GlassFilter[]) => {
+    if (opened || ahead) setAhead({ list: next, told: [...(ahead?.told ?? [JSON.stringify(held)]), JSON.stringify(next)] })
+    setHeld(next)
+  }
+  // (A `value` that has not taken it by then is not going to.)
+  useEffect(() => {
+    if (!ahead || opened) return
+    const late = setTimeout(() => setAhead(null), LATE)
+    return () => clearTimeout(late)
+  }, [ahead, opened])
 
   /** The one at `i`, changed, or taken away. */
   const change = (i: number, filter: GlassFilter | null) => {
     const others = list.filter((one, at) => at !== i && one !== draft?.filter)
     const whole = filter && isWhole(filter)
     const at = draft && draft.at < i ? i - 1 : i
-    if (filter && !whole) setDraft({ at: i, filter })
+    if (filter && !whole) setDraft({ at, filter })
     else if (draft?.at === i) setDraft(null)
     else if (draft && !filter && i < draft.at) setDraft({ ...draft, at: draft.at - 1 })
     // (Of a draft that is still one, or is given up, there is nothing to tell.)
@@ -600,8 +624,11 @@ export function GlassFilters<Row>({
   }
   // (Once its chip is there: a pane that is born open does not take the focus.)
   useEffect(() => {
-    if (draft?.fresh) setOpen(draft.at)
+    if (draft?.fresh) setOpen(keys[draft.at])
   }, [draft])
+  useEffect(() => {
+    if (disabled) setOpen(null)
+  }, [disabled])
 
   const known = list.flatMap((filter, i) => {
     const field = plain.find(({ id }) => id === filter.field)
@@ -646,8 +673,8 @@ export function GlassFilters<Row>({
               field={field}
               filter={filter}
               draft={draft?.at === i}
-              open={open === i}
-              onOpen={(next) => setOpen((was) => (next ? i : was === i ? null : was))}
+              open={open === keys[i]}
+              onOpen={(next) => setOpen((was) => (next ? keys[i] : was === keys[i] ? null : was))}
               onFilter={(next) => change(i, next)}
               onRemove={() => change(i, null)}
               add={add}

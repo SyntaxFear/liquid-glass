@@ -1,7 +1,7 @@
 'use client'
 
 // The plain parts the components share, so that a row, a label, a hairline or a mark is the same one
-// everywhere: classes, a few glyphs, and two hooks. No glass, no engine of its own.
+// everywhere: classes, a few glyphs, two hooks, and what a browser remembers. No glass, no engine of its own.
 // Everything the visitor touches is glass (glass-button.tsx, glass-input.tsx, GlassCard…); what they
 // read lies on the page or on a surface in these words and colours. (Each constant is one literal:
 // Tailwind reads class names from the source as they are written.)
@@ -135,6 +135,23 @@ export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; 
       <path d={GLYPHS[name]} />
     </svg>
   )
+}
+
+// ── What a browser remembers ────────────────────────────────────────────────
+
+/** Whether what is shown once (a banner, a tour) was closed in this browser, under this name. Where nothing is kept (a private window), it comes back. */
+export const isKept = (key?: string) => {
+  try {
+    return !!key && localStorage.getItem(key) === 'closed'
+  } catch {
+    return false
+  }
+}
+/** Remembers that it was. */
+export const keep = (key: string) => {
+  try {
+    localStorage.setItem(key, 'closed')
+  } catch {}
 }
 
 // ── Hooks ───────────────────────────────────────────────────────────────────
