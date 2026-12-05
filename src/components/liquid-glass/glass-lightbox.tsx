@@ -1121,6 +1121,12 @@ export function GlassLightbox({
   const keys = useRef<(event: KeyboardEvent) => void>(() => {})
   const latest = useRef(setIndex)
   latest.current = setIndex
+  // The last of its pictures has gone while it was open: nothing is left to look at, and the page is given back.
+  const had = useRef(false)
+  useEffect(() => {
+    if (had.current && !items.length) void control.close()
+    had.current = items.length > 0
+  }, [items.length, control])
   const [context] = useState(() => ({
     shelf,
     open: (id: string, event: Event) => {

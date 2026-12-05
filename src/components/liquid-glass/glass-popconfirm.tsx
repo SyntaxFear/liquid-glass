@@ -129,6 +129,10 @@ export function GlassPopconfirm({
     asked.current = performance.now()
     if (!running.current) setState('asked')
   }, [open])
+  // (Turned off while it asks, it asks no more. Busy, it is the answer that has turned it off.)
+  useEffect(() => {
+    if (disabled && open && !running.current) setOpen(false)
+  }, [disabled, open, setOpen])
 
   const tooSoon = () => performance.now() - asked.current < TOO_SOON
   const answer = (event: MouseEvent, agreed: boolean) => {

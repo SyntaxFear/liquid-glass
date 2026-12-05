@@ -33,10 +33,9 @@ import { Dialog, DialogBackdrop, DialogContent, DialogDescription, DialogTitle }
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react'
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
-import { isKept, keep } from './glass-banner'
 import { GlassCard } from './glass-card'
 import { PANE_GLASS, paneButton, usePaneGlass } from './glass-dialog'
-import { FOCUS, POP, useGrow, useValue } from './glass-parts'
+import { FOCUS, POP, isKept, keep, useGrow, useValue } from './glass-parts'
 
 export type GlassTourSide = 'top' | 'right' | 'bottom' | 'left'
 
@@ -358,10 +357,12 @@ export function GlassTour({
     begun.current = name
     if (storageKey ? !isKept(storageKey) : defaultOpen) setOpen(true)
   }, [storageKey, defaultOpen, setOpen])
-  const ran = useRef(false)
+  // (Seen is what was shown: one whose things were not on the page yet closes itself, and comes again another time.)
+  const seen = useRef(false)
   useEffect(() => {
-    if (ran.current && !open && storageKey) keep(storageKey)
-    ran.current = open
+    if (open) return
+    if (seen.current && storageKey) keep(storageKey)
+    seen.current = false
   }, [open, storageKey])
 
   const step = steps[at]
@@ -399,17 +400,17 @@ export function GlassTour({
           />
         }
       >
-        {step && <Walk {...{ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop }} onClose={() => setOpen(false)} />}
+        {step && <Walk {...{ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop, seen }} onClose={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   )
 }
 
 type WalkProps = Required<Pick<GlassTourProps, 'steps' | 'nextLabel' | 'backLabel' | 'skipLabel' | 'doneLabel' | 'countLabel'>> &
-  Pick<GlassTourProps, 'onFinish'> & { step: GlassTourStep; at: number; setAt: (step: number) => void; backdrop: RefObject<HTMLDivElement | null>; onClose: () => void }
+  Pick<GlassTourProps, 'onFinish'> & { step: GlassTourStep; at: number; setAt: (step: number) => void; backdrop: RefObject<HTMLDivElement | null>; seen: RefObject<boolean>; onClose: () => void }
 
 /** What the card says, and where it and the window are, for as long as the tour is open. */
-function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop, onClose }: WalkProps) {
+function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop, seen, onClose }: WalkProps) {
   const card = useRef<HTMLElement>(null)
   const inside = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
@@ -467,11 +468,12 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabe
       walk.current = null
     }
   }, [backdrop])
-  const first = useRef(true)
+  const told = useRef(at)
   useLayoutEffect(() => {
     if (!isThere(steps[at])) return latest.current.pass()
     setThere(steps.flatMap((one, i) => (isThere(one) ? [i] : [])))
     walk.current?.go(latest.current.step)
+    seen.current = true
     // (Only a new step is a move: what the steps are made of may be new on every render.)
   }, [at])
 
@@ -480,7 +482,8 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabe
   const label = countLabel(place + 1, count)
   useEffect(() => {
     // The first is read as the focus comes into the card; the others are said, and the focus stays where it is.
-    if (first.current) return void (first.current = false)
+    if (told.current === at) return
+    told.current = at
     if (said.current) said.current.textContent = [label, ...[...(words.current?.children ?? [])].map((part) => part.textContent)].filter(Boolean).join('. ')
     // A button that has gone hands the focus on.
     const on = document.activeElement
