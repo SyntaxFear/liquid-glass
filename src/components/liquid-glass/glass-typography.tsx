@@ -173,9 +173,9 @@ const PROSE_SIZE: Record<GlassProseSize, string> = {
 }
 
 /** Puts the look, and what else was given, on the one element of yours. */
-function dress(children: ReactNode, className: string, rest: object) {
-  const child = Children.only(children) as ReactElement<{ className?: string }>
-  return cloneElement(child, { ...rest, className: `${className} ${child.props.className ?? ''}` } as object)
+function dress(children: ReactNode, className: string, rest: { style?: CSSProperties }) {
+  const child = Children.only(children) as ReactElement<{ className?: string; style?: CSSProperties }>
+  return cloneElement(child, { ...rest, style: { ...rest.style, ...child.props.style }, className: `${className} ${child.props.className ?? ''}` })
 }
 
 export function GlassProse({ children, size = 'md', asChild = false, className = '', ...rest }: GlassProseProps) {
@@ -271,12 +271,13 @@ export function GlassMark({ children, tone = 'yellow', className = '', ...rest }
     if (!el) return
     const view = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
+        // (Most of it, or three lines or so of one that is longer than what it scrolls in.)
+        if (!entries.some((entry) => entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= 72))) return
         el.style.transitionDuration = `${Math.min(STROKE.most, STROKE.least + (el.textContent?.length ?? 0) * STROKE.letter)}ms`
         setSeen(true)
         view.disconnect()
       },
-      { threshold: 0.6 },
+      { threshold: [0.05, 0.1, 0.2, 0.4, 0.6] },
     )
     view.observe(el)
     return () => view.disconnect()

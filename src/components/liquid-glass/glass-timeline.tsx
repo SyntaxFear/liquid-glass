@@ -121,7 +121,8 @@ function readTime(time: GlassTimelineEvent['time'], here: boolean): When | null 
   const read = +new Date(zoned || whole ? given : `${given}Z`)
   if (Number.isNaN(read)) return null
   const wall = zoned && here ? wallOf(read) : read
-  return { at: zoned || !here ? read : read + new Date(read).getTimezoneOffset() * MINUTE, wall, whole, iso: typeof given === 'string' ? given : new Date(given).toISOString() }
+  // (Without a zone it is the visitor's own: `Date` knows which one it had then, also on the day the clocks change.)
+  return { at: zoned || whole || !here ? read : +new Date(given), wall, whole, iso: typeof given === 'string' ? given : new Date(given).toISOString() }
 }
 
 /** A name of a day begins with a capital, but in Georgian, which has none. */
@@ -225,6 +226,8 @@ function useDrawn(root: RefObject<HTMLElement | null>, line: RefObject<HTMLEleme
       }
       const offset = across ? Math.min(Math.abs(start - box.left), Math.abs(box.right - start)) : reversed ? box.bottom - start : start - box.top
       bar.style.transitionDuration = `${time}ms`
+      // (It may have been turned round, or laid down, since.)
+      bar.style.top = bar.style.bottom = bar.style.insetInlineStart = ''
       bar.style[across ? 'insetInlineStart' : reversed ? 'bottom' : 'top'] = `${offset}px`
       bar.style.scale = across ? `${far / whole} 1` : `1 ${far / whole}`
     }
@@ -304,6 +307,7 @@ export function GlassTimeline({
   loadMoreLabel = 'Load more',
   locale: ownLocale,
   className = '',
+  style,
   'aria-label': label,
   'aria-labelledby': labelledby,
   ...rest
@@ -418,7 +422,7 @@ export function GlassTimeline({
     })
 
   return (
-    <div className={`@container/timeline flex min-w-0 flex-col ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${className}`} style={place} {...rest}>
+    <div className={`@container/timeline flex min-w-0 flex-col ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${className}`} style={{ ...place, ...style }} {...rest}>
       {/* (Room for the ring round an event at the row's end, and for the halo of the active one.) */}
       <div ref={scroller} className={across ? '-m-1.5 overflow-x-auto overscroll-x-contain scroll-px-8 p-1.5' : 'contents'}>
         <div ref={list} className={`relative isolate ${across ? 'w-max min-w-full' : ''}`}>

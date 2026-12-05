@@ -192,8 +192,8 @@ export function carried(span: EventSpan, grab: EventPlace, to: EventPlace, step:
   }
   const at = to.day + to.minute - (grab.day + grab.minute - span.from)
   let from = near(at, span.from + snap(at - span.from, DAY), step)
-  // Held by the day it begins on, it begins on the day the hand is on.
-  if (midnightOf(span.from) === grab.day) from = Math.max(to.day + low, Math.min(to.day + high - step, from))
+  // Held by the day it begins on, it begins on the day the hand is on: a step before its end at the latest, or when it did (23:50).
+  if (midnightOf(span.from) === grab.day) from = Math.max(to.day + low, Math.min(to.day + Math.max(high - step, span.from - grab.day), from))
   return { from, to: from + length, whole: false }
 }
 
