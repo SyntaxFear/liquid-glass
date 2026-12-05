@@ -42,12 +42,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttribute
 
 import { GlassCard } from './glass-card'
 import { CheckWell, RadioWell } from './glass-choice-card'
-import { paneButton } from './glass-dialog'
 import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, PICKED } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
 export type GlassQuestionOption = {
@@ -199,14 +199,14 @@ const numbersOf = ({ min = 1, max = 5 }: { min?: number; max?: number }) => Arra
 
 /** A choice on the pane: a soft capsule as tall as a finger needs, 14 px in from its edge, as Dialog's buttons are. */
 const ROW =
-  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/5 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/10 has-[[data-checked]]:bg-[#0088ff]/14 dark:has-[[data-checked]]:bg-[#0091ff]/25 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/5 has-[[role]:disabled]:opacity-40 has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
+  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/10 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/15 has-[[data-checked]]:bg-[#0088ff]/15 dark:has-[[data-checked]]:bg-[#0091ff]/25 group-data-[glass-tone=light]/glass:has-[[data-checked]]:bg-[#0088ff]/15 group-data-[glass-tone=dark]/glass:has-[[data-checked]]:bg-[#0091ff]/25 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/10 has-[[role]:disabled]:opacity-40 has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
 /** Radio Group's and Checkbox's `md`. */
 const WELL = { width: 22, height: 22 }
 
 /** The number that chooses it, on a keycap. A touch screen has none. */
 const Key = ({ n }: { n: number }) =>
   n > 9 ? null : (
-    <span aria-hidden className="ms-auto self-center opacity-70 pointer-coarse:hidden">
+    <span aria-hidden className="ms-auto self-center opacity-50 pointer-coarse:hidden">
       <GlassKbd size="sm">{n}</GlassKbd>
     </span>
   )
@@ -239,7 +239,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
         value={draft.words}
         onValueChange={(words) => onDraft({ ...draft, words })}
         enterKeyHint="next"
-        className="block w-full resize-none rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none placeholder:text-current/60 focus:bg-current/8 sm:text-[15px]"
+        className="block w-full resize-none rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none placeholder:text-current/60 focus:bg-current/10 sm:text-[15px]"
         style={{ minHeight: 'calc(3lh + 22px)', maxHeight: 'calc(8lh + 22px)' }}
       />
     )
@@ -261,7 +261,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
               onPointerDown={() => (byHand.current = true)}
               onKeyDown={() => (byHand.current = false)}
               onClick={() => byHand.current && onPress()}
-              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color] duration-150 disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/5 hover:bg-current/10'}`}
+              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color] duration-150 disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/10 hover:bg-current/15'}`}
             >
               {n}
             </Radio>
@@ -591,7 +591,8 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
             {done ? (
               <div className={`${look} py-1.5`}>{line}</div>
             ) : (
-              <button type="button" data-glass-pick="" onClick={() => go(one.id, true)} className={`${look} cursor-pointer py-2 transition-[background-color] duration-150 hover:bg-current/5 ${FOCUS_INSIDE}`}>
+              // kit-ok: a row of two lines that is pressed, as a menu's
+              <button type="button" data-glass-item="" onClick={() => go(one.id, true)} className={`${look} cursor-pointer py-2 transition-[background-color] duration-150 hover:bg-current/10 ${FOCUS_INSIDE}`}>
                 {line}
               </button>
             )}
@@ -633,7 +634,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
               {steps.map(panel)}
             </div>
             {state === 'failed' && (
-              <p role="alert" className="px-[22px] pt-4 text-sm leading-5 text-pretty text-red-700 group-data-[glass-tone=dark]/glass:text-red-400 group-data-[glass-tone=light]/glass:text-red-700 dark:text-red-400">
+              <p role="alert" className={`px-[22px] pt-4 text-sm leading-5 text-pretty ${TONE.red.text}`}>
                 {labels.failed}
               </p>
             )}
@@ -641,33 +642,32 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
           {!done && (
             <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 p-3.5">
               {(at.edits || back !== undefined) && (
-                <button type="button" data-glass-pick="" aria-disabled={busy || undefined} onClick={() => busy || go(at.edits ? null : (back as string))} className={`me-auto ${paneButton('quiet')} aria-disabled:opacity-40`}>
+                <GlassSoftButton size="xl" aria-disabled={busy || undefined} onClick={() => busy || go(at.edits ? null : (back as string))} className="me-auto">
                   {labels.back}
-                </button>
+                </GlassSoftButton>
               )}
               {question && step !== null && !question.required && (
-                <button
-                  type="button"
-                  data-glass-pick=""
+                <GlassSoftButton
+                  size="xl"
+                  variant="bare"
                   aria-disabled={busy || undefined}
                   onClick={() => {
                     if (busy) return
                     write(question, draftOf(question, null))
                     onward()
                   }}
-                  className={`${paneButton('quiet')} bg-transparent! hover:bg-current/8! aria-disabled:opacity-40`}
                 >
                   {labels.skip}
-                </button>
+                </GlassSoftButton>
               )}
-              <button
-                type="button"
-                data-glass-pick=""
+              <GlassSoftButton
+                size="xl"
+                variant="solid"
                 aria-disabled={!answered || busy || undefined}
                 aria-busy={busy || undefined}
                 // (The second click of a double one on Next is not a press on what has come in its place.)
                 onClick={(event: MouseEvent) => (step === null && event.detail > 1) || next()}
-                className={`${paneButton('solid')} min-w-24 aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:opacity-40`}
+                className="min-w-24 aria-busy:cursor-default! aria-busy:opacity-100!"
               >
                 <span className="grid place-items-center *:col-start-1 *:row-start-1">
                   <span className={`transition-opacity duration-150 ${busy ? 'opacity-0' : ''}`}>
@@ -675,7 +675,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
                   </span>
                   {busy && <GlassSpinner size="sm" label={labels.busy} />}
                 </span>
-              </button>
+              </GlassSoftButton>
             </div>
           )}
         </fieldset>

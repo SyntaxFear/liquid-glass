@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlobeIcon, Idea01Icon } from '@hugeicons/core-free-icons'
 
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassPromptInput, GlassPromptModel, GlassPromptTool } from '@/components/liquid-glass/glass-prompt-input'
 
 const models = [
@@ -41,9 +42,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <div className="flex items-end justify-end">
-        {asked && <p className="line-clamp-4 max-w-[80%] rounded-[20px] bg-[#1e6ef4] px-4 py-2 text-[15px] leading-6 wrap-anywhere whitespace-pre-line text-white">{asked}</p>}
-      </div>
+      <div className="flex flex-col justify-end">{asked && <GlassMessage from="me">{asked.length > 200 ? `${asked.slice(0, 200)}…` : asked}</GlassMessage>}</div>
       <GlassPromptInput
         placeholder="Ask about your trip"
         accept="image/*,.pdf"
