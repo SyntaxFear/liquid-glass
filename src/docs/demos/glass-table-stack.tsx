@@ -9,7 +9,7 @@ const legs = [
   { leg: 'Mestia to Ushguli', by: 'Jeep, 2 h', leaves: '08:30', price: '$74' },
 ]
 
-// In a place narrower than 520 px every row is a card, and each cell stands on a line beside the name
+// In a place narrower than 520 px every row is a card on the one pane, and each cell stands on a line beside the name
 // of its column (`label`). Choose Page and it is a table again. It is the place that counts, not the
 // window: a narrow panel on a wide screen does the same.
 export default function Demo() {

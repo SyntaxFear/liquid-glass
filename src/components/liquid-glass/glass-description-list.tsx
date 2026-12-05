@@ -18,14 +18,15 @@
 // the script does. `copy` puts a button for the value at its end. What can be changed is a
 // GlassEditableText in place of the text, or a button of yours in `action`.
 //
-// It is a real <dl>, plain, on a panel of its own or (`bare`) on a GlassCard or a panel of yours.
-// The button that copies is GlassCopyButton's soft one. No glass is drawn.
+// It is a real <dl> on a pane of glass (GlassPanel) or, `bare`, on a GlassCard or a panel of yours.
+// The button that copies is GlassCopyButton's soft one. Without WebGL2 the pane is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassCopyButton } from './glass-copy-button'
-import { INK, PANEL, QUIET } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { QUIET } from './glass-parts'
 
 export type GlassDescriptionListSize = 'sm' | 'md' | 'lg'
 
@@ -36,7 +37,7 @@ export type GlassDescriptionListProps = {
   columns?: 1 | 2 | 3
   /** Where the names stand: `beside` the values, or `above` them. Default: beside in one column, above in more. */
   layout?: 'beside' | 'above'
-  /** `panel`: on a plain panel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours. Default `panel`. */
+  /** `panel`: on a GlassPanel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours. Default `panel`. */
   variant?: 'panel' | 'bare'
   /** Rows of 36, 44 or 52 px where the names stand beside; the text goes along. Default `md`. */
   size?: GlassDescriptionListSize
@@ -91,15 +92,16 @@ const List = createContext<Shape>({ columns: 1, layout: 'beside', variant: 'bare
 export function GlassDescriptionList({ children, columns = 1, layout = columns === 1 ? 'beside' : 'above', variant = 'panel', size = 'md', empty = '—', emptyLabel = 'None', className = '', ...rest }: GlassDescriptionListProps) {
   const shape = useMemo(() => ({ columns, layout, variant, size, empty, emptyLabel }), [columns, layout, variant, size, empty, emptyLabel])
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const panel = variant === 'panel'
-  const corners = has('rounded')
-  return (
-    <div className={`@container/list min-w-0 ${has('w') ? '' : 'w-full'} ${panel ? `${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${has('p') || has('px') ? '' : 'px-4'}` : ''} ${className}`}>
+  const width = has('w') ? '' : 'w-full'
+  const list = (
+    <div className="@container/list">
       <dl className={`grid grid-cols-[minmax(0,1fr)] gap-x-8 ${COLUMNS[columns].list}`} {...rest}>
         <List.Provider value={shape}>{children}</List.Provider>
       </dl>
     </div>
   )
+  if (variant === 'bare') return <div className={`min-w-0 ${width} ${className}`}>{list}</div>
+  return <GlassPanel className={`min-w-0 ${width} ${has('p') || has('px') ? '' : 'px-4'} ${className}`}>{list}</GlassPanel>
 }
 
 /** One name and its value. */

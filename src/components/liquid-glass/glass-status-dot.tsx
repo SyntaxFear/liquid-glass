@@ -51,13 +51,13 @@ const SIZES: Record<GlassStatusDotSize, { dot: string; count: string; text: stri
   md: { dot: 'size-2', count: 'h-5 min-w-5 px-1.5 text-xs', text: 'gap-2 text-sm' },
   lg: { dot: 'size-2.5', count: 'h-6 min-w-6 px-2 text-[13px]', text: 'gap-2.5 text-[15px] leading-6' },
 }
-/** Apple's system colours on a dark page; on a light one a shade deeper, so that a thing this small has 3:1 there, as the dot of an Avatar has. */
+/** Apple's system colours on a dark page; on a light one a shade deeper, so that a thing this small has 3:1 there, as the dot of an Avatar has. On glass it goes by the glass. */
 const COLOUR: Record<GlassTone, string> = {
-  neutral: 'bg-[#86868b] dark:bg-[#8e8e93]',
-  blue: 'bg-[#0082f5] dark:bg-[#0091ff]',
-  green: 'bg-[#1f9d45] dark:bg-[#30d158]',
-  orange: 'bg-[#d96a00] dark:bg-[#ff9230]',
-  red: 'bg-[#ff383c] dark:bg-[#ff4245]',
+  neutral: 'bg-[#86868b] dark:bg-[#8e8e93] [[data-glass-tone=light]_&]:bg-[#86868b] [[data-glass-tone=dark]_&]:bg-[#8e8e93]',
+  blue: 'bg-[#0082f5] dark:bg-[#0091ff] [[data-glass-tone=light]_&]:bg-[#0082f5] [[data-glass-tone=dark]_&]:bg-[#0091ff]',
+  green: 'bg-[#1f9d45] dark:bg-[#30d158] [[data-glass-tone=light]_&]:bg-[#1f9d45] [[data-glass-tone=dark]_&]:bg-[#30d158]',
+  orange: 'bg-[#d96a00] dark:bg-[#ff9230] [[data-glass-tone=light]_&]:bg-[#d96a00] [[data-glass-tone=dark]_&]:bg-[#ff9230]',
+  red: 'bg-[#ff383c] dark:bg-[#ff4245] [[data-glass-tone=light]_&]:bg-[#ff383c] [[data-glass-tone=dark]_&]:bg-[#ff4245]',
 }
 /** `shapes`, each as heavy to the eye as the disc is. (gradient-ok: a mask, the hole of the ring.) */
 const SHAPE: Record<GlassTone, { className: string; style?: CSSProperties }> = {
@@ -79,17 +79,18 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
       {/* As tall as a line of its words, so it stands in the middle of the first one. */}
       <span className="flex h-lh shrink-0 items-center">
         {counts ? (
-          <span className={`inline-flex items-center justify-center rounded-full font-semibold tabular-nums transition-colors duration-200 ${s.count} ${TONE[tone].wash} ${TONE[tone].text}`}>
+          <span className={`inline-flex items-center justify-center rounded-full font-semibold tabular-nums transition-colors duration-150 ${s.count} ${TONE[tone].wash} ${TONE[tone].text}`}>
             <GlassCounter value={count} text={count > max ? `${max}+` : String(count)} follow className="leading-none" />
           </span>
         ) : (
           <span aria-hidden className={`relative ${s.dot}`}>
+            {/* kit-ok: the ring is what the part is, two seconds on Tailwind's own curve */}
             {pulse && (
-              <span className="absolute inset-0 opacity-60 motion-safe:animate-ping motion-safe:[animation-duration:2s] motion-reduce:scale-[1.8] motion-reduce:opacity-25">
+              <span className="absolute inset-0 opacity-60 motion-safe:animate-ping motion-safe:[animation-duration:2s] motion-reduce:scale-[1.8] motion-reduce:opacity-40">
                 <span className={`block size-full ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
               </span>
             )}
-            <span className={`relative block size-full transition-colors duration-200 ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
+            <span className={`relative block size-full transition-colors duration-150 ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
           </span>
         )}
       </span>
