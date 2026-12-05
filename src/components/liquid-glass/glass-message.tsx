@@ -1,0 +1,600 @@
+'use client'
+
+// GlassMessage — one turn of a conversation: a friend's, yours, or an assistant's long answer.
+//
+//   (AB)  Ana
+//         ( Are you at the gate?          )
+//         ( I have the tickets            )  ☺ ⧉ ↩      what can be done with it, under the pointer
+//          ❤️ 2
+//                                ( Two minutes. )
+//                                      Read 14:03
+//
+//   <GlassMessage name="Ana Beridze" avatar={<GlassAvatar name="Ana Beridze" />} time="14:02">Are you at the gate?</GlassMessage>
+//   <GlassMessage from="me" time="14:03" status="read">Two minutes.</GlassMessage>
+//   <GlassMessage variant="plain" streaming={writing}><Markdown>{answer}</Markdown></GlassMessage>
+//
+// Yours stand at the end in blue, theirs at the start on a soft fill; `variant="plain"` is an answer with no
+// bubble, set as GlassProse. Messages that follow one another as siblings and are by the same author join by
+// themselves: they stand closer, the corners between them are small, the name is over the first, the picture
+// and the time are at the last. (`joined` says it yourself, when an hour has passed.)
+//
+// `streaming` is a message on its way. With nothing in it yet it is three dots: somebody is typing, or
+// thinking. Then its words come in out of nothing as they arrive, with a caret after the last. Nothing is
+// wrapped in anything for that, so Markdown may come in too: the words have their place at once, and what
+// fades is their colour (the CSS Custom Highlight API; without it they are simply there).
+//
+// `actions` and the button for a reaction come beside a bubble under the pointer, on the keyboard's focus,
+// and over it when it is tapped; under a plain answer they are always there. They are only put in the page
+// then, and nothing in a message is glass but the bar of reactions while it is open: a conversation may have
+// thousands. That bar is GlassReactionBar, and the pane it
+// opens in is UI SDK's Popover. Needs @ui-sdk/core and @ui-sdk/react.
+// Under reduced motion nothing travels. Without WebGL2 the bar is a plain frosted one.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
+
+import { GlassReactionBar } from './glass-emoji-picker'
+import { GlassSwap } from './glass-layer'
+import { GlassMarkerAction } from './glass-marker'
+import { EDGE, FOCUS, Glyph, INK, PICKED, POP, PRESS, QUIET, SOFT, SPRING, TONE } from './glass-parts'
+import { GlassProse } from './glass-typography'
+
+export type GlassMessageReaction = {
+  emoji: string
+  /** How many have answered with it. Default 1. */
+  count?: number
+  /** Whether you are one of them. */
+  mine?: boolean
+  /** Who they are: read out, and shown when the pointer rests on it. */
+  label?: string
+}
+
+export type GlassMessageLabels = {
+  /** Who `me` is, for a screen reader, unless there is a `name`. */
+  me: string
+  sending: string
+  sent: string
+  read: string
+  failed: string
+  /** The button that sends it again. */
+  retry: string
+  /** What a screen reader says for the three dots. */
+  typing: string
+  /** The button that opens the reactions. */
+  react: string
+}
+
+export type GlassMessageProps = {
+  /** What is said: text, or anything. A line break in a string is kept. */
+  children?: ReactNode
+  /** Whose it is: `me`, at the end in blue, or `them`, at the start. Default `them`. */
+  from?: 'me' | 'them'
+  /** `bubble`, or `plain`: no bubble and the whole width, for an assistant's long answers. Default `bubble`. */
+  variant?: 'bubble' | 'plain'
+  /** Who says it: over the first message of a run, and read out with each. */
+  name?: string
+  /** Their picture, a GlassAvatar: at the last message of a run. */
+  avatar?: ReactNode
+  /** When it was said, written as you want it. Under the last message of a run; beside the others under the pointer. */
+  time?: ReactNode
+  /** What became of yours: a word under the last of a run. `failed` stays with its message. */
+  status?: 'sending' | 'sent' | 'read' | 'failed'
+  /** Sends one that has failed again: with it there is a button. */
+  onRetry?: () => void
+  /** It is on its way: three dots while there is nothing in it, then its words fade in as they come. Default false. */
+  streaming?: boolean
+  /** Files and pictures that go with it, over the bubble: a GlassAttachmentGroup. */
+  attachments?: ReactNode
+  /** The emoji it was answered with. */
+  reactions?: readonly GlassMessageReaction[]
+  /** Runs with an emoji that was pressed, to give it or to take it back. With it there is a button for one. */
+  onReact?: (emoji: string) => void
+  /** What can be done with it: a few GlassMessageActions, or a GlassCopyButton (`variant="soft" size="sm" iconOnly`). */
+  actions?: ReactNode
+  /** Whether it goes on from the message right above it. Default: when that one is by the same author. */
+  joined?: boolean
+  /** The words it brings itself, in the page's language. Default: English. */
+  labels?: Partial<GlassMessageLabels>
+  /** On the bubble, or on the text of a plain one: its colours (`bg-*`, `text-*`), its corners. */
+  bubbleClassName?: string
+  /** On the whole row: its margins. */
+  className?: string
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+
+export type GlassMessageActionProps = {
+  /** What it does, for a screen reader, and shown when the pointer rests on it. */
+  label: string
+  /** An icon. */
+  children?: ReactNode
+  className?: string
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'aria-label'>
+
+const LABELS: GlassMessageLabels = { me: 'You', sending: 'Sending', sent: 'Sent', read: 'Read', failed: 'Not sent', retry: 'Try again', typing: 'Typing', react: 'React' }
+
+// ── How messages stand together ─────────────────────────────────────────────
+
+const ONE = '[data-glass-message]'
+/** One that goes on from the message above it. (`data-glass-apart`: same side, another author.) */
+const NEXT = ['me', 'them'].map((who) => `[data-glass-message=${who}]+[data-glass-message=${who}]:not([data-glass-apart])`)
+/** One that is gone on from. The attribute says so once the script has seen it; `:has` is for the page as the server wrote it, since with it every message is styled again whenever one comes. */
+const FOLLOWED = ['[data-glass-followed]', ...['me', 'them'].map((who) => `[data-glass-message=${who}]:not([data-glass-met]):has(+[data-glass-message=${who}]:not([data-glass-apart]))`)]
+/** The shades a word goes through as it comes in, the first of them nothing at all. */
+const SHADES = 9
+/**
+ * A sheet, since it is about what stands next to what: that way a run is joined in the page as the server
+ * wrote it. It lies under every class of yours. The corners are Messages': 20 px, and 6 between two of a run.
+ */
+const MESSAGE_CSS = `@layer properties,theme,base,components,utilities;@layer utilities.glass-message{
+:where(${ONE}){--glass-message-head:20px;--glass-message-foot:20px}
+:where(*+${ONE}){margin-top:12px}
+:where(*+${ONE}[data-glass-plain],[data-glass-plain]+${ONE}){margin-top:24px}
+:where(${NEXT}){--glass-message-head:6px;margin-top:2px}
+:where(${FOLLOWED}){--glass-message-foot:6px}
+:where([data-glass-message-bubble]){border-radius:20px}
+:where([data-glass-message=them] [data-glass-message-bubble]){border-start-start-radius:var(--glass-message-head);border-end-start-radius:var(--glass-message-foot)}
+:where([data-glass-message=me] [data-glass-message-bubble]){border-start-end-radius:var(--glass-message-head);border-end-end-radius:var(--glass-message-foot)}
+:where(${NEXT}) :where([data-glass-message-name]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:where(${FOLLOWED}) :where([data-glass-message-avatar]){visibility:hidden}
+:where([data-glass-message-meta]){display:flex}
+:where(${FOLLOWED}) :where([data-glass-message-meta]:not([data-glass-keep])),:where([data-glass-message-when]){display:none}
+:where(${FOLLOWED}) :where([data-glass-message-when]){display:block}
+:where([data-glass-message-body] a){--glass-message-ink:var(--glass-prose-link)}
+}
+@keyframes glass-typing{0%,60%,to{opacity:.35;scale:.8}30%{opacity:.9;scale:1}}
+@keyframes glass-typing-still{0%,60%,to{opacity:.35}30%{opacity:.9}}
+[data-glass-typing]{animation:glass-typing 1.2s ease-in-out infinite both}
+@media (prefers-reduced-motion:reduce){[data-glass-typing]{animation-name:glass-typing-still}}
+${Array.from({ length: SHADES }, (_, i) => `[data-glass-fresh]::highlight(glass-fresh-${i}),[data-glass-fresh] ::highlight(glass-fresh-${i}){color:color-mix(in srgb,var(--glass-message-ink) ${Math.round(100 * (1 - (1 - (i && i - 0.5) / (SHADES - 1)) ** 2))}%,transparent)}`).join('\n')}`
+
+/** Says of a message on the page whether the one above it, on the same side, is by somebody else (CSS cannot compare two names), and of that one whether it is gone on from. */
+function part(one: Element | null | undefined) {
+  const isMessage = (el: Element | null | undefined): el is HTMLElement => el instanceof HTMLElement && el.matches(ONE)
+  const below = isMessage(one) ? one : undefined
+  const above = below?.previousElementSibling
+  if (!below) return
+  below.toggleAttribute('data-glass-met', true)
+  const { glassJoined, glassAuthor, glassMessage } = below.dataset
+  const apart = glassJoined ? glassJoined === 'false' : isMessage(above) && above.dataset.glassAuthor !== glassAuthor
+  below.toggleAttribute('data-glass-apart', apart)
+  if (isMessage(above)) above.toggleAttribute('data-glass-followed', !apart && above.dataset.glassMessage === glassMessage)
+}
+
+// ── Words on their way ──────────────────────────────────────────────────────
+
+/** How long a word takes to come in, how often its shade is drawn again, and how far apart the words of one arrival set off, all of them within `most` (ms). */
+const FADE = { time: 320, every: 40, apart: 24, most: 240 }
+/** The caret is still while words come, and breathes this long after the last (ms). */
+const REST = 500
+
+let shades: Highlight[] | undefined
+/** One for each shade, from nothing to the full colour, for all messages of the page. */
+function shadesOf() {
+  shades ??=
+    typeof Highlight === 'undefined' || !CSS.highlights
+      ? []
+      : Array.from({ length: SHADES }, (_, i) => {
+          const shade = new Highlight()
+          CSS.highlights.set(`glass-fresh-${i}`, shade)
+          return shade
+        })
+  return shades
+}
+
+/**
+ * While `on`: what is new in the text fades in, word by word, the caret stands after the last one, and a bubble
+ * that held three dots opens to its first words. It reads the page, not React: the text may come from anywhere.
+ */
+function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLElement | null>, on: boolean) {
+  useLayoutEffect(() => {
+    const el = body.current
+    const mark = caret.current
+    if (!on || !el || !mark) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const bubble = el.closest<HTMLElement>('[data-glass-message-bubble]')
+    let fresh: { from: number; to: number; born: number }[] = []
+    let drawn: [Highlight | undefined, Range][] = []
+    /** The length of the text, and without what is empty at its end. */
+    let length = 0
+    let solid = 0
+    let done = false
+    let timer = 0
+    let dots: DOMRect | undefined
+
+    const texts = () => document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    /** The caret goes with the words that have set off, not with those still waiting. */
+    const place = () => {
+      const now = performance.now()
+      const waiting = fresh.find((word) => word.born > now)
+      const upTo = waiting ? waiting.from : solid
+      mark.hidden = !upTo
+      if (!solid) return void (dots = bubble?.getBoundingClientRect())
+      const walk = texts()
+      let start = length
+      for (let node = walk.lastChild() as Text | null; node; node = walk.previousNode() as Text | null) {
+        start -= node.data.length
+        if (start >= upTo) continue
+        const range = new Range()
+        range.setStart(node, upTo - start - 1)
+        range.setEnd(node, upTo - start)
+        const last = [...range.getClientRects()].pop()
+        if (!last) return
+        const box = mark.parentElement!.getBoundingClientRect()
+        const x = getComputedStyle(node.parentElement!).direction === 'rtl' ? last.left - 4 : last.right + 2
+        mark.style.height = `${last.height}px`
+        mark.style.transform = `translate(${(x - box.left).toFixed(1)}px,${(last.top - box.top).toFixed(1)}px)`
+        return
+      }
+    }
+    const paint = () => {
+      clearTimeout(timer)
+      for (const [shade, range] of drawn) shade?.delete(range)
+      drawn = []
+      const now = performance.now()
+      fresh = fresh.filter((word) => now - word.born < FADE.time)
+      if (!done) place()
+      // (Only where there is one: a style for a highlight is worked out for every element that may have it.)
+      el.toggleAttribute('data-glass-fresh', fresh.length > 0)
+      if (!fresh.length) return
+      // From the end of the text back, as far as anything is new.
+      const walk = texts()
+      let end = length
+      let i = fresh.length - 1
+      for (let node = walk.lastChild() as Text | null; node && i >= 0; node = walk.previousNode() as Text | null) {
+        const start = end - node.data.length
+        for (; i >= 0 && fresh[i].to > start; i--) {
+          const { from, to, born } = fresh[i]
+          const shade = shadesOf()[born > now ? 0 : 1 + Math.floor(((now - born) / FADE.time) * (SHADES - 1))]
+          const range = new Range()
+          range.setStart(node, Math.max(from, start) - start)
+          range.setEnd(node, Math.min(to, end) - start)
+          shade?.add(range)
+          drawn.push([shade, range])
+          if (from < start) break
+        }
+        end = start
+      }
+      timer = window.setTimeout(paint, FADE.every)
+    }
+
+    const read = () => {
+      const text = el.textContent ?? ''
+      const now = performance.now()
+      if (text.length > length) {
+        const words = [...text.slice(length).matchAll(/\s*\S+/g)]
+        const apart = Math.min(FADE.apart, FADE.most / words.length)
+        const first = Math.max(now, (fresh.at(-1)?.born ?? 0) + apart)
+        for (const [i, word] of words.entries()) fresh.push({ from: length + word.index, to: length + word.index + word[0].length, born: first + i * apart })
+      } else fresh = fresh.filter((word) => word.to <= text.length)
+      length = text.length
+      solid = text.trimEnd().length
+      paint()
+    }
+
+    const blink = still ? undefined : mark.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 1100, iterations: Infinity, easing: 'ease-in-out', delay: REST })
+    const change = () => {
+      el.style.setProperty('--glass-message-ink', getComputedStyle(el).color)
+      read()
+      if (blink) blink.currentTime = 0
+      if (dots && length && bubble) {
+        // The bubble has the size of its words at once. What is seen of it opens from where the dots were.
+        const box = bubble.getBoundingClientRect()
+        const wide = Math.max(0, box.width - dots.width)
+        const far = getComputedStyle(bubble).borderRadius
+        const side = (bubble.closest<HTMLElement>(ONE)?.dataset.glassMessage === 'me') === (getComputedStyle(bubble).direction === 'rtl') ? `0 ${wide}px` : `0 0`
+        const from = `inset(${side} ${Math.max(0, box.height - dots.height)}px ${side === '0 0' ? wide : 0}px round ${far})`
+        if (!still) bubble.animate([{ clipPath: from }, { clipPath: `inset(0 0 0 0 round ${far})` }], { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' })
+        dots = undefined
+      }
+    }
+    change()
+    const watch = new MutationObserver(change)
+    watch.observe(el, { childList: true, characterData: true, subtree: true })
+    const size = new ResizeObserver(place)
+    size.observe(el)
+    return () => {
+      watch.disconnect()
+      size.disconnect()
+      blink?.cancel()
+      // (The last words come with the word that it is done: they still fade in.)
+      done = true
+      read()
+    }
+  }, [body, caret, on])
+}
+
+// ── The parts ───────────────────────────────────────────────────────────────
+
+/** A small round button for `actions`: an icon and its name. */
+export function GlassMessageAction({ label, children, className = '', ...rest }: GlassMessageActionProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={`relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-full before:absolute before:-inset-x-0.5 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-3.5 ${SOFT} ${PRESS} ${FOCUS} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
+const SMILE = (
+  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9 9.6h.01M15 9.6h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0" />
+  </svg>
+)
+
+/** The button for a reaction, and the bar it opens. */
+function ReactButton({ label, mine, me, open: asked, setOpen, onReact }: { label: string; mine?: string; me: boolean; open: boolean; setOpen: (open: boolean) => void; onReact: (emoji: string) => void }) {
+  return (
+    <Popover open={asked} onOpenChange={setOpen}>
+      <PopoverTrigger render={<GlassMessageAction label={label} />}>{SMILE}</PopoverTrigger>
+      <PopoverContent data-glass-skip="" aria-label={label} side="top" align={me ? 'end' : 'start'} sideOffset={8} collisionPadding={8} className={`w-max outline-none ${POP}`}>
+        <GlassReactionBar
+          size="md"
+          value={mine ?? null}
+          onValueChange={(emoji) => {
+            setOpen(false)
+            // (The same one again: it is taken back.)
+            const pressed = emoji ?? mine
+            if (pressed) onReact(pressed)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/** One emoji and how many gave it, on the edge of the bubble. One that comes later lands there. */
+function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: GlassMessageReaction & { lands: boolean; onReact?: (emoji: string) => void }) {
+  const pill = useRef<HTMLElement>(null)
+  const came = useRef(lands)
+  useEffect(() => {
+    if (!came.current) return
+    came.current = false
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    pill.current?.animate([{ opacity: 0 }, { opacity: 1 }], 150)
+    if (!still) pill.current?.animate([{ scale: 0.6 }, { scale: 1 }], { duration: 600, easing: SPRING })
+  }, [])
+  const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-1.5 text-[13px] leading-none font-medium tabular-nums ${
+    mine ? `border-[#0088ff]/40 bg-[color-mix(in_srgb,#0088ff_14%,#fff)] dark:bg-[color-mix(in_srgb,#0091ff_30%,#1c1d20)] ${TONE.blue.text}` : `bg-white dark:bg-[#2c2d31] ${EDGE} ${INK}`
+  }`
+  const face = (
+    <>
+      <span>{emoji}</span>
+      {count > 1 && <span className="pe-0.5">{count}</span>}
+      {label && <span className="sr-only">{label}</span>}
+    </>
+  )
+  if (!onReact)
+    return (
+      <span ref={pill} title={label} className={look}>
+        {face}
+      </span>
+    )
+  return (
+    <button ref={pill as RefObject<HTMLButtonElement>} type="button" title={label} aria-pressed={mine} onClick={() => onReact(emoji)} className={`relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 ${look} ${PRESS} ${FOCUS}`}>
+      {face}
+    </button>
+  )
+}
+
+/** What each side has where. */
+const SIDE = {
+  them: { row: 'grid-cols-[auto_minmax(0,1fr)]', avatar: 'col-start-1 me-2', main: 'col-start-2', items: 'items-start', tray: 'start-0 [@media(hover:hover)]:start-full [@media(hover:hover)]:ps-2', fill: `${TONE.neutral.wash} ${INK}` },
+  me: { row: 'grid-cols-[minmax(0,1fr)_auto]', avatar: 'col-start-2 ms-2', main: 'col-start-1', items: 'items-end [&_[data-glass-attachments]]:justify-end', tray: 'end-0 flex-row-reverse [@media(hover:hover)]:end-full [@media(hover:hover)]:pe-2', fill: PICKED },
+}
+/**
+ * Where there is a pointer the actions stand beside the bubble, which leaves them the room. Where there is
+ * none they lie on a small panel over it, once it was tapped (which gives it the focus).
+ */
+const TRAY =
+  'invisible absolute bottom-full z-1 mb-1 flex w-max items-center gap-1 rounded-full border border-black/10 bg-white p-1 opacity-0 shadow-lg transition-[opacity,visibility] duration-150 group-focus-within/message:visible group-focus-within/message:opacity-100 starting:opacity-0! dark:border-white/15 dark:bg-[#2c2d31] [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:mb-0 [@media(hover:hover)]:border-0 [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none group-hover/message:visible group-hover/message:opacity-100'
+
+export function GlassMessage({
+  children,
+  from = 'them',
+  variant = 'bubble',
+  name,
+  avatar,
+  time,
+  status,
+  onRetry,
+  streaming = false,
+  attachments,
+  reactions,
+  onReact,
+  actions,
+  joined,
+  labels,
+  bubbleClassName = '',
+  className = '',
+  onClick,
+  onFocus,
+  onPointerEnter,
+  ...rest
+}: GlassMessageProps) {
+  const id = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const caret = useRef<HTMLSpanElement>(null)
+  const words = { ...LABELS, ...labels }
+  const me = from === 'me'
+  const plain = variant === 'plain'
+  const s = SIDE[from]
+  const author = name ?? (me ? words.me : undefined)
+  const said = streaming || (children != null && typeof children !== 'boolean' && children !== '')
+  useArriving(body, caret, streaming)
+
+  // Whether it, and the one under it, goes on from the one above. (Also when one of them comes or goes.)
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el?.nextElementSibling?.matches(ONE)) el?.removeAttribute('data-glass-followed')
+    part(el)
+    part(el?.nextElementSibling)
+  })
+  useLayoutEffect(() => {
+    const el = root.current
+    return () => {
+      const [above, below] = [el?.previousElementSibling, el?.nextElementSibling]
+      queueMicrotask(() => {
+        above?.removeAttribute('data-glass-followed')
+        part(below)
+      })
+    }
+  }, [])
+
+  // What can be done with it is in the page from the first time somebody is near.
+  const [near, setNear] = useState(false)
+  const [reacting, setReacting] = useState(false)
+  const does = !!(actions || onReact) && !streaming
+  const buttons = (
+    <>
+      {onReact && <ReactButton label={words.react} mine={reactions?.find((one) => one.mine)?.emoji} me={me} open={reacting} setOpen={setReacting} onReact={onReact} />}
+      {actions}
+    </>
+  )
+  // One reaction that comes later lands; those that were there do not.
+  const settled = useRef(false)
+  useEffect(() => void (settled.current = true), [])
+
+  const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(bubbleClassName)
+  const content = {
+    ref: body,
+    id: `${id}-body`,
+    // (Each message runs the way of its own language.)
+    dir: 'auto' as const,
+    'data-glass-message-body': '',
+    children,
+  }
+  const waits = streaming && (
+    <>
+      <span role="img" aria-label={words.typing} className="hidden h-5 items-center gap-1 peer-empty:flex">
+        {[0, 1, 2].map((i) => (
+          <span key={i} data-glass-typing="" className="size-2 rounded-full bg-current" style={{ animationDelay: `${i * 0.16}s` }} />
+        ))}
+      </span>
+      <span ref={caret} aria-hidden hidden className={`pointer-events-none absolute top-0 left-0 w-0.5 rounded-full ${plain ? 'bg-[#0088ff]' : 'bg-current'}`} />
+    </>
+  )
+
+  return (
+    <div
+      ref={root}
+      role="article"
+      aria-labelledby={author ? `${id}-name` : undefined}
+      aria-describedby={said ? `${id}-body` : undefined}
+      aria-busy={streaming || undefined}
+      tabIndex={does ? 0 : undefined}
+      data-glass-message={from}
+      data-glass-plain={plain ? '' : undefined}
+      data-glass-author={author}
+      data-glass-joined={joined}
+      data-glass-apart={joined === false ? '' : undefined}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event)
+        setNear(true)
+      }}
+      onFocus={(event) => {
+        onFocus?.(event)
+        setNear(true)
+      }}
+      onClick={(event: MouseEvent<HTMLDivElement>) => {
+        onClick?.(event)
+        // (A tap gives nothing the focus everywhere, and the focus is what shows the actions.)
+        if (does && !plain && !event.currentTarget.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true })
+      }}
+      className={`group/message relative grid scroll-my-2 text-[15px] leading-5 outline-none ${s.row} ${INK} ${className}`}
+      {...rest}
+    >
+      <style href="glass-message" precedence="default">
+        {MESSAGE_CSS}
+      </style>
+      {avatar && (
+        <span data-glass-message-avatar="" className={`flex ${plain ? 'row-span-2 row-start-1' : 'row-start-2 items-end'} ${s.avatar}`}>
+          {avatar}
+        </span>
+      )}
+      {author && (
+        <span id={`${id}-name`} data-glass-message-name="" className={me ? 'sr-only' : `row-start-1 text-[13px] leading-5 font-medium ${plain ? '' : `mb-0.5 ps-3.5 ${QUIET}`} ${s.main}`}>
+          {author}
+        </span>
+      )}
+      <div className={`row-start-2 flex min-w-0 flex-col gap-1 ${s.main} ${s.items} ${plain ? '' : does ? 'max-w-[85%] [@media(hover:hover)]:max-w-[min(85%,max(60%,100%-7.5rem))]' : 'max-w-[85%]'} ${me ? 'justify-self-end' : ''}`}>
+        {attachments}
+        {said && (
+          <div className={`relative max-w-full rounded-[20px] outline-offset-2 outline-[#3291FF] group-focus-visible/message:outline-2 ${plain ? 'w-full outline-offset-8' : ''}`}>
+            {plain ? (
+              <div className="relative">
+                <GlassProse asChild className={`peer text-wrap! [&_:is(h1,h2,h3,h4)]:text-wrap! ${typeof children === 'string' ? 'whitespace-pre-wrap' : ''} ${bubbleClassName}`}>
+                  <div {...content} />
+                </GlassProse>
+                {waits}
+              </div>
+            ) : (
+              <div data-glass-message-bubble="" className={`w-fit max-w-full px-3.5 py-2 ${has('bg') ? '' : s.fill} ${bubbleClassName}`}>
+                <div className="relative">
+                  <div {...content} className="peer whitespace-pre-wrap wrap-anywhere" />
+                  {waits}
+                </div>
+              </div>
+            )}
+            {does && !plain && near && (
+              <div className={`${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
+                {buttons}
+                {time && (
+                  <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>
+                    {time}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {/* (Its room is kept while the answer is still coming.) */}
+        {plain && !!(actions || onReact) && (
+          <div data-glass-message-actions="" className="flex min-h-8 items-center gap-1 pt-1">
+            {!streaming && buttons}
+          </div>
+        )}
+      </div>
+      <div className={`row-start-3 flex min-w-0 flex-col ${s.main} ${s.items}`}>
+        {!!reactions?.length && (
+          <div className={`relative z-1 flex max-w-full flex-wrap gap-1 px-2.5 ${plain ? '' : '-mt-1.5 mb-1'}`}>
+            {reactions.map((one) => (
+              <Reaction key={one.emoji} {...one} lands={settled.current} onReact={onReact} />
+            ))}
+          </div>
+        )}
+        {(time || status) && !streaming && (
+          <div data-glass-message-meta="" data-glass-keep={status === 'failed' ? '' : undefined} className={`flex-wrap items-center gap-x-1 text-xs leading-5 tabular-nums ${plain ? '' : 'px-3.5'} ${QUIET}`}>
+            {status === 'failed' ? (
+              <span role="alert" className={`flex items-center gap-1 font-medium ${TONE.red.text}`}>
+                <Glyph name="error" className="size-3.5" />
+                {words.failed}
+              </span>
+            ) : (
+              <>
+                {status && (
+                  <span className="font-medium">
+                    <GlassSwap>{words[status]}</GlassSwap>
+                  </span>
+                )}
+                {time && <span>{time}</span>}
+              </>
+            )}
+            {status === 'failed' && onRetry && (
+              <GlassMarkerAction className="ms-1" onClick={onRetry}>
+                {words.retry}
+              </GlassMarkerAction>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default GlassMessage
