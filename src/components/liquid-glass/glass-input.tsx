@@ -156,6 +156,8 @@ function springCurve({ bounce, visualDuration }: { bounce: number; visualDuratio
 
 /** The field's own glass, for the field that is made of it too (GlassTextarea). */
 export const INPUT_GLASS = { tint: 0.74, blur: 3.5, optics: OPTICS, fallback }
+/** Its height, the room at its ends, its text and its icons at each size, for the same (GlassInputGroup). */
+export const INPUT_SIZES = sizes
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
