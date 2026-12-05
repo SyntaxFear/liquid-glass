@@ -27,14 +27,17 @@
 //
 // The board has a height (30rem unless you give it one) and each column scrolls in it; the board scrolls
 // sideways, and in a place as narrow as a phone it goes column by column. The hand, the keys, the glass
-// and the words for a screen reader are GlassSortableList's; the columns and the cards are plain.
+// and the words for a screen reader are GlassSortableList's; the columns are quiet wells in the page and
+// the cards plates on them, so a board of hundreds has no canvas but the one in the hand.
 // No packages: React alone. Without WebGL2 the lifted card is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
+import { GlassChip } from './glass-chip'
 import { GlassCounter } from './glass-counter'
-import { EASE, FOCUS_INSIDE, Glyph, INK, QUIET, TONE, useValue } from './glass-parts'
+import { EASE, Glyph, INK, PLATE, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSortableGroup, GlassSortableHandle, GlassSortableList, type GlassSortableAnnounce, type GlassSortableGroupProps, type GlassSortableItem } from './glass-sortable-list'
 
 export type GlassKanbanColumn = {
@@ -105,13 +108,11 @@ const OPENS = 600
 
 /** In a place this narrow the board goes column by column. */
 const SNAPS = '@max-[480px]/kanban:snap-x @max-[480px]/kanban:snap-mandatory'
-/** With the hairline round it 280 px, or what a narrow place has with a little of the next one in sight; folded, 48. */
-const WIDTH = 'w-[min(278px,calc(100cqw-3rem))]'
-const COLUMN = 'rounded-[20px] border border-black/8 bg-[#f6f6f7] dark:border-white/12 dark:bg-[#1c1d20]'
+/** 280 px, or what a narrow place has with a little of the next one in sight; folded, 48. */
+const WIDTH = 'w-[min(280px,calc(100cqw-3rem))]'
+const COLUMN = 'rounded-[20px] bg-current/5'
 /** The column's corners less the room around the cards. */
-const CARD = `rounded-[14px] border border-black/8 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:border-white/10 dark:bg-[#25262a] ${INK}`
-/** A small round button on the plain header: 32 px, and 44 tall to press. */
-const TOOL = `relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full opacity-65 transition-[background-color,opacity] duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-current/10 hover:opacity-100 focus-visible:opacity-100 ${FOCUS_INSIDE}`
+const CARD = `${ROW_CORNERS} ${PLATE} ${INK}`
 
 /** Which column the card in the hand comes from, and which it is over. */
 const Over = createContext<{ from: string; to: string } | null>(null)
@@ -133,13 +134,13 @@ function KanbanCount({ column: { value, limit }, cards, label }: { column: Glass
   const over = useContext(Over)
   const count = cards + (over && over.from !== over.to ? Number(over.to === value) - Number(over.from === value) : 0)
   return (
-    <span className={`flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[13px] leading-none font-medium tabular-nums transition-colors duration-150 ${limit !== undefined && count > limit ? `${TONE.orange.wash} ${TONE.orange.text}` : `bg-current/6 ${QUIET}`}`}>
+    <GlassChip size="sm" tone={limit !== undefined && count > limit ? 'orange' : 'neutral'} className="tabular-nums">
       <span aria-hidden className="flex items-center">
         <GlassCounter value={count} follow />
         {limit !== undefined && <span>/{limit}</span>}
       </span>
       <span className="sr-only">{label(count, limit)}</span>
-    </span>
+    </GlassChip>
   )
 }
 
@@ -163,7 +164,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
   const count = <KanbanCount column={column} cards={cards} label={countLabel} />
   // (Its header is what a column is taken by. The keyboard has a button for that, which shows only its ring.)
   const grip = movable && (
-    <GlassSortableHandle className="pointer-events-none absolute inset-0 w-auto!">
+    <GlassSortableHandle className="pointer-events-none absolute! inset-0 w-auto!">
       <span />
     </GlassSortableHandle>
   )
@@ -176,7 +177,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
       aria-labelledby={id}
       data-sortable-zone=""
       data-kanban-folded={folded ? column.value : undefined}
-      className={`relative h-full snap-center overflow-clip rounded-[inherit] transition-[width] ${EASE} ${folded ? 'w-[46px]' : WIDTH}`}
+      className={`relative h-full snap-center overflow-clip rounded-[inherit] transition-[width] ${EASE} ${folded ? 'w-12' : WIDTH}`}
     >
       <div inert={folded} className={`${face} ${WIDTH} ${folded ? 'opacity-0' : ''}`}>
         <header {...taken} className={`relative flex h-12 shrink-0 items-center gap-2 rounded-t-[inherit] ps-4 pe-2 ${taken.className}`}>
@@ -185,14 +186,14 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
             {column.label}
           </h3>
           {count}
-          <span className="ms-auto flex shrink-0">
-            <button type="button" aria-label={`${foldLabel} ${column.label}`} aria-expanded onClick={() => onFold(column.value, true)} className={TOOL}>
+          <span className="ms-auto flex shrink-0 gap-1">
+            <GlassSoftButton variant="bare" iconOnly aria-label={`${foldLabel} ${column.label}`} aria-expanded onClick={() => onFold(column.value, true)}>
               <Glyph name="chevron-left" />
-            </button>
+            </GlassSoftButton>
             {onAdd && (
-              <button type="button" aria-label={`${addLabel} ${column.label}`} onClick={() => onAdd(column.value)} className={TOOL}>
+              <GlassSoftButton variant="bare" iconOnly aria-label={`${addLabel} ${column.label}`} onClick={() => onAdd(column.value)}>
                 <Glyph name="plus" />
-              </button>
+              </GlassSoftButton>
             )}
           </span>
         </header>
@@ -227,9 +228,9 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
       <div inert={!folded} className={`${face} w-full ${folded ? '' : 'opacity-0'}`}>
         <div {...taken} className={`relative flex min-h-0 flex-1 flex-col items-center gap-2 rounded-[inherit] py-2 ${taken.className}`}>
           {folded && grip}
-          <button type="button" aria-label={`${unfoldLabel} ${column.label}`} aria-expanded={false} onClick={() => onFold(column.value, false)} className={TOOL}>
+          <GlassSoftButton variant="bare" iconOnly aria-label={`${unfoldLabel} ${column.label}`} aria-expanded={false} onClick={() => onFold(column.value, false)}>
             <Glyph name="chevron-right" />
-          </button>
+          </GlassSoftButton>
           {count}
           <span className="min-h-0 truncate text-[15px] leading-5 font-semibold [writing-mode:vertical-rl]">{column.label}</span>
         </div>
