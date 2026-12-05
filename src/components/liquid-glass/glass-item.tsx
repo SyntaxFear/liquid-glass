@@ -1,0 +1,491 @@
+'use client'
+
+// GlassItem — one row of anything: a setting, a file, a person. What it is, a line about it, and what
+// can be done with it.
+//
+//   | (AB) Ana Beridze                        2 h  ⋯ |
+//   |      The jeep leaves at six                    |
+//   |      ───────────────────────────────────────── |      the line starts where the words do
+//   | (KM) Kwame Mensah                    Mon  ⋯    |
+//
+//   <GlassItemGroup aria-label="Messages">
+//     <GlassItem media={<GlassAvatar name="Ana Beridze" size="lg" />} title="Ana Beridze" description="The jeep leaves at six" meta="2 h" href="/ana" />
+//     <GlassItem title="Language" meta="English" onClick={choose} />
+//     <GlassItem title="Offline maps" actions={<GlassItemAction onClick={get}>Download</GlassItemAction>} />
+//   </GlassItemGroup>
+//
+// With `href` the row is a link, with `onClick` a button, with neither it is read; `asChild` puts it on
+// a router's link of yours. The title is what is pressed and named, and it is spread under the whole
+// row, so what stands in `actions` keeps a press of its own.
+//
+// `swipeActions` are what one does with the row: a finger draws it aside and uncovers them as soft
+// buttons, and drawn all the way it runs the first one. Everyone else has the same ones in a menu behind
+// three dots; on a touch screen those are only for a screen reader and a keyboard. One that `removes` the
+// row takes it along: it goes off to the side and its place folds, then `onSelect` runs.
+//
+// It is read, so it is plain, on a panel or (`variant="bare"`) in a GlassCard of yours. The rows have no
+// glass of their own, and neither has a menu that is closed: a list may have hundreds. UI SDK has no such
+// part: the row and the swipe are the kit's own, and the menu is a GlassMenu, which needs UI SDK's
+// packages. Under reduced motion a row follows the finger and is then simply where it goes. Without
+// WebGL2 the menu is a plain frosted list.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
+
+import { FOLD } from './glass-alert'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
+import { FOCUS_INSIDE, Glyph, INK, PANEL, QUIET, TONE, type GlassTone } from './glass-parts'
+import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+
+/** A small button for `actions`: a soft pill, or any element of yours with `asChild`. */
+export { GlassAlertAction as GlassItemAction, type GlassAlertActionProps as GlassItemActionProps } from './glass-alert'
+
+export type GlassItemSize = 'sm' | 'md' | 'lg'
+
+export type GlassItemSwipeAction = {
+  /** What it does, in a word: in the menu, and for a screen reader on the button. */
+  label: string
+  /** Its mark, on the button and in the menu. */
+  icon: ReactNode
+  /** Runs when it is chosen, or the row was drawn all the way for the first one. */
+  onSelect: () => void
+  /** The button's colour; `red` is red in the menu too. Default `neutral`. */
+  tone?: GlassTone
+  /** It takes the row out of your list: on a touch screen the row leaves first, then `onSelect` runs. One that is still there after that comes back. Default: whether it is `red`. */
+  removes?: boolean
+  /** It cannot be chosen now. Default false. */
+  disabled?: boolean
+}
+
+export type GlassItemProps = {
+  /** What it is: the name of the row. A long one wraps; give it `<span className="block truncate">` for one line. */
+  title: ReactNode
+  /** A quieter line under the title. It wraps too. */
+  description?: ReactNode
+  /** Before the words: an icon, a GlassAvatar, a GlassFileThumb. */
+  media?: ReactNode
+  /** At the row's end, quiet: a time, a size, the value of a setting. */
+  meta?: ReactNode
+  /** Controls at the row's end, with a press of their own: a GlassItemAction, a Switch. */
+  actions?: ReactNode
+  /** Where the row leads: it is a link. */
+  href?: string
+  /** For a link: where it opens. */
+  target?: AnchorHTMLAttributes<HTMLAnchorElement>['target']
+  /** For a link: what the page there is to this one. */
+  rel?: string
+  /** Runs when the row is pressed: without `href` it is a button. */
+  onClick?: MouseEventHandler<HTMLElement>
+  /** Put the press on the single child element, empty (a router's `<Link to="…" />`): the title goes into it. Default false. */
+  asChild?: boolean
+  /** Under the words: a bar, a row of chips. With `asChild`, the element that is pressed. */
+  children?: ReactNode
+  /** Rows of 40, 48 or 56 px, and 8 more with a description. Default `md`; in a GlassItemGroup, the group's. */
+  size?: GlassItemSize
+  /** It is the one chosen: a wash of blue, and a screen reader says so of a link or a button. */
+  selected?: boolean
+  /** It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. Default false. */
+  disabled?: boolean
+  /** What one does with it: uncovered by a swipe on a touch screen, in a menu for everyone else. The first is what a full swipe runs. */
+  swipeActions?: readonly GlassItemSwipeAction[]
+  /** What a screen reader says for that menu's button, before the title. Default `More`. */
+  moreLabel?: string
+  /** On the row: its room (`px-*`), its ground (`bg-*`), its corners. */
+  className?: string
+} & Omit<HTMLAttributes<HTMLElement>, 'title' | 'children' | 'className' | 'onClick'>
+
+export type GlassItemGroupProps = {
+  /** GlassItems. */
+  children?: ReactNode
+  /** `panel`: on a plain panel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours, whose corners it takes. Default `panel`. */
+  variant?: 'panel' | 'bare'
+  /** The size of the rows, where they give none. Default `md`. */
+  size?: GlassItemSize
+  /** On the list: its width (that of its place by default), its corners (`rounded-*`). */
+  className?: string
+} & Omit<HTMLAttributes<HTMLUListElement>, 'children' | 'className'>
+
+const SIZE: Record<GlassItemSize, { row: string; body: string; second: string; media: string }> = {
+  sm: { row: 'min-h-10 gap-2.5 px-3 text-[13px] leading-[18px]', body: 'gap-2.5 py-[7px]', second: 'text-xs leading-4', media: '[&>svg]:size-4' },
+  md: { row: 'min-h-12 gap-3 px-4 text-[15px] leading-5', body: 'gap-3 py-[9px]', second: 'text-[13px] leading-[18px]', media: '[&>svg]:size-5' },
+  lg: { row: 'min-h-14 gap-3.5 px-4 text-[17px] leading-6', body: 'gap-3.5 py-2.5', second: 'text-sm leading-5', media: '[&>svg]:size-6' },
+}
+
+/** The hairline over a row, from where its words start: over the row itself, or over one that can be drawn aside. (A shadow: a border would make the first row a px lower than the rest.) */
+const HAIRLINE = {
+  row: '[li:not(:first-child)>&]:shadow-[inset_0_1px_color-mix(in_srgb,currentColor_15%,transparent)]',
+  swipes: '[li:not(:first-child)>div>div>&]:shadow-[inset_0_1px_color-mix(in_srgb,currentColor_15%,transparent)]',
+}
+/** What is pressed: the title, spread under all of the row. */
+const PRESSED =
+  'block w-full rounded-[inherit] text-start outline-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-[background-color] before:duration-150 focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-[#3291FF]'
+
+/** (`{note && …}` may leave a `false`: that is no word, and 0 is one.) */
+const isWord = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== ''
+
+const Group = createContext<{ size: GlassItemSize; variant: 'panel' | 'bare' } | null>(null)
+
+// ── Drawn aside ─────────────────────────────────────────────────────────────
+
+/** A button under the row, and the room round it (px). */
+const BUTTON = 64
+const GAP = 6
+/** A finger that has gone this far (px) is a swipe, or a scroll. */
+const SLOP = 8
+/** Drawn past this share of its width, and well past the buttons, the row runs the first action when it is let go. */
+const FULL = 0.55
+/** Let go, it goes to its place in this time (ms), or off to the side. `EASE`'s curve. */
+const SETTLE = 250
+const LEAVE = 180
+const CURVE = 'cubic-bezier(0.2,0.8,0.2,1)'
+
+/**
+ * The row under a finger. Vertical ways are the page's (`touch-action: pan-y`); a sideways one draws the
+ * row towards its start, and the tray at its end is as wide as what it leaves free: the buttons share that,
+ * so they grow out of the edge. (The tray's width is the one thing laid out on the way: a box of its own
+ * that nothing else goes by.) `inside` holds both; `run` in what it returns is a press on a button.
+ */
+function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElement | null>, tray: RefObject<HTMLElement | null>, actions: readonly GlassItemSwipeAction[] | undefined) {
+  const latest = useRef(actions)
+  useLayoutEffect(() => {
+    latest.current = actions
+  })
+  const on = !!actions?.length
+  const [open, setOpen] = useState(false)
+  const run = useRef<(index: number) => void>(() => {})
+
+  useEffect(() => {
+    const box = inside.current
+    const el = row.current
+    const under = tray.current
+    if (!on || !box || !el || !under) return
+    const page = new AbortController()
+    const { signal } = page
+    let x = 0
+    let drag: { id: number; x: number; y: number; at: number; moves: boolean; seen: { time: number; x: number }[] } | null = null
+    /** The click that ends a swipe, or closes the row, is no press on it. */
+    let spent = false
+    /** On its way out: what is still to be run. */
+    let leaving: (() => void) | null = null
+    let timer = 0
+
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+    const way = () => (getComputedStyle(box).direction === 'rtl' ? 1 : -1)
+    const most = () => (latest.current?.length ?? 0) * (BUTTON + GAP) + GAP
+    const write = (to: number, time = 0) => {
+      x = to
+      const ms = still() ? 0 : time
+      el.style.transition = ms ? `translate ${ms}ms ${CURVE}` : 'none'
+      under.style.transition = ms ? `width ${ms}ms ${CURVE}` : 'none'
+      el.style.translate = `${way() * to}px`
+      under.style.width = `${to}px`
+    }
+    const arm = (ready: boolean) => under.toggleAttribute('data-ready', ready)
+    const rest = (to: number) => {
+      arm(false)
+      write(to, SETTLE)
+      setOpen(to > 0)
+    }
+
+    run.current = (index) => {
+      const action = latest.current?.[index]
+      if (!action || action.disabled || leaving) return rest(0)
+      if (!(action.removes ?? action.tone === 'red')) {
+        rest(0)
+        return action.onSelect()
+      }
+      const item = box.parentElement
+      setOpen(false)
+      leaving = () => {
+        leaving = null
+        action.onSelect()
+      }
+      const fold = () => {
+        item?.setAttribute('data-folded', '')
+        timer = window.setTimeout(() => {
+          leaving?.()
+          // (Still in the list, a moment later: it was kept.)
+          timer = window.setTimeout(() => {
+            item?.removeAttribute('data-folded')
+            rest(0)
+          }, 60)
+        }, SETTLE)
+      }
+      if (still()) return fold()
+      write(box.offsetWidth, LEAVE)
+      timer = window.setTimeout(fold, LEAVE - 40)
+    }
+
+    const move = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return
+      const dx = (event.clientX - drag.x) * way()
+      if (!drag.moves) {
+        const dy = event.clientY - drag.y
+        if (Math.hypot(dx, dy) < SLOP) return
+        // (The page scrolls, or it goes the way where there is nothing.)
+        if (Math.abs(dy) >= Math.abs(dx) || (dx < 0 && !drag.at)) return void (drag = null)
+        drag.moves = true
+        drag.x = event.clientX
+        spent = true
+        el.setPointerCapture(event.pointerId)
+        return
+      }
+      const to = Math.min(box.offsetWidth, Math.max(0, drag.at + dx))
+      write(to)
+      drag.seen = [...drag.seen.filter(({ time }) => event.timeStamp - time < 80), { time: event.timeStamp, x: to }]
+      arm(to > Math.max(most() + BUTTON / 2, box.offsetWidth * FULL) && !latest.current?.[0].disabled)
+    }
+    const up = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return
+      const { moves, at, seen } = drag
+      drag = null
+      if (event.type === 'pointercancel') return moves ? rest(at ? most() : 0) : undefined
+      if (!moves) return at ? rest(0) : undefined
+      if (under.hasAttribute('data-ready')) return run.current(0)
+      const [first, last] = [seen[0], seen[seen.length - 1]]
+      const speed = last && last.time > first.time && event.timeStamp - last.time < 80 ? (last.x - first.x) / (last.time - first.time) : 0
+      // (Where it would have come to by itself.)
+      rest(x + speed * 120 > most() / 2 ? most() : 0)
+    }
+
+    el.addEventListener(
+      'pointerdown',
+      (event) => {
+        spent = false
+        if (event.pointerType !== 'touch' || !event.isPrimary || leaving) return
+        const at = Math.abs(parseFloat(getComputedStyle(el).translate)) || 0
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, moves: false, seen: [] }
+        spent = at > 0
+      },
+      { signal, passive: true },
+    )
+    el.addEventListener('pointermove', move, { signal, passive: true })
+    for (const end of ['pointerup', 'pointercancel'] as const) el.addEventListener(end, up, { signal, passive: true })
+    el.addEventListener(
+      'click',
+      (event) => {
+        if (!spent || !event.detail) return
+        spent = false
+        event.preventDefault()
+        event.stopPropagation()
+      },
+      { signal, capture: true },
+    )
+    // One is open at a time: a press anywhere else closes it, and so does Escape.
+    document.addEventListener('pointerdown', (event) => x > 0 && !leaving && !box.contains(event.target as Node) && rest(0), { signal, capture: true, passive: true })
+    document.addEventListener('keydown', (event) => event.key === 'Escape' && x > 0 && !leaving && rest(0), { signal })
+    return () => {
+      page.abort()
+      clearTimeout(timer)
+      // (Gone, or turned off, on its way out: what was asked for is still done.)
+      leaving?.()
+      box.parentElement?.removeAttribute('data-folded')
+      arm(false)
+      for (const part of [el, under]) part.removeAttribute('style')
+      setOpen(false)
+    }
+  }, [on, inside, row, tray])
+
+  return { open, run }
+}
+
+/** The middle of the three dots, 24 px off the menu they open and 16 px in from its end: its glass grows out of there. (In the menu, so a row whose menu is closed has none.) */
+function Point() {
+  const popup = useContext(GlassPopupContext)
+  return (
+    <span aria-hidden className="pointer-events-none absolute -top-12 -left-10 size-12 [translate:var(--transform-origin)] group-data-[side=top]/glass:top-0 rtl:-left-2">
+      {popup && <GlassPopupAnchor popup={popup} bare />}
+    </span>
+  )
+}
+
+export function GlassItem({
+  title,
+  description,
+  media,
+  meta,
+  actions,
+  href,
+  target,
+  rel,
+  onClick,
+  asChild = false,
+  children,
+  size: ownSize,
+  selected,
+  disabled = false,
+  swipeActions,
+  moreLabel = 'More',
+  className = '',
+  ...rest
+}: GlassItemProps) {
+  const group = useContext(Group)
+  const id = useId()
+  const s = SIZE[ownSize ?? group?.size ?? 'md']
+  const quiet = group?.variant === 'panel' ? QUIET : 'opacity-70'
+  const root = useRef<HTMLElement>(null)
+  const inside = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const tray = useRef<HTMLDivElement>(null)
+  const swipes = !!swipeActions?.length
+  const { open, run } = useSwipe(inside, row, tray, disabled ? undefined : swipeActions)
+
+  // It goes with the focus in it (deleted from its own menu): the row that takes its place has it.
+  useLayoutEffect(() => {
+    const el = root.current
+    return () => {
+      const had = document.activeElement
+      if (!el?.contains(had)) return
+      const next = el.nextElementSibling ?? el.previousElementSibling
+      const press = had?.hasAttribute('data-glass-item-press')
+      queueMicrotask(() => {
+        if (el.isConnected || !next) return
+        const [a, b] = ['[data-glass-item-press]', '[data-glass-item-more]'].map((what) => next.querySelector<HTMLElement>(what))
+        ;(press ? (a ?? b) : (b ?? a))?.focus()
+      })
+    }
+  }, [])
+
+  const goes = asChild || href !== undefined
+  const described = [isWord(description) && `${id}-about`, isWord(meta) && `${id}-meta`].filter(Boolean).join(' ') || undefined
+  const pressed = {
+    id: `${id}-title`,
+    'data-glass-item-press': '',
+    'data-glass-pick': disabled ? undefined : '',
+    'aria-describedby': described,
+    'aria-current': goes && selected ? ('true' as const) : undefined,
+    className: `${PRESSED} ${disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:before:bg-current/5 active:before:bg-current/10'}`,
+  }
+  // (A link that is off keeps its place for a screen reader, and leads nowhere.)
+  const off = disabled ? { 'aria-disabled': true, role: 'link', tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : undefined
+  let main = <div id={`${id}-title`}>{title}</div>
+  if (asChild) {
+    const child = Children.only(children) as ReactElement<{ className?: string; onClick?: MouseEventHandler<HTMLElement> }>
+    const press: MouseEventHandler<HTMLElement> = (event) => {
+      child.props.onClick?.(event)
+      onClick?.(event)
+    }
+    main = cloneElement(child, { ...pressed, onClick: press, ...off, className: `${pressed.className} ${child.props.className ?? ''}` } as Record<string, unknown>, title)
+  } else if (goes) {
+    main = (
+      <a href={disabled ? undefined : href} target={target} rel={rel} onClick={onClick} {...pressed} {...off}>
+        {title}
+      </a>
+    )
+  } else if (onClick) {
+    main = (
+      <button type="button" disabled={disabled} aria-pressed={selected} onClick={onClick} {...pressed}>
+        {title}
+      </button>
+    )
+  }
+
+  const dim = disabled ? 'opacity-40' : ''
+  // Your corners, or in a group those of the panel at its two ends; alone, 16 px.
+  const ends = group ? 'first:rounded-t-[inherit] last:rounded-b-[inherit]' : 'rounded-2xl'
+  const corners = /(^|\s)!?rounded-/.test(className) ? '' : swipes ? 'rounded-[inherit]' : ends
+  const content = (
+    <>
+      {media && <span className={`flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
+      <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${s.body} ${group ? HAIRLINE[swipes ? 'swipes' : 'row'] : ''}`}>
+        <div className={`min-w-0 flex-1 rounded-[inherit] font-medium text-pretty wrap-anywhere ${dim}`}>
+          {main}
+          {isWord(description) && (
+            <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>
+              {description}
+            </div>
+          )}
+          {!asChild && children && <div className="relative mt-1.5 font-normal">{children}</div>}
+        </div>
+        {isWord(meta) && (
+          <div id={`${id}-meta`} className={`flex max-w-[50%] shrink-0 items-center gap-1.5 text-end tabular-nums [&>svg]:size-4 [&>svg]:shrink-0 ${s.second} ${disabled ? dim : quiet}`}>
+            {meta}
+          </div>
+        )}
+        {/* (Over the title's press, and no taller than a line of a row that has one.) */}
+        {actions && <div className="relative z-1 -my-1 flex shrink-0 items-center gap-2">{actions}</div>}
+        {swipes && (
+          <GlassMenu>
+            <GlassMenuTrigger asChild>
+              <button
+                type="button"
+                id={`${id}-more`}
+                data-glass-item-more=""
+                aria-label={moreLabel}
+                aria-labelledby={`${id}-more ${id}-title`}
+                disabled={disabled}
+                // (Where there is no pointer but a finger it is out of sight, for a screen reader, until a keyboard comes to it.)
+                className={`relative z-1 -my-1.5 -me-2 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full opacity-60 transition-[background-color,opacity] duration-150 before:absolute before:-inset-1 hover:bg-current/10 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-25 data-[open]:bg-current/10 data-[open]:opacity-100 not-any-pointer-fine:not-focus-visible:not-data-open:sr-only ${FOCUS_INSIDE}`}
+              >
+                <Glyph name="more" />
+              </button>
+            </GlassMenuTrigger>
+            <GlassMenuContent align="end" behind={<Point />}>
+              {swipeActions.map((action, i) => (
+                <GlassMenuItem key={i} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={action.onSelect}>
+                  {action.icon}
+                  {action.label}
+                </GlassMenuItem>
+              ))}
+            </GlassMenuContent>
+          </GlassMenu>
+        )}
+      </div>
+    </>
+  )
+  const look = `relative flex items-center ${corners} ${s.row} ${group?.variant === 'panel' ? INK : ''} ${selected && !/(^|\s)!?bg-/.test(className) ? TONE.blue.wash : ''} ${className}`
+  const Root = (group ? 'li' : 'div') as 'div'
+  const own = { ref: root as RefObject<HTMLDivElement>, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, ...rest }
+  if (!swipes)
+    return (
+      <Root {...own} className={look}>
+        {content}
+      </Root>
+    )
+  return (
+    <Root {...own} className={`${FOLD} ${ends}`}>
+      <div ref={inside} className="relative min-h-0 overflow-clip rounded-[inherit]">
+        <div ref={tray} inert={!open} className="group/tray absolute inset-y-0 end-0 flex w-0 flex-row-reverse gap-1.5 overflow-clip py-1.5 ps-1.5 pe-1.5 contain-strict">
+          {swipeActions.map((action, i) => {
+            const tone = TONE[action.tone ?? 'neutral']
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-label={action.label}
+                disabled={action.disabled}
+                onClick={() => run.current(i)}
+                // Drawn far enough, the first has all the room and its full colour: let go, it runs.
+                className={`relative grid min-w-0 flex-1 basis-0 cursor-pointer place-items-center overflow-clip rounded-full transition-[flex-grow,opacity] duration-200 active:brightness-95 disabled:opacity-40 motion-reduce:transition-none [&_svg]:relative [&_svg]:size-[18px] [&_svg]:shrink-0 ${tone.wash} ${tone.text} ${FOCUS_INSIDE} ${i ? 'group-data-ready/tray:grow-0 group-data-ready/tray:opacity-0' : ''}`}
+              >
+                {!i && <span aria-hidden className={`absolute inset-0 opacity-0 transition-opacity duration-150 group-data-ready/tray:opacity-100 ${tone.solid}`} />}
+                <span className={`relative grid transition-[color] duration-150 ${i ? '' : `group-data-ready/tray:text-white ${(action.tone ?? 'neutral') === 'neutral' ? 'dark:group-data-ready/tray:text-neutral-900' : ''}`}`}>{action.icon}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div ref={row} className={`${look} touch-pan-y touch-pinch-zoom`}>
+          {content}
+        </div>
+      </div>
+    </Root>
+  )
+}
+
+/** Rows that belong together, a hairline between them from where their words start. Name it with an `aria-label` or by the heading over it. */
+export function GlassItemGroup({ children, variant = 'panel', size = 'md', className = '', ...rest }: GlassItemGroupProps) {
+  const shape = useMemo(() => ({ size, variant }), [size, variant])
+  const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
+  const corners = has('rounded')
+  return (
+    <ul
+      role="list"
+      className={`flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${variant === 'panel' ? (corners ? PANEL.replace('rounded-[20px] ', '') : PANEL) : corners ? '' : 'rounded-[inherit]'} ${className}`}
+      {...rest}
+    >
+      <Group.Provider value={shape}>{children}</Group.Provider>
+    </ul>
+  )
+}
+
+export default GlassItem
