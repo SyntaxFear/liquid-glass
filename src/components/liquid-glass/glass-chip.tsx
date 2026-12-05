@@ -1,0 +1,239 @@
+'use client'
+
+// GlassChip — a short word in a capsule that marks a thing, or narrows a list.
+//
+//   <GlassChip tone="green" dot>Paid</GlassChip>                              // marks
+//   <GlassChip pressed={on} onPressedChange={setOn}>Dogs welcome</GlassChip>  // filters: a check draws in
+//   <GlassChip onRemove={() => take('Lisbon')}>Lisbon</GlassChip>             // can be taken away
+//   <GlassChip icon={<GlassAvatar size="xs" name="Ana Beridze" />}>Ana</GlassChip>
+//
+//   <GlassChipGroup aria-label="Filters">…chips…</GlassChipGroup>
+//
+// It is plain: chips come in dozens, and most are read. A press fills it with blue while the word
+// steps aside for a check, or the check takes the place of the dot or the icon; either way it keeps
+// its width, so nothing beside it moves and no row breaks elsewhere.
+// GlassChipGroup lays them out and wraps them. In it a chip that goes shrinks away and the ones
+// after it slide into its place, whoever took it away (its own button, or "Clear all"); a chip that
+// comes fades in. The group is one tab stop, the arrow keys move along it, and when the chip with
+// the focus goes, the one in its place has it. Delete and Backspace take a chip away too.
+//
+// News that flows by is a GlassBadge, and what does something is a GlassButton. No glass and no
+// packages: React alone. Under reduced motion chips change, come and go where they stand.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, TONE, useValue, type GlassTone } from './glass-parts'
+import { useRoving } from './glass-roving'
+
+export type GlassChipSize = 'sm' | 'md' | 'lg'
+
+export type GlassChipProps = {
+  children?: ReactNode
+  /** The colour of a chip that marks: `neutral`, `blue`, `green`, `orange` or `red`. Default `neutral`. */
+  tone?: GlassTone
+  /** 24, 28 or 32 px tall. Default `md`; in a GlassChipGroup, the group's. */
+  size?: GlassChipSize
+  /** A dot in the tone's colour before the word. */
+  dot?: boolean
+  /** An icon before the word, or a GlassAvatar (`xs`; `sm` in an `lg` chip). */
+  icon?: ReactNode
+  /** Whether it is on, for a chip that filters: yours to keep, with `onPressedChange`. */
+  pressed?: boolean
+  /** Whether it is on at first, for a chip that keeps it itself. Default false. */
+  defaultPressed?: boolean
+  /** Runs with the new state when it is pressed. Any of these three makes the chip a button that stays down. */
+  onPressedChange?: (pressed: boolean) => void
+  /** Gives it a button that takes it away, and runs when it is pressed (or Delete is): leave the chip out of your list then. */
+  onRemove?: () => void
+  /** What a screen reader says for that button, before the chip's own words. Default `Remove`. */
+  removeLabel?: string
+  /** It cannot be pressed or taken away. Default false. */
+  disabled?: boolean
+  /** On the capsule: corners or a colour of your own (`rounded-lg`, `bg-*`). */
+  className?: string
+} & Omit<ComponentProps<'button'>, 'children' | 'className' | 'type' | 'value'>
+
+export type GlassChipGroupProps = {
+  children?: ReactNode
+  /** The size of the chips in it, where they give none. Default `md`. */
+  size?: GlassChipSize
+  /** On the row: its width, its gaps (`gap-*`, 8 px by default). */
+  className?: string
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+
+/**
+ * `shift` is how far the word steps aside for the check: the room at both ends is then the same as
+ * before, seen with the eye. A chip that can be taken away keeps room for the button (`end`).
+ */
+const SIZE: Record<GlassChipSize, { box: string; pad: string; tight: string; end: string; dot: string; check: string; shift: string; close: string }> = {
+  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5! start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
+  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-3', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-3! start-1', shift: 'translate-x-1.5 rtl:-translate-x-1.5', close: 'end-1.5' },
+  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5! start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
+}
+/** Apple's system blue where it carries small white words, 4.6:1 (TONE's own carries a mark). */
+const ON = 'data-on:bg-[#1e6ef4] data-on:text-white'
+
+const Size = createContext<GlassChipSize>('md')
+
+/** Whether a chip with these props is a button that stays down. */
+const turns = ({ pressed, defaultPressed, onPressedChange }: GlassChipProps) => pressed !== undefined || defaultPressed !== undefined || onPressedChange !== undefined
+
+export function GlassChip(props: GlassChipProps) {
+  const around = useContext(Size)
+  const { children, tone = 'neutral', size = around, dot = false, icon, pressed, defaultPressed = false, onPressedChange, onRemove, removeLabel = 'Remove', disabled = false, className = '', onClick, ...rest } = props
+  const [on, setOn] = useValue(pressed, defaultPressed, onPressedChange)
+  const id = useId()
+  const s = SIZE[size]
+  const filters = turns(props)
+  // (A chip with a press of your own, like one that opens a list, is a button too.)
+  const Main = filters || onClick ? 'button' : 'span'
+  const lead = dot ? <span className={`rounded-full ${s.dot} ${TONE[tone].solid}`} /> : icon
+
+  const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
+  const check = (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className={`absolute ${lead ? 'inset-0 m-auto' : 'inset-y-0 my-auto'} opacity-0 transition-opacity duration-100 group-data-on/chip:opacity-100 ${s.check}`}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset] [stroke-dashoffset:1] group-data-on/chip:[stroke-dashoffset:0] ${EASE}`} />
+    </svg>
+  )
+  const main = {
+    className: `inline-flex min-w-0 items-center gap-1.5 rounded-[inherit] ${s.pad} ${onRemove ? s.end : ''} ${icon ? s.tight : ''} ${Main === 'button' ? `relative cursor-pointer before:absolute before:inset-0 before:rounded-[inherit] before:bg-current before:opacity-0 before:transition-opacity before:duration-150 enabled:hover:before:opacity-6 disabled:cursor-not-allowed group-data-on/chip:before:hidden ${FOCUS}` : ''}`,
+    children: (
+      <>
+        {lead && (
+          <span className="relative grid shrink-0 place-items-center">
+            <span className={`grid transition-[opacity,scale] ${EASE} ${filters ? 'group-data-on/chip:scale-50 group-data-on/chip:opacity-0 motion-reduce:scale-100!' : ''}`}>{lead}</span>
+            {filters && check}
+          </span>
+        )}
+        {filters && !lead && check}
+        <span id={id} className={`truncate transition-[translate] ${EASE} ${filters && !lead && on ? s.shift : ''}`}>
+          {children}
+        </span>
+      </>
+    ),
+  }
+  const removes = (event: KeyboardEvent) => {
+    if ((event.key !== 'Delete' && event.key !== 'Backspace') || !(event.target instanceof HTMLButtonElement) || event.defaultPrevented) return
+    event.preventDefault()
+    onRemove?.()
+  }
+  return (
+    <span
+      data-glass-chip=""
+      data-on={filters && on ? '' : undefined}
+      onKeyDown={onRemove && !disabled ? removes : undefined}
+      className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale] motion-reduce:scale-100! ${EASE} ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text} ${ON} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} ${disabled ? 'opacity-40' : ''} ${className}`}
+    >
+      {Main === 'button' ? (
+        <button
+          {...rest}
+          {...main}
+          type="button"
+          data-glass-chip-main=""
+          disabled={disabled}
+          aria-pressed={filters ? on : undefined}
+          onClick={(event) => {
+            onClick?.(event)
+            if (filters && !event.defaultPrevented) setOn(!on)
+          }}
+        />
+      ) : (
+        <span {...(rest as ComponentProps<'span'>)} {...main} />
+      )}
+      {onRemove && (
+        // (16 px to see, 24 to press.)
+        <button
+          type="button"
+          id={`${id}x`}
+          aria-label={removeLabel}
+          aria-labelledby={`${id}x ${id}`}
+          disabled={disabled}
+          onClick={() => onRemove()}
+          className={`absolute inset-y-0 my-auto grid size-4 cursor-pointer place-items-center rounded-full opacity-70 transition-[background-color,opacity] duration-150 after:absolute after:-inset-1 hover:bg-current/15 hover:opacity-100 disabled:cursor-not-allowed ${s.close} ${FOCUS_INSIDE}`}
+        >
+          <Glyph name="close" strokeWidth={2.6} className="size-3!" />
+        </button>
+      )}
+    </span>
+  )
+}
+
+/** How a chip leaves, how the others take its place, and how one comes. */
+const LEAVE = { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)', fill: 'forwards' } as const
+const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+
+/**
+ * Chips that come and go, in place of a list that jumps. The row remembers where each chip stands;
+ * when React has taken one away or put one in, before the page is drawn again, the ones that are
+ * now elsewhere start from where they were seen (a slide still on its way goes on from there), and
+ * the one that is gone is put back where it stood, out of reach, for as long as it takes to go.
+ */
+function useComings(row: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const places = new Map<Node, { x: number; y: number }>()
+    const slides = new WeakMap<Node, Animation>()
+    const chips = () => ([...el.children] as HTMLElement[]).filter((chip) => !chip.inert)
+    const note = () => {
+      places.clear()
+      for (const chip of chips()) {
+        places.set(chip, { x: chip.offsetLeft, y: chip.offsetTop })
+        size.observe(chip)
+      }
+    }
+    // (A new width, a font that has come: they stand elsewhere, and nothing slides.)
+    const size = new ResizeObserver(note)
+    size.observe(el)
+    note()
+
+    const watch = new MutationObserver((changes) => {
+      const gone = new Set(changes.flatMap((change) => [...change.removedNodes])) as Set<HTMLElement>
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      for (const chip of chips()) {
+        const was = places.get(chip)
+        if (!was) {
+          chip.animate([{ opacity: 0, ...(still ? {} : { scale: '0.8' }) }, {}], LEAVE.duration)
+          continue
+        }
+        const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)
+        const from = { x: was.x + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
+        if (still || Math.abs(from.x) + Math.abs(from.y) < 1) continue
+        slides.get(chip)?.cancel()
+        slides.set(chip, chip.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: '0px 0px' }], SLIDE))
+      }
+      for (const chip of gone) {
+        const was = places.get(chip)
+        if (!was || chip.isConnected) continue
+        size.unobserve(chip)
+        if (still) continue
+        chip.inert = true
+        Object.assign(chip.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px`, margin: '0' })
+        el.append(chip)
+        chip.animate([{}, { opacity: 0, scale: '0.8' }], LEAVE).finished.then(() => chip.remove(), () => {})
+      }
+      note()
+    })
+    watch.observe(el, { childList: true })
+    return () => {
+      watch.disconnect()
+      size.disconnect()
+    }
+  }, [row])
+}
+
+export function GlassChipGroup({ children, size = 'md', className = '', ...rest }: GlassChipGroupProps) {
+  const row = useRef<HTMLDivElement>(null)
+  useRoving(row, 'button:enabled:not([inert] *)')
+  useComings(row)
+  // A row of buttons is a toolbar to a screen reader (it says the arrow keys work); a row of marks is not.
+  const pressed = Children.toArray(children).some((child) => isValidElement<GlassChipProps>(child) && (turns(child.props) || child.props.onRemove || child.props.onClick))
+  return (
+    <div ref={row} role={pressed ? 'toolbar' : 'group'} className={`relative flex flex-wrap ${/(^|\s)gap-/.test(className) ? '' : 'gap-2'} ${className}`} {...rest}>
+      <Size.Provider value={size}>{children}</Size.Provider>
+    </div>
+  )
+}
+
+export default GlassChip
