@@ -25,12 +25,16 @@ exports.build = (t) => {
   return out
 }
 const NOGL = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a) } }
-const SLOTS = +process.env.SLOTS || Math.max(2, os.cpus().length - 1)
+const SLOTS = +process.env.SLOTS || os.cpus().length + 1
 /** So many runs at a time on this machine, whoever asks: the rest wait their turn (a slot whose owner is gone is free). */
 const turn = async () => {
   const dir = path.join(exports.WORK, 'out', '.slots'); fs.mkdirSync(dir, { recursive: true }); let said = false
+  // (First come, first served: a run waits while an older one, still alive, is waiting too.)
+  const line = path.join(exports.WORK, 'out', '.line'), mine = path.join(line, `${String(Date.now()).padStart(15, '0')}-${process.pid}`); fs.mkdirSync(line, { recursive: true }); fs.writeFileSync(mine, ''); const leave = () => { try { fs.unlinkSync(mine) } catch {} }; process.on('exit', leave)
+  const first = () => { for (const f of fs.readdirSync(line).sort()) { if (path.join(line, f) === mine) return true; try { process.kill(+f.split('-')[1], 0); return false } catch { try { fs.unlinkSync(path.join(line, f)) } catch {} } } return true }
   for (;;) {
-    for (let i = 0; i < SLOTS; i++) { const f = path.join(dir, String(i)); try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); const free = () => { try { if (fs.readFileSync(f, 'utf8') === String(process.pid)) fs.unlinkSync(f) } catch {} }; process.on('exit', free); for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1)); return } catch { try { process.kill(+fs.readFileSync(f, 'utf8'), 0) } catch (e) { if (e.code === 'ESRCH') try { fs.unlinkSync(f) } catch {} } } }
+    if (first())
+    for (let i = 0; i < SLOTS; i++) { const f = path.join(dir, String(i)); try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); const free = () => { try { if (fs.readFileSync(f, 'utf8') === String(process.pid)) fs.unlinkSync(f) } catch {} }; process.on('exit', free); for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1)); leave(); return } catch { try { process.kill(+fs.readFileSync(f, 'utf8'), 0) } catch (e) { if (e.code === 'ESRCH') try { fs.unlinkSync(f) } catch {} } } }
     if (!said) { said = true; console.log('(waiting for a free slot: another builder is testing)') }
     await new Promise((r) => setTimeout(r, 700))
   }
