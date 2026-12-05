@@ -20,17 +20,19 @@
 // keys only move. Typing goes to the option that begins so. Options of one `group` stand under its
 // name, which stays in sight while they scroll by: give the list a height (`h-80`, `max-h-80`).
 //
-// It is plain, a panel on the page, since it is mostly read; `variant="glass"` is for one that lies over
-// something, in the glass of what opens over the page. UI SDK's Listbox owns the behaviour (the
-// keys, the ranges, the focus, the form, ARIA). Needs @ui-sdk/core and @ui-sdk/react.
-// Without WebGL2 the glass is a plain frosted panel.
+// It rests on a GlassPanel, one pane however many rows there are, and in another glass it is that panel's
+// quiet fill; `variant="glass"` is for one that floats over something, in the glass of what opens over the
+// page. UI SDK's Listbox owns the behaviour (the keys, the ranges, the focus, the form, ARIA). Needs
+// @ui-sdk/core and @ui-sdk/react. Without WebGL2 the glass is a plain frosted panel.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, type ListboxProps } from '@ui-sdk/react/listbox'
 import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
-import { FOCUS_INSIDE, INK, LIST_ROWS, PANEL, QUIET, QUIET_ON_GLASS, ROW_CORNERS, SPRING } from './glass-parts'
+import { GlassEmptyState } from './glass-empty-state'
+import { GlassPanel } from './glass-panel'
+import { FOCUS_INSIDE, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassListboxSize = 'sm' | 'md' | 'lg'
@@ -65,9 +67,9 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
   activation?: 'automatic' | 'manual'
   /** Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. Default `md`, as Menu's. */
   size?: GlassListboxSize
-  /** `plain` (default): a panel on the page. `glass`: a pane over what lies behind it. */
+  /** `plain` (default): a GlassPanel that lies on the page. `glass`: a pane that floats over what is behind it. */
   variant?: 'plain' | 'glass'
-  /** Shown while there is nothing to choose from. Default `Nothing here`. */
+  /** Shown while there is nothing to choose from: words, or an element of yours in place of the mark and the words. Default `Nothing here`. */
   empty?: ReactNode
   disabled?: boolean
   /** It can be read and moved through, and not changed. Default false. */
@@ -82,7 +84,10 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
 } & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className'>
 
 /** The room beside a group's name: its rows'. */
-const NAME: Record<GlassListboxSize, string> = { sm: 'px-3', md: 'px-3.5', lg: 'px-4' }
+const NAME: Record<GlassListboxSize, string> = { sm: 'px-3!', md: '', lg: 'px-4!' }
+/** The ground of a group's name while rows go by under it: a frost from edge to edge of the panel, as light or dark as its glass. */
+const STUCK =
+  'data-stuck:bg-white/60 data-stuck:backdrop-blur-xl dark:data-stuck:bg-black/40 [[data-glass-tone=light]_&[data-stuck]]:bg-white/60 [[data-glass-tone=dark]_&[data-stuck]]:bg-black/40'
 /**
  * A chosen row paints itself where there are several, and those next to each other are one shape. One
  * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
@@ -139,12 +144,29 @@ function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<
   }, [list, highlight])
 }
 
+/** Marks the names of the groups that stand at the top while their rows go by under them. */
+function useStuck(list: RefObject<HTMLElement | null>, groups: boolean) {
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el || !groups) return
+    const look = () => {
+      for (const name of el.querySelectorAll<HTMLElement>('[data-listbox-name]')) name.toggleAttribute('data-stuck', name.parentElement!.offsetTop < el.scrollTop)
+    }
+    look()
+    el.addEventListener('scroll', look, { passive: true })
+    return () => el.removeEventListener('scroll', look)
+  }, [list, groups])
+}
+
 export function GlassListbox<V extends string = string, Multiple extends boolean = false>({ options, multiple, activation = 'automatic', size = 'md', variant = 'plain', empty = 'Nothing here', className = '', ...rest }: GlassListboxProps<V, Multiple>) {
   const list = useRef<HTMLDivElement>(null)
   const highlight = useRef<HTMLSpanElement>(null)
   useHighlight(list, highlight)
+  useStuck(
+    list,
+    options.some((o) => o.group),
+  )
   const s = LIST_ROWS[size]
-  const glass = variant === 'glass'
 
   const row = (o: GlassListboxOption<V>) => (
     <ListboxItem
@@ -152,7 +174,8 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       value={o.value}
       label={o.label}
       disabled={o.disabled}
-      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/5 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
+      data-glass-item=""
+      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:not-data-[selected]:hover:bg-current/10 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
     >
       {o.icon}
       <span className="min-w-0">
@@ -175,14 +198,14 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       ref={list}
       {...({ multiple, activation, ...rest } as ListboxProps<V, boolean>)}
       // (An arrow key brings a row into sight from under the name of its group.)
-      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] bg-inherit outline-none ${options.length ? 'flex-1 p-1.5' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
+      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] outline-none ${options.length ? 'flex-1 p-1.5' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
       <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-1.5 top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
-          <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="bg-inherit not-first-of-type:mt-1">
-            <ListboxGroupLabel className={`sticky top-0 z-1 ${glass ? 'rounded-[10px] backdrop-blur-xl in-data-[glass-tone=dark]:bg-black/40 in-data-[glass-tone=light]:bg-white/50' : 'bg-inherit'}`}>
-              <span className={`block pt-2 pb-1 text-xs font-medium select-none ${NAME[size]} ${glass ? QUIET_ON_GLASS : QUIET}`}>{run.group}</span>
+          <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="not-first-of-type:mt-1">
+            <ListboxGroupLabel data-listbox-name="" className={`sticky -top-1.5 z-1 -mx-1.5 px-1.5 transition-[background-color] duration-150 ${STUCK}`}>
+              <span className={`block ${GROUP_LABEL} ${NAME[size]}`}>{run.group}</span>
             </ListboxGroupLabel>
             {run.options.map(row)}
           </ListboxGroup>
@@ -192,22 +215,21 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       )}
     </Listbox>
   )
-  const nothing = !options.length && <p className={`m-auto px-4 py-6 text-center text-sm ${glass ? QUIET_ON_GLASS : QUIET}`}>{empty}</p>
+  const nothing = !options.length && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : empty)
   const width = /(^|\s)!?(w-|max-w-|flex-1)/.test(className) ? '' : 'w-full'
-  const corners = /(^|\s)!?rounded-/.test(className)
-  if (glass) {
+  if (variant === 'glass') {
     return (
-      <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${corners ? '' : 'rounded-[20px]'} ${className}`}>
+      <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
         {rows}
         {nothing}
       </GlassCard>
     )
   }
   return (
-    <div className={`flex flex-col overflow-clip ${width} ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${className}`}>
+    <GlassPanel className={`flex flex-col ${width} ${className}`}>
       {rows}
       {nothing}
-    </div>
+    </GlassPanel>
   )
 }
 

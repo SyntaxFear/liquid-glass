@@ -1,4 +1,5 @@
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
+import { FOCUS_INSIDE, INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 
 const bookings = [
   { name: 'Ines', place: 'Harbour room', when: '12 June', color: '#0a84ff' },
@@ -18,12 +19,12 @@ export default function Demo() {
           key={name}
           href={`#${name.toLowerCase()}`}
           onClick={(event) => event.preventDefault()}
-          className="flex items-center gap-3 rounded-2xl border border-black/10 bg-white p-3 text-sm leading-5 text-neutral-900 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] dark:border-white/12 dark:bg-[#1c1d20] dark:text-white"
+          className={`flex items-center gap-3 rounded-[20px] p-3 text-sm leading-5 ${PLATE} ${INK} ${FOCUS_INSIDE}`}
         >
           <span aria-hidden className="size-9 shrink-0 rounded-full" style={{ background: color }} />
           <span className="min-w-0 flex-1">
             <span className="block font-medium">{place}</span>
-            <span className="block text-neutral-600 dark:text-neutral-400">
+            <span className={`block ${QUIET}`}>
               {name}, from {when}
             </span>
           </span>

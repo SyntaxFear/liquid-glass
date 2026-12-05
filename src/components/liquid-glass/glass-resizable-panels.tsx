@@ -14,8 +14,8 @@
 // the same way; Enter on its line does it too. A double press on a line puts it back where it began, and
 // `storageKey` has it where it was left on the next visit, from the first paint.
 // GlassResizableHandle is the line: a hairline that is easy to take hold of, with a small capsule of
-// glass on it that grows under the pointer. GlassResizablePanel is a plain box; what is longer than its
-// panel goes in a GlassScrollArea. Panels can hold panels: where two lines meet, both move.
+// glass on it that grows under the pointer. The panels are plain boxes: put the whole on a GlassPanel, or in
+// something of yours, and what is longer than its panel in a GlassScrollArea. Panels can hold panels: where two lines meet, both move.
 // UI SDK's Resizable owns the behaviour (the drag, over iframes and text too, the limits, the arrow
 // keys, Home and End, ARIA). Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a panel is shut
 // or open at once. Without WebGL2 the capsule is a plain one. COPY VERBATIM.
@@ -71,22 +71,23 @@ const keep = (key: string, layout: number[]) => {
  * Run by the browser as it reads the page, before the panels: they have their sizes from the first paint.
  * (In a style sheet, so that React finds the elements as the server wrote them.)
  */
-const WAS = `try{var k=document.currentScript.parentNode.dataset.glassPanels,s=document.createElement('style');s.textContent=JSON.parse(localStorage.getItem(k)).map(function(v,i){return '[data-glass-panels='+CSS.escape(k)+']>:nth-child('+(i+1)+' of [data-glass-panel]){--resizable-panel-size:'+(+v)+'%}'}).join('');document.head.append(s)}catch(e){}`
+const WAS = `try{var k=document.currentScript.parentNode.dataset.glassPanels,s=document.createElement('style');s.textContent=JSON.parse(localStorage.getItem(k)).map(function(v,i){return '[data-glass-panels='+CSS.escape(k)+']>:nth-child('+(i+1)+' of [data-glass-resizable]){--resizable-panel-size:'+(+v)+'%}'}).join('');document.head.append(s)}catch(e){}`
 
 // ── Where the panels began ──────────────────────────────────────────────────
 
-const panelsOf = (root: HTMLElement) => [...root.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute('data-glass-panel'))
+/** (Not `data-glass-panel`: that is GlassPanel's, and one of yours in here would take itself for nested.) */
+const panelsOf = (root: HTMLElement) => [...root.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute('data-glass-resizable'))
 /** What each panel says of its size (%), and for those that say nothing `undefined`. */
 const beginnings = (panels: HTMLElement[], upright: boolean) => {
   const room = panels.reduce((sum, el) => sum + (upright ? el.offsetHeight : el.offsetWidth), 0) || 1
   return panels.map((el) => {
-    const size = el.dataset.glassPanel!
+    const size = el.dataset.glassResizable!
     const px = size.endsWith('rem') ? parseFloat(size) * parseFloat(getComputedStyle(document.documentElement).fontSize) : size.endsWith('px') ? parseFloat(size) : null
     return size === '' ? undefined : px === null ? parseFloat(size) : (px / room) * 100
   })
 }
 /** In a dialog that is still growing UI SDK reads the panels too small, and "240px" would come out as 260. */
-const misread = (root: HTMLElement, panels: HTMLElement[]) => Math.abs(root.getBoundingClientRect().width / root.offsetWidth - 1) > 0.002 && panels.some((el) => /(px|rem)$/.test(el.dataset.glassPanel!))
+const misread = (root: HTMLElement, panels: HTMLElement[]) => Math.abs(root.getBoundingClientRect().width / root.offsetWidth - 1) > 0.002 && panels.some((el) => /(px|rem)$/.test(el.dataset.glassResizable!))
 /** All of them as they began: those that say nothing share what the others leave. */
 const wholeOf = (sizes: (number | undefined)[]) => {
   const left = Math.max(0, 100 - sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0))
@@ -199,7 +200,7 @@ export function GlassResizablePanel({ children, className = '', defaultSize, min
   const least = typeof minSize === 'number' || /%$/.test(minSize ?? '') ? parseFloat(`${minSize}`) : null
   return (
     <ResizablePanel
-      data-glass-panel={defaultSize ?? ''}
+      data-glass-resizable={defaultSize ?? ''}
       defaultSize={defaultSize}
       minSize={minSize}
       collapsedSize={collapsedSize}
@@ -222,13 +223,14 @@ export function GlassResizablePanel({ children, className = '', defaultSize, min
  * takes no picture of the page while it moves over it.
  */
 const GRABBER =
-  'pointer-events-none absolute! top-1/2 left-1/2 rounded-full bg-[#8e8e93] [--long:36px] [--thick:5px] group-data-disabled/handle:hidden group-data-dragging/handle:[--long:42px] group-data-dragging/handle:[--thick:8px] group-data-hovering/handle:[--long:42px] group-data-hovering/handle:[--thick:8px] group-data-[orientation=horizontal]/handle:h-(--long) group-data-[orientation=horizontal]/handle:w-(--thick) group-data-[orientation=vertical]/handle:h-(--thick) group-data-[orientation=vertical]/handle:w-(--long) [translate:calc(-50%+var(--in,0px)*var(--across,0))_calc(-50%+var(--in,0px)*var(--down,0))] group-data-[orientation=horizontal]/handle:[--across:1] group-data-[orientation=horizontal]/handle:rtl:[--across:-1] group-data-[orientation=vertical]/handle:[--down:1] [[inert]+*>&]:[--in:6px] [*:has(+[inert])>&]:[--in:-6px] group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-offset-2 group-focus-visible/handle:outline-[#3291FF] [transition:width_.15s_ease-out,height_.15s_ease-out,translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-dragging/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-hovering/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:[transition:none]!'
+  'pointer-events-none absolute! top-1/2 left-1/2 rounded-full bg-[#8e8e93] [--long:36px] [--thick:5px] group-data-disabled/handle:hidden group-data-dragging/handle:[--long:42px] group-data-dragging/handle:[--thick:8px] group-data-hovering/handle:[--long:42px] group-data-hovering/handle:[--thick:8px] group-data-[orientation=horizontal]/handle:h-(--long) group-data-[orientation=horizontal]/handle:w-(--thick) group-data-[orientation=vertical]/handle:h-(--thick) group-data-[orientation=vertical]/handle:w-(--long) [translate:calc(-50%+var(--in,0px)*var(--across,0))_calc(-50%+var(--in,0px)*var(--down,0))] group-data-[orientation=horizontal]/handle:[--across:1] group-data-[orientation=horizontal]/handle:rtl:[--across:-1] group-data-[orientation=vertical]/handle:[--down:1] [[inert]+*>&]:[--in:6px] [*:has(+[inert])>&]:[--in:-6px] group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-offset-2 group-focus-visible/handle:outline-[#3291FF] [transition:width_.15s_cubic-bezier(0.23,1,0.32,1),height_.15s_cubic-bezier(0.23,1,0.32,1),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-dragging/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-hovering/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:[transition:none]!'
 
 /** The line between two panels. Its reach (10 px for a mouse, 24 for a finger) is UI SDK's, and here also what a double press takes. */
 export function GlassResizableHandle({ label = 'Resize', grabber = true, className = '', ...rest }: GlassResizableHandleProps) {
   return (
     <ResizableHandle
       aria-label={label}
+      // kit-ok: with `grabber={false}` the line is all there is to say that it is held, and 15% to 30% is how it says so.
       // (The line is drawn over the handle, not as its ground: the capsule would read its light from that. Beside a panel that is shut it is the edge of the whole, which has one of its own.)
       className={`group/handle relative z-1 after:absolute after:inset-0 after:-z-1 after:bg-current/15 after:transition-[opacity,background-color] after:duration-150 before:absolute data-dragging:after:bg-current/30 data-hovering:after:bg-current/30 has-[+[inert]]:after:opacity-0 [[inert]+&]:after:opacity-0 data-[orientation=horizontal]:w-px data-[orientation=horizontal]:before:-inset-x-[4.5px] data-[orientation=horizontal]:before:inset-y-0 data-[orientation=vertical]:h-px data-[orientation=vertical]:before:inset-x-0 data-[orientation=vertical]:before:-inset-y-[4.5px] pointer-coarse:data-[orientation=horizontal]:before:-inset-x-[11.5px] pointer-coarse:data-[orientation=vertical]:before:-inset-y-[11.5px] ${grabber ? 'outline-none' : FOCUS} ${className}`}
       {...rest}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
+import { INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 
 const quotes = [
   { name: 'Nino', from: 'Tbilisi', text: 'We were in Batumi before the coffee was cold.' },
@@ -14,9 +15,9 @@ const quotes = [
 
 function Quote({ name, from, text }: (typeof quotes)[number]) {
   return (
-    <figure className="flex w-64 flex-col justify-between gap-3 rounded-[20px] border border-black/10 bg-white p-4 text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <figure className={`flex w-64 flex-col justify-between gap-3 rounded-[20px] p-4 text-sm leading-5 ${PLATE} ${INK}`}>
       <blockquote className="text-pretty">{text}</blockquote>
-      <figcaption className="text-neutral-600 dark:text-neutral-400">
+      <figcaption className={QUIET}>
         {name}, {from}
       </figcaption>
     </figure>
@@ -24,7 +25,7 @@ function Quote({ name, from, text }: (typeof quotes)[number]) {
 }
 
 // Two rows, one against the other. Take one by hand and throw it: it glides on, slows, and falls back into its
-// own pace. One button stops both: `paused` is yours, and `pauseLabel={null}` leaves out the rows' own.
+// own pace. What runs is a plate and no glass, which would be drawn anew on every frame. One button stops both: `paused` is yours, and `pauseLabel={null}` leaves out the rows' own.
 export default function Demo() {
   const [paused, setPaused] = useState(false)
   const row = { draggable: true, paused, pauseLabel: null, contentClassName: 'gap-3 items-stretch' }
