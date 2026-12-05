@@ -312,7 +312,7 @@ export function GlassDateRangePicker({
           {/* Two dates in the 16 px a phone needs are wider than a card on one: there they stand closer, without the arrow. (Its own width is what it would have in a field as wide as its content.) */}
           <span className="@container flex h-full min-w-0 flex-1 items-center gap-2 [contain-intrinsic-inline-size:16rem] @max-[14.75rem]:*:[--glass-date-gap:0px]">
             {input(0)}
-            <Glyph name="arrow-right" className="opacity-50 @max-[14.75rem]:hidden" />
+            <Glyph name="arrow-right" className="opacity-60 @max-[14.75rem]:hidden" />
             {input(1)}
           </span>
           <DatePickerTrigger aria-label={value ? `${chooseLabel}, ${formatDateRange(value[0], value[1], locale)}` : chooseLabel} render={<GlassInputGroupButton className="px-0" />}>

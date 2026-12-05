@@ -33,11 +33,11 @@
 // In a place narrower than 640 px a week is one day under a row of days, and a month is GlassCalendar with
 // dots, over the list of the chosen day.
 //
-// The controls over it are glass, and so are what is held and what opens; the hours, the days and the events
-// are read, so they are plain. The glass that is lifted is GlassSortableList's, with its numbers. UI SDK owns
+// The controls over it are glass, and so are what is held, what opens and the one pane all the days lie on
+// (GlassPanel); the hours, the days and the events on that pane are plain. The glass that is lifted is GlassSortableList's, with its numbers. UI SDK owns
 // the details' behaviour (GlassPopover's: the place, the focus, Escape, ARIA), the views and the arithmetic of
 // days. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels. Without WebGL2 the held
-// event is a plain frosted one.
+// event is a plain frosted one, and so is the pane.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { addDays, addMonths, endOfMonth, firstDayOfWeek, formatDate, formatDateRange, isISODate, monthGrid, startOfMonth, startOfWeek, todayDate, weekdayNames } from '@ui-sdk/react/date'
@@ -50,12 +50,16 @@ import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { CALENDAR_TRAVEL, CalendarPage, GlassCalendar, type CalendarLeft, type GlassCalendarMark } from './glass-calendar'
 import { GlassCard } from './glass-card'
 import { dayOf, usePageLocale, weekdaysOf } from './glass-dates'
+import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PANEL, PICKED, POP, QUIET, TONE, useValue, type GlassTone } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { GlassPanel } from './glass-panel'
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, TONE, softButton, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
+import { GlassScrollArea } from './glass-scroll-area'
+import { GlassSoftButton } from './glass-soft-button'
 import { DOWN, PICTURE, RISE, SCROLL, START, drive, pull, raise, scrollersOf, still, toRest } from './glass-sortable'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
+import { SURFACE_CARD } from './glass-surface'
 import { GlassTabs } from './glass-tabs'
 
 export type GlassEventCalendarView = 'day' | 'week' | 'month' | 'agenda'
@@ -190,7 +194,7 @@ const NARROW = 640
 const LEAST = 30
 /** A lane (px), and what a day of a month has over its lanes: its number. */
 const LANE = 24
-const HEAD = 28
+const HEAD = 30
 /** The whole days show this many lanes over the hours, at most. */
 const LONG_LANES = 3
 /** How the others make room: the kit's plain move (`EASE`). */
@@ -198,11 +202,16 @@ const MAKE_ROOM = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 /** Where events were changed by hand and are not, a moment later (ms), nobody has taken the change: it goes back. */
 const REFUSED = 100
 
-const GROUND = 'bg-white dark:bg-[#1c1d20]'
-const RULE = 'border-black/8 dark:border-white/10'
+/** Under an event, light or dark as the pane is: the lines of the hours and the days do not run through its words. */
+const GROUND = 'bg-white/85 dark:bg-black/80 [[data-glass-tone=light]_&]:bg-white/85 [[data-glass-tone=dark]_&]:bg-black/80'
+/** Under the names of the days, which stand over the hours: the pane's own frost once more (Table's header has the same). */
+const FROST = 'bg-white/60 backdrop-blur-[10.25px] backdrop-saturate-150 dark:bg-black/60 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=dark]_&]:bg-black/60'
+const RULE = 'border-current/15'
 const GUTTER = 'w-13'
-/** An event: its corners, and what the pointer does to it. The ground under its wash is solid, so no line shows through. */
-const EVENT = `absolute z-10 cursor-pointer rounded-lg p-0 text-start text-xs leading-4 select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-current after:opacity-0 after:transition-opacity after:duration-150 hover:after:opacity-[0.06] data-[open]:after:opacity-10 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS} focus-visible:z-20`
+/** Half of a lane's bar, which so has the round ends of every control of the kit; an event among the hours has the same corners. */
+const CORNERS = 'rounded-[11px]'
+/** An event, and what the pointer does to it. */
+const EVENT = `absolute z-10 cursor-pointer ${CORNERS} p-0 text-start text-xs leading-4 select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-current/10 after:opacity-0 after:transition-opacity after:duration-150 hover:after:opacity-100 data-[open]:after:opacity-100 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS} focus-visible:z-20`
 
 type Item<T> = { event: T; span: EventSpan }
 /** One thing the arrow keys can stand on. `at` is how far down its day it is. */
@@ -276,13 +285,16 @@ const LINES =
 /** Side by side in a week there is no room for a word: one line of it. And where an ellipsis would take all there is (three and more), the first letters stand instead. */
 const CUT = '@max-[36px]/words:[--lines:1]! @max-[36px]/words:whitespace-nowrap @max-[20px]/words:text-clip'
 
+/** The colours of an event on the pane. (Neutral is the pane's own words, whose tone may not be the page's.) */
+const washOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current/10' : `${TONE[tone].wash} ${TONE[tone].text}`)
+const barOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current' : TONE[tone].solid)
+
 /** What is on an event: the bar and the words, on a wash of its tone. `lines` is what its name may take; without them all is on one line. `full`: both its times, on two lines where one is too short. (A finger is on the button, not on words that may change under it: a touch goes with its element.) */
 function Face({ event, time = [], lines = 0, snug = false, full = false, plain = false, cut = '' }: { event: GlassEventCalendarEvent; time?: string[]; lines?: number; snug?: boolean; full?: boolean; plain?: boolean; cut?: string }) {
-  const tone = TONE[event.tone ?? 'blue']
   return (
-    <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? INK : `${tone.wash} ${tone.text}`}`}>
+    <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1.5 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? '' : washOf(event.tone)}`}>
       {/* (Cut off at the side it came in from, it has no beginning here.) */}
-      <span className={`w-[3px] shrink-0 rounded-full ${tone.solid} ${cut.includes('rounded-s') ? 'invisible' : ''}`} />
+      <span className={`w-[3px] shrink-0 rounded-full ${barOf(event.tone)} ${cut.includes('rounded-s') ? 'invisible' : ''}`} />
       {/* (`dir`: a name in the other script than the page's is cut at its end, too, and not at its beginning.) */}
       <span className={`@container/words min-w-0 flex-1 overflow-hidden ${lines ? '' : `${ONE_LINE} self-center`}`}>
         <span dir="auto" className={`w-fit max-w-full ${lines > 1 ? LINES : 'block truncate'} ${CUT}`} style={{ '--lines': lines } as CSSProperties}>
@@ -310,6 +322,7 @@ function EventPress({ event, id, span, tab, hidden = false, className, children,
   return (
     <PopoverTrigger
       payload={`e:${event.value}`}
+      data-glass-pick=""
       data-event-value={event.value}
       data-event-locked={event.locked ? '' : undefined}
       data-event-stop={id}
@@ -354,7 +367,7 @@ const barred = ({ from, to, lane }: Bar<unknown>, head: number): CSSProperties =
 /** What has no beginning, or no end, in this row is cut off square there. */
 const cutOf = (span: EventSpan, row: { day: number }, days: number) => `${span.from < row.day ? 'rounded-s-none' : ''} ${span.to > row.day + days * DAY ? 'rounded-e-none' : ''}`
 
-const ROOM = 'absolute rounded-lg bg-current/10'
+const ROOM = `absolute ${CORNERS} bg-current/10`
 
 // ── The hand ────────────────────────────────────────────────────────────────
 
@@ -1108,7 +1121,8 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
 
   return (
     <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={(open, { reason }) => void (!open && reason === 'outside-press' && (shut.current = performance.now()))}>
-      <div ref={root} {...board} className="relative h-full">
+      {/* (Cut 1 px inside the pane, whose line at the edge nothing may cover.) */}
+      <div ref={root} {...board} className="relative h-full overflow-clip rounded-[19px]">
         {timed ? <Hours {...props} date={date} narrow={narrow} weekStartsOn={weekStartsOn} view={view} setDate={setDate} recall={recall} /> : month ? <Month {...props} month={date.slice(0, 7)} weekStartsOn={weekStartsOn} /> : <Agenda month={view === 'month'} date={date} setDate={setDate} groups={agenda} today={today} tab={tab} weekStartsOn={weekStartsOn} items={items} recall={recall} />}
         {held && (
           <div
@@ -1117,7 +1131,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
             role="button"
             aria-label={held.event.label}
             aria-hidden={held.led ? undefined : true}
-            className={`fixed top-0 left-0 ${held.phase === 'held' ? 'cursor-grabbing' : 'pointer-events-none'} overflow-visible rounded-lg border-0 bg-transparent p-0 text-start text-xs leading-4 select-none ${FOCUS}`}
+            className={`fixed top-0 left-0 ${held.phase === 'held' ? 'cursor-grabbing' : 'pointer-events-none'} overflow-visible ${CORNERS} border-0 bg-transparent p-0 text-start text-xs leading-4 select-none ${FOCUS}`}
           >
             <div className="absolute inset-0 rounded-[inherit] opacity-0">
               <GlassCard {...SURFACE_CARD} optics={LIFTED_GLASS} slack={LIFTED_SLACK} className="size-full rounded-[inherit]">
@@ -1216,7 +1230,8 @@ function Slot({ day, at, make, style, className = '', label }: { day: number; at
   const { clock, labels, locale } = useContext(Shared)
   const name = label ?? [formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' }), at < 0 ? labels.allDay : clock.time(at), labels.newEvent].join(', ')
   return (
-    <button type="button" data-event-stop={slotId(day, at)} aria-label={name} onClick={make} style={style} className={`pointer-events-none absolute flex items-center gap-1 rounded-lg bg-current/6 px-1.5 text-xs opacity-0 focus-visible:opacity-100 ${FOCUS_INSIDE} ${className}`}>
+    // kit-ok: an event that is not there yet, as large as its place and with an event's corners; no pointer ever sees it
+    <button type="button" data-event-stop={slotId(day, at)} aria-label={name} onClick={make} style={style} className={`pointer-events-none absolute flex items-center gap-1 ${CORNERS} bg-current/10 px-1.5 text-xs opacity-0 focus-visible:opacity-100 ${FOCUS_INSIDE} ${className}`}>
       <Glyph name="plus" className="size-3.5" />
       {at >= 0 && <span className="tabular-nums">{clock.time(at)}</span>}
     </button>
@@ -1237,7 +1252,7 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
         const cut = cutOf(bar.span, row, days)
         const id = bar === source ? '' : eventId(day, bar.event.value)
         return (
-          <EventPress key={bar.event.value} event={bar.event} id={id} span={bar.span} tab={tab === id} hidden={bar === source ? 'source' : isHidden(bar) && 'lands'} style={barred(bar, head)} className={`${EVENT} ${GROUND} ${cut}`}>
+          <EventPress key={bar.event.value} event={bar.event} id={id} span={bar.span} tab={tab === id} hidden={bar === source ? 'source' : isHidden(bar) && 'lands'} style={barred(bar, head)} className={`${EVENT} ${plain ? '' : GROUND} ${cut}`}>
             <Face event={bar.event} plain={plain} cut={cut} time={plain ? timesIn(words.clock, bar.span.from) : undefined} />
             {ends && movable && !bar.event.locked && bar.span.to <= row.day + days * DAY && <span data-event-end="" className="absolute inset-y-0 end-0 z-10 w-2 cursor-ew-resize" />}
           </EventPress>
@@ -1249,9 +1264,11 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
           data-event-stop={moreId(day)}
           tabIndex={tab === moreId(day) ? 0 : -1}
           style={{ top: `${head + (row.lanes - 1) * LANE}px` }}
-          className={`absolute inset-x-0.5 z-10 h-[22px] cursor-pointer truncate rounded-lg px-2 text-start text-xs font-medium ${QUIET} hover:bg-current/8 data-[open]:bg-current/10 ${FOCUS_INSIDE}`}
+          data-glass-pick=""
+          // (As tall as a lane, and no taller under a finger: the bar over it is another press.)
+          className={`${softButton('sm', 'bare')} absolute! inset-x-0.5 z-10 h-[22px]! justify-start! px-1.5! text-xs! before:hidden! data-[open]:opacity-100`}
         >
-          {words.labels.more(row.more[i])}
+          <span className="truncate">{words.labels.more(row.more[i])}</span>
         </PopoverTrigger>
       )}
     </>
@@ -1259,7 +1276,7 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
 }
 
 /** The chosen day is white once the disc is under it. (And has its colour itself when that has come to rest, as anything that reads the page expects.) */
-const ON_DISC = 'bg-[#1e6ef4] font-semibold text-white [transition:color_.1s_.1s,background-color_0s_.6s] motion-reduce:transition-none'
+const ON_DISC = 'bg-[#1e6ef4] font-semibold! text-white [transition:color_.1s_.1s,background-color_0s_.6s,scale_.15s]! motion-reduce:transition-none!'
 
 /** The names and the numbers of seven days: a press opens the day. In a day's view the chosen one lies on a disc that travels, as Calendar's does. */
 function Heads({ days, chosen, today, press }: { days: number[]; chosen: number | null; today: number | null; press: ((day: number) => void) | null }) {
@@ -1277,18 +1294,19 @@ function Heads({ days, chosen, today, press }: { days: number[]; chosen: number 
       {days.map((day) => {
         const name = formatDate(dayAt(day), locale, { weekday: weekdaysOf(locale) })
         const number = formatDate(dayAt(day), locale, { day: 'numeric' }).replace(/[^\p{N}]/gu, '')
-        const look = `flex size-8 items-center justify-center rounded-full text-[15px] tabular-nums ${day === chosen ? ON_DISC : day === today ? 'font-semibold text-blue-700 dark:text-blue-400' : 'font-medium'}`
+        const look = `text-[15px]! tabular-nums ${day === chosen ? ON_DISC : day === today ? `font-semibold! ${TONE.blue.text}` : 'font-medium!'}`
         return (
           <div key={day} role="columnheader" aria-current={day === today ? 'date' : undefined} className="flex flex-col items-center pt-1.5">
             <span aria-hidden={press ? true : undefined} className={`h-4.5 text-xs leading-4 font-medium ${QUIET}`}>
               {name}
             </span>
             {press ? (
-              <button type="button" aria-label={formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })} aria-pressed={chosen === null ? undefined : day === chosen} onClick={() => press(day)} className={`relative cursor-pointer before:absolute before:-inset-x-2 before:-top-5 before:-bottom-1 ${day === chosen ? '' : 'hover:bg-current/8'} ${look} ${FOCUS}`}>
+              // (A day, as Calendar's: in the full ink, with the row's grey under a pointer. The name over it is pressed with it.)
+              <GlassSoftButton variant="bare" iconOnly aria-label={formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })} aria-pressed={chosen === null ? undefined : day === chosen} onClick={() => press(day)} className={`opacity-100! before:absolute before:-inset-x-2! before:-top-5! before:-bottom-1! ${day === chosen ? '' : 'hover:bg-current/10'} ${look}`}>
                 {number}
-              </button>
+              </GlassSoftButton>
             ) : (
-              <span className={look}>{number}</span>
+              <span className={`grid size-8 place-items-center rounded-full ${look}`}>{number}</span>
             )}
           </div>
         )
@@ -1332,7 +1350,7 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
   return (
     // (A box that scrolls is a tab stop of its own in Firefox.)
     <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className="absolute inset-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none] [scrollbar-width:none]" style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
-      <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE} ${GROUND}`}>
+      <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE} ${FROST}`}>
         <div role="row" className="flex h-[62px]">
           <span className={`${GUTTER} shrink-0`} />
           <div className="relative min-w-0 flex-1">
@@ -1343,7 +1361,7 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
         </div>
         {tall > 0 && (
           <div role="row" className={`flex transition-[height] ${EASE}`} style={{ height: tall }}>
-            <span className={`${GUTTER} shrink-0 pt-1 pe-2 text-end text-[11px] leading-3.5 wrap-break-word hyphens-auto ${QUIET}`}>{labels.allDay}</span>
+            <span className={`${GUTTER} shrink-0 pt-2 pe-2 text-end text-xs leading-3.5 wrap-break-word hyphens-auto ${QUIET}`}>{labels.allDay}</span>
             <div className="relative min-w-0 flex-1">
               <CalendarPage key={`${place.far} ${place.when}`} place={place} left={left.long}>
                 <div data-glass-weeks="" className="flex h-full">
@@ -1360,7 +1378,7 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
         )}
       </div>
       <div role="row" data-event-body="" className="relative flex" style={{ height: `calc(${(high - low) / 60} * var(--hour))` }}>
-        <div aria-hidden className={`relative ${GUTTER} shrink-0 text-[11px] leading-4 tabular-nums`}>
+        <div aria-hidden className={`relative ${GUTTER} shrink-0 text-xs leading-4 tabular-nums`}>
           {lines.map((at) => at > low && !(seen && Math.abs(at - minute) < 14) && <span key={at} className={`absolute end-2 -translate-y-1/2 whitespace-nowrap ${QUIET}`} style={{ top: y(at) }}>{clock.hour(at)}</span>)}
           {seen && <span className={`absolute end-2 -translate-y-1/2 font-semibold whitespace-nowrap ${TONE.red.text}`} style={{ top: y(minute) }}>{clock.bare(minute)}</span>}
         </div>
@@ -1420,17 +1438,18 @@ function Month<T extends GlassEventCalendarEvent>({ days, rows, tab, today, mova
                   const date = dayAt(day)
                   const long = formatDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })
                   const number = formatDate(date, locale, { day: 'numeric' }).replace(/[^\p{N}]/gu, '')
-                  const look = `absolute start-1 top-0.5 z-10 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[13px] tabular-nums ${day === today ? 'font-semibold text-blue-700 dark:text-blue-400' : date.startsWith(month) ? 'font-medium' : QUIET}`
+                  const look = `absolute! start-0.5 top-px z-10 tabular-nums ${day === today ? `font-semibold! ${TONE.blue.text}` : ''}`
+                  const dim = date.startsWith(month) || day === today ? 'opacity-100!' : ''
                   const open = openDay && (() => openDay(date))
                   return (
                     <div key={day} role="gridcell" aria-current={day === today ? 'date' : undefined} data-event-day={day} className={`relative min-w-0 ${i ? `border-s ${RULE}` : ''}`}>
                       {tab === slotId(day, -200) && <Slot day={day} at={-200} label={make ? undefined : long} make={() => (make ? make({ day, minute: null }) : open?.())} className="inset-0.5 items-start justify-end py-1" />}
                       {open ? (
-                        <button type="button" tabIndex={-1} aria-label={long} onClick={open} className={`${look} cursor-pointer hover:bg-current/8`}>
+                        <GlassSoftButton size="sm" variant="bare" iconOnly tabIndex={-1} aria-label={long} onClick={open} className={`${look} ${dim} hover:bg-current/10`}>
                           {number}
-                        </button>
+                        </GlassSoftButton>
                       ) : (
-                        <span className={look}>{number}</span>
+                        <span className={`grid size-7 place-items-center text-[13px] font-medium ${look} ${dim || 'opacity-70'}`}>{number}</span>
                       )}
                       <Bars {...{ row, i, tab, movable, isRoom, isHidden, held }} days={7} head={HEAD} ends={false} />
                     </div>
@@ -1445,17 +1464,18 @@ function Month<T extends GlassEventCalendarEvent>({ days, rows, tab, today, mova
   )
 }
 
-const ROWS = 'flex w-full cursor-pointer items-stretch gap-3 rounded-[14px] px-3 py-2 text-start text-sm leading-5 transition-[background-color] duration-150 hover:bg-current/5 data-[open]:bg-current/8'
+/** A row of two lines, 52 px, as Listbox's; a long name takes more. */
+const ROWS = `flex min-h-13 w-full cursor-pointer items-stretch py-[7px] text-start transition-[background-color] duration-150 hover:bg-current/10 data-[open]:bg-current/10 ${LIST_ROWS.md.row}`
 
 /** One event in a list: its time, its bar, its name. */
 function Line<T extends GlassEventCalendarEvent>({ item: { event, span }, day }: { item: Item<T>; day: number }) {
   const words = useContext(Shared)
   return (
     <>
-      <span className={`my-0.5 w-[3px] shrink-0 rounded-full ${TONE[event.tone ?? 'blue'].solid}`} />
+      <span className={`my-0.5 w-[3px] shrink-0 rounded-full ${barOf(event.tone)}`} />
       <span className="min-w-0 flex-1">
         <span className="block font-medium wrap-break-word">{event.label}</span>
-        <span className="block text-[13px] leading-[18px] tabular-nums opacity-70">{timeOn(span, day, words)}</span>
+        <span className={`block tabular-nums opacity-70 ${LIST_ROWS.md.second}`}>{timeOn(span, day, words)}</span>
       </span>
     </>
   )
@@ -1476,7 +1496,7 @@ function Agenda<T extends GlassEventCalendarEvent>({ month, date, setDate, group
   const at = useRef(date)
   at.current = date
   useLayoutEffect(() => {
-    const el = scroller.current
+    const el = scroller.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')
     const group = month ? null : [...(el?.querySelectorAll<HTMLElement>('[data-event-group]') ?? [])].find((one) => (one.dataset.eventGroup as string) >= at.current)
     if (el) el.scrollTop = group ? group.offsetTop : 0
   }, [page, month, recall])
@@ -1484,32 +1504,32 @@ function Agenda<T extends GlassEventCalendarEvent>({ month, date, setDate, group
     <div className="absolute inset-0 flex flex-col">
       {month && (
         <div className={`flex shrink-0 justify-center border-b py-1 ${RULE}`}>
-          <GlassCalendar variant="plain" header={false} value={date} month={page} onMonthChange={(next) => next !== page && setDate(`${next}-01`)} onValueChange={(day) => day && setDate(day)} marks={marks} today={today ?? undefined} locale={locale} weekStartsOn={weekStartsOn} className="[&_[data-outside]:not([data-selected])]:opacity-60!" />
+          <GlassCalendar variant="plain" header={false} value={date} month={page} onMonthChange={(next) => next !== page && setDate(`${next}-01`)} onValueChange={(day) => day && setDate(day)} marks={marks} today={today ?? undefined} locale={locale} weekStartsOn={weekStartsOn} />
         </div>
       )}
-      <div ref={scroller} tabIndex={-1} data-event-scroll="" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 outline-none [scrollbar-width:none]">
-        {!groups.length && <p className={`grid h-full place-items-center text-sm ${QUIET}`}>{labels.empty}</p>}
+      <GlassScrollArea ref={scroller} edges="line" className="min-h-0 flex-1 rounded-[inherit]" contentClassName="relative min-h-full p-1.5">
+        {!groups.length && <GlassEmptyState size="sm" title={labels.empty} className="absolute inset-0" />}
         {groups.map(({ day, list }, i) => (
           <section key={day} data-event-group={dayAt(day)} aria-labelledby={`${id}-${i}`} className={`gap-2 @min-[640px]/events:flex ${i ? `mt-1.5 border-t pt-1.5 ${RULE}` : ''}`}>
-            <h3 id={`${id}-${i}`} className={`shrink-0 px-3 pt-2 pb-1 text-sm leading-5 font-semibold @min-[640px]/events:w-52 ${dayAt(day) === today ? 'text-blue-700 dark:text-blue-400' : ''}`}>
+            <h3 id={`${id}-${i}`} className={`shrink-0 px-3.5 pt-2 pb-1 text-[15px] leading-5 font-semibold @min-[640px]/events:w-52 @min-[640px]/events:pt-[7px] ${dayAt(day) === today ? TONE.blue.text : ''}`}>
               {formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })}
             </h3>
             {list.length ? (
               <ul role="list" className="min-w-0 flex-1">
                 {list.map((item) => (
                   <li key={item.event.value}>
-                    <EventPress event={item.event} id={eventId(day, item.event.value)} span={item.span} tab={tab === eventId(day, item.event.value)} className={`${ROWS} ${FOCUS_INSIDE}`}>
+                    <EventPress event={item.event} id={eventId(day, item.event.value)} span={item.span} tab={tab === eventId(day, item.event.value)} className={`${ROWS} ${ROW_CORNERS} ${FOCUS_INSIDE}`}>
                       <Line item={item} day={day} />
                     </EventPress>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className={`px-3 py-2 text-sm ${QUIET}`}>{labels.empty}</p>
+              <GlassEmptyState size="sm" title={labels.empty} />
             )}
           </section>
         ))}
-      </div>
+      </GlassScrollArea>
     </div>
   )
 }
@@ -1520,9 +1540,9 @@ function Details({ event, span }: Item<GlassEventCalendarEvent>) {
   const { when } = useContext(Shared)
   return (
     <div className="flex gap-3">
-      <span className={`my-0.5 w-[3px] shrink-0 rounded-full ${TONE[event.tone ?? 'blue'].solid}`} />
+      <span className={`my-0.5 w-[3px] shrink-0 rounded-full ${barOf(event.tone)}`} />
       <div className="flex min-w-0 flex-col gap-1">
-        <PopoverTitle className="font-semibold text-pretty">{event.label}</PopoverTitle>
+        <PopoverTitle className="text-base font-semibold tracking-tight text-pretty">{event.label}</PopoverTitle>
         <p className="text-sm tabular-nums opacity-70">
           {when(span).map((line) => (
             <span key={line} className="block">
@@ -1541,11 +1561,12 @@ function DayList({ day, items, open }: { day: number; items: Item<GlassEventCale
   const { locale } = useContext(Shared)
   return (
     <div className="-m-2.5">
-      <PopoverTitle className="px-3 pt-1.5 pb-1 font-semibold">{formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })}</PopoverTitle>
+      <PopoverTitle className="px-3.5 pt-2 pb-1.5 text-base font-semibold tracking-tight">{formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })}</PopoverTitle>
       <ul role="list">
         {items.map((item) => (
           <li key={item.event.value}>
-            <button type="button" data-glass-pick="" onClick={() => open(item.event.value)} className={`${ROWS} ${FOCUS_INSIDE}`}>
+            {/* kit-ok: a row of two lines (LIST_ROWS), its corners the pane's 26 px less the 6 around it */}
+            <button type="button" data-glass-item="" onClick={() => open(item.event.value)} className={`${ROWS} rounded-[20px] ${FOCUS_INSIDE}`}>
               <Line item={item} day={day} />
             </button>
           </li>
@@ -1650,7 +1671,7 @@ export function GlassEventCalendar<T extends GlassEventCalendarEvent = GlassEven
         </GlassButtonGroup>
         {choices.length > 1 && <GlassTabs aria-label={labels.view} value={choices.includes(shown) ? shown : view} onValueChange={setView} options={choices.map((one) => ({ value: one, label: labels[one] }))} className={narrow ? 'w-full *:flex-1' : ''} />}
       </div>
-      <div className={`relative min-h-0 flex-1 overflow-clip ${PANEL}`}>
+      <GlassPanel className="min-h-0 flex-1 p-px">
         <Shared.Provider value={words}>
           <Board<T>
             {...{ events, setEvents, onEventChange, renderEvent, narrow, date, setDate, now, recall, weekStartsOn, movable, words, control }}
@@ -1668,7 +1689,7 @@ export function GlassEventCalendar<T extends GlassEventCalendarEvent = GlassEven
             step={clamp(Math.round(step) || 15, 1, 60)}
           />
         </Shared.Provider>
-      </div>
+      </GlassPanel>
     </div>
   )
 }

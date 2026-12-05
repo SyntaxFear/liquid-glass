@@ -32,13 +32,14 @@ import { TimeInput, createTimeInputController } from '@ui-sdk/react/time-input'
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import type { GlassTempo } from './engine'
-import { CAPSULE, DateSegments, PANE, SEGMENTS, tellOf, toNearest, turn, useReset } from './glass-date-picker'
+import { DateSegments, PANE, SEGMENTS, tellOf, toNearest, turn, useReset } from './glass-date-picker'
 import { usePageLocale } from './glass-dates'
 import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, PICKED, SOFT, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LIST_SURFACE, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
 /** A press that chooses at once: `value` is a time, or says one from the time it is. */
@@ -251,7 +252,7 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
           disabled={disabled}
           {...{ [FIRST]: i === start ? '' : undefined }}
           style={placed(Math.max(0, i - start + 3) + order)}
-          className={`relative flex h-10 cursor-pointer snap-start items-center justify-center rounded-full font-medium whitespace-nowrap tabular-nums select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 not-data-[selected]:not-data-[disabled]:hover:bg-current/10 data-[selected]:bg-[#1e6ef4] data-[selected]:font-semibold data-[selected]:text-white ${FOCUS_INSIDE} data-[selected]:-outline-offset-4! data-[selected]:outline-white!`}
+          className={`relative flex h-10 cursor-pointer snap-start items-center justify-center rounded-full font-medium whitespace-nowrap tabular-nums select-none transition-[background-color] duration-150 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 not-data-[selected]:not-data-[disabled]:hover:bg-current/10 data-[selected]:bg-[#1e6ef4] data-[selected]:font-semibold data-[selected]:text-white ${FOCUS_INSIDE} data-[selected]:-outline-offset-4! data-[selected]:outline-white!`}
         >
           {text}
         </ListboxItem>
@@ -334,14 +335,14 @@ function Pane({ presets, variant, step, onTake, onDone, times, label, withSecond
   return (
     <Field data-glass-list="" className={`flex min-h-0 flex-col ${columns ? 'overflow-clip rounded-[inherit] p-3 pb-0' : ''}`}>
       {presets && (
-        <div {...turn(0)} className={`flex w-0 min-w-full flex-wrap gap-1.5 ${columns ? 'pb-2' : 'pb-1.5'}`}>
+        <div {...turn(0)} className={`flex w-0 min-w-full flex-wrap gap-x-1.5 gap-y-3 ${columns ? 'pb-2' : 'pb-1.5'}`}>
           {presets.map(({ label, value }, i) => {
             const time = () => (typeof value === 'function' ? value(now ?? timeNow()) : value)
             const chosen = now !== null && shared.value !== null && full(time()) === full(shared.value)
             return (
-              <button key={i} type="button" data-glass-pick="" aria-pressed={chosen} onClick={() => done(time())} className={`h-8 px-3 text-[13px] ${CAPSULE} ${chosen ? PICKED : SOFT}`}>
+              <GlassSoftButton key={i} variant={chosen ? 'solid' : 'quiet'} aria-pressed={chosen} onClick={() => done(time())}>
                 {label}
-              </button>
+              </GlassSoftButton>
             )
           })}
         </div>
