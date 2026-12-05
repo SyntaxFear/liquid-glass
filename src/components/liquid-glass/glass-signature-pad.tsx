@@ -33,8 +33,9 @@ import { tellForm } from './controls/shared'
 import { getGlassEngine } from './engine'
 import { INPUT_GLASS, useInputShake } from './glass-input'
 import { GlassLayer, GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, LINE, PRESS, SOFT, useValue } from './glass-parts'
+import { Glyph, LINE, useValue } from './glass-parts'
 import { SCRIPT, createPen, inkPath, signatureToPng, type GlassSignature, type GlassSignatureStroke } from './glass-signature-ink'
+import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { signatureToPng, signatureToSvg, type GlassSignature, type GlassSignatureExport, type GlassSignatureStroke } from './glass-signature-ink'
@@ -108,6 +109,9 @@ const SHADE = 80
 const BACK = { undo: 0.25, clear: 0.45 }
 /** A typed name is this large (px), or as large as fits. */
 const TYPED = 46
+
+/** Turned off, the whole sheet dims, and its buttons not once more. */
+const ONCE = 'disabled:opacity-100!'
 
 /** The kit has no such mark: an arrow that goes back. */
 const UNDO = 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5'
@@ -391,7 +395,6 @@ export function GlassSignaturePad({
   const width = /(^|\s)!?(w-|max-w-full|flex-1)/.test(className) ? '' : 'w-96 max-w-full'
   const height = /(^|\s)!?h-/.test(className) ? '' : 'h-48'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const button = `inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[13px] font-medium whitespace-nowrap disabled:cursor-not-allowed pointer-coarse:h-10 ${SOFT} ${PRESS} ${FOCUS_INSIDE}`
   return (
     <div
       role="group"
@@ -418,7 +421,7 @@ export function GlassSignaturePad({
         </span>
       )}
       {/* (Gone with the first touch; after Clear it waits until the ink is back.) */}
-      <p aria-hidden className={`pointer-events-none absolute inset-x-0 text-center text-[15px] leading-6 transition-opacity duration-150 in-data-signing:opacity-0! in-data-signing:delay-0! ${types || some || readOnly ? 'opacity-0' : 'opacity-70 delay-300'}`} style={{ bottom: `calc(${foot} + 3px)` }}>
+      <p aria-hidden className={`pointer-events-none absolute inset-x-0 text-center text-[15px] leading-6 transition-opacity duration-150 in-data-signing:opacity-0! in-data-signing:delay-0! ${types || some || readOnly ? 'opacity-0' : 'opacity-60 delay-300'}`} style={{ bottom: `calc(${foot} + 3px)` }}>
         {labels.hint}
       </p>
       {/* (The ink is black, turned to white by CSS where the glass is dark: what is exported is always black.) */}
@@ -458,23 +461,23 @@ export function GlassSignaturePad({
       {!readOnly && (
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 *:pointer-events-auto">
           {typing ? (
-            <button type="button" disabled={off} onClick={swap} className={`${button} px-3`}>
+            <GlassSoftButton disabled={off} onClick={swap} className={ONCE}>
               <GlassSwap>{types ? labels.draw : labels.type}</GlassSwap>
-            </button>
+            </GlassSoftButton>
           ) : (
             <span />
           )}
           <span ref={tools} className={`flex gap-1.5 transition-[opacity,visibility] duration-150 ${some ? '' : 'invisible opacity-0'}`}>
             {!types && (
-              <button type="button" aria-label={labels.undo} disabled={off} onClick={undo} className={`${button} w-8 pointer-coarse:w-10`}>
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4 rtl:-scale-x-100">
+              <GlassSoftButton iconOnly aria-label={labels.undo} disabled={off} onClick={undo} className={ONCE}>
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
                   <path d={UNDO} />
                 </svg>
-              </button>
+              </GlassSoftButton>
             )}
-            <button type="button" disabled={off} onClick={clear} className={`${button} px-3`}>
+            <GlassSoftButton disabled={off} onClick={clear} className={ONCE}>
               {labels.clear}
-            </button>
+            </GlassSoftButton>
           </span>
         </div>
       )}

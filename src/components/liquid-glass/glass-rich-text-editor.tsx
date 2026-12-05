@@ -66,7 +66,8 @@ import { EDITOR_KEYS, cleanHtml, createEditor, readLink, type GlassEditor, type 
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, followGlass } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, INK, LINE, POP, PRESS, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { Glyph, INK, LINE, POP, QUIET, QUIET_ON_GLASS, softButton } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, SURFACE_CARD, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, createTooltipController } from './glass-tooltip'
@@ -354,12 +355,12 @@ const Tools = memo(function Tools() {
 // ── The bubble ──────────────────────────────────────────────────────────────
 
 const WORDS: GlassEditorTool[] = ['bold', 'italic', 'underline', 'strike', 'code']
-/** A control in the bubble: 32 px, and 40 under a finger. The bubble is glass, so it has no glass of its own. */
-const CONTROL = `grid size-8 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-current/10 aria-pressed:bg-current/15 disabled:pointer-events-none disabled:opacity-40 pointer-coarse:size-10 ${PRESS} ${FOCUS_INSIDE}`
+/** A tool in the bubble. The bubble is glass, so it has no glass of its own; one that is on is filled, as in the row over the text. (UI SDK's part is the button.) */
+const TOOL = `${softButton('md', 'bare', true)} aria-pressed:bg-current/15 aria-pressed:opacity-100`
 
 function BubbleTool({ tool }: { tool: GlassEditorTool }) {
   return (
-    <ToolbarButton {...useTool(tool)} data-glass-pick="" className={CONTROL}>
+    <ToolbarButton {...useTool(tool)} data-glass-pick="" className={TOOL}>
       <Mark name={tool} />
     </ToolbarButton>
   )
@@ -418,28 +419,29 @@ function Address({ onDone }: { onDone: () => void }) {
           event.preventDefault()
           apply()
         }}
-        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] outline-none placeholder:text-current/60 sm:w-60 sm:text-[13px] pointer-coarse:h-10"
+        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] outline-none placeholder:text-current/50 sm:w-60 sm:text-sm"
       />
-      <button type="button" data-glass-pick="" aria-label={labels.apply} onClick={apply} className={CONTROL}>
+      <GlassSoftButton variant="bare" iconOnly aria-label={labels.apply} onClick={apply}>
         <Glyph name="check" />
-      </button>
+      </GlassSoftButton>
       {was && (
         <>
-          <a href={was} target="_blank" rel="noopener noreferrer" data-glass-pick="" aria-label={labels.open} className={CONTROL}>
-            <Mark name="open" />
-          </a>
-          <button
-            type="button"
-            data-glass-pick=""
+          <GlassSoftButton asChild variant="bare" iconOnly>
+            <a href={was} target="_blank" rel="noopener noreferrer" aria-label={labels.open}>
+              <Mark name="open" />
+            </a>
+          </GlassSoftButton>
+          <GlassSoftButton
+            variant="bare"
+            iconOnly
             aria-label={labels.unlink}
             onClick={() => {
               editor.setLink(null)
               onDone()
             }}
-            className={CONTROL}
           >
             <Glyph name="trash" />
-          </button>
+          </GlassSoftButton>
         </>
       )}
     </>
@@ -525,7 +527,7 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
       >
         <span ref={inner} aria-hidden className="hidden" />
         {linking ? (
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <Address
               onDone={() => {
                 onLinking(false)
@@ -537,7 +539,7 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
           <Toolbar
             aria-label={labels.bubble}
             aria-controls={id}
-            className="flex items-center gap-0.5"
+            className="flex items-center gap-1"
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return
               editor.focus()
@@ -546,7 +548,7 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
             {WORDS.map((tool) => (
               <BubbleTool key={tool} tool={tool} />
             ))}
-            <ToolbarSeparator className={`mx-1 h-4 w-px shrink-0 ${LINE}`} />
+            <ToolbarSeparator className={`h-4 w-px shrink-0 ${LINE}`} />
             <BubbleTool tool="link" />
           </Toolbar>
         )}

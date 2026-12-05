@@ -40,7 +40,7 @@ export default function Demo() {
         </GlassButton>
         {cut && (
           <>
-            <img src={cut.url} alt="What was in the frame" className="h-14 max-w-32 rounded-lg object-contain" />
+            <img src={cut.url} alt="What was in the frame" className="h-14 max-w-32 rounded-[10px] object-contain" />
             <span className="text-sm text-neutral-600 dark:text-neutral-400">{cut.size}</span>
           </>
         )}

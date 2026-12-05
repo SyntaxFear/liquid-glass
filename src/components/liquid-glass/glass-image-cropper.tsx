@@ -648,7 +648,7 @@ const ICON = {
   flip: 'M12 3.5v17M8.5 7.5 3.5 17h5zM15.5 7.5l5 9.5h-5z',
 }
 const Mark = ({ path }: { path: string }) => (
-  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <path d={path} />
   </svg>
 )
@@ -746,7 +746,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
             </div>
           </div>
           {/* A grid of thirds while something moves, and the edge of what comes out. */}
-          <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden opacity-0 transition-opacity duration-300 group-data-[moving]/frame:opacity-100 group-data-[moving]/frame:duration-150 ${corners}`}>
+          <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden opacity-0 transition-opacity duration-150 group-data-[moving]/frame:opacity-100 ${corners}`}>
             {['inset-y-0 left-1/3 w-px', 'inset-y-0 left-2/3 w-px', 'inset-x-0 top-1/3 h-px', 'inset-x-0 top-2/3 h-px'].map((line) => (
               <span key={line} className={`absolute bg-white/70 shadow-[0_0_2px_rgb(0_0_0/0.5)] ${line}`} />
             ))}
@@ -769,9 +769,9 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
       {controls && (
         <div ref={tools} className={`absolute inset-x-3 bottom-3 flex items-center gap-4 transition-opacity duration-200 ${there ? '' : 'invisible opacity-0'}`}>
           <div className="flex min-w-0 flex-1 items-center gap-3 ps-2 *:last:shrink-0">
-            <Glyph name="minus" className={disabled ? 'opacity-30' : 'opacity-80'} />
+            <Glyph name="minus" className={disabled ? 'opacity-40' : 'opacity-60'} />
             <RangeSlider label="" ariaLabel={zoomLabel} disabled={disabled} theme="dark" min={1} max={most} step={0.01} value={zoom} onChange={(value) => void control.setZoom(value)} showValue={false} />
-            <Glyph name="plus" className={disabled ? 'opacity-30' : 'opacity-80'} />
+            <Glyph name="plus" className={disabled ? 'opacity-40' : 'opacity-60'} />
           </div>
           {/* (It pictures the stage it lies on, and that alone: in a dialog the page's own picture leaves the dialog out.) */}
           <GlassButtonGroup aria-label={`${rotateLabel}, ${flipLabel}`} disabled={disabled} backdrop="[data-glass-stage]">
@@ -812,6 +812,7 @@ function Pull({ edge, sides, place, mark, label, crop, natural, text, view }: (t
       }}
       className={`group/pull absolute grid touch-none place-items-center outline-none ${place}`}
     >
+      {/* kit-ok: a handle over a picture, white as Slider's thumb is, or it is not seen on every one. */}
       {edge && <span className={`rounded-full bg-white shadow-[0_0_3px_rgb(0_0_0/0.45)] group-focus-visible/pull:outline-2 group-focus-visible/pull:outline-offset-2 group-focus-visible/pull:outline-solid group-focus-visible/pull:outline-[#3291FF] ${mark}`} />}
     </div>
   )

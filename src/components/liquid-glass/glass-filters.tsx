@@ -48,9 +48,10 @@ import { GlassContextMenuContent } from './glass-context-menu'
 import { usePageLocale } from './glass-dates'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, QUIET, SOFT, SURFACE_INK, useValue } from './glass-parts'
+import { Glyph, INK, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassFilterOperator = 'contains' | 'not-contains' | 'starts-with' | 'is' | 'is-not' | 'over' | 'under' | 'before' | 'after' | 'between' | 'empty' | 'not-empty'
 
@@ -299,7 +300,7 @@ const MANY = 8
 type EditorProps = { value: GlassFilterValue; onValue: (value: GlassFilterValue) => void; onDone: () => void; labels: GlassFiltersLabels }
 
 /** GlassListbox without its panel: the pane is its ground, 12 px round the rows. */
-const LIST = '-mx-1.5 -mb-1.5 w-auto max-h-66 rounded-none border-0! bg-transparent! text-current!'
+const LIST = '-mx-1.5 -mb-1.5 w-auto max-h-66 rounded-none border-0! bg-transparent! text-current! before:hidden'
 
 function Options({ field, value, onValue, labels }: EditorProps & { field: GlassFilterField & { type: 'options' } }) {
   const [query, setQuery] = useState('')
@@ -401,13 +402,13 @@ function OperatorMenu({ field, operator, labels, onOperator, finalFocus }: { fie
 
 type Size = NonNullable<GlassFiltersProps<never>['size']>
 /** One height for the row: the button, the chips (`lg` is a chip a little larger than Chip's own), and the words. */
-const SIZE: Record<Size, { chip: GlassChipSize; box: string; part: string; add: string; word: string }> = {
-  sm: { chip: 'md', box: '', part: 'h-6', add: 'h-7! gap-1! ps-2.5! pe-3! text-[13px]! [&_svg]:size-3.5!', word: 'h-7 text-xs' },
-  md: { chip: 'lg', box: '', part: 'h-6', add: 'h-8! gap-1.5! ps-3! pe-3.5! text-sm! [&_svg]:size-3.5!', word: 'h-8 text-[13px]' },
-  lg: { chip: 'lg', box: 'h-10! text-[15px]!', part: 'h-7', add: 'h-10! gap-1.5! ps-3.5! pe-4.5!', word: 'h-10 text-sm' },
+const SIZE: Record<Size, { chip: GlassChipSize; box: string; part: string; add: string; soft: SoftSize; word: string }> = {
+  sm: { chip: 'md', box: '', part: 'h-6!', add: 'h-7! gap-1! ps-2.5! pe-3! text-[13px]! [&_svg]:size-3.5!', soft: 'sm', word: 'h-7 text-[13px]' },
+  md: { chip: 'lg', box: '', part: 'h-6!', add: 'h-8! gap-1.5! ps-3! pe-3.5! text-sm! [&_svg]:size-3.5!', soft: 'md', word: 'h-8 text-[13px]' },
+  lg: { chip: 'lg', box: 'h-10! text-[15px]!', part: 'h-7!', add: 'h-10! gap-1.5! ps-3.5! pe-4.5!', soft: 'lg', word: 'h-10 text-sm' },
 }
-/** A part of a chip that is pressed to change it: the wash of a hover reaches 6 px past its word, over the space beside it. */
-const PART = `-ms-1.5 inline-flex min-w-0 cursor-pointer items-center rounded-full px-1.5 transition-[background-color] duration-150 enabled:hover:bg-current/10 disabled:cursor-not-allowed data-[open]:bg-current/10 ${FOCUS_INSIDE}`
+/** A part of a chip that is pressed to change it, in the chip's own type: its fill, under the pointer and while what it opened is there, reaches 6 px past its word, over the space beside it. (Its ring is inside, or the chip would cut it. The chip dims both when it is off.) */
+const PART = '-ms-1.5 px-1.5! text-[length:inherit]! enabled:hover:bg-current/10 data-[open]:bg-current/10 focus-visible:-outline-offset-2!'
 
 type ConditionProps = {
   field: GlassFilterField
@@ -456,15 +457,15 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
             <span className="shrink-0">{field.label}</span>
             {several ? (
               <GlassMenuTrigger asChild>
-                <button ref={how} type="button" disabled={disabled} className={`shrink-0 font-normal ${isBare(operator) ? '' : '-me-1.5'} ${s.part} ${PART}`}>
-                  <span className="opacity-70">{labels.operators[operator]}</span>
-                </button>
+                <GlassSoftButton ref={how} size="sm" variant="bare" disabled={disabled} className={`font-normal! data-[open]:opacity-100 disabled:opacity-70! ${isBare(operator) ? '' : '-me-1.5'} ${s.part} ${PART}`}>
+                  {labels.operators[operator]}
+                </GlassSoftButton>
               </GlassMenuTrigger>
             ) : (
               <span className="shrink-0 font-normal opacity-70">{labels.operators[operator]}</span>
             )}
             {!isBare(operator) && (
-              <PopoverTrigger ref={what} disabled={disabled} className={`${s.part} ${PART}`}>
+              <PopoverTrigger ref={what} disabled={disabled} className={`${softButton('sm', 'bare')} min-w-0 shrink! opacity-100! ${s.part} ${PART}`}>
                 <span className="max-w-48 truncate">{wordsOf(field, value, locale, labels)}</span>
               </PopoverTrigger>
             )}
@@ -500,10 +501,10 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
             {several ? (
               <GlassMenu>
                 <GlassMenuTrigger asChild>
-                  <button type="button" data-glass-pick="" className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full ps-3 pe-2 text-[13px] font-medium select-none ${SOFT} ${PRESS} ${FOCUS_INSIDE}`}>
+                  <GlassSoftButton className="gap-1! pe-2.5!">
                     {labels.operators[operator]}
-                    <Glyph name="chevron-down" className="size-3.5 opacity-60" />
-                  </button>
+                    <Glyph name="chevron-down" className="size-3.5! opacity-60" />
+                  </GlassSoftButton>
                 </GlassMenuTrigger>
                 <OperatorMenu field={field} operator={operator} labels={labels} onOperator={change} finalFocus={input} />
               </GlassMenu>
@@ -658,16 +659,17 @@ export function GlassFilters<Row>({
         {known.map(({ field, filter, i }, n) => (
           <span key={keys[i]} className="inline-flex max-w-full min-w-0 items-center gap-2">
             {n > 0 && (
-              <button
-                type="button"
+              <GlassSoftButton
+                size={s.soft}
+                variant="bare"
                 data-glass-filter=""
                 disabled={disabled}
                 aria-label={`${word}, ${match === 'all' ? labels.all : labels.any}`}
                 onClick={() => setMatch(match === 'all' ? 'any' : 'all')}
-                className={`-mx-1 shrink-0 cursor-pointer rounded-full px-2 transition-[background-color] duration-150 select-none enabled:hover:bg-current/8 disabled:cursor-not-allowed disabled:opacity-40 ${s.word} ${QUIET} ${FOCUS_INSIDE}`}
+                className={`-mx-1 px-2! font-normal! ${INK}`}
               >
                 {word}
-              </button>
+              </GlassSoftButton>
             )}
             <Condition
               field={field}
@@ -686,18 +688,19 @@ export function GlassFilters<Row>({
           </span>
         ))}
         {value.length > 1 && (
-          <button
-            type="button"
+          <GlassSoftButton
+            size={s.soft}
+            variant="bare"
             data-glass-filter=""
             disabled={disabled}
             onClick={() => {
               setDraft(null)
               setValue(NONE)
             }}
-            className={`cursor-pointer rounded-full px-2.5 font-medium transition-[background-color] duration-150 select-none enabled:hover:bg-current/8 disabled:cursor-not-allowed disabled:opacity-40 ${s.word} ${QUIET} ${FOCUS}`}
+            className={`px-2.5! ${INK}`}
           >
             {labels.clear}
-          </button>
+          </GlassSoftButton>
         )}
       </div>
       {results !== undefined && (
