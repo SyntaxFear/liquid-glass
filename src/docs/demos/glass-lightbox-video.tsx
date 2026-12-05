@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
+import { GlassLightbox, GlassLightboxAction, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
 import { Glyph } from '@/components/liquid-glass/glass-parts'
 
 const SEA = '<path fill="#f6b38b" d="M0 0h160v90H0z"/><path fill="#f9cba0" d="M0 30h160v28H0z"/><circle cx="118" cy="34" r="10" fill="#fff1c9"/>'
@@ -22,9 +22,9 @@ function Player() {
         <g className={`origin-[64px_66px] motion-safe:[animation:boat_3s_ease-in-out_infinite] ${state}`} dangerouslySetInnerHTML={{ __html: BOAT }} />
         <g className={`motion-safe:[animation:waves_2.4s_linear_infinite] ${state}`} dangerouslySetInnerHTML={{ __html: WAVES }} />
       </svg>
-      <button type="button" aria-label={plays ? 'Pause' : 'Play'} onClick={() => setPlays(!plays)} className="absolute bottom-3 left-3 grid size-11 cursor-pointer place-items-center rounded-full bg-black/55 text-white">
-        <Glyph name={plays ? 'pause' : 'play'} className="size-5" />
-      </button>
+      <GlassLightboxAction label={plays ? 'Pause' : 'Play'} onClick={() => setPlays(!plays)} className="absolute! bottom-3 left-3">
+        <Glyph key={String(plays)} name={plays ? 'pause' : 'play'} />
+      </GlassLightboxAction>
     </div>
   )
 }
