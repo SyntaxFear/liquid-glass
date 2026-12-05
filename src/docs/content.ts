@@ -2,7 +2,12 @@
 // the site renders it (EN + TR), and the build turns it into llms.txt, llms-full.txt,
 // per-page Markdown, the shadcn registry and the agent skill reference (scripts/ai-files.ts).
 // Live examples are files in ./demos — the code shown on a page IS that file.
+// None of this file reaches the browser: a page gets its own part of it (site-data.ts).
 import type { L } from '../site/i18n'
+import { byKind } from './kinds.ts'
+import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
+
+export { CHANGE_KINDS, minorOf, type ChangeKind }
 
 export type PropRow = { name: string; type: string; default?: string; description: L }
 
@@ -17,8 +22,10 @@ export type Block =
   | { type: 'props'; rows: PropRow[] }
   /** "Use it for / Not for": what sets this component apart from the others. */
   | { type: 'when'; use: L[]; avoid: L[] }
-  /** The components as live cards. */
+  /** The components as live tiles, by kind (kinds.ts): the page of all components. */
   | { type: 'index' }
+  /** A link to that page. */
+  | { type: 'all' }
   /** The frameworks the kit is for (`FRAMEWORKS`), each with its mark: here, or coming soon. */
   | { type: 'frameworks' }
   /** The Card's glasses to try, with their props as controls (src/site/card-playground.tsx). */
@@ -67,7 +74,7 @@ export const GROUPS: { id: DocGroup; title: L }[] = [
  * registry item and release notes in this file but takes them off the site, the registry,
  * the Markdown and the llms files; the docs menu shows its name with "Soon" beside it,
  * unless it is parked (`PARKED`): then the site does not name it at all.
- * Take the slug out to bring it back (and its rows in README.md and skills/liquid-glass/SKILL.md).
+ * Take the slug out to bring it back (and put it into its kind in kinds.ts, and its rows into README.md and skills/liquid-glass/SKILL.md).
  */
 const HELD = new Set<string>(['carousel'])
 /** Held components set aside with no date to come back: nothing on the site says they are coming. */
@@ -926,7 +933,7 @@ const EVERY_PAGE: DocPage[] = [
           'Liquid Glass UI, WebGL2 ile çizilen React bileşenleridir. Her biri, diğerlerinin yapmadığı tek bir işi yapar. npm paketi yok: dosyaları projene kopyalarsın ve artık senindir.',
         ),
       },
-      { type: 'index' },
+      { type: 'all' },
       h('How it works', 'Nasıl çalışır'),
       {
         type: 'list',
@@ -1309,7 +1316,15 @@ and do not modify the files in components/liquid-glass/.`,
     ],
   },
 
-  // ── Components ──
+  {
+    slug: 'components',
+    group: 'start',
+    title: t('All components', 'Tüm bileşenler'),
+    description: t('Every component, live, by what it is for. Each opens its own page.', 'Her bileşen, canlı ve ne işe yaradığına göre. Her biri kendi sayfasını açar.'),
+    blocks: [{ type: 'index' }],
+  },
+
+  // ── Components ── (In any order: the one they are shown in is kinds.ts.)
   {
     slug: 'button',
     group: 'components',
@@ -14900,23 +14915,23 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
   },
 ]
 
-/** The pages the site has: every page but the ones held back. */
-export const PAGES = EVERY_PAGE.filter((p) => !HELD.has(p.slug))
+const LIVE = EVERY_PAGE.filter((p) => !HELD.has(p.slug))
+
+/** The components, by kind and in the order they have there (kinds.ts). */
+export const CATALOG = byKind(LIVE.filter((p) => p.group === 'components'))
+
+/** The pages the site has, in reading order (previous / next): every page but the ones held back. */
+export const PAGES = [...LIVE.filter((p) => p.group === 'start'), ...CATALOG]
 
 /** The components held back: a name in the docs menu with "Soon" beside it, and no page. */
 export const SOON = EVERY_PAGE.filter((p) => HELD.has(p.slug) && !PARKED.has(p.slug))
 
 export const pageBySlug = (slug: string) => PAGES.find((p) => p.slug === slug)
 
-/** The components, numbered in reading order (01, 02, …). */
-export const CATALOG = PAGES.filter((p) => p.group === 'components')
-
 // ── Releases ────────────────────────────────────────────────────────────────
 // Newest first. One list feeds the sidebar card, the New pills, each component's latest
 // change, /changelog and changelog.md, so they never disagree. Versions have two levels:
 // x.y is a version (announced when it adds a component), x.y.z its patch releases.
-
-export type ChangeKind = 'new' | 'improved' | 'fixed' | 'removed'
 
 export type Change = {
   kind: ChangeKind
@@ -14937,9 +14952,59 @@ export type Release = {
   changes: Change[]
 }
 
-export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
-
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.1',
+    date: '2026-12-24',
+    title: t('All components have a page of their own, the menus go by kind, and a page loads only what it shows.', 'Tüm bileşenlerin kendi sayfası var, menüler türlere göre ve bir sayfa yalnız gösterdiğini yüklüyor.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'components',
+        text: t(
+          'Every component, live, under the name of its kind. They stood in the middle of the introduction, with the rest of its text below all of them; now they have a page, and each comes as you get near it.',
+          'Her bileşen, canlı ve türünün adı altında. Eskiden girişin ortasındaydılar, girişin metninin geri kalanı da hepsinin altında kalıyordu; artık kendi sayfaları var ve her biri sen yaklaştıkça geliyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The menu beside the docs, and the one on a phone, list the components by what they are for and open at the page you are on. Previous and next follow the same order.',
+          'Dokümanın yanındaki menü ve telefondaki menü, bileşenleri ne işe yaradıklarına göre sıralıyor ve bulunduğun sayfada açılıyor. Önceki ve sonraki de aynı sırayı izliyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'A page of the docs loads its own text, in its own language, and its own examples, no longer those of every component.',
+          'Bir doküman sayfası artık her bileşenin değil, yalnız kendi dilindeki kendi metnini ve kendi örneklerini yüklüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'ai',
+        text: t(
+          'The skill has a file for each component and a short index of them, so an agent reads only the ones it uses.',
+          'Skill\'de artık her bileşenin kendi dosyası ve hepsinin kısa bir dizini var; ajan yalnız kullandıklarını okuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A wide field or pane of glass near the edge of a phone no longer makes the page scroll sideways: what the glass draws around itself is not counted into the width of the page.',
+          'Telefonun kenarına yakın geniş bir alan ya da cam panel artık sayfayı yana kaydırmıyor: camın kendi çevresine çizdiği, sayfanın genişliğine sayılmıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: t(
+          'Under reduced motion the arrow of an Action Button now always stands apart at rest; now and then it began inside the button.',
+          'Azaltılmış harekette Action Button\'ın oku dururken artık hep ayrı duruyor; ara sıra butonun içinde başlıyordu.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.30.0',
     date: '2026-12-24',
@@ -19771,9 +19836,6 @@ export const RELEASES: Release[] = EVERY_RELEASE.flatMap((r) => {
 })
 
 export const LATEST = RELEASES[0]
-
-/** "1.3.2" → "1.3": the version people see. The third number is a patch release of it. */
-export const minorOf = (version: string) => version.split('.').slice(0, 2).join('.')
 
 /** The version the site shows (header, footer): the current line, without the patch. */
 export const VERSION = minorOf(LATEST.version)

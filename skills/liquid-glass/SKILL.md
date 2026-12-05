@@ -15,7 +15,7 @@ Writing a shader, restyling the glass or changing how a component moves is not t
 
 1. **Install, never re-implement.** Use the shadcn command below, or copy the files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components/liquid-glass byte for byte. Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
 2. **Do not edit files in `components/liquid-glass/`.** Customise only through documented props, `className` (`bg-*`, `text-*`, sizes, position) and the `--glass-tint` CSS variable.
-3. **Copy how the examples call a component, not what they say.** The code in `references/components.md` is the exact source of each live demo: keep its imports, props and composition. Its headings, labels, sample data and links are placeholders: write the user's own, and never carry a demo's URL into their app.
+3. **Copy how the examples call a component, not what they say.** The code in `references/components/<item>.md` is the exact source of each live demo: keep its imports, props and composition. Its headings, labels, sample data and links are placeholders: write the user's own, and never carry a demo's URL into their app.
 4. **Check the stack first.** React 19, Tailwind CSS v4 and an `@/` import alias to the source folder. The files already start with `"use client"`.
 
 ## Pick by the verb
@@ -299,7 +299,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassQuestionnaire` | `glass-questionnaire` | `questions` (`id`, `title`, `description`, `required`, `type`: `single` with `options` and `other`, `multiple`, `text`, `scale` with `min`, `max`, `minLabel`, `maxLabel`), `onComplete(answers)` (a Promise keeps it busy), `defaultAnswers`, `onAnswersChange`, `autoAdvance`, `summary`, `disabled`, `labels` |
 | `GlassTrace` | `glass-trace` | `steps` (`id`, `title`, `kind`: `think`, `search`, `read`, `tool`, or `icon`, `status`: `running`, `done`, `failed`, `duration` in ms, `detail`, `sources`), `running`, `duration`, `open` / `defaultOpen` / `onOpenChange`, `labels`; around an answer `GlassCitations` (`sources`: `title`, `url`, `site`, `icon`, `excerpt`) with `GlassCitation` (`n`, from 1) in the text and `GlassTraceSources` (`sources`, `max`) under it |
 
-Every prop, with its default, is in `references/components.md`. It is long, a page per component: find the one you need by its heading (`grep -n '^# Glass' references/components.md`; the controls are `# RangeSlider`, `# Switch`, `# Checkbox`, `# RadioGroup`, `# Progress`) and read that page only.
+Every prop, with its default, is in `references/components/<item>.md`, a file per component with the name of its item in the first table above (`references/components/date-picker.md`). Read the files of the components you use, not all of them.
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -520,5 +520,6 @@ Look for each of these in what you wrote.
 ## Reference
 
 - `references/layout.md` — building a whole screen: the rules above with their recipes, a toolbar done well and done badly, and an editor shell.
-- `references/components.md` — every component page: live example source (how to call each component; its copy is placeholder), props table. Long: read one page of it at a time, by its heading.
+- `references/components.md` — the components by kind, one line each, with the file of each.
+- `references/components/<item>.md` — one component: live example source (how to call it; its copy is placeholder), props table, accessibility.
 - Turkish docs: https://liquidglass.onemorethink.dev/tr/docs
