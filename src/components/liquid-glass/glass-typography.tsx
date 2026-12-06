@@ -95,7 +95,7 @@ export type GlassLinkProps = {
 // of yours (`components` would not do: React puts such a sheet before Tailwind's own, and whatever layer is
 // named first is the lowest). None of its selectors weighs anything (`:where`): the later rule wins. All of
 // it is in em, so it goes with whatever size the text has, and in the text's own colour; a link's is
-// `--glass-prose-link`, which `PROSE` sets.
+// `--glass-prose-link`, a task's box `--glass-prose-well` and `--glass-prose-rim`, which `PROSE` sets.
 
 /** What is not text, and keeps its own look. */
 const KEPT = '.glass-prose :is(.not-prose,[data-glass-host])'
@@ -107,6 +107,8 @@ const HEADS = ':is(h1,h2,h3,h4)'
 const CODE = ':is(code,kbd,samp)'
 /** Blocks with an edge of their own: they have more room round them. */
 const WIDE = ':is(figure,table,pre,.not-prose)'
+/** Checkbox's look at rest (CheckboxPlain's), on the browser's own box: what Markdown gives cannot be a component. */
+const CHECK = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M23 52 42 70 79 30"/></svg>')}")`
 const PROSE_CSS = `@layer properties,theme,base,components,utilities;@layer utilities.glass-prose{
 :where(.glass-prose){overflow-wrap:anywhere}
 :where(.glass-prose>*+*){margin-top:${step()}}
@@ -128,11 +130,12 @@ ${on('ul ul')}{list-style-type:circle}
 ${on('ol')}{list-style-type:decimal}
 ${on('ol ol')}{list-style-type:lower-alpha}
 ${on('.contains-task-list')}{list-style-type:none;padding-inline-start:0}
-${on('li>input[type=checkbox]:first-child', 'li>p:first-child>input[type=checkbox]:first-child')}{margin-inline-end:.5em;accent-color:#0088ff}
-${on('blockquote')},:where(.glass-quote){border-inline-start:3px solid ${faint(25)};padding-inline-start:.9em}
+${on('li>input[type=checkbox]:first-child', 'li>p:first-child>input[type=checkbox]:first-child')}{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:1.25em;height:1.25em;margin:0;margin-inline-end:.5em;border:0;border-radius:.35em;vertical-align:-.25em;background:var(--glass-prose-well) center/100% no-repeat;box-shadow:var(--glass-prose-rim);print-color-adjust:exact}
+${on('li>input[type=checkbox]:first-child:checked', 'li>p:first-child>input[type=checkbox]:first-child:checked')}{background-color:#3291ff;background-image:${CHECK}}
+${on('blockquote')},:where(.glass-quote){border-inline-start:3px solid ${faint(15)};padding-inline-start:.9em}
 ${on(CODE)},:where(.glass-code){border-radius:.35em;background:${faint(10)};-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.1em .35em;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.9em}
 ${on('a')}{color:var(--glass-prose-link);padding-block:2px;text-decoration:underline ${faint(40)};text-underline-offset:2px}
-${on('pre')}{overflow-x:auto;border-radius:14px;background:${faint(6)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
+${on('pre')}{overflow-x:auto;border-radius:14px;background:${faint(5)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
 ${on(`pre ${CODE}`)}{border-radius:0;background:none;padding:0;font-size:1em}
 ${on('hr')}{height:1px;border:0;background:${faint(15)};margin-block:${step(2)}}
 :where(.glass-prose>hr+*){margin-top:0}
@@ -148,7 +151,7 @@ ${on(':is(th,td):last-child')}{padding-inline-end:0}
 ${on(':is(tbody,tfoot):last-child>tr:last-child>*')}{border-bottom:0}
 ${on(':is(sup,sub)')}{font-size:.75em;line-height:0}
 ${on('[data-footnotes]')}{border-top:1px solid ${faint(15)};margin-top:${step(2.5)};padding-top:${step()};font-size:.875em;line-height:1.6}
-${on('[data-footnotes] :target')}{border-radius:.35em;background:${faint(8)}}
+${on('[data-footnotes] :target')}{border-radius:.35em;background:${faint(10)}}
 ${on('sup>a', '[data-footnote-backref]')}{text-decoration:none;padding:.6em .7em;margin-inline:-.5em}
 }`
 
@@ -163,7 +166,7 @@ export function ProseStyles() {
 
 /** What wears it: on the element around plain HTML, with `ProseStyles` beside it. (GlassRichText and its editor too.) */
 export const PROSE =
-  'glass-prose [--glass-prose-link:var(--color-blue-700)] dark:[--glass-prose-link:var(--color-blue-400)] group-data-[glass-tone=dark]/glass:[--glass-prose-link:var(--color-blue-400)] group-data-[glass-tone=light]/glass:[--glass-prose-link:var(--color-blue-700)]'
+  'glass-prose [--glass-prose-link:var(--color-blue-700)] dark:[--glass-prose-link:var(--color-blue-400)] group-data-[glass-tone=dark]/glass:[--glass-prose-link:var(--color-blue-400)] group-data-[glass-tone=light]/glass:[--glass-prose-link:var(--color-blue-700)] [--glass-prose-well:#cdcdd2] dark:[--glass-prose-well:#1f2023] group-data-[glass-tone=dark]/glass:[--glass-prose-well:#1f2023] group-data-[glass-tone=light]/glass:[--glass-prose-well:#cdcdd2] [--glass-prose-rim:inset_0_1px_1px_rgb(0_0_0/0.2),inset_0_4px_4px_rgb(0_20_60/0.07),0_1px_2px_rgb(0_0_0/0.05)] dark:[--glass-prose-rim:inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_4px_4px_rgb(0_20_60/0.12)] group-data-[glass-tone=dark]/glass:[--glass-prose-rim:inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_4px_4px_rgb(0_20_60/0.12)] group-data-[glass-tone=light]/glass:[--glass-prose-rim:inset_0_1px_1px_rgb(0_0_0/0.2),inset_0_4px_4px_rgb(0_20_60/0.07),0_1px_2px_rgb(0_0_0/0.05)]'
 
 /** For a page to read the step is wider than in a comment, and a line has the room its length asks for. */
 const PROSE_SIZE: Record<GlassProseSize, string> = {
@@ -260,6 +263,7 @@ const PEN: Record<'yellow' | GlassTone, string> = {
   red: '[--pen:#ff383c33] dark:[--pen:#ff424559]',
 }
 /** How long the pen takes (ms): so much, and more for every letter, up to the last. */
+// kit-ok: the pen is this motion.
 const STROKE = { least: 350, letter: 14, most: 1200 }
 
 /** Words gone over with a highlighter: one stroke, from line to line, when they come into view. */
