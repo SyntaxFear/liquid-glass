@@ -214,7 +214,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
               <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
                 <span className={STUCK_GROUND} />
               </span>
-              <span className={`block ${GROUP_LABEL} ${NAME[size]}`}>{run.group}</span>
+              <span className={`block ${GROUP_LABEL} opacity-70! ${NAME[size]}`}>{run.group}</span>
             </ListboxGroupLabel>
             {run.options.map(row)}
           </ListboxGroup>
