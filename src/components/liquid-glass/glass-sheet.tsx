@@ -193,7 +193,8 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            className={`group/glass relative ${PLACE[axis]} ${EDGE[side]} ${PANE_LAYOUT} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            // (Under reduced motion it fades where it stands: UI SDK has it at the edge again at once, and it is seen until it is gone. No `!` on the opacity, or it would not fade.)
+            className={`group/glass relative motion-reduce:data-[closed]:translate-none! motion-reduce:data-[closed]:opacity-0 ${PLACE[axis]} ${EDGE[side]} ${PANE_LAYOUT} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}
