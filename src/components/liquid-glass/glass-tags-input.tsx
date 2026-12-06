@@ -156,10 +156,10 @@ export function GlassTagsInput({
   const nod = (tag: string) => {
     const chip = lines.current?.querySelectorAll<HTMLElement>('[data-glass-chip]:not([inert])')[values.indexOf(tag)]
     if (!chip) return
-    // kit-ok: a sign that must be seen, not a change of state
+    // A sign that must be seen, not a change of state
     chip.animate({ backgroundColor: ['#1e6ef4', '#1e6ef4', ''] }, { duration: 600, easing: 'ease-out' })
     // (On its words themselves: the colour of the chip follows the glass by an `!important`, which no animation passes.)
-    // kit-ok: a sign that must be seen, not a change of state
+    // A sign that must be seen, not a change of state
     for (const part of chip.children) part.animate({ color: ['#fff', '#fff', ''] }, { duration: 600, easing: 'ease-out' })
     if (!still()) chip.animate({ translate: ['0 0', '0 4px', '0 0'] }, SLIDE)
   }
