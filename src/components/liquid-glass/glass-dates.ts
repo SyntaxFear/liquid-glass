@@ -9,7 +9,7 @@
 // it is, the number of a week, and the two halves of a day with a time.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { addDays, daysBetween, startOfWeek, todayDate } from '@ui-sdk/react/date'
+import { addDays, daysBetween, startOfWeek, todayDate, weekdayNames } from '@ui-sdk/react/date'
 import { useSyncExternalStore } from 'react'
 
 const onPageLang = (change: () => void) => {
@@ -45,7 +45,10 @@ export function weekNumber(date: string): number {
   return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1
 }
 
+/** How the names of the days stand over their columns: short, or by their letter where the short ones are whole words (Arabic, Persian, Thai). A column holds six letters. */
+export const weekdaysOf = (locale: string) => (weekdayNames(locale, 'short', 0).some((name) => name.length > 6) ? ('narrow' as const) : ('short' as const))
+
 /** The day of "2026-10-16T09:00". */
 export const dayOf = (value: string | null | undefined) => value?.slice(0, 10) || null
-/** Its time, "09:00". */
-export const timeOf = (value: string | null | undefined) => value?.slice(11) || null
+/** Its time, "09:00" (without the seconds, if it has them). */
+export const timeOf = (value: string | null | undefined) => value?.slice(11, 16) || null
