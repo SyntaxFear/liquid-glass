@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { EASE, FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -249,6 +249,7 @@ const useWord = () => {
 export function GlassNavigationMenuTrigger({ children, className = '', ...rest }: GlassNavigationMenuTriggerProps) {
   const { closeSheet } = useNavbar()
   const { popup } = useContext(ItemContext)
+  const size = useContext(BarContext)
   const word = useWord()
   // In the sheet its links are in sight, under its name; those of a word that is off are not there either.
   if (closeSheet) return <p data-off={rest.disabled ? '' : undefined} className={`px-4 pt-4 pb-1 text-[13px] leading-5 font-medium ${rest.disabled ? 'opacity-40' : QUIET_ON_GLASS}`}>{children}</p>
@@ -259,7 +260,7 @@ export function GlassNavigationMenuTrigger({ children, className = '', ...rest }
         {popup && <GlassPopupAnchor popup={popup} bare />}
       </span>
       {children}
-      <Glyph name="chevron-down" className={`-me-1 size-3.5! opacity-60 transition-[rotate] ${EASE} group-data-[open]/open:rotate-180`} />
+      <Glyph name="chevron-down" className={`-me-1 ${size === 'sm' ? 'size-3.5!' : 'size-4!'} opacity-60 ${TURNS} group-data-[open]/open:rotate-180`} />
     </NavigationMenuTrigger>
   )
 }

@@ -199,7 +199,7 @@ const numbersOf = ({ min = 1, max = 5 }: { min?: number; max?: number }) => Arra
 
 /** A choice on the pane: a soft capsule as tall as a finger needs, 14 px in from its edge, as Dialog's buttons are. */
 const ROW =
-  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/10 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/15 has-[[data-checked]]:bg-[#0088ff]/15 dark:has-[[data-checked]]:bg-[#0091ff]/25 group-data-[glass-tone=light]/glass:has-[[data-checked]]:bg-[#0088ff]/15 group-data-[glass-tone=dark]/glass:has-[[data-checked]]:bg-[#0091ff]/25 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/10 has-[[role]:disabled]:opacity-40 has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
+  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/5 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/10 has-[[data-checked]]:bg-[#0088ff]/15 dark:has-[[data-checked]]:bg-[#0091ff]/25 group-data-[glass-tone=light]/glass:has-[[data-checked]]:bg-[#0088ff]/15 group-data-[glass-tone=dark]/glass:has-[[data-checked]]:bg-[#0091ff]/25 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/5 has-[[role]:disabled]:opacity-40 has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
 /** Radio Group's and Checkbox's `md`. */
 const WELL = { width: 22, height: 22 }
 
@@ -261,7 +261,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
               onPointerDown={() => (byHand.current = true)}
               onKeyDown={() => (byHand.current = false)}
               onClick={() => byHand.current && onPress()}
-              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color] duration-150 disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/10 hover:bg-current/15'}`}
+              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color] duration-150 disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/5 hover:bg-current/10'}`}
             >
               {n}
             </Radio>

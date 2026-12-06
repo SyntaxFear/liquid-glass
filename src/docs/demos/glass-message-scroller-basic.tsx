@@ -47,8 +47,8 @@ export default function Demo() {
   const avatar = (name: string) => <GlassAvatar name={name} aria-hidden />
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      {/* kit-ok: a page, with a button of glass over it: flat, and no panel */}
-      <GlassMessageScroller aria-label="Trip to Svaneti" onReachStart={from ? load : undefined} className="h-96 rounded-[24px] border border-black/8 bg-neutral-100 dark:border-white/8 dark:bg-neutral-900">
+      {/* kit-ok: a page, with a button of glass over it: flat, and no panel (grey, or their white bubbles would be lines alone) */}
+      <GlassMessageScroller aria-label="Trip to Svaneti" onReachStart={from ? load : undefined} className="h-96 rounded-[20px] border border-black/10 bg-neutral-100 dark:border-white/12 dark:bg-[#1c1d20]">
         {messages.map(({ id, day, ...message }, i) => (
           <Fragment key={id}>
             {day !== messages[i - 1]?.day && <GlassMarker sticky>{day}</GlassMarker>}
