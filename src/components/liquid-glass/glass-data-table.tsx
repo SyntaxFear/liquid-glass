@@ -380,7 +380,7 @@ function DataRow<Row>({ row, id, columns, selectable, selected, detail, open, cu
                     onClick={() => act.open(id)}
                     className="-mx-1.5 focus-visible:-outline-offset-2!"
                   >
-                    <Glyph name="chevron-down" strokeWidth={2.4} className={`size-3.5 transition-[rotate] duration-200 ease-out motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+                    <Glyph name="chevron-down" strokeWidth={2.4} className={`size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
                   </GlassSoftButton>
                 )}
                 <span id={`${own}n`} className={`min-w-0 flex-1 ${cut ? 'truncate' : ''} ${column.align === 'end' ? 'text-end tabular-nums' : ''}`}>
@@ -480,7 +480,8 @@ function Edge({ label, className, width, least, begin, move, end, reset }: { lab
       onPointerCancel={() => drop(false)}
       onDoubleClick={reset}
       onKeyDown={key}
-      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 hover:after:bg-[#3291FF] focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 active:after:bg-[#3291FF] pointer-coarse:w-6 ${className}`}
+      // kit-ok: under the hand it is Resizable Panels' line, 30%; blue is the focus alone
+      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 hover:after:bg-current/30 focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 active:after:bg-current/30 pointer-coarse:w-6 ${className}`}
     />
   )
 }
