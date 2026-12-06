@@ -437,6 +437,20 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-tree-view.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'file-upload',
+    title: 'GlassFileUpload',
+    description: 'Drop: a well of frosted glass that swells and leans after a file carried over it; the files stand under it as rows with progress, retry, cancel and remove. Also as a button alone or a round picture (GlassFileThumb, GlassFileName, GlassAlert, GlassButton and Progress included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-file-upload.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'image-cropper',
+    title: 'GlassImageCropper',
+    description: 'Crop: a picture moved, zoomed, turned and mirrored under a frame of clear glass; what is in the frame comes out as a file (GlassButtonGroup, Slider, GlassSpinner and GlassEmptyState included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-image-cropper.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2897,6 +2911,8 @@ const [volume, setVolume] = useState(60)
           { name: 'onChange', type: '(value: number) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: t('The range and its step.', 'Aralık ve adımı.') },
           { name: 'label', type: 'string', default: "'Volume'", description: t('Label above the track; an empty string hides it.', 'Rayın üstündeki etiket; boş dize gizler.') },
+          { name: 'ariaLabel', type: 'string', description: t('Its name for a screen reader where none is shown (`label=""`).', 'Görünen bir etiket yoksa (`label=""`) ekran okuyucu için adı.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.', 'Oynatılamaz ve soluktur. Kapalı bir Field ya da fieldset de bunu yapar.') },
           { name: 'name', type: 'string', description: t('Submits the value under this name with the form around it.', 'Değeri, çevresindeki formla bu adla gönderir.') },
           { name: 'showValue', type: 'boolean', default: 'true', description: t('Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.', 'Değeri etiketin yanında gösterir. Basamakları yeni değere tambur üzerinde, değerin gittiği yöne dönerek geçer (GlassCounter, `glass-counter.tsx`).') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 8, 12, 18 or 26 px; the glass scales with it.', 'Ray yüksekliği 8, 12, 18 ya da 26 px; cam onunla ölçeklenir.') },
@@ -4498,6 +4514,7 @@ const [folder, setFolder] = useState<string | null>('inbox')
       {
         type: 'props',
         rows: [
+          { name: 'backdrop', type: 'string', description: t('On `GlassButtonGroup`, clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own. Default: the page.', '`GlassButtonGroup` üzerinde, berrak cam: kendi zeminindeki bir grup için, içeriğini büktüğü atanın CSS seçicisi. Varsayılan: sayfa.') },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButtonGroup` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height of a horizontal group: 32, 40 or 48 px. The items follow.', 'Yatay grubun yüksekliği: 32, 40 ya da 48 px. Öğeler buna uyar.') },
@@ -5576,6 +5593,270 @@ import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
           t('A native `<textarea>`: editing, selection, spell checking and the form behave as they always do. Name it with a Field\'s label or `aria-label`.', 'Yerel bir `<textarea>`: düzenleme, seçim, yazım denetimi ve form her zamanki gibi çalışır. Ona bir Field etiketiyle ya da `aria-label` ile ad ver.'),
           t('A failed check marks it `aria-invalid`, describes it with the message and moves the focus to it.', 'Başarısız bir kontrol onu `aria-invalid` olarak işaretler, mesajla açıklar ve odağı ona taşır.'),
           t('With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa cam yeni yüksekliğini hemen alır ve alan sallanmaz; WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'file-upload',
+    group: 'components',
+    title: t('File Upload', 'File Upload'),
+    name: 'GlassFileUpload',
+    description: t(
+      'A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows, each on its way by itself.',
+      'Dosyalar için buzlu camdan bir kuyu. Üstüne bir dosya getirdiğinde cam şişer ve işaretçiye doğru eğilir; bıraktığında dosyalar altında satır satır durur, her biri kendi yolunda.',
+    ),
+    verb: t('Drop', 'Bırak'),
+    signature: t('Glass that comes to meet the file: it swells, leans after it, and its dashed line runs until you let go.', 'Dosyayı karşılayan cam: şişer, ona doğru eğilir ve sen bırakana kadar kesik çizgisi akar.'),
+    hero: 'glass-file-upload-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Files that go with something: papers for a booking, receipts, pictures of a flat.', 'Bir şeyle birlikte giden dosyalar: bir rezervasyonun belgeleri, fişler, bir dairenin fotoğrafları.'),
+          t('One picture of a person or a team (`variant="avatar"`).', 'Bir kişinin ya da ekibin tek resmi (`variant="avatar"`).'),
+          t('A place with no room for a well: a button and its rows (`variant="button"`).', 'Kuyuya yer olmayan bir yer: bir buton ve satırları (`variant="button"`).'),
+        ],
+        avoid: [
+          t('Choosing the part of a picture that shows: use Image Cropper, after this.', 'Bir resmin görünecek kısmını seçmek: bunun ardından Image Cropper kullan.'),
+          t('Files that belong to a message: use Attachment.', 'Bir mesaja ait dosyalar: Attachment kullan.'),
+          t('One long task with nothing to choose: use Progress.', 'Seçilecek bir şeyi olmayan tek uzun iş: Progress kullan.'),
+        ],
+      },
+      { type: 'install', item: 'file-upload' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the picker, drops and pastes, the checks, the native input a form reads, the keys of the list and what a screen reader is told) comes from UI SDK\'s File Input, so File Upload needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (seçici, bırakma ve yapıştırma, denetimler, formun okuduğu yerel input, listenin tuşları ve ekran okuyucuya söylenenler) UI SDK\'nın File Input\'undan gelir; bu yüzden File Upload `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
+
+const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgress: (share: number) => void }) =>
+  new Promise<string>((done, fail) => {
+    const request = new XMLHttpRequest()
+    request.upload.onprogress = (event) => onProgress(event.loaded / event.total)
+    request.onload = () => (request.status < 300 ? done(request.responseText) : fail('The server did not take it'))
+    request.onerror = () => fail('The connection was lost')
+    signal.addEventListener('abort', () => request.abort())
+    request.open('POST', '/files')
+    request.send(file)
+  })
+
+<GlassFileUpload
+  multiple
+  accept="image/*,.pdf"
+  maxSize={10_000_000}
+  hint="Pictures and PDF, up to 10 MB"
+  upload={send}
+  onUploaded={(id, file) => add(id)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Three files are sent at a time and the rest wait. × stops one that is on its way (`signal`) or takes one away, and a file that failed has Retry; a string that `upload` rejects with is what its row says. Taking the whole of it off the page stops what is left. A file that does not go in is named under the well with the reason. The glass is Input\'s, so a well and a field stand in one form as one material.',
+          'Aynı anda üç dosya gönderilir, kalanlar bekler. ×, yoldaki dosyayı durdurur (`signal`) ya da dosyayı kaldırır; başarısız olan dosyada Retry vardır ve `upload` bir metinle reddederse satırda o yazar. Bileşen sayfadan kalkınca geri kalanlar da durur. Alınmayan dosyanın adı, nedeniyle birlikte kuyunun altında yazar. Cam Input\'unkidir; kuyu ile alan bir formda tek bir malzeme olarak durur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-file-upload-form', title: t('In a form', 'Bir formda') },
+      {
+        type: 'p',
+        text: t(
+          'Without `upload` the files go with the form, as a file input\'s do: under `name`, or the name of the Field around it. `required`, the Field\'s label and its errors work as with any field. Give it one or the other: with both, each file is sent twice.',
+          '`upload` yoksa dosyalar, bir dosya input\'unda olduğu gibi formla gider: `name` ile ya da çevresindeki Field\'ın adıyla. `required`, Field\'ın etiketi ve hataları her alandaki gibi çalışır. İkisinden birini ver: ikisi birden verilirse her dosya iki kez gönderilir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-file-upload-avatar', title: t('One picture', 'Tek resim') },
+      {
+        type: 'p',
+        text: t(
+          '`src` is the picture there is now. A new one stands in its place at once, and the rim of the glass fills while it is sent. To have the part of it chosen first, open an Image Cropper from `onValueChange`: its page shows how.',
+          '`src` şu anki resimdir. Yenisi hemen yerine geçer ve gönderilirken camın kenarı dolar. Önce hangi kısmının görüneceğini seçtirmek için `onValueChange` içinden bir Image Cropper aç: nasıl yapıldığı onun sayfasında.',
+        ),
+      },
+      { type: 'demo', id: 'glass-file-upload-button', title: t('A button alone', 'Yalnızca bir buton') },
+      {
+        type: 'p',
+        text: t(
+          '`list={false}` leaves the rows out, for a list of your own. Its parts are in `glass-file.tsx`, and they take a File or what your server knows of one:',
+          '`list={false}` satırları kaldırır; listeyi kendin yaparsın. Parçaları `glass-file.tsx` içindedir ve bir File ya da sunucunun dosya hakkında bildiklerini alır:',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'files.tsx',
+        code: `import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liquid-glass/glass-file'
+
+<li className="flex items-center gap-3">
+  <GlassFileThumb file={{ name: ticket.name }} src={ticket.picture} />
+  <div className="min-w-0">
+    <GlassFileName name={ticket.name} />
+    <span>{formatFileSize(ticket.size)}</span>
+  </div>
+</li>`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'upload', type: '(file: File, { signal, onProgress }) => Promise<Result>', description: t('Sends one file. Tell `onProgress` how far it is (0 to 1), stop when `signal` aborts, and settle when the file is there. A string it rejects with is the row\'s message.', 'Bir dosyayı gönderir. `onProgress`\'e ne kadar ilerlediğini söyle (0 ile 1 arası), `signal` iptal edince dur ve dosya ulaşınca sonuçlan. Bir metinle reddederse satırın mesajı o olur.') },
+          { name: 'onUploaded', type: '(result: Result, file: File) => void', description: t('Runs with what `upload` returned, once a file is there.', 'Bir dosya ulaşınca `upload`\'ın döndürdüğüyle çalışır.') },
+          { name: 'accept', type: 'string | string[]', description: t('What goes in, as the native attribute: `image/*`, `.pdf`. An `avatar` takes pictures by default.', 'Neyin alınacağı, yerel öznitelikteki gibi: `image/*`, `.pdf`. `avatar` varsayılan olarak resim alır.') },
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('More than one file. Without it a new one takes the place of the last.', 'Birden çok dosya. Verilmezse yeni gelen öncekinin yerini alır.') },
+          { name: 'maxFiles', type: 'number', description: t('How many in all.', 'Toplamda kaç tane.') },
+          { name: 'minSize / maxSize', type: 'number', description: t('The smallest and the largest file, in bytes.', 'En küçük ve en büyük dosya, bayt olarak.') },
+          { name: 'validate', type: '(file: File) => string | null', description: t('A check of your own: what it returns is the reason the file is left out.', 'Kendi denetimin: döndürdüğü metin, dosyanın alınmama nedenidir.') },
+          { name: 'value / defaultValue / onValueChange', type: 'File[]', description: t('The files, when they are yours to keep, or the first ones; and the change, with what came and what went (`details.added`, `details.removed`).', 'Sen tutuyorsan dosyalar ya da baştakiler; ve değişiklik, gelen ve gidenlerle birlikte (`details.added`, `details.removed`).') },
+          { name: 'name', type: 'string', description: t('The form sends the files under this name.', 'Form dosyaları bu adla gönderir.') },
+          { name: 'variant', type: '\'well\' | \'button\' | \'avatar\'', default: '\'well\'', description: t('A well, a Button alone, or a round well for one picture.', 'Bir kuyu, yalnızca bir Button ya da tek resim için yuvarlak bir kuyu.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128.', '64 px (tek satır), 160 ya da 224\'lük bir kuyu; 32, 40 ya da 48\'lik bir buton; 64, 96 ya da 128\'lik bir resim.') },
+          { name: 'children', type: 'ReactNode', default: '\'Drop files here, or choose them\'', description: t('What it says; `Choose files` where there is no mouse to drop with. On an `avatar` only a screen reader says it.', 'Üstünde yazan; bırakacak bir fare yoksa `Choose files`. `avatar`\'da onu yalnızca ekran okuyucu söyler.') },
+          { name: 'hint', type: 'ReactNode', description: t('A quiet line under it: what may go in.', 'Altında sakin bir satır: neyin alınacağı.') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon of yours in place of the arrow, or of the camera.', 'Okun ya da kameranın yerine kendi ikonun.') },
+          { name: 'src', type: 'string', description: t('`avatar`: the picture there is now.', '`avatar`: şu anki resim.') },
+          { name: 'list', type: 'boolean', default: 'true', description: t('Show the files as rows.', 'Dosyaları satır satır göster.') },
+          { name: 'dropTarget', type: '\'element\' | \'document\'', default: '\'element\'', description: t('Where drops are taken: on the component, or anywhere on the page.', 'Bırakılanların nerede alındığı: bileşenin üstünde ya da sayfanın her yerinde.') },
+          { name: 'pasteTarget', type: '\'document\' | string | Element', description: t('Where else pastes are taken; while the focus is in it they always are.', 'Yapıştırılanların başka nerede alındığı; odak içindeyken hep alınır.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake as Input does when a required file is missing or one cannot go in.', 'Gerekli bir dosya eksikse ya da biri alınamıyorsa Input gibi sallanır.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'locale', type: 'string', description: t('The language of sizes and percentages. Default: the browser\'s.', 'Boyutların ve yüzdelerin dili. Varsayılan: tarayıcınınki.') },
+          { name: 'dropLabel / refuseLabel', type: 'string', default: '\'Let go to add\' / \'This cannot go here\'', description: t('What the well says while files are over it.', 'Dosyalar üstündeyken kuyuda yazan.') },
+          { name: 'rejectLabel', type: '(file: File, reason: string) => string', description: t('Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned.', 'Bir dosyanın neden alınmadığı, senin sözcüklerinle. `reason`: `file-type`, `file-too-large`, `file-too-small`, `too-many-files` ya da `validate`\'in döndürdüğü.') },
+          { name: 'rejectedLabel / closeLabel', type: '(count: number) => string / string', default: '\'3 files were left out\' / \'Close\'', description: t('The heading over several of those, and the button that closes them.', 'Bunlardan birkaçının üstündeki başlık ve onları kapatan buton.') },
+          { name: 'waitingLabel / uploadingLabel / uploadedLabel / failedLabel', type: 'string', default: '\'Waiting\' / \'Uploading\' / \'Uploaded\' / \'Could not be uploaded\'', description: t('How a file stands, on its row and for a screen reader.', 'Dosyanın durumu, satırında ve ekran okuyucu için.') },
+          { name: 'retryLabel / cancelLabel / removeLabel', type: 'string', default: '\'Retry\' / \'Cancel\' / \'Remove\'', description: t('A row\'s buttons. A screen reader says the file\'s name after them.', 'Satırın butonları. Ekran okuyucu ardından dosyanın adını söyler.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width (24rem by default).', 'Tamamının üzerinde: genişliği (varsayılan 24rem).') },
+          { name: 'wellClassName', type: 'string', description: t('On the glass: its height (`h-64`) and its corners (`rounded-*`).', 'Camın üzerinde: yüksekliği (`h-64`) ve köşeleri (`rounded-*`).') },
+          { name: '…', type: 'UI SDK File Input', description: t('`required`, `disabled`, `directory`, `capture`, `form`, `onReject`, `announcement`, `controller`…', '`required`, `disabled`, `directory`, `capture`, `form`, `onReject`, `announcement`, `controller`…') },
+          { name: 'GlassFileThumb file / src', type: '{ name, type? } / string', description: t('The picture that a file is, or the mark of its kind in the kind\'s colour. `src` is a picture from your server. Its size is a class (`size-16`; 40 px by default).', 'Dosya bir resimse kendisi, değilse türünün işareti, türün renginde. `src` sunucundaki bir resimdir. Boyutu bir sınıftır (`size-16`; varsayılan 40 px).') },
+          { name: 'GlassFileName name', type: 'string', description: t('A name on one line, cut in its middle where there is no room, so its ending always shows.', 'Tek satırda bir ad; yer yoksa ortasından kesilir, böylece uzantısı hep görünür.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The whole well is one button: Tab reaches it, Enter and Space open the picker. Dropping is never the only way in.', 'Kuyunun tamamı tek bir butondur: Tab ile ulaşılır, Enter ve Boşluk seçiciyi açar. Sürükleyip bırakmak hiçbir zaman tek yol değildir.'),
+          t('The rows are a list with one tab stop: the arrow keys, Home and End move along it, Delete or Backspace takes a file away, and Tab goes on to that row\'s buttons. When a row goes, the focus is on the next one.', 'Satırlar tek bir sekme durağı olan bir listedir: ok tuşları, Home ve End içinde gezinir, Delete ya da Backspace dosyayı kaldırır, Tab o satırın butonlarına geçer. Bir satır gidince odak sonrakindedir.'),
+          t('A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.', 'Ekran okuyucu kaç dosyanın geldiğini, kaçının neden alınmadığını ve her birinin ne zaman ulaştığını ya da başarısız olduğunu söyler. Her çubuk, dosyasının adını taşıyan bir `progressbar`\'dır.'),
+          t('With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.', 'Hareketi azalt açıksa cam yerinde kalır ve satırlar solarak gelir; WebGL2 yoksa düz, buzlu bir kuyudur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'image-cropper',
+    group: 'components',
+    title: t('Image Cropper', 'Image Cropper'),
+    name: 'GlassImageCropper',
+    description: t(
+      'A picture moved and zoomed under a frame of clear glass. What lies outside the frame goes dark and out of focus; what lies in it is the file you get.',
+      'Berrak camdan bir çerçevenin altında kaydırılan ve yakınlaştırılan bir resim. Çerçevenin dışında kalan kararır ve bulanıklaşır; içinde kalan, alacağın dosyadır.',
+    ),
+    verb: t('Crop', 'Kırp'),
+    signature: t('A rim of glass that bends the picture passing under it; pulled past its edge, the picture gives and comes back.', 'Altından geçen resmi büken camdan bir kenar; kenarını aşacak kadar çekilen resim esner ve geri gelir.'),
+    hero: 'glass-image-cropper-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A picture that has to fit a place: an avatar, a cover, a card.', 'Bir yere sığması gereken resim: bir avatar, bir kapak, bir kart.'),
+          t('Straight after File Upload, before the picture is sent.', 'File Upload\'ın hemen ardından, resim gönderilmeden önce.'),
+        ],
+        avoid: [
+          t('Taking the file into the page: use File Upload.', 'Dosyayı sayfaya almak: File Upload kullan.'),
+          t('Looking at a picture closely: use Lightbox.', 'Bir resme yakından bakmak: Lightbox kullan.'),
+        ],
+      },
+      { type: 'install', item: 'image-cropper' },
+      {
+        type: 'note',
+        text: t(
+          'The state (the crop, in the picture\'s own pixels), the keys and the ARIA come from UI SDK\'s Image Cropper, so Image Cropper needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta, this part of it is marked experimental, and its API may still change.',
+          'Durum (resmin kendi pikselleriyle kırpma), tuşlar ve ARIA UI SDK\'nın Image Cropper\'ından gelir; bu yüzden Image Cropper `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında, bu parçası deneysel olarak işaretli ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
+
+const cropper = useRef<GlassImageCropperHandle>(null)
+
+<GlassImageCropper ref={cropper} src={file} alt="Your picture" aspect={1} shape="round" />
+<GlassButton
+  onClick={async () => {
+    const picture = await cropper.current?.getCropped({ type: 'image/webp', quality: 0.9, width: 512 })
+    if (picture) await send(picture)
+  }}
+>
+  Save
+</GlassButton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Drag the picture, zoom it with the wheel, two fingers or the slider, and turn or mirror it with the two buttons. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.',
+          'Resmi sürükle, tekerlekle, iki parmakla ya da kaydırıcıyla yakınlaştır, iki butonla döndür ya da aynala. Kenarını aşınca seni giderek daha az, en çok yarım çerçeve kadar izler ve bırakınca geri gelir; çerçeve hiçbir zaman boş kalmaz. Bir şey hareket ederken üçte birlik bir ızgara görünür. `src`, File Upload\'ın verdiği bir File ya da bir adrestir; başka bir siteden gelen resim okunmasına izin vermelidir (CORS), yoksa hiçbir tarayıcı kesilmesine izin vermez.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-image-cropper-aspects', title: t('The frame\'s shape', 'Çerçevenin biçimi') },
+      {
+        type: 'p',
+        text: t(
+          '`aspect` is the frame\'s width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.',
+          '`aspect`, çerçevenin genişliğinin yüksekliğine oranıdır. `free` ile kenarları ve köşeleri çekilebilir; bırakınca çerçeve, içinde resmin aynı kısmıyla sahneyi yeniden doldurur. `getCropped` istediğin genişlikte ayrı bir dosya yazar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-image-cropper-dialog', title: t('An avatar, in a Dialog', 'Dialog içinde bir avatar') },
+      {
+        type: 'p',
+        text: t(
+          'File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane.',
+          'File Upload resmi verir, Dialog onunla açılır ve Save, dosya yazılana kadar dialog\'u açık tutar. Kaydırıcı ve butonlar sahnede, resmin üstünde durur; böylece panelin camının üstünde camdan bir şey olmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'src', type: 'string | Blob', description: t('The picture: a File, a Blob or an address.', 'Resim: bir File, bir Blob ya da bir adres.') },
+          { name: 'alt', type: 'string', description: t('What it shows, for a screen reader.', 'Ne gösterdiği, ekran okuyucu için.') },
+          { name: 'aspect', type: 'number | \'free\'', default: '\'free\'', description: t('The frame\'s width over its height (`1`, `4 / 3`, `16 / 9`), or `free`. A round one is always 1.', 'Çerçevenin genişliğinin yüksekliğine oranı (`1`, `4 / 3`, `16 / 9`) ya da `free`. Yuvarlak olan hep 1\'dir.') },
+          { name: 'shape', type: '\'rect\' | \'round\'', default: '\'rect\'', description: t('`round` for an avatar.', 'Avatar için `round`.') },
+          { name: 'ref getCropped', type: '({ type?, quality?, width? }) => Promise<File>', description: t('What is in the frame, as a file: `type` is `image/png` by default, `width` as many pixels as the picture has there. A round one is clear at its corners, except as a JPEG, which keeps the square.', 'Çerçevenin içindeki, bir dosya olarak: `type` varsayılan `image/png`, `width` ise resmin orada sahip olduğu piksel sayısıdır. Yuvarlak olanın köşeleri saydamdır; JPEG ise kareyi korur.') },
+          { name: 'crop / defaultCrop', type: '{ x, y, width, height, rotation?, flipX?, flipY? }', description: t('The crop in the picture\'s own pixels, when it is yours to keep, or the one it starts with. Default: as much of the picture as the frame can hold.', 'Resmin kendi pikselleriyle kırpma; sen tutuyorsan ya da başladığı. Varsayılan: çerçevenin alabildiği kadarı.') },
+          { name: 'onCropChange', type: '(crop, details) => void', description: t('Runs with the crop on every step it changes by, and once the picture is there.', 'Kırpma her değiştiğinde ve resim geldiğinde çalışır.') },
+          { name: 'maxZoom', type: 'number', default: '4', description: t('How far it zooms in: 1 is the most of the picture that the frame can hold.', 'Ne kadar yakınlaştığı: 1, çerçevenin resimden alabildiği en büyük kısımdır.') },
+          { name: 'minWidth', type: 'number', default: '1', description: t('The fewest pixels of the picture that may fill the frame\'s width, so a small one is not blown up.', 'Çerçevenin genişliğini doldurabilecek en az piksel; küçük bir resim fazla büyütülmez.') },
+          { name: 'controls', type: 'boolean', default: 'true', description: t('The slider and the two buttons at the foot of the stage.', 'Sahnenin altındaki kaydırıcı ve iki buton.') },
+          { name: 'controller', type: 'ImageCropperController', description: t('From `createImageCropperController()`: `rotate`, `flip`, `setZoom`, `setCrop` and `getCrop` from anywhere, for controls of your own.', '`createImageCropperController()` ile: her yerden `rotate`, `flip`, `setZoom`, `setCrop` ve `getCrop`; kendi kontrollerin için.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be changed.', 'Hiçbir şey değiştirilemez.') },
+          { name: 'cropLabel / zoomLabel / rotateLabel / flipLabel', type: 'string', default: '\'Crop\' / \'Zoom\' / \'Rotate\' / \'Flip\'', description: t('What a screen reader says for the frame, the slider and the two buttons.', 'Ekran okuyucunun çerçeve, kaydırıcı ve iki buton için söyledikleri.') },
+          { name: 'edgeLabel', type: '(edge: \'top\' | \'right\' | \'bottom\' | \'left\') => string', description: t('The same for the sides of a free frame. Default `Top edge`…', 'Serbest çerçevenin kenarları için aynısı. Varsayılan `Top edge`…') },
+          { name: 'positionLabel', type: '(crop) => string', description: t('What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`.', 'Çerçevenin nerede olduğu için söylediği. Varsayılan `600 by 600 pixels, at 120, 40`.') },
+          { name: 'loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'This picture cannot be shown\'', description: t('While the picture is on its way, and in place of one that cannot be shown.', 'Resim yoldayken ve gösterilemeyen bir resmin yerinde.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width (24rem by default).', 'Tamamının üzerinde: genişliği (varsayılan 24rem).') },
+          { name: 'stageClassName', type: 'string', description: t('On the stage: its height (`aspect-square` by default, or `h-80`, `aspect-video`) and its corners (`rounded-*`).', 'Sahnenin üzerinde: yüksekliği (varsayılan `aspect-square`; ya da `h-80`, `aspect-video`) ve köşeleri (`rounded-*`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The frame is a slider named `Crop`: the arrow keys move the picture under it (with Shift ten times as far), + and − zoom, R turns, Shift and R turns back. It says how large the crop is and where.', 'Çerçeve, `Crop` adlı bir kaydırıcıdır: ok tuşları altındaki resmi kaydırır (Shift ile on kat), + ve − yakınlaştırır, R döndürür, Shift ile R geri döndürür. Kırpmanın ne kadar büyük ve nerede olduğunu söyler.'),
+          t('Each side of a free frame is a slider of its own, moved by the arrow keys; the corners are only a shortcut for the pointer.', 'Serbest çerçevenin her kenarı ok tuşlarıyla hareket eden ayrı bir kaydırıcıdır; köşeler yalnızca işaretçi için kısayoldur.'),
+          t('Escape in the middle of a drag puts everything back, and leaves the dialog around it open.', 'Sürüklerken Escape her şeyi geri alır ve çevresindeki dialog\'u açık bırakır.'),
+          t('With reduced motion everything is in its new place at once; without WebGL2 the frame is a plain pale rim.', 'Hareketi azalt açıksa her şey yeni yerine hemen geçer; WebGL2 yoksa çerçeve düz, soluk bir kenardır.'),
         ],
       },
     ],
@@ -7280,6 +7561,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.10.0',
+    date: '2026-12-24',
+    title: t('File Upload and Image Cropper.', 'File Upload ve Image Cropper.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'file-upload',
+        text: t(
+          'File Upload takes files into the page: a well of glass that swells and leans after a file carried over it, and a row for each with its progress, Retry and a button that stops it. Also as a button alone, or a round well for one picture.',
+          'File Upload dosyaları sayfaya alır: üstüne getirilen dosyaya doğru şişip eğilen camdan bir kuyu ve her dosya için ilerlemesi, Retry\'ı ve durdurma butonuyla bir satır. Yalnızca bir buton ya da tek resim için yuvarlak bir kuyu olarak da var.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'image-cropper',
+        text: t(
+          'Image Cropper moves and zooms a picture under a frame of clear glass whose rim bends what passes under it. Drag, wheel, two fingers or keys; turn, mirror, any shape of frame, and `getCropped` for the file.',
+          'Image Cropper bir resmi, kenarı altından geçeni büken berrak camdan bir çerçevenin altında kaydırır ve yakınlaştırır. Sürükleme, tekerlek, iki parmak ya da tuşlar; döndürme, aynalama, her biçimde çerçeve ve dosya için `getCropped`.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.9.0',
     date: '2026-12-24',
