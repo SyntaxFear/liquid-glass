@@ -451,6 +451,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-image-cropper.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'chart',
+    title: 'GlassChart',
+    description: 'Plot: line, area, bar and donut charts and a sparkline, drawn in SVG with no chart library: round scales, dates, gaps, six colours checked for colour blindness, a table for screen readers, and a reading glass that rides along the line with the values beside it. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-chart.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2661,6 +2668,141 @@ const columns: GlassDataTableColumn<Order>[] = [
           t('A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.', 'Ekran okuyucu kaç satırın seçildiğini ve süzgecin kaçını bıraktığını duyar. Çubuk giderken içindeki odak başlıktaki onay kutusuna geçer.'),
           t('A column\'s edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.', 'Sütun kenarı bir ayırıcıdır: ok tuşları 10 px, Shift ile 50 px kaydırır; Escape çekilmekte olanı geri koyar.'),
           t('With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.', 'Hareketi azalt açıksa satırlar hemen yer değiştirir ve çubuk yalnızca solar; WebGL2 yoksa cam parçalar düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'chart',
+    group: 'components',
+    title: t('Chart', 'Chart'),
+    name: 'GlassChart',
+    description: t(
+      'Numbers as a picture: lines, areas, bars, a ring, and a line the size of a word. Point at one, and a clear lens rides along it to the nearest point and shows what it says.',
+      'Resim olarak sayılar: çizgiler, alanlar, çubuklar, bir halka ve bir sözcük boyunda bir çizgi. Üstüne gel, şeffaf bir mercek üstünde kayarak en yakın noktaya gider ve ne dediğini gösterir.',
+    ),
+    verb: t('Plot', 'Çiz'),
+    signature: t('Plain lines and bars with a reading glass: it rides along the line, and the numbers beside it roll.', 'Sade çizgiler ve çubuklar, bir de okuma merceği: çizgi boyunca gider, yanındaki sayılar döner.'),
+    hero: 'glass-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('How something went over time (a line), how much of it there was (an area), or which is the largest (bars).', 'Bir şeyin zamanla nasıl gittiği (çizgi), ne kadar olduğu (alan) ya da hangisinin en büyük olduğu (çubuk).'),
+          t('How a whole splits into up to six parts, at a glance (a ring).', 'Bir bütünün en çok altı parçaya nasıl bölündüğü, bir bakışta (halka).'),
+          t('The way to a number, beside that number: a sparkline in a table or a tile.', 'Bir sayının yanında, o sayıya nasıl gelindiği: bir tabloda ya da kutucukta sparkline.'),
+        ],
+        avoid: [
+          t('One number: use Stat.', 'Tek bir sayı: Stat kullan.'),
+          t('Exact figures to look up or compare one by one: use Table.', 'Tek tek bakılacak ya da karşılaştırılacak kesin rakamlar: Table kullan.'),
+          t('How far a task has come: use Progress.', 'Bir işin ne kadar ilerlediği: Progress kullan.'),
+        ],
+      },
+      { type: 'install', item: 'chart' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBarChart, GlassDonutChart, GlassLineChart, GlassSparkline } from '@/components/liquid-glass/glass-chart'
+
+const months = [
+  { month: '2026-01-01', lisbon: 212, porto: 148 },
+  { month: '2026-02-01', lisbon: 268, porto: null },
+  { month: '2026-03-01', lisbon: 241, porto: 190 },
+]
+
+<GlassLineChart
+  aria-label="Nights booked"
+  data={months}
+  x="month"
+  series={[{ key: 'lisbon', label: 'Lisbon' }, { key: 'porto', label: 'Porto' }]}
+/>
+
+<GlassBarChart aria-label="Income" data={trips} x="trip" series={[{ key: 'total' }]} format={{ style: 'currency', currency: 'EUR' }} horizontal />
+
+<GlassDonutChart aria-label="Where guests come from" data={[{ label: 'Direct', value: 412 }, { label: 'Search', value: 174 }]} />
+
+<GlassSparkline data={[3, 5, 4, 8]} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page\'s language: days, months or years, as many as fit. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.',
+          '`x` bir satırın neye ait olduğunu söyler. Bir ad sıradaki yeri alır; bir sayı ait olduğu yerde durur; `2026-10-16` diye (saatli ya da saatsiz) ya da Date olarak yazılmış bir gün, sonrakinden zamanda ne kadar uzaksa o kadar uzakta durur ve sayfanın diliyle adlandırılır: günler, aylar ya da yıllar, sığdığı kadar. Ölçek yuvarlak sayılara oturur. Çubuklar ve alanlar sıfırdan başlar; çizgi de, tümü sıfırdan çok uzakta değilse. `null` sıfır değil, boşluk bırakır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The marks are plain SVG: what is read is not glass. The lens is there only while someone reads. On a single line it is round and bends the line at its rim; over several lines or a group of bars it is a tall pane that leaves them as they are. It moves with the pointer, a finger or the arrow keys, always along the line, never across.',
+          'Çizimler düz SVG\'dir: okunan şey cam değildir. Mercek yalnızca biri okurken oradadır. Tek bir çizgide yuvarlaktır ve çizgiyi kenarında büker; birkaç çizginin ya da bir çubuk grubunun üstünde ise onları olduğu gibi bırakan uzun bir camdır. İşaretçiyle, parmakla ya da ok tuşlarıyla gider; hep çizgi boyunca, asla kestirmeden değil.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-chart-range', title: t('Several lines, and a range', 'Birkaç çizgi ve bir aralık') },
+      {
+        type: 'p',
+        text: t(
+          'New values go to their places on a spring, from the shape the line had, also when there are more or fewer of them. Every line has its own dash and its own colour, and the legend shows both. What you return from `children` is drawn over the marks in SVG: it is given `x(index)`, `y(value)` and the edges of the drawing.',
+          'Yeni değerler, sayıları artsa da azalsa da, çizginin o anki biçiminden yaylanarak yerlerine gider. Her çizginin kendi çizgi deseni ve kendi rengi vardır; ikisi de göstergede görünür. `children`\'dan döndürdüğün, çizimin üstüne SVG olarak çizilir: ona `x(index)`, `y(value)` ve çizimin kenarları verilir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-chart-bars', title: t('Bars: beside, stacked, lying', 'Çubuklar: yan yana, üst üste, yatık') },
+      {
+        type: 'p',
+        text: t(
+          'Beside each other to compare the parts, `stacked` to compare the wholes, `horizontal` for long names. `totalLabel` adds the sum of a row to its values.',
+          'Parçaları karşılaştırmak için yan yana, bütünleri karşılaştırmak için `stacked`, uzun adlar için `horizontal`. `totalLabel` bir satırın değerlerine toplamını ekler.',
+        ),
+      },
+      { type: 'demo', id: 'glass-chart-parts', title: t('A ring and sparklines', 'Bir halka ve sparkline\'lar') },
+      {
+        type: 'p',
+        text: t(
+          'The ring has its sum in the middle, and the part you point at takes its place. A sparkline is one small SVG with no script and no glass, so a long table may have one in every row. It stretches with its box; give several the same `min` and `max` to compare them.',
+          'Halkanın ortasında toplam yazar; üstüne geldiğin parça onun yerini alır. Sparkline betiği ve camı olmayan tek bir küçük SVG\'dir; uzun bir tablonun her satırında bulunabilir. Kutusuyla birlikte esner; birkaçını karşılaştırmak için hepsine aynı `min` ve `max` değerini ver.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'Row[]', description: t('The rows, in the order they stand along the axis.', 'Satırlar, eksen boyunca durdukları sırayla.') },
+          { name: 'series', type: '{ key, label?, tone?, color? }[]', description: t('The numbers of a row to draw: the field, its name, and its colour (`tone` is one of `blue`, `orange`, `teal`, `purple`, `pink`, `gold`, or `green`, `red` and `neutral` where the colour means something; `color` is any CSS colour). By default the six in that order, then grey. Say the tone where series come and go, so that each keeps its own.', 'Bir satırın çizilecek sayıları: alan, adı ve rengi (`tone`: `blue`, `orange`, `teal`, `purple`, `pink`, `gold`; rengin bir anlamı varsa `green`, `red`, `neutral`; `color` herhangi bir CSS rengi). Varsayılan olarak bu sırayla altısı, sonra gri. Seriler gelip gidiyorsa her biri kendi rengini korusun diye tonu belirt.') },
+          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: t('What a row is of: a field, or a function of the row.', 'Satırın neye ait olduğu: bir alan ya da satırın bir fonksiyonu.') },
+          { name: 'stacked', type: 'boolean', default: 'false', description: t('Areas and bars: one series on top of the other.', 'Alanlar ve çubuklar: seriler üst üste.') },
+          { name: 'horizontal', type: 'boolean', default: 'false', description: t('Bars lie down, with room for long names.', 'Çubuklar yatar, uzun adlara yer açılır.') },
+          { name: 'curve', type: '\'smooth\' | \'straight\'', default: '\'smooth\'', description: t('Lines and areas. A smooth one never goes past a point, so it shows no peak that is not in the data.', 'Çizgiler ve alanlar. Yumuşak olan hiçbir noktayı aşmaz; verilerde olmayan bir tepe göstermez.') },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (value) => string', description: t('How numbers are written. With options, the scale shortens its own (`€12K`).', 'Sayıların nasıl yazıldığı. Seçeneklerle verilirse ölçek kendininkileri kısaltır (`€12K`).') },
+          { name: 'xFormat', type: '(x) => string', description: t('How a row\'s name is written. Dates are written by the language on their own.', 'Bir satırın adının nasıl yazıldığı. Tarihler kendiliğinden dile göre yazılır.') },
+          { name: 'locale', type: 'string', default: '<html lang>', description: t('The language of numbers and dates.', 'Sayıların ve tarihlerin dili.') },
+          { name: 'min, max', type: 'number', description: t('The scale takes in at least these values (0 and 100 for shares). They never cut the data.', 'Ölçek en az bu değerleri kapsar (oranlar için 0 ve 100). Veriyi asla kesmezler.') },
+          { name: 'height', type: 'number', default: '240', description: t('How tall the drawing is with its axis, in px; for the ring, how large it is (200). The width is that of its place.', 'Çizimin ekseniyle birlikte yüksekliği, px; halka için büyüklüğü (200). Genişliği durduğu yerinkidir.') },
+          { name: 'legend', type: 'boolean', description: t('The names over the drawing. By default where there is more than one series, and beside a ring.', 'Çizimin üstündeki adlar. Varsayılan olarak birden çok seri varsa ve halkanın yanında.') },
+          { name: 'totalLabel', type: 'string', description: t('What the sum of a row is called; it then stands under the values and in the table. In the ring, the word in the middle (`Total`).', 'Bir satırın toplamının adı; verilirse değerlerin altında ve tabloda durur. Halkada ortadaki sözcük (`Total`).') },
+          { name: 'xLabel', type: 'string', description: t('What the rows are of (`Month`), for the table a screen reader has.', 'Satırların ne olduğu (`Ay`), ekran okuyucunun tablosu için.') },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here yet\'', description: t('What is said when there is nothing to draw.', 'Çizilecek bir şey yokken ne söylendiği.') },
+          { name: 'active', type: 'number | null', description: t('The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. Give two charts the same one and they are read together.', 'Okunan satır, `data` içindeki yeriyle; ilki için `defaultActive`, haberdar olmak için `onActiveChange`. İki grafiğe aynısını ver, birlikte okunurlar.') },
+          { name: 'GlassChart mark', type: '\'line\' | \'area\' | \'bar\'', description: t('What the frame itself draws: `GlassLineChart`, `GlassAreaChart` and `GlassBarChart` are it with one of these. Without it, only your `children`.', 'Çerçevenin kendisinin ne çizdiği: `GlassLineChart`, `GlassAreaChart` ve `GlassBarChart` bunlardan biriyle odur. Verilmezse yalnızca `children`.') },
+          { name: 'children', type: '(plot) => ReactNode', description: t('SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px.', 'Çizimin üstüne kendi SVG\'n; px olarak `x(index)`, `y(value)`, `left`, `right`, `top` ve `bottom` ile.') },
+          { name: 'GlassDonutChart data', type: '{ label, value, tone?, color? }[]', description: t('The parts, the largest first. It also takes `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` and `active`.', 'Parçalar, en büyüğü önce. Ayrıca `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` ve `active` alır.') },
+          { name: 'GlassSparkline data', type: '(number | null)[]', description: t('The values, one after the other.', 'Değerler, art arda.') },
+          { name: 'GlassSparkline tone, color', type: 'string', default: '\'blue\'', description: t('Its colour, as a series has it.', 'Rengi, serilerdeki gibi.') },
+          { name: 'GlassSparkline area, dot', type: 'boolean', default: 'false, true', description: t('Filled down to its foot; a dot on the last value.', 'Dibine kadar dolu; son değerde bir nokta.') },
+          { name: 'GlassSparkline min, max', type: 'number', description: t('What its foot and its top stand for. By default its own lowest and highest value.', 'Dibinin ve tepesinin karşılığı. Varsayılan olarak kendi en düşük ve en yüksek değeri.') },
+          { name: 'className', type: 'string', description: t('On the whole: its width. On a sparkline its size (`h-8 w-24`).', 'Bütününde: genişliği. Sparkline\'da boyutu (`h-8 w-24`).') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every chart brings its numbers as a table for screen readers. Give it an `aria-label`: it names the table and the chart.', 'Her grafik, sayılarını ekran okuyucular için bir tablo olarak da getirir. Ona bir `aria-label` ver: tablonun da grafiğin de adıdır.'),
+          t('It is one stop for Tab and is read as a slider: the arrow keys go from row to row and say its values, Page Up and Page Down go by a tenth, Home and End to the ends, Escape puts the lens away.', 'Tab için tek bir duraktır ve kaydırıcı gibi okunur: ok tuşları satırdan satıra gider ve değerlerini söyler, Page Up ve Page Down onda bir ilerler, Home ve End uçlara gider, Escape merceği kaldırır.'),
+          t('On a touch screen a tap reads and stays, and a finger that goes sideways reads along; one that goes up or down scrolls the page.', 'Dokunmatik ekranda bir dokunuş okur ve kalır, yana giden parmak ilerledikçe okur; yukarı ya da aşağı giden sayfayı kaydırır.'),
+          t('The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.', 'Altı renk, yaygın renk körlüğü türlerinde, açıkta da koyuda da birbirinden ayrılır ve hiçbir zaman tek işaret değildir. `children` ile çizdiğin yalnızca göz içindir: onu sözle de söyle.'),
+          t('A sparkline without an `aria-label` is not read out: the number beside it says it.', '`aria-label` verilmemiş bir sparkline okunmaz: yanındaki sayı onu söyler.'),
+          t('With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.', 'Hareketi azalt açıksa çizimler solarak gelir, mercek her noktada hemen belirir. WebGL2 yoksa mercek düz bir halka, yanındaki cam da buzlu bir paneldir.'),
         ],
       },
     ],
@@ -7561,6 +7703,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.11.0',
+    date: '2026-12-24',
+    title: t('Chart.', 'Chart.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'chart',
+        text: t(
+          'Chart draws lines, areas, bars, rings and sparklines, plain and quiet. Point at one and a clear lens rides along the line to the nearest point, with its values rolling on a small pane beside it.',
+          'Chart çizgiler, alanlar, çubuklar, halkalar ve sparkline\'lar çizer; sade ve sakin. Birinin üstüne gel, şeffaf bir mercek çizgi boyunca en yakın noktaya gider; değerleri yanındaki küçük camda dönerek değişir.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.10.0',
     date: '2026-12-24',
