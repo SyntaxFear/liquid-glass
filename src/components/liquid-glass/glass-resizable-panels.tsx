@@ -236,7 +236,7 @@ export function GlassResizableHandle({ label = 'Resize', grabber = true, classNa
         onPointerDown?.(event)
         getGlassEngine()?.dim(event.pointerId)
       }}
-      // kit-ok: with `grabber={false}` the line is all there is to say that it is held, and 15% to 30% is how it says so.
+      // With `grabber={false}` the line is all there is to say that it is held, and 15% to 30% is how it says so.
       // (The line is drawn over the handle, not as its ground: the capsule would read its light from that. Beside a panel that is shut it is the edge of the whole, which has one of its own.)
       className={`group/handle relative z-1 after:absolute after:inset-0 after:-z-1 after:bg-current/15 after:transition-[opacity,background-color] after:duration-150 before:absolute data-dragging:after:bg-current/30 data-hovering:after:bg-current/30 has-[+[inert]]:after:opacity-0 [[inert]+&]:after:opacity-0 data-[orientation=horizontal]:w-px data-[orientation=horizontal]:before:-inset-x-[4.5px] data-[orientation=horizontal]:before:inset-y-0 data-[orientation=vertical]:h-px data-[orientation=vertical]:before:inset-x-0 data-[orientation=vertical]:before:-inset-y-[4.5px] pointer-coarse:data-[orientation=horizontal]:before:-inset-x-[11.5px] pointer-coarse:data-[orientation=vertical]:before:-inset-y-[11.5px] ${grabber ? 'outline-none' : FOCUS} ${className}`}
       {...rest}
