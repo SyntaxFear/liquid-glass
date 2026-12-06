@@ -3452,7 +3452,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           t('It is a real table: a screen reader reads each cell with its column. As cards too: the roles are written out there.', 'Gerçek bir tablodur: ekran okuyucu her hücreyi sütunuyla okur. Kart olduğunda da: roller orada ayrıca yazılıdır.'),
           t('A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.', 'Kayan bir tabloya Tab ile ulaşılır ve ok tuşlarıyla kaydırılır. Ona bir `GlassTableCaption` ya da `aria-label` ver: o yerin de adıdır.'),
           t('The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.', 'Seçili satırın zemini tek işaret olmasın: bir hücrede de söyle ya da Data Table gibi bir onay kutusu kullan.'),
-          t('With reduced motion only the frost fades in. Without WebGL2 the panel is a plain frosted one.', 'Hareketi azalt açıksa yalnızca buz belirir. WebGL2 yoksa panel düz ve buzludur.'),
+          t('Nothing in it moves but what you scroll. Without WebGL2 the panel is a plain frosted one.', 'İçinde kaydırdığından başka hiçbir şey hareket etmez. WebGL2 yoksa panel düz ve buzludur.'),
         ],
       },
     ],
