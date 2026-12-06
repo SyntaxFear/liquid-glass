@@ -27,7 +27,7 @@ import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useS
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, lightGlass } from './glass-layer'
-import { PAST, PEAK, STEPS } from './glass-listbox'
+import { glide } from './glass-listbox'
 import { INK, SPRING } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -96,8 +96,7 @@ function Rim({ root, state, done }: { root: RefObject<HTMLElement | null>; state
     if (was.current) {
       // (Sent on while it is on its way, as somebody types, it hurries after the caret. Over a long way the spring goes past its place by px, not by a share of it.)
       const late = el.getAnimations().some((move) => (move as CSSTransition).transitionProperty === 'translate')
-      const most = Math.min(1, PAST / Math.max(Math.hypot(next.x - was.current.x, next.y - was.current.y) * PEAK, 1e-3))
-      el.style.transition = `translate ${late ? '.15s cubic-bezier(0.23,1,0.32,1)' : `.6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`}, opacity .15s ease-out`
+      el.style.transition = `translate ${late ? '.15s cubic-bezier(0.23,1,0.32,1)' : `.6s ${glide(Math.hypot(next.x - was.current.x, next.y - was.current.y))}`}, opacity .15s ease-out`
       place()
     } else {
       el.style.transition = 'none'

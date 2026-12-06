@@ -43,6 +43,12 @@ const MARGIN = { x: 40, top: 50, bottom: 150 }
 const trackHeights = { sm: 6, md: 10, lg: 16 }
 /** The running stretch: its share of the track, and the seconds it takes to cross it. */
 const RUN = { length: 0.4, seconds: 1.4 }
+/** Where it is after `t` of its way, in shares of the track: from before the start to past the end. */
+const stretchAt = (t: number) => {
+  const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+  const end = eased * (1 + RUN.length)
+  return { start: end - RUN.length, end }
+}
 
 export function Progress({
   value = 64,
@@ -62,6 +68,7 @@ export function Progress({
   const unit = T / TRACK
   const [ref, { width: W }] = useElementSize<HTMLDivElement>()
   const areaH = (tube ? TUBE_H : TRACK) * unit
+  // `run`: how far the running stretch has come across, from 0 to 1.
   const sim = useRef({ fill: { x: fraction, v: 0 } as Spring, run: 0 })
 
   const canvasW = W + MARGIN.x * 2 * unit
@@ -76,15 +83,28 @@ export function Progress({
       const s = sim.current
       if (reduced) {
         // Halfway across, and still.
-        s.run = 0.5
+        s.run = indeterminate ? 0.5 : 0
         s.fill = { x: fraction, v: 0 }
         return false
       }
       if (indeterminate) {
+        // (The value before it is over: the next one begins at the start.)
+        s.fill = { x: 0, v: 0 }
         s.run = (s.run + dt / RUN.seconds) % 1
         return true
       }
-      return stepSpring(s.fill, fraction, 9, 1 - fillBounce, dt)
+      if (s.run) {
+        // There is a value: the stretch runs on and out at the end, or, still at the start and short of the value, is its fill from there on.
+        const { start, end } = stretchAt(s.run)
+        if (start <= 0 && end <= fraction) {
+          s.fill.x = Math.max(s.fill.x, end)
+          s.run = 0
+        } else {
+          s.run += dt / RUN.seconds
+          if (s.run >= 1) s.run = 0
+        }
+      }
+      return stepSpring(s.fill, fraction, 9, 1 - fillBounce, dt) || s.run > 0
     },
     draw(bg, _fg, tokens) {
       const s = sim.current
@@ -92,20 +112,16 @@ export function Progress({
       const y = MARGIN.top * unit
       const common = { y, height: T, track: tokens.track, accent: color ?? tokens.accent }
       // What fills the track stays inside it, also where the spring runs past the end.
-      if (indeterminate) {
-        drawTrack(bg, { ...common, x: x0, length: W, fillEnd: x0 })
-        const t = s.run
-        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+      drawTrack(bg, { ...common, x: x0, length: W, fillEnd: x0 + saturate(s.fill.x) * W })
+      if (s.run) {
         const length = W * RUN.length
-        const start = x0 - length + eased * (W + length)
+        const start = x0 + stretchAt(s.run).start * W
         bg.save()
         bg.beginPath()
         bg.roundRect(x0, y - T / 2, W, T, T / 2)
         bg.clip()
         drawTrack(bg, { ...common, x: start, length, fillEnd: start + length, track: 'rgba(0,0,0,0)' })
         bg.restore()
-      } else {
-        drawTrack(bg, { ...common, x: x0, length: W, fillEnd: x0 + saturate(s.fill.x) * W })
       }
       const length = W / unit
       const lens = pressedLens(0, { w: length + (TUBE_H - TRACK), h: TUBE_H }, { w: length, h: TUBE_H }, 0, sliderOptics)
