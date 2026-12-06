@@ -273,7 +273,8 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
   let swings = 0
   let touched = false
   const inSight = new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      const entry = entries[entries.length - 1]
       if (view) view.visible = entry.isIntersecting
       engine?.wake()
       clearTimeout(swings)

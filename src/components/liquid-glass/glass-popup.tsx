@@ -1537,7 +1537,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     el.addEventListener('pointerleave', onLeave)
     // A field that grows by a line (useGrow) says so on the frame it does.
     if (field) el.addEventListener('glass-measure', dirty)
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
       view.visible = entry.isIntersecting
       dirty()
     })
@@ -1764,7 +1765,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     mo.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['data-open', 'data-closed', 'data-ending-style', 'data-side', 'style'] })
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
       view.visible = entry.isIntersecting
       dirty()
     })

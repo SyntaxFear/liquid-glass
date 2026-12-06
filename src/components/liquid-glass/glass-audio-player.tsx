@@ -146,7 +146,8 @@ function usePeaks(audio: RefObject<HTMLAudioElement | null>, box: RefObject<HTML
     if (!url || !box.current) return
     const page = new AbortController()
     const watch = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1]
         if (!entry.isIntersecting) return
         watch.disconnect()
         const had = known.get(url)

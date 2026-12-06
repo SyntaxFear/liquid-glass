@@ -14,8 +14,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 
 /** Text on the page. On glass it is the glass's own, which follows what is behind it and not the page's theme. */
 export const INK = 'text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
-/** Text that steps back: a description, a unit, a date. A grey on the page, 70% of the glass's own words on glass; 4.5:1 on both. */
-export const QUIET = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit! in-data-[glass-tone]:opacity-70'
+/** Text that steps back: a description, a unit, a date. A grey on the page, 70% of the glass's own words on glass; 4.5:1 on both. (A colour and not an opacity: a green or a red word in it keeps its strength.) */
+export const QUIET = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-current/70!'
 /** The same on glass, whose tone may not be the page's. */
 export const QUIET_ON_GLASS = 'opacity-70'
 /** The name over a field or a group of controls. */
