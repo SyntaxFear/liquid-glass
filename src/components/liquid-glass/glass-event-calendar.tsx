@@ -1227,7 +1227,7 @@ function Slot({ day, at, make, style, className = '', label }: { day: number; at
   const { clock, labels, locale } = useContext(Shared)
   const name = label ?? [formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' }), at < 0 ? labels.allDay : clock.time(at), labels.newEvent].join(', ')
   return (
-    // kit-ok: an event that is not there yet, as large as its place and with an event's corners; no pointer ever sees it
+    // An event that is not there yet, as large as its place and with an event's corners; no pointer ever sees it
     <button type="button" data-event-stop={slotId(day, at)} aria-label={name} onClick={make} style={style} className={`pointer-events-none absolute flex items-center gap-1 ${CORNERS} bg-current/10 px-1.5 text-xs opacity-0 focus-visible:opacity-100 ${FOCUS_INSIDE} ${className}`}>
       <Glyph name="plus" className="size-3.5" />
       {at >= 0 && <span className="tabular-nums">{clock.time(at)}</span>}
@@ -1567,7 +1567,7 @@ function DayList({ day, items, open }: { day: number; items: Item<GlassEventCale
       <ul role="list">
         {items.map((item) => (
           <li key={item.event.value}>
-            {/* kit-ok: a row of two lines (LIST_ROWS), its corners the pane's 26 px less the 6 around it */}
+            {/* A row of two lines (LIST_ROWS), its corners the pane's 26 px less the 6 around it */}
             <button type="button" data-glass-item="" onClick={() => open(item.event.value)} className={`${ROWS} rounded-[20px] ${FOCUS_INSIDE}`}>
               <Line item={item} day={day} />
             </button>

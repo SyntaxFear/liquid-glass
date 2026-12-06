@@ -114,7 +114,7 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
   const part = (segment: DateInputSegmentData) => {
     if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-60 select-none" />
     const hint = letters[(fields as string[]).indexOf(segment.type)]
-    // kit-ok: a marked piece of a text and no control: rounder, its blue would cut the figures
+    // A marked piece of a text and no control: rounder, its blue would cut the figures
     const cell = 'rounded-md px-(--glass-date-gap,2px) text-center [grid-area:1/1]'
     return (
       <span key={segment.key} className="relative inline-grid shrink-0">

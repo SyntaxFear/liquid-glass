@@ -232,7 +232,7 @@ export function GlassCopyButton({
           <Face />
         </GlassSoftButton>
       ) : (
-        // kit-ok: a word of the sentence that is pressed itself, as large as the text and wrapping with it: no soft button can.
+        // A word of the sentence that is pressed itself, as large as the text and wrapping with it: no soft button can.
         <button
           data-glass-pick=""
           data-glass-tempo={tempo}

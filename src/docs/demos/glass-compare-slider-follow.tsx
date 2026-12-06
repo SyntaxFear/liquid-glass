@@ -9,7 +9,7 @@ const days = [
 
 /** One page, in two sets of colours. */
 function Page({ dark = false }: { dark?: boolean }) {
-  // kit-ok: a page of an app, as it is in light and in dark.
+  // A page of an app, as it is in light and in dark.
   const ink = dark ? 'bg-[#1c1d20] text-white' : 'bg-white text-neutral-900'
   const quiet = dark ? 'text-neutral-400' : 'text-neutral-600'
   return (

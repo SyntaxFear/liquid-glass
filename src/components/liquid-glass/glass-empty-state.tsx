@@ -79,10 +79,10 @@ const SIZE: Record<GlassEmptyStateSize, { sides: string; room: string; disc: str
   lg: { sides: 'px-6', room: 'py-16', disc: 'size-20 [&_svg]:size-9!', pen: 1.5, gap: 'mt-6', title: 'max-w-md text-[22px] leading-7', text: 'mt-2 max-w-sm text-base leading-6', actions: 'mt-6 gap-3' },
 }
 
-// kit-ok: the float is this component's own motion, half a sine, which has no landing.
+// The float is this component's own motion, half a sine, which has no landing.
 /** How it floats: three seconds up and three down, on half a sine. The glass goes with its host and is not drawn again for it. */
 const FLOAT = '@keyframes glass-empty-state{from{translate:0 1.5px}to{translate:0 -1.5px}}'
-// kit-ok: the same.
+// The same.
 const FLOATS = 'motion-safe:animate-[glass-empty-state_3s_cubic-bezier(0.37,0,0.63,1)_infinite_alternate]'
 
 const Size = createContext<GlassEmptyStateSize>('md')

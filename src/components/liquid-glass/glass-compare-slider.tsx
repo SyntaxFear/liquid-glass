@@ -490,7 +490,7 @@ export function GlassCompareSlider({
           {afterLabel}
         </span>
       )}
-      {/* kit-ok: the line lies on two pictures and not on the page, and is white in the lens too; its shadow is what parts it from a pale one. */}
+      {/* The line lies on two pictures and not on the page, and is white in the lens too; its shadow is what parts it from a pale one. */}
       <span ref={line} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-10 bg-white shadow-[0_0_4px_rgb(0_0_0/0.25)] ${vertical ? '-mt-px h-0.5 w-full' : '-ml-px h-full w-0.5'}`} />
       <div
         onPointerDown={onPointerDown}
