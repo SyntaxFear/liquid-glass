@@ -36,7 +36,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold">Beds taken</h3>
+        <h3 className="text-[17px] leading-6 font-semibold">Beds taken</h3>
         <GlassTabs
           aria-label="Range"
           size="sm"

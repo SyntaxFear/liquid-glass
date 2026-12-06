@@ -515,7 +515,7 @@ function Month({ grid, table, offset, months, control, value, min, max, locale, 
           className="group/title col-start-2 row-start-1 gap-1! justify-self-center ps-3! pe-2! text-[15px]! tabular-nums not-disabled:opacity-100!"
         >
           {name}
-          <Glyph name="chevron-down" className={`size-3.5! opacity-60 transition-[rotate,opacity] duration-[250ms] group-hover/title:opacity-100 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${twelve ? 'rotate-180' : ''}`} />
+          <Glyph name="chevron-down" className={`opacity-60 transition-[rotate,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/title:opacity-100 motion-reduce:transition-none ${twelve ? 'rotate-180' : ''}`} />
         </GlassSoftButton>
         {twelve ? step(1) : (
           // (One under the other on a phone, the first month has both arrows; side by side the last one has its own.)
