@@ -79,13 +79,14 @@ const days = [
 
 /** One page, in two sets of colours. */
 function Page({ dark = false }: { dark?: boolean }) {
+  // kit-ok: a page of an app, as it is in light and in dark.
   const ink = dark ? 'bg-[#1c1d20] text-white' : 'bg-white text-neutral-900'
   const quiet = dark ? 'text-neutral-400' : 'text-neutral-600'
   return (
     <div className={`flex h-full flex-col gap-5 p-6 sm:p-8 ${ink}`}>
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-lg font-semibold">Tbilisi</p>
+          <p className="text-[17px] leading-6 font-semibold">Tbilisi</p>
           <p className={`text-sm ${quiet}`}>Clear until the evening</p>
         </div>
         <p className="text-4xl font-semibold tabular-nums">19°</p>

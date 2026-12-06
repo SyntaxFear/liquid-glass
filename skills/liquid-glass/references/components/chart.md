@@ -28,7 +28,7 @@ const months = [
 export default function Demo() {
   return (
     <figure className="w-full max-w-xl">
-      <figcaption className="mb-4 text-[15px] font-semibold">Nights booked in 2026</figcaption>
+      <figcaption className="mb-4 text-[17px] leading-6 font-semibold">Nights booked in 2026</figcaption>
       <GlassLineChart aria-label="Nights booked in 2026" data={months} x="month" xLabel="Month" series={[{ key: 'nights', label: 'Nights' }]} />
     </figure>
   )
@@ -123,7 +123,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold">Beds taken</h3>
+        <h3 className="text-[17px] leading-6 font-semibold">Beds taken</h3>
         <GlassTabs
           aria-label="Range"
           size="sm"
@@ -195,7 +195,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold">What a trip brought in</h3>
+        <h3 className="text-[17px] leading-6 font-semibold">What a trip brought in</h3>
         <GlassTabs
           aria-label="Bars"
           size="sm"

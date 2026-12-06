@@ -112,7 +112,9 @@ import { useState } from 'react'
 
 import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
 import { GlassMenuCheckboxItem, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator } from '@/components/liquid-glass/glass-menu'
-import { Glyph, PANEL, QUIET } from '@/components/liquid-glass/glass-parts'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 
 const days = [
   { id: 'mon', name: 'Fly to Tbilisi', note: 'Lands at 16:40', by: 'Plane' },
@@ -120,30 +122,23 @@ const days = [
   { id: 'wed', name: 'Up to Kazbegi', note: 'Three hours', by: 'Car' },
 ]
 
-// Every row has its own menu, on the same button that opens the row: `asChild` puts the trigger on it.
+// Every row has its own menu: `asChild` puts the trigger on the row, and a press marks the day done.
 // Mark a day done and the menu stays, as an option in it does; the row under it keeps its wash until the
 // menu has gone. On the last row there is no room below, and the glass grows upwards.
 export default function Demo() {
   const [done, setDone] = useState<string[]>(['tue'])
   const [by, setBy] = useState<Record<string, string>>(Object.fromEntries(days.map((day) => [day.id, day.by])))
+  const mark = (id: string, on: boolean) => setDone((last) => (on ? [...last, id] : last.filter((one) => one !== id)))
   return (
-    <ul className={`w-full max-w-md p-1.5 ${PANEL}`}>
-      {days.map(({ id, name, note }) => (
-        <li key={id}>
-          <GlassContextMenu>
+    <GlassPanel className="w-full max-w-md overflow-clip">
+      <GlassItemGroup variant="bare" aria-label="Days">
+        {days.map(({ id, name, note }) => (
+          <GlassContextMenu key={id}>
             <GlassContextMenuTrigger asChild>
-              <button type="button" className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-[14px] px-3.5 text-start text-neutral-900 dark:text-white">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] leading-5 font-medium">{name}</span>
-                  <span className={`block truncate text-[13px] leading-[18px] ${QUIET}`}>
-                    {note}, {by[id].toLowerCase()}
-                  </span>
-                </span>
-                {done.includes(id) && <Glyph name="check" />}
-              </button>
+              <GlassItem title={name} description={`${note}, ${by[id].toLowerCase()}`} meta={done.includes(id) && <Glyph name="check" />} onClick={() => mark(id, !done.includes(id))} />
             </GlassContextMenuTrigger>
             <GlassContextMenuContent aria-label={name}>
-              <GlassMenuCheckboxItem value="done" checked={done.includes(id)} onCheckedChange={(on) => setDone((last) => (on ? [...last, id] : last.filter((one) => one !== id)))}>
+              <GlassMenuCheckboxItem value="done" checked={done.includes(id)} onCheckedChange={(on) => mark(id, on)}>
                 Done
               </GlassMenuCheckboxItem>
               <GlassMenuSeparator />
@@ -159,14 +154,14 @@ export default function Demo() {
               <GlassMenuItem>Move to another day</GlassMenuItem>
             </GlassContextMenuContent>
           </GlassContextMenu>
-        </li>
-      ))}
-    </ul>
+        ))}
+      </GlassItemGroup>
+    </GlassPanel>
   )
 }
 ```
 
-With `asChild` the trigger is your own element, here the button that opens the row, so the keyboard finds the menu where the focus already is. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
+With `asChild` the trigger is your own element, here the row itself, so the keyboard finds the menu from the button in it that has the focus. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
 
 ## API reference
 

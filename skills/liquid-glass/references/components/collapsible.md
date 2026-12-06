@@ -6,6 +6,7 @@
 
 ```tsx
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassSeparator } from '@/components/liquid-glass/glass-separator'
 
 const costs = [
@@ -20,10 +21,10 @@ const costs = [
 export default function Demo() {
   return (
     <div className="h-72 w-full max-w-sm">
-      <div className="rounded-[20px] border border-black/10 bg-white p-2 text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-        <div className="px-3 pt-2 pb-3">
+      <GlassPanel className="p-1.5 text-sm leading-5">
+        <div className="px-3.5 pt-2 pb-3">
           <p className="text-[17px] leading-6 font-semibold">Harbour House</p>
-          <p className="mt-0.5 text-neutral-600 dark:text-neutral-400">12 to 15 June, 2 guests</p>
+          <p className="mt-0.5 opacity-70">12 to 15 June, 2 guests</p>
         </div>
         <GlassCollapsible defaultOpen>
           <GlassCollapsibleTrigger className="tabular-nums">€420 in all</GlassCollapsibleTrigger>
@@ -31,16 +32,16 @@ export default function Demo() {
             <dl className="flex flex-col gap-2 tabular-nums">
               {costs.map(({ what, price }) => (
                 <div key={what} className="flex justify-between gap-4">
-                  <dt className="text-neutral-600 dark:text-neutral-400">{what}</dt>
+                  <dt className="opacity-70">{what}</dt>
                   <dd>{price}</dd>
                 </div>
               ))}
             </dl>
           </GlassCollapsibleContent>
         </GlassCollapsible>
-        <GlassSeparator className="mx-3 my-2" />
-        <p className="px-3 pt-1 pb-2 text-neutral-600 dark:text-neutral-400">Free to cancel until 5 June.</p>
-      </div>
+        <GlassSeparator className="mx-3.5 my-2" />
+        <p className="px-3.5 pt-1 pb-2 opacity-70">Free to cancel until 5 June.</p>
+      </GlassPanel>
     </div>
   )
 }
@@ -141,7 +142,7 @@ const boats = [
 ]
 
 const Boat = ({ at, to }: { at: string; to: string }) => (
-  <li className="flex h-11 items-center gap-3 px-3">
+  <li className="flex h-11 items-center gap-3 px-3.5">
     <HugeiconsIcon icon={FerryBoatIcon} size={18} className="opacity-60" />
     <span className="font-medium">{to}</span>
     <span className="ms-auto text-neutral-600 tabular-nums dark:text-neutral-400">{at}</span>
@@ -187,7 +188,7 @@ export default function Demo() {
 
 ## Accessibility
 
-- The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. On a phone it is 44 px tall.
+- The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall, enough for a finger.
 - What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.
 - A screen reader reads all of a text in `GlassReadMore`, cut or not.
 - With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.
