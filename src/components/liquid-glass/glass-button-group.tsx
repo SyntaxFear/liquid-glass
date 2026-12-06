@@ -68,6 +68,8 @@ export type GlassButtonGroupProps = {
   surface?: GlassSurface
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
+  /** Clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own (a stage in a dialog). Default: the page. */
+  backdrop?: string
   /** Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. */
   disabled?: boolean
   /** Whether the arrow keys wrap from the last item to the first (default true). Set on the outermost group. */
@@ -164,6 +166,7 @@ export function GlassButtonGroup({
   material: ownMaterial,
   surface,
   tint,
+  backdrop,
   disabled,
   loop,
   tempo,
@@ -201,7 +204,7 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} backdrop={backdrop} optics={vertical ? STACKED : undefined} />}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )
