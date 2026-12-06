@@ -59,7 +59,7 @@ export type GlassAvatarProps = {
 
 /** Each size: the avatar, its dot, its badge, the gap of a notch round them and the rim of `glass`, in px; and its classes. */
 export const AVATAR: Record<GlassAvatarSize, { px: number; dot: number; badge: number; gap: number; rim: number; box: string; text: string }> = {
-  // kit-ok: initials in 20 and 24 px have no room for 12.
+  // Initials in 20 and 24 px have no room for 12.
   xs: { px: 20, dot: 6, badge: 10, gap: 1.5, rim: 2, box: 'size-5', text: 'text-[10px]' },
   sm: { px: 24, dot: 7, badge: 12, gap: 1.5, rim: 2, box: 'size-6', text: 'text-[11px]' },
   md: { px: 32, dot: 10, badge: 14, gap: 2, rim: 3, box: 'size-8', text: 'text-xs' },
@@ -141,7 +141,7 @@ export const GlassAvatarContext = createContext<{ size: GlassAvatarSize; shape: 
 const STATUS: Record<GlassAvatarStatus, { word: string; look: string; mask?: string }> = {
   online: { word: 'Online', look: 'bg-[#1f9d45] dark:bg-[#30d158]' },
   away: { word: 'Away', look: 'bg-[#d96a00] dark:bg-[#ff9230]', mask: 'radial-gradient(38% 38% at 28% 28%,#0000 calc(100% - .5px),#000)' },
-  // kit-ok: white is the bar across the red dot, a mark and no ground.
+  // White is the bar across the red dot, a mark and no ground.
   busy: { word: 'Busy', look: 'bg-[#ff383c] after:absolute after:inset-x-[22%] after:inset-y-[40%] after:rounded-full after:bg-white dark:bg-[#ff4245]' },
   offline: { word: 'Offline', look: 'bg-[#86868b] dark:bg-[#8e8e93]', mask: 'radial-gradient(closest-side,#0000 calc(48% - .5px),#000 48%)' },
 }
@@ -225,7 +225,7 @@ export function GlassAvatar({
       )}
       {dot && <span className={`absolute rounded-full ${STATUS[status].look}`} style={{ ...dot.box, mask: STATUS[status].mask }} />}
       {mark && (
-        // kit-ok: letters in a badge of 10 to 28 px have no room for 12.
+        // Letters in a badge of 10 to 28 px have no room for 12.
         <span className="absolute grid place-items-center overflow-hidden rounded-full text-[10px] font-semibold [&>*]:size-full" style={mark.box}>
           {/* (An avatar in it is not one of the group around this one.) */}
           <GlassAvatarContext.Provider value={null}>{badge}</GlassAvatarContext.Provider>

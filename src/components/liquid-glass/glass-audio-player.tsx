@@ -299,7 +299,7 @@ function Speed({ speeds, rate, label, dark, say, onRate }: { speeds: number[]; r
   if (!speeds.length) return null
   const next = speeds[(speeds.indexOf(rate) + 1) % speeds.length]
   return (
-    // kit-ok: black at 12% on a blue bubble: white at 10% would leave its white words at 3.8:1
+    // Black at 12% on a blue bubble: white at 10% would leave its white words at 3.8:1
     <GlassSoftButton size="sm" dir="ltr" aria-label={`${label}, ${say(rate)}`} onClick={() => onRate(next)} className={`min-w-10 tabular-nums ${dark ? 'bg-black/12! hover:bg-black/20!' : ''}`}>
       {say(rate)}
     </GlassSoftButton>

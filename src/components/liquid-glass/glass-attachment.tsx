@@ -267,7 +267,7 @@ export function GlassAttachment({
           {face}
         </a>
       ) : onClick && !failed ? (
-        // kit-ok: all of the tile or the row is the button, with a picture or two lines in it
+        // All of the tile or the row is the button, with a picture or two lines in it
         <button type="button" data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...called}>
           {face}
         </button>
@@ -297,7 +297,7 @@ export function GlassAttachment({
       </span>
       {onRemove && (
         // (22 px to see, 34 to press: on the corner, half out of it.)
-        // kit-ok: Toast's cross, opaque and smaller than any soft button
+        // Toast's cross, opaque and smaller than any soft button
         <button
           type="button"
           data-glass-pick=""
