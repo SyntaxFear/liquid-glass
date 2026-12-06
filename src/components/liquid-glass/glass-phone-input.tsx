@@ -276,6 +276,7 @@ export function GlassPhoneInput({
       <GlassFieldList
         parts={PARTS}
         query={query}
+        chosen={abroad ? null : code}
         empty={empty}
         tempo={tempo}
         surface={surface}
