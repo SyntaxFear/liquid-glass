@@ -90,7 +90,7 @@ const SIZES: Record<GlassProgressCircleSize, { box: number; ring: number; many: 
 const TRACK = 32
 const TUBE = 68
 const MARGIN = { x: 40, top: 50, bottom: 150 }
-// kit-ok: the fill is this component's motion, and Progress' own.
+// The fill is this component's motion, and Progress' own.
 /** Progress' spring, and the same as a CSS timing function over 0.7 s. */
 const FILL = { omega: 9, zeta: 0.85 }
 const FILL_CSS = 'linear(0,0.041,0.139,0.261,0.389,0.511,0.619,0.712,0.788,0.849,0.896,0.931,0.957,0.976,0.988,0.997,1.002,1.005,1.006,1.006,1)'
@@ -281,7 +281,7 @@ export function GlassProgressCircle({
     if (!done) closed.current = false
   }, [done])
 
-  // kit-ok: 31 px of room in the 48 px ring: "64%" is 12 px there and "100%" 10.
+  // 31 px of room in the 48 px ring: "64%" is 12 px there and "100%" 10.
   const long = size === 'md' ? 'text-[10px] tracking-tighter' : ''
   const face = (
     <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>

@@ -138,7 +138,7 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
                   <span
                     aria-hidden
                     data-glass-highlight=""
-                    // kit-ok: Tabs' own highlight, white where the glass is `liquid`
+                    // Tabs' own highlight, white where the glass is `liquid`
                     className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${frosted ? 'bg-black/[0.075] dark:bg-black/[0.34]' : 'bg-white dark:bg-neutral-700'}`}
                   />
                 )}
