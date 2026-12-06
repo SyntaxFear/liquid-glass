@@ -113,9 +113,6 @@ const TYPED = 46
 /** Turned off, the whole sheet dims, and its buttons not once more. */
 const ONCE = 'disabled:opacity-100!'
 
-/** The kit has no such mark: an arrow that goes back. */
-const UNDO = 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5'
-
 const paths = new WeakMap<GlassSignatureStroke, Path2D>()
 /** The outline of a stroke, made once. */
 function pathOf(stroke: GlassSignatureStroke) {
@@ -470,9 +467,7 @@ export function GlassSignaturePad({
           <span ref={tools} className={`flex gap-1.5 transition-[opacity,visibility] duration-150 ${some ? '' : 'invisible opacity-0'}`}>
             {!types && (
               <GlassSoftButton iconOnly aria-label={labels.undo} disabled={off} onClick={undo} className={ONCE}>
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
-                  <path d={UNDO} />
-                </svg>
+                <Glyph name="undo" />
               </GlassSoftButton>
             )}
             <GlassSoftButton disabled={off} onClick={clear} className={ONCE}>
