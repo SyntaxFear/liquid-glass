@@ -28,7 +28,7 @@ export default function Demo() {
         <GlassTopLoadingBar controller={bar} color="#ff2d55" label="Loading photos" className="absolute" />
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((colour, i) => (
-            <li key={colour} className="aspect-square rounded-[12px] bg-black/6 dark:bg-white/8">
+            <li key={colour} className="aspect-square rounded-[12px] bg-current/5">
               {i < shown && <span className="block size-full rounded-[inherit] transition-opacity duration-200 starting:opacity-0" style={{ background: colour }} />}
             </li>
           ))}
