@@ -289,7 +289,7 @@ const CUT = '@max-[36px]/words:[--lines:1]! @max-[36px]/words:whitespace-nowrap 
 const washOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current/10' : `${TONE[tone].wash} ${TONE[tone].text}`)
 const barOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current' : TONE[tone].solid)
 
-/** What is on an event: the bar and the words, on a wash of its tone. `lines` is what its name may take; without them all is on one line. `full`: both its times, on two lines where one is too short. (A finger is on the button, not on words that may change under it: a touch goes with its element.) */
+/** What is on an event: the bar and the words, on a wash of its tone. `lines` is what its name may take; without them all is on one line. `full`: both its times, on two lines where one is too short, and none where not even one of them fits. (A finger is on the button, not on words that may change under it: a touch goes with its element.) */
 function Face({ event, time = [], lines = 0, snug = false, full = false, plain = false, cut = '' }: { event: GlassEventCalendarEvent; time?: string[]; lines?: number; snug?: boolean; full?: boolean; plain?: boolean; cut?: string }) {
   return (
     <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1.5 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? '' : washOf(event.tone)}`}>
@@ -301,7 +301,7 @@ function Face({ event, time = [], lines = 0, snug = false, full = false, plain =
           {event.label}
         </span>
         {time.length > 0 && (
-          <span className={`font-normal tabular-nums ${full ? 'flex flex-wrap gap-x-1 whitespace-nowrap' : ONE_LINE} ${plain ? QUIET : ''}`}>
+          <span className={`font-normal tabular-nums ${full ? 'flex flex-wrap gap-x-1 whitespace-nowrap @max-[2.75rem]/words:hidden' : ONE_LINE} ${plain ? QUIET : ''}`}>
             {time.map((part) => (
               <span key={part}>{part}</span>
             ))}
@@ -314,15 +314,14 @@ function Face({ event, time = [], lines = 0, snug = false, full = false, plain =
 
 /** Not seen while the glass is: where it `lands`, or where it was taken from, and there only because a finger that is on it still speaks to it (`source`). */
 type Unseen = 'lands' | 'source' | false
-type PressProps = { event: GlassEventCalendarEvent; id: string; span: EventSpan; tab: boolean; hidden?: Unseen; style?: CSSProperties; className: string; children: ReactNode }
+type PressProps = { 'data-glass-pick'?: ''; event: GlassEventCalendarEvent; id: string; span: EventSpan; tab: boolean; hidden?: Unseen; style?: CSSProperties; className: string; children: ReactNode }
 
-/** The button an event is: it opens the details, and it is what the hand takes. */
+/** The button an event is: it opens the details, and it is what the hand takes. (A choice on the glass, `data-glass-pick`, is only one that is a line tall: the light of a choice is as wide as it is high, and an event of three hours would light the whole pane.) */
 function EventPress({ event, id, span, tab, hidden = false, className, children, ...rest }: PressProps) {
   const { when, help } = useContext(Shared)
   return (
     <PopoverTrigger
       payload={`e:${event.value}`}
-      data-glass-pick=""
       data-event-value={event.value}
       data-event-locked={event.locked ? '' : undefined}
       data-event-stop={id}
@@ -1252,7 +1251,7 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
         const cut = cutOf(bar.span, row, days)
         const id = bar === source ? '' : eventId(day, bar.event.value)
         return (
-          <EventPress key={bar.event.value} event={bar.event} id={id} span={bar.span} tab={tab === id} hidden={bar === source ? 'source' : isHidden(bar) && 'lands'} style={barred(bar, head)} className={`${EVENT} ${plain ? '' : GROUND} ${cut}`}>
+          <EventPress key={bar.event.value} data-glass-pick="" event={bar.event} id={id} span={bar.span} tab={tab === id} hidden={bar === source ? 'source' : isHidden(bar) && 'lands'} style={barred(bar, head)} className={`${EVENT} ${plain ? '' : GROUND} ${cut}`}>
             <Face event={bar.event} plain={plain} cut={cut} time={plain ? timesIn(words.clock, bar.span.from) : undefined} />
             {ends && movable && !bar.event.locked && bar.span.to <= row.day + days * DAY && <span data-event-end="" className="absolute inset-y-0 end-0 z-10 w-2 cursor-ew-resize" />}
           </EventPress>
@@ -1276,7 +1275,7 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
 }
 
 /** The chosen day is white once the disc is under it. (And has its colour itself when that has come to rest, as anything that reads the page expects.) */
-const ON_DISC = 'bg-[#1e6ef4] font-semibold! text-white [transition:color_.1s_.1s,background-color_0s_.6s,scale_.15s]! motion-reduce:transition-none!'
+const ON_DISC = `${PICKED} font-semibold! [transition:color_.1s_.1s,background-color_0s_.6s,scale_.15s]! motion-reduce:transition-none!`
 
 /** The names and the numbers of seven days: a press opens the day. In a day's view the chosen one lies on a disc that travels, as Calendar's does. */
 function Heads({ days, chosen, today, press }: { days: number[]; chosen: number | null; today: number | null; press: ((day: number) => void) | null }) {
@@ -1518,7 +1517,7 @@ function Agenda<T extends GlassEventCalendarEvent>({ month, date, setDate, group
               <ul role="list" className="min-w-0 flex-1">
                 {list.map((item) => (
                   <li key={item.event.value}>
-                    <EventPress event={item.event} id={eventId(day, item.event.value)} span={item.span} tab={tab === eventId(day, item.event.value)} className={`${ROWS} ${ROW_CORNERS} ${FOCUS_INSIDE}`}>
+                    <EventPress data-glass-pick="" event={item.event} id={eventId(day, item.event.value)} span={item.span} tab={tab === eventId(day, item.event.value)} className={`${ROWS} ${ROW_CORNERS} ${FOCUS_INSIDE}`}>
                       <Line item={item} day={day} />
                     </EventPress>
                   </li>

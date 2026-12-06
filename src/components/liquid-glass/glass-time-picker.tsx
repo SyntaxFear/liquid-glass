@@ -37,7 +37,8 @@ import { usePageLocale } from './glass-dates'
 import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, useValue } from './glass-parts'
+import { PAST, PEAK, STEPS } from './glass-listbox'
+import { FOCUS_INSIDE, Glyph, LIST_SURFACE, PICKED, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
@@ -219,6 +220,28 @@ function Times({ value, now, times, clock, label, onTake }: PaneProps & { times:
 
 type Row = { value: string; text: string; disabled: boolean }
 
+/** A row of a column (px). */
+const TALL = 40
+
+/** The blue under the chosen row of a column travels to the next one as Listbox's highlight does, and hurries where it is sent on before it has come. (The rows are all as tall, so its place is a sum.) */
+function useMark(at: number) {
+  const mark = useRef<HTMLSpanElement>(null)
+  const was = useRef(-1)
+  useLayoutEffect(() => {
+    const el = mark.current
+    if (!el) return
+    const goes = was.current >= 0 && at >= 0 && at !== was.current
+    if (goes) {
+      const most = Math.min(1, PAST / (Math.abs(at - was.current) * TALL * PEAK))
+      el.style.transition = el.getAnimations().length ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+    } else if (was.current !== at) el.style.transition = 'none'
+    if (at >= 0) el.style.translate = `0 ${at * TALL}px`
+    el.style.visibility = at < 0 ? 'hidden' : ''
+    was.current = at
+  }, [at])
+  return mark
+}
+
 /** One part of the time: a press or an arrow key chooses, and the rows come to rest whole. */
 function Column({ label, rows, value, first, order, onTake }: { label: string; rows: Row[]; value: string | null; first: string; order: number; onTake: (value: string) => void }) {
   const list = useRef<HTMLDivElement>(null)
@@ -232,6 +255,7 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
   // With no row chosen, Tab and the arrow keys begin there too.
   const begin = rows[start].value
   const none = value === null || here < 0
+  const mark = useMark(none ? -1 : here)
   useLayoutEffect(() => {
     if (none) control.highlight(begin)
   }, [control, none, begin])
@@ -245,6 +269,10 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
       // (Five rows and a half, and half a row of room after the last: the half says that there are more, and the columns stand row by row at their ends too.)
       className="relative max-h-[220px] w-14 snap-y snap-mandatory overflow-y-auto overscroll-contain pb-5 outline-none [overflow-anchor:none] [scrollbar-width:none]"
     >
+      {/* (It comes in with its row, on an element of its own: the way in moves that.) */}
+      <span aria-hidden data-glass-part="" style={placed(Math.max(0, here - start + 3) + order)} className="pointer-events-none absolute inset-x-0 top-0">
+        <span ref={mark} data-time-mark="" className={`block h-10 rounded-full motion-reduce:transition-none! ${PICKED}`} />
+      </span>
       {rows.map(({ value, text, disabled }, i) => (
         <ListboxItem
           key={value}
@@ -252,7 +280,7 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
           disabled={disabled}
           {...{ [FIRST]: i === start ? '' : undefined }}
           style={placed(Math.max(0, i - start + 3) + order)}
-          className={`relative flex h-10 cursor-pointer snap-start items-center justify-center rounded-full font-medium whitespace-nowrap tabular-nums select-none transition-[background-color] duration-150 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 not-data-[selected]:not-data-[disabled]:hover:bg-current/10 data-[selected]:bg-[#1e6ef4] data-[selected]:font-semibold data-[selected]:text-white ${FOCUS_INSIDE} data-[selected]:-outline-offset-4! data-[selected]:outline-white!`}
+          className={`relative flex h-10 cursor-pointer snap-start items-center justify-center rounded-full font-medium whitespace-nowrap tabular-nums select-none transition-[background-color] duration-150 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 not-data-[selected]:not-data-[disabled]:hover:bg-current/10 data-[selected]:font-semibold data-[selected]:text-white data-[selected]:[transition:color_.1s_.1s] motion-reduce:transition-none! ${FOCUS_INSIDE} data-[selected]:-outline-offset-4! data-[selected]:outline-white!`}
         >
           {text}
         </ListboxItem>
