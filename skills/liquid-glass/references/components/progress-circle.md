@@ -92,6 +92,7 @@ export default function Demo() {
         <ul className="flex flex-col gap-2.5 text-[13px] leading-5">
           {goals.map(({ label, color, text }) => (
             <li key={label} className="flex items-center gap-2.5">
+              {/* kit-ok: they must match the rings' colours */}
               <span className="size-2 rounded-full" style={{ background: color }} />
               <span className="font-medium text-neutral-900 dark:text-white">{label}</span>
               <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{text}</span>
@@ -134,7 +135,7 @@ export default function Demo() {
     <div className="flex w-full max-w-xs flex-col gap-8">
       <ul className="text-sm text-neutral-900 dark:text-white">
         {maps.map(({ name, size, got }) => (
-          <li key={name} className="flex h-12 items-center gap-3 border-b border-black/10 last:border-0 dark:border-white/15">
+          <li key={name} className="flex h-12 items-center gap-3 border-b border-current/15 last:border-0">
             <span className="flex-1 font-medium">{name}</span>
             <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{size}</span>
             <GlassProgressCircle size="xs" celebrate value={got ?? 0} indeterminate={got === null} aria-label={`Map of ${name}`} />

@@ -28,7 +28,7 @@ export default function Demo() {
         Total <span>€420</span>
       </div>
       <div className="flex flex-col gap-3">
-        <GlassButton material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           Reserve
         </GlassButton>
         <GlassSeparator>or</GlassSeparator>
