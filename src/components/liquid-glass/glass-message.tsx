@@ -35,6 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
+import { GlassCounter } from './glass-counter'
 import { GlassReactionBar } from './glass-emoji-picker'
 import { GlassSwap } from './glass-layer'
 import { FROST_PILL, GlassMarkerAction } from './glass-marker'
@@ -380,24 +381,26 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
   const pill = useRef<HTMLElement>(null)
   const tips = useContext(Tips)
   const came = useRef(lands)
+  // (The drum of a digit is a dozen elements, and there may be a thousand messages: it has them once somebody comes to press it.)
+  const [near, setNear] = useState(false)
   useEffect(() => {
     if (!came.current) return
     came.current = false
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    pill.current?.animate([{ opacity: 0 }, { opacity: 1 }], 150)
-    if (!still) pill.current?.animate([{ scale: 0.6 }, { scale: 1 }], { duration: 600, easing: SPRING })
+    pill.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' })
+    if (!still) pill.current?.animate([{ scale: 0.7 }, { scale: 1 }], { duration: 600, easing: SPRING })
   }, [])
   const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[13px] leading-none font-medium tabular-nums ${ON_EDGE} ${mine ? `${FACE.mine} ${TONE.blue.text}` : `${FACE.theirs} ${INK}`}`
   const face = (
     <>
       <span>{emoji}</span>
-      {count > 1 && <span className="pe-0.5">{count}</span>}
+      {count > 1 && <span className="pe-0.5">{near ? <GlassCounter value={count} follow /> : count}</span>}
       {label && <span className="sr-only">{label}</span>}
     </>
   )
   // (A count of 24 px on the bubble's edge, opaque, which no soft button is.)
   const own = onReact
-    ? { type: 'button' as const, 'data-glass-pick': '', 'aria-pressed': mine, onClick: () => onReact(emoji), className: `relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 hover:brightness-95 dark:hover:brightness-110 ${look} ${PRESS} transition-[background-color,scale,filter]! ${FOCUS}` }
+    ? { type: 'button' as const, 'data-glass-pick': '', 'aria-pressed': mine, onPointerEnter: () => setNear(true), onFocus: () => setNear(true), onClick: () => onReact(emoji), className: `relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 hover:brightness-95 dark:hover:brightness-110 ${look} ${PRESS} transition-[background-color,scale,filter]! ${FOCUS}` }
     : { className: look }
   const what = onReact ? 'button' : 'span'
   if (!label) return createElement(what, { ref: pill, ...own }, face)

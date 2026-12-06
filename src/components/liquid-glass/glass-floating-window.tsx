@@ -743,7 +743,7 @@ function Pane({
           aria-expanded={false}
           onPointerDown={press(null)}
           onClick={() => turn(false)}
-          className={`absolute start-0 top-0 flex h-11 max-w-[260px] cursor-pointer touch-none items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap select-none transition-opacity ${FOCUS_INSIDE} ${minimized ? 'opacity-100 delay-100 duration-200' : 'opacity-0 duration-150'}`}
+          className={`absolute start-0 top-0 flex h-11 max-w-[260px] cursor-pointer touch-none items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap select-none motion-safe:active:scale-[0.97] ${FOCUS_INSIDE} ${minimized ? 'opacity-100 [transition:opacity_.2s_.1s,scale_.15s]' : 'opacity-0 [transition:opacity_.15s]'}`}
         >
           {name}
           <Glyph name="chevron-up" className="opacity-60" />

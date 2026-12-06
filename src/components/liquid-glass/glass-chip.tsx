@@ -212,7 +212,7 @@ export function useComings(row: RefObject<HTMLElement | null>) {
       for (const chip of chips()) {
         const was = places.get(chip)
         if (!was) {
-          chip.animate([{ opacity: 0, ...(still ? {} : { scale: '0.8' }) }, {}], LEAVE.duration)
+          chip.animate([{ opacity: 0, ...(still ? {} : { scale: '0.8' }) }, {}], { duration: LEAVE.duration, easing: 'ease-out' })
           continue
         }
         const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)

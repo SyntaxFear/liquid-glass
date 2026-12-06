@@ -53,7 +53,7 @@ import { dayOf, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, TONE, softButton, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, softButton, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
@@ -197,8 +197,8 @@ const LANE = 24
 const HEAD = 30
 /** The whole days show this many lanes over the hours, at most. */
 const LONG_LANES = 3
-/** How the others make room: the kit's plain move (`EASE`). */
-const MAKE_ROOM = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+/** How the others make room: the kit's plain move. */
+const MAKE_ROOM = SLIDE
 /** Where events were changed by hand and are not, a moment later (ms), nobody has taken the change: it goes back. */
 const REFUSED = 100
 
