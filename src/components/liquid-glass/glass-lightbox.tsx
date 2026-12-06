@@ -1021,7 +1021,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
     event.preventDefault()
   }
 
-  const fade = `transition-opacity duration-200 group-data-[pulled]/stage:opacity-0 group-data-[starting-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:duration-150 ${quiet ? 'pointer-events-none opacity-0 *:pointer-events-none!' : ''}`
+  const fade = `transition-opacity duration-200 ease-out group-data-[pulled]/stage:opacity-0 group-data-[starting-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:duration-150 ${quiet ? 'pointer-events-none opacity-0 *:pointer-events-none!' : ''}`
   const disc = (label: string, by: 1 | -1) => (
     <GlassButton
       size="lg"
