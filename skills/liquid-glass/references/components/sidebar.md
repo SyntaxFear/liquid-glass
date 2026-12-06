@@ -49,14 +49,15 @@ export default function Demo() {
       </GlassSidebarMenuItem>
     ))
   return (
-    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-neutral-50 text-neutral-900 dark:border-white/12 dark:bg-[#141517] dark:text-white">
+    // kit-ok: a page
+    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassSidebar className="w-60">
         <GlassSidebarHeader>
           <GlassSidebarMenuButton size="lg" href="#harbour" onClick={(event) => event.preventDefault()} tooltip="Harbour">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#1e6ef4] text-white">
+            <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#1e6ef4] text-white">
               <HugeiconsIcon icon={CargoShipIcon} size={18} />
             </span>
-            <span className="text-[15px] font-semibold">Harbour</span>
+            <span className="font-semibold">Harbour</span>
           </GlassSidebarMenuButton>
         </GlassSidebarHeader>
         <GlassSidebarContent aria-label="Harbour">
@@ -183,9 +184,9 @@ export default function Demo() {
   const [at, setAt] = useState('Trams')
   return (
     <GlassSidebarProvider storageKey={null} shortcut={null} className="relative isolate h-[30rem] max-w-2xl overflow-hidden rounded-[36px] bg-[#f7f4ec] dark:bg-[#26292e]">
-      <div aria-hidden className="absolute inset-0 -z-10 grid auto-rows-[4.5rem] grid-flow-dense grid-cols-8 gap-2.5 overflow-hidden dark:opacity-45">
+      <div aria-hidden className="absolute inset-0 -z-10 grid auto-rows-[4.5rem] grid-flow-dense grid-cols-8 gap-2.5 overflow-hidden dark:opacity-40">
         {blocks.map(([span, tall, colour], i) => (
-          <span key={i} className="rounded-md" style={{ gridColumn: `span ${span}`, gridRow: `span ${tall}`, background: colour }} />
+          <span key={i} style={{ gridColumn: `span ${span}`, gridRow: `span ${tall}`, background: colour }} />
         ))}
       </div>
       <GlassSidebar variant="glass" className="w-59">
@@ -229,14 +230,14 @@ export default function Demo() {
         <GlassSidebarRail />
       </GlassSidebar>
       <div className="min-w-0 flex-1 p-3">
-        <GlassSidebarTrigger className="bg-white text-neutral-900 hover:bg-neutral-100" />
+        <GlassSidebarTrigger />
       </div>
     </GlassSidebarProvider>
   )
 }
 ```
 
-It is plain by default, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
+By default it is a GlassPanel along the edge of the page, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
 
 ## From your own code
 
@@ -256,7 +257,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarProvider storageKey` | `string \| null` | `'glass-sidebar'` | The name it is remembered under in this browser. `null` remembers nothing, and where `open` is yours nothing is read. |
 | `GlassSidebarProvider shortcut` | `string \| null` | `'mod+b'` | The keys that fold it. Not in a text that is being edited, where ⌘B is bold. |
 | `side` | `'start' \| 'end'` | `'start'` | The side of the page it stands on, and its sheet comes from. Two sidebars on one page want a provider each. |
-| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel of the page, or a pane that floats 12 px from the edges. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel along the edge of the page, or a card that floats 12 px from the edges. |
 | `label` | `string` | `'Sidebar'` | What a screen reader calls the sheet on a phone. |
 | `className` | `string` | — | Its width open (`w-72`; 16rem by default). |
 | `GlassSidebarHeader / Content / Footer` | `div props` | — | What stays at the top, the links that scroll (a `<nav>`: name it with `aria-label`), and what stays at the foot. |
@@ -265,14 +266,14 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | `true / false` | Whether it is open: at first a group is, and an item is not. |
 | `GlassSidebarMenuButton href` | `string` | — | Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it. |
 | `GlassSidebarMenuButton current` | `boolean` | `false` | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. |
-| `GlassSidebarMenuButton size` | `'md' \| 'lg'` | `'md'` | 36 px, or 48 for an avatar and two lines. In the sheet 44 and 48. |
+| `GlassSidebarMenuButton size` | `'md' \| 'lg'` | `'md'` | 40 px, or 48 for an avatar and two lines. In the sheet 44 and 48. |
 | `GlassSidebarMenuButton tooltip` | `string` | — | Its name beside the folded sidebar. Default: the text of the row. |
 | `GlassSidebarMenuButton toggleLabel` | `string` | `'Toggle'` | Said before the row's name for the button that folds an item whose row is a link. |
 | `GlassSidebarMenuButton / MenuSubButton asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its handlers stay. |
-| `GlassSidebarMenuBadge` | `span props` | — | A count at the end of the row; a dot on the icon when the sidebar is folded. |
+| `GlassSidebarMenuBadge` | `span props` | — | A count at the end of the row, which rolls when it is given as a number; a dot on the icon when the sidebar is folded. |
 | `GlassSidebarMenuSub / MenuSubItem / MenuSubButton` | `ul / li / a props` | — | The links under an item, in line with its name. |
-| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The button that folds it and brings the sheet; or your own, a GlassButton: its class and its `onClick` stay. |
-| `GlassSidebarRail label` | `string` | `'Toggle sidebar'` | The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last. |
+| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay. |
+| `GlassSidebarRail label` | `string` | `'Toggle sidebar'` | The strip along its inner edge, to press or drag, and its name (aria-label). Put it last. |
 
 ## Accessibility
 

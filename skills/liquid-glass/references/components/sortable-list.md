@@ -79,8 +79,8 @@ import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list
 
 const album = [
   { value: 'pier', label: 'Pier at dusk', sky: 'bg-orange-300', shape: 'inset-x-0 bottom-0 h-2/5 bg-indigo-900', mark: 'top-[34%] left-1/2 size-8 -translate-x-1/2 rounded-full bg-rose-500' },
-  { value: 'tram', label: 'Tram', sky: 'bg-sky-200', shape: 'inset-x-0 bottom-0 h-1/4 bg-neutral-500', mark: 'bottom-[16%] left-1/2 h-10 w-14 -translate-x-1/2 rounded-lg bg-yellow-400' },
-  { value: 'tiles', label: 'Blue tiles', sky: 'bg-blue-100', shape: 'inset-y-0 left-1/2 w-1/2 bg-blue-600', mark: 'inset-0 m-auto size-9 rotate-45 rounded-sm bg-blue-400' },
+  { value: 'tram', label: 'Tram', sky: 'bg-sky-200', shape: 'inset-x-0 bottom-0 h-1/4 bg-neutral-500', mark: 'bottom-[16%] left-1/2 h-10 w-14 -translate-x-1/2 rounded-[8px] bg-yellow-400' },
+  { value: 'tiles', label: 'Blue tiles', sky: 'bg-blue-100', shape: 'inset-y-0 left-1/2 w-1/2 bg-blue-600', mark: 'inset-0 m-auto size-9 rotate-45 rounded-[4px] bg-blue-400' },
   { value: 'hill', label: 'Up the hill', sky: 'bg-cyan-200', shape: '-bottom-1/3 -left-1/4 size-32 rounded-full bg-emerald-600', mark: 'top-3 right-3 size-6 rounded-full bg-yellow-300' },
   { value: 'lemon', label: 'Lemons', sky: 'bg-lime-200', shape: 'top-4 left-4 h-9 w-12 rounded-[50%] bg-yellow-400', mark: 'right-4 bottom-4 h-9 w-12 rounded-[50%] bg-yellow-500' },
   { value: 'night', label: 'Last night', sky: 'bg-indigo-950', shape: 'inset-x-0 bottom-0 h-1/3 bg-indigo-800', mark: 'top-4 left-5 size-7 rounded-full bg-amber-100' },
@@ -101,7 +101,7 @@ export default function Demo() {
       listClassName="grid-cols-3"
       renderItem={({ label, sky, shape, mark }) => (
         <figure className="p-1.5">
-          <div aria-hidden className={`relative aspect-square overflow-hidden rounded-lg ${sky}`}>
+          <div aria-hidden className={`relative aspect-square overflow-hidden rounded-[8px] ${sky}`}>
             <span className={`absolute ${shape}`} />
             <span className={`absolute ${mark}`} />
           </div>
@@ -170,7 +170,7 @@ A GlassSortableGroup holds the rows of several lists by name, and each list in i
 | `handle` | `'start' \| 'end' \| 'own' \| false` | `'end', or false` | Where the handle stands: `end` in a vertical list, else `false`, and the whole row can be taken. `own`: a GlassSortableHandle stands in what you draw. |
 | `renderItem` | `(item, index) => ReactNode` | — | What is in a row, in place of its icon, name and what is at its end. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
-| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel, or with nothing under it, for a card or a panel of yours. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a glass panel, or with nothing under it, for a card or a panel of yours. |
 | `empty` | `ReactNode` | `'Nothing here'` | Shown while there is nothing in it. A row can still be put there. |
 | `disabled` | `boolean` | `false` | Nothing can be lifted or put in, and a row that is held goes back. A single row takes `disabled` in its item: it stays put, and the others pass it. |
 | `handleLabel` | `string` | `'Move'` | What a screen reader says for a handle, before the row's name. |

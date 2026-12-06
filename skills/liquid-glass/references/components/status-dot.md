@@ -5,6 +5,7 @@
 > How something is, in a dot and a word: Operational, Building, Down. A ring grows out of the dot for what goes on right now, and a form for each tone tells them apart without the colours.
 
 ```tsx
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
 
 const services = [
@@ -19,15 +20,17 @@ const services = [
 // dot every two seconds and fades; under reduced motion it stands still round it.
 export default function Demo() {
   return (
-    <ul className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-sm text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      {services.map(({ name, tone, label, note, ...service }) => (
-        <li key={name} className="flex h-12 items-center gap-4 border-b border-black/10 px-4 last:border-0 dark:border-white/12">
-          <span className="w-20 font-medium">{name}</span>
-          <GlassStatusDot tone={tone} label={label} pulse={'live' in service} className="flex-1" />
-          <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{note}</span>
-        </li>
-      ))}
-    </ul>
+    <GlassPanel className="w-full max-w-sm">
+      <ul className="text-sm">
+        {services.map(({ name, tone, label, note, ...service }) => (
+          <li key={name} className="flex h-12 items-center gap-4 border-b border-current/15 px-4 last:border-0">
+            <span className="w-20 font-medium">{name}</span>
+            <GlassStatusDot tone={tone} label={label} pulse={'live' in service} className="flex-1" />
+            <span className="tabular-nums opacity-70">{note}</span>
+          </li>
+        ))}
+      </ul>
+    </GlassPanel>
   )
 }
 ```
@@ -93,7 +96,7 @@ export default function Demo() {
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-5 dark:border-white/15">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-current/15 pt-5">
         {tones.map((tone) => (
           <GlassStatusDot key={tone} size="sm" shapes tone={tone} label={word[tone]} className="text-neutral-600 dark:text-neutral-400" />
         ))}

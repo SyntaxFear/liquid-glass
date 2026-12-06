@@ -105,7 +105,7 @@ export default function Demo() {
         {picture ? <img src={picture} alt="The signature that was sent" className="h-12 min-w-0 object-contain dark:invert" /> : <span className="text-sm text-neutral-600 dark:text-neutral-400">Parcel 4134, one box</span>}
         <div className="flex gap-2">
           {picture && <GlassButton type="reset">Again</GlassButton>}
-          <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+          <GlassButton type="submit" material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
             Send
           </GlassButton>
         </div>

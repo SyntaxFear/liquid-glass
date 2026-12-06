@@ -114,7 +114,7 @@ export default function Demo() {
         remember
         aria-label="Merge"
         material="tinted"
-        className="bg-blue-600 text-white"
+        className="bg-[#0088ff] text-white dark:bg-[#0091ff]"
         actions={ways}
         pendingLabel="Merging"
         menuLabel="How to merge"
