@@ -34,6 +34,7 @@ import { Progress } from './controls/Progress'
 import { PULL, SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, GlassAlert, useFold } from './glass-alert'
 import { GlassButton } from './glass-button'
+import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, formatFileSize, useFileUrl } from './glass-file'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake } from './glass-input'
@@ -372,7 +373,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                   </div>
                   {/* (The bar says it to a screen reader.) */}
                   <span aria-hidden className="min-w-9 shrink-0 text-end tabular-nums">
-                    {job.share !== null && percentOf(job.share, words.locale)}
+                    {job.share !== null && <GlassCounter value={job.share} text={percentOf(job.share, words.locale)} follow />}
                   </span>
                 </>
               )}
