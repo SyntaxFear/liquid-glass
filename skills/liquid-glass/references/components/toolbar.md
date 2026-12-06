@@ -50,7 +50,7 @@ export default function Demo() {
     setLook(next[0])
     setNext(next.slice(1))
   }
-  // kit-ok: a page, whose lines go by under the bar
+  // A page, whose lines go by under the bar
   return (
     <div className="relative h-72 w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div tabIndex={0} role="region" aria-label="Note" className="h-full space-y-4 overflow-y-auto px-6 pt-6 pb-24 text-[15px] leading-6 text-pretty outline-none">
@@ -154,7 +154,7 @@ export default function Demo() {
   const [width, setWidth] = useState(100)
   return (
     <div className="flex min-h-[26rem] w-full max-w-xl flex-col items-center gap-6">
-      {/* kit-ok: a window, with bars of glass at its top */}
+      {/* A window, with bars of glass at its top */}
       <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]" style={{ width: `${width}%` }}>
         <GlassToolbar variant="plain" aria-label="Message" className="bg-sky-300 px-3 pt-3 pb-8 dark:bg-sky-900">
           <GlassToolbarGroup priority={3} label="Message">
@@ -211,7 +211,7 @@ export default function Demo() {
   const [colour, setColour] = useState<keyof typeof COLOURS>('Coral')
   const [turn, setTurn] = useState(0)
   const [grid, setGrid] = useState(true)
-  // kit-ok: a board, under the bar
+  // A board, under the bar
   return (
     <div className="relative flex h-80 w-full max-w-lg items-center justify-center overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
       {grid && (
