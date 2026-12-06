@@ -2289,8 +2289,8 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
       {
         type: 'p',
         text: t(
-          '`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, all of that glass grows into the menu and comes back.',
-          '`variant="glass"` yolu, Button Group\'un öğelerine yaptığı gibi tek bir berrak gövdeye koyar: bir resmin ya da haritanın üstündeki yol için. Katlanan düzey varsa o camın tamamı menüye büyür ve geri döner.',
+          '`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, the menu grows out of the three dots and the trail stays.',
+          '`variant="glass"` yolu, Button Group\'un öğelerine yaptığı gibi tek bir berrak gövdeye koyar: bir resmin ya da haritanın üstündeki yol için. Katlanan düzey varsa menü üç noktadan büyür, yol yerinde kalır.',
         ),
       },
       h('API reference', 'API referansı'),
