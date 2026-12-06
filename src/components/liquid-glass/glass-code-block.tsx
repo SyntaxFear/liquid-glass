@@ -98,14 +98,14 @@ export type GlassCodeBlockProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue'>
 
-/** 4.5:1 on the panel, on a marked line and on one that was added or taken out. By the page, and once there is glass around it by the tone of that. */
+/** 4.5:1 on the panel, on a marked line and on one that was added or taken out. By the page, and once there is glass around it by the tone of that. (A shade deeper on light glass than TONE's words, and paler on dark: a strong colour behind the pane comes through it.) */
 const KIND: Record<GlassCodeKind, string> = {
   comment: QUIET,
   string: TONE.green.text,
-  number: TONE.orange.text,
-  keyword: 'text-blue-700 dark:text-blue-300 [[data-glass-tone=light]_&]:text-blue-700 [[data-glass-tone=dark]_&]:text-blue-300',
-  title: 'text-violet-700 dark:text-violet-300 [[data-glass-tone=light]_&]:text-violet-700 [[data-glass-tone=dark]_&]:text-violet-300',
-  tag: 'text-rose-700 dark:text-rose-300 [[data-glass-tone=light]_&]:text-rose-700 [[data-glass-tone=dark]_&]:text-rose-300',
+  number: 'text-orange-800 dark:text-orange-300 [[data-glass-tone=light]_&]:text-orange-800 [[data-glass-tone=dark]_&]:text-orange-300',
+  keyword: 'text-blue-800 dark:text-blue-300 [[data-glass-tone=light]_&]:text-blue-800 [[data-glass-tone=dark]_&]:text-blue-300',
+  title: 'text-violet-800 dark:text-violet-300 [[data-glass-tone=light]_&]:text-violet-800 [[data-glass-tone=dark]_&]:text-violet-300',
+  tag: 'text-rose-800 dark:text-rose-300 [[data-glass-tone=light]_&]:text-rose-800 [[data-glass-tone=dark]_&]:text-rose-300',
   name: 'text-cyan-800 dark:text-cyan-300 [[data-glass-tone=light]_&]:text-cyan-800 [[data-glass-tone=dark]_&]:text-cyan-300',
 }
 /** The sign before a line that was added or taken out, in the green and the red of TONE. */

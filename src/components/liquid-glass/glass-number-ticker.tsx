@@ -26,7 +26,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { INK, PLATE, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { INK, PLATE, QUIET } from './glass-parts'
 
 export type GlassNumberTickerUnit = 'days' | 'hours' | 'minutes' | 'seconds'
 
@@ -136,7 +136,7 @@ const UNITS: GlassNumberTickerUnit[] = ['days', 'hours', 'minutes', 'seconds']
 const SECONDS: Record<GlassNumberTickerUnit, number> = { days: 86400, hours: 3600, minutes: 60, seconds: 1 }
 const CELLS = {
   sm: { cell: 'w-14 rounded-[14px] px-1 py-1.5', number: 'text-lg', name: 'text-xs leading-4' },
-  md: { cell: 'w-16 rounded-2xl px-2 py-2.5', number: 'text-[28px]', name: 'text-xs' },
+  md: { cell: 'w-16 rounded-2xl px-1 py-2.5', number: 'text-[28px]', name: 'text-xs' },
   lg: { cell: 'w-20 rounded-[20px] px-3 py-3', number: 'text-[40px]', name: 'text-[13px] leading-5' },
 }
 
@@ -197,7 +197,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
           <span className={`font-semibold tracking-tight tabular-nums ${s.number} ${left === null ? 'invisible' : ''}`}>
             <GlassCounter key={left === null ? 'unknown' : 'known'} value={left ?? 0} text={digits} follow="near" className="block leading-[1.2]" />
           </span>
-          <span className={`font-medium ${s.name} ${glass ? QUIET_ON_GLASS : QUIET}`}>{name}</span>
+          <span className={`font-medium ${s.name} ${glass ? '' : QUIET}`}>{name}</span>
         </span>
       ))}
     </>

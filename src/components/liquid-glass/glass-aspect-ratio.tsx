@@ -17,7 +17,8 @@
 // that does not come says so. `fit` and `position` are for a picture or a video of another shape.
 // `caption` lies at the foot, on a strip of frosted glass: for a picture or two, not for a wall of them,
 // since each strip is a glass of its own.
-// The shape is the browser's own `aspect-ratio`; the glass is a GlassCard. No packages: React alone.
+// The shape is the browser's own `aspect-ratio`; the glass is a GlassCard. What is said of a
+// picture that does not come is a GlassEmptyState, which needs UI SDK's packages.
 // Under reduced motion it is the same: nothing travels. Without WebGL2 the strip is a plain frosted
 // panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
@@ -25,7 +26,8 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type
 
 import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
-import { Glyph, INK, QUIET } from './glass-parts'
+import { GlassEmptyState } from './glass-empty-state'
+import { INK } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 
 export type GlassAspectRatioProps = {
@@ -182,16 +184,20 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
         className={`relative block size-full ${FITS} ${phase === 'waiting' ? 'opacity-0' : 'transition-opacity duration-200 ease-out'} ${phase === 'failed' ? 'opacity-0' : ''}`}
       />
       {phase === 'failed' && (
-        <span className={`absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 pt-4 pb-[var(--glass-foot,1rem)] text-center text-[13px] leading-[18px] transition-opacity duration-200 starting:opacity-0 ${QUIET}`}>
-          <Glyph name="error" className="size-5" />
-          {/* (In a small frame the mark says it alone.) */}
-          <span className={`font-medium @max-[120px]:sr-only ${INK}`}>{errorLabel}</span>
+        // (No alert, though it is an error: a page of pictures would interrupt its reader for each. In a small frame the mark says it alone.)
+        <GlassEmptyState
+          size="sm"
+          kind="error"
+          role={undefined}
+          title={errorLabel}
+          className={`absolute inset-0 p-4 pb-[var(--glass-foot,1rem)] transition-opacity duration-200 starting:opacity-0 @max-[120px]:[&>div:first-of-type]:sr-only @max-[200px]:[&>div:nth-of-type(2)]:hidden ${INK}`}
+        >
           {alt && (
-            <span aria-hidden className="line-clamp-2 max-w-60 text-pretty @max-[200px]:hidden">
+            <span aria-hidden className="line-clamp-2">
               {alt}
             </span>
           )}
-        </span>
+        </GlassEmptyState>
       )}
     </span>
   )
