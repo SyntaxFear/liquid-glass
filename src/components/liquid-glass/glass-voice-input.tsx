@@ -641,7 +641,10 @@ export function GlassVoiceInput({
               <>
                 <Level take={take} />
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <GlassStatusDot tone={over ? 'neutral' : 'red'} pulse={!over} />
+                  {/* (The bin stands beside it as it is slid to: two reds would touch.) */}
+                  <span className={`inline-flex transition-opacity duration-150 ${armed ? 'opacity-0' : ''}`}>
+                    <GlassStatusDot tone={over ? 'neutral' : 'red'} pulse={!over} />
+                  </span>
                   <Elapsed take={take} most={maxDuration} onMost={() => take?.stop()} />
                 </span>
               </>
