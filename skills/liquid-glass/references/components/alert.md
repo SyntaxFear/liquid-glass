@@ -8,6 +8,7 @@
 import { useState } from 'react'
 
 import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const legs = [
   { from: 'Tbilisi', to: 'Kutaisi', at: 'Fri 8:40' },
@@ -29,16 +30,18 @@ export default function Demo() {
           Snow on the Rikoti pass. The next train leaves an hour and a quarter later.
         </GlassAlert>
       )}
-      <ul className="rounded-[20px] border border-black/10 bg-white px-4 text-sm dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel className="px-4 text-sm">
+        <ul>
         {legs.map(({ from, to, at }) => (
-          <li key={to} className="flex h-12 items-center justify-between gap-4 border-b border-black/10 last:border-0 dark:border-white/15">
+          <li key={to} className="flex h-12 items-center justify-between gap-4 border-b border-current/15 last:border-0">
             <span className="font-medium">
               {from} to {to}
             </span>
-            <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{at === 'Fri 8:40' && moved ? 'Fri 9:55' : at}</span>
+            <span className="tabular-nums opacity-70">{at === 'Fri 8:40' && moved ? 'Fri 9:55' : at}</span>
           </li>
         ))}
-      </ul>
+        </ul>
+      </GlassPanel>
     </div>
   )
 }
@@ -80,7 +83,7 @@ import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-al
 </GlassAlert>
 ```
 
-It is read, not touched, so by default it is plain: a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.
+It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.
 
 ## Examples
 
@@ -128,9 +131,9 @@ export default function Demo() {
   return (
     <div className="relative grid w-full max-w-lg gap-4 overflow-hidden rounded-3xl bg-[#17607a] px-5 py-10 sm:px-10">
       <div aria-hidden className="absolute inset-0">
-        <span className="absolute -top-10 left-6 size-40 rounded-full bg-[#ffd60a]" />
+        <span className="absolute -top-20 -left-6 size-40 rounded-full bg-[#ffd60a]" />
         <span className="absolute top-20 -right-10 size-56 rounded-full bg-[#f2f0e6]" />
-        <span className="absolute -bottom-12 left-1/4 size-48 rounded-full bg-[#30b0c7]" />
+        <span className="absolute -bottom-12 left-1/4 size-48 rounded-full bg-[#2596ab]" />
       </div>
       <GlassAlert variant="glass" tone="red" title="Strong wind on the lake" dismissible actions={<GlassAlertAction>See the forecast</GlassAlertAction>}>
         The boats stay in until Thursday morning.
@@ -148,7 +151,7 @@ export default function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tone` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | What kind of news it is: good to know (blue), it worked (green), take care (orange), it failed (red). It brings the mark. |
-| `variant` | `'plain' \| 'glass'` | `'plain'` | A quiet wash of the tone, or a card of glass in it, for over a picture. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A plate with a quiet wash of the tone, or a card of glass in it, for over a picture. |
 | `title` | `ReactNode` | — | The news in a few words. Give it a heading (`<h3>`) where it is one. |
 | `children` | `ReactNode` | — | What the title cannot say. |
 | `actions` | `ReactNode` | — | What can be done about it: one or two `GlassAlertAction`. |
@@ -159,6 +162,7 @@ export default function Demo() {
 | `closeLabel` | `string` | `'Close'` | What a screen reader says for that button. Write it in the page's language. |
 | `className` | `string` | — | Its width, its margins, its corners (20 px by default). |
 | `GlassAlertAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
+| `GlassAlertAction variant / size` | `'quiet' \| 'bare' \| 'solid' \| 'danger' / 'sm' \| 'md' \| 'lg' \| 'xl'` | `'quiet' / 'md'` | GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px. |
 
 ## Accessibility
 

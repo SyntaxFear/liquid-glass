@@ -7,6 +7,7 @@
 ```tsx
 import { useState } from 'react'
 
+import { GlassButton } from '@/components/liquid-glass'
 import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
 
 /** A flat picture where you would have a photo. */
@@ -39,9 +40,9 @@ export default function Demo() {
           ))}
         </GlassAttachmentGroup>
       ) : (
-        <button type="button" onClick={() => setFiles(all)} className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
+        <GlassButton size="sm" onClick={() => setFiles(all)}>
           Bring them back
-        </button>
+        </GlassButton>
       )}
     </div>
   )
@@ -85,7 +86,7 @@ import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass
 <GlassAttachment file={{ size: 2400000, name: 'Map.pdf' }} href="/map.pdf" download />
 ```
 
-`file` is a `File` of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass, and takes the colour of the text around it: it is right on the page, in a card of glass and in a field.
+`file` is a `File` of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass: on the page a file lies on a thin white plate, on glass on a soft fill of the text's colour. So it is right on the page, in a card of glass and in a field.
 
 A group with `layout="strip"` is one line that scrolls sideways and fades where there is more, for over a field: what is added comes into sight. With `onRemove` a cross stands on the corner; what is taken away goes softly, the rest closes up, and the focus is on what stands there now.
 
@@ -213,6 +214,6 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 - A group is a list, and one tab stop: the arrow keys, Home and End go from one control in it to the next. Name it with `aria-label`.
 - The whole name of a file is read out, also where it is cut. The ring is a `progressbar` with the file's name, and a failure is said once.
 - When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.
-- With reduced motion things only fade. There is no glass in it, so it looks the same without WebGL2.
+- With reduced motion things only fade. There is no glass in it but the tooltip's with a file's name, so it looks the same without WebGL2.
 
 Source: https://liquidglass.onemorethink.dev/docs/attachment

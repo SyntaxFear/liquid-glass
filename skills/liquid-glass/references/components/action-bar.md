@@ -35,12 +35,13 @@ export default function Demo() {
     setLetters(letters.length === chosen.length ? LETTERS : letters.filter((letter) => !chosen.includes(letter.id)))
     setChosen([])
   }
+  // kit-ok: a page, which goes by under the bar
   return (
-    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 dark:border-white/12 dark:bg-[#1c1d20]">
+    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <ul aria-label="Letters">
         {letters.map(({ id, from, about }) => (
-          <li key={id} className="border-b border-black/8 last:border-0 dark:border-white/10">
-            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 has-checked:bg-[#0088ff]/8">
+          <li key={id} className="border-b border-current/15 last:border-0">
+            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 transition-[background-color] duration-150 hover:bg-current/10 has-checked:bg-current/10">
               <CheckboxPlain checked={chosen.includes(id)} onChange={() => setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id])} />
               <span className="min-w-0">
                 <span className="block text-[15px] leading-5 font-medium text-neutral-900 dark:text-white">{from}</span>
@@ -132,11 +133,13 @@ const PHOTOS = [
 export default function Demo() {
   const [chosen, setChosen] = useState<string[]>(['Dunes'])
   const many = chosen.length > 1
+  // kit-ok: a page, which goes by under the bar
   return (
     <div className="h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20]">
       <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {PHOTOS.map(({ name, sky, land }) => {
           const on = chosen.includes(name)
+          // kit-ok: a picture that is pressed, and no button on it
           return (
             <button
               key={name}
@@ -144,7 +147,7 @@ export default function Demo() {
               aria-pressed={on}
               aria-label={name}
               onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
-              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
+              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
               style={{ background: sky }}
             >
               <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
@@ -185,6 +188,7 @@ import { useState } from 'react'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
 
 const SETTINGS = [
@@ -203,15 +207,15 @@ export default function Demo() {
   const changed = SETTINGS.filter(({ id }) => now[id] !== saved[id]).length
   return (
     <div className="flex min-h-96 w-full max-w-md flex-col">
-      <div className="rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel>
         {SETTINGS.map(({ id, name, about }) => (
-          <GlassField key={id} orientation="horizontal" name={id} className="border-b border-black/8 px-5 py-3 last:border-0 dark:border-white/10">
+          <GlassField key={id} orientation="horizontal" name={id} className="border-b border-current/15 px-5 py-3 last:border-0">
             <GlassFieldLabel>{name}</GlassFieldLabel>
             <GlassFieldHint>{about}</GlassFieldHint>
             <Switch label="" checked={now[id]} onChange={(on) => setNow({ ...now, [id]: on })} />
           </GlassField>
         ))}
-      </div>
+      </GlassPanel>
       <GlassActionBar count={changed} selectedLabel={(n) => (n === 1 ? '1 change' : `${n} changes`)} size="md">
         <GlassToolbarButton label="Put back" onSelect={() => setNow(saved)} />
         <GlassToolbarButton priority={1} label="Save" onSelect={() => setSaved(now)} />

@@ -79,9 +79,10 @@ The picture fades in over 200 ms once it is there. The initials wait 300 ms for 
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
-import { PaintBrush01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { PaintBrush01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
 
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 
@@ -109,7 +110,7 @@ export default function Demo() {
           badgeLabel="Verified"
           badge={
             <span className="grid place-items-center bg-[#1e6ef4] text-white">
-              <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2.6} />
+              <Glyph name="check" />
             </span>
           }
         />
@@ -125,6 +126,7 @@ What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut 
 
 ```tsx
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 /** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -135,7 +137,7 @@ const portrait = `data:image/svg+xml,${encodeURIComponent(
 // behind it, and the dot is cut out of the rim too. The cover is flat colour in plain DOM.
 export default function Demo() {
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-black/10 bg-white text-center dark:border-white/15 dark:bg-white/5">
+    <GlassPanel className="w-full max-w-sm overflow-clip text-center">
       <div className="relative isolate h-32">
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#7cc6fe]">
           <span className="absolute top-4 right-12 size-16 rounded-full bg-[#ffd60a]" />
@@ -144,9 +146,9 @@ export default function Demo() {
         </div>
         <GlassAvatar size="2xl" variant="glass" name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
       </div>
-      <p className="mt-11 text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Ana Beridze</p>
-      <p className="mb-6 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Guide, north coast</p>
-    </div>
+      <p className="mt-11 text-[17px] leading-6 font-semibold">Ana Beridze</p>
+      <p className="mb-6 text-sm leading-5 opacity-70">Guide, north coast</p>
+    </GlassPanel>
   )
 }
 ```
