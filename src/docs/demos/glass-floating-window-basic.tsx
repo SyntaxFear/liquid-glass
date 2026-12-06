@@ -23,7 +23,7 @@ export default function Demo() {
   const [corner, setCorner] = useState(24)
   return (
     // kit-ok: a page: the canvas the window floats over.
-    <div className="relative isolate h-[30rem] w-full max-w-2xl overflow-clip rounded-[28px] bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
+    <div className="relative isolate h-[30rem] w-full max-w-2xl overflow-clip rounded-[28px] bg-white text-neutral-900 dark:bg-[#1c1d20] dark:text-white">
       <div aria-hidden className="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-3 p-5">
         <span className="col-span-2 row-span-2 rounded-2xl bg-[#ff6b3d]" />
         <span className="col-span-4 rounded-2xl bg-[#ffd60a]" />

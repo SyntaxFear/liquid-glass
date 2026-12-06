@@ -205,7 +205,7 @@ function perform(item: GlassCommandItem, onAction?: Palette['onAction']) {
 // ── The palette ─────────────────────────────────────────────────────────────
 
 /** How far a page comes from and goes to (px), and for how long: the kit's 250 ms in, 150 out. */
-const SLIDE = { px: 32, in: 250, out: 150, ease: 'cubic-bezier(0.2,0.8,0.2,1)' }
+const SLIDE = { px: 32, in: 250, out: 150, ease: 'cubic-bezier(0.2,0.8,0.2,1)', leave: 'cubic-bezier(0.23,1,0.32,1)' }
 
 /**
  * A page that opens slides in from the end as the last one leaves towards the start, and the other way
@@ -233,7 +233,7 @@ function useSlide(pages: string[]) {
     Object.assign(picture.style, { position: 'absolute', insetInline: '0', top: '0' })
     el.after(picture)
     if (picture.firstElementChild) picture.firstElementChild.scrollTop = from.scroll
-    const out = picture.animate({ opacity: [1, 0], translate: ['0px', `${-way}px`] }, { duration: SLIDE.out, easing: SLIDE.ease, fill: 'forwards' })
+    const out = picture.animate({ opacity: [1, 0], translate: ['0px', `${-way}px`] }, { duration: SLIDE.out, easing: SLIDE.leave, fill: 'forwards' })
     out.onfinish = out.oncancel = () => picture.remove()
     el.animate({ opacity: [0, 1], translate: [`${way}px`, '0px'] }, { duration: SLIDE.in, easing: SLIDE.ease })
     return () => out.cancel()
