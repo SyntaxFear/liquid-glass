@@ -169,6 +169,8 @@ export function GlassMultiSelect<V extends string = string>({
     />
   ))
 
+  // Nothing more can be chosen and nothing is typed: the input asks for no room, or it would hold a line of its own open, empty.
+  const spent = full && !summary && !list.query
   return (
     <Combobox<V, true>
       multiple
@@ -239,8 +241,8 @@ export function GlassMultiSelect<V extends string = string>({
                 setMark(null)
               }}
               // As wide as its text, on a line of its own where it does not fit after the chips.
-              style={{ flexBasis: `${list.query.length + 1}ch` }}
-              className={`max-w-full min-w-8! grow text-ellipsis ${s.input} ${values.length && !summary ? 'ms-1' : ''} ${INPUT_TEXT} ${inputClassName}`}
+              style={{ flexBasis: spent ? 0 : `${list.query.length + 1}ch` }}
+              className={`max-w-full ${spent ? 'min-w-0!' : 'min-w-8!'} grow text-ellipsis ${s.input} ${spent ? '-ms-1' : values.length && !summary ? 'ms-1' : ''} ${INPUT_TEXT} ${inputClassName}`}
             />
             {/* What the first Backspace marked, or a chip's button took, for whoever does not see it. */}
             <span role="status" className="sr-only">
