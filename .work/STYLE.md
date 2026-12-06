@@ -79,3 +79,14 @@ Names of props, exports, keyboard, ARIA, forms, SSR, what `AGENTS.md` says to le
 - The one meant button in a surface is blue everywhere of ours (Dialog's). Popover's own black one stays as the original has it.
 - Kanban's columns are quiet wells (`bg-current/5`, corners 20) on the page and its cards `PLATE`: no pane for each column.
 - A message, an audio bubble, Timeline's marks: `PLATE`. Stepper's wells are Radio Group's glass caps. One's own message stays blue (`PICKED`).
+
+## Like with like (from the look at the whole kit)
+
+- **A chosen row is grey** (`current/10`) in every list, a demo's too; blue is for a mark, a button, a small thing that is picked.
+- **A chevron that opens something:** 16 px (14 only in a control of 28 px), `opacity-60` on an element that is not dimmed already; it turns in 200 ms on `cubic-bezier(0.2,0.8,0.2,1)`.
+- **A cross:** the glyph's own pen, 2.
+- **A heading in a panel:** `text-[17px] leading-6 font-semibold`.
+- **A search over a list that has opened:** 16 px glass; in a pane of our own `FIELD_BOX`, in a field's list the original Select's bare one over a hairline.
+- **A box that stands for a page:** white, 20 px corners, a hairline, `#1c1d20` in dark.
+- **The meant button on the page:** `#0088ff` / `#0091ff`.
+- **What sticks on a panel** has the panel's ground, `#f7f7f9` / `#08090a`, and never covers its rim.
