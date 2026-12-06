@@ -78,6 +78,7 @@ The button has room for both words from the start, so nothing beside it moves. A
 
 ```tsx
 import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const steps = 'ssh deck@harbour.local\ncd ~/tides && git pull\npnpm start --port 4100'
 
@@ -90,13 +91,13 @@ const invite = () => new Promise<string>((_, refuse) => setTimeout(() => refuse(
 export default function Demo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6 text-neutral-900 dark:text-white">
-      <div className="overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel>
         <div className="flex items-center justify-between py-2 ps-4 pe-2">
-          <span className="text-[13px] font-medium text-neutral-600 dark:text-neutral-400">start.sh</span>
+          <span className="text-[13px] font-medium opacity-70">start.sh</span>
           <GlassCopyButton variant="soft" size="sm" value={steps} />
         </div>
         <pre className="overflow-x-auto px-4 pb-4 font-mono text-[13px] leading-6">{steps}</pre>
-      </div>
+      </GlassPanel>
       <p className="text-[15px] leading-6 text-pretty">
         Your booking is <GlassCopyButton variant="text" value="NX-4821" className="font-mono" />. Show it to Eleni at the blue door, or give her your phone number, <GlassCopyButton variant="text" value="+306900000000">690 000 0000</GlassCopyButton>.
       </p>
@@ -109,7 +110,7 @@ export default function Demo() {
 }
 ```
 
-Inside something that is glass or a panel already, take `soft`: a quiet fill, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.
+Inside something that is glass or a panel already, take `soft`: a GlassSoftButton, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.
 
 ## API reference
 

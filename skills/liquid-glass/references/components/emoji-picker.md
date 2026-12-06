@@ -90,6 +90,7 @@ What is taken often stands first the next time. That, and the skin tone, are kep
 import { useState } from 'react'
 
 import { GlassReactionBar } from '@/components/liquid-glass/glass-emoji-picker'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
 
 const COLS = 13
 const ROWS = 7
@@ -116,10 +117,7 @@ export default function Demo() {
       </div>
       <div className="flex h-fit w-80 max-w-full flex-col items-start gap-3">
         <GlassReactionBar value={mine} onValueChange={setMine} />
-        <div className="relative rounded-[20px] rounded-ss-md bg-white px-4 py-3 text-[15px] leading-5 text-neutral-900 dark:bg-neutral-800 dark:text-white">
-          We got the flat by the harbour. Keys on Friday, and there is room for all of you.
-          {mine && <span className="absolute end-3 -bottom-4 grid h-7 place-items-center rounded-full border border-black/10 bg-white px-2 text-sm dark:border-white/15 dark:bg-neutral-700">{mine}</span>}
-        </div>
+        <GlassMessage reactions={mine ? [{ emoji: mine, mine: true }] : []}>We got the flat by the harbour. Keys on Friday, and there is room for all of you.</GlassMessage>
       </div>
     </div>
   )
