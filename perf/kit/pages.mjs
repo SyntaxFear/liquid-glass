@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'emoji-picker', steps: [tap('button[aria-haspopup]'), ['wait', 1200], ['type', 'cat'], ['wait', 500], ['key', 'Escape'], ['wait', 300], ['key', 'Escape']], after: 900 },
+  { slug: 'rich-text-editor', steps: [tap('[role=textbox] h2'), ['type', 'We '], ['key', 'Enter'], ['wait', 500], ['key', 'Backspace'], ['wait', 500]] },
   { slug: 'copy-button', steps: [tap('button')], after: 2600 },
   { slug: 'floating-action-button', steps: [tap('button[aria-haspopup]'), ['wait', 1200], tap('button[aria-haspopup]')], after: 2000 },
   { slug: 'split-button', steps: [tap('button[aria-haspopup]'), ['wait', 1200], ['key', 'Escape']], after: 2000 },
