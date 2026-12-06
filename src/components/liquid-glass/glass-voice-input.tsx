@@ -656,7 +656,7 @@ export function GlassVoiceInput({
           </div>
         </div>
       )}
-      {/* kit-ok: the button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger */}
+      {/* The button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger */}
       <button
         ref={main}
         type="button"
