@@ -82,6 +82,9 @@ const FOLD_TIME = 250
 // (One literal: Tailwind reads class names from the source as they are written.)
 export const FOLD =
   'grid grid-rows-[minmax(0,1fr)] grid-cols-[minmax(0,1fr)] [transition:grid-template-rows_.32s_cubic-bezier(0.2,0.8,0.2,1),margin_.32s_cubic-bezier(0.2,0.8,0.2,1),opacity_.2s_ease-out] data-folded:opacity-0 data-folded:[transition:grid-template-rows_.25s_cubic-bezier(0.2,0.8,0.2,1),margin_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-folded:mt-0! motion-safe:data-folded:mb-[calc(-1*var(--glass-fold-gap,0px))]! motion-safe:data-folded:grid-rows-[minmax(0,0fr)] motion-reduce:[transition:opacity_.15s_ease-out]!'
+/** The same for what is folded and opened again and again and stays in the page (a group of Sidebar, a row of Data Table): Tree View's times, 250 ms to open and 200 to fold. */
+export const FOLD_QUICK =
+  'grid grid-rows-[minmax(0,1fr)] grid-cols-[minmax(0,1fr)] [transition:grid-template-rows_.25s_cubic-bezier(0.2,0.8,0.2,1),margin_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-folded:opacity-0 data-folded:[transition:grid-template-rows_.2s_cubic-bezier(0.2,0.8,0.2,1),margin_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-folded:mt-0! motion-safe:data-folded:mb-[calc(-1*var(--glass-fold-gap,0px))]! motion-safe:data-folded:grid-rows-[minmax(0,0fr)] motion-reduce:[transition:opacity_.15s_ease-out]!'
 
 /**
  * Whether a part with `FOLD` is in the page (`there`) and whether it is folded. `inner` is its one

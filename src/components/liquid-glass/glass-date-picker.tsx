@@ -343,10 +343,10 @@ export function GlassDatePicker({
               <DatePresets presets={presets.map((preset) => ({ label: preset.label, value: typeof preset.value === 'function' ? preset.value(now) : preset.value }))} />
             </div>
           )}
-          <div {...turn(1)}>
+          <div {...turn(presets ? 1 : 0)}>
             <GlassCalendarMonths value={day} control={picker} min={min} max={max} disabled={disabled} locale={locale} marks={marks} weekNumbers={weekNumbers} weekLabel={weekLabel} previousLabel={previousLabel} nextLabel={nextLabel} />
           </div>
-          <div {...turn(2)} className="flex flex-col gap-2 pt-2">
+          <div {...turn(presets ? 2 : 1)} className="flex flex-col gap-2 pt-2">
             {withTime && (
               // (A field of its own: the one around the picker is the date's.)
               <Field className={`${FIELD_BOX} justify-between text-[16px] sm:text-sm`}>

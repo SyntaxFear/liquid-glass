@@ -31,7 +31,7 @@ import { matchRanges } from '@ui-sdk/react/text-match'
 import { Component, memo, useDeferredValue, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { CheckboxPlain } from './controls/Checkbox'
-import { FOLD, useFold } from './glass-alert'
+import { FOLD_QUICK, useFold } from './glass-alert'
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from './glass-button-group'
 import { usePageLocale } from './glass-dates'
 import { GlassCounter } from './glass-counter'
@@ -409,7 +409,7 @@ function Detail({ id, row, open, span, stack, children }: { id: string; row: str
   return (
     <GlassTableRow id={id} data-glass-row={`${row} detail`} data-glass-detail="" className={stack ? CARD.detail : PLAIN}>
       <GlassTableCell colSpan={span} className={`${WHOLE} ${stack ? CARD.whole : ''}`}>
-        <div data-folded={folded ? '' : undefined} inert={folded} className={FOLD}>
+        <div data-folded={folded ? '' : undefined} inert={folded} className={FOLD_QUICK}>
           <div ref={inner} className="min-h-0 overflow-clip">
             {/* (Out of the pictures that glass takes, as a column that stays is: see glass-table.tsx.) */}
             <div data-glass-skip="" className={`${IN_SIGHT} px-4 pt-1 pb-4`}>{children()}</div>

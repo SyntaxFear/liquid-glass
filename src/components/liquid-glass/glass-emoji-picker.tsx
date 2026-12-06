@@ -56,7 +56,8 @@ import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
-import { EASE, FIELD_BOX, FIELD_TEXT, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
+import { glide } from './glass-listbox'
+import { FIELD_BOX, FIELD_TEXT, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -559,6 +560,18 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
 
   const kinds = starts.length ? starts.map((start) => start.id) : (['frequent', ...Object.keys(EMOJI_DATA)] as Section[]).filter((kind) => kind === 'frequent' || all.some((one) => one.group === kind))
   const current = searching ? -1 : kinds.indexOf(at.kind)
+  // The disc under the kind goes to the next as Listbox's highlight does. (The curve is written before the style is worked out, so it is the one for this way.)
+  const disc = useRef<HTMLSpanElement>(null)
+  const under = useRef({ at: Math.max(0, current), until: 0 })
+  useLayoutEffect(() => {
+    const was = under.current
+    const to = Math.max(0, current)
+    if (!disc.current || to === was.at) return
+    const now = performance.now()
+    // (Chosen again while it is on its way, it hurries after the choice.)
+    disc.current.style.transition = `opacity .15s ease-out, ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'translate 0s' : now < was.until ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s ${glide((to - was.at) * 32)}`}`
+    under.current = { at: to, until: now + 600 }
+  }, [current])
   return (
     <div data-glass-list="" className="flex min-h-0 flex-1 flex-col gap-2">
       <div data-glass-part="" className={`flex h-10 shrink-0 items-center gap-2 ${TURN[0]}`}>
@@ -644,7 +657,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
           )}
         </div>
         <div ref={tabs} role="group" aria-label={labels.kinds} className="relative isolate flex gap-1">
-          <span aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-[translate,opacity] ${EASE} ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
+          <span ref={disc} aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-opacity duration-150 ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
           {kinds.map((kind, i) => (
             <GlassSoftButton
               key={kind}
