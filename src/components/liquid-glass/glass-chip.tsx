@@ -190,13 +190,13 @@ export function useComings(row: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
-    const places = new Map<Node, { x: number; y: number }>()
+    const places = new Map<Node, { x: number; y: number; w: number }>()
     const slides = new WeakMap<Node, Animation>()
     const chips = () => ([...el.children] as HTMLElement[]).filter((chip) => !chip.inert)
     const note = () => {
       places.clear()
       for (const chip of chips()) {
-        places.set(chip, { x: chip.offsetLeft, y: chip.offsetTop })
+        places.set(chip, { x: chip.offsetLeft, y: chip.offsetTop, w: chip.offsetWidth })
         size.observe(chip)
       }
     }
@@ -226,7 +226,8 @@ export function useComings(row: RefObject<HTMLElement | null>) {
         size.unobserve(chip)
         if (still) continue
         chip.inert = true
-        Object.assign(chip.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px`, margin: '0' })
+        // (As wide as it was too: out of the row, a share of the row's width or a cut word would be measured anew.)
+        Object.assign(chip.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px`, width: `${was.w}px`, maxWidth: 'none', margin: '0' })
         el.append(chip)
         chip.animate([{}, { opacity: 0, scale: '0.8' }], LEAVE).finished.then(() => chip.remove(), () => {})
       }

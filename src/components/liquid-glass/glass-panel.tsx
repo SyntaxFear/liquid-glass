@@ -16,13 +16,15 @@
 
 import { createContext, useCallback, useContext, useLayoutEffect, useEffect, useRef, useState, type ComponentProps } from 'react'
 
-import { GlassLayer, type GlassOptics } from './glass-layer'
+import { GlassLayer, type GlassLayerProps, type GlassOptics } from './glass-layer'
 import { FOCUS, SURFACE_INK } from './glass-parts'
 import { OPENED } from './glass-surface'
 
 export type GlassPanelProps = {
   /** Repaint what is behind it on every frame, for something that moves there. Default false. */
   live?: boolean
+  /** Room in its picture of the page (px), for a panel that moves or folds while the page stands still (GlassLayer's). */
+  slack?: GlassLayerProps['slack']
 } & ComponentProps<'div'>
 
 /** Accordion's glass: that of what opens, with a 0.3 px line, black at 8% on light glass and white at 79% on dark. */
@@ -62,7 +64,7 @@ const NESTED = "isolate before:pointer-events-none before:absolute before:inset-
 const InPanel = createContext(false)
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export function GlassPanel({ live = false, className = '', children, ref, ...rest }: GlassPanelProps) {
+export function GlassPanel({ live = false, slack, className = '', children, ref, ...rest }: GlassPanelProps) {
   const inPanel = useContext(InPanel)
   const own = useRef<HTMLDivElement>(null)
   // (No glass before it is known where it lies and how large it is: `wait` is its CSS frost.)
@@ -72,7 +74,7 @@ export function GlassPanel({ live = false, className = '', children, ref, ...res
     const el = own.current
     if (!el) return
     // (The page says it, not the context alone: a card or a dialog around it is a host, and what a panel shows in a portal does not lie on it.)
-    if (el.parentElement?.closest('[data-glass-host],[data-glass-panel]')) return setPane('nested')
+    if (el.parentElement?.closest('[data-glass-host],[data-glass-panel],[data-glass-popup]')) return setPane('nested')
     const measure = () =>
       setPane((was) => {
         const k = was === 'large' ? BACK : 1
@@ -104,7 +106,7 @@ export function GlassPanel({ live = false, className = '', children, ref, ...res
       className={`${place} ${corners} ${nested ? NESTED : `group/glass isolate ${FROST} ${SURFACE_INK}`} ${FOCUS} ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
-      {pane === 'glass' && <GlassLayer tint={PANEL_GLASS.tint} blur={PANEL_GLASS.blur} optics={PANEL_GLASS.optics} swell={false} live={live} />}
+      {pane === 'glass' && <GlassLayer tint={PANEL_GLASS.tint} blur={PANEL_GLASS.blur} optics={PANEL_GLASS.optics} swell={false} live={live} slack={slack} />}
       {!nested && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[0_1px_2px_rgb(0_0_0/0.05)]" style={{ zIndex: -2 }} />}
       <InPanel value={true}>{children}</InPanel>
     </div>

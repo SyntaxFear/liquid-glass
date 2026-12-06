@@ -59,6 +59,7 @@ export type GlassAvatarProps = {
 
 /** Each size: the avatar, its dot, its badge, the gap of a notch round them and the rim of `glass`, in px; and its classes. */
 export const AVATAR: Record<GlassAvatarSize, { px: number; dot: number; badge: number; gap: number; rim: number; box: string; text: string }> = {
+  // kit-ok: initials in 20 and 24 px have no room for 12.
   xs: { px: 20, dot: 6, badge: 10, gap: 1.5, rim: 2, box: 'size-5', text: 'text-[10px]' },
   sm: { px: 24, dot: 7, badge: 12, gap: 1.5, rim: 2, box: 'size-6', text: 'text-[11px]' },
   md: { px: 32, dot: 10, badge: 14, gap: 2, rim: 3, box: 'size-8', text: 'text-xs' },
@@ -224,6 +225,7 @@ export function GlassAvatar({
       )}
       {dot && <span className={`absolute rounded-full ${STATUS[status].look}`} style={{ ...dot.box, mask: STATUS[status].mask }} />}
       {mark && (
+        // kit-ok: letters in a badge of 10 to 28 px have no room for 12.
         <span className="absolute grid place-items-center overflow-hidden rounded-full text-[10px] font-semibold [&>*]:size-full" style={mark.box}>
           {/* (An avatar in it is not one of the group around this one.) */}
           <GlassAvatarContext.Provider value={null}>{badge}</GlassAvatarContext.Provider>
