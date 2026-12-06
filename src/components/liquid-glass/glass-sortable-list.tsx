@@ -34,7 +34,6 @@ import { Component, createContext, useContext, useId, useImperativeHandle, useLa
 import { flushSync } from 'react-dom'
 
 import { GlassCard } from './glass-card'
-import { GlassEmptyState } from './glass-empty-state'
 import { useGrow } from './glass-grow'
 import { GlassPanel } from './glass-panel'
 import { Glyph, LIST_ROWS, QUIET, ROW_CORNERS, useValue } from './glass-parts'
@@ -301,8 +300,6 @@ export function GlassSortableHandle({ children, className = '', ...rest }: Glass
       variant="bare"
       iconOnly
       data-sortable-handle=""
-      // (No choice: what is taken up has a glass of its own, and a light where it lay would stay for as long as it is held.)
-      data-glass-pick={undefined}
       aria-label={name}
       aria-describedby={help}
       disabled={disabled}
@@ -414,9 +411,9 @@ function SortableRows<T extends GlassSortableItem>({
         {items.map(row)}
       </ul>
       {!items.length && !!empty && (
-        // (Where there is one row's room, it is one line.)
+        // (One line, as tall as the row it waits for. GlassEmptyState would bring packages along, and this needs none.)
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center text-sm transition-opacity duration-150 peer-has-[>[data-sortable-room]]:opacity-0">
-          {typeof empty !== 'string' ? empty : tall ? <GlassEmptyState size="sm" title={empty} /> : <p className={`px-4 ${QUIET}`}>{empty}</p>}
+          {typeof empty === 'string' ? <p className={`px-4 ${QUIET}`}>{empty}</p> : empty}
         </div>
       )}
       {children}

@@ -42,6 +42,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent,
 import { flushSync } from 'react-dom'
 
 import { CheckboxPlain } from './controls/Checkbox'
+import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { PAST, PEAK, STEPS } from './glass-listbox'
@@ -241,7 +242,7 @@ function NameField({ label, folder, name, onDone }: { label: string; folder: boo
       onBlur={(event: FocusEvent<HTMLInputElement>) => done(event.currentTarget.value, false)}
       onPointerDown={own}
       onClick={own}
-      className={`-mx-1 h-6 w-[calc(100%+8px)] min-w-0 rounded-[10px] bg-current/10 px-1 text-[16px] font-medium text-inherit outline-2 -outline-offset-1 outline-[#3291FF] select-text sm:text-[length:inherit]`}
+      className={`-mx-1 h-6 w-[calc(100%+8px)] min-w-0 rounded-[10px] bg-transparent px-1 text-[16px] font-medium text-inherit outline-2 -outline-offset-1 outline-[#3291FF] select-text sm:text-[length:inherit]`}
     />
   )
 }
@@ -383,6 +384,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
     box.setAttribute('data-dragging', '')
     // (It is there at once, with its size: its place goes by that.)
     flushSync(() => does().lift(item))
+    getGlassEngine()?.dim(pointerId)
     follow()
     scroll()
   }
