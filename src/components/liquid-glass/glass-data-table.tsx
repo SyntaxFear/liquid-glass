@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { matchRanges } from '@ui-sdk/react/text-match'
-import { Component, memo, useDeferredValue, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { Component, memo, useDeferredValue, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { CheckboxPlain } from './controls/Checkbox'
 import { FOLD, useFold } from './glass-alert'
@@ -46,7 +46,7 @@ export type GlassDataTableColumn<Row> = {
   accessor?: (keyof Row & string) | ((row: Row) => unknown)
   /** Its name, over the column, in the column menu and beside the value in a card. */
   header: string
-  /** How a cell shows it. Default: the value as text. */
+  /** How a cell shows it. Default: the value as text, a `Date` as its day in UTC (`2026-12-24`). */
   cell?: (row: Row) => ReactNode
   /** The rows can be sorted by it: `true` by the value (numbers and dates by size, text by the alphabet, nothing last), or your own order of two rows. Default false. */
   sortable?: boolean | ((a: Row, b: Row) => number)
@@ -418,14 +418,15 @@ function Detail({ id, row, open, span, stack, children }: { id: string; row: str
 
 // ── The edge of a column ────────────────────────────────────────────────────
 
-/** The narrowest a column goes, and how far an arrow key moves its edge (px; with Shift, five times that). */
+/** The narrowest a column goes, what a checkbox and a button that opens the row take of the first one besides, and how far an arrow key moves its edge (px; with Shift, five times that). */
 const NARROWEST = 64
+const TAKES = { box: 30, button: 28 }
 const STEP = 10
 
 type Widths = Record<string, number>
 
 /** The handle at the end of a column's name. It moves the column itself while it is held, and React hears of it once. */
-function Edge({ label, className, width, begin, move, end, reset }: { label: string; className: string; width: number; begin: () => void; move: (width: number) => void; end: (width: number) => void; reset: () => void }) {
+function Edge({ label, className, width, least, begin, move, end, reset }: { label: string; className: string; width: number; least: number; begin: () => void; move: (width: number) => void; end: (width: number) => void; reset: () => void }) {
   const drag = useRef<{ x: number; from: number; to: number; way: number } | null>(null)
   const down = (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button) return
@@ -450,7 +451,7 @@ function Edge({ label, className, width, begin, move, end, reset }: { label: str
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
     const way = (event.key === 'ArrowRight' ? 1 : -1) * (getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1)
-    const next = Math.max(NARROWEST, width + way * STEP * (event.shiftKey ? 5 : 1))
+    const next = Math.max(least, width + way * STEP * (event.shiftKey ? 5 : 1))
     move(next)
     end(next)
   }
@@ -461,14 +462,14 @@ function Edge({ label, className, width, begin, move, end, reset }: { label: str
       aria-orientation="vertical"
       aria-label={label}
       aria-valuenow={Math.round(width)}
-      aria-valuemin={NARROWEST}
+      aria-valuemin={least}
       aria-valuemax={9999}
       onFocus={begin}
       onPointerDown={down}
       onPointerMove={(event) => {
         const held = drag.current
         if (!held) return
-        held.to = Math.max(NARROWEST, Math.round(held.from + (event.clientX - held.x) * held.way))
+        held.to = Math.max(least, Math.round(held.from + (event.clientX - held.x) * held.way))
         move(held.to)
       }}
       onPointerUp={() => drop(true)}
@@ -526,6 +527,7 @@ export function GlassDataTable<Row>({
   labels: ownLabels,
   locale = 'en',
   className = '',
+  ref,
   ...rest
 }: GlassDataTableProps<Row>) {
   const [sort, setSort] = useValue(givenSort, defaultSort ?? NONE_SORTED, onSortChange)
@@ -603,6 +605,7 @@ export function GlassDataTable<Row>({
 
   // ── Widths ──
   const table = useRef<HTMLTableElement>(null)
+  useImperativeHandle(ref, () => table.current!, [])
   const [widths, setWidths] = useState<Widths | null>(null)
   const natural = useRef<Widths>({})
   const widthOf = (column: GlassDataTableColumn<Row>) => widths?.[idOf(column)] ?? column.width ?? 140
@@ -637,8 +640,16 @@ export function GlassDataTable<Row>({
   const waits = loading && !rows.length
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
 
+  // (The button goes as it is pressed: the focus is the field's then.)
+  const field = useRef<HTMLInputElement>(null)
   const clearFilter = (
-    <GlassEmptyStateAction variant="quiet" onClick={() => look('')}>
+    <GlassEmptyStateAction
+      variant="quiet"
+      onClick={() => {
+        look('')
+        field.current?.focus()
+      }}
+    >
       {labels.clearFilter}
     </GlassEmptyStateAction>
   )
@@ -651,7 +662,18 @@ export function GlassDataTable<Row>({
           <div className="col-span-full row-start-1 mb-3 flex items-center gap-2">
             {filterable && (
               <div className="me-auto min-w-0 flex-1">
-                <GlassInput value={filter} onValueChange={look} start={<Glyph name="search" />} placeholder={labels.filter} aria-label={labels.filter} clearLabel={labels.clearFilter} className="w-full max-w-72 @max-[520px]/data:max-w-none" />
+                <GlassInput
+                  ref={field}
+                  value={filter}
+                  onValueChange={look}
+                  // (The rows are found already: Enter does not send a form around the table.)
+                  onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+                  start={<Glyph name="search" />}
+                  placeholder={labels.filter}
+                  aria-label={labels.filter}
+                  clearLabel={labels.clearFilter}
+                  className="w-full max-w-72 @max-[520px]/data:max-w-none"
+                />
               </div>
             )}
             {toolbar}
@@ -745,6 +767,7 @@ export function GlassDataTable<Row>({
                           className={rest.stack ? '@max-[520px]/table:hidden' : ''}
                           label={`${labels.resize} ${column.header}`}
                           width={widthOf(column)}
+                          least={NARROWEST + (i ? 0 : (selectable ? TAKES.box : 0) + (detail ? TAKES.button : 0))}
                           begin={freeze}
                           move={(width) => resize(i, width)}
                           end={(width) => resized(column, width)}

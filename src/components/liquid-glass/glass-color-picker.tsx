@@ -48,8 +48,7 @@ import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTM
 import { roundRect } from './controls/glass/draw'
 import { PRESS as SWELL, pressedLens, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
 import { useGlassCanvas } from './controls/glass/useGlassCanvas'
-import { tellForm } from './controls/shared'
-import { useElementSize } from './controls/shared'
+import { tellForm, useElementSize } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
@@ -377,7 +376,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
         autoCapitalize="off"
         spellCheck={false}
         dir="ltr"
-        className="h-full min-w-0 flex-1 bg-transparent ps-2 text-[16px] font-medium tracking-tight tabular-nums outline-none disabled:cursor-not-allowed sm:text-[13px] rtl:text-end"
+        className="h-full min-w-0 flex-1 bg-transparent ps-2 text-[16px] font-medium tracking-tight tabular-nums outline-none disabled:cursor-not-allowed sm:text-[13px] rtl:ps-0 rtl:pe-2 rtl:text-end"
       />
       <button
         type="button"
@@ -439,11 +438,13 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
       {!!swatches?.length && (
         <ColorPickerSwatches aria-label={swatchesLabel} className={`grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-x-1.5 gap-y-2 ${TURN[3]}`}>
           {swatches.map((swatch, i) => {
-            const { value, label } = typeof swatch === 'string' ? { value: swatch, label: undefined } : swatch
-            const own = parseColor(value)
+            const { value: given, label } = typeof swatch === 'string' ? { value: swatch, label: undefined } : swatch
+            const own = parseColor(given)
+            // (Without the second track a clear one is taken as it would be opaque.)
+            const value = own && !alpha ? hexOf(given, false) : given
             return (
               <ColorPickerSwatchItem key={i} value={value} {...(label ? { 'aria-label': label } : {})} className={`group/swatch relative size-6 cursor-pointer rounded-full after:absolute after:-inset-1 data-[disabled]:cursor-not-allowed data-[readonly]:cursor-default ${PRESS} ${FOCUS}`}>
-                <Disc color={own ? formatColor(own, 'hex') : '#ffffff'} className="size-6" />
+                <Disc color={own ? hexOf(given, alpha) : '#ffffff'} className="size-6" />
                 {/* (White or black, whichever is read on it.) */}
                 <span className={`absolute inset-0 grid scale-50 place-items-center opacity-0 transition-[opacity,scale] duration-150 group-data-[selected]/swatch:scale-100 group-data-[selected]/swatch:opacity-100 motion-reduce:scale-100 ${own && own.alpha > 0.5 && contrastRatio(own, parseColor('#fff')!) > 2.4 ? 'text-white' : 'text-black'}`}>
                   <Glyph name="check" strokeWidth={3} className="size-3.5" />
@@ -464,17 +465,16 @@ function useMixer({ value: given, defaultValue, onValueChange, onValueCommit, al
   const value = hexOf(own, alpha)
   const commit = (next: string) => onValueCommit?.(hexOf(next, alpha))
   const take = (color: Color) => {
-    const next = formatColor(color, 'hex')
-    if (hexOf(next, alpha) !== value && controller.setValue(next, { reason: 'input-commit' })) commit(next)
+    const next = hexOf(formatColor(color, 'hex'), alpha)
+    if (next !== value && controller.setValue(next, { reason: 'input-commit' })) commit(next)
   }
   return {
     rest,
     value,
     root: {
       controller,
-      value,
-      // (What a reset goes back to; a value of yours is yours to reset.)
-      defaultValue: given === undefined ? hexOf(defaultValue, alpha) : undefined,
+      // (One or the other: a colour that is not yours UI SDK keeps, and a form's reset goes back to the first one.)
+      ...(given === undefined ? { defaultValue: hexOf(defaultValue, alpha) } : { value }),
       onValueChange: (next: string) => setOwn(hexOf(next, alpha)),
       onValueCommit: commit,
       disabled,
