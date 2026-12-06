@@ -137,8 +137,8 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
   neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!', wash: 'bg-neutral-900/8 dark:bg-white/10' },
   blue: { solid: 'bg-[#0088ff] text-white dark:bg-[#0091ff]', text: 'text-blue-700 dark:text-blue-400 in-data-[glass-tone=light]:text-blue-700! in-data-[glass-tone=dark]:text-blue-400!', wash: 'bg-[#0088ff]/12 dark:bg-[#0091ff]/18' },
   green: { solid: 'bg-[#34c759] text-white dark:bg-[#30d158]', text: 'text-green-800 dark:text-green-400 in-data-[glass-tone=light]:text-green-800! in-data-[glass-tone=dark]:text-green-400!', wash: 'bg-[#34c759]/15 dark:bg-[#30d158]/18' },
-  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-400 in-data-[glass-tone=light]:text-orange-800! in-data-[glass-tone=dark]:text-orange-400!', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
-  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-400 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-400!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
+  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-300 in-data-[glass-tone=light]:text-orange-800! in-data-[glass-tone=dark]:text-orange-300!', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
+  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-300 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-300!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
 }
 
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */
