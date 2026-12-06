@@ -416,6 +416,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-data-table.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'color-picker',
+    title: 'GlassColorPicker',
+    description: 'Mix: a colour chosen by hand, in a pane that swells out of a button (GlassColorPicker) or stands in the page (GlassColorPanel): an area, a hue and an opacity track with drops of clear glass for thumbs, a field in hex, rgb or hsl, the browser\'s pipette and swatches of your own. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-color-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'rating',
+    title: 'GlassRating',
+    description: 'Rate: a row of stars to give, whole or half, that fill up to the pointer and swell when pressed, or only to show, exact to the fraction, with the figure and the count beside them; any icon in place of the star. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-rating.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'tree-view',
+    title: 'GlassTreeView',
+    description: 'Branch: things inside things, folders or an outline, whose rows open by height and whose highlight slides to the one you choose; one, several or boxes to tick with folders half on, items fetched as a folder opens, rows to drag and to rename in place (GlassListbox and GlassCard included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-tree-view.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -2350,6 +2371,140 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
     ],
   },
   {
+    slug: 'tree-view',
+    group: 'components',
+    title: t('Tree View', 'Tree View'),
+    name: 'GlassTreeView',
+    description: t(
+      'Things inside things: the folders of a project, the parts of an outline. Folders open by height under a chevron that turns, and a flat highlight slides to the row you choose.',
+      'İç içe şeyler: bir projenin klasörleri, bir taslağın bölümleri. Klasörler, dönen bir okun altında yüksekliğiyle açılır; düz bir vurgu seçtiğin satıra kayar.',
+    ),
+    verb: t('Branch', 'Dallan'),
+    signature: t('Listbox\'s rows with rows inside them: open one, tick it, drag it somewhere else, give it another name.', 'Listbox\'ın satırları, içlerinde başka satırlarla: birini aç, işaretle, başka yere sürükle, adını değiştir.'),
+    hero: 'glass-tree-view-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Files in folders, the chapters of a book, the teams of a company: things that hold others.', 'Klasörlerdeki dosyalar, bir kitabın bölümleri, bir şirketin ekipleri: başkalarını içinde tutan şeyler.'),
+          t('Ticking whole groups at once and taking a few out again.', 'Bütün grupları bir kerede işaretleyip birkaçını geri çıkarmak.'),
+        ],
+        avoid: [
+          t('One level only: use Listbox.', 'Yalnızca tek düzey: Listbox kullan.'),
+          t('Rows with several values each: use Table.', 'Her birinde birkaç değer olan satırlar: Table kullan.'),
+          t('Text that folds away under its heading: use Accordion.', 'Başlığının altına katlanan metin: Accordion kullan.'),
+        ],
+      },
+      { type: 'install', item: 'tree-view' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the keys, typing to an item, what is open, chosen and half on, the loading, focus, ARIA) comes from UI SDK\'s Tree, so Tree View needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tuşlar, yazarak bir öğeye gitme, neyin açık, seçili ve yarı işaretli olduğu, yükleme, odak, ARIA) UI SDK\'nın Tree\'sinden gelir; bu yüzden Tree View `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+const [file, setFile] = useState<string | null>('budget')
+
+<GlassTreeView
+  aria-label="Files"
+  items={[
+    {
+      value: 'trip',
+      label: 'Trip to Lisbon',
+      icon: <FolderIcon />,
+      openIcon: <FolderOpenIcon />,
+      children: [
+        { value: 'packing', label: 'Packing list', icon: <FileIcon /> },
+        { value: 'budget', label: 'Budget', icon: <FileIcon />, trailing: 3 },
+      ],
+    },
+  ]}
+  defaultExpanded={['trip']}
+  value={file}
+  onValueChange={setFile}
+  className="h-80 w-64"
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens it, and its chevron only opens it. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.',
+          '`children`\'ı olan öğe bir klasördür; boş bir liste boş bir klasördür. Klasöre basmak onu seçer ve açar, oku ise yalnızca açar. `multiple` ile, Listbox gibi, bir dosya listesidir: bir basış yalnız onu alır, ⌘ ya da Ctrl ekler ve çıkarır, Shift oraya kadar hepsini alır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-tree-view-move', title: t('Move and rename', 'Taşı ve yeniden adlandır') },
+      {
+        type: 'p',
+        text: t(
+          'With `onMove` a row can be dragged; on a touch screen it is held first. A line says where it would land, a ring that it goes into a folder, and a shut folder opens if you wait over it. The items stay yours: `moveTreeItem` and `renameTreeItem` hand them back changed. One row moves at a time, with all that is in it.',
+          '`onMove` ile bir satır sürüklenebilir; dokunmatik ekranda önce basılı tutulur. Bir çizgi nereye ineceğini, bir halka bir klasörün içine gireceğini söyler; kapalı bir klasör, üzerinde beklersen açılır. Öğeler senin kalır: `moveTreeItem` ve `renameTreeItem` onları değişmiş olarak geri verir. Her seferinde bir satır, içindeki her şeyle taşınır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-tree-view-checkboxes', title: t('Boxes to tick', 'İşaretlenecek kutular') },
+      {
+        type: 'p',
+        text: t(
+          '`multiple` with `checkboxes`: a folder\'s box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others.',
+          '`checkboxes` ile birlikte `multiple`: klasörün kutusu içindeki her şeyi işaretler, yalnızca bir kısmı işaretliyken yarı açıktır. Değer, işaretli olan ve içinde başka öğe bulunmayanları listeler.',
+        ),
+      },
+      { type: 'demo', id: 'glass-tree-view-load', title: t('Fetched as it opens', 'Açıldıkça getirilen') },
+      {
+        type: 'p',
+        text: t(
+          '`loadChildren` runs the first time an empty folder opens. Give its items back and the tree keeps them, or put them in `items` yourself (do that where they can also be moved or renamed). If it fails, the row says so and the next press tries again.',
+          '`loadChildren`, boş bir klasör ilk açıldığında çalışır. Öğelerini geri ver, ağaç onları tutar; ya da kendin `items` içine koy (taşınabiliyor ya da yeniden adlandırılabiliyorlarsa böyle yap). Başarısız olursa satır bunu söyler ve sonraki basış yeniden dener.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: '{ value; label; icon?; openIcon?; trailing?; children?; disabled? }[]', description: t('The items, in order, each with what is in it. `openIcon` takes the icon\'s place while the folder is open; `trailing` is quiet text at the row\'s end.', 'Öğeler, sırasıyla, her biri içindekilerle. `openIcon`, klasör açıkken ikonun yerini alır; `trailing` satırın sonundaki sessiz yazıdır.') },
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('Several can be chosen: the value is then an array.', 'Birden çok seçilebilir: değer o zaman bir dizidir.') },
+          { name: 'checkboxes', type: 'boolean', default: 'false', description: t('With `multiple`: a box to tick before each item.', '`multiple` ile: her öğenin önünde işaretlenecek bir kutu.') },
+          { name: 'value', type: 'string | null, or string[]', description: t('What is chosen (controlled). `null`: nothing.', 'Seçili olan (kontrollü). `null`: hiçbir şey.') },
+          { name: 'defaultValue', type: 'string | null, or string[]', description: t('What is chosen at first, when the tree keeps it itself.', 'Ağaç seçimini kendi tutarken başta seçili olan.') },
+          { name: 'onValueChange', type: '(value) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'activation', type: "'automatic' | 'manual'", default: "'automatic'", description: t('`automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.', '`automatic`: ok tuşları gezerken seçer, `multiple` ile bir basış yalnız onu alır. `manual`: yalnızca gezerler; Space, Enter ya da bir basış seçer, `multiple` ile ekler ya da çıkarır.') },
+          { name: 'expanded / defaultExpanded / onExpandedChange', type: 'string[] / string[] / (expanded) => void', description: t('The folders that are open: yours to control, or only at first.', 'Açık olan klasörler: senin kontrolünde ya da yalnızca başta.') },
+          { name: 'loadChildren', type: '(value, { signal }) => Promise<items | void>', description: t('Fetches what is in an empty folder, the first time it opens. `signal` aborts if it is shut again meanwhile.', 'Boş bir klasörün içindekileri, ilk açılışında getirir. Bu sırada yeniden kapatılırsa `signal` iptal eder.') },
+          { name: 'onMove', type: '(value, { parent, index }) => void', description: t('Lets the rows be moved, and is called with where one is to go: into which folder (`null`: none), and its place there.', 'Satırların taşınmasını sağlar; birinin nereye gideceğiyle çağrılır: hangi klasöre (`null`: hiçbirine) ve oradaki sırasına.') },
+          { name: 'onRename', type: '(value, label) => void', description: t('Lets the items be renamed with F2, and is called with the new name.', 'Öğelerin F2 ile yeniden adlandırılmasını sağlar, yeni adla çağrılır.') },
+          { name: 'renaming / onRenamingChange', type: 'string | null / (value) => void', description: t('The item whose name is being written, to begin it from a menu or a button of yours.', 'Adı yazılmakta olan öğe; kendi menünden ya da butonundan başlatmak için.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'sm'", description: t('Rows of 32, 40 or 48 px.', '32, 40 ya da 48 px satırlar.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('A panel on the page, or a pane of glass over what lies behind it.', 'Sayfada bir panel ya da arkasındakinin üzerinde camdan bir levha.') },
+          { name: 'empty', type: 'ReactNode', default: "'Empty'", description: t('Shown in an open folder with nothing in it, and in a tree with no items.', 'İçinde bir şey olmayan açık bir klasörde ve öğesi olmayan bir ağaçta görünür.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'controller', type: 'TreeController', description: t('`createTreeController()`: `expandAll`, `collapseAll`, `reveal(value)`… from elsewhere.', '`createTreeController()`: başka yerden `expandAll`, `collapseAll`, `reveal(value)`…') },
+          { name: 'renameLabel / errorLabel', type: 'string', default: "'Name' / 'Not loaded'", description: t('The accessible name of the field a name is written in, and the words beside a folder that could not be fetched.', 'Adın yazıldığı alanın erişilebilir adı ve getirilemeyen bir klasörün yanındaki söz.') },
+          { name: 'moveLabel', type: '(label, { parent, position, total }) => string', default: "'Storm, 2 of 5 in The crossing'", description: t('What a screen reader hears once an item has moved.', 'Bir öğe taşındığında ekran okuyucunun duyduğu.') },
+          { name: 'announcement', type: '({ type, value, label }) => string | null', description: t('What a screen reader hears when a folder opens, shuts, loads or fails to: a few English words by default.', 'Bir klasör açıldığında, kapandığında, yüklendiğinde ya da yüklenemediğinde ekran okuyucunun duyduğu: varsayılan olarak birkaç İngilizce sözcük.') },
+          { name: 'className', type: 'string', description: t('On the panel: its width (that of what it stands in by default), its height, its corners.', 'Panelin üzerinde: genişliği (varsayılan, içinde durduğu yerinki), yüksekliği, köşeleri.') },
+          { name: '…', type: 'div props', description: t('Every other native prop goes to the tree: `aria-label`, `onDoubleClick`…', 'Diğer her yerel prop ağaca gider: `aria-label`, `onDoubleClick`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The WAI-ARIA tree pattern: each item says its level, its place, and whether it is open and chosen or ticked. Name the tree with an `aria-label`.', 'WAI-ARIA tree kalıbı: her öğe düzeyini, sırasını, açık ve seçili ya da işaretli olup olmadığını söyler. Ağaca `aria-label` ile ad ver.'),
+          t('One tab stop. Up and down go from row to row, right opens a folder and then goes into it, left shuts it or goes out; Home, End, typing the first letters, and `*` to open all beside it. Space ticks a box.', 'Tek sekme durağı. Yukarı ve aşağı satır satır gezer, sağ bir klasörü açar, sonra içine girer, sol kapatır ya da dışına çıkar; Home, End, ilk harfleri yazmak ve yanındakilerin hepsini açmak için `*`. Space bir kutuyu işaretler.'),
+          t('What can be dragged can be moved with Alt and Shift and the arrow keys: up and down among its own and past them, left out of the folder, right into the one above. F2 renames; Enter keeps the name and Escape does not.', 'Sürüklenebilen her şey Alt ve Shift ile ok tuşlarıyla da taşınır: yukarı ve aşağı kendi düzeyinde ve ötesine, sol klasörün dışına, sağ üstündekinin içine. F2 yeniden adlandırır; Enter adı tutar, Escape tutmaz.'),
+          t('A touch screen has no F2, and not everyone can drag: offer both in a menu too, with `renaming` and `moveTreeItem`.', 'Dokunmatik ekranda F2 yoktur ve herkes sürükleyemez: ikisini de `renaming` ve `moveTreeItem` ile bir menüde de sun.'),
+          t('With reduced motion folders open at once and no row or highlight travels. Without WebGL2 the glass is a plain frosted panel.', 'Hareketi azalt açıksa klasörler hemen açılır, hiçbir satır ya da vurgu yol almaz. WebGL2 yoksa cam, düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'data-table',
     group: 'components',
     title: t('Data Table', 'Data Table'),
@@ -2764,6 +2919,223 @@ const [volume, setVolume] = useState(60)
           t('The `label` names the input.', '`label` girişi adlandırır.'),
           t('With reduced motion the glass follows without springs.', 'Hareketi azalt açıksa cam yaysız izler.'),
           t('Without WebGL2 it is a plain track with a white thumb.', 'WebGL2 yoksa beyaz tutamaklı düz bir raydır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'color-picker',
+    group: 'components',
+    title: t('Color Picker', 'Color Picker'),
+    name: 'GlassColorPicker',
+    description: t(
+      'A colour chosen by hand: a button that shows it, and a pane with the area, the hue and the opacity, whose thumbs are drops of clear glass that show the colour under them larger.',
+      'Elle seçilen bir renk: onu gösteren bir buton ve içinde alan, ton ve opaklık bulunan bir panel; tutamakları, altlarındaki rengi büyüterek gösteren berrak cam damlalarıdır.',
+    ),
+    verb: t('Mix', 'Karıştır'),
+    signature: t('Three drops of clear glass on the colours themselves: you see the one you are on, larger.', 'Renklerin kendi üzerinde üç berrak cam damlası: üzerinde olduğun rengi büyümüş görürsün.'),
+    hero: 'glass-color-picker-basic',
+    tempo: true,
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Any colour will do: a label, a brand, a drawing, a chart.', 'Her rengin olabileceği yer: bir etiket, bir marka, bir çizim, bir grafik.'),
+          t('Somebody has the code of a colour and wants to paste it.', 'Birinin elinde bir rengin kodu var ve onu yapıştırmak istiyor.'),
+        ],
+        avoid: [
+          t('Only a few colours are allowed: use Radio Group, or Select with their names.', 'Yalnızca birkaç renge izin var: Radio Group ya da adlarıyla Select kullan.'),
+          t('One value on a scale, like the brightness of a lamp: use Slider.', 'Bir ölçek üzerinde tek değer, bir lambanın parlaklığı gibi: Slider kullan.'),
+        ],
+      },
+      { type: 'install', item: 'color-picker' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the drag, the keys on each axis, the pipette, the swatches, the pane, the form, ARIA) comes from UI SDK\'s Color Picker and Popover, so Color Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (sürükleme, her eksendeki tuşlar, damlalık, renk örnekleri, panel, form, ARIA) UI SDK\'nın Color Picker ve Popover\'ından gelir; bu yüzden Color Picker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+
+const [color, setColor] = useState('#1e6ef4')
+
+<GlassColorPicker
+  aria-label="Label colour"
+  value={color}
+  onValueChange={setColor}
+  swatches={['#ff383c', '#ffcc00', { value: '#34c759', label: 'Grass' }]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Give it any CSS colour; it answers in hex, `#1e6ef4`, or `#1e6ef4cc` when the colour is not opaque. The field in the pane writes the same colour as hex, rgb or hsl, and takes whatever is pasted into it: a name, `oklch(…)`, or bare numbers. To keep it in another form, use `formatColor(parseColor(color)!, \'oklch\')` of `@ui-sdk/react/color`.',
+          'Ona herhangi bir CSS rengi ver; hex olarak yanıtlar: `#1e6ef4` ya da renk opak değilse `#1e6ef4cc`. Paneldeki alan aynı rengi hex, rgb ya da hsl olarak yazar ve içine yapıştırılan her şeyi kabul eder: bir ad, `oklch(…)` ya da yalın sayılar. Başka bir biçimde saklamak için `@ui-sdk/react/color` içindeki `formatColor(parseColor(color)!, \'oklch\')` işlevini kullan.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-color-picker-panel', title: t('The pane alone', 'Yalnız panel') },
+      {
+        type: 'p',
+        text: t(
+          'GlassColorPanel is the same pane, always open in the page, for an editor or a sidebar. `onValueChange` runs all the while a drop moves, so what it colours changes with it. `alpha={false}` takes the opacity away.',
+          'GlassColorPanel aynı paneldir; bir düzenleyici ya da kenar çubuğu için sayfada hep açık durur. `onValueChange` damla hareket ettikçe çalışır, böylece renklendirdiği şey onunla birlikte değişir. `alpha={false}` opaklığı kaldırır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-color-picker-form', title: t('In a row of settings', 'Bir ayar satırında') },
+      {
+        type: 'p',
+        text: t(
+          'With `showValue={false}` the button is only the disc. `onValueCommit` runs once, when a drop is let go or a colour is taken: save there, not on every step of a drag.',
+          '`showValue={false}` ile buton yalnızca disktir. `onValueCommit` bir kez, damla bırakıldığında ya da bir renk alındığında çalışır: sürüklemenin her adımında değil, orada kaydet.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string', description: t('The colour, in any CSS form (controlled).', 'Renk, herhangi bir CSS biçiminde (kontrollü).') },
+          { name: 'defaultValue', type: 'string', default: "'#0088ff'", description: t('The colour at first, when the picker keeps it itself; a form\'s reset goes back to it.', 'Seçici rengini kendi tutarken baştaki renk; formun sıfırlanması ona döner.') },
+          { name: 'onValueChange', type: '(value: string) => void', description: t('Called with the new colour, in hex, all the while it changes.', 'Renk değiştikçe, yeni renkle, hex olarak çağrılır.') },
+          { name: 'onValueCommit', type: '(value: string) => void', description: t('Called once a drop is let go, a key pressed, a swatch or a written colour taken.', 'Damla bırakıldığında, bir tuşa basıldığında, bir örnek ya da yazılan bir renk alındığında bir kez çağrılır.') },
+          { name: 'alpha', type: 'boolean', default: 'true', description: t('Whether the colour can be less than opaque. `false`: no second track, and always six digits.', 'Rengin opaktan az olup olamayacağı. `false`: ikinci ray yok, değer hep altı haneli.') },
+          { name: 'swatches', type: '(string | { value; label })[]', description: t('Colours of your own, under the field. Without a `label` a screen reader hears a few English words that describe the colour.', 'Alanın altında kendi renklerin. `label` yoksa ekran okuyucu rengi anlatan birkaç İngilizce sözcük duyar.') },
+          { name: 'format', type: "'hex' | 'rgb' | 'hsl'", default: "'hex'", description: t('How the field writes the colour at first; its button changes it. The value stays hex.', 'Alanın rengi başta nasıl yazdığı; butonu bunu değiştirir. Değer hex kalır.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It can be read and copied, and not changed.', 'Okunur ve kopyalanır, değiştirilemez.') },
+          { name: 'name', type: 'string', description: t('Submits the colour with the form under this name; a GlassField\'s `name` does it too.', 'Rengi formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'areaLabel / hueLabel / alphaLabel', type: 'string', default: "'Saturation and brightness' / 'Hue' / 'Opacity'", description: t('The accessible names of the three drops.', 'Üç damlanın erişilebilir adları.') },
+          { name: 'valueLabel / formatLabel', type: 'string', default: "'Color' / 'Format'", description: t('The accessible names of the field and of the button at its end.', 'Alanın ve sonundaki butonun erişilebilir adları.') },
+          { name: 'pickLabel / swatchesLabel', type: 'string', default: "'Pick from the screen' / 'Swatches'", description: t('The accessible names of the pipette and of your own colours.', 'Damlalığın ve kendi renklerinin erişilebilir adları.') },
+          { name: 'GlassColorPicker size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Input.', 'Input gibi 32, 40 ya da 48 px yüksek.') },
+          { name: 'GlassColorPicker showValue', type: 'boolean', default: 'true', description: t('Writes the colour beside its disc; without it the button is a disc itself.', 'Rengi diskinin yanına yazar; onsuz butonun kendisi bir disktir.') },
+          { name: 'GlassColorPicker chooseLabel', type: 'string', default: "'Choose a color'", description: t('The accessible name of the button, with the colour after it, and of the pane, where no `aria-label` says it.', '`aria-label` yoksa, ardından gelen renkle birlikte butonun ve panelin erişilebilir adı.') },
+          { name: 'GlassColorPicker open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: t('Whether the pane is open: yours to control, or only at first.', 'Panelin açık olup olmadığı: senin kontrolünde ya da yalnızca başta.') },
+          { name: 'GlassColorPicker surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the button is made of.', 'Butonun hangi camdan yapıldığı.') },
+          { name: 'GlassColorPicker tempo', type: "'default' | 'quick'", description: t('`quick`: it opens in 250 ms and shuts in 200.', '`quick`: 250 ms\'de açılır, 200\'de kapanır.') },
+          { name: 'className', type: 'string', description: t('On the button, or on the pane of GlassColorPanel: its width, its corners, its place.', 'Butonun, GlassColorPanel\'de panelin üzerinde: genişliği, köşeleri, yeri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Each drop is a slider with a name and a value. Arrow keys move it by one, with Shift by ten; Page Up and Page Down go a tenth of the way, Home and End to the ends. On the area, left and right change the saturation, up and down the brightness.', 'Her damla, adı ve değeri olan bir kaydırıcıdır. Ok tuşları onu bir, Shift ile on adım oynatır; Page Up ve Page Down yolun onda birini, Home ve End uçlara gider. Alanda sol ve sağ doygunluğu, yukarı ve aşağı parlaklığı değiştirir.'),
+          t('In the field Enter takes what is written and Escape puts the old colour back. What is no colour shakes the field and is put back too.', 'Metin alanında Enter yazılanı alır, Escape eski rengi geri koyar. Renk olmayan bir şey metin alanını sallar ve o da geri alınır.'),
+          t('Escape shuts the pane and the focus returns to the button, whose name says the colour.', 'Escape paneli kapatır ve odak, adı rengi söyleyen butona döner.'),
+          t('The pipette is there only where the browser has one (Chrome and Edge on a computer). A colour is never the only sign of something: write its name beside what it marks.', 'Damlalık yalnızca tarayıcıda varsa görünür (bilgisayarda Chrome ve Edge). Renk hiçbir zaman tek işaret olmasın: işaretlediği şeyin yanına adını yaz.'),
+          t('With reduced motion the drops are where they belong at once. Without WebGL2 they are plain rings and the pane is frosted.', 'Hareketi azalt açıksa damlalar hemen yerlerindedir. WebGL2 yoksa düz halkalardır ve panel buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'rating',
+    group: 'components',
+    title: t('Rating', 'Rating'),
+    name: 'GlassRating',
+    description: t(
+      'A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring while a soft light runs over the ones before it.',
+      'Elle verilen ya da yalnızca gösterilen bir yıldız sırası. Yıldızlar işaretçiye kadar dolar; bastığın yıldız yay gibi şişerken öncekilerin üzerinden yumuşak bir ışık geçer.',
+    ),
+    verb: t('Rate', 'Puanla'),
+    signature: t('One edge moves along the row, so 4.3 is 4.3 stars and not four and a half.', 'Sıra boyunca tek bir kenar ilerler; 4,3 dört buçuk değil, tam 4,3 yıldızdır.'),
+    hero: 'glass-rating-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Asking how good something was: a meal, a ride, an answer.', 'Bir şeyin ne kadar iyi olduğunu sormak: bir yemek, bir yolculuk, bir yanıt.'),
+          t('Showing what many people gave it, beside its name.', 'Çok kişinin verdiği puanı, adının yanında göstermek.'),
+        ],
+        avoid: [
+          t('A value on a scale that is no judgement, like a volume: use Slider.', 'Yargı olmayan, ses düzeyi gibi bir ölçek değeri: Slider kullan.'),
+          t('Yes or no, liked or not: use a Button that stays down, or Switch.', 'Evet ya da hayır, beğendim ya da beğenmedim: basılı kalan bir Button ya da Switch kullan.'),
+          t('How far something has come: use Progress.', 'Bir şeyin ne kadar ilerlediği: Progress kullan.'),
+        ],
+      },
+      { type: 'install', item: 'rating' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (a radio for each star or half star, the arrow keys, the form, ARIA) comes from UI SDK\'s Rating, so Rating needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (her yıldız ya da yarım yıldız için bir radio, ok tuşları, form, ARIA) UI SDK\'nın Rating\'inden gelir; bu yüzden Rating `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassRating } from '@/components/liquid-glass/glass-rating'
+
+const [stars, setStars] = useState<number | null>(null)
+
+<GlassRating aria-label="Your rating" value={stars} onValueChange={setStars} />
+<GlassRating readOnly value={4.3} count={128} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is a number, or `null` while there is none. The same star pressed again takes the score away; `clearable={false}` keeps it. It is plain and not glass, since it is mostly read.',
+          'Değer bir sayıdır, henüz yoksa `null`. Aynı yıldıza yeniden basmak puanı kaldırır; `clearable={false}` onu tutar. Cam değil düzdür, çünkü en çok okunur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-rating-shown', title: t('Shown in a list', 'Bir listede gösterilen') },
+      {
+        type: 'p',
+        text: t(
+          'With `readOnly` it shows any score to its last fraction. `count` writes the figure and how many have rated after it, as the language of the page writes numbers.',
+          '`readOnly` ile her puanı son kesrine kadar gösterir. `count`, ardından puanı ve kaç kişinin verdiğini sayfanın dilindeki sayı yazımıyla yazar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-rating-form', title: t('Halves, hearts and a form', 'Yarımlar, kalpler ve bir form') },
+      {
+        type: 'p',
+        text: t(
+          'In a GlassField the label names the row and a missing score is said under it. `icon` takes any svg that is drawn in the text\'s colour: an outline where the row is empty, filled with the `tone` where it is full.',
+          'Bir GlassField içinde sırayı etiket adlandırır, eksik puan altında söylenir. `icon`, metnin rengiyle çizilen herhangi bir svg alır: sıra boşken bir çizgi, doluyken `tone` rengiyle dolu.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number | null', description: t('The score (controlled). `null`: none yet.', 'Puan (kontrollü). `null`: henüz yok.') },
+          { name: 'defaultValue', type: 'number | null', default: 'null', description: t('The score at first, when the row keeps it itself.', 'Sıra puanı kendi tutarken baştaki puan.') },
+          { name: 'onValueChange', type: '(value: number | null) => void', description: t('Called with the new score, or `null` when it is taken away.', 'Yeni puanla, kaldırıldığında `null` ile çağrılır.') },
+          { name: 'max', type: 'number', default: '5', description: t('How many stars there are.', 'Kaç yıldız olduğu.') },
+          { name: 'allowHalf', type: 'boolean', default: 'false', description: t('A press on the first half of a star gives half of it.', 'Yıldızın ilk yarısına basmak yarım yıldız verir.') },
+          { name: 'clearable', type: 'boolean', default: 'true, false when required', description: t('The same star pressed again takes the score away.', 'Aynı yıldıza yeniden basmak puanı kaldırır.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('Only shows the score.', 'Puanı yalnızca gösterir.') },
+          { name: 'count', type: 'number', description: t('How many have rated: writes `4.3 (128)` after the stars.', 'Kaç kişinin puan verdiği: yıldızlardan sonra `4.3 (128)` yazar.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Stars of 16, 24 or 32 px.', '16, 24 ya da 32 px yıldızlar.') },
+          { name: 'icon', type: 'ReactNode', description: t('An svg in place of the star.', 'Yıldızın yerine bir svg.') },
+          { name: 'tone', type: "'yellow' | 'neutral' | 'blue' | 'green' | 'orange' | 'red'", default: "'yellow'", description: t('The colour of what is full. On a light page a darker line round it keeps it in sight.', 'Dolu olanın rengi. Açık renkli sayfada çevresindeki daha koyu bir çizgi onu görünür tutar.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without a score.', 'Puan olmadan form gönderilmez.') },
+          { name: 'name', type: 'string', description: t('Submits the score with the form under this name; a GlassField\'s `name` does it too.', 'Puanı formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'valueLabel', type: '(value, max) => string', default: "'4 of 5 stars'", description: t('What a score is called, for each star and for a row that is only shown.', 'Her yıldız ve yalnızca gösterilen bir sıra için puanın nasıl söylendiği.') },
+          { name: 'countLabel', type: '(count) => string', default: "'128 ratings'", description: t('What a screen reader says for `count`.', 'Ekran okuyucunun `count` için söylediği.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its place, and the size of the figures.', 'Bütünün üzerinde: yeri ve rakamların boyutu.') },
+          { name: '…', type: 'div props', description: t('Every other native prop goes to the row: `aria-label`, `id`…', 'Diğer her yerel prop sıraya gider: `aria-label`, `id`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('To give a score it is a radio group: one tab stop, the arrow keys give a star (or half of one) more or less, and Space on the score you have takes it away. Name it with an `aria-label` or a GlassField\'s label.', 'Puan verirken bir radio grubudur: tek sekme durağı, ok tuşları bir (ya da yarım) yıldız ekler ya da çıkarır, verdiğin puanda Space onu kaldırır. Ona `aria-label` ile ya da bir GlassField etiketiyle ad ver.'),
+          t('Shown, it is one image with the score as its name; an `aria-label` of yours is read before it.', 'Gösterilirken, adı puan olan tek bir görseldir; verdiğin `aria-label` ondan önce okunur.'),
+          t('There is no gap between two stars to press into, and each reaches 10 px above and below itself. On a phone, take `md` or `lg`.', 'İki yıldız arasında boşa basılacak bir aralık yoktur ve her biri 10 px yukarıya ve aşağıya uzanır. Telefonda `md` ya da `lg` kullan.'),
+          t('With reduced motion no star swells and no light runs.', 'Hareketi azalt açıksa yıldız şişmez, ışık geçmez.'),
         ],
       },
     ],
@@ -6908,6 +7280,16 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.9.0',
+    date: '2026-12-24',
+    title: t('Color Picker, Rating and Tree View.', 'Color Picker, Rating ve Tree View.'),
+    changes: [
+      { kind: 'new', page: 'color-picker', text: t('Color Picker is a colour chosen by hand, in a pane that swells out of a button or stands in the page: drops of clear glass on the area, the hue and the opacity show the colour under them larger, and a field writes it as hex, rgb or hsl.', 'Color Picker elle seçilen bir renktir; bir butondan kabaran ya da sayfada duran bir panelde: alanın, tonun ve opaklığın üzerindeki berrak cam damlaları altlarındaki rengi büyütür, bir alan da onu hex, rgb ya da hsl olarak yazar.') },
+      { kind: 'new', page: 'rating', text: t('Rating is a row of stars, given by hand or shown: they fill up to the pointer, the one you press swells while a light runs over the others, and a score of 4.3 fills 4.3 stars.', 'Rating, elle verilen ya da gösterilen bir yıldız sırasıdır: yıldızlar işaretçiye kadar dolar, bastığın şişerken ötekilerin üzerinden bir ışık geçer; 4,3 puan 4,3 yıldızı doldurur.') },
+      { kind: 'new', page: 'tree-view', text: t('Tree View is for things inside things, folders or an outline: rows open by height and a flat highlight slides to the one you choose, as in Listbox. Tick whole folders with `checkboxes`, fetch them as they open, drag rows to another place and rename them where they stand.', 'Tree View iç içe şeyler içindir, klasörler ya da bir taslak: satırlar yüksekliğiyle açılır ve düz bir vurgu, Listbox\'taki gibi, seçtiğine kayar. `checkboxes` ile bütün klasörleri işaretle, açıldıkça getir, satırları başka yere sürükle ve oldukları yerde yeniden adlandır.') },
+    ],
+  },
   {
     version: '4.8.0',
     date: '2026-12-24',
