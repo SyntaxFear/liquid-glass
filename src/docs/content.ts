@@ -2100,7 +2100,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
           { name: 'GlassSidebarMenuBadge', type: 'span props', description: t('A count at the end of the row, which rolls when it is given as a number; a dot on the icon when the sidebar is folded.', 'Satırın sonunda bir sayı, sayı olarak verilince yuvarlanarak değişir; kenar çubuğu katlıyken ikonun üstünde bir nokta.') },
           { name: 'GlassSidebarMenuSub / MenuSubItem / MenuSubButton', type: 'ul / li / a props', description: t('The links under an item, in line with its name.', 'Bir öğenin altındaki, adıyla aynı hizada duran bağlantılar.') },
           { name: 'GlassSidebarTrigger label / asChild', type: 'string / boolean', default: "'Toggle sidebar' / false", description: t('The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay.', 'Onu katlayan ve paneli getiren GlassButton; ya da kendi düğmen, camın üstünde duruyorsa bir GlassSoftButton: sınıfı ve `onClick`\'i kalır.') },
-          { name: 'GlassSidebarRail label', type: 'string', default: "'Toggle sidebar'", description: t('The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last.', 'İç kenarı boyunca uzanan, basılan ya da sürüklenen şerit ve işaretçi üstünde durunca söylediği. En sona koy.') },
+          { name: 'GlassSidebarRail label', type: 'string', default: "'Toggle sidebar'", description: t('The strip along its inner edge, to press or drag, and its name (aria-label). Put it last.', 'İç kenarı boyunca uzanan, basılan ya da sürüklenen şerit ve adı (aria-label). En sona koy.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
