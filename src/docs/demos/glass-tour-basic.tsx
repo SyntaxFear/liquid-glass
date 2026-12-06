@@ -35,7 +35,7 @@ export default function Demo() {
     <div className="flex w-full max-w-md flex-col items-center gap-6">
       <GlassPanel className="w-full p-4">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="ps-1 text-lg font-semibold tracking-tight">Trips</h3>
+          <h3 className="ps-1 text-[17px] leading-6 font-semibold">Trips</h3>
           <GlassSoftButton id="tour-new">
             <HugeiconsIcon icon={PlusSignIcon} />
             New trip

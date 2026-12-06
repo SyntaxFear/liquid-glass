@@ -30,7 +30,7 @@ export default function Demo() {
           </li>
         ))}
       </ul>
-      <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-blue-600 text-white" />
+      <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-[#0088ff] text-white dark:bg-[#0091ff]" />
     </GlassPanel>
   )
 }

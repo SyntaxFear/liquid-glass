@@ -21,7 +21,7 @@ export default function Demo() {
   return (
     <GlassPanel className="h-[26rem] w-full max-w-sm overflow-clip">
       <div className="px-5 pt-5 pb-3">
-        <h3 className="text-lg font-semibold">Saturday</h3>
+        <h3 className="text-[17px] leading-6 font-semibold">Saturday</h3>
         <p className="text-sm opacity-70">{added ? `${added} added` : 'Four things planned'}</p>
       </div>
       <ul>
@@ -39,7 +39,7 @@ export default function Demo() {
         label="Add"
         className="absolute"
         material="tinted"
-        buttonClassName="bg-blue-600 text-white"
+        buttonClassName="bg-[#0088ff] text-white dark:bg-[#0091ff]"
         actions={[
           { label: 'Photo', icon: <HugeiconsIcon icon={Camera01Icon} />, onSelect: add('Photo') },
           { label: 'Note', icon: <HugeiconsIcon icon={Note01Icon} />, onSelect: add('Note') },

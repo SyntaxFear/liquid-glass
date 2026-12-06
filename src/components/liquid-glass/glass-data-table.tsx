@@ -39,7 +39,7 @@ import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInput } from './glass-input'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { EASE, Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
+import { Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
@@ -760,7 +760,7 @@ export function GlassDataTable<Row>({
                               <Glyph
                                 name="arrow-up"
                                 strokeWidth={2.4}
-                                className={`size-3.5 transition-[rotate,opacity] ${EASE} ${by ? '' : 'opacity-0 group-hover/sort:opacity-40 group-focus-visible/sort:opacity-40'} ${by?.desc ? 'rotate-180' : ''}`}
+                                className={`size-3.5 transition-[rotate,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${by ? '' : 'opacity-0 group-hover/sort:opacity-40 group-focus-visible/sort:opacity-40'} ${by?.desc ? 'rotate-180' : ''}`}
                               />
                               {sort.length > 1 && by && <span className={`absolute -mx-0.5 text-[10px] leading-3.5 font-semibold tabular-nums ${end ? 'end-full' : 'start-full'}`}>{place + 1}</span>}
                             </span>
@@ -828,7 +828,7 @@ export function GlassDataTable<Row>({
               <GlassButtonGroupSeparator />
               {selectionActions?.(chosen, () => setSelected([]))}
               <GlassButtonGroupItem aria-label={labels.clearSelection} className="w-8 px-0!" onClick={() => setSelected([])}>
-                <Glyph name="close" strokeWidth={2.2} />
+                <Glyph name="close" />
               </GlassButtonGroupItem>
             </GlassButtonGroup>
           </Bar>

@@ -290,7 +290,7 @@ export function GlassPhoneInput({
                 {abroad ? <Globe /> : <Flag code={code} />}
                 <span className="text-[13px] tabular-nums">+{abroad ? '' : dial}</span>
               </span>
-              <Glyph name="chevron-down" className="size-3.5! opacity-60" />
+              <Glyph name="chevron-down" className={`${size === 'sm' ? 'size-3.5!' : 'size-4!'} opacity-60`} />
             </SelectTrigger>
           </Field>
           <GlassInputGroupInput

@@ -30,11 +30,11 @@ export default function Demo() {
   }
   // kit-ok: a page, which goes by under the bar
   return (
-    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 dark:border-white/12 dark:bg-[#1c1d20]">
+    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <ul aria-label="Letters">
         {letters.map(({ id, from, about }) => (
-          <li key={id} className="border-b border-black/8 last:border-0 dark:border-white/10">
-            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 has-checked:bg-[#0088ff]/8">
+          <li key={id} className="border-b border-current/15 last:border-0">
+            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 transition-[background-color] duration-150 hover:bg-current/10 has-checked:bg-current/10">
               <CheckboxPlain checked={chosen.includes(id)} onChange={() => setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id])} />
               <span className="min-w-0">
                 <span className="block text-[15px] leading-5 font-medium text-neutral-900 dark:text-white">{from}</span>

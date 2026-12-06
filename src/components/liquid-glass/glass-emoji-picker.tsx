@@ -567,7 +567,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
         ) : (
           <>
             <label className={`${FIELD_BOX} cursor-text ps-3.5`}>
-              <Glyph name="search" className="size-3.5 opacity-60" />
+              <Glyph name="search" className="opacity-60" />
               <input
                 type="text"
                 role="combobox"
