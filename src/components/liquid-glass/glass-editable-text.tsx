@@ -345,13 +345,14 @@ export function GlassEditableText({
             </GlassSoftButton>
           </span>
         )}
+        {/* (Its ground is Input's as it looks on the page, and closed: in a list it lies over the next row.) */}
         {wrong && (
           <span className="absolute start-0 top-full mt-3 w-max max-w-[min(20rem,calc(100vw-4rem))] text-start text-sm font-normal tracking-normal normal-case">
             <span role="alert" className="sr-only">
               {wrong.words}
             </span>
             <span aria-hidden className="block">
-              <ErrorPill key={wrong.key} content={wrong.words} leaving={wrong.leaving} className="inline-block rounded-[16px]! whitespace-normal!" onGone={() => setWrong(null)} />
+              <ErrorPill key={wrong.key} content={wrong.words} leaving={wrong.leaving} className="inline-block rounded-[16px]! bg-[#f9e6e8]! whitespace-normal! dark:bg-[#40272c]!" onGone={() => setWrong(null)} />
             </span>
           </span>
         )}

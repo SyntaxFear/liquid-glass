@@ -547,7 +547,7 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skip
               {count <= DOTS && count > 1 && (
                 <span aria-hidden className="flex gap-1.5">
                   {there.map((i) => (
-                    <span key={i} className={`size-1.5 rounded-full bg-current transition-opacity duration-[250ms] ${i === at ? '' : 'opacity-40'}`} />
+                    <span key={i} className={`size-1.5 rounded-full bg-current transition-opacity duration-150 ${i === at ? '' : 'opacity-40'}`} />
                   ))}
                 </span>
               )}

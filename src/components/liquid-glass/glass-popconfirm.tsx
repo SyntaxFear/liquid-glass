@@ -159,7 +159,8 @@ export function GlassPopconfirm({
 
   const busy = state === 'busy'
   const inside = (
-    <div data-glass-list="" className="flex flex-col gap-3">
+    // (The light of a press passes over the words of a popover and brightens them. A blue answer would turn cyan, so here only the blur of the way in is left.)
+    <div data-glass-list="" className="flex flex-col gap-3 [filter:var(--glass-soft,)]!">
       <div className="flex flex-col gap-1 px-2 pt-1.5 wrap-break-word">
         <PopoverTitle className="text-base leading-[22px] font-semibold tracking-tight text-pretty">{title}</PopoverTitle>
         {state === 'failed' ? (

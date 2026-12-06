@@ -375,7 +375,7 @@ function Inside({
                       <GlassKbd keys={item.shortcut} size="sm" />
                     </span>
                   )}
-                  {item.items && <Glyph name="chevron-right" className="opacity-50" />}
+                  {item.items && <Glyph name="chevron-right" className="opacity-60" />}
                 </>
               )}
             </span>
