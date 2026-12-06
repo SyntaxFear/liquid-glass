@@ -176,6 +176,8 @@ export type GlassFieldListProps = {
   children: ReactNode
   /** What is typed: its letters stand out in the rows. Default what the part itself says (TriggerMenu's does). */
   query?: string
+  /** The value that is chosen, where there is one: the list opens on its row, and the rows in sight then arrive from the first of them on. */
+  chosen?: string | null
   /** Rows of yours before the options, inside the listbox: UI SDK's parts with a `role="option"`. */
   first?: ReactNode
   /** The same after them. */
@@ -207,6 +209,8 @@ export type GlassFieldListProps = {
 /** What the parts of a UI SDK list say of themselves. */
 type State = { open: boolean; status: 'idle' | 'loading' | 'error'; items: (GlassFieldOption | Group)[]; query?: string }
 
+/** As many rows as stand in sight before the one that is chosen, which the list opens on as its last. */
+const BEFORE = 6
 /** A row's place in the queue the rows arrive in. */
 export const placed = (i: number) => ({ '--glass-i': i }) as CSSProperties
 
@@ -238,6 +242,7 @@ function Held({ open, onSide, children }: { open: boolean; onSide: (side: Side |
 export function GlassFieldList({
   children,
   query: typed,
+  chosen,
   first,
   last,
   header,
@@ -288,14 +293,17 @@ export function GlassFieldList({
   const rows = ({ items, query = '' }: State) => {
     const text = typed ?? query
     let i = first ? 1 : 0
+    // Far down a long list the queue begins at the first row in sight, or the pane would stand empty until every place in it had come.
+    const at = chosen == null ? -1 : items.flatMap((entry) => ('type' in entry ? entry.items : entry)).findIndex((o) => o.value === chosen) + i
+    const turn = (place: number) => Math.max(0, place - Math.max(0, at - BEFORE))
     return items.map((entry) => {
-      if (!('type' in entry)) return option(entry, i++, text)
+      if (!('type' in entry)) return option(entry, turn(i++), text)
       return (
         <Group key={`${entry.label} ${entry.items[0].value}`}>
-          <GroupLabel data-glass-item="" style={{ ...placed(i), '--glass-base': 0.55 } as CSSProperties} className={GROUP_LABEL}>
+          <GroupLabel data-glass-item="" style={{ ...placed(turn(i)), '--glass-base': 0.55 } as CSSProperties} className={GROUP_LABEL}>
             {entry.label}
           </GroupLabel>
-          {entry.items.map((o) => option(o, i++, text))}
+          {entry.items.map((o) => option(o, turn(i++), text))}
         </Group>
       )
     })
