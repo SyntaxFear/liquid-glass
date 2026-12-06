@@ -366,6 +366,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let recT = 0
   let rewind: number | null = null
   let panelDrawn = false
+  /** Who waits for the surface's glass (`whenDrawn`). */
+  let waits: (() => void) | null = null
+  /** Shut, but it stays as it is until it is told to go (`keep`). */
+  let kept = false
   let ready = false
   let dir = 1
   let surface: Rgb = [1, 1, 1]
@@ -384,7 +388,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let lightTone = true
   let panelRadius = 24
 
-  const isOpen = () => !!content && content.hasAttribute('data-open') && !content.hasAttribute('data-ending-style')
+  const isOpen = () => !!content && (kept || (content.hasAttribute('data-open') && !content.hasAttribute('data-ending-style')))
   // The closing popup leaves the moment the glass is back inside the trigger.
   const release = () => holdEl?.getAnimations().forEach((a) => a.finish())
   // The list comes in once the panel is open, one option after another (`reveal` = seconds since
@@ -1719,9 +1723,15 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         if (panelDrawn) return
         panelDrawn = true
         if (triggerView) triggerView.dirty = true
+        const wait = waits
+        waits = null
+        wait?.()
       },
       lost: () => {
         el.dataset.glassOff = ''
+        const wait = waits
+        waits = null
+        wait?.()
       },
     }
     panelView = view
@@ -1786,6 +1796,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       clearTimeout(page.timer)
       panelPage = null
       panelDrawn = false
+      waits = null
+      kept = false
       content = null
       holdEl = null
       dirty()
@@ -1821,9 +1833,21 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   }
   /** What it is doing is done now, and its next turn, out or in, has no motion, as a key's has none: another surface takes its place, or it takes another's. */
   const atOnce = () => {
+    kept = false
     once = lastPress.count
     hurry = true
     dirty()
+  }
+  /** Shut, it stands still with its glass as it is, until `atOnce`, or until this says no more and it goes as it always does: another surface takes its place, and is not there yet. */
+  const keep = (next: boolean) => {
+    if (kept === next) return
+    kept = next
+    dirty()
+  }
+  /** Calls once the surface has its glass: now, or on the frame it is first drawn. (A first opening has to picture the page, which may take several frames.) */
+  const whenDrawn = (call: () => void) => {
+    if (panelDrawn) call()
+    else waits = call
   }
   /** Where its glass is while it comes from another surface's box, frame by frame; null: on its own. */
   const setTrip = (next: GlassTrip | null) => {
@@ -1832,7 +1856,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (panelView) panelView.repaint = true
     engine?.wake()
   }
-  return { setTrigger, setPanel, setTempo, setSurface, setDroplet, again, atOnce, setTrip }
+  return { setTrigger, setPanel, setTempo, setSurface, setDroplet, again, atOnce, keep, whenDrawn, setTrip }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>

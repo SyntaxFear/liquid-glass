@@ -307,7 +307,8 @@ function createStage(does: () => Does) {
   // ── What is written ──
   const write = (transition = 'none') => {
     if (!track || !shade) return
-    track.style.transition = transition
+    // (Under reduced motion the row fades by its classes, which `none` here would beat.)
+    track.style.transition = transition === 'none' && still() ? '' : transition
     track.style.transform = `translateX(${(-way.x * (size.w + GAP) * rtl).toFixed(2)}px)`
     shade.style.setProperty('--glass-lightbox-left', clamp(dark.x).toFixed(3))
     for (const slide of slides.values()) {
@@ -1051,9 +1052,9 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
     >
       {/* (Nothing to be seen. UI SDK takes the dialog away once whatever moves in it is done, and does not know of the flight, which is the engine's: this goes on until that is at rest, and is then ended.) kit-ok: two seconds are the most a slow machine is given. */}
       <span ref={wait} aria-hidden className="pointer-events-none absolute size-0 transition-opacity duration-2000 group-data-[ending-style]/lightbox:opacity-0 motion-reduce:transition-none" />
-      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. */}
-      <div ref={shade} data-glass-skip="" className="absolute inset-0 bg-[rgb(0_0_0/calc(var(--glass-lightbox-dim)*var(--glass-lightbox-left,1)))] backdrop-blur-xl transition-opacity duration-300 ease-out group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0" />
-      <div ref={track} className={`absolute inset-0 touch-none motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:group-data-[ending-style]/lightbox:opacity-0 motion-reduce:group-data-[starting-style]/lightbox:opacity-0 ${near && !quiet ? 'cursor-grab in-data-[held]:cursor-grabbing' : ''}`}>
+      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. (Under reduced motion there is no flight: 200 and 150, with the picture.) */}
+      <div ref={shade} data-glass-skip="" className="absolute inset-0 bg-[rgb(0_0_0/calc(var(--glass-lightbox-dim)*var(--glass-lightbox-left,1)))] backdrop-blur-xl transition-opacity duration-300 ease-out group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0 motion-reduce:duration-200 motion-reduce:group-data-[ending-style]/lightbox:duration-150" />
+      <div ref={track} className={`absolute inset-0 touch-none motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:ease-out motion-reduce:group-data-[ending-style]/lightbox:duration-150 motion-reduce:group-data-[ending-style]/lightbox:opacity-0 motion-reduce:group-data-[starting-style]/lightbox:opacity-0 ${near && !quiet ? 'cursor-grab in-data-[held]:cursor-grabbing' : ''}`}>
         {[...shown].map(([at, one]) => (
           <SlideView key={`${at}:${one.id}`} stage={stage} item={one} at={at} front={at === slot} landed={landed} strip={strip && count > 1} loadingLabel={loadingLabel} errorLabel={errorLabel} hold={hold} />
         ))}
