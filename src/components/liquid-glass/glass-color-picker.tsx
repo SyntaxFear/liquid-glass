@@ -51,10 +51,11 @@ import { PRESS as SWELL, pressedLens, sliderOptics, stepSpring, type Spring } fr
 import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { tellForm, useElementSize } from './controls/shared'
 import type { GlassTempo } from './engine'
+import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassSwap } from './glass-layer'
-import { FOCUS, Glyph, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
@@ -362,7 +363,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
     else setTyped(null)
   }
   return (
-    <div ref={field} className="flex h-10 items-center rounded-full bg-current/5 ps-2 pe-1">
+    <div ref={field} className={`${FIELD_BOX} ps-2 pe-1`}>
       <Disc color={formatColor(color, 'hex')} className="size-6" />
       <input
         aria-label={valueLabel}
@@ -378,7 +379,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
         autoCapitalize="off"
         spellCheck={false}
         dir="ltr"
-        className="h-full min-w-0 flex-1 bg-transparent ps-2 text-[16px] font-medium tracking-tight tabular-nums outline-none disabled:cursor-not-allowed sm:text-[13px] rtl:ps-0 rtl:pe-2 rtl:text-end"
+        className={`h-full tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
       />
       <GlassSoftButton
         aria-label={`${formatLabel}, ${format.toUpperCase()}`}
@@ -417,10 +418,10 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
   const percent = (n: number) => `${Math.round(n)}%`
   return (
     <div data-glass-list="" className={`flex flex-col gap-3 ${state.disabled ? 'opacity-40' : ''}`}>
-      <div data-glass-item="" className={TURN[0]}>
+      <div data-glass-part="" className={TURN[0]}>
         <Well kind="area" x={saturation / 100} y={brightness / 100} tint={formatColor({ space: 'hsv', coords: [hue, 100, 100], alpha: 1 }, 'hex')} locked={locked} label={areaLabel} text={`${percent(saturation)}, ${percent(brightness)}`} />
       </div>
-      <div data-glass-item="" className={`flex min-h-10 items-center gap-3 ${TURN[1]}`}>
+      <div data-glass-part="" className={`flex min-h-10 items-center gap-3 ${TURN[1]}`}>
         {pipette && (
           <ColorPickerEyeDropper data-glass-pick="" aria-label={pickLabel} className={`${softButton('lg', 'quiet', true)} disabled:opacity-100! [&_svg]:size-[18px]!`}>
             <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -433,7 +434,7 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
           {alpha && <Well kind="alpha" x={color.alpha} tint={formatColor({ ...color, alpha: 1 }, 'hex')} locked={locked} label={alphaLabel} text={percent(color.alpha * 100)} />}
         </div>
       </div>
-      <div data-glass-item="" className={TURN[2]}>
+      <div data-glass-part="" className={TURN[2]}>
         <ValueField color={color} format={format} locked={locked} disabled={state.disabled} onTake={onTake} valueLabel={valueLabel} formatLabel={formatLabel} />
       </div>
       {!!swatches?.length && (
@@ -525,7 +526,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
             tabIndex={0}
             aria-label={`${name}, ${value.toUpperCase()}`}
             disabled={state.disabled}
-            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] border border-black/10 bg-white/60 font-medium whitespace-nowrap select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${SURFACE_INK}`}
+            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] font-medium whitespace-nowrap select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${SURFACE_INK}`}
           >
             <GlassPopupAnchor popup={popup} />
             <Disc color={value} className={showValue ? s.disc : s.alone} />

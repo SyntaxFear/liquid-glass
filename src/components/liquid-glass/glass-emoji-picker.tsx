@@ -50,12 +50,13 @@ import {
   type ReactNode,
 } from 'react'
 
+import { BUTTON_FALLBACK } from './glass-button'
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
-import { EASE, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
+import { EASE, FIELD_BOX, FIELD_TEXT, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -560,13 +561,13 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
   const current = searching ? -1 : kinds.indexOf(at.kind)
   return (
     <div data-glass-list="" className="flex min-h-0 flex-1 flex-col gap-2">
-      <div data-glass-item="" className={`flex h-10 shrink-0 items-center gap-2 ${TURN[0]}`}>
+      <div data-glass-part="" className={`flex h-10 shrink-0 items-center gap-2 ${TURN[0]}`}>
         {toning ? (
           <Tones label={labels.tone} names={labels.tones} tone={tone} onChoose={chooseTone} onLeave={() => chooseTone(tone)} />
         ) : (
           <>
-            <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-current/5 ps-3 pe-1">
-              <Glyph name="search" className="opacity-60" />
+            <label className={`${FIELD_BOX} cursor-text ps-3.5`}>
+              <Glyph name="search" className="size-3.5 opacity-60" />
               <input
                 type="text"
                 role="combobox"
@@ -585,9 +586,9 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
                 autoCapitalize="off"
                 spellCheck={false}
                 enterKeyHint="done"
-                className="h-full min-w-0 flex-1 bg-transparent px-2 text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm"
+                className={FIELD_TEXT}
               />
-            </div>
+            </label>
             <GlassSoftButton ref={hand} size="lg" iconOnly aria-label={`${labels.tone}, ${labels.tones[tone]}`} aria-haspopup="true" onClick={() => setToning(true)} className="text-[20px]! leading-none!" style={{ fontFamily: FONT }}>
               <span aria-hidden>{toned('✋', tone)}</span>
             </GlassSoftButton>
@@ -612,7 +613,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
           const one = cell && rows[cell[0]]?.list[cell[1]]
           if (one) pick(one)
         }}
-        data-glass-item=""
+        data-glass-part=""
         className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none [scrollbar-width:thin] ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
@@ -625,7 +626,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
       <span role="status" className="sr-only">
         {searching ? (count ? labels.found(count) : labels.empty) : ''}
       </span>
-      <div data-glass-item="" className={`flex shrink-0 flex-col gap-1 ${TURN[2]}`}>
+      <div data-glass-part="" className={`flex shrink-0 flex-col gap-1 ${TURN[2]}`}>
         {/* (Under a finger nothing is pointed at before it is taken, and a low window has no room for it.) */}
         <div aria-hidden className="flex h-9 items-center gap-2.5 px-1.5 text-[13px] leading-4 font-medium pointer-coarse:hidden [@media(max-height:520px)]:hidden">
           {pointed ? (
@@ -752,7 +753,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
             aria-label={name}
             disabled={disabled}
             style={{ fontFamily: FONT }}
-            className={`inline-grid shrink-0 cursor-pointer place-items-center border border-black/10 bg-white/60 leading-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
+            className={`inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
           >
             <GlassPopupAnchor popup={popup} />
             <span className="grid place-items-center">{children ?? <Kind name="smile" className="" />}</span>

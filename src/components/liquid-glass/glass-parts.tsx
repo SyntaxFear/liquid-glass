@@ -67,10 +67,13 @@ const SOFT_LOOKS: Record<SoftVariant, string> = {
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
   danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
 }
+/** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
+const DANGER_SMALL =
+  'bg-neutral-900/10 text-red-700 hover:bg-neutral-900/15 dark:bg-white/10 dark:text-red-300 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-red-700 [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-red-300 [[data-glass-tone=dark]_&]:hover:bg-white/15'
 /** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
 const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
-  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'danger' && size !== 'xl' ? DANGER_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
 
 /**
  * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
@@ -78,6 +81,16 @@ export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet'
  * with no canvas and no blur, so a thousand cost nothing.
  */
 export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=light]_&]:ring-black/8 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:ring-white/8'
+
+/** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
+export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
+export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
+
+/** Toast's white disc: opaque, since it lies on pictures, with a hair of shadow; light or dark by the page, and by the glass around it. */
+export const DISC =
+  'bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] dark:hover:text-white [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:bg-neutral-800 [[data-glass-tone=dark]_&]:text-neutral-300 [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=dark]_&]:hover:text-white'
+/** The disc on the corner of a thing (a cross on an attachment, a pencil on a picture). Its place is yours. */
+export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-full [&_svg]:size-3! ${DISC}`
 
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
@@ -137,12 +150,14 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
   neutral: { solid: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900', text: 'text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!', wash: 'bg-neutral-900/8 dark:bg-white/10' },
   blue: { solid: 'bg-[#0088ff] text-white dark:bg-[#0091ff]', text: 'text-blue-700 dark:text-blue-400 in-data-[glass-tone=light]:text-blue-700! in-data-[glass-tone=dark]:text-blue-400!', wash: 'bg-[#0088ff]/12 dark:bg-[#0091ff]/18' },
   green: { solid: 'bg-[#34c759] text-white dark:bg-[#30d158]', text: 'text-green-800 dark:text-green-400 in-data-[glass-tone=light]:text-green-800! in-data-[glass-tone=dark]:text-green-400!', wash: 'bg-[#34c759]/15 dark:bg-[#30d158]/18' },
-  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-400 in-data-[glass-tone=light]:text-orange-800! in-data-[glass-tone=dark]:text-orange-400!', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
-  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-400 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-400!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
+  orange: { solid: 'bg-[#ff8d28] text-white dark:bg-[#ff9230]', text: 'text-orange-800 dark:text-orange-300 in-data-[glass-tone=light]:text-orange-800! in-data-[glass-tone=dark]:text-orange-300!', wash: 'bg-[#ff8d28]/15 dark:bg-[#ff9230]/18' },
+  red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-300 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-300!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
 }
 
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */
 export const PICKED = 'bg-[#1e6ef4] text-white'
+/** The red that carries them, for the same: a tone that is on, a banner, a fall. */
+export const PICKED_RED = 'bg-[#df2530] text-white'
 
 // ── Glyphs ──────────────────────────────────────────────────────────────────
 
@@ -169,6 +184,8 @@ const GLYPHS = {
   upload: 'M12 16V5m-5 5 5-5 5 5M5 19.5h14',
   file: 'M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10zM13.5 3.5v5h5',
   retry: 'M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 3v4h-4',
+  undo: 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5',
+  rotate: 'M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5',
   more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
   copy: 'M9 11a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.5',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
@@ -186,7 +203,7 @@ export type GlyphName = keyof typeof GLYPHS
 export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; className?: string; strokeWidth?: number }) {
   // (Dots are strokes of no length: they take a heavier pen. A direction turns with the text's.)
   const dots = name === 'more' || name === 'grip'
-  const turns = /-(left|right)$/.test(name) ? 'rtl:-scale-x-100' : ''
+  const turns = /-(left|right)$|^undo$/.test(name) ? 'rtl:-scale-x-100' : ''
   const size = /(^|\s)!?size-/.test(className) ? '' : 'size-4'
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`${size} shrink-0 ${turns} ${className}`}>
