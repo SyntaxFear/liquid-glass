@@ -18,9 +18,9 @@ import { GlassSurfaceProvider } from '@/components/liquid-glass/glass-surface'
 </GlassSurfaceProvider>
 ```
 
-## Glass on the controls, plain panels
+## Glass on the controls, one quiet panel under the content
 
-Buttons, a toolbar, tabs, a slider and a menu are glass. The panels that hold them (a sidebar, an inspector, a timeline) are plain elements with your own background and border. `GlassCard` is a small card of content over colour or motion, never a layout box. Keep `GlassActionButton` to one per screen, for the action the screen exists for.
+Buttons, a toolbar, tabs, a slider and a menu are glass. What holds them (a sidebar, an inspector, a timeline) is one quiet panel each: a `GlassPanel`, or a plain element with your own background and border, and never a pane for every row. `GlassCard` is a small card of content over colour or motion, never a layout box. Keep `GlassActionButton` to one per screen, for the action the screen exists for.
 
 ## Give clear glass something to bend
 
@@ -123,7 +123,7 @@ Look for each of these in what you built. Each is a mistake a first draft of a s
 - `gap-1` or `gap-0.5` between `GlassButton`s → `gap-2` or more, or one `GlassButtonGroup`.
 - `GlassBadge` with a space or more than about six letters in it → `GlassChip` or `GlassStatusDot`.
 - `opacity-*` on a button that cannot be used → `disabled`.
-- `GlassCard` around a sidebar, an inspector or the whole page → a plain panel.
+- `GlassCard` around a sidebar, an inspector or the whole page → a `GlassPanel` or a plain panel.
 - Clear glass over a panel of one flat colour → `material="tinted"` and a `bg-*` class.
 - A panel shorter than its column, or `1fr` beside a long list → `min-h-0` on the panel, `minmax(0, 1fr)` on the track, the scrolling inside the panel.
 - A `flex-1` spacer with nothing in it across the top bar → the screen's main control goes there, or the bar closes up.

@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassTrace, type GlassSource, type GlassTraceStep } from '@/components/liquid-glass/glass-trace'
 
 const sources: GlassSource[] = [
@@ -49,10 +50,12 @@ export default function Demo() {
     })
   return (
     <div className="flex min-h-[24rem] w-full max-w-md flex-col items-start gap-4 text-[15px] leading-6 text-neutral-900 dark:text-white">
-      <p className="self-end rounded-[20px] bg-[#1e6ef4] px-4 py-2 text-white">Can we drive to Kazbek on Friday?</p>
+      <GlassMessage from="me" className="w-full">
+        Can we drive to Kazbek on Friday?
+      </GlassMessage>
       <GlassTrace key={turn} running={at < END} steps={steps} />
       {at >= END && (
-        <div className="flex flex-col items-start gap-5 transition-opacity duration-300 starting:opacity-0">
+        <div className="flex flex-col items-start gap-5 transition-opacity duration-200 starting:opacity-0">
           <p>Yes, but not early. The road is open, and the pass is below zero until nine. Leave Tbilisi at eight and you cross it in the sun.</p>
           <GlassButton
             size="sm"

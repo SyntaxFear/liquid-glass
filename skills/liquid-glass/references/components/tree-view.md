@@ -267,7 +267,7 @@ export default function Demo() {
 | `onRename` | `(value, label) => void` | — | Lets the items be renamed with F2, and is called with the new name. |
 | `renaming / onRenamingChange` | `string \| null / (value) => void` | — | The item whose name is being written, to begin it from a menu or a button of yours. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | Rows of 32, 40 or 48 px. |
-| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel on the page, or a pane of glass over what lies behind it. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A glass panel that lies on the page, or a pane that floats over what is behind it. |
 | `empty` | `ReactNode` | `'Empty'` | Shown in an open folder with nothing in it, and in a tree with no items. |
 | `disabled` | `boolean` | `false` | Dimmed and not interactive. |
 | `controller` | `TreeController` | — | `createTreeController()`: `expandAll`, `collapseAll`, `reveal(value)`… from elsewhere. |

@@ -96,7 +96,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 ## News and waiting
 
 - [GlassToaster](components/toast.md) (arrive): The page leans in towards one place, and a toast comes up out of it.
-- [GlassAlert](components/alert.md) (warn): A quiet wash of one colour with its mark; closed, it folds and takes its gap along.
+- [GlassAlert](components/alert.md) (warn): A plate with a quiet wash of one colour and its mark; closed, it folds and takes its gap along.
 - [GlassBanner](components/banner.md) (announce): A strip of glass from side to side that pushes the page down, and slides out over the edge when it is closed.
 - [GlassEmptyState](components/empty-state.md) (invite): A disc of glass that floats over a few words and one button; in a table or a list, the same without the glass.
 - [Progress](components/progress.md) (fill): Slider's track in a tube of glass: it fills as the work gets done.
@@ -115,7 +115,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassItem](components/item.md) (present): Drawn aside on a phone, the row uncovers its actions; drawn all the way, it runs the first and folds away.
 - [GlassDescriptionList](components/description-list.md) (detail): A value that is not there is a dash, and one that is worth copying has a button for it.
 - [GlassTimeline](components/timeline.md) (recount): The line is drawn as far as where things stand, when that comes into view.
-- [GlassSortableList](components/sortable-list.md) (reorder): A plain list until you take a row: then that one is glass, and the rest make way for it.
+- [GlassSortableList](components/sortable-list.md) (reorder): A quiet list until you take a row: then that one rises as glass of its own, and the rest make way for it.
 - [GlassKanban](components/kanban.md) (board): Sortable List's hand over quiet columns: the card is glass while it travels, and plain again where it lands.
 - [GlassChart](components/chart.md) (plot): Plain lines and bars with a reading glass: it rides along the line, and the numbers beside it roll.
 - [GlassStat](components/stat.md) (measure): Digits that roll the way the figure went, and fewer cancelled in green.
@@ -127,7 +127,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassAvatar](components/avatar.md) (meet): A face, or two letters on a colour of their own; what stands on the edge has a notch cut out for it.
 - [GlassAvatarGroup](components/avatar-group.md) (gather): Faces that stand close together, each in a notch cut out of the next, and make room when one is pointed at.
 - [GlassChip](components/chip.md) (tag): A word that steps aside for its check, so the chip keeps its width and the row never breaks anew.
-- [GlassKbd](components/kbd.md) (key): ⌘ ⇧ K on a Mac and Ctrl Shift K elsewhere, right from the first paint; held, a cap goes down by its own lip.
+- [GlassKbd](components/kbd.md) (key): ⌘ ⇧ K on a Mac and Ctrl Shift K elsewhere, right from the first paint; held, a cap darkens and goes down by a pixel.
 - [GlassSeparator](components/separator.md) (part): A faint line in the colour of the text around it, or a rod of glass that bends what passes under it.
 - [GlassTypography](components/typography.md) (read): A highlighter that draws its stroke when it is seen, and a line that draws itself in under a link.
 - [GlassCodeBlock](components/code-block.md) (quote): What is copied is the code and nothing else: no number, no prompt, no plus or minus.

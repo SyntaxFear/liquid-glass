@@ -9,6 +9,7 @@ import { useState } from 'react'
 
 import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
 
 type Note = { id: number; url: string; duration: number }
@@ -21,9 +22,9 @@ export default function Demo() {
   const [speaking, setSpeaking] = useState(false)
   return (
     <div className="flex min-h-[15rem] w-88 max-w-full flex-col justify-end gap-2">
-      <p className="max-w-[80%] self-start rounded-[20px] rounded-es-lg bg-white px-3.5 py-2 text-sm leading-5 dark:bg-[#26272b]">Which way is it from the station?</p>
+      <GlassMessage>Which way is it from the station?</GlassMessage>
       {notes.map(({ id, url, duration }) => (
-        <GlassAudioPlayer key={id} src={url} duration={duration} label="Your voice message" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-lg bg-[#1e6ef4] text-white" />
+        <GlassAudioPlayer key={id} src={url} duration={duration} label="Your voice message" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-[6px] bg-[#1e6ef4] text-white" />
       ))}
       <div className="mt-2 flex items-center justify-end gap-2">
         {!speaking && <GlassInput aria-label="Message" placeholder="Message" className="min-w-0 flex-1" />}
