@@ -346,7 +346,7 @@ function Jump({ shown, count, words, label, onJump }: { shown: boolean; count: n
       <div
         inert={!shown}
         data-gone={shown ? undefined : ''}
-        className="pointer-events-auto transition-[opacity,scale] duration-[600ms] ease-(--spring) motion-safe:starting:scale-75 starting:opacity-0 data-gone:scale-90 data-gone:opacity-0 data-gone:duration-150 data-gone:ease-out motion-reduce:scale-100!"
+        className="pointer-events-auto [transition:opacity_.2s_ease-out,scale_.6s_var(--spring)] motion-safe:starting:scale-[0.92] starting:opacity-0 data-gone:scale-[0.97] data-gone:opacity-0 data-gone:[transition:opacity_.15s_cubic-bezier(0.23,1,0.32,1),scale_.15s_cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100!"
         style={{ '--spring': SPRING } as object}
       >
         <Shown.Provider value={last.current}>

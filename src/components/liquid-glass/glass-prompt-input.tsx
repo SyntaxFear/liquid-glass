@@ -201,6 +201,9 @@ const ROUND = 'size-10 px-0!'
 /** A quiet one is GlassSoftButton's `bare`: no ground, and its words come forward under the pointer. */
 const BARE = 'bg-transparent! opacity-70 transition-[background-color,color,scale,opacity]! hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100'
 
+/** One that is on is PICKED, as a Toggle is, over the soft fill the group's button brings. */
+const ON = 'bg-[#1e6ef4]! text-white transition-[background-color,color,scale,opacity,filter]! hover:brightness-95 dark:hover:brightness-110'
+
 /** The draft under a name; an empty one is none. */
 const draftOf = (key: string) => {
   try {
@@ -718,7 +721,7 @@ export function GlassPromptTool({ children, icon, pressed, defaultPressed, onPre
         onClick?.(event)
         if (turns && !event.defaultPrevented) setOn(!on)
       }}
-      className={`text-sm! @max-[30rem]/prompt:size-10 @max-[30rem]/prompt:px-0 px-3.5 ${turns && on ? `transition-[background-color,color,scale,opacity]! ${TONE.blue.wash} ${TONE.blue.text} hover:bg-[#0088ff]/20 dark:hover:bg-[#0091ff]/25` : BARE} ${className}`}
+      className={`text-sm! @max-[30rem]/prompt:size-10 @max-[30rem]/prompt:px-0 px-3.5 ${turns && on ? ON : BARE} ${className}`}
       {...rest}
     >
       {icon}
