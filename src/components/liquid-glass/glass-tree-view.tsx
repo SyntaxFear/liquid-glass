@@ -45,7 +45,7 @@ import { CheckboxPlain } from './controls/Checkbox'
 import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { PAST, PEAK, STEPS } from './glass-listbox'
+import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { EASE, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
@@ -191,8 +191,7 @@ function useHighlight(sheet: RefObject<HTMLElement | null>) {
         const late = slide?.playState === 'running'
         slide?.cancel()
         // (GlassListbox's glide: the spring, held to 4 px past its place; chosen again while on its way, it hurries after the choice.)
-        const most = Math.min(1, PAST / Math.max(Math.abs(far) * PEAK, 1e-3))
-        slide = mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: `linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})` })
+        slide = mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) })
       }
       on = mark
     }
@@ -635,11 +634,12 @@ export function GlassTreeView<Multiple extends boolean = false>({
                 {errorLabel}
               </span>
             )}
-            {item.trailing !== undefined && <span className={`flex shrink-0 items-center font-normal tabular-nums opacity-70 ${s.second}`}>{item.trailing}</span>}
+            {/* (What went wrong stands in its place.) */}
+            {item.trailing !== undefined && !(state.failed && !state.loading) && <span className={`flex shrink-0 items-center font-normal tabular-nums opacity-70 ${s.second}`}>{item.trailing}</span>}
           </div>
           {item.children && (
             // (It folds as GlassCollapsible does. Cut only while its height is on the way: at rest a highlight may slide out of it to another folder's row.)
-            <TreeGroup className="group/inside relative h-(--tree-group-height) overflow-clip [transition:height_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition:height_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:[transition:opacity_.15s_ease-out]! [&[style*='height:_auto']]:overflow-visible">
+            <TreeGroup className="group/inside relative h-(--tree-group-height) overflow-clip [transition:height_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition:height_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:[transition:opacity_.15s_ease-out]! [&[style*='height:_auto']]:overflow-visible">
               <span aria-hidden className={`pointer-events-none absolute inset-y-0 w-px ${LINE}`} style={{ insetInlineStart: `calc(${EDGE + (step - 4) / 2 - 0.5}px + (var(--tree-level) - 1) * ${step}px)` }} />
               {item.children.map(node)}
               {!item.children.length && !state.loading && (
@@ -704,6 +704,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
       aria-keyshortcuts={[onMove && 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown Alt+Shift+ArrowLeft Alt+Shift+ArrowRight', onRename && 'F2'].filter(Boolean).join(' ') || undefined}
       onPointerDown={press}
       onKeyDownCapture={keys}
+      // kit-ok: no GlassScrollArea and no fade: the glass of the row in the hand lies in this box, and a mask would fade it at the edge where a drag scrolls.
       className={`min-h-0 scroll-py-1.5 overflow-x-clip overflow-y-auto overscroll-contain rounded-[inherit] outline-none data-dragging:cursor-grabbing data-dragging:[&_[data-tree-row]]:cursor-grabbing ${items.length ? 'flex-1 p-1.5' : ''}`}
     >
       <div ref={sheet} className="relative isolate">

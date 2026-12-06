@@ -37,7 +37,7 @@ import { usePageLocale } from './glass-dates'
 import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { PAST, PEAK, STEPS } from './glass-listbox'
+import { glide } from './glass-listbox'
 import { FOCUS_INSIDE, Glyph, LIST_SURFACE, PICKED, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -232,8 +232,7 @@ function useMark(at: number) {
     if (!el) return
     const goes = was.current >= 0 && at >= 0 && at !== was.current
     if (goes) {
-      const most = Math.min(1, PAST / (Math.abs(at - was.current) * TALL * PEAK))
-      el.style.transition = el.getAnimations().length ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+      el.style.transition = el.getAnimations().length ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s ${glide((at - was.current) * TALL)}`
     } else if (was.current !== at) el.style.transition = 'none'
     if (at >= 0) el.style.translate = `0 ${at * TALL}px`
     el.style.visibility = at < 0 ? 'hidden' : ''

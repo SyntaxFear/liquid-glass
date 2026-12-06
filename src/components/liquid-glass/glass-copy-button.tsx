@@ -24,7 +24,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ButtonHTML
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassStyles, GlassSwap } from './glass-layer'
-import { FOCUS, Glyph } from './glass-parts'
+import { FOCUS_INSIDE, Glyph } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -236,7 +236,7 @@ export function GlassCopyButton({
         <button
           data-glass-pick=""
           data-glass-tempo={tempo}
-          className={`-mx-1.5 inline max-w-full cursor-pointer rounded-full px-1.5 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS} ${className}`}
+          className={`-mx-1 inline max-w-full cursor-pointer rounded-full px-1 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS_INSIDE} ${className}`}
           {...common}
         >
           <GlassStyles />

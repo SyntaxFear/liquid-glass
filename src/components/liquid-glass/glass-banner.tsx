@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles, GlassSwap } from './glass-layer'
-import { Glyph, isKept, keep, PICKED, PICKED_RED, TONE, useWritten, type GlassTone } from './glass-parts'
+import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
@@ -81,7 +81,7 @@ export type GlassBannerProps = {
 const SOLID: Record<GlassTone, string> = {
   neutral: TONE.neutral.solid,
   blue: PICKED,
-  green: 'bg-[#168529] text-white',
+  green: PICKED_GREEN,
   orange: 'bg-[#ff8d28] text-neutral-950 dark:bg-[#ff9230]',
   red: PICKED_RED,
 }

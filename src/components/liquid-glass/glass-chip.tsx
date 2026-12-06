@@ -70,9 +70,9 @@ export type GlassChipGroupProps = {
  * before, seen with the eye. A chip that can be taken away keeps room for the button (`end`).
  */
 const SIZE: Record<GlassChipSize, { box: string; pad: string; tight: string; end: string; dot: string; check: string; at: string; shift: string; close: string }> = {
-  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-2.5', tight: 'ps-2 has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5!', at: 'start-[3.5px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1' },
-  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-2.5', tight: 'ps-2 has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-2.75!', at: 'start-[3px]', shift: 'translate-x-[5px] rtl:-translate-x-[5px]', close: 'end-1.5' },
-  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-3.5', tight: 'ps-3 has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5!', at: 'start-[4.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
+  sm: { box: 'h-6 text-xs [&_svg]:size-3', pad: 'px-3', tight: 'ps-2 has-[[data-glass-avatar]]:ps-0.5', end: 'pe-5.5', dot: 'size-1.5', check: 'size-2.5!', at: 'start-[5px]', shift: 'translate-x-[6px] rtl:-translate-x-[6px]', close: 'end-1' },
+  md: { box: 'h-7 text-[13px] [&_svg]:size-3.5', pad: 'px-3', tight: 'ps-2 has-[[data-glass-avatar]]:ps-1', end: 'pe-6', dot: 'size-2', check: 'size-2.5!', at: 'start-[5px]', shift: 'translate-x-[6px] rtl:-translate-x-[6px]', close: 'end-1.5' },
+  lg: { box: 'h-8 text-sm [&_svg]:size-4', pad: 'px-4', tight: 'ps-3 has-[[data-glass-avatar]]:ps-1', end: 'pe-6.5', dot: 'size-2', check: 'size-3.5!', at: 'start-[6.5px]', shift: 'translate-x-[7px] rtl:-translate-x-[7px]', close: 'end-2' },
 }
 /** What a chip lies on where it is no tone: Search's, on the page and on glass alike. A press on any other colour is told by a shade more of its own words. */
 const GROUND = 'bg-current/10 has-[>[data-glass-chip-main]:enabled:hover]:bg-current/15'
@@ -121,7 +121,8 @@ export function GlassChip(props: GlassChipProps) {
           </span>
         )}
         {filters && !lead && check}
-        <span id={id} className={`truncate transition-[translate] ${EASE} ${lit && !lead ? s.shift : ''}`}>
+        {/* (With a cross at its end there is room for the step, on or off, or the word would touch it.) */}
+        <span id={id} className={`truncate transition-[translate] ${filters && !lead && onRemove ? 'me-1' : ''} ${EASE} ${lit && !lead ? s.shift : ''}`}>
           {children}
         </span>
       </>

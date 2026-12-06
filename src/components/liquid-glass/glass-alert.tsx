@@ -67,7 +67,7 @@ export type GlassAlertActionProps = GlassSoftButtonProps
 
 const MARK: Record<GlassTone, GlyphName> = { neutral: 'info', blue: 'info', green: 'success', orange: 'warning', red: 'error' }
 /** The tones as coloured glass: enough to tell them apart over a picture, and clear enough to see it. */
-const GLASS: Record<GlassTone, string | undefined> = { neutral: undefined, blue: '#0088ff40', green: '#34c75940', orange: '#ff8d2840', red: '#ff383c40' }
+const GLASS: Record<GlassTone, string | undefined> = { neutral: undefined, blue: '#0070e040', green: '#34c75940', orange: '#ff8d2840', red: '#ff383c40' }
 
 // ── Folding away ────────────────────────────────────────────────────────────
 

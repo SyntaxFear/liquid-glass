@@ -37,6 +37,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { GlassChip } from './glass-chip'
 import { GlassCounter } from './glass-counter'
 import { EASE, Glyph, INK, PLATE, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSortableGroup, GlassSortableHandle, GlassSortableList, type GlassSortableAnnounce, type GlassSortableGroupProps, type GlassSortableItem } from './glass-sortable-list'
 
@@ -169,8 +170,8 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
       <span />
     </GlassSortableHandle>
   )
-  const taken = movable ? { 'data-sortable-handle': '', className: 'cursor-grab select-none in-data-lifted:cursor-grabbing [-webkit-touch-callout:none]' } : { className: '' }
-  const face = `absolute inset-y-0 start-0 flex flex-col rounded-[inherit] transition-opacity duration-150 motion-reduce:transition-none`
+  const taken = movable ? { 'data-sortable-handle': '', className: 'cursor-grab select-none in-data-lifted:cursor-grabbing [-webkit-touch-callout:none]' } : { className: 'select-none' }
+  const face = `absolute inset-y-0 start-0 flex flex-col rounded-[inherit] transition-opacity duration-150`
   return (
     <section
       ref={whole}
@@ -301,6 +302,12 @@ export function GlassKanban<T extends GlassKanbanCard = GlassKanbanCard>({
   ...rest
 }: GlassKanbanProps<T>) {
   const root = useRef<HTMLDivElement>(null)
+  // The row of columns fades at a side where there are more of them. (A card in the hand lies in the top layer, out of the mask.)
+  const row = useRef<HTMLUListElement>(null)
+  useLayoutEffect(() => {
+    row.current = root.current!.querySelector('ul')
+  }, [])
+  useSideFade(row)
   const [columns, setColumns] = useValue(givenColumns, defaultColumns ?? [], onColumnsChange)
   const [cards, setCards] = useValue(givenCards, defaultCards ?? [], onCardsChange)
   const [folded, setFolded] = useValue(collapsed, defaultCollapsed ?? [], onCollapsedChange)

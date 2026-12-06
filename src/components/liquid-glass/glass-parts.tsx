@@ -80,6 +80,17 @@ export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet'
  */
 export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=light]_&]:ring-black/8 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:ring-white/8'
 
+/**
+ * The ground of what stays on a panel while something goes by under it (a table's header and first column,
+ * the days over the hours, the name of a group): GlassPanel's frost in the colour the panel has on the page, so that it is no box of
+ * its own, light or dark as the glass around it is. Where there is no glass yet, the panel's CSS frost hides from it what lies behind, and it
+ * covers more. It is an element under the words, 16 px larger all
+ * round (`-inset-4`) in a box that cuts it: at its own edges a frost is thin, and words show there. `--glass-table-ground`
+ * is a colour of yours for a `bare` table.
+ */
+export const FROST_STUCK =
+  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px] backdrop-saturate-150'
+
 /** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
 export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
 export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
@@ -156,6 +167,8 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
 export const PICKED = 'bg-[#1e6ef4] text-white'
 /** The red that carries them, for the same: a tone that is on, a banner, a fall. */
 export const PICKED_RED = 'bg-[#df2530] text-white'
+/** And the green. */
+export const PICKED_GREEN = 'bg-[#168529] text-white'
 
 // ── Glyphs ──────────────────────────────────────────────────────────────────
 

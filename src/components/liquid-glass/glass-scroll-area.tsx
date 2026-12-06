@@ -38,9 +38,9 @@ export type GlassScrollAreaProps = {
   snap?: 'start' | 'center'
   /** A button at each end that has more, for a horizontal strip, in place of the thumb. Not where there is no pointer. Default false. */
   arrows?: boolean
-  /** The accessible name of the button at the start. Default `Scroll back`. */
+  /** The accessible name of the button at the start. Default `Previous`. */
   previousLabel?: string
-  /** The accessible name of the button at the end. Default `Scroll on`. */
+  /** The accessible name of the button at the end. Default `Next`. */
   nextLabel?: string
   /** On the box: its size (`h-72`, `max-h-80`), its corners. */
   className?: string
@@ -111,8 +111,8 @@ export function GlassScrollArea({
   edges = 'fade',
   snap,
   arrows = false,
-  previousLabel = 'Scroll back',
-  nextLabel = 'Scroll on',
+  previousLabel = 'Previous',
+  nextLabel = 'Next',
   className = '',
   contentClassName = '',
   'aria-label': label,

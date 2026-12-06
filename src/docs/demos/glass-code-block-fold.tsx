@@ -17,8 +17,8 @@ const code = `
     "react": "^19.2.0"
   },
   "harbours": [
-    { "name": "Lisbon", "gauge": true, "mean": 2.08 },
-    { "name": "Batumi", "gauge": false, "mean": null }
+    { "name": "Lisbon", "gauge": true },
+    { "name": "Batumi", "gauge": false }
   ]
 }
 `
