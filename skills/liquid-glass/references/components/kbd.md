@@ -6,6 +6,7 @@
 
 ```tsx
 import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const shortcuts = [
   { does: 'Search the trip', keys: 'mod+k' },
@@ -20,14 +21,16 @@ const shortcuts = [
 // shortcuts themselves are yours to bind.)
 export default function Demo() {
   return (
-    <ul className="flex w-full max-w-64 flex-col gap-3">
-      {shortcuts.map(({ does, keys }) => (
-        <li key={keys} className="flex items-center justify-between text-sm leading-6 text-neutral-900 dark:text-white">
-          {does}
-          <GlassKbd keys={keys} listen />
-        </li>
-      ))}
-    </ul>
+    <GlassPanel className="w-full max-w-72 px-4 text-sm">
+      <ul>
+        {shortcuts.map(({ does, keys }) => (
+          <li key={keys} className="flex h-11 items-center justify-between border-b border-current/15 last:border-0">
+            {does}
+            <GlassKbd keys={keys} listen />
+          </li>
+        ))}
+      </ul>
+    </GlassPanel>
   )
 }
 ```
@@ -83,7 +86,7 @@ export default function Demo() {
 }
 ```
 
-With `listen`, as in the list above, each cap goes down by 1 px while its key is held, and its lower lip with it. It works while you type in a field too, and takes nothing from it.
+With `listen`, as in the list above, each cap goes down by 1 px while its key is held, and darkens. It works while you type in a field too, and takes nothing from it.
 
 ## API reference
 

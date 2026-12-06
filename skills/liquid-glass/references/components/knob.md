@@ -105,6 +105,7 @@ Near one of its `marks` the disc goes there and gives a small nudge, and it take
 import { useState } from 'react'
 
 import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const start = { gain: 62, bass: 45, mid: 50, treble: 55, echo: 20 }
 const knobs = [
@@ -120,16 +121,16 @@ const knobs = [
 export default function Demo() {
   const [last, setLast] = useState('Nothing changed yet')
   return (
-    <div className="flex w-full max-w-lg flex-col gap-5 rounded-[20px] border border-black/10 bg-white p-6 dark:border-white/12 dark:bg-[#1c1d20]">
+    <GlassPanel className="flex w-full max-w-lg flex-col gap-5 p-6">
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-5">
         {knobs.map(({ key, label }) => (
           <GlassKnob key={key} size="sm" label={label} defaultValue={start[key]} onValueCommit={(value) => setLast(`${label} at ${value}`)} />
         ))}
       </div>
-      <p aria-live="polite" className="text-center text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">
+      <p aria-live="polite" className="text-center text-[13px] leading-5 opacity-70">
         {last}
       </p>
-    </div>
+    </GlassPanel>
   )
 }
 ```

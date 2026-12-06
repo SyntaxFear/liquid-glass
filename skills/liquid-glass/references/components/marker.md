@@ -79,6 +79,7 @@ Between hairlines it divides: what is under it is another day, or not read yet. 
 
 ```tsx
 import { GlassMarker } from '@/components/liquid-glass/glass-marker'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 const days = [
@@ -91,8 +92,8 @@ const days = [
 // as long as that section goes by, and leaves with it. Nothing here runs: it is CSS.
 export default function Demo() {
   return (
-    <div className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-[15px] leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <GlassScrollArea aria-label="The walk" edges="none" className="h-72 rounded-[19px]" contentClassName="px-5 pb-4">
+    <GlassPanel className="w-full max-w-sm overflow-clip text-[15px] leading-5">
+      <GlassScrollArea aria-label="The walk" edges="none" className="h-72" contentClassName="px-5 pb-4">
         {days.map(({ day, walks }) => (
           <section key={day} aria-label={day}>
             <GlassMarker sticky className="my-3">
@@ -100,7 +101,7 @@ export default function Demo() {
             </GlassMarker>
             <ul>
               {walks.map((walk) => (
-                <li key={walk} className="flex h-12 items-center border-t border-black/10 first:border-0 dark:border-white/12">
+                <li key={walk} className="flex h-12 items-center border-t border-current/15 first:border-0">
                   {walk}
                 </li>
               ))}
@@ -108,7 +109,7 @@ export default function Demo() {
           </section>
         ))}
       </GlassScrollArea>
-    </div>
+    </GlassPanel>
   )
 }
 ```

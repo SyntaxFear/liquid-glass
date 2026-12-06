@@ -122,7 +122,7 @@ export default function Demo() {
           <div className="flex flex-col gap-2 p-3.5 text-sm leading-5">
             <div className="flex items-center justify-between">
               <span className="font-semibold">{label}</span>
-              <span className={`text-[13px] tabular-nums ${late ? 'font-medium text-red-700 dark:text-red-400' : 'text-neutral-600 dark:text-neutral-400'}`}>{due}</span>
+              <span className={`text-[13px] tabular-nums ${late ? 'font-medium text-red-700 dark:text-red-300' : 'text-neutral-600 dark:text-neutral-400'}`}>{due}</span>
             </div>
             <p>{what}</p>
             <div className="flex h-6 items-center gap-2 text-[13px]">
