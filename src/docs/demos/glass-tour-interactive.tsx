@@ -30,7 +30,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-8 pb-20">
       <GlassPanel className="flex h-44 w-full flex-col items-start gap-4 p-4">
-        <h3 className="ps-1 text-lg font-semibold tracking-tight">Wine in Kakheti</h3>
+        <h3 className="ps-1 text-[17px] leading-6 font-semibold">Wine in Kakheti</h3>
         <GlassToggleGroup
           id="tour-day"
           aria-label="Day"
