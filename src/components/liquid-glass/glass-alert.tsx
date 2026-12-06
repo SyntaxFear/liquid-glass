@@ -164,8 +164,8 @@ export function GlassAlert({
         <div className={`flex min-w-0 flex-1 gap-x-4 ${alone ? 'flex-wrap items-center gap-y-2.5' : 'flex-col items-start gap-y-3'}`}>
           <div className={`min-w-0 wrap-anywhere ${alone ? 'grow basis-40' : ''}`}>
             {title && <div className="font-semibold text-pretty">{title}</div>}
-            {/* (70% of its own words on the wash too: a grey of the page is faint on a colour.) */}
-            {children && <div className={`text-pretty ${title ? `mt-0.5 ${QUIET_ON_GLASS}` : ''}`}>{children}</div>}
+            {/* (On the wash 70% of its own words, since a grey of the page is faint on a colour. On glass over a picture all of them: 70% would not be 4.5:1.) */}
+            {children && <div className={`text-pretty ${title ? `mt-0.5 ${glass ? '' : QUIET_ON_GLASS}` : ''}`}>{children}</div>}
           </div>
           {/* (As tall as a line of the text for the row it is in, so a line with a button is no taller than one without.) */}
           {actions && <div className={`flex flex-wrap gap-x-2 gap-y-3 ${alone ? '-my-1.5' : ''}`}>{actions}</div>}
@@ -179,7 +179,7 @@ export function GlassAlert({
     </div>
   )
   return glass ? (
-    <GlassCard tintColor={GLASS[tone]} {...root}>
+    <GlassCard tintColor={GLASS[tone]} tintAmount="tinted" {...root}>
       {content}
     </GlassCard>
   ) : (
