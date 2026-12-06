@@ -25,20 +25,22 @@
 //
 // `actions` and the button for a reaction come beside a bubble under the pointer, on the keyboard's focus,
 // and over it when it is tapped; under a plain answer they are always there. They are only put in the page
-// then, and nothing in a message is glass but the bar of reactions while it is open: a conversation may have
+// then, and nothing in a message is glass but the bar of reactions and the names of its buttons (one GlassTooltip), while they are open: a conversation may have
 // thousands. That bar is GlassReactionBar, and the pane it
 // opens in is UI SDK's Popover. Needs @ui-sdk/core and @ui-sdk/react.
 // Under reduced motion nothing travels. Without WebGL2 the bar is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
+import { createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { GlassReactionBar } from './glass-emoji-picker'
 import { GlassSwap } from './glass-layer'
 import { FROST_PILL, GlassMarkerAction } from './glass-marker'
 import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SPRING, TONE } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 import { GlassProse } from './glass-typography'
 
 export type GlassMessageReaction = {
@@ -47,7 +49,7 @@ export type GlassMessageReaction = {
   count?: number
   /** Whether you are one of them. */
   mine?: boolean
-  /** Who they are: read out, and shown when the pointer rests on it. */
+  /** Who they are: read out, and shown in a GlassTooltip when the pointer rests on it. */
   label?: string
 }
 
@@ -104,7 +106,7 @@ export type GlassMessageProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
 
 export type GlassMessageActionProps = {
-  /** What it does, for a screen reader, and shown when the pointer rests on it. */
+  /** What it does, for a screen reader, and shown in a GlassTooltip when the pointer rests on it. */
   label: string
   /** An icon. */
   children?: ReactNode
@@ -309,12 +311,31 @@ function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLE
 
 // ── The parts ───────────────────────────────────────────────────────────────
 
+/** One tooltip for all that can be pressed in a message. */
+const Tips = createContext<ReturnType<typeof createTooltipController> | undefined>(undefined)
+/** Its words are those of what was reached last; its pane is in the page once somebody was near. */
+function Tip({ controller, near }: { controller: ReturnType<typeof createTooltipController>; near: boolean }) {
+  const [words, setWords] = useState<unknown>()
+  return (
+    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+      {near && <GlassTooltipContent>{words as string}</GlassTooltipContent>}
+    </GlassTooltip>
+  )
+}
+
 /** A small round button for `actions`: an icon and its name, on GlassSoftButton's `sm`. */
 export function GlassMessageAction({ label, children, className = '', ...rest }: GlassMessageActionProps) {
   return (
-    <GlassSoftButton size="sm" iconOnly aria-label={label} title={label} className={className} {...rest}>
+    <TooltipTrigger
+      controller={useContext(Tips)}
+      payload={label}
+      aria-label={label}
+      {...rest}
+      // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
+      render={({ 'aria-describedby': _, ...props }) => <GlassSoftButton {...props} size="sm" iconOnly className={className} />}
+    >
       {children}
-    </GlassSoftButton>
+    </TooltipTrigger>
   )
 }
 
@@ -357,6 +378,7 @@ const FACE = {
 /** One emoji and how many gave it, on the edge of the bubble. One that comes later lands there. */
 function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: GlassMessageReaction & { lands: boolean; onReact?: (emoji: string) => void }) {
   const pill = useRef<HTMLElement>(null)
+  const tips = useContext(Tips)
   const came = useRef(lands)
   useEffect(() => {
     if (!came.current) return
@@ -373,17 +395,17 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
       {label && <span className="sr-only">{label}</span>}
     </>
   )
-  if (!onReact)
-    return (
-      <span ref={pill} title={label} className={look}>
-        {face}
-      </span>
-    )
+  // (A count of 24 px on the bubble's edge, opaque, which no soft button is.)
+  const own = onReact
+    ? { type: 'button' as const, 'data-glass-pick': '', 'aria-pressed': mine, onClick: () => onReact(emoji), className: `relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 hover:brightness-95 dark:hover:brightness-110 ${look} ${PRESS} transition-[background-color,scale,filter]! ${FOCUS}` }
+    : { className: look }
+  const what = onReact ? 'button' : 'span'
+  if (!label) return createElement(what, { ref: pill, ...own }, face)
   return (
-    // kit-ok: a count of 24 px on the bubble's edge, opaque, which no soft button is
-    <button ref={pill as RefObject<HTMLButtonElement>} type="button" data-glass-pick="" title={label} aria-pressed={mine} onClick={() => onReact(emoji)} className={`relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 ${look} ${PRESS} ${FOCUS}`}>
+    // (Who they are is read out with the emoji already.)
+    <TooltipTrigger controller={tips} payload={label} ref={pill as RefObject<HTMLButtonElement>} {...own} render={({ 'aria-describedby': _, type, ...props }) => createElement(what, onReact ? { type, ...props } : props)}>
       {face}
-    </button>
+    </TooltipTrigger>
   )
 }
 
@@ -462,6 +484,10 @@ export function GlassMessage({
       {actions}
     </>
   )
+  // (There from the start where a name can be shown at once: one that came later would have React make the button anew, under the pointer.)
+  const named = near || !!reactions?.length || (plain && does)
+  const tips = useRef<ReturnType<typeof createTooltipController>>(undefined)
+  if (named) tips.current ??= createTooltipController()
   // One reaction that comes later lands; those that were there do not.
   const settled = useRef(false)
   useEffect(() => void (settled.current = true), [])
@@ -488,126 +514,129 @@ export function GlassMessage({
   )
 
   return (
-    <div
-      ref={root}
-      role="article"
-      aria-labelledby={author ? `${id}-name` : undefined}
-      aria-describedby={said ? `${id}-body` : undefined}
-      aria-busy={streaming || undefined}
-      tabIndex={does ? 0 : onRetry ? -1 : undefined}
-      data-glass-message={from}
-      data-glass-plain={plain ? '' : undefined}
-      data-glass-author={author}
-      data-glass-joined={joined}
-      data-glass-apart={joined === false ? '' : undefined}
-      onPointerEnter={(event) => {
-        onPointerEnter?.(event)
-        setNear(true)
-      }}
-      onFocus={(event) => {
-        onFocus?.(event)
-        setNear(true)
-      }}
-      onClick={(event: MouseEvent<HTMLDivElement>) => {
-        onClick?.(event)
-        // (A tap gives nothing the focus everywhere, and the focus is what shows the actions.)
-        if (does && !plain && !event.currentTarget.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true })
-      }}
-      className={`group/message relative grid scroll-my-2 text-[15px] leading-5 outline-none ${s.row} ${INK} ${className}`}
-      {...rest}
-    >
-      <style href="glass-message" precedence="default">
-        {MESSAGE_CSS}
-      </style>
-      {avatar && (
-        <span data-glass-message-avatar="" className={`flex ${plain ? 'row-span-2 row-start-1' : 'row-start-2 items-end'} ${s.avatar}`}>
-          {avatar}
-        </span>
-      )}
-      {author && (
-        <span id={`${id}-name`} data-glass-message-name="" className={me ? 'sr-only' : `row-start-1 text-[13px] leading-5 font-medium ${plain ? '' : `mb-0.5 ps-3.5 ${QUIET}`} ${s.main}`}>
-          {author}
-        </span>
-      )}
-      <div className={`row-start-2 flex min-w-0 flex-col gap-1 ${s.main} ${s.items} ${plain ? '' : does ? 'max-w-[85%] [@media(hover:hover)]:max-w-[min(85%,max(60%,100%-7.5rem))]' : 'max-w-[85%]'} ${me ? 'justify-self-end' : ''}`}>
-        {attachments}
-        {said && (
-          <div className={`relative max-w-full rounded-[20px] outline-offset-2 outline-[#3291FF] group-focus-visible/message:outline-2 ${plain ? 'w-full outline-offset-8' : ''}`}>
-            {plain ? (
-              <div className="relative">
-                <GlassProse asChild className={`peer text-wrap! [&_:is(h1,h2,h3,h4)]:text-wrap! ${typeof children === 'string' ? 'whitespace-pre-wrap' : ''} ${bubbleClassName}`}>
-                  <div {...content} />
-                </GlassProse>
-                {waits}
-              </div>
-            ) : (
-              <div data-glass-message-bubble="" className={`w-fit max-w-full px-3.5 py-2 ${has('bg') ? '' : s.fill} ${bubbleClassName}`}>
+    <Tips value={tips.current}>
+      <div
+        ref={root}
+        role="article"
+        aria-labelledby={author ? `${id}-name` : undefined}
+        aria-describedby={said ? `${id}-body` : undefined}
+        aria-busy={streaming || undefined}
+        tabIndex={does ? 0 : onRetry ? -1 : undefined}
+        data-glass-message={from}
+        data-glass-plain={plain ? '' : undefined}
+        data-glass-author={author}
+        data-glass-joined={joined}
+        data-glass-apart={joined === false ? '' : undefined}
+        onPointerEnter={(event) => {
+          onPointerEnter?.(event)
+          setNear(true)
+        }}
+        onFocus={(event) => {
+          onFocus?.(event)
+          setNear(true)
+        }}
+        onClick={(event: MouseEvent<HTMLDivElement>) => {
+          onClick?.(event)
+          // (A tap gives nothing the focus everywhere, and the focus is what shows the actions.)
+          if (does && !plain && !event.currentTarget.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true })
+        }}
+        className={`group/message relative grid scroll-my-2 text-[15px] leading-5 outline-none ${s.row} ${INK} ${className}`}
+        {...rest}
+      >
+        <style href="glass-message" precedence="default">
+          {MESSAGE_CSS}
+        </style>
+        {avatar && (
+          <span data-glass-message-avatar="" className={`flex ${plain ? 'row-span-2 row-start-1' : 'row-start-2 items-end'} ${s.avatar}`}>
+            {avatar}
+          </span>
+        )}
+        {author && (
+          <span id={`${id}-name`} data-glass-message-name="" className={me ? 'sr-only' : `row-start-1 text-[13px] leading-5 font-medium ${plain ? '' : `mb-0.5 ps-3.5 ${QUIET}`} ${s.main}`}>
+            {author}
+          </span>
+        )}
+        <div className={`row-start-2 flex min-w-0 flex-col gap-1 ${s.main} ${s.items} ${plain ? '' : does ? 'max-w-[85%] [@media(hover:hover)]:max-w-[min(85%,max(60%,100%-7.5rem))]' : 'max-w-[85%]'} ${me ? 'justify-self-end' : ''}`}>
+          {attachments}
+          {said && (
+            <div className={`relative max-w-full rounded-[20px] outline-offset-2 outline-[#3291FF] group-focus-visible/message:outline-2 ${plain ? 'w-full outline-offset-8' : ''}`}>
+              {plain ? (
                 <div className="relative">
-                  <div {...content} className="peer whitespace-pre-wrap wrap-anywhere" />
+                  <GlassProse asChild className={`peer text-wrap! [&_:is(h1,h2,h3,h4)]:text-wrap! ${typeof children === 'string' ? 'whitespace-pre-wrap' : ''} ${bubbleClassName}`}>
+                    <div {...content} />
+                  </GlassProse>
                   {waits}
                 </div>
-              </div>
-            )}
-            {does && !plain && near && (
-              <div className={`${FROST_PILL} ${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
-                {buttons}
-                {time && (
-                  <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>
-                    {time}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        {/* (Its room is kept while the answer is still coming.) */}
-        {plain && !!(actions || onReact) && (
-          <div data-glass-message-actions="" className="flex min-h-8 items-center gap-1 pt-1">
-            {!streaming && buttons}
-          </div>
-        )}
+              ) : (
+                <div data-glass-message-bubble="" className={`w-fit max-w-full px-3.5 py-2 ${has('bg') ? '' : s.fill} ${bubbleClassName}`}>
+                  <div className="relative">
+                    <div {...content} className="peer whitespace-pre-wrap wrap-anywhere" />
+                    {waits}
+                  </div>
+                </div>
+              )}
+              {does && !plain && near && (
+                <div className={`${FROST_PILL} ${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
+                  {buttons}
+                  {time && (
+                    <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>
+                      {time}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          {/* (Its room is kept while the answer is still coming.) */}
+          {plain && !!(actions || onReact) && (
+            <div data-glass-message-actions="" className="flex min-h-8 items-center gap-1 pt-1">
+              {!streaming && buttons}
+            </div>
+          )}
+        </div>
+        <div className={`row-start-3 flex min-w-0 flex-col ${s.main} ${s.items}`}>
+          {!!reactions?.length && (
+            <div className={`relative z-1 flex max-w-full flex-wrap gap-1 px-2.5 ${plain ? '' : '-mt-1.5 mb-1'}`}>
+              {reactions.map((one) => (
+                <Reaction key={one.emoji} {...one} lands={settled.current} onReact={onReact} />
+              ))}
+            </div>
+          )}
+          {(time || status) && !streaming && (
+            <div data-glass-message-meta="" data-glass-keep={status === 'failed' ? '' : undefined} className={`flex-wrap items-center gap-x-1 text-xs leading-5 tabular-nums ${plain ? '' : 'px-3.5'} ${QUIET}`}>
+              {status === 'failed' ? (
+                <span role="alert" className={`flex items-center gap-1 font-medium ${TONE.red.text}`}>
+                  <Glyph name="error" className="size-3.5" />
+                  {words.failed}
+                </span>
+              ) : (
+                <>
+                  {status && (
+                    <span className="font-medium">
+                      <GlassSwap>{words[status]}</GlassSwap>
+                    </span>
+                  )}
+                  {time && <span>{time}</span>}
+                </>
+              )}
+              {status === 'failed' && onRetry && (
+                <GlassMarkerAction
+                  className="ms-1"
+                  onClick={() => {
+                    // (The button goes, and hands the focus on.)
+                    root.current?.focus({ preventScroll: true })
+                    onRetry()
+                  }}
+                >
+                  {words.retry}
+                </GlassMarkerAction>
+              )}
+            </div>
+          )}
+        </div>
+        {named && tips.current && <Tip controller={tips.current} near={near} />}
       </div>
-      <div className={`row-start-3 flex min-w-0 flex-col ${s.main} ${s.items}`}>
-        {!!reactions?.length && (
-          <div className={`relative z-1 flex max-w-full flex-wrap gap-1 px-2.5 ${plain ? '' : '-mt-1.5 mb-1'}`}>
-            {reactions.map((one) => (
-              <Reaction key={one.emoji} {...one} lands={settled.current} onReact={onReact} />
-            ))}
-          </div>
-        )}
-        {(time || status) && !streaming && (
-          <div data-glass-message-meta="" data-glass-keep={status === 'failed' ? '' : undefined} className={`flex-wrap items-center gap-x-1 text-xs leading-5 tabular-nums ${plain ? '' : 'px-3.5'} ${QUIET}`}>
-            {status === 'failed' ? (
-              <span role="alert" className={`flex items-center gap-1 font-medium ${TONE.red.text}`}>
-                <Glyph name="error" className="size-3.5" />
-                {words.failed}
-              </span>
-            ) : (
-              <>
-                {status && (
-                  <span className="font-medium">
-                    <GlassSwap>{words[status]}</GlassSwap>
-                  </span>
-                )}
-                {time && <span>{time}</span>}
-              </>
-            )}
-            {status === 'failed' && onRetry && (
-              <GlassMarkerAction
-                className="ms-1"
-                onClick={() => {
-                  // (The button goes, and hands the focus on.)
-                  root.current?.focus({ preventScroll: true })
-                  onRetry()
-                }}
-              >
-                {words.retry}
-              </GlassMarkerAction>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+    </Tips>
   )
 }
 

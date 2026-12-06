@@ -23,11 +23,12 @@
 // `href`, a button with `onClick`. The group wraps, or is one line that scrolls sideways (`layout="strip"`,
 // over a field); what comes and goes in it does so softly, and the rest closes up.
 //
-// It has no glass, so it may lie in glass, or stand in a conversation by the hundred. How a file looks is
+// It has no glass but the tooltip with its whole name, so it may lie in glass, or stand in a conversation by the hundred. How a file looks is
 // glass-file.tsx's, as in GlassFileUpload, the ring is GlassProgressCircle's: they need UI SDK's packages.
 // Under reduced motion they fade. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { createContext, useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEventHandler, type ReactNode } from 'react'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
+import { createContext, createElement, useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEventHandler, type ReactNode } from 'react'
 
 import { useComings } from './glass-chip'
 import { usePageLocale } from './glass-dates'
@@ -39,6 +40,7 @@ import { GlassProgressCircle } from './glass-progress-circle'
 import { useRoving } from './glass-roving'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
 export type GlassAttachmentSize = 'sm' | 'md' | 'lg'
 
@@ -116,13 +118,25 @@ const VEIL = 'bg-white/75 dark:bg-[#1c1d20]/75 [[data-glass-tone=light]_&]:bg-wh
 const DISC =
   // kit-ok: Toast's white disc, by its classes
   'bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] dark:hover:text-white [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:bg-neutral-800 [[data-glass-tone=dark]_&]:text-neutral-300 [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=dark]_&]:hover:text-white'
-/** A row on the page is a plate, as the message beside it is. On glass, where a plate would be a second pane, it is a soft fill. */
+/** A row on the page, and a tile that has no picture, is a plate, as the message beside it is. On glass, where a plate would be a second pane, it is a soft fill. */
 const ON_PAGE = `${PLATE} in-data-[glass-tone]:bg-current/10! in-data-[glass-tone]:shadow-none! in-data-[glass-tone]:ring-0!`
+/** The mark in a tile lies on that plate, and brings no ground and no line of its own. */
+const BARE_MARK = 'bg-transparent! [&>span:last-child]:inset-ring-0!'
 const ON_PAGE_PRESSED = 'transition-[background-color,scale,filter]! hover:brightness-95 dark:hover:brightness-110 in-data-[glass-tone]:hover:bg-current/15! in-data-[glass-tone]:hover:brightness-100!'
 /** A ring that is full is still seen for this long (ms), and then its veil goes. */
 const FULL = 350
 
-const Group = createContext<{ size: GlassAttachmentSize; lightbox: boolean } | null>(null)
+const Group = createContext<{ size: GlassAttachmentSize; lightbox: boolean; tips: ReturnType<typeof createTooltipController> } | null>(null)
+
+/** The name of a tile, which has no room for it, and all of one that a row has cut: one tooltip for a group. Its pane is in the page once one of them was reached. */
+function Tip({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
+  const [words, setWords] = useState<unknown>()
+  return (
+    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+      {words ? <GlassTooltipContent className="wrap-anywhere">{words as string}</GlassTooltipContent> : null}
+    </GlassTooltip>
+  )
+}
 
 /** The ring over it while it is on its way, and for a moment after. */
 function Ring({ uploading, progress, label, round }: { uploading: boolean; progress?: number; label: string; round: string }) {
@@ -166,6 +180,8 @@ export function GlassAttachment({
 }: GlassAttachmentProps) {
   const group = useContext(Group)
   const shelf = useContext(ShelfContext)
+  const [alone] = useState(createTooltipController)
+  const tips = group?.tips ?? alone
   const locale = usePageLocale(given)
   const picture = fileKind(file) === 'image'
   const tile = (variant ?? (picture ? 'tile' : 'row')) === 'tile'
@@ -186,7 +202,7 @@ export function GlassAttachment({
   // (Of a file whose length is not known a share is not a number.)
   const share = progress !== undefined && Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : undefined
   // (The ring takes the place of a mark, and lies over a picture.)
-  const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
+  const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark} ${picture ? '' : BARE_MARK}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
   const face = tile ? (
     <>
       {thumb}
@@ -199,7 +215,7 @@ export function GlassAttachment({
         {!failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={s.thumb} />}
       </span>
       <span className="block min-w-0 flex-1 text-start">
-        <GlassFileName name={file.name} className={`font-medium ${s.name}`} />
+        <GlassFileName name={file.name} title={undefined} className={`font-medium ${s.name}`} />
         {failed ? (
           <span className={`flex gap-2 whitespace-nowrap ${s.second}`}>
             <span className={`truncate ${TONE.red.text}`}>{failedLabel}</span>
@@ -217,27 +233,28 @@ export function GlassAttachment({
       </span>
     </>
   )
-  const look = `relative flex size-full items-center overflow-hidden ${round} ${tile ? '' : `${ON_PAGE} ${s.pad}`}`
-  const pressed = `cursor-pointer outline-offset-2 ${PRESS} ${FOCUS} ${tile ? '' : ON_PAGE_PRESSED}`
-  const named = { 'aria-label': tile ? alt : undefined, title: tile ? file.name : undefined }
+  const look = `relative flex size-full items-center overflow-hidden ${round} ${tile && picture ? '' : ON_PAGE} ${tile ? '' : s.pad}`
+  const pressed = `cursor-pointer outline-offset-2 ${PRESS} ${FOCUS} ${tile && picture ? '' : ON_PAGE_PRESSED}`
+  const named = { 'aria-label': tile ? alt : undefined }
   // (While it is on its way, or did not get there, there is nothing to open.)
   const opens = tile && picture && !!url && !!shelf && !status && !onClick && !href && group?.lightbox !== false
 
-  return (
-    <div
-      role={group ? 'listitem' : undefined}
-      data-glass-attachment={status ?? ''}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        onKeyDown?.(event)
-        if (!onRemove || event.defaultPrevented || (event.key !== 'Delete' && event.key !== 'Backspace') || !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) return
-        event.preventDefault()
-        onRemove()
-      }}
-      className={`relative shrink-0 ${box} ${className}`}
-      {...rest}
-    >
+  const frame = {
+    role: group ? 'listitem' : undefined,
+    'data-glass-attachment': status ?? '',
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event)
+      if (!onRemove || event.defaultPrevented || (event.key !== 'Delete' && event.key !== 'Backspace') || !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) return
+      event.preventDefault()
+      onRemove()
+    },
+    className: `relative shrink-0 ${box} ${className}`,
+    ...rest,
+  }
+  const inside = (
+    <>
       {opens ? (
-        <GlassLightboxImage src={url} alt={alt} caption={caption} aria-label={alt} title={file.name} className={`size-full ${round}`}>
+        <GlassLightboxImage src={url} alt={alt} caption={caption} aria-label={alt} className={`size-full ${round}`}>
           {thumb}
         </GlassLightboxImage>
       ) : href && !failed ? (
@@ -258,7 +275,7 @@ export function GlassAttachment({
       {failed && tile && (
         <span className={`absolute inset-0 grid place-items-center inset-ring-2 inset-ring-[#ff383c] dark:inset-ring-[#ff4245] ${VEIL} ${round}`}>
           {onRetry ? (
-            <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} title={failedLabel} onClick={() => onRetry()} className={t.reach}>
+            <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={t.reach}>
               <Glyph name="retry" strokeWidth={2.4} />
             </GlassSoftButton>
           ) : (
@@ -283,7 +300,14 @@ export function GlassAttachment({
           <Glyph name="close" strokeWidth={2.75} className="size-2.5!" />
         </button>
       )}
-    </div>
+      {!group && <Tip controller={tips} />}
+    </>
+  )
+  return (
+    // (All of it, so that it is there over a picture that is only looked at, too. What it says is read out by the attachment itself.)
+    <TooltipTrigger {...(frame as object)} controller={tips} payload={failed && tile ? `${file.name}: ${failedLabel}` : file.name} render={({ 'aria-describedby': _, type: __, ...props }) => createElement('div', props)}>
+      {inside}
+    </TooltipTrigger>
   )
 }
 
@@ -291,6 +315,7 @@ export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', l
   const row = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const strip = layout === 'strip'
+  const [tips] = useState(createTooltipController)
   useRoving(row, ':is(button,a[href]):not(:disabled,[inert] *)')
   useComings(row)
   useSideFade(box, strip)
@@ -314,7 +339,7 @@ export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', l
   const around = useContext(ShelfContext)
   const list = (
     <div ref={row} role="list" data-glass-attachments="" className={`relative flex ${strip ? 'w-max' : 'flex-wrap items-end'} ${has('gap') ? '' : 'gap-2'} ${strip ? '' : className}`} {...rest}>
-      <Group.Provider value={{ size, lightbox }}>{children}</Group.Provider>
+      <Group.Provider value={{ size, lightbox, tips }}>{children}</Group.Provider>
     </div>
   )
   // (The crosses, and the room to press them, stand out over the edge of the strip: it has that much room round it, and takes none.)
@@ -325,7 +350,14 @@ export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', l
   ) : (
     list
   )
-  return around || !lightbox ? laid : <GlassLightbox>{laid}</GlassLightbox>
+  // (Beside the list and not in it: it is no item, and what comes and goes there is counted.)
+  const all = (
+    <>
+      {laid}
+      <Tip controller={tips} />
+    </>
+  )
+  return around || !lightbox ? all : <GlassLightbox>{all}</GlassLightbox>
 }
 
 export default GlassAttachment
