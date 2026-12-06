@@ -130,7 +130,7 @@ export function GlassEmptyState({ kind = 'empty', size = 'md', icon, art, title,
 export function GlassEmptyStateAction({ variant = 'solid', className = '', ...rest }: GlassEmptyStateActionProps) {
   const size = useContext(Size)
   const solid = variant === 'solid'
-  if (size === 'sm') return <GlassAlertAction className={`${solid ? 'bg-[#1e6ef4]! text-white hover:brightness-95' : ''} ${className}`} {...rest} />
+  if (size === 'sm') return <GlassAlertAction className={`${solid ? `${PICKED} hover:brightness-95` : ''} ${className}`} {...rest} />
   // (White words of 14 px need the darker blue; those of 15 are on the kit's own.)
   return <GlassButton size={size} material={solid ? 'tinted' : 'clear'} className={`${solid ? (size === 'lg' ? TONE.blue.solid : PICKED) : ''} ${className}`} {...rest} />
 }

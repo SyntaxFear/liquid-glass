@@ -64,6 +64,8 @@ function useHeld(names: string, on: boolean) {
     const down = new Map<string, string>()
     const show = () => setHeld([...down.values()].join(' '))
     const press = (event: KeyboardEvent) => {
+      // (A browser that fills in a form tells of a key without a name.)
+      if (!event.key) return
       const typed = event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toUpperCase() : event.key
       const name = names.split(' ').find((one) => one === typed || event.code === `Key${one}` || event.code === `Digit${one}` || MARKS[event.code] === one)
       if (!name || down.has(event.code)) return
@@ -124,8 +126,8 @@ export function GlassKbd({ keys = '', children, size = 'md', listen = false, lab
   )
   const both = apple === null && [true, false].map((on) => namesOf(keys, on).map((name) => written(name, on)).join())
   return (
-    // (The script may have written on it before React came.)
-    <kbd suppressHydrationWarning className={`relative inline-flex items-center gap-[3px] align-middle font-sans select-none ${className}`} {...rest}>
+    // (The script may have written on it before React came. The keys of one shortcut stand in the order they are written, in a right-to-left page too.)
+    <kbd dir={keys ? 'ltr' : undefined} suppressHydrationWarning className={`relative inline-flex items-center gap-[3px] align-middle font-sans select-none ${className}`} {...rest}>
       {!keys ? (
         <Cap size={size}>{children}</Cap>
       ) : both && both[0] !== both[1] ? (

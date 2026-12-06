@@ -78,7 +78,7 @@ const GROUNDS = ['#ba5600', '#976a13', '#168529', '#178076', '#177ba8', '#5c68d8
 /** The same colour for the same name, on every page (FNV-1a, folded: names that differ by a letter part). */
 function groundOf(name: string) {
   let hash = 2166136261
-  for (const char of name.trim()) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619)
+  for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619)
   return GROUNDS[((hash ^ (hash >>> 15)) >>> 0) % GROUNDS.length]
 }
 
@@ -145,7 +145,7 @@ const STATUS: Record<GlassAvatarStatus, { word: string; look: string; mask?: str
 }
 
 export function GlassAvatar({
-  name = '',
+  name: written = '',
   src,
   size: ownSize = 'md',
   shape: ownShape = 'circle',
@@ -163,6 +163,7 @@ export function GlassAvatar({
   const group = useContext(GlassAvatarContext)
   const { size, shape } = group ?? { size: ownSize, shape: ownShape }
   const s = AVATAR[size]
+  const name = written.trim()
   const ground = color ?? (name ? groundOf(name) : undefined)
   const label = [name, statusLabel, badgeLabel].filter(Boolean).join(', ')
 
@@ -180,8 +181,9 @@ export function GlassAvatar({
 
   const picture = (
     // The ground under a picture on its way goes once it is there: it may be a mark with nothing behind it.
+    // (Told by the `<img>` in it, not by the avatar around it: an avatar may stand in the badge of another.)
     <span
-      className="absolute inset-0 overflow-hidden rounded-[inherit] bg-neutral-200 text-neutral-600 transition-colors duration-200 group-data-[loading-status=loaded]/avatar:bg-transparent after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-black/10 dark:bg-neutral-700 dark:text-neutral-200 dark:after:inset-ring-white/15"
+      className="absolute inset-0 overflow-hidden rounded-[inherit] bg-neutral-200 text-neutral-600 transition-colors duration-200 has-[>img[data-loading-status=loaded]]:bg-transparent after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-black/10 dark:bg-neutral-700 dark:text-neutral-200 dark:after:inset-ring-white/15"
       style={inner}
     >
       {/*
@@ -191,7 +193,7 @@ export function GlassAvatar({
       */}
       <span
         // (In a group they are in the middle of what the notch leaves of them: `--glass-avatar-cut`.)
-        className={`absolute inset-0 grid place-items-center ps-(--glass-avatar-cut,0px) font-semibold transition-opacity duration-150 group-data-[loading-status=loaded]/avatar:opacity-0 group-data-[loading-status=loaded]/avatar:delay-200 group-data-[loading-status=loaded]/avatar:duration-0 [&>svg]:size-[55%] ${s.text} ${ground ? 'text-white' : ''} ${src ? 'delay-300 group-data-[loading-status=error]/avatar:delay-0 starting:opacity-0' : ''}`}
+        className={`absolute inset-0 grid place-items-center ps-(--glass-avatar-cut,0px) font-semibold transition-opacity duration-150 has-[+img[data-loading-status=loaded]]:opacity-0 has-[+img[data-loading-status=loaded]]:delay-200 has-[+img[data-loading-status=loaded]]:duration-0 [&>svg]:size-[55%] ${s.text} ${ground ? 'text-white' : ''} ${src ? 'delay-300 has-[+img[data-loading-status=error]]:delay-0 starting:opacity-0' : ''}`}
         style={{ backgroundColor: ground }}
       >
         {children ?? (initialsOf(name, s.px < 32) || FIGURE)}
@@ -203,7 +205,7 @@ export function GlassAvatar({
     <Avatar
       data-glass-avatar=""
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
-      className={`group/avatar isolate inline-block shrink-0 align-middle leading-none select-none [--glass-end:right] rtl:[--glass-end:left] ${place} ${box} ${corners} ${className}`}
+      className={`isolate inline-block shrink-0 align-middle leading-none select-none [--glass-end:right] rtl:[--glass-end:left] ${place} ${box} ${corners} ${className}`}
       {...rest}
     >
       {rim ? (
