@@ -31,6 +31,7 @@
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
 import { GlassPanel } from './glass-panel'
+import { FROST_STUCK } from './glass-parts'
 
 export type GlassTableDensity = 'compact' | 'default' | 'relaxed'
 
@@ -88,8 +89,7 @@ const FADE = 32
  * colours their strength already, and a frost is not cut by the round corners of what is around it.) Where there is no glass yet, the panel's CSS frost hides from it what lies behind, and
  * it covers more. `--glass-table-ground` is a colour of yours for a `bare` table.
  */
-const FROST =
-  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px]'
+const FROST = FROST_STUCK
 
 /**
  * The first cell of a row while it stays. Its frost lies under its words and is there only once others are
