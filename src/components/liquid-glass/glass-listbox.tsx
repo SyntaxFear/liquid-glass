@@ -203,7 +203,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       {...({ multiple, activation, ...rest } as ListboxProps<V, boolean>)}
       // (Its border is the px in which the rim of the glass is seen: nothing of the list goes over it. With 5 px more it is the 6 round every list.)
       // (An arrow key brings a row into sight from under the name of its group.)
-      // kit-ok: no GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
+      // No GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
       className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
       <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />

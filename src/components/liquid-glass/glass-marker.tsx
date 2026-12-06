@@ -87,7 +87,7 @@ export function GlassMarker({ children, variant = 'line', sticky = false, tone =
 /** A word that is pressed, in a line of small text: Undo, Show. (20 px to see, 44 to press. GlassMessage's and GlassAttachment's Try again, too.) */
 export function GlassMarkerAction({ children, className = '', ...rest }: GlassMarkerActionProps) {
   return (
-    // kit-ok: a word in a line of small text and as tall as it: a soft button of 28 px would push the lines apart
+    // A word in a line of small text and as tall as it: a soft button of 28 px would push the lines apart
     <button
       type="button"
       data-glass-pick=""
