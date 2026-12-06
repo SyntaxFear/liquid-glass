@@ -458,6 +458,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'command',
+    title: 'GlassCommand',
+    description: 'Summon: the command palette under ⌘K, a pane of the dialog\'s glass that falls in with the caret in its field: groups, icons, shortcuts, the commands run last, pages that slide in and may be fetched as you type; or the same palette standing in the page (GlassCommandDialog and GlassCommand). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-command.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'context-menu',
+    title: 'GlassContextMenu',
+    description: 'Point: the menu of the thing under the pointer: press it with the right button (or press and hold, or Shift+F10) and the glass grows out of that very point into Menu\'s own list, with its items, options, groups, submenus and shortcuts (GlassMenu included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-context-menu.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'menubar',
+    title: 'GlassMenubar',
+    description: 'Preside: File, Edit, View along the top of an app, words in one body of glass; a menu grows out of its word, and along the bar its glass travels from menu to menu and takes the size of each; where the words do not fit it folds into one menu with submenus (GlassMenu included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-menubar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -5114,6 +5135,230 @@ const popup = useGlassPopup({ opening: 'morph' })
     ],
   },
   {
+    slug: 'context-menu',
+    tempo: true,
+    group: 'components',
+    title: t('Context Menu', 'Context Menu'),
+    name: 'GlassContextMenu',
+    description: t(
+      'The menu of the thing under the pointer. Press it with the right button, or press and hold, and the glass grows out of that very point into Menu\'s own list.',
+      'İşaretçinin altındaki şeyin menüsü. Sağ tuşla bas ya da basılı tut: cam tam o noktadan büyüyerek Menu\'nün kendi listesine dönüşür.',
+    ),
+    verb: t('Point', 'İşaret et'),
+    signature: t('Press anywhere with the right button, and the glass grows out of that point.', 'Sağ tuşla herhangi bir yere bas; cam o noktadan büyür.'),
+    hero: 'glass-context-menu-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A second way to what a thing can do, for people who know it is there: a file, a row, a card, a point on a map.', 'Orada olduğunu bilenler için, bir şeyin yapabildiklerine ikinci bir yol: bir dosya, bir satır, bir kart, haritadaki bir nokta.'),
+          t('Dense lists, where a button with three dots on every row would be noise.', 'Her satırda üç noktalı bir düğmenin kalabalık yaratacağı sık listeler.'),
+        ],
+        avoid: [
+          t('The only way to an action: nobody sees that it is there. Give the row a Menu as well.', 'Bir eyleme giden tek yol olarak: orada olduğunu kimse görmez. Satıra bir Menu de ver.'),
+          t('The browser\'s own menu is the better one: links, images to save, text to copy.', 'Tarayıcının kendi menüsünün daha iyi olduğu yerde: bağlantılar, kaydedilecek görseller, kopyalanacak metin.'),
+          t('Everything the app can do, wherever the pointer is: use Command or Menubar.', 'İşaretçi nerede olursa olsun uygulamanın yapabildiği her şey: Command ya da Menubar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'context-menu' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the right button, the long press, Shift+F10, the place, the keys, focus, ARIA) comes from UI SDK\'s Menu, so Context Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (sağ tuş, uzun basış, Shift+F10, yerleşim, tuşlar, odak, ARIA) UI SDK\'nın Menu\'sünden gelir; bu yüzden Context Menu `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/glass-menu'
+
+<GlassContextMenu>
+  <GlassContextMenuTrigger asChild>
+    <button onClick={open}>Itinerary.pdf</button>
+  </GlassContextMenuTrigger>
+  <GlassContextMenuContent aria-label="Itinerary.pdf">
+    <GlassMenuItem onSelect={open}>Open</GlassMenuItem>
+    <GlassMenuItem onSelect={rename}>Rename</GlassMenuItem>
+    <GlassMenuSeparator />
+    <GlassMenuItem destructive onSelect={remove}>Delete</GlassMenuItem>
+  </GlassContextMenuContent>
+</GlassContextMenu>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is Menu, asked for somewhere else. The glass starts as nothing at the point that was pressed, is thrown down (or up, where there is no room below) and swells into the menu on the same spring that takes Menu out of its button; closing, it shrinks back into the point. Press another point while it is out and it comes again from there. What stands in it are Menu\'s own parts: items, checkboxes, radios, groups, submenus and shortcuts. While the menu is out a soft wash lies on what it is about.',
+          'Bu, başka bir yerden çağrılan Menu\'dür. Cam, basılan noktada hiçten başlar, aşağıya (altta yer yoksa yukarıya) fırlar ve Menu\'yü butonundan çıkaran aynı yayla menüye dönüşür; kapanırken o noktaya geri küçülür. Menü açıkken başka bir noktaya basarsan bu kez oradan gelir. İçinde duranlar Menu\'nün kendi parçalarıdır: öğeler, onay kutuları, seçenekler, gruplar, alt menüler ve kısayollar. Menü açıkken, ilgili olduğu şeyin üstünde hafif bir gölgelik durur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-context-menu-rows', title: t('A menu for every row', 'Her satıra bir menü') },
+      {
+        type: 'p',
+        text: t(
+          'With `asChild` the trigger is your own element, here the button that opens the row, so the keyboard finds the menu where the focus already is. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.',
+          '`asChild` ile tetikleyici kendi elemanındır, burada satırı açan düğme; böylece klavye menüyü odağın zaten bulunduğu yerde bulur. Her birine ayrı bir menü vermekte sakınca yok: kapalıyken sayfada ne camı ne listesi vardır. İçindeki bir seçenek menüyü açık tutar; bir eylem kapatır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassContextMenu tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: it opens in 250 ms and closes in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'GlassContextMenu …', type: 'UI SDK Menu', description: t('`open`, `onOpenChange`, `onAction`, `loop`, `delay`, `modal`, `controller`…', '`open`, `onOpenChange`, `onAction`, `loop`, `delay`, `modal`, `controller`…') },
+          { name: 'GlassContextMenuTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a row, a card, a link) instead of a `div` around it.', 'Çevresindeki bir `div` yerine kendi elemanına koyar: bir satır, bir kart, bir bağlantı.') },
+          { name: 'GlassContextMenuTrigger disabled', type: 'boolean', default: 'false', description: t('The browser\'s own menu shows there instead.', 'Orada tarayıcının kendi menüsü açılır.') },
+          { name: 'GlassContextMenuTrigger className', type: 'string', description: t('On the area. Its corners are the wash\'s too.', 'Alanın üzerinde. Köşeleri, üstündeki gölgeliğin de köşeleridir.') },
+          { name: 'GlassContextMenuContent aria-label', type: 'string', default: "'Context menu'", description: t('Names the menu for a screen reader: the name of what it is about is the best one.', 'Menüye ekran okuyucu için ad verir: en iyisi, ilgili olduğu şeyin adıdır.') },
+          { name: 'GlassContextMenuContent sideOffset', type: 'number', default: '4', description: t('The gap between the point and the menu, in px.', 'Nokta ile menü arasındaki boşluk, px olarak.') },
+          { name: 'GlassContextMenuContent className', type: 'string', description: t('On the menu: its width (`min-w-56`).', 'Menünün üzerinde: genişliği (`min-w-56`).') },
+          { name: 'GlassMenuItem …', type: 'Menu', description: t('Everything that stands in it is Menu\'s: see its page.', 'İçinde duran her şey Menu\'nündür: onun sayfasına bak.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name.', 'Shift+F10 ya da menü tuşu, odağın bulunduğu şeyde, odak ilk öğede olacak şekilde açar. Onu odak alan bir şeye koy (bir düğmede ya da bağlantıda `asChild`) ya da alana `tabIndex={0}` ve bir ad ver.'),
+          t('Inside, the keys are Menu\'s: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.', 'İçeride tuşlar Menu\'nünkilerdir: oklar, Home ve End, harfle atlama, Enter ya da Boşluk, Escape. Odak bulunduğu yere döner.'),
+          t('A finger presses and holds. While it does, the text under it is not selected.', 'Parmak basılı tutar. Bu sırada altındaki metin seçilmez.'),
+          t('Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.', 'Klavyeyle açılınca ve hareketi azalt açıksa anında gelir ve gider. WebGL2 yoksa düz, buzlu bir listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'menubar',
+    tempo: true,
+    group: 'components',
+    title: t('Menubar', 'Menubar'),
+    name: 'GlassMenubar',
+    description: t(
+      'File, Edit, View along the top of an app: words in one body of glass. Open one, move along the bar, and the glass of the menu goes with you, as large as each menu it comes to.',
+      'Bir uygulamanın tepesinde File, Edit, View: tek bir cam gövdede sözcükler. Birini aç, çubuk boyunca ilerle; menünün camı seninle gelir ve vardığı her menü kadar olur.',
+    ),
+    verb: t('Preside', 'Yönet'),
+    signature: t('One bar, one surface under it: it travels from menu to menu instead of closing and opening.', 'Tek çubuk, altında tek yüzey: kapanıp açılmak yerine menüden menüye yol alır.'),
+    hero: 'glass-menubar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An editor, or any app one works in for hours, with more commands than a toolbar shows.', 'Bir düzenleyici ya da içinde saatlerce çalışılan, bir araç çubuğunun gösterdiğinden çok komutu olan bir uygulama.'),
+          t('Commands people look for by kind, and whose shortcuts they learn there.', 'İnsanların türüne göre aradığı ve kısayollarını orada öğrendiği komutlar.'),
+        ],
+        avoid: [
+          t('The sections of a site or an app: use Navigation Menu, Tab Bar or Sidebar.', 'Bir sitenin ya da uygulamanın bölümleri: Navigation Menu, Tab Bar ya da Sidebar kullan.'),
+          t('One menu, or a few actions that are always the same: use Menu or Button Group.', 'Tek bir menü ya da hep aynı kalan birkaç eylem: Menu ya da Button Group kullan.'),
+        ],
+      },
+      { type: 'install', item: 'menubar' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the keys along the bar and through the menus, the way of the pointer, typing to an item, focus, ARIA) comes from UI SDK\'s Menubar and Menu, so Menubar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (çubuk boyunca ve menülerin içinde tuşlar, işaretçinin yolu, harfle atlama, odak, ARIA) UI SDK\'nın Menubar ve Menu\'sünden gelir; bu yüzden Menubar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassMenubar, GlassMenubarContent, GlassMenubarMenu, GlassMenubarTrigger } from '@/components/liquid-glass/glass-menubar'
+import { GlassMenuItem, GlassMenuShortcut } from '@/components/liquid-glass/glass-menu'
+
+// A menu only writes its shortcuts down: bind them where the action is.
+useShortcut('mod+s', save)
+
+<GlassMenubar aria-label="Editor">
+  <GlassMenubarMenu>
+    <GlassMenubarTrigger>File</GlassMenubarTrigger>
+    <GlassMenubarContent>
+      <GlassMenuItem onSelect={open}>Open…</GlassMenuItem>
+      <GlassMenuItem shortcut="mod+s" onSelect={save}>Save <GlassMenuShortcut /></GlassMenuItem>
+    </GlassMenubarContent>
+  </GlassMenubarMenu>
+  <GlassMenubarMenu>
+    <GlassMenubarTrigger>Edit</GlassMenubarTrigger>
+    <GlassMenubarContent>
+      <GlassMenuItem onSelect={undo}>Undo</GlassMenuItem>
+    </GlassMenubarContent>
+  </GlassMenubarMenu>
+</GlassMenubar>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A menu grows out of its word as Menu does out of its button, and opens on the press, so one can press, move to a command and let go. Along the bar nothing closes and opens: the glass is one surface, which goes from the box of one menu to that of the next within 250 ms and never past it, with the new rows riding on it. Turned round half way, it goes on from where it is. The keyboard changes menus at once. What stands in the menus are Menu\'s own parts.',
+          'Bir menü, Menu butonundan nasıl büyürse sözcüğünden öyle büyür ve basar basmaz açılır; böylece basıp bir komuta ilerleyebilir ve bırakabilirsin. Çubuk boyunca hiçbir şey kapanıp açılmaz: cam tek bir yüzeydir; bir menünün kutusundan sonrakininkine 250 ms içinde, onu hiç aşmadan gider ve yeni satırlar onunla birlikte gelir. Yarı yolda geri çevrilirse bulunduğu yerden devam eder. Klavye menüleri anında değiştirir. Menülerin içinde duranlar Menu\'nün kendi parçalarıdır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-menubar-fold', title: t('No room for the words', 'Sözcüklere yer kalmayınca') },
+      {
+        type: 'p',
+        text: t(
+          'The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.',
+          'Çubuk, içinde durduğu yere göre kendini ölçer. Sözcükleri sığmadığında, her menüsünün bir alt menü olduğu tek bir Menu\'ye katlanır; yer açılınca geri açılır ve odak onunla kalır. Çocukları bir kez yazarsın. `menuLabel` o tek düğmenin sözcüğüdür.',
+        ),
+      },
+      h('From the keyboard', 'Klavyeden'),
+      {
+        type: 'p',
+        text: t(
+          'Desktop apps put the focus on the bar with F10. A controller does it.',
+          'Masaüstü uygulamaları F10 ile odağı çubuğa koyar. Bunu bir denetleyici yapar.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'f10.tsx',
+        code: `import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassMenubar, createMenubarController } from '@/components/liquid-glass/glass-menubar'
+
+const bar = createMenubarController()
+
+useShortcut('f10', () => bar.focus(), { allowInInput: true })
+
+<GlassMenubar aria-label="Editor" controller={bar}>…</GlassMenubar>`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Button Group.', '32, 40 ya da 48 px yükseklik, Button Group gibi.') },
+          { name: 'aria-label', type: 'string', default: "'Main menu'", description: t('Names the bar for a screen reader.', 'Çubuğa ekran okuyucu için ad verir.') },
+          { name: 'menuLabel', type: 'string', default: "'Menu'", description: t('The word of the one menu it folds into.', 'Katlandığı tek menünün sözcüğü.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every menu from opening. The words can still be reached.', 'Hiçbir menü açılmaz. Sözcüklere yine ulaşılabilir.') },
+          { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys go round from the last menu to the first.', 'Ok tuşlarının son menüden ilkine dönüp dönmediği.') },
+          { name: 'controller', type: 'MenubarController', description: t('`createMenubarController()`: `focus`, `close` and `isOpen` from outside.', '`createMenubarController()`: dışarıdan `focus`, `close` ve `isOpen`.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: a menu opens in 250 ms and closes in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: menü 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the bar is; the menus are always frosted. Without it, the nearest `GlassSurfaceProvider` decides.', 'Çubuğun hangi cam olduğu; menüler hep buzludur. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the room it stands in (`w-full` by default). The bar is as wide as its words; `justify-center` puts it in the middle.', 'İçinde durduğu yerin üzerinde (varsayılan `w-full`). Çubuk sözcükleri kadar geniştir; `justify-center` onu ortaya alır.') },
+          { name: 'GlassMenubarMenu open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('Control one menu yourself, or let it keep its own state.', 'Bir menüyü kendin yönet ya da kendi durumunu tutsun.') },
+          { name: 'GlassMenubarTrigger disabled', type: 'boolean', default: 'false', description: t('Dims the word and keeps its menu shut.', 'Sözcüğü soluklaştırır ve menüsünü kapalı tutar.') },
+          { name: 'GlassMenubarTrigger children', type: 'ReactNode', description: t('The word, or an icon with an `aria-label`.', 'Sözcük ya da `aria-label` taşıyan bir ikon.') },
+          { name: 'GlassMenubarContent className', type: 'string', description: t('On the menu: its width (`min-w-56`).', 'Menünün üzerinde: genişliği (`min-w-56`).') },
+          { name: 'GlassMenuItem …', type: 'Menu', description: t('Everything that stands in a menu is Menu\'s: see its page.', 'Bir menünün içinde duran her şey Menu\'nündür: onun sayfasına bak.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The WAI-ARIA menubar pattern: one tab stop, ← and → (turned round where the text runs right to left), Home, End and typing move along the words; ↓, Enter or Space open a menu on its first item, ↑ on its last.', 'WAI-ARIA menubar kalıbı: tek sekme durağı; ← ve → (metin sağdan sola akıyorsa tersi), Home, End ve harf yazmak sözcükler arasında gezer; ↓, Enter ya da Boşluk menüyü ilk öğesinde, ↑ son öğesinde açar.'),
+          t('In a menu, ← and → go on to the menu beside it, or into and out of a submenu. Escape closes it and puts the focus back on its word.', 'Bir menüde ← ve → yandaki menüye ya da bir alt menünün içine ve dışına götürür. Escape menüyü kapatır ve odağı sözcüğüne geri koyar.'),
+          t('A disabled word can be reached and read, and does not open.', 'Devre dışı bir sözcüğe ulaşılabilir ve okunabilir, ama açılmaz.'),
+          t('Folded, it is a button that opens a menu, as Menu is. With reduced motion nothing travels; without WebGL2 it is a plain frosted bar and lists.', 'Katlandığında, Menu gibi, menü açan bir düğmedir. Hareketi azalt açıksa hiçbir şey yol almaz; WebGL2 yoksa düz, buzlu bir çubuk ve listelerdir.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tooltip',
     group: 'components',
     title: t('Tooltip', 'Tooltip'),
@@ -5336,6 +5581,155 @@ const popup = useGlassPopup({ opening: 'morph' })
           t('Droplets and chips are buttons named by their layer\'s `label`. The droplets leave the tab order while they are melted in.', 'Damlalar ve çipler, adını katmanın `label`\'ından alan butonlardır. Damlalar geri erimişken sekme sırasından çıkar.'),
           t('With reduced motion the droplets and the results appear at once, with no budding or growth.', 'Hareketi azalt açıksa damlalar ve sonuçlar, tomurcuklanma ya da büyüme olmadan anında görünür.'),
           t('Without WebGL2 it is a plain frosted field with round buttons at its end.', 'WebGL2 yoksa ucunda yuvarlak butonlar olan düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'command',
+    group: 'components',
+    title: t('Command', 'Command'),
+    name: 'GlassCommand',
+    description: t(
+      'The whole app from the keyboard. Under ⌘K a pane of glass falls in with the caret in its field; what you type sorts through the commands, and the pane is as tall as what is left.',
+      'Bütün uygulama klavyenin altında. ⌘K ile, imleci alanında hazır bir cam yukarıdan iner; yazdıkların komutları ayıklar, cam da geriye kalan kadar uzun olur.',
+    ),
+    verb: t('Summon', 'Çağır'),
+    signature: t('Everything the app can do, two keys away: type a few letters of it and press Enter.', 'Uygulamanın yapabildiği her şey iki tuş uzağında: birkaç harfini yaz, Enter\'a bas.'),
+    hero: 'glass-command-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An app with more actions than its toolbar holds, used by people who come back every day.', 'Araç çubuğuna sığandan çok eylemi olan, insanların her gün döndüğü bir uygulama.'),
+          t('Going somewhere, changing a setting, picking a person, without leaving the keyboard.', 'Klavyeden ayrılmadan bir yere gitmek, bir ayarı değiştirmek, bir kişi seçmek.'),
+          t('A start page or a panel where the commands stand in the page: `GlassCommand` without the dialog.', 'Komutların sayfanın içinde durduğu bir başlangıç sayfası ya da panel: iletişim kutusu olmadan `GlassCommand`.'),
+        ],
+        avoid: [
+          t('Finding content (files, people, pages) with one field on the page: use Search.', 'Sayfadaki tek bir alanla içerik (dosya, kişi, sayfa) aramak: Search kullan.'),
+          t('Choosing a value for a form: use Combobox.', 'Bir form için değer seçmek: Combobox kullan.'),
+          t('The only way to an action. What the palette does must be somewhere on the page too.', 'Bir eyleme giden tek yol olarak. Paletin yaptığı, sayfada başka bir yerde de bulunmalı.'),
+        ],
+      },
+      { type: 'install', item: 'command' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the keys, the ranking, the pages, focus, ARIA) comes from UI SDK\'s Command and Dialog, so Command needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tuşlar, sıralama, sayfalar, odak, ARIA) UI SDK\'nın Command ve Dialog\'undan gelir; bu yüzden Command `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCommandDialog } from '@/components/liquid-glass/glass-command'
+import { GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+<GlassCommandDialog
+  items={[
+    { value: 'trip', label: 'New trip', group: 'Trips', icon: <Plus />, shortcut: 'mod+shift+l', onSelect: createTrip },
+    {
+      value: 'theme',
+      label: 'Change theme',
+      group: 'Settings',
+      items: [
+        { value: 'light', label: 'Light', onSelect: () => setTheme('light') },
+        { value: 'dark', label: 'Dark', onSelect: () => setTheme('dark') },
+      ],
+    },
+  ]}
+>
+  <GlassDialogTrigger>Search <GlassKbd keys="mod+k" size="sm" /></GlassDialogTrigger>
+</GlassCommandDialog>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The pane is Dialog\'s, and falls 32 px into its place on Dialog\'s spring, so that the line under its field lies a third of the way down the screen; on a phone it stands at the top, clear of the keyboard. Its height follows the list. Typing matches the letters of a name in order, with others between them ("ntr" finds New trip), and the letters that match stand out; the second line, the group and the `keywords` are matched as they are written. Escape steps back one thing at a time: the text, the page, the pane.',
+          'Cam, Dialog\'unkidir ve Dialog\'un yayıyla 32 px yukarıdan yerine iner; alanının altındaki çizgi ekranın üçte birine denk gelir. Telefonda ise klavyeden uzakta, en üstte durur. Yüksekliği listeyi izler. Yazdığın, bir adın harfleriyle sırayla eşleşir, araya başka harfler girebilir ("ntr", New trip\'i bulur) ve eşleşen harfler öne çıkar; ikinci satır, grup ve `keywords` ise yazıldıkları gibi eşleşir. Escape her seferinde bir adım geri gider: metin, sayfa, cam.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-command-dialog', title: t('Over the page, under ⌘K', 'Sayfanın üstünde, ⌘K ile') },
+      {
+        type: 'p',
+        text: t(
+          'The same keys open it and close it, and what you put inside `GlassCommandDialog` opens it too: a phone has no ⌘K. Keep the values that `onAction` brings and hand them back as `recent`, and those commands stand on top the next time. A command that returns a Promise stays, busy, until it settles; then the pane goes. The `shortcut` of a command runs it while the pane is closed as well, and one that has a page opens the palette on that page.',
+          'Aynı tuşlar onu açar ve kapatır; `GlassCommandDialog`\'un içine koyduğun şey de açar, çünkü telefonda ⌘K yoktur. `onAction`\'ın getirdiği değerleri sakla ve `recent` olarak geri ver: o komutlar bir dahaki sefere en üstte durur. Promise döndüren bir komut, sonuçlanana kadar meşgul hâlde kalır; cam ondan sonra gider. Bir komutun `shortcut`\'ı, cam kapalıyken de onu çalıştırır; sayfası olan bir komutunki ise paleti o sayfada açar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-command-fetched', title: t('A page that is fetched', 'Getirilen bir sayfa') },
+      {
+        type: 'p',
+        text: t(
+          'A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.',
+          '`items` taşıyan bir komut, kayarak gelen kendi sayfasını açar; boş alanda Backspace, Escape ya da sayfanın adını taşıyan düğme geri, önceden yazılana döner. `loadItems(query, signal)` ile sayfa açılırken ve yazdıkça getirilir; metin değişince `signal` iptal edilir, onu `fetch`\'e ver. Yanıt gelene kadar cam yüksekliğini korur ve son yanıttan hâlâ eşleşenler kalır. Paletin kendisindeki `loadItems`, ilk sayfada yazılan için kendi komutlarının ardına yenilerini ekler.',
+        ),
+      },
+      h('From your own code', 'Kendi kodundan'),
+      {
+        type: 'p',
+        text: t(
+          'A controller drives it from outside: open a page, empty the field, run what is highlighted.',
+          'Bir denetleyici onu dışarıdan yönetir: bir sayfa açar, alanı boşaltır, vurgulananı çalıştırır.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'panel.tsx',
+        code: `import { GlassCommand, createCommandController } from '@/components/liquid-glass/glass-command'
+
+const palette = createCommandController()
+
+<GlassCommand items={items} controller={palette} className="w-96" />
+<button onClick={() => palette.push('theme')}>Theme…</button>`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassCommandItem[]', description: t('The commands, in order. Those with the same `group`, next to each other, stand under its name.', 'Komutlar, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır.') },
+          { name: 'GlassCommandItem value / label', type: 'string / string', description: t('What names the command (no two share one, on any page), and the name that is shown.', 'Komutu tanıtan değer (hiçbir sayfada iki komut aynısını taşımaz) ve görünen adı.') },
+          { name: 'GlassCommandItem description / icon / keywords', type: 'string / ReactNode / string[]', description: t('A second, quieter line; an icon or a `sm` Avatar; more words it is found by.', 'İkinci, daha sakin bir satır; bir ikon ya da `sm` bir Avatar; bulunmasını sağlayan başka sözcükler.') },
+          { name: 'GlassCommandItem group', type: 'string', description: t('The heading it stands under.', 'Altında durduğu başlık.') },
+          { name: 'GlassCommandItem shortcut', type: 'string', description: t('Keys that run it, like `mod+shift+l`, written at its end as a Kbd.', 'Onu çalıştıran tuşlar, `mod+shift+l` gibi; sonunda Kbd olarak yazar.') },
+          { name: 'GlassCommandItem onSelect', type: '() => unknown', description: t('Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays.', 'Komutu çalıştırır. Promise, sonuçlanana kadar onu meşgul tutar; başarısız olursa palet açık kalır.') },
+          { name: 'GlassCommandItem items / loadItems', type: 'GlassCommandItem[] / (query, signal) => Promise<GlassCommandItem[]>', description: t('A page of its own: its commands, or a function that fetches them.', 'Kendi sayfası: komutları ya da onları getiren bir fonksiyon.') },
+          { name: 'GlassCommandItem placeholder', type: 'string', description: t('The words in the empty field on its page.', 'Sayfasındaki boş alanda yazan.') },
+          { name: 'GlassCommandItem disabled', type: 'boolean', default: 'false', description: t('Dimmed, and passed over by the keys.', 'Soluk; tuşlar üstünden atlar.') },
+          { name: 'loadItems', type: '(query: string, signal: AbortSignal) => Promise<GlassCommandItem[]>', description: t('More commands for what is typed on the first page, after your own.', 'İlk sayfada yazılan için, kendi komutlarının ardından gelen komutlar.') },
+          { name: 'recent', type: 'string[]', description: t('The values of the commands run last, newest first: on top while nothing is typed.', 'Son çalıştırılan komutların değerleri, en yenisi önce: bir şey yazılmamışken en üstte dururlar.') },
+          { name: 'recentLabel', type: 'string', default: "'Recent'", description: t('The heading over them.', 'Üstlerindeki başlık.') },
+          { name: 'onAction', type: '(item: GlassCommandItem) => unknown', description: t('Runs after a command\'s own `onSelect`, with the command. A Promise keeps it busy too.', 'Komutun kendi `onSelect`\'inden sonra, komutla birlikte çalışır. Promise onu da meşgul tutar.') },
+          { name: 'label', type: 'string', default: "'Commands'", description: t('The accessible name of the palette and its field.', 'Paletin ve alanının erişilebilir adı.') },
+          { name: 'placeholder', type: 'string', default: "'Search commands'", description: t('The words in the empty field.', 'Boş alanda yazan.') },
+          { name: 'query / defaultQuery / onQueryChange', type: 'string / string / (query: string) => void', description: t('What is typed: yours to keep, or only to begin with.', 'Yazılan metin: ya sen tutarsın ya da yalnızca başlangıcını verirsin.') },
+          { name: 'pages / defaultPages / onPagesChange', type: 'string[] / string[] / (pages: string[]) => void', description: t('The pages that are open, each by its command\'s `value`.', 'Açık olan sayfalar, her biri komutunun `value` değeriyle.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches.', 'Hiçbir şey eşleşmediğinde görünür.') },
+          { name: 'loadingLabel', type: 'string', default: "'Loading'", description: t('Beside the spinner while commands are fetched.', 'Komutlar getirilirken dönen çizgilerin yanında yazar.') },
+          { name: 'errorLabel', type: 'string', default: "'Could not load'", description: t('What it says when fetching them failed.', 'Getirme başarısız olunca yazan.') },
+          { name: 'retryLabel', type: 'string', default: "'Retry'", description: t('The button that asks again. Enter does it too.', 'Yeniden soran düğme. Enter da aynısını yapar.') },
+          { name: 'footer', type: 'ReactNode', description: t('What stands under the list in place of the keys; `null` for nothing. The keys are not shown on a touch screen.', 'Listenin altında tuşların yerine duran; hiçbir şey için `null`. Tuşlar dokunmatik ekranda gösterilmez.') },
+          { name: 'keyLabels', type: '{ move?; run?; back?; close? }', description: t('The words beside the keys, in your language: `Move`, `Run`, `Back`, `Close`.', 'Tuşların yanındaki sözcükler, kendi dilinde: `Move`, `Run`, `Back`, `Close`.') },
+          { name: 'controller', type: 'CommandController', description: t('`createCommandController()`: `push`, `pop`, `setQuery`, `run`, `focus` from outside.', '`createCommandController()`: dışarıdan `push`, `pop`, `setQuery`, `run`, `focus`.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (36rem at most) and its corners.', 'Camın üzerinde: genişliği (en çok 36rem) ve köşeleri.') },
+          { name: 'GlassCommandDialog shortcut', type: 'string | null', default: "'mod+k'", description: t('The keys that open it and close it from anywhere; `null` for none.', 'Onu her yerden açıp kapatan tuşlar; hiçbiri için `null`.') },
+          { name: 'GlassCommandDialog children', type: 'ReactNode', description: t('What opens it beside the keys: a `GlassDialogTrigger`.', 'Tuşların yanında onu açan: bir `GlassDialogTrigger`.') },
+          { name: 'GlassCommandDialog open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('Open it yourself, or let it keep its own state.', 'Kendin aç ya da kendi durumunu tutsun.') },
+          { name: 'GlassCommandDialog dim', type: 'number', default: '0.3', description: t('How dark the page goes behind it, 0–1.', 'Arkasındaki sayfanın ne kadar karardığı, 0–1.') },
+          { name: '…', type: 'div props', description: t('Every other native prop goes to the element around the field and the list.', 'Diğer her yerel prop, alanı ve listeyi saran elemana gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `combobox` over a `listbox` that is always open: the caret stays in the field while ↑, ↓, Page Up and Page Down move the highlight, and Enter runs it. Disabled commands are skipped.', 'Hep açık duran bir `listbox`\'ın üstünde bir `combobox`: ↑, ↓, Page Up ve Page Down vurguyu gezdirirken imleç alanda kalır, Enter çalıştırır. Devre dışı komutlar atlanır.'),
+          t('How many commands are left, and that nothing matches, is announced once typing pauses. A shortcut is said through `aria-keyshortcuts`; the caps are only drawn.', 'Kaç komut kaldığı ve hiçbir şeyin eşleşmediği, yazma duraklayınca duyurulur. Kısayol `aria-keyshortcuts` ile söylenir; tuş kapakları yalnızca çizimdir.'),
+          t('In the dialog the page behind is inert, focus starts in the field and goes back to where it was.', 'İletişim kutusunda arkadaki sayfa etkisizdir; odak alanda başlar ve bulunduğu yere geri döner.'),
+          t('With reduced motion the pane only fades, a page does not slide and the height changes at once. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa cam yalnızca belirir, sayfalar kaymaz ve yükseklik anında değişir. WebGL2 yoksa düz, buzlu bir paneldir.'),
         ],
       },
     ],
@@ -7703,6 +8097,16 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.12.0',
+    date: '2026-12-24',
+    title: t('Command, Context Menu and Menubar.', 'Command, Context Menu ve Menubar.'),
+    changes: [
+      { kind: 'new', page: 'command', text: t('Command is the whole app under ⌘K: a pane of glass falls in with the caret in its field, a few letters find a command and Enter runs it. Commands can have pages of their own, fetched as you type, and the palette can stand in the page too.', 'Command, ⌘K\'nin altındaki bütün uygulamadır: imleci alanında hazır bir cam yukarıdan iner, birkaç harf komutu bulur, Enter çalıştırır. Komutların, yazdıkça getirilen kendi sayfaları olabilir; palet sayfanın içinde de durabilir.') },
+      { kind: 'new', page: 'context-menu', text: t('Context Menu grows out of the very point you press with the right button, or press and hold, on the same spring as Menu, and holds Menu\'s own items, options and submenus.', 'Context Menu, sağ tuşla bastığın ya da basılı tuttuğun noktadan, Menu ile aynı yayla büyür; içinde Menu\'nün kendi öğeleri, seçenekleri ve alt menüleri durur.') },
+      { kind: 'new', page: 'menubar', text: t('Menubar puts File, Edit and View in one body of glass: open a menu and move along the bar, and its glass travels with you and takes the size of each menu. Where the words do not fit it folds into one menu.', 'Menubar; File, Edit ve View\'i tek bir cam gövdeye koyar: bir menü aç ve çubuk boyunca ilerle, camı seninle yol alır ve her menünün boyutuna bürünür. Sözcükler sığmayınca tek bir menüye katlanır.') },
+    ],
+  },
   {
     version: '4.11.0',
     date: '2026-12-24',

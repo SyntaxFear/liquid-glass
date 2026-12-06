@@ -82,6 +82,9 @@ One need, one component. They never overlap.
 | Drop | Files or one picture from the visitor, sent at once or with a form | `GlassFileUpload` | `file-upload` |
 | Crop | The part of a picture that shows: an avatar, a cover | `GlassImageCropper` | `image-cropper` |
 | Plot | Numbers over time, sizes to compare, parts of a whole, or a trend beside a figure | `GlassLineChart`, `GlassAreaChart`, `GlassBarChart`, `GlassDonutChart`, `GlassSparkline` | `chart` |
+| Summon | Everything the app can do, from the keyboard, under ⌘K | `GlassCommand` | `command` |
+| Point | What can be done with the thing under the pointer, on a right click or a long press | `GlassContextMenu` | `context-menu` |
+| Preside | All the commands of an app by kind, along its top: File, Edit, View | `GlassMenubar` | `menubar` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -157,6 +160,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassFileUpload` | `glass-file-upload` | `upload(file, { signal, onProgress })` returns a promise (leave it out and give `name`: the form sends the files), `onUploaded`, `accept`, `multiple`, `maxFiles`, `maxSize`, `validate`, `variant` (`well`, `button`, `avatar` with `src`), `size`, `hint`, `list`, `pasteTarget`, `dropTarget`, `value` / `onValueChange` (`File[]`); for rows of your own `GlassFileThumb`, `GlassFileName`, `formatFileSize`, `fileKind` of `glass-file` |
 | `GlassImageCropper` | `glass-image-cropper` | `src` (a File or an address), `aspect` (`free` or a number), `shape` (`rect`, `round`), `ref` with `getCropped({ type, quality, width })` (a promise of a File), `maxZoom`, `minWidth`, `crop` / `onCropChange`, `controls`, `controller`, `stageClassName` |
 | `GlassChart` | `glass-chart` | `GlassLineChart`, `GlassAreaChart`, `GlassBarChart` (all GlassChart with its `mark`): `data`, `series` (`key`, `label`, `tone` or `color`), `x` (a field or a function: a name, a number, `2026-10-16` or a Date), `stacked`, `horizontal`, `curve`, `format` (Intl options or a function), `xFormat`, `min`, `max`, `height`, `legend`, `totalLabel`, `xLabel`, `empty`, `active` / `defaultActive` / `onActiveChange`, `children(plot)` for SVG of your own; `GlassDonutChart`: `data` (`label`, `value`, `tone`, `color`), `totalLabel`; `GlassSparkline`: `data`, `tone`, `area`, `dot`, `min`, `max`, a size in `className`. Always an `aria-label`; six series or parts at most, the rest together in `neutral` |
+| `GlassCommand` | `glass-command` | `items` (`value`, `label`, `description`, `icon`, `group`, `keywords`, `shortcut`, `onSelect`, `disabled`; `items` or `loadItems(query, signal)` for a page), `onAction`, `recent` (values), `loadItems`, `label`, `placeholder`, `controller`; over the page: `GlassCommandDialog` with `shortcut` (`mod+k` by default) and a `GlassDialogTrigger` inside for a phone |
+| `GlassContextMenu` | `glass-context-menu` | `GlassContextMenuTrigger` (an area, or your own element with `asChild`; `disabled`), `GlassContextMenuContent` (`aria-label`), and in it the parts of `glass-menu`: `GlassMenuItem`, `GlassMenuCheckboxItem`, `GlassMenuRadioGroup`, `GlassMenuSub`…; give what it holds another way in too |
+| `GlassMenubar` | `glass-menubar` | `size`, `menuLabel`, `disabled`, `controller`; in it `GlassMenubarMenu` with a `GlassMenubarTrigger` (the word) and a `GlassMenubarContent`, which holds the parts of `glass-menu`; shortcuts are only written there, bind them with `useShortcut`; it folds by itself, so give it the width it may take |
 
 Every prop, with its default, is in `references/components.md`.
 

@@ -7862,6 +7862,450 @@ Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any co
 
 Source: https://liquidglass.onemorethink.dev/docs/menu
 
+# GlassContextMenu
+
+> The menu of the thing under the pointer. Press it with the right button, or press and hold, and the glass grows out of that very point into Menu's own list.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Copy01Icon, Delete02Icon, FolderInputIcon, PencilEdit01Icon, Share08Icon } from '@hugeicons/core-free-icons'
+
+import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassMenuItem, GlassMenuSeparator, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger } from '@/components/liquid-glass/glass-menu'
+
+// Press the right button anywhere on the card (on a touch screen, press and hold): the glass grows out
+// of that very point, down, or up where there is no room, and the card is washed while its menu is out.
+// Press another point and it comes again from there. With the keyboard: Tab, then Shift+F10.
+export default function Demo() {
+  return (
+    <div className="flex h-[26rem] w-full items-center justify-center">
+      <GlassContextMenu>
+        <GlassContextMenuTrigger role="group" tabIndex={0} aria-label="Kazbegi, day 3" className="h-60 w-full max-w-md overflow-hidden rounded-[28px] bg-sky-200 dark:bg-sky-950">
+          {/* A picture in flat shapes: the sky, two mountains, the hut on the hill. */}
+          <svg aria-hidden viewBox="0 0 448 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
+            <circle cx="350" cy="62" r="24" className="fill-amber-300 dark:fill-amber-100" />
+            <path d="M-20 240 130 66l64 72 42-40 150 142z" className="fill-slate-500 dark:fill-slate-600" />
+            <path d="m130 66 38 43-22 14-16-12-20 16-13-10z" className="fill-white dark:fill-slate-200" />
+            <path d="M-20 196c100-34 200-36 300-2s150 20 190 8v60H-20z" className="fill-emerald-700 dark:fill-emerald-900" />
+            <path d="M300 176h28v26h-28zm-5 0 19-17 19 17z" className="fill-orange-700 dark:fill-orange-400" />
+          </svg>
+          <p className="absolute bottom-4 left-5 bg-emerald-700 text-[15px] font-medium text-white dark:bg-emerald-900">Kazbegi, day 3</p>
+        </GlassContextMenuTrigger>
+        <GlassContextMenuContent>
+          <GlassMenuItem>
+            <HugeiconsIcon icon={PencilEdit01Icon} />
+            Rename
+          </GlassMenuItem>
+          <GlassMenuItem>
+            <HugeiconsIcon icon={Copy01Icon} />
+            Copy
+          </GlassMenuItem>
+          <GlassMenuItem>
+            <HugeiconsIcon icon={Share08Icon} />
+            Share
+          </GlassMenuItem>
+          <GlassMenuSub>
+            <GlassMenuSubTrigger>
+              <HugeiconsIcon icon={FolderInputIcon} />
+              Move to
+            </GlassMenuSubTrigger>
+            <GlassMenuSubContent>
+              <GlassMenuItem>Georgia</GlassMenuItem>
+              <GlassMenuItem>Favourites</GlassMenuItem>
+              <GlassMenuItem>New album…</GlassMenuItem>
+            </GlassMenuSubContent>
+          </GlassMenuSub>
+          <GlassMenuSeparator />
+          <GlassMenuItem destructive>
+            <HugeiconsIcon icon={Delete02Icon} />
+            Delete
+          </GlassMenuItem>
+        </GlassContextMenuContent>
+      </GlassContextMenu>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A second way to what a thing can do, for people who know it is there: a file, a row, a card, a point on a map.
+- Dense lists, where a button with three dots on every row would be noise.
+
+**Not for**
+
+- The only way to an action: nobody sees that it is there. Give the row a Menu as well.
+- The browser's own menu is the better one: links, images to save, text to copy.
+- Everything the app can do, wherever the pointer is: use Command or Menubar.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/context-menu.json
+```
+
+> The behaviour (the right button, the long press, Shift+F10, the place, the keys, focus, ARIA) comes from UI SDK's Menu, so Context Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/glass-menu'
+
+<GlassContextMenu>
+  <GlassContextMenuTrigger asChild>
+    <button onClick={open}>Itinerary.pdf</button>
+  </GlassContextMenuTrigger>
+  <GlassContextMenuContent aria-label="Itinerary.pdf">
+    <GlassMenuItem onSelect={open}>Open</GlassMenuItem>
+    <GlassMenuItem onSelect={rename}>Rename</GlassMenuItem>
+    <GlassMenuSeparator />
+    <GlassMenuItem destructive onSelect={remove}>Delete</GlassMenuItem>
+  </GlassContextMenuContent>
+</GlassContextMenu>
+```
+
+It is Menu, asked for somewhere else. The glass starts as nothing at the point that was pressed, is thrown down (or up, where there is no room below) and swells into the menu on the same spring that takes Menu out of its button; closing, it shrinks back into the point. Press another point while it is out and it comes again from there. What stands in it are Menu's own parts: items, checkboxes, radios, groups, submenus and shortcuts. While the menu is out a soft wash lies on what it is about.
+
+## Examples
+
+### A menu for every row
+
+```tsx
+import { useState } from 'react'
+
+import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassMenuCheckboxItem, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator } from '@/components/liquid-glass/glass-menu'
+import { Glyph, PANEL, QUIET } from '@/components/liquid-glass/glass-parts'
+
+const days = [
+  { id: 'mon', name: 'Fly to Tbilisi', note: 'Lands at 16:40', by: 'Plane' },
+  { id: 'tue', name: 'Old town, sulphur baths', note: 'Booked for 18:00', by: 'On foot' },
+  { id: 'wed', name: 'Up to Kazbegi', note: 'Three hours', by: 'Car' },
+]
+
+// Every row has its own menu, on the same button that opens the row: `asChild` puts the trigger on it.
+// Mark a day done and the menu stays, as an option in it does; the row under it keeps its wash until the
+// menu has gone. On the last row there is no room below, and the glass grows upwards.
+export default function Demo() {
+  const [done, setDone] = useState<string[]>(['tue'])
+  const [by, setBy] = useState<Record<string, string>>(Object.fromEntries(days.map((day) => [day.id, day.by])))
+  return (
+    <ul className={`w-full max-w-md p-1.5 ${PANEL}`}>
+      {days.map(({ id, name, note }) => (
+        <li key={id}>
+          <GlassContextMenu>
+            <GlassContextMenuTrigger asChild>
+              <button type="button" className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-[14px] px-3.5 text-start text-neutral-900 dark:text-white">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] leading-5 font-medium">{name}</span>
+                  <span className={`block truncate text-[13px] leading-[18px] ${QUIET}`}>
+                    {note}, {by[id].toLowerCase()}
+                  </span>
+                </span>
+                {done.includes(id) && <Glyph name="check" />}
+              </button>
+            </GlassContextMenuTrigger>
+            <GlassContextMenuContent aria-label={name}>
+              <GlassMenuCheckboxItem value="done" checked={done.includes(id)} onCheckedChange={(on) => setDone((last) => (on ? [...last, id] : last.filter((one) => one !== id)))}>
+                Done
+              </GlassMenuCheckboxItem>
+              <GlassMenuSeparator />
+              <GlassMenuGroup>
+                <GlassMenuLabel>Getting there</GlassMenuLabel>
+                <GlassMenuRadioGroup value={by[id]} onValueChange={(way) => setBy((last) => ({ ...last, [id]: way }))}>
+                  <GlassMenuRadioItem value="Plane">Plane</GlassMenuRadioItem>
+                  <GlassMenuRadioItem value="Car">Car</GlassMenuRadioItem>
+                  <GlassMenuRadioItem value="On foot">On foot</GlassMenuRadioItem>
+                </GlassMenuRadioGroup>
+              </GlassMenuGroup>
+              <GlassMenuSeparator />
+              <GlassMenuItem>Move to another day</GlassMenuItem>
+            </GlassContextMenuContent>
+          </GlassContextMenu>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+With `asChild` the trigger is your own element, here the button that opens the row, so the keyboard finds the menu where the focus already is. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassContextMenu tempo` | `'default' \| 'quick'` | `'default'` | `quick`: it opens in 250 ms and closes in 200, the same motion played faster. Left out: the page's tempo. |
+| `GlassContextMenu …` | `UI SDK Menu` | — | `open`, `onOpenChange`, `onAction`, `loop`, `delay`, `modal`, `controller`… |
+| `GlassContextMenuTrigger asChild` | `boolean` | `false` | Puts it on your own element (a row, a card, a link) instead of a `div` around it. |
+| `GlassContextMenuTrigger disabled` | `boolean` | `false` | The browser's own menu shows there instead. |
+| `GlassContextMenuTrigger className` | `string` | — | On the area. Its corners are the wash's too. |
+| `GlassContextMenuContent aria-label` | `string` | `'Context menu'` | Names the menu for a screen reader: the name of what it is about is the best one. |
+| `GlassContextMenuContent sideOffset` | `number` | `4` | The gap between the point and the menu, in px. |
+| `GlassContextMenuContent className` | `string` | — | On the menu: its width (`min-w-56`). |
+| `GlassMenuItem …` | `Menu` | — | Everything that stands in it is Menu's: see its page. |
+
+## Accessibility
+
+- Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name.
+- Inside, the keys are Menu's: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.
+- A finger presses and holds. While it does, the text under it is not selected.
+- Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.
+
+Source: https://liquidglass.onemorethink.dev/docs/context-menu
+
+# GlassMenubar
+
+> File, Edit, View along the top of an app: words in one body of glass. Open one, move along the bar, and the glass of the menu goes with you, as large as each menu it comes to.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassMenuCheckboxItem, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger } from '@/components/liquid-glass/glass-menu'
+import { GlassMenubar, GlassMenubarContent, GlassMenubarMenu, GlassMenubarTrigger } from '@/components/liquid-glass/glass-menubar'
+
+const COLS = 13
+const ROWS = 11
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press File: the glass of its menu grows out of the word. Now move along the bar, or press and hold
+// and move: the same glass goes with you from menu to menu, and is as large as each. With the
+// keyboard, ← and → go along the bar, open or not, and ↓ goes into the menu.
+// Behind it, only the Press demo's fine grid on the page's own colour.
+export default function Demo() {
+  const [days, setDays] = useState(true)
+  const [notes, setNotes] = useState(false)
+  const [zoom, setZoom] = useState('100')
+  return (
+    <div className="relative isolate flex h-[26rem] w-full max-w-xl justify-center pt-10">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassMenubar aria-label="Itinerary" className="justify-center">
+        <GlassMenubarMenu>
+          <GlassMenubarTrigger>File</GlassMenubarTrigger>
+          <GlassMenubarContent>
+            <GlassMenuItem shortcut="mod+n">
+              New trip
+              <GlassMenuShortcut />
+            </GlassMenuItem>
+            <GlassMenuItem shortcut="mod+o">
+              Open…
+              <GlassMenuShortcut />
+            </GlassMenuItem>
+            <GlassMenuSub>
+              <GlassMenuSubTrigger>Open recent</GlassMenuSubTrigger>
+              <GlassMenuSubContent>
+                <GlassMenuItem>Georgia in May</GlassMenuItem>
+                <GlassMenuItem>Lisbon</GlassMenuItem>
+                <GlassMenuItem>Oslo, long weekend</GlassMenuItem>
+              </GlassMenuSubContent>
+            </GlassMenuSub>
+            <GlassMenuSeparator />
+            <GlassMenuItem shortcut="mod+p">
+              Print
+              <GlassMenuShortcut />
+            </GlassMenuItem>
+          </GlassMenubarContent>
+        </GlassMenubarMenu>
+        <GlassMenubarMenu>
+          <GlassMenubarTrigger>Edit</GlassMenubarTrigger>
+          <GlassMenubarContent>
+            <GlassMenuItem shortcut="mod+z">
+              Undo
+              <GlassMenuShortcut />
+            </GlassMenuItem>
+            <GlassMenuItem shortcut="mod+shift+z" disabled>
+              Redo
+              <GlassMenuShortcut />
+            </GlassMenuItem>
+          </GlassMenubarContent>
+        </GlassMenubarMenu>
+        <GlassMenubarMenu>
+          <GlassMenubarTrigger>View</GlassMenubarTrigger>
+          <GlassMenubarContent>
+            <GlassMenuCheckboxItem value="days" checked={days} onCheckedChange={setDays}>
+              Day by day
+            </GlassMenuCheckboxItem>
+            <GlassMenuCheckboxItem value="notes" checked={notes} onCheckedChange={setNotes}>
+              Notes
+            </GlassMenuCheckboxItem>
+            <GlassMenuSeparator />
+            <GlassMenuGroup>
+              <GlassMenuLabel>Zoom</GlassMenuLabel>
+              <GlassMenuRadioGroup value={zoom} onValueChange={setZoom}>
+                <GlassMenuRadioItem value="100">Actual size</GlassMenuRadioItem>
+                <GlassMenuRadioItem value="fit">Fit the window</GlassMenuRadioItem>
+              </GlassMenuRadioGroup>
+            </GlassMenuGroup>
+          </GlassMenubarContent>
+        </GlassMenubarMenu>
+        <GlassMenubarMenu>
+          <GlassMenubarTrigger>Help</GlassMenubarTrigger>
+          <GlassMenubarContent>
+            <GlassMenuItem>Keyboard shortcuts</GlassMenuItem>
+            <GlassMenuItem>Write to us</GlassMenuItem>
+          </GlassMenubarContent>
+        </GlassMenubarMenu>
+      </GlassMenubar>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- An editor, or any app one works in for hours, with more commands than a toolbar shows.
+- Commands people look for by kind, and whose shortcuts they learn there.
+
+**Not for**
+
+- The sections of a site or an app: use Navigation Menu, Tab Bar or Sidebar.
+- One menu, or a few actions that are always the same: use Menu or Button Group.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menubar.json
+```
+
+> The behaviour (the keys along the bar and through the menus, the way of the pointer, typing to an item, focus, ARIA) comes from UI SDK's Menubar and Menu, so Menubar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassMenubar, GlassMenubarContent, GlassMenubarMenu, GlassMenubarTrigger } from '@/components/liquid-glass/glass-menubar'
+import { GlassMenuItem, GlassMenuShortcut } from '@/components/liquid-glass/glass-menu'
+
+// A menu only writes its shortcuts down: bind them where the action is.
+useShortcut('mod+s', save)
+
+<GlassMenubar aria-label="Editor">
+  <GlassMenubarMenu>
+    <GlassMenubarTrigger>File</GlassMenubarTrigger>
+    <GlassMenubarContent>
+      <GlassMenuItem onSelect={open}>Open…</GlassMenuItem>
+      <GlassMenuItem shortcut="mod+s" onSelect={save}>Save <GlassMenuShortcut /></GlassMenuItem>
+    </GlassMenubarContent>
+  </GlassMenubarMenu>
+  <GlassMenubarMenu>
+    <GlassMenubarTrigger>Edit</GlassMenubarTrigger>
+    <GlassMenubarContent>
+      <GlassMenuItem onSelect={undo}>Undo</GlassMenuItem>
+    </GlassMenubarContent>
+  </GlassMenubarMenu>
+</GlassMenubar>
+```
+
+A menu grows out of its word as Menu does out of its button, and opens on the press, so one can press, move to a command and let go. Along the bar nothing closes and opens: the glass is one surface, which goes from the box of one menu to that of the next within 250 ms and never past it, with the new rows riding on it. Turned round half way, it goes on from where it is. The keyboard changes menus at once. What stands in the menus are Menu's own parts.
+
+## Examples
+
+### No room for the words
+
+```tsx
+import { useState } from 'react'
+
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/glass-menu'
+import { GlassMenubar, GlassMenubarContent, GlassMenubarMenu, GlassMenubarTrigger } from '@/components/liquid-glass/glass-menubar'
+
+const menus = [
+  { word: 'File', items: ['New trip', 'Open…', 'Print'] },
+  { word: 'Edit', items: ['Undo', 'Redo', 'Find…'] },
+  { word: 'View', items: ['Day by day', 'Map', 'Costs'] },
+  { word: 'Share', items: ['Invite someone', 'Copy the link'] },
+]
+
+// Drag the slider: the window gets narrower, and where the words no longer fit the bar folds into one
+// menu, with a submenu for each of them. The children are the same; nothing is written twice.
+export default function Demo() {
+  const [width, setWidth] = useState(100)
+  return (
+    <div className="flex h-[22rem] w-full max-w-md flex-col items-center gap-6">
+      <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/15 dark:bg-neutral-900" style={{ width: `${width}%` }}>
+        <GlassMenubar size="sm" aria-label="Window" className="bg-sky-300 px-3 pt-3 pb-8 dark:bg-sky-900">
+          {menus.map(({ word, items }) => (
+            <GlassMenubarMenu key={word}>
+              <GlassMenubarTrigger>{word}</GlassMenubarTrigger>
+              <GlassMenubarContent>
+                {items.slice(0, 2).map((item) => (
+                  <GlassMenuItem key={item}>{item}</GlassMenuItem>
+                ))}
+                {items.length > 2 && <GlassMenuSeparator />}
+                {items.slice(2).map((item) => (
+                  <GlassMenuItem key={item}>{item}</GlassMenuItem>
+                ))}
+              </GlassMenubarContent>
+            </GlassMenubarMenu>
+          ))}
+        </GlassMenubar>
+        <div className="p-4 text-neutral-900 dark:text-white">
+          <p className="text-[15px] font-medium">Georgia in May</p>
+          <p className="mt-1 text-sm text-pretty text-neutral-600 dark:text-neutral-400">Land in Tbilisi on Monday at 16:40. The baths are booked for Tuesday, and the car for Kazbegi waits on Wednesday morning.</p>
+        </div>
+      </div>
+      <div className="w-full max-w-64">
+        <RangeSlider label="Width" showValue={false} min={45} max={100} value={width} onChange={setWidth} />
+      </div>
+    </div>
+  )
+}
+```
+
+The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.
+
+## From the keyboard
+
+Desktop apps put the focus on the bar with F10. A controller does it.
+
+```tsx
+import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassMenubar, createMenubarController } from '@/components/liquid-glass/glass-menubar'
+
+const bar = createMenubarController()
+
+useShortcut('f10', () => bar.focus(), { allowInInput: true })
+
+<GlassMenubar aria-label="Editor" controller={bar}>…</GlassMenubar>
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Button Group. |
+| `aria-label` | `string` | `'Main menu'` | Names the bar for a screen reader. |
+| `menuLabel` | `string` | `'Menu'` | The word of the one menu it folds into. |
+| `disabled` | `boolean` | `false` | Stops every menu from opening. The words can still be reached. |
+| `loop` | `boolean` | `true` | Whether the arrow keys go round from the last menu to the first. |
+| `controller` | `MenubarController` | — | `createMenubarController()`: `focus`, `close` and `isOpen` from outside. |
+| `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: a menu opens in 250 ms and closes in 200, the same motion played faster. Left out: the page's tempo. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the bar is; the menus are always frosted. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `className` | `string` | — | On the room it stands in (`w-full` by default). The bar is as wide as its words; `justify-center` puts it in the middle. |
+| `GlassMenubarMenu open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | Control one menu yourself, or let it keep its own state. |
+| `GlassMenubarTrigger disabled` | `boolean` | `false` | Dims the word and keeps its menu shut. |
+| `GlassMenubarTrigger children` | `ReactNode` | — | The word, or an icon with an `aria-label`. |
+| `GlassMenubarContent className` | `string` | — | On the menu: its width (`min-w-56`). |
+| `GlassMenuItem …` | `Menu` | — | Everything that stands in a menu is Menu's: see its page. |
+
+## Accessibility
+
+- The WAI-ARIA menubar pattern: one tab stop, ← and → (turned round where the text runs right to left), Home, End and typing move along the words; ↓, Enter or Space open a menu on its first item, ↑ on its last.
+- In a menu, ← and → go on to the menu beside it, or into and out of a submenu. Escape closes it and puts the focus back on its word.
+- A disabled word can be reached and read, and does not open.
+- Folded, it is a button that opens a menu, as Menu is. With reduced motion nothing travels; without WebGL2 it is a plain frosted bar and lists.
+
+Source: https://liquidglass.onemorethink.dev/docs/menubar
+
 # GlassTooltip
 
 > A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.
@@ -8206,6 +8650,263 @@ const layers: GlassSearchLayer[] = [
 - Without WebGL2 it is a plain frosted field with round buttons at its end.
 
 Source: https://liquidglass.onemorethink.dev/docs/search
+
+# GlassCommand
+
+> The whole app from the keyboard. Under ⌘K a pane of glass falls in with the caret in its field; what you type sorts through the commands, and the pane is as tall as what is left.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Add01Icon, Calendar03Icon, FileExportIcon, LanguageCircleIcon, Moon02Icon, Ticket01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassCommand, type GlassCommandItem } from '@/components/liquid-glass/glass-command'
+
+const items: GlassCommandItem[] = [
+  { value: 'new-trip', label: 'New trip', group: 'Trips', icon: <HugeiconsIcon icon={Add01Icon} />, keywords: ['create'], shortcut: 'mod+shift+l' },
+  { value: 'invite', label: 'Invite someone', group: 'Trips', icon: <HugeiconsIcon icon={UserAdd01Icon} />, keywords: ['share', 'friend'], shortcut: 'mod+i' },
+  { value: 'bookings', label: 'Show bookings', group: 'Trips', icon: <HugeiconsIcon icon={Ticket01Icon} />, keywords: ['flights', 'hotels'] },
+  { value: 'export', label: 'Export the plan', group: 'Trips', icon: <HugeiconsIcon icon={FileExportIcon} />, keywords: ['pdf', 'print'], shortcut: 'mod+shift+e' },
+  {
+    value: 'theme',
+    label: 'Change theme',
+    group: 'Settings',
+    icon: <HugeiconsIcon icon={Moon02Icon} />,
+    placeholder: 'Pick a theme',
+    keywords: ['dark', 'light'],
+    items: [
+      { value: 'light', label: 'Light' },
+      { value: 'dark', label: 'Dark' },
+      { value: 'system', label: 'Same as the system' },
+    ],
+  },
+  {
+    value: 'week',
+    label: 'Start the week on',
+    group: 'Settings',
+    icon: <HugeiconsIcon icon={Calendar03Icon} />,
+    placeholder: 'Pick a day',
+    items: [
+      { value: 'monday', label: 'Monday' },
+      { value: 'saturday', label: 'Saturday' },
+      { value: 'sunday', label: 'Sunday' },
+    ],
+  },
+  {
+    value: 'language',
+    label: 'Language',
+    group: 'Settings',
+    icon: <HugeiconsIcon icon={LanguageCircleIcon} />,
+    placeholder: 'Pick a language',
+    items: [
+      { value: 'en', label: 'English' },
+      { value: 'ka', label: 'Georgian', description: 'ქართული' },
+      { value: 'tr', label: 'Turkish', description: 'Türkçe' },
+    ],
+  },
+]
+
+// Type "ex" or "ntr": the letters that match stand out, and the pane follows what is left of the list.
+// ↑ and ↓ move, Enter runs the command. Choose Change theme and its page slides in; Backspace in the
+// empty field goes back.
+export default function Demo() {
+  return (
+    <div className="flex h-[30rem] w-full items-start justify-center">
+      <GlassCommand items={items} className="w-full max-w-md" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- An app with more actions than its toolbar holds, used by people who come back every day.
+- Going somewhere, changing a setting, picking a person, without leaving the keyboard.
+- A start page or a panel where the commands stand in the page: `GlassCommand` without the dialog.
+
+**Not for**
+
+- Finding content (files, people, pages) with one field on the page: use Search.
+- Choosing a value for a form: use Combobox.
+- The only way to an action. What the palette does must be somewhere on the page too.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/command.json
+```
+
+> The behaviour (the keys, the ranking, the pages, focus, ARIA) comes from UI SDK's Command and Dialog, so Command needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCommandDialog } from '@/components/liquid-glass/glass-command'
+import { GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+<GlassCommandDialog
+  items={[
+    { value: 'trip', label: 'New trip', group: 'Trips', icon: <Plus />, shortcut: 'mod+shift+l', onSelect: createTrip },
+    {
+      value: 'theme',
+      label: 'Change theme',
+      group: 'Settings',
+      items: [
+        { value: 'light', label: 'Light', onSelect: () => setTheme('light') },
+        { value: 'dark', label: 'Dark', onSelect: () => setTheme('dark') },
+      ],
+    },
+  ]}
+>
+  <GlassDialogTrigger>Search <GlassKbd keys="mod+k" size="sm" /></GlassDialogTrigger>
+</GlassCommandDialog>
+```
+
+The pane is Dialog's, and falls 32 px into its place on Dialog's spring, so that the line under its field lies a third of the way down the screen; on a phone it stands at the top, clear of the keyboard. Its height follows the list. Typing matches the letters of a name in order, with others between them ("ntr" finds New trip), and the letters that match stand out; the second line, the group and the `keywords` are matched as they are written. Escape steps back one thing at a time: the text, the page, the pane.
+
+## Examples
+
+### Over the page, under ⌘K
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Add01Icon, FileExportIcon, Search01Icon, Ticket01Icon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassCommandDialog, type GlassCommandItem } from '@/components/liquid-glass/glass-command'
+import { GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const items: GlassCommandItem[] = [
+  { value: 'new-trip', label: 'New trip', group: 'Trips', icon: <HugeiconsIcon icon={Add01Icon} /> },
+  { value: 'invite', label: 'Invite someone', group: 'Trips', icon: <HugeiconsIcon icon={UserAdd01Icon} /> },
+  { value: 'bookings', label: 'Show bookings', group: 'Trips', icon: <HugeiconsIcon icon={Ticket01Icon} /> },
+  { value: 'split', label: 'Split the costs', description: 'Between everyone on the trip', group: 'Money', icon: <HugeiconsIcon icon={Wallet01Icon} /> },
+  { value: 'export', label: 'Export the plan', description: 'Takes a moment', group: 'Money', icon: <HugeiconsIcon icon={FileExportIcon} />, onSelect: () => wait(1500) },
+]
+
+// Press ⌘K (Ctrl K elsewhere), or the button: the pane falls in with the caret in its field. Run a
+// command and it goes; open it again and that command stands on top, under Recent. "Export the plan"
+// returns a Promise: its row is busy until it settles, and the pane waits for it.
+export default function Demo() {
+  const [recent, setRecent] = useState<string[]>([])
+  return (
+    <div className="flex h-60 items-center justify-center">
+      <GlassCommandDialog
+        items={items}
+        recent={recent}
+        onAction={(item) => setRecent((last) => [item.value, ...last.filter((value) => value !== item.value)].slice(0, 2))}
+      >
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={Search01Icon} />} iconPosition="start">
+          Search commands <GlassKbd keys="mod+k" size="sm" className="ms-2" />
+        </GlassDialogTrigger>
+      </GlassCommandDialog>
+    </div>
+  )
+}
+```
+
+The same keys open it and close it, and what you put inside `GlassCommandDialog` opens it too: a phone has no ⌘K. Keep the values that `onAction` brings and hand them back as `recent`, and those commands stand on top the next time. A command that returns a Promise stays, busy, until it settles; then the pane goes. The `shortcut` of a command runs it while the pane is closed as well, and one that has a page opens the palette on that page.
+
+### A page that is fetched
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Ticket01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassCommand, type GlassCommandItem } from '@/components/liquid-glass/glass-command'
+
+const people = ['Amara Okafor', 'Diego Fuentes', 'Hana Suzuki', 'Leyla Demir', 'Nino Beridze', 'Omar Haddad', 'Sofia Lindgren', 'Tariq Aziz']
+
+// Stands in for your server: it answers after half a second, and fails when the text is "error".
+const findPeople = (query: string, signal: AbortSignal) =>
+  new Promise<GlassCommandItem[]>((resolve, reject) => {
+    const id = setTimeout(() => {
+      if (query === 'error') return reject(new Error('No connection'))
+      resolve(people.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, icon: <GlassAvatar name={name} size="xs" /> })))
+    }, 500)
+    signal.addEventListener('abort', () => clearTimeout(id))
+  })
+
+const items: GlassCommandItem[] = [
+  { value: 'invite', label: 'Invite to the trip', icon: <HugeiconsIcon icon={UserAdd01Icon} />, placeholder: 'Search people', loadItems: findPeople },
+  { value: 'bookings', label: 'Show bookings', icon: <HugeiconsIcon icon={Ticket01Icon} /> },
+]
+
+// Choose Invite to the trip: its page opens at once and the people on it are fetched, then again for
+// what you type. Until the answer is there the pane keeps its height, and what still matches stays.
+// Type "error" to see it fail; Retry, or Enter, asks again.
+export default function Demo() {
+  const [last, setLast] = useState('Nobody invited yet')
+  return (
+    <div className="flex h-[30rem] w-full max-w-md flex-col gap-4">
+      <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">{last}</p>
+      <GlassCommand items={items} defaultPages={['invite']} onAction={(item) => setLast(item.value === 'bookings' ? 'Two flights and a hotel' : `${item.label} is invited`)} />
+    </div>
+  )
+}
+```
+
+A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.
+
+## From your own code
+
+A controller drives it from outside: open a page, empty the field, run what is highlighted.
+
+```tsx
+import { GlassCommand, createCommandController } from '@/components/liquid-glass/glass-command'
+
+const palette = createCommandController()
+
+<GlassCommand items={items} controller={palette} className="w-96" />
+<button onClick={() => palette.push('theme')}>Theme…</button>
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `GlassCommandItem[]` | — | The commands, in order. Those with the same `group`, next to each other, stand under its name. |
+| `GlassCommandItem value / label` | `string / string` | — | What names the command (no two share one, on any page), and the name that is shown. |
+| `GlassCommandItem description / icon / keywords` | `string / ReactNode / string[]` | — | A second, quieter line; an icon or a `sm` Avatar; more words it is found by. |
+| `GlassCommandItem group` | `string` | — | The heading it stands under. |
+| `GlassCommandItem shortcut` | `string` | — | Keys that run it, like `mod+shift+l`, written at its end as a Kbd. |
+| `GlassCommandItem onSelect` | `() => unknown` | — | Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. |
+| `GlassCommandItem items / loadItems` | `GlassCommandItem[] / (query, signal) => Promise<GlassCommandItem[]>` | — | A page of its own: its commands, or a function that fetches them. |
+| `GlassCommandItem placeholder` | `string` | — | The words in the empty field on its page. |
+| `GlassCommandItem disabled` | `boolean` | `false` | Dimmed, and passed over by the keys. |
+| `loadItems` | `(query: string, signal: AbortSignal) => Promise<GlassCommandItem[]>` | — | More commands for what is typed on the first page, after your own. |
+| `recent` | `string[]` | — | The values of the commands run last, newest first: on top while nothing is typed. |
+| `recentLabel` | `string` | `'Recent'` | The heading over them. |
+| `onAction` | `(item: GlassCommandItem) => unknown` | — | Runs after a command's own `onSelect`, with the command. A Promise keeps it busy too. |
+| `label` | `string` | `'Commands'` | The accessible name of the palette and its field. |
+| `placeholder` | `string` | `'Search commands'` | The words in the empty field. |
+| `query / defaultQuery / onQueryChange` | `string / string / (query: string) => void` | — | What is typed: yours to keep, or only to begin with. |
+| `pages / defaultPages / onPagesChange` | `string[] / string[] / (pages: string[]) => void` | — | The pages that are open, each by its command's `value`. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches. |
+| `loadingLabel` | `string` | `'Loading'` | Beside the spinner while commands are fetched. |
+| `errorLabel` | `string` | `'Could not load'` | What it says when fetching them failed. |
+| `retryLabel` | `string` | `'Retry'` | The button that asks again. Enter does it too. |
+| `footer` | `ReactNode` | — | What stands under the list in place of the keys; `null` for nothing. The keys are not shown on a touch screen. |
+| `keyLabels` | `{ move?; run?; back?; close? }` | — | The words beside the keys, in your language: `Move`, `Run`, `Back`, `Close`. |
+| `controller` | `CommandController` | — | `createCommandController()`: `push`, `pop`, `setQuery`, `run`, `focus` from outside. |
+| `className` | `string` | — | On the glass: its width (36rem at most) and its corners. |
+| `GlassCommandDialog shortcut` | `string \| null` | `'mod+k'` | The keys that open it and close it from anywhere; `null` for none. |
+| `GlassCommandDialog children` | `ReactNode` | — | What opens it beside the keys: a `GlassDialogTrigger`. |
+| `GlassCommandDialog open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | Open it yourself, or let it keep its own state. |
+| `GlassCommandDialog dim` | `number` | `0.3` | How dark the page goes behind it, 0–1. |
+| `…` | `div props` | — | Every other native prop goes to the element around the field and the list. |
+
+## Accessibility
+
+- A `combobox` over a `listbox` that is always open: the caret stays in the field while ↑, ↓, Page Up and Page Down move the highlight, and Enter runs it. Disabled commands are skipped.
+- How many commands are left, and that nothing matches, is announced once typing pauses. A shortcut is said through `aria-keyshortcuts`; the caps are only drawn.
+- In the dialog the page behind is inert, focus starts in the field and goes back to where it was.
+- With reduced motion the pane only fades, a page does not slide and the height changes at once. Without WebGL2 it is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/command
 
 # GlassInput
 
