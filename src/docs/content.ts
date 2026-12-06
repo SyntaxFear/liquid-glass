@@ -526,6 +526,20 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-copy-button.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'rich-text-editor',
+    title: 'GlassRichTextEditor',
+    description: 'Compose: a text with headings, lists, quotes, links and marks, in Textarea\'s glass or on the page itself, with a toolbar of glass, a bubble of tools over the selected words, Markdown as it is typed and clean HTML in and out; GlassRichText shows it (GlassButtonGroup, GlassTooltip, GlassCard and GlassTextarea included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-rich-text-editor.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'emoji-picker',
+    title: 'GlassEmojiPicker',
+    description: 'React: every emoji by kind, search, skin tone and what is taken most, in a pane that swells out of a button (GlassEmojiPicker) or stands in the page (GlassEmojiPanel), and six reactions in one pill of glass that swell under the pointer as in a dock (GlassReactionBar); the system\'s own emoji, their names and search words included (GlassButtonGroup and GlassCard included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-emoji-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -6904,6 +6918,244 @@ import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
     ],
   },
   {
+    slug: 'rich-text-editor',
+    group: 'components',
+    title: t('Rich Text Editor', 'Rich Text Editor'),
+    name: 'GlassRichTextEditor',
+    description: t(
+      'A text with form: headings, lists, quotes, links and words that stand out, written in Textarea\'s glass or straight on the page. Select some words, and the tools for them come up over them.',
+      'Biçimli metin: başlıklar, listeler, alıntılar, bağlantılar ve öne çıkan sözcükler; Textarea\'nın camında ya da doğrudan sayfada yazılır. Birkaç sözcük seç, araçları üzerlerinde belirsin.',
+    ),
+    verb: t('Compose', 'Yazıya dök'),
+    signature: t('The tools float in bodies of glass, and the ones for a few words come to where the words are.', 'Araçlar cam gövdelerde durur; birkaç sözcüğün araçları ise sözcüklerin yanına gelir.'),
+    hero: 'glass-rich-text-editor-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A text with parts: a post, a report, a plan, the description of a product.', 'Bölümleri olan bir metin: bir gönderi, bir rapor, bir plan, bir ürün açıklaması.'),
+          t('A comment where a word may be bold and an address a link (`toolbar` with a few tools).', 'Bir sözcüğün kalın, bir adresin bağlantı olabileceği bir yorum (birkaç araçlı `toolbar`).'),
+          t('Text that comes in by paste, from a document or a page, and has to come in clean.', 'Bir belgeden ya da sayfadan yapıştırılan ve temiz gelmesi gereken metin.'),
+        ],
+        avoid: [
+          t('Plain words, a note or a message: use Textarea.', 'Düz yazı, bir not ya da mesaj: Textarea kullan.'),
+          t('What is asked of an assistant: use Prompt Input.', 'Bir asistana sorulan şey: Prompt Input kullan.'),
+          t('Pictures, tables or several people writing at once: take a full editor such as Tiptap.', 'Resimler, tablolar ya da aynı anda yazan birkaç kişi: Tiptap gibi tam bir düzenleyici kullan.'),
+        ],
+      },
+      { type: 'install', item: 'rich-text-editor' },
+      {
+        type: 'note',
+        text: t(
+          'UI SDK has no editor of this kind, so the writing itself is the kit\'s own (`glass-editor.ts`, installed with it). The tools around it (the toolbar, the bubble, the tooltip, the shortcuts, the undo stack, the Field) come from UI SDK, so Rich Text Editor needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'UI SDK\'da bu türden bir düzenleyici yok; bu yüzden yazma işinin kendisi kitin kendi kodudur (`glass-editor.ts`, birlikte kurulur). Çevresindeki araçlar (araç çubuğu, balon, ipucu, kısayollar, geri alma yığını, Field) UI SDK\'dan gelir; bu yüzden Rich Text Editor `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassRichText, GlassRichTextEditor } from '@/components/liquid-glass/glass-rich-text-editor'
+
+const [html, setHtml] = useState('')
+
+<GlassField name="post">
+  <GlassFieldLabel>What happened</GlassFieldLabel>
+  <GlassRichTextEditor required value={html} onValueChange={setHtml} maxLength={2000} />
+  <GlassFieldError match="valueMissing">Write something first.</GlassFieldError>
+</GlassField>
+
+// Where it is read:
+<GlassRichText html={post.html} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.',
+          'Değer HTML\'dir, hiçbir şey yazılmamışsa boş bir dizedir: paragraflar, `h1`\'den `h3`\'e başlıklar, iç içe listeler, alıntılar, kalın, italik, altı çizili, üstü çizili, kod ve bağlantılar. `value` ile ya da yapıştırmayla gelen başka her şey yalnızca sözcükleriyle gelir, `javascript:` adresli bir bağlantı ise bağlantı olmaz. `GlassRichText` bu HTML\'yi bir sayfada gösterir ve kim yazmış olursa olsun aynı şekilde temizler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Markdown takes shape as it is typed: `# `, `## `, `- `, `1. ` and `> ` at the start of a line, `**bold**`, `_italic_`, `~~struck out~~`, a word in backticks and `[words](address)`. Undo gives the marks back as they were written. An address pasted over some words makes them a link.',
+          'Markdown yazıldıkça biçim alır: satır başında `# `, `## `, `- `, `1. ` ve `> `; metnin içinde `**kalın**`, `_italik_`, `~~üstü çizili~~`, ters tırnak içinde bir sözcük ve `[sözcükler](adres)`. Geri almak işaretleri yazıldıkları gibi geri getirir. Birkaç sözcüğün üzerine yapıştırılan bir adres onları bağlantıya çevirir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-rich-text-editor-page', title: t('On the page itself', 'Sayfanın kendisinde') },
+      {
+        type: 'p',
+        text: t(
+          'With `variant="plain"` the text lies on the page, as long as it gets, and the tools stay at the top while it goes by under their glass. Give the page around it its own ground and margins.',
+          '`variant="plain"` ile metin sayfanın üzerindedir ve uzadıkça uzar; araçlar üstte kalır, metin camlarının altından geçer. Çevresindeki sayfaya kendi zeminini ve kenar boşluklarını ver.',
+        ),
+      },
+      { type: 'demo', id: 'glass-rich-text-editor-comment', title: t('Your own tools', 'Kendi araçların') },
+      {
+        type: 'p',
+        text: t(
+          '`toolbar` takes your own row: `GlassRichTextEditorTool` is one of the kit\'s tools, and `useGlassRichTextEditor` lets a button of yours write at the caret or run a tool. `toolbar={false}` leaves only the bubble and the shortcuts.',
+          '`toolbar` kendi satırını alır: `GlassRichTextEditorTool` kitin araçlarından biridir, `useGlassRichTextEditor` ise kendi butonunun imlecin olduğu yere yazmasını ya da bir aracı çalıştırmasını sağlar. `toolbar={false}` yalnızca balonu ve kısayolları bırakır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string', description: t('The text as HTML (controlled). `\'\'`: nothing is written.', 'HTML olarak metin (kontrollü). `\'\'`: hiçbir şey yazılmamış.') },
+          { name: 'defaultValue', type: 'string', default: "''", description: t('The text at first, when the editor keeps it itself; a form\'s reset goes back to it.', 'Düzenleyici metni kendi tutarken baştaki metin; formun sıfırlanması ona döner.') },
+          { name: 'onValueChange', type: '(value: string) => void', description: t('Called with the new HTML on every change.', 'Her değişiklikte yeni HTML ile çağrılır.') },
+          { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: t('In Textarea\'s glass, or on the page itself with the tools staying at the top.', 'Textarea\'nın camında ya da araçlar üstte kalacak şekilde sayfanın kendisinde.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The text and its room, as Textarea\'s.', 'Metin ve çevresindeki boşluk, Textarea\'daki gibi.') },
+          { name: 'rows', type: 'number', default: '5', description: t('The lines it has room for while empty.', 'Boşken yeri olan satır sayısı.') },
+          { name: 'maxRows', type: 'number', default: '14', description: t('The lines it grows to; past them the text scrolls. On a `plain` page there is no end unless you give one.', 'Büyüdüğü en çok satır; sonrasında metin kayar. `plain` sayfada sen vermedikçe sınır yoktur.') },
+          { name: 'toolbar', type: 'ReactNode | false', description: t('Your own row of tools in place of the kit\'s, or none.', 'Kitin satırı yerine kendi araç satırın ya da hiçbiri.') },
+          { name: 'bubble', type: 'boolean', default: 'true', description: t('The tools for some words come up over them when they are selected; on a phone under them.', 'Seçilen sözcüklerin araçları üzerlerinde belirir; telefonda altlarında.') },
+          { name: 'maxLength', type: 'number', description: t('The most letters it takes, a new line counted as one; how many there are is written under the text.', 'Aldığı en çok harf, yeni satır bir sayılır; kaç tane olduğu metnin altında yazar.') },
+          { name: 'placeholder', type: 'string', description: t('What it says while it is empty.', 'Boşken ne dediği.') },
+          { name: 'name / form', type: 'string', description: t('Submits the HTML with the form under this name; a GlassField\'s `name` does it too.', 'HTML\'yi formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent while nothing is written.', 'Hiçbir şey yazılmamışken form gönderilmez.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive, with its tools.', 'Araçlarıyla birlikte soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It can be read, selected and copied, and not changed: no tools. To show a text on a page, use GlassRichText.', 'Okunur, seçilir ve kopyalanır, değiştirilemez: araç yok. Bir metni sayfada göstermek için GlassRichText kullan.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass is under the text, as on Textarea.', 'Metnin altındaki cam, Textarea\'daki gibi.') },
+          { name: 'labels', type: 'Partial<GlassRichTextEditorLabels>', description: t('Every word it brings itself (names of the tools, the link\'s field, the count), for a page in another language.', 'Kendi getirdiği bütün sözcükler (araçların adları, bağlantı alanı, sayaç), başka dildeki bir sayfa için.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width and its place.', 'Bütünün üzerinde: genişliği ve yeri.') },
+          { name: '…', type: 'div props', description: t('Everything else goes to the element that is written in: `id`, `aria-label`, `onKeyDown`, `onBlur`, `spellCheck`, `ref`…', 'Geri kalan her şey yazılan öğeye gider: `id`, `aria-label`, `onKeyDown`, `onBlur`, `spellCheck`, `ref`…') },
+          { name: 'GlassRichTextEditorTool tool', type: 'GlassEditorTool', description: t('`bold`, `italic`, `underline`, `strike`, `code`, `h1`, `h2`, `h3`, `bullets`, `numbers`, `quote`, `indent`, `outdent`, `link`, `undo` or `redo`. In a GlassButtonGroup in `toolbar`; its children take the place of the icon.', '`bold`, `italic`, `underline`, `strike`, `code`, `h1`, `h2`, `h3`, `bullets`, `numbers`, `quote`, `indent`, `outdent`, `link`, `undo` ya da `redo`. `toolbar` içindeki bir GlassButtonGroup\'ta; children ikonun yerini alır.') },
+          { name: 'useGlassRichTextEditor()', type: '{ run, isOn, can, insertText, focus, length }', description: t('For a button of your own in `toolbar`: does what a tool does, says whether one is on or possible, writes at the caret.', '`toolbar` içindeki kendi butonun için: bir aracın yaptığını yapar, açık ya da mümkün olup olmadığını söyler, imlecin olduğu yere yazar.') },
+          { name: 'GlassRichText html', type: 'string', description: t('Shows such HTML on a page: only what the editor knows, whoever wrote it.', 'Bu HTML\'yi sayfada gösterir: kim yazmış olursa olsun yalnızca düzenleyicinin bildiklerini.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The text is a multi-line `textbox` of real headings, lists and quotes. Name it with a GlassField\'s label or `aria-label`.', 'Metin, gerçek başlıklar, listeler ve alıntılardan oluşan çok satırlı bir `textbox`\'tır. Ona bir GlassField etiketiyle ya da `aria-label` ile ad ver.'),
+          t('The tools are one toolbar with one tab stop: arrow keys move along it, each says whether it is pressed and which keys do the same, and Escape goes back to the words. Alt+F10 goes from the text to the tools.', 'Araçlar tek sekme duraklı tek bir araç çubuğudur: ok tuşları üzerinde gezinir, her biri basılı olup olmadığını ve aynı işi yapan tuşları söyler, Escape sözcüklere geri döner. Alt+F10 metinden araçlara götürür.'),
+          t('Tab leaves the text, as in any field. ⌘] and ⌘[ (Ctrl on Windows) move an item one list in or out; Backspace at the start of a line takes off its list, its quote or its heading.', 'Tab her alandaki gibi metinden çıkar. ⌘] ve ⌘[ (Windows\'ta Ctrl) bir maddeyi bir liste içeri ya da dışarı alır; satır başındaki Backspace listesini, alıntısını ya da başlığını kaldırır.'),
+          t('⌘K asks for the address of a link: Enter takes it, Escape leaves it as it was, and the focus returns to the text. What is no address shakes the field.', '⌘K bir bağlantının adresini sorar: Enter alır, Escape olduğu gibi bırakır ve odak metne döner. Adres olmayan bir şey alanı sallar.'),
+          t('The count is read out as the focus comes, and once more when there is no room left.', 'Sayaç odak geldiğinde, bir de yer kalmadığında okunur.'),
+          t('With reduced motion the bubble only fades and the glass takes its new height at once. Without WebGL2 everything is plain and frosted.', 'Hareketi azalt açıksa balon yalnızca belirir ve cam yeni yüksekliğini hemen alır. WebGL2 yoksa her şey düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'emoji-picker',
+    group: 'components',
+    title: t('Emoji Picker', 'Emoji Picker'),
+    name: 'GlassEmojiPicker',
+    description: t(
+      'Every emoji, in a pane that swells out of a button: write what you look for, or turn the pages. And six of them in one pill of glass, to answer a message with.',
+      'Bütün emojiler, bir butondan kabaran bir panelde: aradığını yaz ya da sayfaları çevir. Altısı da tek bir cam hapta, bir mesaja yanıt vermek için.',
+    ),
+    verb: t('React', 'İfade et'),
+    signature: t('Six emoji in a pill that swell under the pointer like the icons of a dock, and a + for all the others.', 'Bir hapta altı emoji; imlecin altında bir dock\'un simgeleri gibi büyürler, geri kalan hepsi için de bir +.'),
+    hero: 'glass-emoji-picker-basic',
+    tempo: true,
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An emoji in a text, a message or a comment.', 'Bir metinde, mesajda ya da yorumda bir emoji.'),
+          t('A picture for a thing that has none: a project, a list, a channel.', 'Resmi olmayan bir şeye bir resim: bir proje, bir liste, bir kanal.'),
+          t('A quick answer to a message: `GlassReactionBar`.', 'Bir mesaja çabuk bir yanıt: `GlassReactionBar`.'),
+        ],
+        avoid: [
+          t('A score: use Rating.', 'Bir puan: Rating kullan.'),
+          t('One of a few set pictures: use Radio Group or Listbox.', 'Belirli birkaç resimden biri: Radio Group ya da Listbox kullan.'),
+        ],
+      },
+      { type: 'install', item: 'emoji-picker' },
+      {
+        type: 'note',
+        text: t(
+          'The pane (its place, its focus, Escape, ARIA) is UI SDK\'s Popover, so Emoji Picker needs `@ui-sdk/core` and `@ui-sdk/react`; the search and the grid are the kit\'s own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The names of the emoji come with it, about 24 kB compressed; the emoji themselves are the visitor\'s system\'s, and one it cannot draw is not shown.',
+          'Panel (yeri, odağı, Escape, ARIA) UI SDK\'nın Popover\'ıdır; bu yüzden Emoji Picker `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Arama ve ızgara kitin kendisinindir. Kurulum komutu paketleri, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir. Emojilerin adları onunla gelir, sıkıştırılmış yaklaşık 24 kB; emojilerin kendisi ziyaretçinin sistemindendir ve sistemin çizemediği gösterilmez.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEmojiPicker, GlassReactionBar } from '@/components/liquid-glass/glass-emoji-picker'
+
+const [icon, setIcon] = useState('🌱')
+const [mine, setMine] = useState<string | null>(null)
+
+<GlassEmojiPicker aria-label="Icon of the project" onEmojiSelect={setIcon}>
+  {icon}
+</GlassEmojiPicker>
+
+<GlassReactionBar value={mine} onValueChange={setMine} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'What is taken often stands first the next time. That, and the skin tone, are kept in the visitor\'s browser under `storageKey`; `null` keeps nothing. The search finds an emoji by its English name, by what people call it (`tada`, `+1`) and a flag by its country\'s two letters.',
+          'Sık alınanlar bir dahaki sefere başta durur. Bu ve ten rengi, `storageKey` altında ziyaretçinin tarayıcısında saklanır; `null` hiçbir şey saklamaz. Arama bir emojiyi İngilizce adıyla, insanların ona dediği adla (`tada`, `+1`), bir bayrağı da ülkesinin iki harfiyle bulur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-emoji-picker-reactions', title: t('Reactions', 'Tepkiler') },
+      {
+        type: 'p',
+        text: t(
+          'The six together are as long as at rest: the one under the pointer grows, the others make room, and the glass holds still. Under a finger, slide along them and lift it over the one you want. One from the + takes the last place.',
+          'Altısı birlikte her zaman aynı uzunluktadır: imlecin altındaki büyür, ötekiler yer açar, cam kıpırdamaz. Parmağını üzerlerinde kaydır ve istediğinin üzerinde kaldır. +\'dan gelen, son sıraya geçer.',
+        ),
+      },
+      { type: 'demo', id: 'glass-emoji-picker-panel', title: t('The pane alone', 'Yalnız panel') },
+      {
+        type: 'p',
+        text: t(
+          'GlassEmojiPanel is the same pane, always open in the page. To put the picker on a button of your own, in a toolbar say, use `asChild`; `closeOnSelect={false}` keeps it open for several.',
+          'GlassEmojiPanel aynı paneldir ve sayfada hep açık durur. Seçiciyi kendi butonuna, örneğin bir araç çubuğundakine koymak için `asChild` kullan; `closeOnSelect={false}` birden çok emoji için onu açık tutar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onEmojiSelect', type: '(emoji: string, { name }) => void', description: t('Called with the emoji that was taken, in the chosen skin tone, and its English name.', 'Alınan emojiyle, seçilen ten renginde, ve İngilizce adıyla çağrılır.') },
+          { name: 'tone / defaultTone / onToneChange', type: '0 | 1 | 2 | 3 | 4 | 5', default: '0', description: t('The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first.', 'Ten rengi: 0 sarı, 1\'den 5\'e en açıktan en koyuya. Senin kontrolünde ya da yalnızca başta.') },
+          { name: 'storageKey', type: 'string | null', default: "'glass-emoji'", description: t('Where the browser keeps what was taken and the skin tone; pickers with the same one share them.', 'Tarayıcının alınanları ve ten rengini sakladığı yer; aynı anahtarı kullanan seçiciler paylaşır.') },
+          { name: 'frequent', type: 'string[]', description: t('What stands first until enough has been taken.', 'Yeterince emoji alınana kadar başta duranlar.') },
+          { name: 'labels', type: 'Partial<GlassEmojiLabels>', description: t('Every word it brings itself, for a page in another language. The names and search words of the emoji are English.', 'Kendi getirdiği bütün sözcükler, başka dildeki bir sayfa için. Emojilerin adları ve arama sözcükleri İngilizcedir.') },
+          { name: 'children', type: 'ReactNode', description: t('What the button shows: the emoji that was chosen, say. Default a smiling face.', 'Butonun gösterdiği: örneğin seçilen emoji. Varsayılan gülen bir yüz.') },
+          { name: 'asChild', type: 'boolean', default: 'false', description: t('Puts the picker on your own button. The pane then comes in as a tooltip does.', 'Seçiciyi kendi butonuna koyar. Panel o zaman bir ipucu gibi gelir.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The button: 32, 40 or 48 px.', 'Buton: 32, 40 ya da 48 px.') },
+          { name: 'closeOnSelect', type: 'boolean', default: 'true', description: t('Closes once an emoji is taken.', 'Bir emoji alınınca kapanır.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: t('Whether the pane is open: yours to control, or only at first.', 'Panelin açık olup olmadığı: senin kontrolünde ya da yalnızca başta.') },
+          { name: 'side', type: "'top' | 'bottom'", default: "'bottom'", description: t('The side of the button it opens on; it takes the other one where there is no room.', 'Butonun hangi yanında açıldığı; yer yoksa öbür yana geçer.') },
+          { name: 'finalFocus', type: 'UI SDK Popover', description: t('Where the focus goes as it closes (an element, a selector, a function). Default the button.', 'Kapanırken odağın gittiği yer (bir öğe, bir seçici, bir işlev). Varsayılan buton.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('The button is dimmed and opens nothing.', 'Buton soluktur ve bir şey açmaz.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the button is made of.', 'Butonun hangi camdan yapıldığı.') },
+          { name: 'tempo', type: "'default' | 'quick'", description: t('`quick`: it opens in 250 ms and shuts in 200.', '`quick`: 250 ms\'de açılır, 200\'de kapanır.') },
+          { name: 'className', type: 'string', description: t('On the button, or on the pane of GlassEmojiPanel: its size, its corners, its place.', 'Butonun, GlassEmojiPanel\'de panelin üzerinde: boyutu, köşeleri, yeri.') },
+          { name: 'GlassReactionBar value / defaultValue / onValueChange', type: 'string | null', description: t('The emoji that is chosen; the same one pressed again gives `null`.', 'Seçilen emoji; aynısına yeniden basmak `null` verir.') },
+          { name: 'GlassReactionBar emojis', type: 'string[]', default: '👍 ❤️ 😂 😮 😢 🙏', description: t('The ones it offers.', 'Sunduğu emojiler.') },
+          { name: 'GlassReactionBar more', type: 'boolean', default: 'true', description: t('The + at the end, which opens the picker.', 'Sondaki, seçiciyi açan +.') },
+          { name: 'GlassReactionBar size', type: "'sm' | 'md' | 'lg'", default: "'lg'", description: t('32, 40 or 48 px tall, as Button Group.', 'Button Group gibi 32, 40 ya da 48 px yüksek.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The focus stays in the search field, a `combobox` with a grid. Down goes into the emoji; from there the arrow keys move through them, Home and End to the ends of a row (with ⌘ or Ctrl to the first and the last), Page Up and Page Down by what is in sight, and Enter takes one.', 'Odak, ızgaralı bir `combobox` olan arama alanında kalır. Aşağı ok emojilere iner; oradan ok tuşları aralarında gezinir, Home ve End satırın uçlarına (⌘ ya da Ctrl ile ilkine ve sonuncusuna), Page Up ve Page Down görünen kadar gider, Enter birini alır.'),
+          t('Each is read by its name, and how many a search has found is announced. The first Escape empties the search, the second shuts the pane and the focus returns to the button.', 'Her biri adıyla okunur ve bir aramanın kaç tane bulduğu duyurulur. İlk Escape aramayı boşaltır, ikincisi paneli kapatır ve odak butona döner.'),
+          t('Only the rows in sight are on the page; the grid says how many there are and which one you are on.', 'Sayfada yalnızca görünen satırlar vardır; ızgara kaç satır olduğunu ve hangisinde bulunduğunu söyler.'),
+          t('The reactions are one toolbar with one tab stop, each a button that says whether it is pressed. The one with the focus swells as the one under the pointer does.', 'Tepkiler tek sekme duraklı bir araç çubuğudur; her biri basılı olup olmadığını söyleyen bir butondur. Odaktaki, imlecin altındaki gibi büyür.'),
+          t('On a touch screen the pane opens without the keyboard: press the search for it.', 'Dokunmatik ekranda panel klavyesiz açılır: klavye için aramaya dokun.'),
+          t('With reduced motion nothing swells or slides. Without WebGL2 the pane is frosted.', 'Hareketi azalt açıksa hiçbir şey büyümez ya da kaymaz. WebGL2 yoksa panel buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'file-upload',
     group: 'components',
     title: t('File Upload', 'File Upload'),
@@ -8867,6 +9119,15 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.15.0',
+    date: '2026-12-24',
+    title: t('Rich Text Editor and Emoji Picker.', 'Rich Text Editor ve Emoji Picker.'),
+    changes: [
+      { kind: 'new', page: 'rich-text-editor', text: t('Rich Text Editor is a text with headings, lists, quotes and links, in a field of glass or on the page itself. Select some words and the tools for them come up over them; Markdown takes shape as you type, and the value is clean HTML.', 'Rich Text Editor başlıkları, listeleri, alıntıları ve bağlantıları olan bir metindir; camdan bir alanda ya da sayfanın kendisinde. Birkaç sözcük seç, araçları üzerlerinde belirsin; Markdown yazdıkça biçim alır, değer de temiz HTML\'dir.') },
+      { kind: 'new', page: 'emoji-picker', text: t('Emoji Picker has every emoji in a pane that swells out of a button, found by a word or by their kind, with the ones you take most often first. GlassReactionBar is six of them in one pill of glass that swell under the pointer like the icons of a dock.', 'Emoji Picker bütün emojileri bir butondan kabaran bir panelde sunar; bir sözcükle ya da türüyle bulunurlar, en sık aldıkların başta durur. GlassReactionBar bunların altısıdır: tek bir cam hapta, imlecin altında bir dock\'un simgeleri gibi büyürler.') },
+    ],
+  },
   {
     version: '4.14.0',
     date: '2026-12-24',
