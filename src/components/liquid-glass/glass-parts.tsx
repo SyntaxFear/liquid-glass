@@ -86,9 +86,11 @@ export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_
 export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
 export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
 
-/** The disc on the corner of a thing (a cross on a toast, an attachment, a picture): Toast's, in the page's tone. Its place is yours. */
-export const CORNER_DISC =
-  'absolute grid size-5.5 place-items-center rounded-full bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [&_svg]:size-3!'
+/** Toast's white disc: opaque, since it lies on pictures, with a hair of shadow; light or dark by the page, and by the glass around it. */
+export const DISC =
+  'bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] dark:hover:text-white [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:bg-neutral-800 [[data-glass-tone=dark]_&]:text-neutral-300 [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=dark]_&]:hover:text-white'
+/** The disc on the corner of a thing (a cross on an attachment, a pencil on a picture). Its place is yours. */
+export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-full [&_svg]:size-3! ${DISC}`
 
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
