@@ -197,9 +197,9 @@ export type GlassFieldListProps = {
   surface?: GlassSurface
 }
 
-/** A text while something is typed, as Select's search shows it: the letters that match stand out, the rest step back. */
-const matched = (text: string, query: string) => {
-  const ranges = query.trim() ? matchRanges(text, query, 'contains') : NONE
+/** A text while something is typed, as Select's search shows it: the letters that match stand out, the rest step back. (`fuzzy`: letters with others between them match too, as in GlassCommand.) */
+export const matched = (text: string, query: string, how: 'contains' | 'fuzzy' = 'contains') => {
+  const ranges = query.trim() ? matchRanges(text, query, how) : NONE
   return ranges.length ? matchSegments(text, ranges).map((part, i) => (part.match ? part.text : <span key={i} className="opacity-60">{part.text}</span>)) : text
 }
 
