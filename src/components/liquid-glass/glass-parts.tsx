@@ -69,7 +69,7 @@ const SOFT_LOOKS: Record<SoftVariant, string> = {
 }
 /** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
 const DANGER_SMALL =
-  'bg-current/10 text-red-700 hover:bg-current/15 dark:text-red-300 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-300!'
+  'bg-neutral-900/10 text-red-700 hover:bg-neutral-900/15 dark:bg-white/10 dark:text-red-300 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-red-700 [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-red-300 [[data-glass-tone=dark]_&]:hover:bg-white/15'
 /** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
 const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
