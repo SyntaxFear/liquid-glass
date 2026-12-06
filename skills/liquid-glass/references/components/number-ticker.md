@@ -154,7 +154,7 @@ export default function Demo() {
 | `until` | `Date \| number \| string` | — | In place of `value`: the time it counts down to. A string without a zone is by the visitor's own clock. |
 | `units` | `('days' \| 'hours' \| 'minutes' \| 'seconds')[]` | — | With `until`: which cells there are. By default all four. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | With `until`: cells 56, 64 or 80 px wide, and more for a long name. |
-| `variant` | `'plain' \| 'glass'` | `'plain'` | With `until`: plain cells, or all of them on one card of glass. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | With `until`: a small plate for each cell, or all of them on one card of glass. |
 | `onEnd` | `() => void` | — | Runs once, when the drums stand still or the time has come. |
 | `locale` | `string` | — | The language of the number and the units. By default the page's. |
 | `className` | `string` | — | The size, weight and colour of the number; its place. |
