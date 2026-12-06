@@ -227,6 +227,8 @@ type Does = {
   near: (near: boolean) => void
   /** Everything has come to rest. */
   rest: () => void
+  /** The picture that was put back is home. */
+  home: () => void
   maxZoom: () => number
 }
 
@@ -339,6 +341,7 @@ function createStage(does: () => Does) {
     lift(false)
     tell()
     does().rest()
+    if (leaving) does().home()
   }
   const step = (dt: number) => {
     const by = Math.min(dt, 1 / 30)
@@ -891,6 +894,8 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
   const root = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const shade = useRef<HTMLDivElement>(null)
+  /** What the dialog waits for as it closes: it is over when the picture is home. */
+  const wait = useRef<HTMLSpanElement>(null)
   const controls = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
   const item = items[index]
@@ -952,6 +957,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
         else if (event.pointerType === 'touch') setQuiet(true)
       },
       up: () => setUp(true),
+      home: () => wait.current?.getAnimations().forEach((move) => move.finish()),
       near: setNear,
       rest: () => {
         setLanded(true)
@@ -1043,6 +1049,8 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       // (All but clear, and there for the glass: about what the page is under the dark. It takes its tone from the colour it stands on.)
       className={`group/stage absolute inset-0 overflow-hidden bg-neutral-700/1 text-white dark:bg-neutral-950/1 ${quiet ? 'cursor-none' : ''}`}
     >
+      {/* (Nothing to be seen. UI SDK takes the dialog away once whatever moves in it is done, and does not know of the flight, which is the engine's: this goes on until that is at rest, and is then ended.) kit-ok: two seconds are the most a slow machine is given. */}
+      <span ref={wait} aria-hidden className="pointer-events-none absolute size-0 transition-opacity duration-2000 group-data-[ending-style]/lightbox:opacity-0 motion-reduce:transition-none" />
       {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. */}
       <div ref={shade} data-glass-skip="" className="absolute inset-0 bg-[rgb(0_0_0/calc(var(--glass-lightbox-dim)*var(--glass-lightbox-left,1)))] backdrop-blur-xl transition-opacity duration-300 ease-out group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0" />
       <div ref={track} className={`absolute inset-0 touch-none motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:group-data-[ending-style]/lightbox:opacity-0 motion-reduce:group-data-[starting-style]/lightbox:opacity-0 ${near && !quiet ? 'cursor-grab in-data-[held]:cursor-grabbing' : ''}`}>

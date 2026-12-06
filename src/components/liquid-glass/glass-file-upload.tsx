@@ -41,6 +41,7 @@ import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
 import { CORNER_DISC, EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassTooltip, GlassTooltipContent, GlassTooltipTrigger } from './glass-tooltip'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createFileInputController } from '@ui-sdk/react/file-input'
@@ -347,6 +348,8 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
     ;(next ?? controlOf(row))?.focus()
   }, [gone])
 
+  /** The words of a failure, cut or not. */
+  const fits = useRef<HTMLSpanElement>(null)
   if (!there) return null
   const size = formatFileSize(file.size, words.locale)
   const reach = current ? 0 : -1
@@ -384,9 +387,15 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 </span>
               )}
               {state === 'failed' && (
-                <span data-glass-in="" dir="auto" className={`truncate ${TONE.red.text}`} title={job?.message}>
-                  {job?.message ?? words.failedLabel}
-                </span>
+                // (Whole in a tooltip, where the row has no room for it. The words are on the page: a screen reader hears them there.)
+                <GlassTooltip toggleable delay={200} onOpenChange={(open, details) => open && fits.current && fits.current.scrollWidth <= fits.current.clientWidth && details.cancel()}>
+                  <GlassTooltipTrigger asChild>
+                    <span ref={fits} data-glass-in="" dir="auto" className={`truncate ${TONE.red.text}`}>
+                      {job?.message ?? words.failedLabel}
+                    </span>
+                  </GlassTooltipTrigger>
+                  <GlassTooltipContent aria-hidden>{job?.message ?? words.failedLabel}</GlassTooltipContent>
+                </GlassTooltip>
               )}
             </div>
           </div>
