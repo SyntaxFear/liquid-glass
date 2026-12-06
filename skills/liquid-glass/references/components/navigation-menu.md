@@ -180,7 +180,7 @@ const beds = [['Ferns', '#166534'], ['Magnolias', '#be185d'], ['Irises', '#4338c
 export default function Demo() {
   const [at, setAt] = useState('Map')
   const go = (name: string) => ({ href: '#garden', current: name === at, onClick: (event: React.MouseEvent) => (event.preventDefault(), setAt(name)) })
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-[28rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">

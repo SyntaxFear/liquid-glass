@@ -23,7 +23,7 @@ const sections = [
 export default function Demo() {
   const [at, setAt] = useState('Trips')
   const { line, cards } = sections.find(({ name }) => name === at)!
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-[26rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
@@ -127,7 +127,7 @@ const rooms = [
 // they come in a sheet from the top of the screen. Every bar does this on a phone.
 export default function Demo() {
   const [at, setAt] = useState('Today')
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="w-full max-w-[22.5rem] overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-[22rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The app">
@@ -184,7 +184,7 @@ const text = [
 // scroll up a little, anywhere, and it is back. Tab into it brings it back too.
 export default function Demo() {
   const [at, setAt] = useState(issues[0])
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The article">

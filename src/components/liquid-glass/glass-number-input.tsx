@@ -171,7 +171,7 @@ export function GlassNumberInput({
         render={({ disabled: spent, ...props }, state) => {
           const off = turnedOff || (spent && !state.atBound)
           if (split) return <GlassInputGroupButton {...props} disabled={off} className="px-0" />
-          // kit-ok: half of one soft capsule, which no button of the kit is; its fill and its press are GlassSoftButton's
+          // Half of one soft capsule, which no button of the kit is; its fill and its press are GlassSoftButton's
           return <button {...props} disabled={off} className={halves[way]} />
         }}
         // (Before UI SDK steps and puts the focus in the field.)
