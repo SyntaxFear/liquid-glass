@@ -1,6 +1,6 @@
 @import '@kit/styles.css';
-@source '../../liquid-glass/src/docs/demos';
-@source '../../liquid-glass/src/components/liquid-glass';
+@source '../../src/docs/demos';
+@source '../../src/components/liquid-glass';
 @source './';
 /* Unlayered: the kit puts its own `@layer components` first in the head, which would let Tailwind's reset win over a layered rule. */
 html{scroll-padding-top:64px;color-scheme:light}
