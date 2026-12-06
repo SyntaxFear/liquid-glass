@@ -298,7 +298,7 @@ export function GlassStepper<T extends string>({
             const done = step.done ?? i < passed
             const words = (
               <span className={`flex min-w-0 flex-col ${vertical ? `text-start ${s.level}` : 'max-w-full items-center text-center @max-[480px]:sr-only'}`}>
-                <span id={`${id}-${i}`} className={`max-w-full font-medium text-pretty break-words transition-colors duration-150 ${s.label} ${isCurrent ? INK : `${QUIET} ${open ? 'group-hover/step:text-neutral-900 dark:group-hover/step:text-white in-data-[glass-tone]:group-hover/step:opacity-100' : ''}`}`}>
+                <span id={`${id}-${i}`} className={`max-w-full font-medium text-pretty break-words transition-colors duration-150 ${s.label} ${isCurrent ? INK : `${QUIET} ${open ? 'group-hover/step:text-neutral-900 dark:group-hover/step:text-white in-data-[glass-tone]:group-hover/step:text-inherit!' : ''}`}`}>
                   {step.label}
                 </span>
                 {step.description && <span className={`max-w-full text-pretty break-words ${QUIET} ${s.description}`}>{step.description}</span>}
