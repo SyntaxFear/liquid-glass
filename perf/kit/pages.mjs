@@ -45,6 +45,7 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'data-table', steps: [tap('th button', { text: 'Total' }), ['wait', 700], tap('th button', { text: 'Customer' }), ['wait', 700]] },
   { slug: 'date-range-picker', steps: [tap('button', { text: 'Choose the dates' }), ['wait', 1400], ['key', 'Escape']] },
   { slug: 'date-picker', steps: [tap('button', { text: 'Choose a date' }), ['wait', 1400], ['key', 'Escape']] },
   { slug: 'calendar', steps: [tap('button', { text: 'Next' }), ['wait', 700], tap('td[data-slot=calendar-day]:not([data-outside])')] },
