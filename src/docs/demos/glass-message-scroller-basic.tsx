@@ -48,7 +48,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       {/* kit-ok: a page, with a button of glass over it: flat, and no panel (grey, or their white bubbles would be lines alone) */}
-      <GlassMessageScroller aria-label="Trip to Svaneti" onReachStart={from ? load : undefined} className="h-96 rounded-[20px] border border-black/10 bg-neutral-100 dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassMessageScroller aria-label="Trip to Svaneti" onReachStart={from ? load : undefined} className="h-96 sm:h-91 rounded-[20px] border border-black/10 bg-neutral-100 dark:border-white/12 dark:bg-[#1c1d20]">
         {messages.map(({ id, day, ...message }, i) => (
           <Fragment key={id}>
             {day !== messages[i - 1]?.day && <GlassMarker sticky>{day}</GlassMarker>}
