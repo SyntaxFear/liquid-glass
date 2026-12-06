@@ -103,7 +103,7 @@ const STAR = (
 )
 
 export function GlassRating({
-  value: given,
+  value: givenValue,
   defaultValue = null,
   onValueChange,
   max = 5,
@@ -121,6 +121,8 @@ export function GlassRating({
   'aria-label': label,
   ...rest
 }: GlassRatingProps) {
+  // (The average of nothing, 0 / 0, is no score.)
+  const given = Number.isNaN(givenValue) ? null : givenValue
   // (UI SDK keeps the score itself where it is not yours; this follows it, for the figures.)
   const [score, setScore] = useValue(given, defaultValue, onValueChange)
   // The score that was just taken away: the pointer is still on it, and the row is to show that it is gone.
@@ -132,17 +134,19 @@ export function GlassRating({
   const gap = readOnly ? s.read : s.press
   const wide = s.star + gap
 
-  const choose = (next: number | null) => {
-    setCleared(next === null ? score : null)
+  const choose = (next: number | null, { reason }: { reason: string }) => {
+    // (A form's reset is no change that somebody made: nothing plays, and the field is not checked for it.)
+    const back = ['imperative', 'reset', 'restore'].includes(reason)
+    setCleared(next === null && !back ? score : null)
     setScore(next)
     // (UI SDK tells the form through the radio of the score it has at that moment: where that is none, this does.)
-    if ((given === undefined ? next : given) === null) {
+    if (!back && (given === undefined ? next : given) === null) {
       const input = row.current?.querySelector('input')
       tellForm(input, 'input', 'change')
     }
     for (const animation of running.current) animation.cancel()
     running.current = []
-    if (next === null || !row.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (back || next === null || !row.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const last = Math.ceil(next)
     // (The empty star swells under the full one: a half is one star.)
     for (const star of row.current.querySelectorAll<HTMLElement>(`[data-star="${last}"]`)) {
