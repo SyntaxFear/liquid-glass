@@ -96,9 +96,9 @@ const CHOSEN =
   'data-[selected]:font-semibold data-[selected]:bg-current/10 in-data-slides:data-[selected]:bg-transparent data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none'
 
 /** The spring's own steps, and how far past its place the highlight may go (px): over a long way a share of the way would be rows. */
-const STEPS = SPRING.slice(7, -1).split(',').map(Number)
-const PAST = 4
-const PEAK = Math.max(...STEPS) - 1
+export const STEPS = SPRING.slice(7, -1).split(',').map(Number)
+export const PAST = 4
+export const PEAK = Math.max(...STEPS) - 1
 
 /** The highlight under the one chosen row: it slides when another is chosen, and is simply there when the list itself changes. */
 function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<HTMLElement | null>) {
