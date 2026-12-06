@@ -159,7 +159,7 @@ export function GlassSplitButton<V extends string = string>({
         {more && (
           <GlassDropdownMenuTrigger asChild disabled={busy || disabled}>
             <GlassButtonGroupItem aria-label={menuLabel} className={s.more}>
-              <Glyph name="chevron-down" />
+              <Glyph name="chevron-down" className={`${size === 'sm' ? 'size-3.5!' : 'size-4!'} opacity-60`} />
             </GlassButtonGroupItem>
           </GlassDropdownMenuTrigger>
         )}
