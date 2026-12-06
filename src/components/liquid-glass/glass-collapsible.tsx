@@ -29,7 +29,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react
 import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { GlassStyles, GlassSwap, followGlass } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, SLIDE, still, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, SLIDE, TURNS, still, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible'
@@ -91,7 +91,7 @@ export function GlassCollapsibleTrigger({ children, asChild = false, className =
     >
       {children}
       {/* (Accordion's: it turns over in 200 ms.) */}
-      <Glyph name="chevron-down" className="ms-auto opacity-60 transition-[rotate] duration-200 motion-reduce:transition-none [[data-open]>&]:rotate-180" />
+      <Glyph name="chevron-down" className={`ms-auto opacity-60 ${TURNS} [[data-open]>&]:rotate-180`} />
     </CollapsibleTrigger>
   )
 }

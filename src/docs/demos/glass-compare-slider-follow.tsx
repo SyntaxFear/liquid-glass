@@ -16,7 +16,7 @@ function Page({ dark = false }: { dark?: boolean }) {
     <div className={`flex h-full flex-col gap-5 p-6 sm:p-8 ${ink}`}>
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-lg font-semibold">Tbilisi</p>
+          <p className="text-[17px] leading-6 font-semibold">Tbilisi</p>
           <p className={`text-sm ${quiet}`}>Clear until the evening</p>
         </div>
         <p className="text-4xl font-semibold tabular-nums">19°</p>
