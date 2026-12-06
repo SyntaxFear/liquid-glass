@@ -213,6 +213,8 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 `
 
 type Box = { L: number; T: number; W: number; H: number }
+/** A surface's glass on its way from somewhere else (GlassMenubar's, from menu to menu): where it set off and where it is now, in viewport px. */
+export type GlassTrip = { from: Box; at: Box }
 type Page = {
   canvas: HTMLCanvasElement
   ctx: CanvasRenderingContext2D | null
@@ -324,6 +326,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let pressed = false
   /** The control is a field: it holds still under the pointer, whatever is pressed in it. */
   let isField = false
+  /** The control is a place on the page and no glass of its own (`bare`): nothing is drawn on it, it holds still, and the surface grows out of its middle, from nothing. */
+  let isBare = false
+  /** The surface's glass is not on its own box yet: it comes there from another surface's (`setTrip`). */
+  let trip: GlassTrip | null = null
   /** A field's own corners, where they are tighter than round ends (a field of several lines); null = round. */
   let corner: number | null = null
   /** Its text runs right to left: its end is on the left. */
@@ -348,6 +354,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
    */
   let byKey = false
   let wasOpen = false
+  /** Asked from outside: whatever it is doing is done on the next frame (`atOnce`). */
+  let hurry = false
   /** The swell that greets the popup's return: seconds of it left, and whether the popup was shut a frame ago. */
   let settle = 0
   let wasShut = true
@@ -545,7 +553,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // (Not after a soft close, which lands slowing down and ends still.)
     if (shut && !wasShut) {
       // A menu its control grew into takes it the same way, the moment the glass is a button again.
-      if (!(morphs && MORPH.closeSoft > 0.5)) settle = SETTLE
+      if (!(morphs && MORPH.closeSoft > 0.5) && !isBare) settle = SETTLE
       // A morphing control lights up with that swell. A press still lit is topped up, never added to.
       // (Not after a soft close, which ends without a light.)
       if (morphs && MORPH.closeSoft <= 0.5 && glow.x < SETTLE_GLOW) light(undefined, undefined, SETTLE_GLOW - Math.max(glow.x, 0), false, false)
@@ -559,7 +567,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const hov = (hovered || greeting) && shut ? 1 : 0
     // Shut, the control is a button: a pointer that holds it pulls it (PULL in engine.ts), and
     // keeps it pressed outside it too. Open, its glass is the surface's, and stays where it is.
-    if (triggerView) triggerView.pull = shut && !isField
+    if (triggerView) triggerView.pull = shut && !isField && !isBare
     const down = (pressed || triggerView?.held === true) && shut
     const target = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1
     const a = stepSpring(swPress, down ? 1 : 0, SPRINGS.press, dt)
@@ -624,6 +632,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       hx: ((a.width / 2) * sk + grow * swX.x) * stretch.x - 1.5 * hold + 3.2 * rc,
       hy: ((a.height / 2) * sk + grow * swY.x) * stretch.y + hold - 2 * rc,
     }
+    if (isBare) body.hx = body.hy = 0.5
     // A field's droplet, the sums of GlassLayer's: the body pulls back from it on a bridge that
     // thins and breaks. (Here the lens's centre is the body's own, so the body itself moves.)
     let budded: GlassLens['droplet']
@@ -725,13 +734,15 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // `opening: 'grow'`: one shape. The control's outline (as it is right now, swollen under the
     // pointer or not) grows into the surface's box, thrown towards the side the surface lies on.
     let grown: { cx: number; cy: number; hx: number; hy: number; r: number; alongY: boolean; dir: number; list: Box | null } | undefined
-    if (c && grows && content) {
+    /** Where a growing shape goes: the surface's box, or on the way there from another one's. */
+    const to = c && trip ? new DOMRect(trip.at.L, trip.at.T, trip.at.W, trip.at.H) : c
+    if (c && to && grows && content) {
       const p = open.x
       // Which way the surface lies: below or above the control, the shape is thrown down or up.
-      const apartY = c.top >= a.bottom - 0.5 || c.bottom <= a.top + 0.5
-      const apartX = c.left >= a.right - 0.5 || c.right <= a.left + 0.5
-      const offX = Math.abs(c.left + c.width / 2 - body.cx) / Math.max(c.width, 1)
-      const offY = Math.abs(c.top + c.height / 2 - body.cy) / Math.max(c.height, 1)
+      const apartY = to.top >= a.bottom - 0.5 || to.bottom <= a.top + 0.5
+      const apartX = to.left >= a.right - 0.5 || to.right <= a.left + 0.5
+      const offX = Math.abs(to.left + to.width / 2 - body.cx) / Math.max(to.width, 1)
+      const offY = Math.abs(to.top + to.height / 2 - body.cy) / Math.max(to.height, 1)
       const alongY = apartY === apartX ? offY >= offX : apartY
       // One axis: the edge on the surface's side goes by `e` and the size by `s`, so the edge on
       // the control's side is whatever the two leave it (carried along, then back). A surface
@@ -742,8 +753,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         const q = lerp(e, s, w)
         return { half: Math.max(h0 + dh * q, 0.5), mid: c0 + (c1 - c0) * e + w * Math.sign(c1 - c0) * dh * (e - q) }
       }
-      const X = axis(body.cx, body.hx, c.left + c.width / 2, c.width / 2, alongY ? edgeX.x : edgeA.x, alongY ? sizeX.x : sizeA.x)
-      const Y = axis(body.cy, body.hy, c.top + c.height / 2, c.height / 2, alongY ? edgeA.x : edgeX.x, alongY ? sizeA.x : sizeX.x)
+      const X = axis(body.cx, body.hx, to.left + to.width / 2, to.width / 2, alongY ? edgeX.x : edgeA.x, alongY ? sizeX.x : sizeA.x)
+      const Y = axis(body.cy, body.hy, to.top + to.height / 2, to.height / 2, alongY ? edgeA.x : edgeX.x, alongY ? sizeA.x : sizeX.x)
       const hx = X.half
       const hy = Y.half
       const cx = X.mid
@@ -758,7 +769,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       out = smooth(0, 48, 2 * Math.max(hx - body.hx, hy - body.hy))
       // The same shape as a blob of the control's, for what follows the surface: its light and its CSS shadow.
       blob = { x: cx - body.cx, y: cy - body.cy, hx, hy, r, k: 0.05, material: surfaceGlass() }
-      grown = { cx, cy, hx, hy, r, alongY, dir: Math.sign(alongY ? c.top + c.height / 2 - body.cy : c.left + c.width / 2 - body.cx) || 1, list: list && { L: c.left + content.clientLeft + list.offsetLeft, T: c.top + content.clientTop + list.offsetTop, W: list.offsetWidth, H: list.offsetHeight } }
+      grown = { cx, cy, hx, hy, r, alongY, dir: Math.sign(alongY ? to.top + to.height / 2 - body.cy : to.left + to.width / 2 - body.cx) || 1, list: list && { L: c.left + content.clientLeft + list.offsetLeft, T: c.top + content.clientTop + list.offsetTop, W: list.offsetWidth, H: list.offsetHeight } }
     }
     const t = clamp(open.x)
     // The surface turns into the card as the neck lets go, and back before it forms again. A
@@ -806,7 +817,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // label is still there to lie on the glass. Once the label has gone and the glass is the card's,
     // the surface's canvas draws it whole and the control's rests.
     const whole = !!grown && card >= 0.999 && t >= MENU.labelTo
-    const parted = grows ? whole : morphs ? !!blob && card >= 0.999 : card > 0 && !joined
+    // (Out of a bare control the surface's canvas draws it whole from the start.)
+    const parted = grows ? whole || isBare : morphs ? !!blob && card >= 0.999 : card > 0 && !joined
     // What melts into the control takes the surface's glass there, and a droplet that rests beside
     // it would take it too: until the surface has let go, that droplet is drawn by itself.
     const alone = !!budded && !!blob && !parted && budded.k < 0.5 && !!dropView
@@ -838,7 +850,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     set(host, '--glass-sway-sy', s.sway.sy.toFixed(4), '1.0000')
     if (grows) {
       // The control's label goes as the glass leaves it, and is back as the glass lands on it.
-      const away = s.grow ? smooth(MENU.labelFrom, Math.max(MENU.labelTo, MENU.labelFrom + 0.01), s.t) : 0
+      // (A bare control has no glass to leave it: its label stays.)
+      const away = s.grow && !isBare ? smooth(MENU.labelFrom, Math.max(MENU.labelTo, MENU.labelFrom + 0.01), s.t) : 0
       if (host && away > 0 !== 'glassMorphing' in host.dataset) {
         if (away > 0) host.dataset.glassMorphing = ''
         else delete host.dataset.glassMorphing
@@ -853,8 +866,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       const far = clamp((s.t - MENU.contentZoomFrom) / Math.max(1 - MENU.contentZoomFrom, 0.01))
       const z = g && l && out > 0 ? 1 + MENU.contentZoom * (1 - far) ** 1.5 : 1
       const zoomed = Math.abs(z - 1) > 5e-4
-      const rx = g && l && zoomed && !g.alongY ? (g.dir * (z - 1) * l.W) / 2 : 0
-      const ry = g && l && zoomed && g.alongY ? (g.dir * (z - 1) * l.H) / 2 : 0
+      // (On its way from another surface's box, the content rides on it by the corner they share.)
+      const rx = (g && l && zoomed && !g.alongY ? (g.dir * (z - 1) * l.W) / 2 : 0) + (trip && s.c ? (rtl ? trip.at.L + trip.at.W - s.c.right : trip.at.L - s.c.left) : 0)
+      const ry = (g && l && zoomed && g.alongY ? (g.dir * (z - 1) * l.H) / 2 : 0) + (trip && s.c ? trip.at.T - s.c.top : 0)
       set(list, '--glass-zoom', zoomed ? z.toFixed(4) : '', '')
       set(list, '--glass-ride-x', rx ? `${rx.toFixed(2)}px` : '', '')
       set(list, '--glass-ride-y', ry ? `${ry.toFixed(2)}px` : '', '')
@@ -990,7 +1004,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
+          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && !trip && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
           if (carried && aged && !again && !moving) {
@@ -1090,7 +1104,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
 
   const readColours = () => {
     if (!host || !engine) return
-    const s = engine.resolveColor(surfaceColorOf(host.parentElement))
+    // (A bare control may lie in glass, on a fill of its own: what counts is the ground under that glass.)
+    const around = (isBare && host.closest('[data-glass-host]')) || host
+    const s = engine.resolveColor(surfaceColorOf(around.parentElement))
     surface = [s[0], s[1], s[2]]
     let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5
     tint = light ? [1, 1, 1] : [0, 0, 0]
@@ -1113,6 +1129,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 0.5
       }
     }
+    if (isBare) rtl = getComputedStyle(host).direction === 'rtl'
     if (isField) {
       const style = getComputedStyle(host)
       const own = parseFloat(style.borderTopLeftRadius) || 0
@@ -1131,7 +1148,23 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
-  const setTrigger = (canvas: HTMLCanvasElement | null, field = false, dropCanvas: HTMLCanvasElement | null = null) => {
+  /** What last pressed anything on the page: a key or a pointer (see `byKey`). */
+  const watchKeys = () => {
+    const onKey = () => {
+      byKey = true
+    }
+    const onPointer = () => {
+      byKey = false
+    }
+    addEventListener('keydown', onKey, { capture: true })
+    addEventListener('pointerdown', onPointer, { capture: true })
+    return () => {
+      removeEventListener('keydown', onKey, { capture: true })
+      removeEventListener('pointerdown', onPointer, { capture: true })
+    }
+  }
+
+  const setTrigger = (canvas: HTMLCanvasElement | null, field = false, dropCanvas: HTMLCanvasElement | null = null, bare = false) => {
     const el = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     engine = getGlassEngine()
@@ -1139,6 +1172,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const e = engine
     host = el
     isField = field
+    isBare = bare
     el.dataset.glassAnchor = ''
     if (tempo) el.dataset.glassTempo = tempo
     const page = newPage()
@@ -1358,17 +1392,18 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       canvas,
       ctx,
       dirty: true,
-      visible: false,
+      visible: bare,
       // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`).
       choices: grows,
       // Shut, the control is a button, pulled after the pointer that holds it (see stepSwell).
-      pull: !field,
+      pull: !field && !bare,
       grow: 1,
       // The one place the springs advance; the popup's view reports the same answer.
       step: (dt, still) => {
         // Turned by a key: this one frame takes the still path, which puts everything where it ends.
         const now = isOpen()
-        const snap = still || (now !== wasOpen && byKey)
+        const snap = still || hurry || (now !== wasOpen && byKey)
+        hurry = false
         wasOpen = now
         // The popup first: the control's swell reads where it has got to.
         const morphing = advance(dt, snap)
@@ -1380,7 +1415,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         const s = shape()
         if (!s) return null
         carry(s)
-        if (s.onPanel || (s.grow && s.parted && panelDrawn)) return null
+        if (bare || s.onPanel || (s.grow && s.parted && panelDrawn)) return null
         const { a } = s
         // A morphing control is thrown up when its surface comes back (or goes out, thrown the other way): its canvas leaves room for the furthest that throw can go.
         const thrownUp = morphs ? Math.ceil((Math.abs(MORPH.throw) * MORPH.kick) / (Math.sqrt(Math.max(MORPH.weight, 0.1)) * Math.max(MORPH.swingSpeed, 1))) : 0
@@ -1439,7 +1474,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     triggerView = view
     const off = () => el.matches(":disabled, [aria-disabled='true']")
     const onDown = (ev: PointerEvent) => {
-      if (field || off() || ev.button > 0 || HANDED_ON.has(ev)) return
+      if (field || bare || off() || ev.button > 0 || HANDED_ON.has(ev)) return
       pressed = true
       light(ev.clientX, ev.clientY)
       dirty()
@@ -1502,7 +1537,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       dirty()
     }
     const onEnter = (ev: PointerEvent) => {
-      if (field || ev.pointerType !== 'mouse' || off()) return
+      if (field || bare || ev.pointerType !== 'mouse' || off()) return
       hovered = true
       dirty()
     }
@@ -1510,16 +1545,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       pressed = hovered = false
       dirty()
     }
-    // What last pressed anything on the page: a key or a pointer (see `byKey`).
-    const onKey = () => {
-      byKey = true
-    }
-    const onPointer = () => {
-      byKey = false
-    }
-    addEventListener('keydown', onKey, { capture: true })
-    addEventListener('pointerdown', onPointer, { capture: true })
-    el.addEventListener('pointerdown', onGate, { capture: true })
+    const unwatch = watchKeys()
+    // (A bare control is no button under the pointer: what it opens, it opens on the press.)
+    if (!bare) el.addEventListener('pointerdown', onGate, { capture: true })
     addEventListener('pointerup', onRelease, { capture: true })
     addEventListener('pointercancel', onRelease, { capture: true })
     el.addEventListener('pointerdown', onDown)
@@ -1581,8 +1609,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     return () => {
       if (dropView) e.remove(dropView)
       dropView = null
-      removeEventListener('keydown', onKey, { capture: true })
-      removeEventListener('pointerdown', onPointer, { capture: true })
+      unwatch()
       el.removeEventListener('pointerdown', onGate, { capture: true })
       removeEventListener('pointerup', onRelease, { capture: true })
       removeEventListener('pointercancel', onRelease, { capture: true })
@@ -1640,14 +1667,18 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         const s = shape()
         if (!s?.c || (s.t < 0.004 && !isOpen())) {
           panelDrawn = false
+          // (Gone at once, it leaves no shadow behind for the frame it is still there.)
+          if (cardShadow && isBare) write(cardShadow, 'opacity', '0')
           return null
         }
         const { a, c } = s
-        const L = Math.floor(Math.min(a.left, c.left) - PAD)
+        // (On its way from another surface's box the canvas has room for both, and one picture of the page does for the whole of it.)
+        const { L: fromL, T: fromT, W: fromW, H: fromH } = trip?.from ?? { L: c.left, T: c.top, W: 0, H: 0 }
+        const L = Math.floor(Math.min(a.left, c.left, fromL) - PAD)
         // A morphing surface is carried MORPH.drop px off its place on the way out: its canvas leaves room for that.
         const carried = morphs ? way * MORPH.drop : 0
-        const T = Math.floor(Math.min(a.top, c.top) - PAD - Math.max(carried, 0))
-        const box = { L, T, W: Math.ceil(Math.max(a.right, c.right) + PAD - L), H: Math.ceil(Math.max(a.bottom, c.bottom) + PAD_BOTTOM + Math.max(-carried, 0) - T) }
+        const T = Math.floor(Math.min(a.top, c.top, fromT) - PAD - Math.max(carried, 0))
+        const box = { L, T, W: Math.ceil(Math.max(a.right, c.right, fromL + fromW) + PAD - L), H: Math.ceil(Math.max(a.bottom, c.bottom, fromT + fromH) + PAD_BOTTOM + Math.max(-carried, 0) - T) }
         // Everything but the trigger's box, which its own canvas draws beneath the label.
         const x0 = s.seam.left - L
         const y0 = s.seam.top - T
@@ -1791,7 +1822,27 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     droplet = next
     dirty()
   }
-  return { setTrigger, setPanel, setTempo, setSurface, setDroplet }
+  /** The surface comes again from the start, though it is out: it has been asked for somewhere else (GlassContextMenu). */
+  const again = () => {
+    trip = null
+    open.x = open.v = out = 0
+    for (const sp of shapeSprings) sp.x = sp.v = 0
+    wasOpen = false
+    dirty()
+  }
+  /** What it is doing is done now, and its next turn, out or in, has no motion, as a key's has none: another surface takes its place, or it takes another's. */
+  const atOnce = () => {
+    byKey = hurry = true
+    dirty()
+  }
+  /** Where its glass is while it comes from another surface's box, frame by frame; null: on its own. */
+  const setTrip = (next: GlassTrip | null) => {
+    trip = next
+    if (triggerView) triggerView.repaint = true
+    if (panelView) panelView.repaint = true
+    engine?.wake()
+  }
+  return { setTrigger, setPanel, setTempo, setSurface, setDroplet, watchKeys, again, atOnce, setTrip }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>
@@ -1848,13 +1899,13 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   )
 }
 
-/** The anchor's share of the glass: the first child of the control that opens the popup. `field`: that control is a field (GlassInputGroup), which holds still under the pointer as every field does: no swell, no pull. Default `false`, a button. `droplet`: the field's clear button, out of its end (`apart`) or melted into it (`merged`), as GlassLayer's. Default `none`. */
-export function GlassPopupAnchor({ popup, field = false, droplet = 'none' }: { popup: GlassPopup; field?: boolean; droplet?: GlassDroplet }) {
+/** The anchor's share of the glass: the first child of the control that opens the popup. `field`: that control is a field (GlassInputGroup), which holds still under the pointer as every field does: no swell, no pull. Default `false`, a button. `droplet`: the field's clear button, out of its end (`apart`) or melted into it (`merged`), as GlassLayer's. Default `none`. `bare` (with `opening: 'grow'`): the control is a place and no glass of its own (the point of the page a context menu is asked for at): nothing is drawn on it and its label stays, and the surface grows out of its middle, from nothing. Its height still says how deep the glass's edge is. Default `false`. */
+export function GlassPopupAnchor({ popup, field = false, droplet = 'none', bare = false }: { popup: GlassPopup; field?: boolean; droplet?: GlassDroplet; bare?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dropRef = useRef<HTMLCanvasElement>(null)
   const drops = droplet !== 'none'
   useEffect(() => popup.setDroplet(droplet), [popup, droplet])
-  useEffect(() => popup.setTrigger(canvasRef.current, field, dropRef.current), [popup, field, drops])
+  useEffect(() => popup.setTrigger(canvasRef.current, field, dropRef.current, bare), [popup, field, drops, bare])
   return (
     <>
       <GlassStyles />
