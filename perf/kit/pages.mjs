@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'menubar', steps: [tap('[role=menuitem]'), ['wait', 1200], tap('[role=menuitem]', { text: 'View' }), ['wait', 900]] },
+  { slug: 'command', steps: [tap('input[role=combobox]'), ['type', 'ex'], ['wait', 600], ['key', 'Escape'], ['wait', 600]] },
   { slug: 'chart', steps: [['drag', { sel: '[role=slider]' }, [0.15, 0.5], [0.92, 0.5], 24, 22]] },
   { slug: 'image-cropper', steps: [['drag', { sel: '[data-slot=image-cropper-viewport]' }, [0.5, 0.4], [0.9, 0.5], 24, 16], ['wait', 900], tap('button[aria-label="Rotate"]'), ['wait', 1300], tap('button[aria-label="Flip"]')], after: 1500 },
   { slug: 'file-upload', steps: [['wait', 3200], tap('button', { text: 'Retry' }), ['wait', 900], tap('button', { text: 'Cancel Budget' })], after: 1500 },
