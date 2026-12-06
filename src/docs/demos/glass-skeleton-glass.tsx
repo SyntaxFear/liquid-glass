@@ -19,11 +19,11 @@ export default function Demo() {
     return () => timers.forEach(clearTimeout)
   }, [])
   return (
-    <div className="relative grid w-full max-w-md place-items-center overflow-hidden rounded-3xl bg-[#2f7d5b] px-4 py-12">
+    <div className="relative grid w-full max-w-md place-items-center overflow-hidden rounded-3xl bg-[#174833] px-4 py-12">
       <div aria-hidden className="absolute inset-0">
         <span className="absolute -top-8 -left-8 size-44 rounded-full bg-[#ffd60a]" />
-        <span className="absolute -right-6 bottom-6 size-52 rounded-full bg-[#0a84ff]" />
-        <span className="absolute bottom-0 left-16 h-14 w-40 rounded-t-full bg-[#f2f0e6]" />
+        <span className="absolute -right-6 bottom-6 size-52 rounded-full bg-[#0a5fd6]" />
+        <span className="absolute -bottom-4 left-16 h-14 w-40 rounded-t-full bg-[#f2f0e6]" />
       </div>
       <GlassCard className="w-full max-w-72 p-4">
         <GlassSkeleton shape="block" label="Loading the map" className="h-28 rounded-[12px]" />
