@@ -300,11 +300,11 @@ function Under({ weeks, mode }: { weeks: CalendarGridState['weeks']; mode: Calen
 // ── The days ────────────────────────────────────────────────────────────────
 
 const DAY =
-  'group/day relative flex size-(--day) shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-sm font-medium tabular-nums select-none transition-[background-color] duration-150 hover:bg-current/10 focus-visible:z-10 data-[outside]:opacity-60 data-[selected]:opacity-100 data-[selected]:hover:bg-transparent data-[today]:font-semibold data-[today]:text-blue-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40! data-[disabled]:hover:bg-transparent data-[unavailable]:line-through dark:data-[today]:text-blue-400 [[data-glass-tone=light]_&[data-today]]:text-blue-700 [[data-glass-tone=dark]_&[data-today]]:text-blue-400'
+  'group/day relative flex size-(--day) shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-sm font-medium tabular-nums select-none transition-[background-color,scale] duration-150 hover:bg-current/10 motion-safe:not-data-[disabled]:active:scale-[0.97] focus-visible:z-10 data-[outside]:opacity-60 data-[selected]:opacity-100 data-[selected]:hover:bg-transparent data-[today]:font-semibold data-[today]:text-blue-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40! data-[disabled]:hover:bg-transparent data-[unavailable]:line-through dark:data-[today]:text-blue-400 [[data-glass-tone=light]_&[data-today]]:text-blue-700 [[data-glass-tone=dark]_&[data-today]]:text-blue-400'
 /** White once the disc has come; ink again at once, with the disc still leaving. */
 const ON_DISC = {
-  one: 'data-[selected]:text-white! data-[selected]:[transition:color_.1s_.1s] motion-reduce:transition-none!',
-  range: 'data-[range-start]:text-white! data-[range-start]:[transition:color_.1s_.1s] data-[range-end]:text-white! data-[range-end]:[transition:color_.1s_.1s] motion-reduce:transition-none!',
+  one: 'data-[selected]:text-white! data-[selected]:[transition:color_.1s_.1s,scale_.15s] motion-reduce:transition-none!',
+  range: 'data-[range-start]:text-white! data-[range-start]:[transition:color_.1s_.1s,scale_.15s] data-[range-end]:text-white! data-[range-end]:[transition:color_.1s_.1s,scale_.15s] motion-reduce:transition-none!',
 }
 const DOT = 'size-1 rounded-full'
 /** On the disc a dot is as white as the number over it. */
@@ -444,7 +444,7 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
                 tabIndex={n === on ? 0 : -1}
                 data-glass-pick=""
                 onClick={() => off || onTake(n)}
-                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none transition-[background-color] duration-150 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${FOCUS}`}
+                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none transition-[background-color,color,scale] duration-150 motion-safe:not-aria-disabled:active:scale-[0.97] aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${FOCUS}`}
               >
                 {text(n, 'short')}
               </button>

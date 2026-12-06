@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
+import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 
@@ -102,8 +102,9 @@ export type GlassDatePickerProps = {
 /**
  * The parts of a date or a time, as UI SDK's Date Input and Time Input hand them to their children. Each
  * is a field as wide as its digits, so nothing moves while it is typed. Empty, the parts of a date say what
- * goes in them, in the letters of the language, small enough to stand in the same room. (The field itself
- * lies over that room and asks for none: Firefox would give it the width of its `size`, twice as much.)
+ * goes in them, in the letters of the language, at 12 px or three quarters of the digits, and are as wide as
+ * those letters, or the room between them would not be even. (The field itself lies over that room and
+ * asks for none: Firefox would give it the width of its `size`, twice as much.)
  */
 export function DateSegments({ segments, locale, time = false }: { segments: DateInputSegmentData[]; locale: string; time?: boolean }) {
   const { fields, placeholder } = datePattern(locale)
@@ -117,16 +118,19 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
     const cell = 'rounded-md px-(--glass-date-gap,2px) text-center [grid-area:1/1]'
     return (
       <span key={segment.key} className="relative inline-grid shrink-0">
-        <span aria-hidden className={`invisible whitespace-pre ${cell}`}>
+        {/* (Empty, it still says how tall the part is.) */}
+        <span aria-hidden className={`invisible whitespace-pre ${cell} ${hint && segment.empty ? 'w-0 overflow-hidden px-0!' : ''}`}>
           {segment.type === 'dayPeriod' ? segment.text || '––' : segment.type === 'year' ? '0000' : '00'}
         </span>
-        <span aria-hidden className={`invisible text-[0.75em] whitespace-pre ${cell}`}>
-          {hint}
-        </span>
+        {segment.empty && (
+          <span aria-hidden className={`invisible text-[max(0.75em,12px)] whitespace-pre ${cell}`}>
+            {hint}
+          </span>
+        )}
         <Segment
           segment={segment}
           render={(props) => <input {...props} placeholder={hint ?? props.placeholder} />}
-          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[0.75em]' : ''} placeholder:text-current/60 ${cell}`}
+          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:text-current/60 ${cell}`}
         />
       </span>
     )
@@ -204,7 +208,7 @@ export function useReset(root: RefObject<HTMLElement | null>, back: (() => void)
   }, [root])
 }
 /** The turn a part of it arrives in. */
-export const turn = (i: number) => ({ 'data-glass-item': '', style: { '--glass-i': i } as CSSProperties })
+export const turn = (i: number) => ({ 'data-glass-part': '', style: { '--glass-i': i } as CSSProperties })
 
 // ── The whole ───────────────────────────────────────────────────────────────
 
@@ -345,7 +349,7 @@ export function GlassDatePicker({
           <div {...turn(2)} className="flex flex-col gap-2 pt-2">
             {withTime && (
               // (A field of its own: the one around the picker is the date's.)
-              <Field className="flex h-10 items-center justify-between rounded-full bg-current/5 ps-4 pe-3 text-[16px] sm:text-sm">
+              <Field className={`${FIELD_BOX} justify-between text-[16px] sm:text-sm`}>
                 <FieldLabel className="font-medium">{timeLabel}</FieldLabel>
                 <TimeInput
                   value={time}
