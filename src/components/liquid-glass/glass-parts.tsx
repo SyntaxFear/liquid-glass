@@ -89,7 +89,7 @@ export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_
  * is a colour of yours for a `bare` table.
  */
 export const FROST_STUCK =
-  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px] backdrop-saturate-150'
+  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px]'
 
 /** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
 export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
