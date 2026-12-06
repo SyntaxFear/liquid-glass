@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Dialog, DialogContent, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
 
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
@@ -98,6 +98,8 @@ export type GlassLightboxImageProps = {
   children?: ReactNode
   /** On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default). */
   className?: string
+  /** The button. */
+  ref?: Ref<HTMLButtonElement>
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
 
 export type GlassLightboxActionProps = {
@@ -1181,12 +1183,21 @@ export function GlassLightbox({
 }
 
 /** A picture on the page: a button that opens it. */
-export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height, video, children, className = '', onClick, ...rest }: GlassLightboxImageProps) {
+export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height, video, children, className = '', onClick, ref, ...rest }: GlassLightboxImageProps) {
   const context = useContext(ShelfContext)
   if (!context) throw new Error('GlassLightboxImage must be used inside <GlassLightbox>.')
   const { shelf, open } = context
   const id = useId()
   const button = useRef<HTMLButtonElement>(null)
+  // (Yours, a tooltip's, beside the one the shelf needs.)
+  const hold = useCallback(
+    (el: HTMLButtonElement | null) => {
+      button.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [ref],
+  )
   useLayoutEffect(() => {
     if (button.current) shelf.put({ id, button: button.current, src, alt, thumbnail, caption, width, height, video })
   })
@@ -1195,7 +1206,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
   return (
     // kit-ok: the button is the picture itself, with its own corners.
     <button
-      ref={button}
+      ref={hold}
       type="button"
       aria-haspopup="dialog"
       className={`relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}

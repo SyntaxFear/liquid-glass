@@ -776,10 +776,11 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
                 {captions.tracks.length > 1 && (
                   <GlassMenuGroup>
                     <GlassMenuLabel>{words.captions}</GlassMenuLabel>
-                    <GlassMenuRadioGroup value={String(captions.at)} onValueChange={(next) => captions.choose(Number(next))}>
-                      <GlassMenuRadioItem closeOnSelect value="-1">{words.captionsOff}</GlassMenuRadioItem>
+                    {/* (UI SDK files the rows of a menu by their value: 1 is a speed already.) */}
+                    <GlassMenuRadioGroup value={`captions-${captions.at}`} onValueChange={(next) => captions.choose(Number(String(next).replace('captions-', '')))}>
+                      <GlassMenuRadioItem closeOnSelect value="captions--1">{words.captionsOff}</GlassMenuRadioItem>
                       {captions.tracks.map((track, i) => (
-                        <GlassMenuRadioItem closeOnSelect key={i} value={String(i)}>
+                        <GlassMenuRadioItem closeOnSelect key={i} value={`captions-${i}`}>
                           {track.label || track.language}
                         </GlassMenuRadioItem>
                       ))}
