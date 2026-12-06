@@ -345,9 +345,9 @@ export function GlassEditableText({
             </GlassSoftButton>
           </span>
         )}
-        {/* (Its ground is Input's as it looks on the page, and closed: in a list it lies over the next row.) */}
+        {/* (Its ground is Input's as it looks on the page, and closed: in a list it lies over the next row, whose words begin where its own do.) */}
         {wrong && (
-          <span className="absolute start-0 top-full mt-3 w-max max-w-[min(20rem,calc(100vw-4rem))] text-start text-sm font-normal tracking-normal normal-case">
+          <span className="absolute -start-3.5 top-full mt-3 w-max max-w-[min(20rem,calc(100vw-4rem))] text-start text-sm font-normal tracking-normal normal-case">
             <span role="alert" className="sr-only">
               {wrong.words}
             </span>

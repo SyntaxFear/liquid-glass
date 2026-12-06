@@ -101,12 +101,16 @@ export function createJourney() {
   let stop: (() => void) | null = null
   /** A menu has just been left for another one. */
   let left = false
-  /** Those that were left: each keeps its glass until the next one has its own. (More than one where the pointer runs along the bar faster than a menu gets there.) */
+  /** Those that were left: each stands as it is until the next one has its own glass. (More than one where the pointer runs along the bar faster than a menu gets there.) */
   const leaving = new Set<GlassPopup>()
   const box = (): GlassTrip['at'] => ({ L: sides[0].x, T: sides[1].x, W: sides[2].x, H: sides[3].x })
   const goals = (el: HTMLElement) => {
     const r = el.getBoundingClientRect()
     return [r.left, r.top, r.width, r.height]
+  }
+  const clear = () => {
+    for (const popup of leaving) popup.atOnce()
+    leaving.clear()
   }
   return {
     /** The pointer has left this menu for another: its glass is the next one's from here. */
@@ -117,20 +121,34 @@ export function createJourney() {
       stop = null
       left = true
       leaving.add(popup)
-      // (The other one opens in the same breath, or, refused, not at all.)
-      queueMicrotask(() => (left = false))
+      popup.keep(true)
+      // (The other one opens in the same breath, or, refused, not at all: then this one goes as it always does.)
+      queueMicrotask(() => {
+        if (left) for (const popup of leaving) popup.keep(false)
+        if (left) leaving.clear()
+        left = false
+      })
     },
     /** This one opens: does it take over? */
     enter: (popup: GlassPopup) => {
-      if (left) popup.atOnce()
+      const takes = left
+      left = false
       leaving.delete(popup)
-      return left
+      if (takes) popup.atOnce()
+      return takes
     },
-    /** Its glass is there: those before it go, on the same frame. */
-    ready: () => {
-      for (const popup of leaving) popup.atOnce()
-      leaving.clear()
-    },
+    /** Once its glass is there, those before it go. (Not sooner: a menu that opens for the first time may take several frames to be drawn.) */
+    ready: (popup: GlassPopup) =>
+      popup.whenDrawn(() => {
+        for (const before of leaving) {
+          // (It may have been left itself by now: then it stands until the one after it is there.)
+          if (before === popup) return
+          leaving.delete(before)
+          before.atOnce()
+        }
+      }),
+    /** The menus are shut, and nothing comes after them. */
+    clear,
     /** Its surface is on the page. (`fades`: what is on it fades up as it takes over; GlassNavigationMenu's does more.) */
     arrive: (el: HTMLElement, popup: GlassPopup, taken: boolean, fades = true) => {
       out = el
@@ -255,6 +273,7 @@ function Word({ children, onOpenChange, ...options }: GlassMenubarMenuProps) {
     const goes = !details.canceled && !(details.event instanceof KeyboardEvent)
     if (open) taken.current = goes && journey.enter(popup)
     else if (goes && details.reason === 'submenu-switch') journey.leave(popup)
+    else if (!details.canceled) journey.clear()
   }
   return (
     <Menu onOpenChange={change} {...options}>
@@ -299,8 +318,7 @@ function Arrival({ popup }: { popup: GlassPopup }) {
     const el = ref.current?.parentElement
     if (el) return journey.arrive(el, popup, !!taken?.current)
   }, [journey, popup, taken])
-  // (The surface beside this one takes its glass in an effect of its own, just before.)
-  useEffect(() => journey.ready(), [journey])
+  useEffect(() => journey.ready(popup), [journey, popup])
   return <span ref={ref} hidden />
 }
 

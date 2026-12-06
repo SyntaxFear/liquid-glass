@@ -395,7 +395,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                       {job?.message ?? words.failedLabel}
                     </span>
                   </GlassTooltipTrigger>
-                  <GlassTooltipContent aria-hidden>{job?.message ?? words.failedLabel}</GlassTooltipContent>
+                  <GlassTooltipContent side="bottom" aria-hidden>{job?.message ?? words.failedLabel}</GlassTooltipContent>
                 </GlassTooltip>
               )}
             </div>
