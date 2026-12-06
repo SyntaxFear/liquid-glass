@@ -343,7 +343,7 @@ export function GlassSidebarFooter({ className = '', ...rest }: Box) {
 }
 
 /** The links, a `<nav>` that scrolls when there are more than fit. Name it with `aria-label`. */
-// kit-ok: no GlassScrollArea: the nav is itself what scrolls and what your class is on, and folded, 64 px leave no room for a thumb
+// No GlassScrollArea: the nav is itself what scrolls and what your class is on, and folded, 64 px leave no room for a thumb
 export function GlassSidebarContent({ className = '', 'aria-label': label = 'Main', ...rest }: Box) {
   return <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto overscroll-contain px-3 py-1 [scrollbar-width:thin] in-data-[sidebar-folded]:[scrollbar-width:none] ${className}`} {...rest} />
 }
@@ -423,7 +423,7 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
         {line}
       </div>
     )
-  // kit-ok: a row of the list that folds what is under it, with a row's look, and no button on it
+  // A row of the list that folds what is under it, with a row's look, and no button on it
   return (
     <button
       type="button"
@@ -509,7 +509,7 @@ type RowProps = Record<string, unknown> & { asChild?: boolean; children?: ReactN
 /** One row: your element, a link, or a button. `also`: another part's props for the same element (the tooltip's), whose handlers run too. */
 function Row({ asChild, children, href, disabled, also, more, ...props }: RowProps & { also?: Record<string, unknown>; more?: ReactNode }) {
   const child = asChild ? (Children.only(children) as ReactElement<Partial<RowProps>>) : null
-  // kit-ok: a row of the list, where it goes nowhere: a row's look, and no button on it
+  // A row of the list, where it goes nowhere: a row's look, and no button on it
   const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} />)
   const refs = [child?.props.ref, props.ref, also?.ref as RowProps['ref']]
   const ref = useCallback((el: HTMLElement | null) => {
@@ -669,7 +669,7 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
   return (
     <GlassButton {...props} onClick={(event) => props.onClick(event as MouseEvent<HTMLButtonElement>)} className={`${BUTTON_SQUARE.md} ${className}`}>
       {children ?? (
-        // kit-ok: the kit's glyphs have no sidebar
+        // The kit's glyphs have no sidebar
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
           <path d="M6.5 4.5h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3M9.5 4.5v15" />
         </svg>
@@ -740,7 +740,7 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
   const { sheet } = usePlace()
   const { moved, ...drag } = useDrag(rail)
   if (sheet) return null
-  // kit-ok: an edge that is dragged, and no button to see
+  // An edge that is dragged, and no button to see
   return (
     <button
       ref={rail}
