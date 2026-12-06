@@ -354,6 +354,7 @@ export function GlassPasswordInput({
 
       {strength && (
         <div className={`mt-2.5 flex items-center gap-3 px-4 ${OFF}`}>
+          {/* kit-ok: four steps and a word, not a share of a task (Progress) */}
           <div role="meter" aria-label={strengthLabel} aria-valuemin={0} aria-valuemax={4} aria-valuenow={level} aria-valuetext={word || undefined} className="flex h-1.5 min-w-0 flex-1 gap-0.5 overflow-clip rounded-full">
             {strengthLabels.map((_, i) => (
               <span key={i} className={`flex-1 bg-current/10 ${INK}`}>
@@ -386,11 +387,11 @@ export function GlassPasswordInput({
           {rules.map((rule) => {
             const met = passes(rule, text)
             return (
-              <li key={rule.label} className={`flex items-start gap-2 transition-colors ${EASE} ${met ? INK : wrong ? TONE.red.text : QUIET}`}>
+              <li key={rule.label} className={`flex items-start gap-2 transition-colors duration-150 ${met ? INK : wrong ? TONE.red.text : QUIET}`}>
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0">
-                  <circle cx="12" cy="12" r="8.25" className={`transition-opacity ${EASE} ${met ? 'opacity-0' : 'opacity-60'}`} />
+                  <circle cx="12" cy="12" r="8.25" className={`transition-opacity duration-150 ${met ? 'opacity-0' : 'opacity-60'}`} />
                   {/* kit-ok: Glyph's check, here as a line that is drawn, as GlassChip draws it */}
-                  <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`transition-[stroke-dashoffset,opacity] ${EASE} ${TONE.green.text} ${met ? '[stroke-dashoffset:0]' : 'opacity-0 [stroke-dashoffset:1]'}`} />
+                  <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className={`[transition:stroke-dashoffset_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-reduce:[transition:opacity_.15s_ease-out] ${TONE.green.text} ${met ? '[stroke-dashoffset:0]' : 'opacity-0 [stroke-dashoffset:1]'}`} />
                 </svg>
                 <span>
                   {rule.label}
