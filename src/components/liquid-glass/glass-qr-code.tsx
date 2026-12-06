@@ -89,7 +89,7 @@ function holeOf(qr: GlassQr) {
 const STEP = 30
 /** It swells up to its size as POP does, about the middle of the code. (`transform`, not `scale`: on a shape in an SVG only the first is the same everywhere.) */
 const RIPPLE =
-  'origin-center [transform-box:view-box] [transition:opacity_.2s_ease-out_var(--glass-qr-at),transform_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)_var(--glass-qr-at)] motion-reduce:[transition:opacity_.2s_ease-out] starting:opacity-0 motion-safe:starting:[transform:scale(0.9)] [[data-glass-qr-unseen]>*>&]:opacity-0 [[data-glass-qr-unseen]>*>&]:[transition:none]! motion-safe:[[data-glass-qr-unseen]>*>&]:[transform:scale(0.9)] print:opacity-100! print:[transform:none]!'
+  'origin-center [transform-box:view-box] [transition:opacity_.2s_ease-out_var(--glass-qr-at),transform_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)_var(--glass-qr-at)] motion-reduce:[transition:opacity_.2s_ease-out] starting:opacity-0 motion-safe:starting:[transform:scale(0.92)] [[data-glass-qr-unseen]>*>&]:opacity-0 [[data-glass-qr-unseen]>*>&]:[transition:none]! motion-safe:[[data-glass-qr-unseen]>*>&]:[transform:scale(0.92)] print:opacity-100! print:[transform:none]!'
 
 export function GlassQrCode({
   value,
@@ -170,7 +170,7 @@ export function GlassQrCode({
         {hole > 0 && value && (
           <span
             data-glass-qr-mark=""
-            className="absolute grid aspect-square place-items-center overflow-clip [transition:opacity_.2s_ease-out,scale_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] starting:opacity-0 motion-safe:starting:scale-[0.8] [[data-glass-qr-unseen]>&]:opacity-0 [[data-glass-qr-unseen]>&]:[transition:none]! motion-safe:[[data-glass-qr-unseen]>&]:scale-[0.8] motion-reduce:[transition:opacity_.2s_ease-out] print:scale-100! print:opacity-100! [&>:is(svg,img)]:size-full [&>img]:object-contain"
+            className="absolute grid aspect-square place-items-center overflow-clip [transition:opacity_.2s_ease-out,scale_.6s_linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] starting:opacity-0 motion-safe:starting:scale-[0.92] [[data-glass-qr-unseen]>&]:opacity-0 [[data-glass-qr-unseen]>&]:[transition:none]! motion-safe:[[data-glass-qr-unseen]>&]:scale-[0.92] motion-reduce:[transition:opacity_.2s_ease-out] print:scale-100! print:opacity-100! [&>:is(svg,img)]:size-full [&>img]:object-contain"
             // (Half a square of room between it and the code.)
             style={{ width: `${((hole - 1) / wide) * 100}%`, color: ink }}
           >

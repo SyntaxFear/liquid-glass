@@ -27,7 +27,8 @@ import { useEffect, useLayoutEffect, useRef, type ComponentProps, type PointerEv
 import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
-import { EDGE, Glyph, still, useValue } from './glass-parts'
+import { FROST_PILL } from './glass-marker'
+import { Glyph, INK, still, useValue } from './glass-parts'
 
 export type GlassCompareSliderProps = {
   /** What it was: a picture, or anything that is only looked at. It is on the side where the text starts, or on top. */
@@ -335,7 +336,7 @@ const FILL = 'min-w-0 [&>img]:block [&>img]:size-full [&>img]:object-cover [&>pi
  * picture and over a black one. (By CSS and not a glass host: the cut goes by under it, and the glass's
  * picture of the page would be a frame behind.)
  */
-const WORD = `pointer-events-none absolute z-20 rounded-full border bg-white/75 px-3 text-[13px] leading-[26px] font-medium text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md backdrop-saturate-150 select-none dark:bg-[#2c2d31]/75 dark:text-white ${EDGE}`
+const WORD = `pointer-events-none absolute z-20 px-3 text-[13px] leading-[26px] font-medium select-none ${INK} ${FROST_PILL}`
 
 type Drag = { id: number; by: number; before: number; x: number; y: number; moved: boolean }
 
@@ -519,7 +520,7 @@ export function GlassCompareSlider({
           {/* Before the glass draws, and for good without WebGL2. */}
           <span data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-white/70 bg-black/25 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md" />
           {/* (Left is left, whichever way the text runs.) */}
-          <span dir="ltr" className={`flex items-center justify-between text-white [filter:drop-shadow(0_0_0.75px_rgb(0_0_0/0.8))_drop-shadow(0_0_1.5px_rgb(0_0_0/0.5))] ${vertical ? 'h-[34px] flex-col' : 'w-[34px]'}`}>
+          <span dir="ltr" className={`flex items-center justify-between text-white [filter:drop-shadow(0_0_1px_rgb(0_0_0/1))_drop-shadow(0_0_2px_rgb(0_0_0/0.7))] ${vertical ? 'h-[34px] flex-col' : 'w-[34px]'}`}>
             <Glyph name={vertical ? 'chevron-up' : 'chevron-left'} strokeWidth={3} className="size-3 rtl:scale-x-100!" />
             <Glyph name={vertical ? 'chevron-down' : 'chevron-right'} strokeWidth={3} className="size-3 rtl:scale-x-100!" />
           </span>
