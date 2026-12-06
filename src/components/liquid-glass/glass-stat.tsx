@@ -27,7 +27,7 @@ import { Children, createContext, useContext, useLayoutEffect, useRef, type HTML
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { Glyph, INK, QUIET, QUIET_ON_GLASS, TONE } from './glass-parts'
+import { Glyph, INK, PICKED_RED, QUIET, QUIET_ON_GLASS, TONE } from './glass-parts'
 
 export type GlassStatSize = 'sm' | 'md' | 'lg'
 type Format = Intl.NumberFormatOptions | ((value: number) => string)
@@ -88,7 +88,7 @@ const SIZES: Record<GlassStatSize, { label: string; value: string; note: string 
   lg: { label: 'text-[15px] leading-6', value: 'text-[40px]', note: 'text-sm' },
 }
 /** Good and bad on glass: coloured words would not read over every picture, so there the colour is a disc behind the arrow, deep enough for a white one. */
-const DISC = { green: 'bg-[#168529] text-white', red: 'bg-[#e0202a] text-white', none: 'bg-current/15' }
+const DISC = { green: 'bg-[#168529] text-white', red: PICKED_RED, none: 'bg-current/15' }
 /** How many stand side by side, by the width of the group: about 150 px for each, and more for a long figure, whose column takes it from the others. */
 const COLUMNS = {
   1: '',

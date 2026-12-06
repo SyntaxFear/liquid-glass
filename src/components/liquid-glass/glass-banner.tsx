@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles, GlassSwap } from './glass-layer'
-import { Glyph, PICKED, TONE, isKept, keep, useWritten, type GlassTone } from './glass-parts'
+import { Glyph, isKept, keep, PICKED, PICKED_RED, TONE, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
@@ -83,7 +83,7 @@ const SOLID: Record<GlassTone, string> = {
   blue: PICKED,
   green: 'bg-[#168529] text-white',
   orange: 'bg-[#ff8d28] text-neutral-950 dark:bg-[#ff9230]',
-  red: 'bg-[#e0202a] text-white',
+  red: PICKED_RED,
 }
 /** It pictures this much more of the page above and below itself, and reads from that as the page goes by. */
 const SLACK = { y: 128, fixedWidth: true }
