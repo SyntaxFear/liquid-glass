@@ -175,7 +175,8 @@ export function GlassActionBar({
         >
           <div ref={bar} className="min-h-0">
             <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK}>
-              <GlassButtonGroupText className="tabular-nums">
+              {/* (What the bar is about, and over any colour: not stepped back.) */}
+              <GlassButtonGroupText className="tabular-nums opacity-100!">
                 {figure ? (
                   <span>
                     {before}

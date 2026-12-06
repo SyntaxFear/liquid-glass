@@ -320,7 +320,7 @@ export function GlassStepper<T extends string>({
                     }
                   />
                 )}
-                {/* (Pressed 8 px past its edge too: on a phone a step is its well alone.) */}
+                {/* (Pressed 8 px past its edge too: on a phone a step is its well alone. Standing, it gives way towards its well, which stays over the tube.) */}
                 <Step
                   {...(live && { type: 'button' as const, 'aria-disabled': open ? undefined : true, tabIndex: open ? undefined : -1 })}
                   onClick={open ? () => setCurrent(step.value) : undefined}
@@ -329,7 +329,7 @@ export function GlassStepper<T extends string>({
                   onPointerUp={() => (pressed.current = -1)}
                   onPointerLeave={() => (pressed.current = -1)}
                   onPointerCancel={() => (pressed.current = -1)}
-                  className={`group/step relative flex max-w-full outline-none select-none before:absolute before:-inset-2 transition-[scale] duration-150 ${open ? 'cursor-pointer motion-safe:active:scale-[0.97]' : 'cursor-default'} ${vertical ? 'items-start gap-3' : 'flex-col items-center gap-2'} ${step.disabled ? 'opacity-40' : ''}`}
+                  className={`group/step relative flex max-w-full outline-none select-none before:absolute before:-inset-2 transition-[scale] duration-150 ${open ? 'cursor-pointer motion-safe:active:scale-[0.97]' : 'cursor-default'} ${vertical ? 'origin-left items-start gap-3 rtl:origin-right' : 'flex-col items-center gap-2'} ${step.disabled ? 'opacity-40' : ''}`}
                 >
                   <Well number={i + 1} lit={done || i <= Math.min(index, reached)} done={done} error={!!step.error} pressed={() => pressed.current === i} still={!open} />
                   {words}
