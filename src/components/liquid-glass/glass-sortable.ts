@@ -739,6 +739,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const lift = () => {
       if (!row.isConnected) return stop()
       begin(list, row, 'pointer', from)
+      getGlassEngine()?.dim(event.pointerId)
       if (touch) hush()
     }
     const mine = () => hand?.by === 'pointer'

@@ -85,9 +85,9 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
 
 /** The room beside a group's name: its rows'. */
 const NAME: Record<GlassListboxSize, string> = { sm: 'px-3!', md: '', lg: 'px-4!' }
-/** The ground of a group's name while rows go by under it: a frost from edge to edge of the panel, as light or dark as its glass. */
+/** The ground of a group's name while rows go by under it: a frost from edge to edge of the list, in the colour of the panel's glass. */
 const STUCK =
-  'data-stuck:bg-white/60 data-stuck:backdrop-blur-xl dark:data-stuck:bg-black/40 [[data-glass-tone=light]_&[data-stuck]]:bg-white/60 [[data-glass-tone=dark]_&[data-stuck]]:bg-black/40'
+  'data-stuck:bg-[#f7f7f9]/80 data-stuck:backdrop-blur-[10.25px] dark:data-stuck:bg-[#08090a]/80 [[data-glass-tone=light]_&[data-stuck]]:bg-[#f7f7f9]/80 [[data-glass-tone=dark]_&[data-stuck]]:bg-[#08090a]/80'
 /**
  * A chosen row paints itself where there are several, and those next to each other are one shape. One
  * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
@@ -197,14 +197,15 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     <Listbox<V, boolean>
       ref={list}
       {...({ multiple, activation, ...rest } as ListboxProps<V, boolean>)}
+      // (Its border is the px in which the rim of the glass is seen: nothing of the list goes over it. With 5 px more it is the 6 round every list.)
       // (An arrow key brings a row into sight from under the name of its group.)
-      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] outline-none ${options.length ? 'flex-1 p-1.5' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
+      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
-      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-1.5 top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
+      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
           <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="not-first-of-type:mt-1">
-            <ListboxGroupLabel data-listbox-name="" className={`sticky -top-1.5 z-1 -mx-1.5 px-1.5 transition-[background-color] duration-150 ${STUCK}`}>
+            <ListboxGroupLabel data-listbox-name="" className={`sticky -top-[5px] z-1 -mx-[5px] px-[5px] transition-[background-color] duration-150 ${STUCK}`}>
               <span className={`block ${GROUP_LABEL} ${NAME[size]}`}>{run.group}</span>
             </ListboxGroupLabel>
             {run.options.map(row)}
