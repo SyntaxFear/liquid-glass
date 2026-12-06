@@ -1,7 +1,8 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { PaintBrush01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { PaintBrush01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
 
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 
@@ -29,7 +30,7 @@ export default function Demo() {
           badgeLabel="Verified"
           badge={
             <span className="grid place-items-center bg-[#1e6ef4] text-white">
-              <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2.6} />
+              <Glyph name="check" />
             </span>
           }
         />

@@ -20,7 +20,7 @@ const mail = [
 // is back. It is blue here (`material="tinted"`, and its colour in `buttonClassName`).
 export default function Demo() {
   return (
-    <GlassPanel className="w-full max-w-sm overflow-clip rounded-[28px]">
+    <GlassPanel className="w-full max-w-sm overflow-clip">
       <ul tabIndex={0} aria-label="Inbox" className="h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF]">
         {mail.map(([from, subject, text]) => (
           <li key={from} className="px-5 py-3 text-sm leading-5">

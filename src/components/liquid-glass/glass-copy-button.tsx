@@ -12,7 +12,7 @@
 // inside something that is glass or a panel already; `text`, a word of the sentence that is pressed itself.
 // If the text could not be copied (no permission, a request that failed) the button says that, never
 // Copied. A screen reader hears either, once.
-// The button has room for both words from the start, so nothing beside it moves.
+// The button has room for all it may say from the start, so nothing beside it moves.
 // It writes to the clipboard with the browser's own API, and where that is missing or refused (a page
 // without https) with the old command. A value that is a promise is handed over as one, or Safari
 // would take the press for spent by the time the text is there.
@@ -134,8 +134,8 @@ function Face() {
           <GlassSwap>{labels[said]}</GlassSwap>
         </span>
       </span>
-      {/* (Unseen: the width of what it says before and after.) */}
-      {[labels.idle, labels.copied].map((words, i) => (
+      {/* (Unseen: the width of whatever it may say.) */}
+      {[labels.idle, labels.copied, labels.failed].map((words, i) => (
         <span key={i} aria-hidden className="invisible flex h-0 items-center gap-[inherit]">
           <Glyph name="copy" />
           {words}

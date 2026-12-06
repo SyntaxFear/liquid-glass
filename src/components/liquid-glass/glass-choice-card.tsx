@@ -224,7 +224,7 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     onPointerCancel: (event: PointerEvent<HTMLDivElement>) => (onPointerCancel?.(event), release()),
   }
   const corners = /(^|\s)!?rounded-/.test(className)
-  const look = `isolate flex flex-col text-start cursor-pointer has-[>div>[data-choice-well]:focus-visible]:outline-2 has-[>div>[data-choice-well]:focus-visible]:outline-solid has-[>div>[data-choice-well]:focus-visible]:outline-offset-3 has-[>div>[data-choice-well]:focus-visible]:outline-[#3291FF] has-[>div>[data-choice-well][data-readonly]]:cursor-default has-[>div>[data-choice-well][data-disabled]]:cursor-not-allowed has-[>div>[data-choice-well][data-disabled]]:opacity-40`
+  const look = `isolate flex flex-col text-start cursor-pointer has-[>div>[data-choice-well]:focus-visible]:outline-2 has-[>div>[data-choice-well]:focus-visible]:outline-solid has-[>div>[data-choice-well]:focus-visible]:outline-offset-2 has-[>div>[data-choice-well]:focus-visible]:outline-[#3291FF] has-[>div>[data-choice-well][data-readonly]]:cursor-default has-[>div>[data-choice-well][data-disabled]]:cursor-not-allowed has-[>div>[data-choice-well][data-disabled]]:opacity-40`
   const quiet = glass ? QUIET_ON_GLASS : QUIET
   const inside = (
     <>
