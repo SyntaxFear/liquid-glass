@@ -58,10 +58,11 @@ export function GlassContextMenu(props: GlassContextMenuProps) {
 
 /**
  * The wash on what the menu is about, over everything in it, so it shows on a picture too; and on a
- * touch screen a long press opens the menu and selects no text.
+ * touch screen a long press opens the menu and selects no text. A GlassItem's own wash under the pointer
+ * steps aside for it: there is one, not two.
  */
 const TARGET =
-  'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-current/10 after:opacity-0 after:transition-opacity after:duration-150 data-[open]:after:opacity-100 pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]'
+  'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-current/10 after:opacity-0 after:transition-opacity after:duration-150 data-[open]:after:opacity-100 data-[open]:[&_[data-glass-item-press]]:before:bg-transparent! pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]'
 
 /** What the menu is about: an area, or your own element (`asChild`). Where nothing in it takes the focus, give it a `tabIndex={0}` for the keyboard. */
 export function GlassContextMenuTrigger({ children, asChild = false, className = '', onContextMenu, ...rest }: GlassContextMenuTriggerProps) {

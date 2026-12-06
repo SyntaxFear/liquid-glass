@@ -11,7 +11,7 @@ const place: Place = {
 
 /** The hut under the mountain, in flat shapes. */
 const Picture = () => (
-  <svg aria-hidden viewBox="0 0 256 112" preserveAspectRatio="xMidYMid slice" className="h-28 w-full rounded-[14px]">
+  <svg aria-hidden viewBox="0 0 256 112" preserveAspectRatio="xMidYMid slice" className="h-28 w-full rounded-[10px]">
     <path fill="#bfe0f5" d="M0 0h256v112H0z" />
     <path fill="#8ea6bb" d="M0 92 96 14l44 40 26-22 90 62v18H0z" />
     <path fill="#fff" d="m96 14 30 27-14 5-14-7-15 9-9-16z" />
