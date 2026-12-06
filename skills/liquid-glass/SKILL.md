@@ -431,7 +431,7 @@ General layout craft (hierarchy, responsive structure, right-to-left) is not thi
 
 ### Glass on the controls, one quiet panel under the content
 
-What is touched is glass, and what opens over the page: buttons, fields, a toolbar, tabs, a slider, a menu. What is read is plain: an inspector is a plain element with its own background and border, and `GlassSidebar`, `GlassTable`, `GlassItemGroup`, `GlassTimeline`, `GlassDescriptionList` and the charts are plain as they come. Where one has a `variant="glass"` (`GlassSidebar`, `GlassListbox`, `GlassTreeView`, `GlassStat`, `GlassAlert`), it is for lying over a picture. Inside a surface that is glass, controls are soft fills: `GlassCopyButton variant="soft"`, `GlassNativeSelect variant="soft"`. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
+What is touched is glass, and what opens over the page: buttons, fields, a toolbar, tabs, a slider, a menu. What is read rests on one quiet pane, `GlassPanel`: `GlassSidebar`, `GlassTable`, `GlassItemGroup`, `GlassListbox`, `GlassTreeView`, `GlassDescriptionList` and `GlassCodeBlock` bring it, and an inspector or a list of your own takes it, or a plain background of yours. Where one has a `variant="glass"` (`GlassSidebar`, `GlassListbox`, `GlassTreeView`, `GlassStat`, `GlassAlert`), it is for lying over a picture. Inside a surface that is glass, controls are soft fills: `GlassSoftButton`, `GlassCopyButton variant="soft"`, `GlassNativeSelect variant="soft"`. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
 
 ### Give clear glass something to bend
 
