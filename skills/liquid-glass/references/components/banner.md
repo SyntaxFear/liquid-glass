@@ -24,7 +24,7 @@ const trains = [
 export default function Demo() {
   const [open, setOpen] = useState(true)
   return (
-    // kit-ok: a page
+    // A page
     <div className="w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
         <GlassBanner open={open} onOpenChange={setOpen} dismissible action={<GlassBannerAction>Timetable</GlassBannerAction>}>
@@ -106,7 +106,7 @@ const messages = [
 // belongs to comes forward.
 export default function Demo() {
   return (
-    // kit-ok: a page
+    // A page
     <div className="flex h-72 w-full max-w-xl flex-col overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
       <GlassBanner messages={messages} dismissible />
       <div aria-hidden className="grid flex-1 grid-cols-3 gap-3 p-5">

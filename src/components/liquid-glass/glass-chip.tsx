@@ -141,7 +141,7 @@ export function GlassChip(props: GlassChipProps) {
       className={`group/chip relative inline-flex max-w-full shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
     >
       {Main === 'button' ? (
-        // kit-ok: it fills the capsule, which is the button one sees; the one that takes it away lies beside it.
+        // It fills the capsule, which is the button one sees; the one that takes it away lies beside it.
         <button
           {...rest}
           {...main}
@@ -159,7 +159,7 @@ export function GlassChip(props: GlassChipProps) {
         <span {...(rest as ComponentProps<'span'>)} {...main} />
       )}
       {onRemove && (
-        // kit-ok: 16 px to see and 24 to press, in a chip of 28, which is as tall as the smallest soft button.
+        // 16 px to see and 24 to press, in a chip of 28, which is as tall as the smallest soft button.
         <button
           type="button"
           data-glass-pick=""

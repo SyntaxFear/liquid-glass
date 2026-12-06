@@ -1058,7 +1058,7 @@ export function GlassChart<Row extends object>({
             <div aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
               {layout.lines.map(({ value, text }) => {
                 const at = Math.round(layout.y(value))
-                // kit-ok: with values on both sides of it, nought has to be told from the lines around it
+                // With values on both sides of it, nought has to be told from the lines around it
                 const line = value === 0 && layout.lines.some((one) => one.value < 0) ? 'bg-current/30' : LINE
                 // (Fragments: glass does not look for a line inside an element that has no size.)
                 return horizontal ? (
