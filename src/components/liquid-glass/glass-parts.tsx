@@ -79,6 +79,14 @@ export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet'
  */
 export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=light]_&]:ring-black/8 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:ring-white/8'
 
+/** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
+export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
+export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
+
+/** The disc on the corner of a thing (a cross on a toast, an attachment, a picture): Toast's, in the page's tone. Its place is yours. */
+export const CORNER_DISC =
+  'absolute grid size-5.5 place-items-center rounded-full bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [&_svg]:size-3!'
+
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
 /** One row: 40 px, corners inside the surface's. The state of the pointer or the arrow keys is UI SDK's `data-highlighted`. */
@@ -171,6 +179,8 @@ const GLYPHS = {
   upload: 'M12 16V5m-5 5 5-5 5 5M5 19.5h14',
   file: 'M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10zM13.5 3.5v5h5',
   retry: 'M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 3v4h-4',
+  undo: 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5',
+  rotate: 'M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5',
   more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
   copy: 'M9 11a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.5',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
@@ -188,7 +198,7 @@ export type GlyphName = keyof typeof GLYPHS
 export function Glyph({ name, className = '', strokeWidth }: { name: GlyphName; className?: string; strokeWidth?: number }) {
   // (Dots are strokes of no length: they take a heavier pen. A direction turns with the text's.)
   const dots = name === 'more' || name === 'grip'
-  const turns = /-(left|right)$/.test(name) ? 'rtl:-scale-x-100' : ''
+  const turns = /-(left|right)$|^undo$/.test(name) ? 'rtl:-scale-x-100' : ''
   const size = /(^|\s)!?size-/.test(className) ? '' : 'size-4'
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth ?? (dots ? 3 : name === 'check' ? 2.4 : 2)} strokeLinecap="round" strokeLinejoin="round" className={`${size} shrink-0 ${turns} ${className}`}>
