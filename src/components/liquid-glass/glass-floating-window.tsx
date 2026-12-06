@@ -689,9 +689,9 @@ function Pane({
           className={`absolute flex max-w-none flex-col transition-opacity ${minimized ? 'opacity-0 duration-150' : 'opacity-100 delay-100 duration-200'}`}
         >
           <div className={`relative flex shrink-0 items-center gap-2 pe-2.5 ${docked ? 'h-12 pt-1.5' : 'h-11'}`}>
-            {/* kit-ok: Sheet's grabber, a mark and not a fill. */}
+            {/* Sheet's grabber, a mark and not a fill. */}
             {docked && <span aria-hidden className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-current/25" />}
-            {/* The title bar: what is dragged, and what the keys move. kit-ok: a handle as wide as the window, not a button to be seen. */}
+            {/* The title bar: what is dragged, and what the keys move. A handle as wide as the window, not a button to be seen. */}
             <button
               type="button"
               aria-labelledby={`${id}-move ${id}-title`}
@@ -734,7 +734,7 @@ function Pane({
             <div className={`min-h-full overflow-clip ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
           </div>
         </div>
-        {/* kit-ok: the window's own glass is this pill's body: a fill on it would be a second one. */}
+        {/* The window's own glass is this pill's body: a fill on it would be a second one. */}
         <button
           ref={pill}
           type="button"

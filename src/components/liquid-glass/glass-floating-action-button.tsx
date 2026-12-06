@@ -76,7 +76,7 @@ type Position = NonNullable<GlassFloatingActionButtonProps['position']>
 /** The button (`sm` is GlassButton's `lg`); the size of an action's GlassButton, its height, and how far in it stands to have its icon over the button's. */
 const SIZE = {
   sm: { button: 'min-w-12 px-[14px]!', across: 48, action: 'md', pad: 'px-[11px]!', tall: 40, inset: 'mx-1' },
-  // kit-ok: 56 px, between Button's `lg` and `xl`: it is found without looking, and 64 would hide a whole row of a phone's list.
+  // 56 px, between Button's `lg` and `xl`: it is found without looking, and 64 would hide a whole row of a phone's list.
   md: { button: 'h-14! min-w-14 px-[15px]! text-base! [&_svg]:size-6!', across: 56, action: 'lg', pad: 'px-[14px]!', tall: 48, inset: 'mx-1' },
 } as const
 const EDGE = 'bottom-[max(1rem,env(safe-area-inset-bottom))]'

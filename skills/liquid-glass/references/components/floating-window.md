@@ -29,7 +29,7 @@ export default function Demo() {
   const [size, setSize] = useState(56)
   const [corner, setCorner] = useState(24)
   return (
-    // kit-ok: a page: the canvas the window floats over.
+    // A page: the canvas the window floats over.
     <div className="relative isolate h-[30rem] w-full max-w-2xl overflow-clip rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div aria-hidden className="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-3 p-5">
         <span className="col-span-2 row-span-2 rounded-2xl bg-[#ff6b3d]" />
@@ -45,7 +45,7 @@ export default function Demo() {
       <GlassFloatingWindow inline title="Shape" corner="top-end" width={260}>
         <div className="flex flex-col gap-4">
           <div role="group" aria-label="Colour" className="flex justify-between">
-            {/* kit-ok: a swatch is its own colour, with a check on the one that is taken, as Color Picker's. */}
+            {/* A swatch is its own colour, with a check on the one that is taken, as Color Picker's. */}
             {colours.map(({ name, value }) => (
               <button key={value} type="button" aria-label={name} aria-pressed={value === colour} onClick={() => setColour(value)} className={`grid size-7 cursor-pointer place-items-center rounded-full text-black ${PRESS} ${FOCUS}`} style={{ background: value }}>
                 {value === colour && <Glyph name="check" />}

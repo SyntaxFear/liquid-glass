@@ -811,7 +811,7 @@ function Pull({ edge, sides, place, mark, label, crop, natural, text, view }: (t
       }}
       className={`group/pull absolute grid touch-none place-items-center outline-none ${place}`}
     >
-      {/* kit-ok: a handle over a picture, white as Slider's thumb is, or it is not seen on every one. */}
+      {/* A handle over a picture, white as Slider's thumb is, or it is not seen on every one. */}
       {edge && <span className={`rounded-full bg-white shadow-[0_0_3px_rgb(0_0_0/0.45)] group-focus-visible/pull:outline-2 group-focus-visible/pull:outline-offset-2 group-focus-visible/pull:outline-solid group-focus-visible/pull:outline-[#3291FF] ${mark}`} />}
     </div>
   )

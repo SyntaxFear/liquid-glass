@@ -98,7 +98,7 @@ const GroupContext = createContext<Group>({ size: 'md', disabled: false })
 // What lies in the glass at each size: a button 8 px less tall than the field (GlassSoftButton's of 32 and 40 px,
 // and in the smallest field its 28 px one, 4 px lower), and a hairline half as tall as that.
 const buttons: Record<GlassInputSize, string> = {
-  // kit-ok: 24 px, which the kit's own four sizes do not have: 4 px in on every side, its round end runs along the field's of 32
+  // 24 px, which the kit's own four sizes do not have: 4 px in on every side, its round end runs along the field's of 32
   sm: `${softButton('sm')} h-6! min-w-6`,
   md: `${softButton('md')} min-w-8`,
   lg: `${softButton('lg')} min-w-10`,
@@ -212,7 +212,7 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
     return cloneElement(child, { ...shared, ...spent, className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
   }
   return (
-    // kit-ok: GlassSoftButton's classes and not the part itself, because the room at its ends is yours to replace without a `!`
+    // GlassSoftButton's classes and not the part itself, because the room at its ends is yours to replace without a `!`
     <button type={type} disabled={disabled || off} {...shared}>
       <GlassSwap>{children}</GlassSwap>
     </button>
