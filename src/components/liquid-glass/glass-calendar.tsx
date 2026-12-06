@@ -46,7 +46,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 
 import { clamp } from './engine'
 import { GlassCard } from './glass-card'
-import { usePageLocale, useToday, weekNumber } from './glass-dates'
+import { usePageLocale, useToday, weekNumber, weekdaysOf } from './glass-dates'
 import { FOCUS, Glyph, PICKED, QUIET_ON_GLASS, SOFT, TONE, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 
@@ -185,6 +185,7 @@ function useChoosing(root: RefObject<HTMLElement | null>, on: boolean, tell?: (r
   const [range, setRange] = useState<[string, string] | null>(null)
   const told = useRef(tell)
   told.current = tell
+  const over = useRef(() => {})
   useLayoutEffect(() => {
     const el = root.current
     if (!on || !el) return
@@ -193,15 +194,25 @@ function useChoosing(root: RefObject<HTMLElement | null>, on: boolean, tell?: (r
     const read = () => {
       const days = (what: string) => [...el.querySelectorAll<HTMLElement>(what)].filter((day) => !day.closest('[data-glass-left]')).map((day) => day.dataset.value ?? '')
       const shown = days('[data-preview]')
-      if (shown.length) first ??= shown[0]
+      const [start] = days('[data-preview][data-range-start]')
+      const [end] = days('[data-preview][data-range-end]')
+      // (Where both its ends are one day, it begins there, whatever was begun before.)
+      if (shown.length) first = start && start === end ? start : (first ?? shown[0])
       // None shows it: it is over, unless that day has gone by with its month and nothing else says so.
       else if (first && days(`[data-value="${first}"],[data-selected]`).length) first = null
       const all = first ? [first, ...shown].sort() : []
-      const now: [string, string] | null = all.length ? [all[0], all[all.length - 1]] : null
+      say(all.length ? [all[0], all[all.length - 1]] : null)
+    }
+    const say = (now: [string, string] | null) => {
       if (String(now) === was) return
       was = String(now)
       setRange(now)
       told.current?.(now)
+    }
+    // Escape takes it back also where no day shows it.
+    over.current = () => {
+      first = null
+      say(null)
     }
     const watch = new MutationObserver(read)
     watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-preview', 'data-selected'] })
@@ -220,19 +231,24 @@ function useChoosing(root: RefObject<HTMLElement | null>, on: boolean, tell?: (r
     return () => {
       watch.disconnect()
       for (const type of ['pointermove', 'pointerdown', 'pointerenter'] as const) el.removeEventListener(type, onPoint, { capture: true })
+      over.current = () => {}
       setRange(null)
       told.current?.(null)
     }
   }, [root, on])
-  return range
+  return [range, over] as const
 }
 
 /** Holds the months, and hands what is chosen to what lies under the days. */
 function Choice({ value, range, onChoosing, className, children }: { value: CalendarValue; range: boolean; onChoosing?: (range: [string, string] | null) => void; className: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
-  const choosing = useChoosing(root, range, onChoosing)
+  const [choosing, over] = useChoosing(root, range, onChoosing)
+  // (UI SDK takes the key on a day while a range is half chosen, and says nothing of it.)
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && event.defaultPrevented && (event.target as Element).closest('[data-value]')) over.current()
+  }
   return (
-    <div ref={root} className={className}>
+    <div ref={root} onKeyDown={onKeyDown} className={className}>
       <Chosen.Provider value={choosing ?? value}>{children}</Chosen.Provider>
     </div>
   )
@@ -320,12 +336,13 @@ function Weeks({ grid, mode, locale, marks, weekNumbers, weekLabel }: { grid: Ca
       </CalendarWeekdays>
       <tbody data-glass-weeks="" className="relative flex flex-col gap-1">
         {grid.weeks.map((week) => {
+          const gone = week.every((day) => day.hidden)
           const number = weekNumbers ? weekNumber((week.find((day) => weekday(day.date) === 4) ?? week[0]).date) : 0
           return (
             <tr key={week[0].date} role="row" className="flex">
               {weekNumbers && (
-                <th role="rowheader" scope="row" aria-label={weekLabel(number)} className={`flex w-(--week) items-center p-0 text-xs font-medium tabular-nums ${QUIET_ON_GLASS}`}>
-                  {!week.every((day) => day.hidden) && number}
+                <th role="rowheader" scope="row" aria-hidden={gone || undefined} aria-label={weekLabel(number)} className={`flex w-(--week) items-center p-0 text-xs font-medium tabular-nums ${QUIET_ON_GLASS}`}>
+                  {!gone && number}
                 </th>
               )}
               {week.map((cell) => {
@@ -609,6 +626,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
     <Calendar
       key={known ? 'known' : 'unknown'}
       role="group"
+      weekdayFormat={weekdaysOf(locale)}
       {...rest}
       {...options}
       defaultMonth={rest.defaultMonth ?? monthToOpen(day ?? '2000-01-01', months, rest.min, rest.max)}

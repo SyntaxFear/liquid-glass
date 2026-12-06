@@ -30,8 +30,8 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 
 import { GlassCalendarMonths, monthToOpen } from './glass-calendar'
-import { DatePresets, DateSegments, FOOT, PANE, SEGMENTS, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
-import { usePageLocale } from './glass-dates'
+import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, useReset, type GlassDatePickerProps } from './glass-date-picker'
+import { usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
@@ -134,6 +134,7 @@ export function GlassDateRangePicker({
   ...options
 }: GlassDateRangePickerProps) {
   const id = useId()
+  const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
   const popup = useGlassPopup({ surface, tempo })
   const around = useFieldControl()
@@ -148,7 +149,7 @@ export function GlassDateRangePicker({
   const [typed, setTyped] = useState<Ends>(NONE)
   const [choosing, setChoosing] = useState<GlassDateRange | null>(null)
   const ends: Ends = choosing ? [choosing[0], choosing[1] === choosing[0] ? null : choosing[1]] : (value ?? typed)
-  // (A form that resets writes to both of them at once.)
+  // (Clear writes to both of them at once.)
   const latest = useRef(ends)
   latest.current = ends
   // Two dates and no range: the last one is refused, and its field says so.
@@ -168,6 +169,10 @@ export function GlassDateRangePicker({
     if (value) setValue(null)
     setTyped(both)
   }
+  useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
+    fields.forEach((field, end) => ends[end] || field.clear())
+    change(defaultValue ?? null)
+  })
   const turnOpen = (next: boolean) => {
     // Shut half way, a range that has only begun is forgotten.
     if (!next && choosing) picker.setValue(value)
@@ -178,8 +183,10 @@ export function GlassDateRangePicker({
     <DateInput
       controller={fields[end]}
       value={ends[end]}
-      defaultValue={given === undefined ? (defaultValue?.[end] ?? null) : defaultValue?.[end]}
-      onValueChange={(next) => type(end, next)}
+      onValueChange={(next, details) => {
+        type(end, next)
+        tellOf(root, details)
+      }}
       min={(end === 1 && ends[0]) || min}
       max={max}
       unavailable={end === 1 && refused ? [...([unavailable ?? []].flat() as DateMatcher[]), refused] : unavailable}
@@ -189,6 +196,7 @@ export function GlassDateRangePicker({
       required={required}
       // (Half a range is not submitted: the picker below submits both, or none.)
       name=""
+      form={form}
       id={`${id}-${end}`}
       aria-labelledby={`${id}-${end}-name`}
       onClick={toNearest}
@@ -239,8 +247,12 @@ export function GlassDateRangePicker({
         <DatePickerClear
           data-glass-pick=""
           className={`${FOOT} flex-none!`}
-          // (With no range yet, what was typed goes.)
-          onClick={() => value || fields.forEach((field) => field.clear())}
+          // (With no range yet, what was typed or begun goes.)
+          onClick={() => {
+            if (value) return
+            setChoosing(null)
+            fields.forEach((field) => field.clear())
+          }}
         >
           {clearLabel}
         </DatePickerClear>
@@ -253,10 +265,14 @@ export function GlassDateRangePicker({
   return (
     <DatePicker
       {...options}
+      ref={root}
       mode="range"
       controller={picker}
       value={value}
-      onValueChange={(next) => change(next as GlassDateRange | null)}
+      onValueChange={(next, details) => {
+        change(next as GlassDateRange | null)
+        tellOf(root, details)
+      }}
       open={open}
       onOpenChange={turnOpen}
       min={min}
@@ -274,6 +290,7 @@ export function GlassDateRangePicker({
       endName={endName}
       form={form}
       locale={locale}
+      weekdayFormat={weekdaysOf(locale)}
       today={today}
       fixedWeeks
       className={`max-w-full ${width} ${className}`}
@@ -310,7 +327,7 @@ export function GlassDateRangePicker({
       ) : (
         <DatePickerContent {...PANE} anchor={`[data-date-field="${id}"]`} aria-label={chooseLabel}>
           <GlassPopupSurface popup={popup} />
-          <div data-glass-list="" className="w-min">
+          <div data-glass-list="" className={INSIDE}>
             {parts}
           </div>
         </DatePickerContent>

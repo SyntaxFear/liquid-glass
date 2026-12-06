@@ -166,6 +166,7 @@ export function GlassCombobox<V extends string = string>({
           {(current !== null && list.text === null && list.find(current)?.icon) || start}
           <ComboboxInput
             {...rest}
+            render={list.input.render}
             onKeyDown={(event) => {
               onKeyDown?.(event)
               list.input.onKeyDown(event)

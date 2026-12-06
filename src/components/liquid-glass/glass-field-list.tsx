@@ -27,7 +27,7 @@
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
@@ -70,6 +70,13 @@ function toItems<V extends string>(options: GlassFieldOption<V>[]) {
   }
   return items
 }
+
+/**
+ * The input keeps its own text: UI SDK writes it when it changes. Were it React's too (`value`), a
+ * render that waits as the list opens would come in between a key and React hearing of it, and take
+ * the letter away.
+ */
+const typedInput = ({ value, ...props }: ComponentProps<'input'>) => <input {...props} defaultValue={value} />
 
 /**
  * What a field's list shows, and what is typed. With `load` the options come from it: for what is
@@ -142,9 +149,10 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       },
     },
     input: {
+      render: typedInput,
       // The caret never leaves the field: there, Enter is the press on Retry.
       onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== 'Enter' || status !== 'error' || event.defaultPrevented || event.nativeEvent.isComposing) return
+        if (event.key !== 'Enter' || status !== 'error' || !controller.isOpen() || event.defaultPrevented || event.nativeEvent.isComposing) return
         event.preventDefault()
         reload()
       },
