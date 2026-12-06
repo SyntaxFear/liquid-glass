@@ -27,7 +27,7 @@ import { Children, createContext, useContext, useLayoutEffect, useRef, type HTML
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { Glyph, INK, PICKED_RED, QUIET, QUIET_ON_GLASS, TONE } from './glass-parts'
+import { Glyph, INK, PICKED_RED, QUIET, TONE } from './glass-parts'
 
 export type GlassStatSize = 'sm' | 'md' | 'lg'
 type Format = Intl.NumberFormatOptions | ((value: number) => string)
@@ -129,7 +129,8 @@ export function GlassStat({
   const locale = usePageLocale(ownLocale)
   const s = SIZES[group?.size ?? ownSize ?? 'md']
   const glass = group ? group.glass : variant === 'glass'
-  const quiet = glass ? QUIET_ON_GLASS : QUIET
+  // (On clear glass 70% would not read over every picture: 4.15:1.)
+  const quiet = glass ? '' : QUIET
 
   const write = writer(changeFormat, locale)
   const moved = isNumber(change)
@@ -170,7 +171,7 @@ export function GlassStat({
                 <Glyph name={arrow} strokeWidth={2.5} className="-ms-0.5 size-3.5" />
               )}
               <span aria-hidden>
-                <GlassCounter value={Math.abs(change)} text={by} follow className="block leading-[1.2]" />
+                <GlassCounter value={Math.abs(change)} text={by} follow className="block leading-[inherit]" />
               </span>
               <span className="sr-only">{way === 'same' ? sameLabel : `${way === 'up' ? upLabel : downLabel} ${by}`}</span>
             </span>
