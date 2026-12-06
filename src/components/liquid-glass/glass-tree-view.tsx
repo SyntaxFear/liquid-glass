@@ -39,6 +39,7 @@
 import { Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel, createTreeController, type TreeAnnouncement, type TreeController, type TreeItemState, type TreeProps } from '@ui-sdk/react/tree'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
+import { CheckboxPlain } from './controls/Checkbox'
 import { GlassCard } from './glass-card'
 import { PAST, PEAK, STEPS } from './glass-listbox'
 import { EASE, Glyph, INK, LINE, PANEL, QUIET, QUIET_ON_GLASS, TONE, useValue } from './glass-parts'
@@ -384,7 +385,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
     scroll()
   }
 
-  const end = (drops: boolean) => {
+  const end = (drops: boolean, held = false) => {
     if (done.signal.aborted) return
     done.abort()
     clearTimeout(hold)
@@ -395,10 +396,12 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
     el.removeAttribute('data-moving')
     box.removeAttribute('data-dragging')
     line.current?.removeAttribute('data-on')
-    // (The click that follows the drag chooses and opens nothing.)
+    // (The click that follows the drag chooses and opens nothing. After Escape it comes only once the button is let go.)
     const stop = (click: MouseEvent) => click.stopPropagation()
+    const over = () => setTimeout(() => window.removeEventListener('click', stop, true))
     window.addEventListener('click', stop, { capture: true, once: true })
-    setTimeout(() => window.removeEventListener('click', stop, true))
+    if (held) window.addEventListener('pointerup', over, { capture: true, once: true })
+    else over()
     const { lift, drop } = does()
     if (drops && goal) drop(value, goal, last ? null : ghost.current!.getBoundingClientRect())
     lift(null)
@@ -429,7 +432,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
       if (key.key !== 'Escape' || !live) return
       key.preventDefault()
       key.stopPropagation()
-      end(false)
+      end(false, true)
     },
     { signal, capture: true },
   )
@@ -561,6 +564,8 @@ export function GlassTreeView<Multiple extends boolean = false>({
     const target = event.target as Element
     const el = target.closest<HTMLElement>('[role=treeitem]')
     if (event.defaultPrevented || !onMove || event.button !== 0 || !el || lifted || target.closest('input') || el.matches('[data-disabled]')) return
+    // (One row at a time: a second finger lets go of the first one's.)
+    letGo.current?.()
     letGo.current = startDrag(event, el, { list, sheet, line, ghost }, () => does.current)
   }
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -612,9 +617,9 @@ export function GlassTreeView<Multiple extends boolean = false>({
                 ))}
             </span>
             {checkboxes && (
-              // (A leaf has nothing to open: its whole row ticks it.)
-              <TreeItemCheckbox className={`grid size-4 shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-colors duration-150 after:absolute ${state.branch ? 'relative after:-inset-1.5' : 'after:inset-0'} ${state.checked ? 'border-transparent bg-[#1e6ef4] text-white' : 'border-current/50'}`}>
-                {state.checked && <Glyph name={state.checked === 'indeterminate' ? 'minus' : 'check'} strokeWidth={3.6} className="size-3!" />}
+              // (A leaf has nothing to open: its whole row ticks it. The box is a picture: the item says it to a screen reader, and has the focus.)
+              <TreeItemCheckbox className={`-ms-px me-[3px] grid shrink-0 after:absolute ${state.branch ? 'relative after:-inset-1.5' : 'after:inset-0'} ${state.disabled ? '' : 'motion-safe:*:transition-[scale] motion-safe:*:duration-150 motion-safe:active:*:scale-110'}`}>
+                <CheckboxPlain checked={state.checked === true} mixed={state.checked === 'indeterminate'} tabIndex={-1} className="pointer-events-none" />
               </TreeItemCheckbox>
             )}
             {face(item, state.expanded)}

@@ -3566,7 +3566,7 @@ The whole has a height here, and the rows scroll in it under the header and besi
 | `…` | `GlassTable` | — | `density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`. |
 | `column accessor` | `keyof Row \| (row) => unknown` | — | What its cells hold. Sorting and the filter go by it. |
 | `column header` | `string` | — | Its name, over the column, in the menu and beside the value in a card. |
-| `column cell` | `(row) => ReactNode` | — | How a cell shows it. By default the value as text. |
+| `column cell` | `(row) => ReactNode` | — | How a cell shows it. By default the value as text, a `Date` as its day in UTC. |
 | `column sortable` | `boolean \| (a, b) => number` | `false` | The rows can be sorted by it, by the value or in an order of your own. |
 | `column align` | `'start' \| 'center' \| 'end'` | `'start'` | `end` is for figures: they stand digit under digit. |
 | `column width` | `number` | — | How wide it is at first, in px. |
@@ -10996,7 +10996,7 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 | `multiple` | `boolean` | `false` | More than one file. Without it a new one takes the place of the last. |
 | `maxFiles` | `number` | — | How many in all. |
 | `minSize / maxSize` | `number` | — | The smallest and the largest file, in bytes. |
-| `validate` | `(file: File) => string \| null` | — | A check of your own: what it returns is the reason the file is left out. |
+| `validate` | `(file: File) => string \| null` | — | A check of your own: what it returns is the reason the file is left out, written after its name. |
 | `value / defaultValue / onValueChange` | `File[]` | — | The files, when they are yours to keep, or the first ones; and the change, with what came and what went (`details.added`, `details.removed`). |
 | `name` | `string` | — | The form sends the files under this name. |
 | `variant` | `'well' \| 'button' \| 'avatar'` | `'well'` | A well, a Button alone, or a round well for one picture. |
@@ -11010,7 +11010,7 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 | `pasteTarget` | `'document' \| string \| Element` | — | Where else pastes are taken; while the focus is in it they always are. |
 | `shake` | `boolean` | `true` | Shake as Input does when a required file is missing or one cannot go in. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `locale` | `string` | — | The language of sizes and percentages. Default: the browser's. |
+| `locale` | `string` | — | The language of sizes and percentages. Default: the page's (`<html lang>`). |
 | `dropLabel / refuseLabel` | `string` | `'Let go to add' / 'This cannot go here'` | What the well says while files are over it. |
 | `rejectLabel` | `(file: File, reason: string) => string` | — | Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned. |
 | `rejectedLabel / closeLabel` | `(count: number) => string / string` | `'3 files were left out' / 'Close'` | The heading over several of those, and the button that closes them. |
