@@ -35,6 +35,7 @@ import { hush, useGlassClock } from './glass-media'
 import { FOCUS_INSIDE, Glyph, TONE } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
+import { GlassStatusDot } from './glass-status-dot'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 
 export type GlassVoiceInputSize = Exclude<GlassButtonSize, 'xl'>
@@ -440,6 +441,9 @@ export function GlassVoiceInput({
   const spent = useRef(false)
   const [held, setHeld] = useState(false)
   const [slid, setSlid] = useState(0)
+  /** The words it is slid towards, and from where on letting go throws it away: AWAY, or as far as they leave room. */
+  const wayOut = useRef<HTMLSpanElement>(null)
+  const far = useRef(AWAY)
 
   /** It waits to be sent, and listens no more. */
   const [over, setOver] = useState(false)
@@ -550,9 +554,11 @@ export function GlassVoiceInput({
   }, [stage])
   useSwell(host, open, tall, () => setSeen(null))
 
-  const armed = held && stage === 'on' && slid >= AWAY
+  const armed = held && stage === 'on' && slid >= far.current
   const onDown = (event: PointerEvent<HTMLButtonElement>) => {
     spent.current = false
+    // (What is held by hand gets the focus from the script as it opens: the ring is for the keys.)
+    event.currentTarget.dataset.byHand = ''
     if (mode !== 'hold' || event.button || stage === 'on' || stage === 'asking' || event.currentTarget.matches(':disabled')) return
     event.currentTarget.setPointerCapture(event.pointerId)
     hold.current = { id: event.pointerId, x: event.clientX, at: performance.now() }
@@ -564,8 +570,10 @@ export function GlassVoiceInput({
     const { current } = hold
     if (current?.id !== event.pointerId || !host.current) return
     const back = getComputedStyle(host.current).direction === 'rtl' ? event.clientX - current.x : current.x - event.clientX
-    // (No further than it has to: the words it goes towards are to be read.)
-    setSlid(Math.min(host.current.offsetWidth - tall, AWAY + 8, Math.max(0, back)))
+    // (No further than it has to, and 8 px short of the words it goes towards (and 1 for the pill's edge): they are to be read.)
+    const free = Math.max(tall, host.current.offsetWidth - tall - (wayOut.current?.offsetWidth ?? 0) - 9)
+    far.current = Math.min(AWAY, free)
+    setSlid(Math.min(free, AWAY + 8, Math.max(0, back)))
   }
   const onUp = (event: PointerEvent<HTMLButtonElement>) => {
     const { current } = hold
@@ -606,7 +614,7 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity] duration-150 ${open ? 'bg-current/10' : 'opacity-70 hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity,scale] duration-150 ${open ? 'bg-current/10' : 'opacity-70 motion-safe:active:scale-[0.97] hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >
@@ -616,9 +624,13 @@ export function GlassVoiceInput({
         <div inert={!open} className="absolute -inset-px overflow-clip rounded-[inherit]">
           <div className={`flex h-full items-center gap-3 ps-1.25 transition-opacity ease-out ${open ? 'duration-200 starting:opacity-0' : 'opacity-0 duration-150'}`} style={{ paddingInlineEnd: tall + 8 }}>
             {held && seen.stage === 'on' ? (
-              <span className={`flex shrink-0 items-center gap-1 ps-1.5 ${armed ? TONE.red.text : 'opacity-70'}`}>
+              <span ref={wayOut} className={`flex shrink-0 items-center gap-1 ps-1.5 ${armed ? TONE.red.text : 'opacity-70'}`}>
                 <Glyph name="chevron-left" className="size-3.5" />
-                {armed ? words.letGo : words.slide}
+                {/* (Both keep their room, so that it does not change with the word.) */}
+                <span className="grid *:col-start-1 *:row-start-1">
+                  <span className={armed ? 'invisible' : ''}>{words.slide}</span>
+                  <span className={armed ? '' : 'invisible'}>{words.letGo}</span>
+                </span>
               </span>
             ) : (
               <GlassSoftButton iconOnly aria-label={words.cancel} onClick={cancel} className={`after:absolute after:-inset-1.5 focus-visible:-outline-offset-2! ${round}`}>
@@ -629,7 +641,7 @@ export function GlassVoiceInput({
               <>
                 <Level take={take} />
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <span aria-hidden className={`size-2 rounded-full ${over ? 'bg-current opacity-40' : `motion-safe:animate-pulse ${TONE.red.solid}`}`} />
+                  <GlassStatusDot tone={over ? 'neutral' : 'red'} pulse={!over} />
                   <Elapsed take={take} most={maxDuration} onMost={() => take?.stop()} />
                 </span>
               </>
@@ -653,9 +665,11 @@ export function GlassVoiceInput({
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onLostPointerCapture={onUp}
+        onKeyDown={(event) => delete event.currentTarget.dataset.byHand}
+        onBlur={(event) => delete event.currentTarget.dataset.byHand}
         onContextMenu={(event) => mode === 'hold' && event.preventDefault()}
         onClick={onClick}
-        className={`relative -m-px grid shrink-0 cursor-pointer rtl:[--way:-1] place-items-center rounded-full disabled:cursor-not-allowed ${held ? '' : 'transition-[translate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'} ${mode === 'hold' ? 'touch-none [-webkit-touch-callout:none]' : ''} ${FOCUS_INSIDE}`}
+        className={`relative -m-px grid shrink-0 cursor-pointer rtl:[--way:-1] place-items-center rounded-full disabled:cursor-not-allowed ${held ? '' : 'transition-[translate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'} ${mode === 'hold' ? 'touch-none [-webkit-touch-callout:none]' : ''} ${FOCUS_INSIDE} data-by-hand:outline-none!`}
         style={{ width: tall, height: tall, translate: slid ? `calc(${-slid}px * var(--way, 1))` : undefined }}
       >
         <span aria-hidden className={`absolute inset-1 rounded-full transition-[opacity,scale,background-color] ${armed ? 'bg-[#ff383c]' : TONE.blue.solid} ${on ? 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]' : 'scale-60 opacity-0 duration-150 motion-reduce:scale-100'}`} />
