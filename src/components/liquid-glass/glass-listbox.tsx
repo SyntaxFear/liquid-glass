@@ -32,7 +32,7 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefO
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
+import { FOCUS_INSIDE, FROST_STUCK, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassListboxSize = 'sm' | 'md' | 'lg'
@@ -85,9 +85,9 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
 
 /** The room beside a group's name: its rows'. */
 const NAME: Record<GlassListboxSize, string> = { sm: 'px-3!', md: '', lg: 'px-4!' }
-/** The ground of a group's name while rows go by under it: a frost from edge to edge of the list, in the colour of the panel's glass. */
-const STUCK =
-  'data-stuck:bg-[#f7f7f9]/80 data-stuck:backdrop-blur-[10.25px] dark:data-stuck:bg-[#08090a]/80 [[data-glass-tone=light]_&[data-stuck]]:bg-[#f7f7f9]/80 [[data-glass-tone=dark]_&[data-stuck]]:bg-[#08090a]/80'
+/** A group's name while rows go by under it: a hairline at its foot, and a frost from edge to edge of the list, under its words. */
+const STUCK_LINE = 'after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-current/15 after:opacity-0 after:transition-opacity after:duration-150 data-stuck:after:opacity-100'
+const STUCK_GROUND = `absolute -inset-4 opacity-0 transition-opacity duration-150 in-data-stuck:opacity-100 ${FROST_STUCK}`
 /**
  * A chosen row paints itself where there are several, and those next to each other are one shape. One
  * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
@@ -96,9 +96,14 @@ const CHOSEN =
   'data-[selected]:font-semibold data-[selected]:bg-current/10 in-data-slides:data-[selected]:bg-transparent data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none'
 
 /** The spring's own steps, and how far past its place the highlight may go (px): over a long way a share of the way would be rows. */
-export const STEPS = SPRING.slice(7, -1).split(',').map(Number)
-export const PAST = 4
-export const PEAK = Math.max(...STEPS) - 1
+const STEPS = SPRING.slice(7, -1).split(',').map(Number)
+const PAST = 4
+const PEAK = Math.max(...STEPS) - 1
+/** The kit's spring for a highlight that goes `far` (px), as a CSS timing function over 0.6 s: every list's and every row of cells'. */
+export const glide = (far: number) => {
+  const most = Math.min(1, PAST / Math.max(Math.abs(far) * PEAK, 1e-3))
+  return `linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+}
 
 /** The highlight under the one chosen row: it slides when another is chosen, and is simply there when the list itself changes. */
 function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<HTMLElement | null>) {
@@ -123,8 +128,7 @@ function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<
         const goes = slides && !!on && on !== row && far > 0
         // (Chosen again while it is on its way, as by a held arrow key, it hurries after the choice.)
         const late = goes && mark.getAnimations().length > 0
-        const most = Math.min(1, PAST / Math.max(far * PEAK, 1e-3))
-        if (goes || !slides || !on) mark.style.transition = !goes ? 'none' : late ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+        if (goes || !slides || !on) mark.style.transition = !goes ? 'none' : late ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s ${glide(far)}`
         y = row.offsetTop
         height = row.offsetHeight
         Object.assign(mark.style, { translate: `0 ${y}px`, height: `${height}px` })
@@ -199,13 +203,17 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       {...({ multiple, activation, ...rest } as ListboxProps<V, boolean>)}
       // (Its border is the px in which the rim of the glass is seen: nothing of the list goes over it. With 5 px more it is the 6 round every list.)
       // (An arrow key brings a row into sight from under the name of its group.)
+      // kit-ok: no GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
       className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
       <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
           <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="not-first-of-type:mt-1">
-            <ListboxGroupLabel data-listbox-name="" className={`sticky -top-[5px] z-1 -mx-[5px] px-[5px] transition-[background-color] duration-150 ${STUCK}`}>
+            <ListboxGroupLabel data-listbox-name="" className={`sticky -top-[5px] z-1 -mx-[5px] px-[5px] ${STUCK_LINE}`}>
+              <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
+                <span className={STUCK_GROUND} />
+              </span>
               <span className={`block ${GROUP_LABEL} ${NAME[size]}`}>{run.group}</span>
             </ListboxGroupLabel>
             {run.options.map(row)}
