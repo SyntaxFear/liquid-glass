@@ -5,12 +5,10 @@
 > A field of frosted glass for more than one line. Write, and the glass stretches down to make room for each new line; past the last it has room for, the text scrolls.
 
 ```tsx
-import { Field, FieldLabel } from '@ui-sdk/react/field'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { GlassInputError } from '@/components/liquid-glass/glass-input'
-import { followGlass } from '@/components/liquid-glass/glass-layer'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
 
 const COLS = 13
@@ -23,18 +21,13 @@ const fade = (col: number, row: number) => {
 }
 
 // Write a few lines: the glass stretches down to make room for each, and Send steps down with it.
-// Press Send with the field empty: the Field shakes and the message rises in under it, and Send
-// makes room for it (`onShownChange`); the glass of what moves is told (`followGlass`).
+// Press Send with the field empty: the field shakes and the message rises in under it, and Send
+// makes room for it.
 // Send is tinted glass in Apple's system blue, the one colour on the page.
 // Behind it, only the Press demo's fine grid on the page's own colour: plain DOM, every cell draws
 // its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [sent, setSent] = useState(false)
-  const [missing, setMissing] = useState(false)
-  const row = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (row.current) followGlass(row.current)
-  }, [missing])
   return (
     <div className="relative isolate flex min-h-[24rem] w-full max-w-xl items-center justify-center">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
@@ -46,24 +39,20 @@ export default function Demo() {
         ))}
       </div>
       <form
-        className="flex w-80 max-w-full flex-col"
+        className="flex w-80 max-w-full flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           setSent(true)
         }}
       >
-        <Field name="note" className="flex flex-col gap-2">
-          <FieldLabel className="px-4 text-sm font-medium text-neutral-900 dark:text-white">Note for the driver</FieldLabel>
+        <GlassField name="note">
+          <GlassFieldLabel>Note for the driver</GlassFieldLabel>
           <GlassTextarea required placeholder="The gate code, where to leave it…" className="w-full" onValueChange={() => setSent(false)} />
-          <GlassInputError match="valueMissing" onShownChange={setMissing}>
-            Write a note first.
-          </GlassInputError>
-        </Field>
-        <div ref={row} className={`mt-3 flex justify-end transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${missing ? 'translate-y-9' : ''}`}>
-          <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
-            {sent ? 'Sent' : 'Send'}
-          </GlassButton>
-        </div>
+          <GlassFieldError match="valueMissing">Write a note first.</GlassFieldError>
+        </GlassField>
+        <GlassButton type="submit" material="tinted" className="self-end bg-[#0088ff] text-white dark:bg-[#0091ff]">
+          {sent ? 'Sent' : 'Send'}
+        </GlassButton>
       </form>
     </div>
   )
@@ -107,16 +96,16 @@ Its glass, text and corners are Input's, so the two stand in one form as one mat
 ### A message box
 
 ```tsx
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassTextarea, createInputController } from '@/components/liquid-glass/glass-textarea'
 
 // One line until there is more to say. Enter sends, Shift+Enter starts a new line, and past five
-// lines the text scrolls. The messages are flat colour on the page's own.
+// lines the text scrolls. The messages are GlassMessage's: flat, with no glass of their own.
 export default function Demo() {
   const [field] = useState(createInputController)
   const [messages, setMessages] = useState(['Are we still on for Friday?'])
-  const list = useRef<HTMLDivElement>(null)
   const send = (value: string) => {
     if (!value.trim()) return
     setMessages((before) => [...before, value.trim()].slice(-3))
@@ -124,11 +113,11 @@ export default function Demo() {
   }
   return (
     <div className="flex min-h-[18rem] w-80 max-w-full flex-col justify-end gap-3">
-      <div ref={list} aria-live="polite" className="flex flex-col gap-2">
+      <div aria-live="polite">
         {messages.map((message, i) => (
-          <p key={`${i}-${message}`} className="max-w-[85%] self-end rounded-[18px] bg-[#0088ff] px-3.5 py-2 text-sm leading-5 whitespace-pre-wrap text-white">
+          <GlassMessage key={`${i}-${message}`} from="me">
             {message}
-          </p>
+          </GlassMessage>
         ))}
       </div>
       <GlassTextarea controller={field} rows={1} maxRows={5} submitShortcut="enter" onSubmit={send} aria-label="Message" placeholder="Message" className="w-full" />

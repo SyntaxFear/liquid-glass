@@ -148,7 +148,7 @@ export default function Demo() {
         <GlassFieldError match="rangeOverflow">The last visit is at a quarter to six.</GlassFieldError>
       </GlassField>
       <div className="flex justify-end">
-        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton type="submit" material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           {booked ? `Booked for ${booked}` : 'Book'}
         </GlassButton>
       </div>
