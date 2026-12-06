@@ -145,7 +145,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 
 | Verb | Component | What it does |
 | --- | --- | --- |
-| Tabulate | `GlassTable` | Figures in rows and columns on a plain panel: a header of frosted glass the rows go under, a first column that stays, fades where there is more at the side, and rows that become cards in a narrow place. No packages. |
+| Tabulate | `GlassTable` | Figures in rows and columns on a pane of glass: a header of frosted glass the rows go under, a first column that stays, fades where there is more at the side, and rows that become cards in a narrow place. No packages. |
 | Sort | `GlassDataTable` | A table that works, from a list of columns and your rows: sorting (Shift for several columns) with rows that slide to their places, a filter, a column menu, rows to choose with a bar of actions, pages, rows that open, columns to resize, loading and empty; `manual` for a server. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Narrow | `GlassFilters` | Conditions built into a row of chips that reads as a sentence (“Status is Open and Total is over $50”), each part of which can be pressed to change it; the pane fits the field: a text, a number, options, a date, yes or no. `applyFilters` does the work for rows you have. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Present | `GlassItem` | One row of anything: media, title, description, meta and actions, as a link, a button or plain, in a list with hairlines that start at the text; a swipe uncovers what can be done with it, and a menu has the same. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
