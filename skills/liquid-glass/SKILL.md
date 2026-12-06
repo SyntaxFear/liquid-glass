@@ -76,6 +76,9 @@ One need, one component. They never overlap.
 | Span | From one day to another: a stay, a trip, the period of a report | `GlassDateRangePicker` | `date-range-picker` |
 | Tabulate | Figures or facts to read in rows and columns | `GlassTable` | `table` |
 | Sort | Rows to sort, filter, choose, open or page through | `GlassDataTable` | `data-table` |
+| Mix | Any colour, chosen by hand or pasted: a label, a brand, a drawing | `GlassColorPicker` | `color-picker` |
+| Rate | How good something was, asked or shown | `GlassRating` | `rating` |
+| Branch | Things inside things: files in folders, an outline, groups to tick | `GlassTreeView` | `tree-view` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -145,6 +148,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassDateRangePicker` | `glass-date-range-picker` | `value` (`["2026-10-16", "2026-10-20"]` or `null`), `presets` (`{ label, value: (today) => [first, last] }`), `minDays`, `maxDays`, `min`, `max`, `unavailable`, `nights`, `startName` and `endName`, `months` |
 | `GlassTable` | `glass-table` | `GlassTableHeader`, `Body`, `Footer`, `Row` (`selected`), `Head` (`numeric`, `scope`), `Cell` (`numeric`, `label`), `Caption`; on the table `density` (`compact` 36, `default` 44, `relaxed` 52 px), `variant` (`panel`, `bare`), `stickyHeader` (give it a height: `max-h-96`), `stickyColumn`, `stack` (cards under 520 px, give each cell a `label`) |
 | `GlassDataTable` | `glass-data-table` | `columns` (`accessor`, `header`, `cell`, `sortable`, `align`, `width`, `hideable`, `id`; keep the array the same between renders), `data`, `rowId`; one prop each: `filterable`, `selectable` with `selectionActions(ids, clear)` (GlassButtonGroupItems), `pageSize`, `resizable`, `detail(row)`; state yours or its own: `sort`, `filter`, `page`, `selected`, `hiddenColumns` (`default…`, `on…Change`); `loading`, `empty`, `manual` + `total`, `toolbar`, `labels`, `locale`; and GlassTable's `density`, `stickyHeader`, `stickyColumn`, `stack` |
+| `GlassColorPicker` | `glass-color-picker` | `value` (any CSS colour) / `onValueChange` (hex, while it moves) / `onValueCommit` (once, to save), `alpha={false}` for opaque colours only, `swatches`, `format`, `size`, `showValue={false}` for a bare disc; `GlassColorPanel` is the pane without its button. In a GlassField, or with an `aria-label` |
+| `GlassRating` | `glass-rating` | `value` / `defaultValue` / `onValueChange` (number, `null` for none), `max`, `allowHalf`, `clearable`, `readOnly` with `count`, `size`, `icon`, `tone`, `required`, `name`; named by `aria-label` or a GlassField |
+| `GlassTreeView` | `glass-tree-view` | `items` (`value`, `label`, `icon`, `openIcon`, `trailing`, `children`, `disabled`), `value` / `onValueChange` (`null` for none, an array with `multiple`), `checkboxes` with `multiple`, `defaultExpanded`, `loadChildren`, `onMove` with `moveTreeItem`, `onRename` with `renameTreeItem`, `renaming`, `size` (`sm` by default), `variant="glass"`; name it with `aria-label`; its height is a class (`h-80`) |
 
 Every prop, with its default, is in `references/components.md`.
 
