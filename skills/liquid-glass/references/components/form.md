@@ -162,7 +162,7 @@ export default function Demo() {
 }
 ```
 
-A long form can list everything that is wrong over its fields: give `summary` a heading. Each line goes to its field, and leaves as the field is put right.
+A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.
 
 Reset puts the first values back in every native field, in Select and in Number Input. Switch, Checkbox, Radio Group and Slider hold their value themselves and keep it: give them a new `key` in `onReset`.
 

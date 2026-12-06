@@ -116,6 +116,8 @@ The card opens once the pointer has rested on the link for 400 ms, on the spring
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassChip } from '@/components/liquid-glass/glass-chip'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { FOCUS_INSIDE, LIST_ROWS, ROW_CORNERS } from '@/components/liquid-glass/glass-parts'
 
 const guests = [
   { id: 'mateo', name: 'Mateo Silva', trip: 'Tbilisi to Batumi', from: '4 Jun', nights: 7, paid: true, note: 'Allergic to walnuts. Asks for a room that faces the yard.' },
@@ -132,18 +134,20 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-xl pt-4 pb-20">
       <GlassHoverCard>
-        <ul className="w-60 rounded-[20px] border border-black/10 bg-white p-1.5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-          {guests.map((guest) => (
-            <li key={guest.id}>
-              <GlassHoverCardTrigger asChild payload={guest}>
-                <a href={`#${guest.id}`} className="flex items-center gap-3 rounded-[14px] p-2 outline-none hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#3291FF] dark:hover:bg-white/8">
-                  <GlassAvatar aria-hidden name={guest.name} />
-                  <span className="text-sm font-medium">{guest.name}</span>
-                </a>
-              </GlassHoverCardTrigger>
-            </li>
-          ))}
-        </ul>
+        <GlassPanel className="w-60 p-1.5">
+          <ul>
+            {guests.map((guest) => (
+              <li key={guest.id}>
+                <GlassHoverCardTrigger asChild payload={guest}>
+                  <a href={`#${guest.id}`} data-glass-item="" className={`flex items-center font-medium hover:bg-current/10 data-open:bg-current/10 ${LIST_ROWS.md.row} ${LIST_ROWS.md.two} ps-2! ${ROW_CORNERS} ${FOCUS_INSIDE}`}>
+                    <GlassAvatar aria-hidden name={guest.name} />
+                    {guest.name}
+                  </a>
+                </GlassHoverCardTrigger>
+              </li>
+            ))}
+          </ul>
+        </GlassPanel>
         <GlassHoverCardContent side="right" align="start" sideOffset={14} className="w-64">
           {({ trip, from, nights, paid, note }: Guest) => (
             <div className="flex flex-col gap-2.5">
@@ -184,7 +188,7 @@ const place: Place = {
 
 /** The hut under the mountain, in flat shapes. */
 const Picture = () => (
-  <svg aria-hidden viewBox="0 0 256 112" preserveAspectRatio="xMidYMid slice" className="h-28 w-full rounded-[14px]">
+  <svg aria-hidden viewBox="0 0 256 112" preserveAspectRatio="xMidYMid slice" className="h-28 w-full rounded-[10px]">
     <path fill="#bfe0f5" d="M0 0h256v112H0z" />
     <path fill="#8ea6bb" d="M0 92 96 14l44 40 26-22 90 62v18H0z" />
     <path fill="#fff" d="m96 14 30 27-14 5-14-7-15 9-9-16z" />
