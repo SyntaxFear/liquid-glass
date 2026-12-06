@@ -113,6 +113,7 @@ const SIZE = 'h-[calc(56px-8px*var(--glass-navbar,0))]'
 const ENDS = 'px-[calc(7px-4px*var(--glass-navbar,0))]'
 /** Its corners, and its edge until the glass draws one. A strip is longer than the page is wide, so that its two ends are out of sight. */
 const LOOK = {
+  // kit-ok: a white bar over a white page has no edge without it, before the glass draws and where it never does: GlassCard's own look has none on a light page
   pill: 'rounded-full shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_8px_24px_rgb(0_0_0/0.08)] dark:shadow-none',
   bar: '-mx-6 rounded-none border-0! shadow-[0_0.5px_0_rgb(0_0_0/0.15)] dark:shadow-[0_0.5px_0_rgb(255_255_255/0.2)]',
 }
@@ -346,6 +347,7 @@ export function GlassNavbarLinks({ children, 'aria-label': label = 'Main', menuL
 const EDGE_ROOM = 'before:absolute before:-inset-0.5'
 
 /** Two lines that turn into a cross. */
+// kit-ok: the kit's glyphs have no such mark, and one path cannot turn into the other: each line is an element that moves
 function Lines({ crossed }: { crossed: boolean }) {
   const line = 'absolute inset-x-0 top-1/2 -mt-px h-0.5 rounded-full bg-current transition-[translate,rotate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
   return (

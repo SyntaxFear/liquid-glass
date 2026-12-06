@@ -13,7 +13,7 @@ const fade = (col: number, row: number) => {
 }
 
 // The whole trail in one clear body, for a page whose content runs on behind it. With levels folded
-// the three dots grow all of that glass into the menu. Behind it, only the Press demo's fine grid on
+// the menu grows out of the three dots, and the trail stays. Behind it, only the Press demo's fine grid on
 // the page's own colour: plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   return (

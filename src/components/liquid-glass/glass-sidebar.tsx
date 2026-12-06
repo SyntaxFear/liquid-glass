@@ -344,6 +344,7 @@ export function GlassSidebarFooter({ className = '', ...rest }: Box) {
 }
 
 /** The links, a `<nav>` that scrolls when there are more than fit. Name it with `aria-label`. */
+// kit-ok: no GlassScrollArea: the nav is itself what scrolls and what your class is on, and folded, 64 px leave no room for a thumb
 export function GlassSidebarContent({ className = '', 'aria-label': label = 'Main', ...rest }: Box) {
   return <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto overscroll-contain px-3 py-1 [scrollbar-width:thin] in-data-[sidebar-folded]:[scrollbar-width:none] ${className}`} {...rest} />
 }
@@ -669,6 +670,7 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
   return (
     <GlassButton {...props} onClick={(event) => props.onClick(event as MouseEvent<HTMLButtonElement>)} className={`${BUTTON_SQUARE.md} ${className}`}>
       {children ?? (
+        // kit-ok: the kit's glyphs have no sidebar
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
           <path d="M6.5 4.5h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3M9.5 4.5v15" />
         </svg>

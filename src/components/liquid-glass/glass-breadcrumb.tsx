@@ -17,7 +17,8 @@
 // `maxItems` folds the rest wherever there are more, room or not. The three dots are a GlassMenu:
 // their glass grows into the list of what was folded, whose rows are the very same links.
 // The trail is text to read, so it lies plain on the page. `variant="glass"` puts it in one clear
-// body, as GlassButtonGroup does with its items, for a trail that stands over a picture or a map.
+// body, as GlassButtonGroup does with its items, for a trail that stands over a picture or a map. The
+// menu then grows out of the dots, and the body stays.
 // There is no such part in UI SDK: the trail is the kit's own (a `nav` with a list, the last one
 // marked `aria-current`); its menu is GlassMenu, which needs UI SDK's packages. Without WebGL2 the
 // glass is a plain frosted pill. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
@@ -62,11 +63,11 @@ export type GlassBreadcrumbItemProps = {
   className?: string
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'>
 
-const sizes: Record<GlassBreadcrumbSize, { text: string; item: string; dots: string; more: number }> = {
-  // (`more`: the three dots with their margins and the chevron after them, in px: what folding costs before it gives any room back.)
-  sm: { text: 'text-[13px]', item: 'h-7 [&_svg]:size-3.5', dots: 'h-6! w-8!', more: 62 },
-  md: { text: 'text-sm', item: 'h-8 [&_svg]:size-4', dots: 'h-7! w-9!', more: 66 },
-  lg: { text: 'text-[15px]', item: 'h-10 [&_svg]:size-[18px]', dots: 'h-8! w-10!', more: 70 },
+const sizes: Record<GlassBreadcrumbSize, { text: string; item: string; dots: string; more: number; edge: number }> = {
+  // (`more`: the three dots with their margins and the chevron after them, in px: what folding costs before it gives any room back. `edge`: from the dots to the edge of the body around them.)
+  sm: { text: 'text-[13px]', item: 'h-7 [&_svg]:size-3.5', dots: 'h-6! w-8!', more: 62, edge: 4 },
+  md: { text: 'text-sm', item: 'h-8 [&_svg]:size-4', dots: 'h-7! w-9!', more: 66, edge: 6 },
+  lg: { text: 'text-[15px]', item: 'h-10 [&_svg]:size-[18px]', dots: 'h-8! w-10!', more: 70, edge: 8 },
 }
 
 /** Where a level is drawn: in the row, or as a row of the menu it has folded into. */
@@ -114,22 +115,25 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
   return fit
 }
 
-/**
- * The body of the `glass` variant. With levels folded it is the menu's anchor: its glass is the one
- * that grows into the list. (It stays the anchor when there is room again: a popup's glass is made
- * for one anchor, and a second one would never be said to have drawn.)
- */
-function Body({ folds, surface, className, children }: { folds: boolean; surface?: GlassSurface; className: string; children: ReactNode }) {
-  const popup = useContext(GlassPopupContext)
+/** The body of the `glass` variant. The menu has a glass of its own, so the trail stays while it is open. */
+function Body({ surface, className, children }: { surface?: GlassSurface; className: string; children: ReactNode }) {
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
-  const [anchor, setAnchor] = useState(folds)
-  if (folds && !anchor) setAnchor(true)
   return (
     <div data-glass-host="" className={`inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
       {/* The glass layer must be the host's first child. */}
-      {anchor && popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer surface={glass} />}
+      <GlassLayer surface={glass} />
       {children}
     </div>
+  )
+}
+
+/** Where the menu's glass comes out of the dots, which have none of their own in the body: their middle. */
+function Anchor() {
+  const popup = useContext(GlassPopupContext)
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0">
+      {popup && <GlassPopupAnchor popup={popup} bare />}
+    </span>
   )
 }
 
@@ -156,7 +160,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
       {child}
     </PlaceContext.Provider>
   )
-  // (Around the dots alone where the glass is theirs, for the same reason: they come and go, each time with a menu of their own.)
+  // (Around the dots alone: they come and go, each time with a menu of their own.)
   const menu = (inside: ReactNode) => (
     <GlassMenu key="more" surface={surface} open={open} onOpenChange={setOpen}>
       {inside}
@@ -166,7 +170,8 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     <li key="more" className="flex shrink-0 items-center">
       {glass ? (
         <GlassMenuTrigger asChild>
-          <GlassSoftButton size={size === 'lg' ? 'md' : 'sm'} variant="bare" iconOnly aria-label={moreLabel} className={dots}>
+          <GlassSoftButton size={size === 'lg' ? 'md' : 'sm'} variant="bare" iconOnly aria-label={moreLabel} className={`data-[open]:opacity-100 ${dots}`}>
+            <Anchor />
             <Glyph name="more" />
           </GlassSoftButton>
         </GlassMenuTrigger>
@@ -176,14 +181,14 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
         </GlassMenuTrigger>
       )}
       {chevron}
-      <GlassMenuContent>{levels.map((child, i) => isFolded(i) && level(child, i, 'menu'))}</GlassMenuContent>
+      <GlassMenuContent sideOffset={glass ? 8 + s.edge : undefined}>{levels.map((child, i) => isFolded(i) && level(child, i, 'menu'))}</GlassMenuContent>
     </li>
   )
   const trail = (
     <ol ref={list} className={`flex min-w-0 items-center ${s.text} ${glass ? '' : '-ms-1.5'}`}>
       {levels.map((child, i) =>
         isFolded(i) ? (
-          i === 1 && (glass ? more : menu(more))
+          i === 1 && menu(more)
         ) : (
           // (No room for the names left: the page's own gives way, and the first only past half of the trail.)
           <li key={i} data-crumb={i} className={`flex min-w-0 items-center ${i === last ? 'shrink-[9999]' : fit?.cut ? 'max-w-1/2' : ''}`}>
@@ -199,13 +204,13 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
     <nav ref={nav} aria-label="Breadcrumb" className={`relative flex min-w-0 ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
-      {glass
-        ? menu(
-            <Body folds={folded > 0} surface={surface} className={GROUP_BODIES[size].pad}>
-              {trail}
-            </Body>,
-          )
-        : trail}
+      {glass ? (
+        <Body surface={surface} className={GROUP_BODIES[size].pad}>
+          {trail}
+        </Body>
+      ) : (
+        trail
+      )}
       {folded > 0 && (
         <div aria-hidden className={`invisible absolute flex size-0 overflow-hidden ${glass ? 'font-medium' : ''} ${s.text}`}>
           {levels.map(

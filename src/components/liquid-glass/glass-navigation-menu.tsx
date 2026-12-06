@@ -96,7 +96,7 @@ export type GlassNavigationMenuCardProps = Omit<GlassNavigationMenuLinkProps, 'i
 // ── One glass for all the panels ────────────────────────────────────────────
 
 /** How far (px) the contents of two panels slide as one gives way to the other, and how: the new one as every plain part of the kit moves, the old one gone sooner. */
-const CROSS = { by: 12, in: SLIDE, out: { duration: 150, easing: 'ease-out' } }
+const CROSS = { by: 12, in: SLIDE, out: { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } }
 
 type Panels = {
   /** The glass that goes along the bar, as Menubar's. */
