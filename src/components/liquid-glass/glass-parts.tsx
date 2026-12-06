@@ -36,8 +36,6 @@ export const FOCUS_INSIDE = 'outline-none focus-visible:outline-2 focus-visible:
 export const LINE = 'bg-current/15'
 /** The edge of a plain panel or a cell. */
 export const EDGE = 'border-black/10 dark:border-white/15'
-/** A plain panel: what a table, a code block or a list of rows lies on where the page has nothing of its own. (Its colour is solid: glass that stands on it reads its tone from it.) */
-export const PANEL = 'rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]'
 /** The soft fill of a quiet control that lies on a surface. */
 export const SOFT = 'bg-current/10 hover:bg-current/15'
 /** What a soft control does under a press. */
