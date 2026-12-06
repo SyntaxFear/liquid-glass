@@ -68,10 +68,9 @@ const inStep = () =>
   (watch ??= new ResizeObserver((entries) => {
     const lights = entries.flatMap((entry) => [...entry.target.querySelectorAll<HTMLElement>('[data-glass-skeleton-light]')])
     const starts = lights.map((light) => light.parentElement!.getBoundingClientRect().left)
-    lights.forEach((light, i) => {
-      light.style.setProperty('--glass-skeleton-x', `${-starts[i]}px`)
-      for (const animation of light.getAnimations()) animation.startTime = 0
-    })
+    lights.forEach((light, i) => light.style.setProperty('--glass-skeleton-x', `${-starts[i]}px`))
+    // (Asked for once: each light asked for its own looks through those of the whole page, and a hundred skeletons take a sixth of a second.)
+    for (const run of document.getAnimations()) if ((run as CSSAnimation).animationName === 'glass-skeleton' && run.startTime !== 0) run.startTime = 0
   }))
 
 /** The skeletons that have something to say, by what they say: the first of each says it for the others, and the next one when that has gone. */
