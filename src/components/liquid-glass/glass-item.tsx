@@ -394,9 +394,10 @@ export function GlassItem({
     <>
       {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself.) */}
       {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
-      <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${s.body}`}>
+      <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
-        <div className={`min-w-0 flex-1 rounded-[inherit] font-medium text-pretty wrap-anywhere ${dim}`}>
+        {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them.) */}
+        <div className={`${actions ? 'min-w-[min(100%,7rem)]' : isWord(meta) ? 'min-w-[min(100%,5rem)]' : 'min-w-0'} flex-1 rounded-[inherit] font-medium text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
             <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>
@@ -406,7 +407,7 @@ export function GlassItem({
           {!asChild && children && <div className="relative mt-1.5 font-normal">{children}</div>}
         </div>
         {isWord(meta) && (
-          <div id={`${id}-meta`} className={`flex max-w-[50%] shrink-0 items-center gap-1.5 text-end tabular-nums [&>svg]:size-4 [&>svg]:shrink-0 ${s.second} ${disabled ? dim : quiet}`}>
+          <div id={`${id}-meta`} className={`flex max-w-[max(50%,8rem)] shrink-0 items-center gap-1.5 text-end tabular-nums [&>svg]:size-4 [&>svg]:shrink-0 ${s.second} ${disabled ? dim : quiet}`}>
             {meta}
           </div>
         )}

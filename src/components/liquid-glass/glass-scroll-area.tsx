@@ -157,13 +157,13 @@ export function GlassScrollArea({
     const look = (now: number) => {
       const past = excess()
       if (past !== last) [last, since] = [past, now]
-      if (fits() && past >= 1 && now - since < STILL) return void (frame = requestAnimationFrame(look))
+      if (fits() && now - since < STILL) return void (frame = requestAnimationFrame(look))
       frame = 0
       root.removeAttribute('data-arriving')
       el.dispatchEvent(new Event('scroll'))
     }
     const observer = new ResizeObserver(() => {
-      if (frame || !fits() || excess() < 1) return
+      if (frame || !fits()) return
       root.setAttribute('data-arriving', '')
       last = excess()
       since = performance.now()

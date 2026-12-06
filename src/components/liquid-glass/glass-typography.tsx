@@ -110,7 +110,7 @@ const WIDE = ':is(figure,table,pre,.not-prose)'
 /** Checkbox's look at rest (CheckboxPlain's), on the browser's own box: what Markdown gives cannot be a component. */
 const CHECK = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M23 52 42 70 79 30"/></svg>')}")`
 const PROSE_CSS = `@layer properties,theme,base,components,utilities;@layer utilities.glass-prose{
-:where(.glass-prose){overflow-wrap:anywhere}
+:where(.glass-prose){overflow-wrap:anywhere;max-width:100%}
 :where(.glass-prose>*+*){margin-top:${step()}}
 ${on('blockquote>*+*', 'li>*+*', 'figure>*+*', 'dd>*+*')}{margin-top:${step()}}
 ${on('li>:is(ul,ol)', 'li>*+*', 'li+li')}{margin-top:.25em}
@@ -182,7 +182,7 @@ function dress(children: ReactNode, className: string, rest: { style?: CSSProper
 }
 
 export function GlassProse({ children, size = 'md', asChild = false, className = '', ...rest }: GlassProseProps) {
-  const look = `${PROSE} text-pretty ${PROSE_SIZE[size]} ${/(^|\s)!?max-w-/.test(className) ? '' : 'max-w-[65ch]'} ${className}`
+  const look = `${PROSE} text-pretty ${PROSE_SIZE[size]} ${/(^|\s)!?max-w-/.test(className) ? '' : 'max-w-[min(65ch,100%)]'} ${className}`
   return (
     <>
       <ProseStyles />
