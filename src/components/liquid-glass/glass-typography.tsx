@@ -263,7 +263,7 @@ const PEN: Record<'yellow' | GlassTone, string> = {
   red: '[--pen:#ff383c33] dark:[--pen:#ff424559]',
 }
 /** How long the pen takes (ms): so much, and more for every letter, up to the last. */
-// kit-ok: the pen is this motion.
+// The pen is this motion.
 const STROKE = { least: 350, letter: 14, most: 1200 }
 
 /** Words gone over with a highlighter: one stroke, from line to line, when they come into view. */

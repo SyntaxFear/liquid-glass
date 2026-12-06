@@ -289,7 +289,7 @@ function Step({ step, last, fresh, locale, labels }: { step: GlassTraceStep; las
                 }}
               >
                 <GlassCollapsibleTrigger asChild>
-                  {/* kit-ok: a line of text that is pressed, as wide as its words and on as many lines as they take */}
+                  {/* A line of text that is pressed, as wide as its words and on as many lines as they take */}
                   <button type="button" data-glass-pick="" className={PRESSED}>
                     {line}
                     <Fold />
@@ -333,7 +333,7 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
     <div className={`w-full text-sm leading-5 ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
-          {/* kit-ok: a line of text that is pressed, as the lines of its steps are */}
+          {/* A line of text that is pressed, as the lines of its steps are */}
           <button type="button" data-glass-pick="" className={`${PRESSED} w-fit`}>
             <span className={`min-w-0 font-medium wrap-anywhere ${running ? '' : 'opacity-70'}`}>
               {running ? <Shimmer>{(!root.open && now?.title) || labels.working}</Shimmer> : known ? labels.worked(timeOf(time, locale)) : labels.steps(count)}

@@ -349,7 +349,7 @@ function Captions({ track, up }: { track?: TextTrack; up: boolean }) {
     const write = () => {
       const lines = Array.from(track.activeCues ?? [], (cue) => {
         const line = document.createElement('span')
-        // kit-ok: a line of subtitles has a ground that breaks with it, as every player's; a pill or a frost cannot be broken over lines.
+        // A line of subtitles has a ground that breaks with it, as every player's; a pill or a frost cannot be broken over lines.
         line.className = 'box-decoration-clone rounded-md bg-black/75 px-2 py-0.5'
         line.append((cue as VTTCue).getCueAsHTML())
         return line

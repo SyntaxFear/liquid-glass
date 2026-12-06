@@ -704,7 +704,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
       aria-keyshortcuts={[onMove && 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown Alt+Shift+ArrowLeft Alt+Shift+ArrowRight', onRename && 'F2'].filter(Boolean).join(' ') || undefined}
       onPointerDown={press}
       onKeyDownCapture={keys}
-      // kit-ok: no GlassScrollArea and no fade: the glass of the row in the hand lies in this box, and a mask would fade it at the edge where a drag scrolls.
+      // No GlassScrollArea and no fade: the glass of the row in the hand lies in this box, and a mask would fade it at the edge where a drag scrolls.
       className={`min-h-0 scroll-py-1.5 overflow-x-clip overflow-y-auto overscroll-contain rounded-[inherit] outline-none data-dragging:cursor-grabbing data-dragging:[&_[data-tree-row]]:cursor-grabbing ${items.length ? 'flex-1 p-1.5' : ''}`}
     >
       <div ref={sheet} className="relative isolate">

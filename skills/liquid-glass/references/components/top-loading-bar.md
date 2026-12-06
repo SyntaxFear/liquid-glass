@@ -28,7 +28,7 @@ export default function Demo() {
   const [page, setPage] = useState(pages[0])
   useEffect(() => void bar.track(load(pages[0])), [])
   return (
-    // kit-ok: a page
+    // A page
     <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassTopLoadingBar controller={bar} className="absolute" />
       <div aria-hidden className="relative h-36 overflow-hidden" style={{ background: page.sky }}>
@@ -119,7 +119,7 @@ export default function Demo() {
   }, [shown])
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-6">
-      {/* kit-ok: a page */}
+      {/* A page */}
       <div className="relative w-full overflow-hidden rounded-[20px] border border-black/10 bg-white p-2 dark:border-white/12 dark:bg-[#1c1d20]">
         <GlassTopLoadingBar controller={bar} color="#ff2d55" label="Loading photos" className="absolute" />
         <ul className="grid grid-cols-3 gap-2">
