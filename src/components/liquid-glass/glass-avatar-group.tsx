@@ -21,7 +21,7 @@
 // names still come. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { Children, createElement, isValidElement, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { Children, createElement, isValidElement, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
 import { AVATAR, AVATAR_CORNER, AVATAR_EDGE, GlassAvatar, GlassAvatarContext, roundHole, type GlassAvatarProps, type GlassAvatarShape, type GlassAvatarSize } from './glass-avatar'
 import { EASE, FOCUS, SPRING } from './glass-parts'
@@ -65,16 +65,14 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){[data-glass-avatars]{--glass-avatars-apart:0px!important;--glass-avatars-shift:0px!important}}
 `
 
-/** What the avatar before cuts out of this one, and its dot: `apart` px further off as the row spreads. */
-function neighbour(size: GlassAvatarSize, shape: GlassAvatarShape, dotted: boolean) {
-  const { px, gap, dot } = AVATAR[size]
+/** What the avatar before cuts out of this one, with its dot and its badge: `apart` px further off as the row spreads. */
+function neighbour(size: GlassAvatarSize, shape: GlassAvatarShape, dotted: boolean, badged: boolean) {
+  const { px, gap, dot, badge } = AVATAR[size]
   const start = (from: number) => `var(--glass-start) calc(${from}px - var(--glass-avatars-apart))`
   const before = -(1 - OVERLAP) * px
-  const holes = []
-  if (dotted) {
-    const edge = AVATAR_EDGE[shape] * px
-    holes.push(roundHole(`circle ${dot / 2 + gap}px`, `${start(before + px - edge)} bottom ${edge}px`))
-  }
+  const edge = AVATAR_EDGE[shape] * px
+  const onEdge = (across: number, side: 'top' | 'bottom') => roundHole(`circle ${across / 2 + gap}px`, `${start(before + px - edge)} ${side} ${edge}px`)
+  const holes = [...(dotted ? [onEdge(dot, 'bottom')] : []), ...(badged ? [onEdge(badge, dotted ? 'top' : 'bottom')] : [])]
   if (shape === 'circle') holes.push(roundHole(`circle ${px / 2 + gap}px`, `${start(before + px / 2)} top 50%`))
   else {
     // A rounded square is drawn: everything but it, with one at either end, so it is right from both sides.
@@ -95,6 +93,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
   const [at, setAt] = useState<number | null>(null)
   const [name, setName] = useState('')
   const on = useRef({ pointer: false, focus: false })
+  const over = useRef<Element | null>(null)
   useRoving(row, '[data-glass-avatar-stop]')
 
   const wordsOf = ({ props }: ReactElement<GlassAvatarProps>) => props.name ?? props['aria-label'] ?? ''
@@ -106,6 +105,12 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
     on.current[by] = false
     if (!on.current.pointer && !on.current.focus) setAt(null)
   }
+  // (One that is taken away under the pointer never says that the pointer has left.)
+  useLayoutEffect(() => {
+    if (!over.current || over.current.isConnected) return
+    over.current = null
+    leave('pointer')
+  })
 
   const all = Children.toArray(children).filter(isValidElement) as ReactElement<GlassAvatarProps>[]
   const shown = all.slice(0, Math.max(0, max))
@@ -114,12 +119,19 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
   const apart = OVERLAP * px + APART
   // How far the notch reaches into an avatar while they are together.
   const cut = OVERLAP * px + gap
+  // (There may be fewer of them than when it was pointed at.)
+  const middle = Math.min(at ?? 0, shown.length - (more > 0 ? 0 : 1))
 
-  // One for each way an avatar can stand: the first, after a plain one, after one with a dot.
+  // One for each way an avatar can stand: the first, and after one with nothing, a dot, a badge or both on its edge.
   const around = useMemo(() => {
     const of = (holes: string[]) => ({ size, shape, holes })
-    return { first: of([]), plain: of(neighbour(size, shape, false)), dotted: of(neighbour(size, shape, true)) }
+    return { first: of([]), after: [false, true].map((dotted) => [false, true].map((badged) => of(neighbour(size, shape, dotted, badged)))) }
   }, [size, shape])
+  const after = ({ props }: ReactElement<GlassAvatarProps>) => {
+    // (In a link of yours, what is on the edge is the avatar's in it.)
+    const { status, badge } = !props.status && props.badge == null && isValidElement<GlassAvatarProps>(props.children) ? props.children.props : props
+    return around.after[+!!status][+(badge != null)]
+  }
 
   const corners = shape === 'circle' ? 'rounded-full' : 'rounded-[22%]'
   const stop = { 'data-glass-avatar-stop': '', className: `${corners} ${FOCUS}` }
@@ -129,7 +141,9 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
       role="listitem"
       onPointerEnter={(event) => {
         if (index < shown.length) setName(wordsOf(shown[index]))
-        if (event.pointerType !== 'touch') reach('pointer', index)
+        if (event.pointerType === 'touch') return
+        over.current = event.currentTarget
+        reach('pointer', index)
       }}
       onFocus={(event) => {
         if (index < shown.length) setName(wordsOf(shown[index]))
@@ -145,7 +159,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
         '--glass-avatar-cut': index ? `max(0px,${cut}px - var(--glass-avatars-apart) * ${cut / apart})` : undefined,
       } as CSSProperties}
     >
-      <GlassAvatarContext.Provider value={!index ? around.first : shown[index - 1].props.status ? around.dotted : around.plain}>{item}</GlassAvatarContext.Provider>
+      <GlassAvatarContext.Provider value={index ? after(shown[index - 1]) : around.first}>{item}</GlassAvatarContext.Provider>
     </div>
   )
   const number = <bdi>{more > 99 ? '99+' : `+${more}`}</bdi>
@@ -159,7 +173,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && leave('focus')}
       className={`group/avatars relative isolate inline-flex shrink-0 align-middle [--glass-start:left] [--glass-way:1] rtl:[--glass-start:right] rtl:[--glass-way:-1] ${className}`}
       {...rest}
-      style={{ '--glass-avatars-apart': `${at === null ? 0 : apart}px`, '--glass-avatars-shift': `${(at ?? 0) * apart}px`, ...style } as CSSProperties}
+      style={{ '--glass-avatars-apart': `${at === null ? 0 : apart}px`, '--glass-avatars-shift': `${middle * apart}px`, ...style } as CSSProperties}
     >
       <style href="liquid-glass-avatars" precedence="default">
         {CSS}
@@ -172,6 +186,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
             {...(avatar.props as object)}
             controller={tooltip}
             {...stop}
+            className={`${stop.className} ${avatar.props.className ?? ''}`}
             // (The tooltip shows the name the avatar already has: a screen reader is not told it twice.)
             render={({ 'aria-describedby': _, type: __, ...props }) => createElement(avatar.type, props)}
           />,
