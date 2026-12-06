@@ -104,7 +104,7 @@ export function GlassChip(props: GlassChipProps) {
   const plain = tone === 'neutral' && !has('bg')
   // (Its line is 20 units long, and the glyph's path inherits the dash that draws it in.)
   const check = (
-    <span className={`absolute grid place-items-center ${lead ? 'inset-0' : `inset-y-0 ${s.at}`} opacity-0 transition-opacity duration-150 group-data-on/chip:opacity-100`}>
+    <span className={`absolute grid place-content-center ${lead ? 'inset-0' : `inset-y-0 ${s.at}`} opacity-0 transition-opacity duration-150 group-data-on/chip:opacity-100`}>
       <span className={`flex transition-[stroke-dashoffset] [stroke-dasharray:20] [stroke-dashoffset:20] group-data-on/chip:[stroke-dashoffset:0] ${EASE}`}>
         <Glyph name="check" strokeWidth={3.4} className={s.check} />
       </span>
@@ -122,7 +122,7 @@ export function GlassChip(props: GlassChipProps) {
         )}
         {filters && !lead && check}
         {/* (With a cross at its end there is room for the step, on or off, or the word would touch it.) */}
-        <span id={id} className={`truncate transition-[translate] ${filters && !lead && onRemove ? 'me-1' : ''} ${EASE} ${lit && !lead ? s.shift : ''}`}>
+        <span id={id} className={`truncate transition-[translate] ${filters && !lead && onRemove ? 'me-1.5' : ''} ${EASE} ${lit && !lead ? s.shift : ''}`}>
           {children}
         </span>
       </>

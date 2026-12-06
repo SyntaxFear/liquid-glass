@@ -236,7 +236,7 @@ export function GlassCopyButton({
         <button
           data-glass-pick=""
           data-glass-tempo={tempo}
-          className={`-mx-1 inline max-w-full cursor-pointer rounded-full px-1 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS_INSIDE} ${className}`}
+          className={`-mx-1 inline max-w-full cursor-pointer rounded-[0.5em] px-1 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS_INSIDE} ${className}`}
           {...common}
         >
           <GlassStyles />

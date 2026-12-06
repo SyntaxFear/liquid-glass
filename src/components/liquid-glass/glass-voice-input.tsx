@@ -339,7 +339,7 @@ function Elapsed({ take, most, onMost, locale }: { take: Take | null; most?: num
     return () => clearInterval(timer)
   }, [take, most])
   return (
-    <span role="timer" className="shrink-0 font-medium tabular-nums">
+    <span role="timer" className="shrink-0 leading-5 font-medium tabular-nums">
       {clock.show(seconds)}
     </span>
   )
