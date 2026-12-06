@@ -691,8 +691,10 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
         pointer.current.at = at
       }}
       onPointerLeave={(event) => event.pointerType === 'mouse' && resumes === null && sleep()}
-      className={`group/video @container relative isolate overflow-clip bg-black text-white outline-none select-none [-webkit-tap-highlight-color:transparent] data-idle:cursor-none [&:fullscreen]:rounded-none! ${has('rounded') ? '' : 'rounded-[32px]'} ${has('w') ? '' : 'w-full'} ${has('aspect|h') ? '' : 'aspect-video'} ${className}`}
+      className={`group/video @container relative isolate overflow-clip text-white outline-none select-none [-webkit-tap-highlight-color:transparent] data-idle:cursor-none [&:fullscreen]:rounded-none! ${has('rounded') ? '' : 'rounded-[32px]'} ${has('w') ? '' : 'w-full'} ${has('aspect|h') ? '' : 'aspect-video'} ${className}`}
     >
+      {/* (The black behind the picture, a px in: on the root itself it would be a dark line round the corners of a pale one.) */}
+      <span aria-hidden className="absolute inset-px rounded-[inherit] bg-black" />
       <video ref={video} src={src || undefined} playsInline preload="metadata" disablePictureInPicture={disablePictureInPicture} {...rest} className="absolute inset-0 size-full object-contain">
         {children}
       </video>
