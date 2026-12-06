@@ -32,7 +32,7 @@ export default function Demo() {
   }
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-3">
-      {/* kit-ok: a page, with a button of glass over it: flat, and no panel */}
+      {/* A page, with a button of glass over it: flat, and no panel */}
       <GlassMessageScroller aria-label="Packing" className="h-96 w-full rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
         {Array.from({ length: asked }, (_, i) => {
           const { asked: question, answer } = questions[i % 2]
