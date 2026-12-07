@@ -34,6 +34,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
 import { FOCUS_INSIDE, FROST_STUCK, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassListboxSize = 'sm' | 'md' | 'lg'
 
@@ -204,7 +205,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       // (Its border is the px in which the rim of the glass is seen: nothing of the list goes over it. With 5 px more it is the 6 round every list.)
       // (An arrow key brings a row into sight from under the name of its group.)
       // No GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
-      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
+      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${NO_BARS} ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
       <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
@@ -230,6 +231,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     return (
       <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
         {rows}
+        <GlassScrollBar />
         {nothing}
       </GlassCard>
     )
@@ -237,6 +239,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
   return (
     <GlassPanel className={`flex flex-col ${width} ${className}`}>
       {rows}
+      <GlassScrollBar />
       {nothing}
     </GlassPanel>
   )

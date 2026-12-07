@@ -67,6 +67,7 @@ import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar } from './glass-scroll-bar'
 
 export type GlassMenuProps = MenuProps & {
   /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
@@ -103,7 +104,7 @@ const ROW =
 const SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
 /** For a menu that may be longer than the room it has (`className` of its content): it scrolls inside its glass. */
-export const MENU_SCROLLS = 'flex max-h-[max(var(--available-height),11rem)] flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] [&>[data-glass-list]>*]:shrink-0'
+export const MENU_SCROLLS = 'flex max-h-[max(var(--available-height),11rem)] flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] *:data-glass-list:[scrollbar-width:none] [&>[data-glass-list]::-webkit-scrollbar]:hidden [&>[data-glass-list]>*]:shrink-0'
 
 const icon = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
@@ -159,6 +160,7 @@ export function GlassMenuContent({
         <div data-glass-list="" className="flex flex-col">
           {children}
         </div>
+        <GlassScrollBar />
       </GlassPopupContext.Provider>
     </MenuContent>
   )

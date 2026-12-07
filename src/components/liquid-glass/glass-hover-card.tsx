@@ -35,6 +35,7 @@ import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
 import { FOCUS, POP, SETTLE, usePageBody } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createHoverCardController }
 
@@ -179,16 +180,19 @@ function Inside({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div
-      ref={(el) => {
-        card.current = el?.parentElement ?? null
-      }}
-      className="h-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] [scrollbar-width:none]"
-    >
-      <div ref={inside} className="p-4">
-        {children}
+    <>
+      <div
+        ref={(el) => {
+          card.current = el?.parentElement ?? null
+        }}
+        className={`h-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] ${NO_BARS}`}
+      >
+        <div ref={inside} className="p-4">
+          {children}
+        </div>
       </div>
-    </div>
+      <GlassScrollBar />
+    </>
   )
 }
 
