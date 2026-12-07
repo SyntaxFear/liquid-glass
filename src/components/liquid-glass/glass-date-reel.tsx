@@ -35,7 +35,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 
 import { tellForm } from './controls/shared'
 import { rubberBand, stepSpring, type Spring } from './engine'
-import { inFullYear } from './glass-dates'
+import { inFullYear, readDayHours } from './glass-dates'
 
 export type GlassDateReelMode = 'datetime' | 'date' | 'time'
 
@@ -807,8 +807,8 @@ function ReelColumn({
       className="relative cursor-grab touch-none px-2 text-lg tabular-nums in-data-dragging:cursor-grabbing in-data-disabled:cursor-default in-data-disabled:opacity-50"
       style={{ height, '--reel-i': order } as CSSProperties}
     >
-      {/* As wide as its widest entry. */}
-      <span aria-hidden className="invisible grid font-medium" style={{ height: DATE_REEL.row, lineHeight: `${DATE_REEL.row}px`, marginTop: height / 2 - DATE_REEL.row / 2 }}>
+      {/* As wide as its widest entry. (And 14 typed in it is taken where the clock goes to twelve.) */}
+      <span ref={segment.type === 'hour' ? readDayHours : undefined} aria-hidden className="invisible grid font-medium" style={{ height: DATE_REEL.row, lineHeight: `${DATE_REEL.row}px`, marginTop: height / 2 - DATE_REEL.row / 2 }}>
         {labels.map((l, i) => (
           <span key={i} className="col-start-1 row-start-1 whitespace-nowrap">
             {l}

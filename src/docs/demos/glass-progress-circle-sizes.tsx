@@ -31,7 +31,7 @@ export default function Demo() {
         <GlassProgressCircle value={packed} max={steps.length} segments={steps.length} celebrate format={(value) => `${value}/${steps.length}`} aria-label="Packed" />
         <p className="flex-1 text-sm">
           <span className="block font-medium text-neutral-900 dark:text-white">{packed === steps.length ? 'All packed' : steps[packed]}</span>
-          <span className="text-neutral-600 dark:text-neutral-400">{packed === steps.length ? 'See you at the trailhead' : `Step ${packed + 1} of ${steps.length}`}</span>
+          <span className="text-neutral-600 dark:text-neutral-400">{packed === steps.length ? 'See you at the trailhead' : `${packed} of ${steps.length} packed`}</span>
         </p>
         <GlassButton size="sm" onClick={() => setPacked(packed === steps.length ? 0 : packed + 1)}>
           {packed === steps.length ? 'Unpack' : 'Next'}

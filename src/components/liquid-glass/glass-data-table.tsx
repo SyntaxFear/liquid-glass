@@ -241,21 +241,23 @@ const boxOf = (body: Element | null) => body?.closest('table')?.parentElement?.p
 
 /**
  * Rows that are there before and after a change, in another order, slide from the one place to the
- * other. Whoever sorted them: a press, your own `sort`, or rows that came from your server. Only a
+ * other. Whoever sorted them: a press, your own `sort`, or rows that came from your server. Those
+ * under a row that is gone, or was put in, slide too; not under a filter, which is typed on. Only a
  * class component is asked just before React changes the page, so this is one: the rows are where they
  * are seen then, also in the middle of a slide. Rows that are all others (another page) fade in (`fades`:
- * not under a column that stays, whose frost sees nothing inside an opacity).
+ * not under a column that stays, whose frost sees nothing inside an opacity), and so do single new ones.
  */
-class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>; order: string[]; fades: boolean; children: ReactNode }> {
+class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>; order: string[]; filter: string; fades: boolean; children: ReactNode }> {
   /** The slides on their way. */
   slides = new Map<HTMLElement, Animation>()
 
-  getSnapshotBeforeUpdate({ order }: { order: string[] }) {
+  getSnapshotBeforeUpdate({ order, filter }: { order: string[]; filter: string }) {
     const next = this.props.order
     if (order === next) return null
     const at = new Map(order.map((id, i) => [id, i]))
+    // (Typing in the filter takes rows away with every letter: there only another order slides.)
     const stays = next.flatMap((id) => at.get(id) ?? [])
-    if (stays.every((place, i) => !i || place > stays[i - 1])) return null
+    if (filter !== this.props.filter ? stays.every((place, i) => !i || place > stays[i - 1]) : next.every((id, i) => (at.get(id) ?? i) === i)) return null
     return matchMedia('(prefers-reduced-motion: reduce)').matches ? null : this.places()
   }
 
@@ -279,6 +281,8 @@ class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>;
       const seen = (place: number) => place + height > from && place < to
       return was === undefined || was === is || !(seen(was) || seen(is)) ? [] : [{ row, by: [near(was, height) - is, near(is, height) - is] }]
     })
+    const fresh = !fades ? [] : [...body.rows].filter(({ dataset, offsetTop, offsetHeight }) => dataset.glassRow && !before.has(dataset.glassRow) && offsetTop + offsetHeight > from && offsetTop < to)
+    for (const row of fresh.slice(0, MOST)) row.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
     for (const slide of this.slides.values()) slide.cancel()
     this.slides.clear()
     for (const { row, by } of moves.slice(0, MOST)) {
@@ -793,7 +797,7 @@ export function GlassDataTable<Row>({
                 })}
               </GlassTableRow>
             </GlassTableHeader>
-            <Moves body={body} order={order} fades={!rest.stickyColumn}>
+            <Moves body={body} order={order} filter={asked} fades={!rest.stickyColumn}>
               {/* (Under an opacity the frost of a column that stays has nothing to blur: there the words step back by their colour.) */}
               <GlassTableBody ref={body} className={`transition-opacity duration-150 ${loading && rows.length ? (rest.stickyColumn ? 'text-current/60' : 'opacity-60') : ''}`}>
                 {waits
