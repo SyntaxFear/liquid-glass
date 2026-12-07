@@ -38,7 +38,7 @@ import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap, followGlass } from './glass-layer'
-import { EASE, INK, QUIET, TONE, useValue } from './glass-parts'
+import { EASE, FILLED, INK, QUIET, TONE, TRACED, useValue } from './glass-parts'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 
 export type GlassStep<T extends string = string> = {
@@ -189,9 +189,9 @@ function Tube({ full, vertical, thickness, color, style }: { full: boolean; vert
       />
       {/* Without WebGL2: the same track and fill in plain CSS. */}
       {failed && (
-        <span className="absolute inset-0 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]">
+        <span className={`absolute inset-0 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b] ${TRACED}`}>
           <span
-            className={`absolute inset-0 rounded-full transition-transform ${EASE} ${vertical ? 'origin-top' : 'origin-left'}`}
+            className={`absolute inset-0 rounded-full ${FILLED} transition-transform ${EASE} ${vertical ? 'origin-top' : 'origin-left'}`}
             style={{ transform: `scale${vertical ? 'Y' : 'X'}(${full ? 1 : 0})`, background: color ?? glassTokens.light.accent }}
           />
         </span>
@@ -211,7 +211,7 @@ function Well({ number, lit, done, error, pressed, still }: { number: number; li
     <span
       aria-hidden
       data-disabled={still ? '' : undefined}
-      className={`relative block shrink-0 rounded-full font-semibold transition-colors duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${text} ${on ? 'text-white' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
+      className={`relative block shrink-0 rounded-full font-semibold transition-colors duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${text} ${on ? 'text-white forced-colors:forced-color-adjust-none forced-colors:text-[HighlightText]' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
       style={{ width: well, height: well }}
     >
       {cap}

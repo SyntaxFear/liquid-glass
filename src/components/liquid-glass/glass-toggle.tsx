@@ -23,7 +23,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ComponentProps
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps, type GlassButtonSize } from './glass-button'
 import { GlassLayer } from './glass-layer'
-import { PICKED, PICKED_RED, SLIDE, type GlassTone } from './glass-parts'
+import { FRAMED, PICKED, PICKED_RED, SLIDE, type GlassTone } from './glass-parts'
 
 export { createToggleController } from '@ui-sdk/react/toggle'
 
@@ -74,7 +74,7 @@ const ITS_OWN = 500
  * What fills a pressed control lies under its words. Off (`data-off`) it is not there, but for a
  * control about to be pressed: it is cut to nothing then, and glass in it is drawn in time.
  */
-export const FLOODS = 'pointer-events-none absolute -z-1 data-off:hidden data-off:[clip-path:circle(0)] [:is(:hover,:active,:focus-visible)>&]:block'
+export const FLOODS = `${FRAMED} pointer-events-none absolute -z-1 data-off:hidden data-off:[clip-path:circle(0)] [:is(:hover,:active,:focus-visible)>&]:block`
 /**
  * How it comes and goes (`fill`, the control's child with `FLOODS`): a circle that grows from where
  * the press landed until it covers the control, and closes on the point of the press that lets go.

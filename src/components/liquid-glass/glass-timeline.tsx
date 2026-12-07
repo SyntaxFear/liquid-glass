@@ -20,7 +20,7 @@
 //   <GlassTimeline reversed groupByDay items={history} onLoadMore={more} aria-label="History" />
 //
 // `time` is an ISO string, a number or a Date. It is said as people say it, in the language of the page
-// (now, 3 hours ago, yesterday, 4 December), and keeps up; the whole date is the `title` of the word. With
+// (now, 3 hours ago, yesterday, 4 December), and keeps up; the whole date is in a tooltip. With
 // `groupByDay` the events stand under Today, Yesterday and the days before, and each says the hour.
 // The first event is the oldest; `reversed` is for a list with the newest on top.
 // `alternate` lets the events change sides where there is 640 px for it, and `orientation="horizontal"`
@@ -34,14 +34,16 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Timeline, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from '@ui-sdk/react/timeline'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
-import { LINE, PLATE, TONE, type GlassTone } from './glass-parts'
+import { FILLED, FRAMED, LINE, PLATE, TONE, type GlassTone } from './glass-parts'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 import { useSideFade } from './glass-side-fade'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
 
 export type GlassTimelineSize = 'sm' | 'md' | 'lg'
 
@@ -334,6 +336,7 @@ export function GlassTimeline({
   const sides = alternate && !across
   const s = SIZE[size]
 
+  const [tips] = useState(createTooltipController)
   const scroller = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLSpanElement>(null)
@@ -371,6 +374,7 @@ export function GlassTimeline({
     const blue = drawn && status === 'complete'
     const lit = drawn && status === 'current'
     const { solid } = TONE[item.tone ?? 'neutral']
+    const said = `tabular-nums opacity-70 ${s.second}`
     return (
       <TimelineItem
         key={item.id}
@@ -391,14 +395,14 @@ export function GlassTimeline({
           >
             {item.icon ? (
               <span
-                className={`grid place-items-center rounded-full font-semibold transition-[background-color,color,box-shadow] duration-150 [transition-delay:inherit] has-[[data-glass-avatar]]:bg-transparent! ${s.icon} ${lit && !item.tone ? 'bg-[#0088ff] text-white has-[[data-glass-avatar]]:ring-2 has-[[data-glass-avatar]]:ring-[#0088ff] dark:bg-[#0091ff] dark:has-[[data-glass-avatar]]:ring-[#0091ff]' : item.tone ? solid : `${PLATE} has-[[data-glass-avatar]]:shadow-none! has-[[data-glass-avatar]]:ring-0! ${far ? '[&>svg]:opacity-60' : ''}`}`}
+                className={`grid place-items-center rounded-full font-semibold transition-[background-color,color,box-shadow] duration-150 [transition-delay:inherit] has-[[data-glass-avatar]]:bg-transparent! ${s.icon} ${lit ? FRAMED : ''} ${lit && !item.tone ? 'bg-[#0088ff] text-white has-[[data-glass-avatar]]:ring-2 has-[[data-glass-avatar]]:ring-[#0088ff] dark:bg-[#0091ff] dark:has-[[data-glass-avatar]]:ring-[#0091ff]' : item.tone ? solid : `${PLATE} has-[[data-glass-avatar]]:shadow-none! has-[[data-glass-avatar]]:ring-0! ${far ? '[&>svg]:opacity-60' : ''}`}`}
                 style={{ width: s.disc, height: s.disc }}
               >
                 {item.icon}
               </span>
             ) : (
               <span
-                className={`rounded-full transition-[background-color,box-shadow,scale] duration-150 [transition-delay:inherit] ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-500' : 'bg-neutral-500 dark:bg-neutral-400 [[data-glass-tone=light]_&]:bg-neutral-500 [[data-glass-tone=dark]_&]:bg-neutral-400'}`}
+                className={`rounded-full transition-[background-color,box-shadow,scale] duration-150 [transition-delay:inherit] ${blue || lit ? FILLED : 'forced-colors:bg-[CanvasText]!'} ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-500' : 'bg-neutral-500 dark:bg-neutral-400 [[data-glass-tone=light]_&]:bg-neutral-500 [[data-glass-tone=dark]_&]:bg-neutral-400'}`}
                 style={{ width: s.dot, height: s.dot }}
               />
             )}
@@ -408,9 +412,20 @@ export function GlassTimeline({
           >
             <div className={`flex flex-wrap items-baseline gap-x-2.5 ${turned ? '@min-[640px]/timeline:flex-row-reverse' : ''}`}>
               <TimelineTitle className={`min-w-0 font-medium text-pretty ${far ? 'opacity-70' : ''}`}>{item.title}</TimelineTitle>
-              {time && (
-                // (The clock of the page and the server's: the words are put right as it wakes.)
-                <TimelineTime suppressHydrationWarning render={when ? undefined : <span />} {...(when ? { dateTime: when.iso, title: words.exact(when) } : {})} className={`tabular-nums opacity-70 ${s.second}`}>
+              {time && when && (
+                <TooltipTrigger
+                  controller={tips}
+                  payload={words.exact(when)}
+                  render={({ type: _, children: __, ...props }) => (
+                    // (The clock of the page and the server's: the words are put right as it wakes.)
+                    <TimelineTime suppressHydrationWarning {...(props as object)} dateTime={when.iso} className={said}>
+                      {time}
+                    </TimelineTime>
+                  )}
+                />
+              )}
+              {time && !when && (
+                <TimelineTime render={<span />} className={said}>
                   {time}
                 </TimelineTime>
               )}
@@ -445,7 +460,7 @@ export function GlassTimeline({
           <span aria-hidden className="pointer-events-none absolute inset-0">
             <span
               ref={line}
-              className={`absolute bg-[#0088ff] transition-[scale] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff] ${across ? 'top-[calc(var(--at)-1px)] h-0.5 w-full scale-x-0 origin-left rtl:origin-right' : `h-full w-0.5 scale-y-0 start-[calc(var(--room)/2-1px)] ${reversed ? 'origin-bottom' : 'origin-top'} ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`}`}
+              className={`absolute bg-[#0088ff] ${FILLED} transition-[scale] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff] ${across ? 'top-[calc(var(--at)-1px)] h-0.5 w-full scale-x-0 origin-left rtl:origin-right' : `h-full w-0.5 scale-y-0 start-[calc(var(--room)/2-1px)] ${reversed ? 'origin-bottom' : 'origin-top'} ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`}`}
             />
           </span>
           <Timeline orientation={orientation} loop={false} aria-label={label} aria-labelledby={labelledby} render={<ol reversed={reversed || undefined} />} className={`relative ${across ? 'flex' : ''}`}>
@@ -470,6 +485,7 @@ export function GlassTimeline({
         </div>
       </div>
       {across && <GlassScrollBar axis="x" />}
+      <GlassTooltipShared controller={tips} />
       {onLoadMore && <More label={loadMoreLabel} list={list} onLoadMore={onLoadMore} className={across ? 'mt-4' : `ps-[calc(var(--room)+0.75rem)] ${sides ? '@min-[640px]/timeline:justify-center @min-[640px]/timeline:ps-0' : ''}`} />}
     </div>
   )

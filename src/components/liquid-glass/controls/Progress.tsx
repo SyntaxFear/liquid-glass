@@ -9,7 +9,7 @@ import { useRef } from 'react'
 import { GlassCounter } from '../glass-counter'
 import { usePageLocale } from '../glass-dates'
 import { GlassStyles } from '../glass-layer'
-import { INK, QUIET } from '../glass-parts'
+import { FILLED, INK, QUIET, TRACED } from '../glass-parts'
 import { drawTrack } from './glass/draw'
 import { pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
@@ -157,9 +157,9 @@ export function Progress({
         <GlassStyles />
         {/* Without WebGL2: the same track and fill in plain CSS. */}
         {failed && (
-          <span aria-hidden="true" className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: T }}>
+          <span aria-hidden="true" className={`absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b] ${TRACED}`} style={{ height: T }}>
             <span
-              className={`absolute inset-y-0 rounded-full ${indeterminate ? 'motion-safe:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : 'motion-safe:transition-[width] motion-safe:duration-[250ms] motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]'}`}
+              className={`absolute inset-y-0 rounded-full ${FILLED} ${indeterminate ? 'motion-safe:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : 'motion-safe:transition-[width] motion-safe:duration-[250ms] motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]'}`}
               style={{ left: indeterminate ? `${50 - RUN.length * 50}%` : 0, width: `${(indeterminate ? RUN.length : fraction) * 100}%`, background: color ?? glassTokens.light.accent }}
             />
           </span>

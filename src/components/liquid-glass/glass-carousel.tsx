@@ -1475,8 +1475,8 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
               data-glass-item=""
               className={`group/glass-carousel-dot grid shrink-0 cursor-pointer place-items-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-inset ${dot}`}
             >
-              <span aria-hidden className={`relative block overflow-hidden rounded-full bg-current/35 group-hover/glass-carousel-dot:bg-current/60 ${vertical ? '' : 'h-2 [[data-glass-carousel-tight]_&]:h-1.5'}`}>
-                <span data-glass-carousel-fill="" className="absolute inset-0 rounded-[inherit] bg-current" />
+              <span aria-hidden className={`relative block overflow-hidden rounded-full bg-current/35 forced-colors:border group-hover/glass-carousel-dot:bg-current/60 ${vertical ? '' : 'h-2 [[data-glass-carousel-tight]_&]:h-1.5'}`}>
+                <span data-glass-carousel-fill="" className="absolute inset-0 rounded-[inherit] bg-current forced-colors:bg-[Highlight]!" />
               </span>
             </CarouselIndicator>
           ))}

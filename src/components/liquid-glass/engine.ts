@@ -4114,9 +4114,9 @@ function createEngine(): GlassEngine | null {
 
 let engine: GlassEngine | null | undefined
 
-/** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
+/** The shared engine (created on first use, client only). `null` = no WebGL2, or a system in its own few colours (a high contrast theme), which glass would hide: use the CSS look. */
 export function getGlassEngine(): GlassEngine | null {
-  if (typeof window === 'undefined') return null
+  if (typeof window === 'undefined' || matchMedia('(forced-colors: active)').matches) return null
   if (engine === undefined) engine = createEngine()
   return engine
 }

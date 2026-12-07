@@ -53,7 +53,7 @@ export function useRadioCap(cap: { box: number; on: boolean; pressed: () => bool
       ctx.fill()
     },
     mark: (
-      <svg viewBox="0 0 100 100" fill="#ffffff" className="absolute -inset-px">
+      <svg viewBox="0 0 100 100" fill="#ffffff" className="absolute -inset-px forced-colors:fill-[HighlightText]">
         <circle cx="50" cy="50" r={100 * DOT} />
       </svg>
     ),
