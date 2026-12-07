@@ -35,7 +35,7 @@ import { GlassImage } from './glass-aspect-ratio'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
 import { useFullWindow } from './glass-gutter'
-import { FOCUS, Glyph, PRESS, still, useValue } from './glass-parts'
+import { FOCUS, Glyph, PRESS, still, useGoesAlong, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar } from './glass-scroll-bar'
 
@@ -1143,7 +1143,8 @@ export function GlassLightbox({
 }: GlassLightboxProps) {
   useFullWindow()
   const [shelf] = useState(createShelf)
-  const [control] = useState(() => createDialogController())
+  const pane = useGoesAlong({ open, defaultOpen, onOpenChange }, createDialogController)
+  const control = pane.controller
   const items = useSyncExternalStore(shelf.subscribe, shelf.list, () => NONE)
   const [asked, setIndex] = useValue(ownIndex, defaultIndex, onIndexChange)
   const index = clamp(Math.round(asked) || 0, 0, Math.max(0, items.length - 1))
@@ -1168,7 +1169,7 @@ export function GlassLightbox({
   return (
     <ShelfContext.Provider value={context}>
       <ErrorLabel.Provider value={errorLabel}>{children}</ErrorLabel.Provider>
-      <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} controller={control}>
+      <Dialog {...pane}>
         <DialogContent
           // The glass of the page behind it does not picture it.
           data-glass-skip=""

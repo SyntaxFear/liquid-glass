@@ -28,6 +28,7 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
+  createSelectController,
   type SelectProps,
 } from '@ui-sdk/react/select'
 import { matchRanges } from '@ui-sdk/react/text-match'
@@ -37,7 +38,7 @@ import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
 import { cutWords, OPENED_ROOM } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
-import { LABEL, OFF_AROUND, useInputShake } from './glass-parts'
+import { LABEL, OFF_AROUND, useGoesAlong, useInputShake } from './glass-parts'
 import type { GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -175,6 +176,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
 
   return (
     <Select
+      {...useGoesAlong({}, createSelectController)}
       {...controlled}
       {...initial}
       {...searching}

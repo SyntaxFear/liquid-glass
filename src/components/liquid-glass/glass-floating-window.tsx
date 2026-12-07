@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, usePageBody, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, Going, useAsOpen, useGoes, usePageBody, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -760,7 +760,10 @@ function Pane({
 }
 
 export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenChange, ...rest }: GlassFloatingWindowProps) {
-  const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  const [shown, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  const open = shown && !useGoes()
+  // (With `open={person !== null}` what it says is gone as it begins to close.)
+  const { title, icon, children } = useAsOpen(open, { title: rest.title, icon: rest.icon, children: rest.children })
   // (Its place is read from the browser, so it is only drawn there.)
   const body = usePageBody()
   // Closed, it stays until it has gone (150 ms).
@@ -786,7 +789,11 @@ export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenCha
     setTimeout(() => (asked.current = false))
   }
   if (!there || !body) return null
-  const window = <Pane key={rest.storageKey} {...rest} leaving={!open} close={close} back={back} asked={asked} />
+  const window = (
+    <Pane key={rest.storageKey} {...rest} title={title} icon={icon} leaving={!open} close={close} back={back} asked={asked}>
+      <Going open={open}>{children}</Going>
+    </Pane>
+  )
   return rest.inline ? window : createPortal(window, body)
 }
 

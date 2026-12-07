@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroupText } from './glass-button-group'
 import { GlassCounter } from './glass-counter'
-import { Glyph, openedOver, useAsOpen } from './glass-parts'
+import { Glyph, Going, openedOver, useAsOpen } from './glass-parts'
 import { GlassToolbar, GlassToolbarButton, type GlassToolbarProps, type GlassToolbarSize } from './glass-toolbar'
 
 export type GlassActionBarProps = {
@@ -174,24 +174,26 @@ export function GlassActionBar({
           className={`${FOLD} not-data-folded:[transition:opacity_.15s_ease-out]! ${placed} ${has('z') ? '' : 'z-40'} ${has('bottom') ? '' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'} ${has('m') || has('mt') ? '' : 'mt-4'} mx-auto w-fit ${has('max-w') ? '' : 'max-w-[calc(100%-1rem)]'} content-end items-end ${className}`}
           {...rest}
         >
-          <div ref={bar} className="min-h-0">
-            <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK}>
-              {/* (What the bar is about, and over any colour: not stepped back.) */}
-              <GlassButtonGroupText className="tabular-nums opacity-100!">
-                {figure ? (
-                  <span>
-                    {before}
-                    <GlassCounter value={+figure} text={figure} follow />
-                    {after}
-                  </span>
-                ) : (
-                  words
-                )}
-              </GlassButtonGroupText>
-              {said.children}
-              {onClear && <GlassToolbarButton priority={Infinity} label={clearLabel} icon={<Glyph name="close" />} onSelect={onClear} />}
-            </GlassToolbar>
-          </div>
+          <Going open={open}>
+            <div ref={bar} className="min-h-0">
+              <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK}>
+                {/* (What the bar is about, and over any colour: not stepped back.) */}
+                <GlassButtonGroupText className="tabular-nums opacity-100!">
+                  {figure ? (
+                    <span>
+                      {before}
+                      <GlassCounter value={+figure} text={figure} follow />
+                      {after}
+                    </span>
+                  ) : (
+                    words
+                  )}
+                </GlassButtonGroupText>
+                {said.children}
+                {onClear && <GlassToolbarButton priority={Infinity} label={clearLabel} icon={<Glyph name="close" />} onSelect={onClear} />}
+              </GlassToolbar>
+            </div>
+          </Going>
         </div>
       )}
       <span role="status" className="sr-only">

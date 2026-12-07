@@ -39,7 +39,7 @@ import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { glide } from './glass-listbox'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, OPENED_ROOM, PICKED, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LINE, LIST_SURFACE, OPENED_ROOM, PICKED, useGoesAlong, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
@@ -422,7 +422,9 @@ function Pane({ presets, variant, step, onTake, onDone, clearLabel, onClear, tim
       )}
       {columns ? <Columns {...shared} now={now} step={step} withSeconds={withSeconds} labels={labels} onTake={onTake} /> : <Times {...shared} now={now} times={times} label={label} onTake={done} />}
       {onClear && (
-        <div {...turn(8)} className={`flex ${columns ? 'w-0 min-w-full pt-2 pb-3' : 'pt-1.5'}`}>
+        <div {...turn(8)} className={`flex ${columns ? 'relative w-0 min-w-full py-3' : 'pt-1.5'}`}>
+          {/* (The columns end in half a row, which would be cut by nothing.) */}
+          {columns && <span aria-hidden className={`absolute inset-x-0 top-0 h-px ${LINE}`} />}
           <GlassSoftButton
             size="lg"
             className="flex-1"
@@ -483,7 +485,8 @@ export function GlassTimePicker({
   const columns = variant === 'columns'
   const popup = useGlassPopup({ matchWidth: !columns, surface, tempo })
   const [field] = useState(createTimeInputController)
-  const [popover] = useState(() => createPopoverController())
+  const pane = useGoesAlong({ open, defaultOpen, onOpenChange: (next: boolean) => onOpenChange?.(next) }, createPopoverController)
+  const popover = pane.controller
   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
   const off = !!useFieldControl()?.disabled || disabled
 
@@ -515,7 +518,7 @@ export function GlassTimePicker({
         void popover.open()
       }}
     >
-      <Popover controller={popover} open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
+      <Popover {...pane}>
         <GlassPopupContext.Provider value={popup}>
           <GlassInputGroup size={size} surface={surface} disabled={disabled} data-time-field={id} className="w-full">
             <TimeInput
