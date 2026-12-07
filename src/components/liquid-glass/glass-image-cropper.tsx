@@ -7,8 +7,9 @@
 //   <GlassImageCropper ref={cropper} src={file} aspect={1} shape="round" />
 //   const blob = await cropper.current?.getCropped({ type: 'image/webp', width: 512 })
 //
-// Drag the picture, zoom it with the wheel, two fingers or the slider, turn and mirror it with the two
-// buttons. Pulled past its edge it gives like a rubber band and comes back when it is let go, so the
+// Drag the picture, zoom it with two fingers, the wheel or the slider, turn and mirror it with the two
+// buttons. (The wheel zooms once the cropper has the focus, or with Ctrl or Cmd; until then the page
+// scrolls on under the pointer. In a dialog it always zooms.) Pulled past its edge it gives like a rubber band and comes back when it is let go, so the
 // frame is never left empty. A grid of thirds is there while something moves. `aspect` is the frame's
 // (`1`, `4 / 3`, `16 / 9`); `free` gives it edges to pull, and the frame then fills the stage again.
 // From the keyboard: the arrow keys move the picture (Shift: ten times as far), + and − zoom, R turns.
@@ -579,6 +580,13 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
     pinched = scale
   }
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) stage.addEventListener(type, pinch)
+  // The wheel belongs to the page until somebody works here: UI SDK, which would take every turn of it, does not hear of it.
+  // (With Ctrl it is a trackpad's pinch, and over a dialog there is no page to scroll.)
+  const wheel = (event: WheelEvent) => {
+    const zooms = event.ctrlKey || event.metaKey || stage.closest('[data-glass-stage]:focus-within, dialog, [role=dialog], [role=alertdialog]')
+    if (!zooms) event.stopPropagation()
+  }
+  stage.addEventListener('wheel', wheel, { capture: true, passive: true })
   stage.addEventListener('keydown', byKey)
   stage.addEventListener('pointermove', move)
   stage.addEventListener('pointerup', up)
@@ -623,6 +631,7 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
       inSight.disconnect()
       document.removeEventListener('keydown', escape, true)
       for (const type of ['gesturestart', 'gesturechange', 'gestureend']) stage.removeEventListener(type, pinch)
+      stage.removeEventListener('wheel', wheel, true)
       stage.removeEventListener('keydown', byKey)
       stage.removeEventListener('pointermove', move)
       stage.removeEventListener('pointerup', up)

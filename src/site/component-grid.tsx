@@ -103,16 +103,14 @@ function useQuietKeys() {
   }, [])
 }
 
-function Tile({ page, locale, wide = false, room = false, inspector = false }: { page: TileData; locale: Locale; wide?: boolean; room?: boolean; inspector?: boolean }) {
+function Tile({ page, locale, wide = false, inspector = false }: { page: TileData; locale: Locale; wide?: boolean; inspector?: boolean }) {
   return (
     <article data-tile={page.slug} className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
       <Stage
         slug={page.slug}
         // (A demo marked data-bleed runs edge to edge in any tile.)
-        // (Calendar takes its size from the screen, not from its place: in a tile on a phone its days are smaller.)
-        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! max-sm:[&_[class*='--day:']]:[--day:2.4rem] ${
-          // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
-          wide && !inspector ? `min-h-[320px] sm:min-h-[460px] ${room ? 'px-5 sm:px-6' : ''}` : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
+        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 px-5 sm:px-6 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! ${
+          inspector ? 'min-h-[360px] sm:min-h-[520px]' : wide ? 'min-h-[320px] sm:min-h-[460px]' : 'min-h-[280px] sm:min-h-[420px]'
         }`}
       />
       {inspector && <Inspector locale={locale} />}
@@ -171,22 +169,21 @@ function Inspector({ locale }: { locale: Locale }) {
   )
 }
 
-// Tiles that run full width wherever they come: a row of slides needs the room.
-const WIDE = new Set(['carousel'])
-// And those that are made of two parts side by side, or of columns: in half a row they show what they
-// do when there is no room, not what they are. They keep the tile's margins.
-const ROOM = new Set(['navbar', 'sidebar', 'table-of-contents', 'data-table', 'kanban', 'event-calendar'])
+// Tiles that run full width wherever they come: a row of slides needs the room, and so do those that are
+// made of two parts side by side, or of columns: in half a row they show what they do when there is no
+// room, not what they are.
+const WIDE = new Set(['carousel', 'navbar', 'sidebar', 'table-of-contents', 'table', 'data-table', 'kanban', 'event-calendar', 'resizable-panels'])
 
 /**
  * Each kind under its name. In it the tiles go two by two, but for Press, which comes first, and the
- * ones in WIDE and ROOM, which take a row each; a tile left without a neighbour moves up beside the
+ * ones in WIDE, which take a row each; a tile left without a neighbour moves up beside the
  * last one alone (`grid-flow-dense`), and an odd one out at the end runs full width too.
  */
 export function ComponentGrid({ locale, kinds }: { locale: Locale; kinds: { id: string; title: string; tiles: TileData[] }[] }) {
   useQuietKeys()
   return kinds.map((kind, k) => {
     const first = k === 0 ? kind.tiles[0] : null
-    const narrow = kind.tiles.filter((p) => p !== first && !WIDE.has(p.slug) && !ROOM.has(p.slug))
+    const narrow = kind.tiles.filter((p) => p !== first && !WIDE.has(p.slug))
     const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
     return (
       <Fragment key={kind.id}>
@@ -195,7 +192,7 @@ export function ComponentGrid({ locale, kinds }: { locale: Locale; kinds: { id: 
         </h2>
         <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
           {kind.tiles.map((p) => (
-            <Tile key={p.slug} page={p} locale={locale} wide={p === first || WIDE.has(p.slug) || ROOM.has(p.slug) || p === odd} room={ROOM.has(p.slug)} inspector={p === first} />
+            <Tile key={p.slug} page={p} locale={locale} wide={p === first || WIDE.has(p.slug) || p === odd} inspector={p === first} />
           ))}
         </div>
       </Fragment>

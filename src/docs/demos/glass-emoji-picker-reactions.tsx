@@ -4,7 +4,7 @@ import { GlassReactionBar } from '@/components/liquid-glass/glass-emoji-picker'
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
 
 const COLS = 13
-const ROWS = 7
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -18,7 +18,7 @@ export default function Demo() {
   const [mine, setMine] = useState<string | null>('❤️')
   return (
     <div className="relative isolate flex h-[32rem] w-full max-w-xl justify-center pt-6">
-      <div aria-hidden className="absolute top-32 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
         {Array.from({ length: COLS * ROWS }, (_, i) => (
           <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
             <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />

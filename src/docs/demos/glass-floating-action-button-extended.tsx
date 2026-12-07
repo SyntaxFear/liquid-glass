@@ -22,7 +22,7 @@ const mail = [
 export default function Demo() {
   return (
     <GlassPanel className="w-full max-w-sm overflow-clip">
-      <ul tabIndex={0} aria-label="Inbox" className={`h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${NO_BARS}`}>
+      <ul tabIndex={0} aria-label="Inbox" className={`h-[24rem] overflow-y-auto py-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${NO_BARS}`}>
         {mail.map(([from, subject, text]) => (
           <li key={from} className="px-5 py-3 text-sm leading-5">
             <span className="block text-base leading-6 font-semibold">{from}</span>
