@@ -6195,7 +6195,7 @@ export default function Demo() {
 
 ## Accessibility
 
-- A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends. Screen readers say the value as `format` writes it.
+- A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends; → is more in right-to-left text too, as the ring fills the same way. Screen readers say the value as `format` writes it.
 - The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.
 - On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.
 - With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.
@@ -8769,7 +8769,7 @@ export default function Demo() {
 | `children` | `ReactNode` | — | `<option>` and `<optgroup>` elements, in place of `options`. |
 | `value` | `string \| null` | — | What is chosen (controlled). `null`: nothing yet, the placeholder. |
 | `defaultValue` | `string \| null` | — | What is chosen at first, and again when the form resets. By default the placeholder, else the first option. |
-| `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, or `null` for the placeholder. |
+| `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, or `null` for the placeholder; also when its form resets. |
 | `placeholder` | `string` | — | Shown while nothing is chosen. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Input's sizes: 32, 40 or 48 px tall. The text is 16 px on a phone, or iOS would zoom in. |
 | `variant` | `'glass' \| 'soft'` | `'glass'` | A field on the page, or a quiet fill inside another surface. |
@@ -10041,6 +10041,7 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `bare` | `boolean` | `false` | On `GlassButtonGroup`: no glass of its own, for a group that lies in another body of glass (a Toolbar). |
 | `backdrop` | `string` | — | On `GlassButtonGroup`, clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own. Default: the page. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
@@ -10916,7 +10917,7 @@ export default function Demo() {
 | `onValueChange` | `(value) => void` | — | Runs with the new value. |
 | `deselectable` | `boolean` | `true` | Without `multiple`: whether pressing the pressed one lets it go. |
 | `tone` | `'blue' \| 'green' \| 'orange' \| 'red' \| 'neutral'` | `'blue'` | The colour of what is pressed, as Toggle's. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button Group's sizes: items of 28, 32 or 40 px. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button Group's sizes: 32, 40 or 48 px tall, its items 28, 32 or 40. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or stacked. |
 | `disabled` | `boolean` | `false` | No item can be pressed. The arrow keys still reach them. |
 | `loop` | `boolean` | `true` | Whether the arrow keys go on from the last item to the first. |
@@ -10929,6 +10930,8 @@ export default function Demo() {
 | `GlassToggleGroupItem icon` | `ReactNode` | — | An icon before the word. Alone, the item is square and needs an `aria-label`. |
 | `GlassToggleGroupItem pressedIcon` | `ReactNode` | `icon` | The icon while it is pressed. |
 | `GlassToggleGroupItem disabled` | `boolean` | `false` | It cannot be pressed. |
+| `GlassToggleGroup bare` | `boolean` | `false` | No glass of its own, for a group that lies in another body of glass (a Toolbar). |
+| `GlassToggleGroupItem pressed` | `boolean` | — | Whether it is on, where your own code keeps each item's state instead of the group's `value`. |
 
 ## Accessibility
 
@@ -11398,7 +11401,7 @@ Inside something that is glass or a panel already, take `soft`: a quiet fill, ne
 | `iconOnly` | `boolean` | `false` | The icon alone, in a square; the labels are for a screen reader then. |
 | `children` | `ReactNode` | — | With `text`: the words to show, when they are not the value. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it. |
-| `resetAfter` | `number` | `2000` | How long it says so (ms). |
+| `resetAfter` | `number` | `2000` | How long it says so (ms). `0` stays. |
 | `onCopied` | `(text: string) => void` | — | Runs with the text once it is copied. |
 | `onCopyError` | `(error: unknown) => void` | — | Runs with the reason when it could not be. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | With `glass`: `tinted` takes the colour of your own `bg-*` class. |
