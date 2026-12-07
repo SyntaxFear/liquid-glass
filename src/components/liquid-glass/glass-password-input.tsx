@@ -329,7 +329,7 @@ export function GlassPasswordInput({
             <>
               {/* One line tall, so that the letters that turn lie on its own. A press over or under it is the group's, and goes to it. */}
               <span className="relative flex h-full min-w-0 flex-1 items-center">
-                <input {...props} className={`h-[1lh] w-full autofill:[transition:background-color_999999s_step-end,color_999999s_step-end] ${INPUT_TEXT} ${inputClassName}`} />
+                <input {...props} className={`h-[1lh] w-full ${INPUT_TEXT} ${inputClassName}`} />
               </span>
               {/* It opens its own room at the end of the text. */}
               <span className={`-ms-2 grid shrink-0 transition-[grid-template-columns,opacity] ${EASE} ${state.capsLock ? 'grid-cols-[1fr]' : 'grid-cols-[0fr] opacity-0'}`}>

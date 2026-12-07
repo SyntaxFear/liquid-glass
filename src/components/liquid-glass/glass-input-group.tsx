@@ -46,7 +46,7 @@ import { Children, cloneElement, createContext, useContext, useImperativeHandle,
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
-import { LINE, softButton } from './glass-parts'
+import { AUTOFILL, LINE, softButton } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -119,7 +119,7 @@ const BLOCK = 'has-[textarea]:h-auto! has-[textarea]:flex-wrap has-[textarea]:px
 const LINES = 'has-[>[data-input-group-lines]]:h-auto!'
 
 /** The look of the text in it, for an input of another part of UI SDK (GlassCombobox's). */
-export const INPUT_TEXT = 'min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed'
+export const INPUT_TEXT = `min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL}`
 
 export function GlassInputGroup({ children, size = 'md', disabled = false, shake = true, droplet, material = 'clear', surface, className = '', ref, ...rest }: GlassInputGroupProps) {
   const s = INPUT_SIZES[size]
@@ -177,12 +177,12 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
   const group = useContext(GroupContext)
   return (
     // (Out over the bar's 3 px on both sides: the text stands where an input's does.)
-    <div className={`-mx-[3px] w-[calc(100%+6px)] shrink-0 ${TEXTAREA_SIZES[group.size].room}`}>
+    <div className={`-mx-[3px] w-[calc(100%+6px)] shrink-0 ${TEXTAREA_SIZES[group.size].above}`}>
       <Textarea
         autoResize
         rows={rows}
         disabled={disabled || group.disabled}
-        className={`block w-full resize-none ${NO_BARS} ${INPUT_TEXT} ${className}`}
+        className={`block w-full resize-none ${TEXTAREA_SIZES[group.size].beside} ${NO_BARS} ${INPUT_TEXT} ${className}`}
         style={{ minHeight: `${rows}lh`, maxHeight: `${Math.max(rows, maxRows)}lh`, ...style }}
         {...rest}
       />

@@ -203,7 +203,7 @@ export function GlassOtpInput({
         const hit = all[Math.min(pressed < 0 ? length : pressed, code.getValue().length, length - 1)]
         if (!hit.hasAttribute('data-disabled')) lightGlass(hit)
       }}
-      className={`group/otp inline-flex max-w-full items-center data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
+      className={`group/otp inline-flex max-w-full items-center [&_input]:autofill:[transition:background-color_999999s_step-end] data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
       {...rest}
     >
       {(state) => (

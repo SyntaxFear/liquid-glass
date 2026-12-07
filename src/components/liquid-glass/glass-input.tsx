@@ -42,10 +42,14 @@
 
 import { FieldError, useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { AUTOFILL, startNow, useInputShake } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+
+/** (They stand in glass-parts.tsx, for what shakes and is no glass: GlassRating, Checkbox.) */
+export { INPUT_SHAKE, useInputShake } from './glass-parts'
 
 export type GlassInputSize = 'sm' | 'md' | 'lg'
 
@@ -119,12 +123,6 @@ const fallback: Record<GlassMaterial, string> = {
 const ease = 'ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none'
 
 /**
- * The shake of a value that fails its check: these steps of `translateX` (px) in this long (ms),
- * each step on this curve (motion's easeIn). Lué Studio's numbers: do not tune them casually.
- */
-export const INPUT_SHAKE = { x: [0, -2, 2, -2, 2, 0], ms: 200, ease: 'cubic-bezier(.42,0,1,1)' }
-
-/**
  * GlassInputError's pill. It comes in from `from` on a spring (motion's `bounce` and
  * `visualDuration`), stays `hideAfter` ms, and goes to `leave` in `leave.ms` on `leave.ease`
  * (motion's easeOut). Lué Studio's numbers: do not tune them casually.
@@ -160,58 +158,6 @@ export const INPUT_GLASS = { tint: 0.74, blur: 3.5, optics: OPTICS, fallback }
 export const INPUT_SIZES = sizes
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/**
- * Starts an animation on the frame it was asked for, as motion does (its time counts from that
- * frame's start), not on the next one, where Web Animations would begin it: a frame sooner.
- */
-function now(animation: Animation) {
-  const time = document.timeline.currentTime
-  if (time !== null) animation.startTime = time
-  return animation
-}
-
-/**
- * A value that fails its check shakes the field (INPUT_SHAKE): on a submit (`invalid`, also
- * when it comes again for the same value) and when it is marked invalid. The two come together
- * on a first submit: the second is let go if the shake has only just begun.
- * Inside UI SDK's Field the whole Field shakes, its label and its message with the field, as the
- * card around Lué's field does; alone, the field.
- */
-export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolean) {
-  useEffect(() => {
-    const glass = host.current
-    const el = glass?.closest<HTMLElement>('[data-slot="field"]') ?? glass
-    if (!el || !glass || !shake) return
-    let running: Animation | undefined
-    const play = () => {
-      if (reduced()) return
-      if (running?.playState === 'running' && Number(running.currentTime ?? 0) < 60) return
-      running?.cancel()
-      running = now(
-        el.animate(
-          INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })),
-          { duration: INPUT_SHAKE.ms },
-        ),
-      )
-    }
-    // (Heard on the glass: the input in it may be put in anew, with a `key`, or come later.)
-    const wrong = () => !!glass.querySelector('[aria-invalid="true"]')
-    let was = wrong()
-    const watch = new MutationObserver(() => {
-      const now = wrong()
-      if (now && !was) play()
-      was = now
-    })
-    watch.observe(glass, { subtree: true, childList: true, attributeFilter: ['aria-invalid'] })
-    glass.addEventListener('invalid', play, true)
-    return () => {
-      watch.disconnect()
-      glass.removeEventListener('invalid', play, true)
-      running?.cancel()
-    }
-  }, [host, shake])
-}
 
 const Cross = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" aria-hidden>
@@ -330,7 +276,7 @@ export function GlassInput({
           onValueChange?.(next, details)
           queueMicrotask(() => setTyped(field.getValue() !== ''))
         }}
-        className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
+        className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL} ${inputClassName}`}
         {...rest}
       />
       {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
@@ -460,7 +406,7 @@ export function ErrorPill({ content, leaving, className, onGone }: { content: Re
     const curve = springCurve(spring)
     arrival.current = reduced()
       ? node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' })
-      : now(node.animate(
+      : startNow(node.animate(
           [
             { opacity: 0, transform: `translateY(${from.y}px) scale(${from.scale})`, filter: `blur(${from.blur}px)` },
             { opacity: 1, transform: 'translateY(0px) scale(1)', filter: 'blur(0px)' },
@@ -479,7 +425,7 @@ export function ErrorPill({ content, leaving, className, onGone }: { content: Re
     coming?.cancel()
     const out = reduced()
       ? node.animate([{ opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' })
-      : now(node.animate([{ opacity: 0, transform: `translateY(${leave.y}px) scale(${leave.scale})`, filter: `blur(${leave.blur}px)` }], { duration: leave.ms, easing: leave.ease, fill: 'forwards' }))
+      : startNow(node.animate([{ opacity: 0, transform: `translateY(${leave.y}px) scale(${leave.scale})`, filter: `blur(${leave.blur}px)` }], { duration: leave.ms, easing: leave.ease, fill: 'forwards' }))
     out.onfinish = () => gone.current()
     return () => out.cancel()
   }, [leaving])
