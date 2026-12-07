@@ -302,8 +302,8 @@ export function GlassProgressCircle({
       </span>
     </span>
   )
-  const root = `inline-flex shrink-0 ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
-  const words = `text-[13px] leading-5 font-medium ${small ? 'min-w-0' : 'text-center'} ${INK}`
+  const root = `inline-flex max-w-full shrink-0 ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
+  const words = `text-[13px] leading-5 font-medium ${small ? 'min-w-0' : 'max-w-full text-center text-pretty'} wrap-anywhere ${INK}`
   if (rings)
     return (
       <div role="group" aria-labelledby={labelledBy ?? (label ? `${id}-label` : undefined)} className={root} {...rest}>

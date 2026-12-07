@@ -116,7 +116,7 @@ export type GlassChartProps<Row> = {
   height?: number
   /** The names of the series over the drawing. Default: where there is more than one. */
   legend?: boolean
-  /** What is said when there is nothing to draw. Default `Nothing here yet`. */
+  /** What is said when there is nothing to draw. Default `Nothing here`. */
   empty?: ReactNode
   /** SVG of your own over the marks, from where things are: a line across at a target, a label. */
   children?: (plot: GlassChartPlot) => ReactNode
@@ -150,7 +150,7 @@ export type GlassDonutChartProps = {
   height?: number
   /** The names, values and shares beside the ring. Default true. */
   legend?: boolean
-  /** What is said when there is nothing to draw. Default `Nothing here yet`. */
+  /** What is said when there is nothing to draw. Default `Nothing here`. */
   empty?: ReactNode
   className?: string
 } & Words &
@@ -873,9 +873,9 @@ function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, h
   const left = rtl ? end : start
   const right = Math.max(left + 1, width - (rtl ? start : end))
   const top = horizontal ? 0 : ROOM.top
-  // (Under bars, names too long for one line take two, if there is a word's room.)
+  // (Under bars, names too long for one line take two, if the longest word has room: none is cut in the middle.)
   const wide = (right - left) / names.length
-  const twice = mark === 'bar' && !horizontal && wide >= 44 && widest(names) + 10 > wide
+  const twice = mark === 'bar' && !horizontal && wide >= 44 && widest(names) + 10 > wide && widest(names.flatMap((name) => name.split(/\s+/))) <= wide - 2
   const bottom = Math.max(top + 1, height - ROOM.names - (twice ? 14 : 0))
 
   const y = (value: number) => {
@@ -943,7 +943,7 @@ export function GlassChart<Row extends object>({
   max,
   height = 240,
   legend = series.length > 1,
-  empty = 'Nothing here yet',
+  empty = 'Nothing here',
   active,
   defaultActive,
   onActiveChange,
@@ -1123,7 +1123,7 @@ export function GlassChart<Row extends object>({
                     {text}
                   </span>
                 ) : (
-                  <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-anywhere' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
+                  <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-break-word' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
                     {text}
                   </span>
                 ),
@@ -1199,7 +1199,7 @@ export function GlassDonutChart({
   totalLabel = 'Total',
   height = 200,
   legend = true,
-  empty = 'Nothing here yet',
+  empty = 'Nothing here',
   format,
   locale: ownLocale,
   active,
@@ -1318,7 +1318,7 @@ export function GlassDonutChart({
               <Sample ink={inkOf(slice, i)} line={false} />
               <span className="min-w-0 truncate">{slice.label}</span>
               <span className="ms-auto ps-3 font-semibold tabular-nums">{say(real(slice.value) || 0)}</span>
-              <span className={`min-w-12 shrink-0 text-end tabular-nums ${QUIET}`}>{parts(share(i))}</span>
+              <span className={`min-w-12 shrink-0 ps-2.5 text-end tabular-nums ${QUIET}`}>{parts(share(i))}</span>
             </li>
           ))}
         </ul>

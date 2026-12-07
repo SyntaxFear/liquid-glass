@@ -87,9 +87,9 @@ const COLUMNS = {
 }
 
 type Shape = Required<Pick<GlassDescriptionListProps, 'columns' | 'layout' | 'variant' | 'size' | 'emptyLabel'>> & { empty: ReactNode }
-const List = createContext<Shape>({ columns: 1, layout: 'beside', variant: 'bare', size: 'md', empty: '—', emptyLabel: 'None' })
+const List = createContext<Shape>({ columns: 1, layout: 'beside', variant: 'bare', size: 'md', empty: '–', emptyLabel: 'None' })
 
-export function GlassDescriptionList({ children, columns = 1, layout = columns === 1 ? 'beside' : 'above', variant = 'panel', size = 'md', empty = '—', emptyLabel = 'None', className = '', ...rest }: GlassDescriptionListProps) {
+export function GlassDescriptionList({ children, columns = 1, layout = columns === 1 ? 'beside' : 'above', variant = 'panel', size = 'md', empty = '–', emptyLabel = 'None', className = '', ...rest }: GlassDescriptionListProps) {
   const shape = useMemo(() => ({ columns, layout, variant, size, empty, emptyLabel }), [columns, layout, variant, size, empty, emptyLabel])
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const width = has('w') ? '' : 'w-full'

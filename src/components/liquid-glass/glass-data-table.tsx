@@ -87,7 +87,7 @@ export type GlassDataTableLabels = {
   resize: string
   /** `Loading` */
   loading: string
-  /** `Nothing here yet` */
+  /** `Nothing here` */
   empty: string
   /** `Nothing matches “ana”` */
   noMatch: (filter: string) => string
@@ -112,7 +112,7 @@ const LABELS: GlassDataTableLabels = {
   detail: 'Details of',
   resize: 'Resize',
   loading: 'Loading',
-  empty: 'Nothing here yet',
+  empty: 'Nothing here',
   noMatch: (filter) => `Nothing matches “${filter}”`,
   summary: (from, to, total) => (to - from + 1 < total ? `${from}–${to} of ${total}` : total === 1 ? '1 row' : `${total} rows`),
   pages: 'Pages',
@@ -348,7 +348,9 @@ function DataRow<Row>({ row, id, columns, selectable, selected, detail, open, cu
     <>
       <GlassTableRow data-glass-row={id} selected={selectable ? selected : undefined} className={stack ? CARD.joined : JOINED}>
         {columns.map((column, i) => {
-          const content = column.cell ? column.cell(row) : textOf(valueOf(column, row))
+          const written = column.cell ? column.cell(row) : textOf(valueOf(column, row))
+          // (In a card a name with nothing beside it looks like a fault: there a dash stands for what is missing.)
+          const content = stack && (written == null || written === '') ? <span aria-hidden className={`hidden @max-[520px]/table:inline ${QUIET}`}>–</span> : written
           const look = `${column.align === 'center' ? 'text-center' : ''} ${cut ? CUT : ''}`
           if (i || !(selectable || detail)) {
             return (
@@ -799,7 +801,10 @@ export function GlassDataTable<Row>({
                       <GlassTableRow key={i} className={rest.stack ? CARD.nothing : PLAIN}>
                         {shown.map((column, k) => (
                           <GlassTableCell key={idOf(column)} label={k ? column.header : undefined}>
-                            <GlassSkeleton label={i || k ? '' : labels.loading} className={`${k ? (column.align === 'end' ? 'ms-auto w-12' : 'w-20') : ['w-32', 'w-24', 'w-28'][i % 3]} max-w-full`} />
+                            {/* (The first begins where a row's words will: past the room of its box and its chevron.) */}
+                            <div style={k ? undefined : { paddingInlineStart: (selectable ? TAKES.box : 0) + (detail ? TAKES.button : 0) }}>
+                              <GlassSkeleton label={i || k ? '' : labels.loading} className={`${k ? (column.align === 'end' ? 'ms-auto w-12' : 'w-20') : ['w-32', 'w-24', 'w-28'][i % 3]} max-w-full`} />
+                            </div>
                           </GlassTableCell>
                         ))}
                       </GlassTableRow>
