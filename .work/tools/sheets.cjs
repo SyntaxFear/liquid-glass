@@ -1,3 +1,0 @@
-// node sheets.cjs <dir in out/reg> <name> <cols> <width> <per sheet> <file with demo ids>   Large contact sheets.
-const L = require('./lib.cjs'), fs = require('fs'), path = require('path'), [dir, name, cols, width, per, list] = process.argv.slice(2), R = path.join(L.WORK, 'out/reg')
-;(async () => { const b = await L.launch(), ids = fs.readFileSync(list, 'utf8').split(/\s+/).filter(Boolean); for (let i = 0, n = 1; i < ids.length; i += +per, n++) await L.montage(b, path.join(R, `${name}-${String(n).padStart(2, '0')}.png`), +cols, +width, ids.slice(i, i + +per).map((d) => [d.replace('glass-', '').replace('-basic', ''), path.join(R, dir, d + '.png')])); console.log(Math.ceil(ids.length / per), 'sheets'); await b.close() })()
