@@ -29,7 +29,7 @@ export default function Demo() {
     <div className="flex w-full max-w-md flex-col gap-5">
       {posts.map((post, i) => (
         <div key={i} className="flex gap-3 text-neutral-900 dark:text-white">
-          <GlassAvatar name={i ? 'Noor Haddad' : 'Mateus Lima'} size="md" />
+          <GlassAvatar name={i ? 'Noor Haddad' : 'Mateus Lima'} size="md" aria-hidden />
           <div className="min-w-0 flex-1 text-sm leading-5">
             <p className="font-semibold">{i ? 'Noor Haddad' : 'Mateus Lima'}</p>
             <GlassRichText html={post} />

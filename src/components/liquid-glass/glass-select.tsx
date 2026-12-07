@@ -28,6 +28,7 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
+  type SelectProps,
 } from '@ui-sdk/react/select'
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
@@ -57,6 +58,8 @@ export type GlassSelectProps = {
   search?: string
   /** Shown when nothing matches the search. Default `No results`. */
   empty?: ReactNode
+  /** With `search`: what a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). */
+  announcement?: SelectProps['announcement']
   disabled?: boolean
   name?: string
   /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
@@ -100,7 +103,7 @@ export function rowInSight(list: HTMLElement | null) {
   }
 }
 
-export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, name, tempo, surface, className = '' }: GlassSelectProps) {
+export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', announcement, disabled, name, tempo, surface, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo, surface })
   const controlled = value !== undefined ? { value } : {}
   const initial = defaultValue !== undefined ? { defaultValue } : {}
@@ -143,7 +146,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
   })
   const list = (
     <>
-      <SelectList ref={rowInSight} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
+      <SelectList ref={rowInSight} tabIndex={-1} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
         {runs.map(({ group, from, options }) =>
           group ? (
             <SelectGroup key={`${group} ${options[0].value}`}>
@@ -166,6 +169,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       {...controlled}
       {...initial}
       {...searching}
+      announcement={announcement}
       onValueChange={(next: unknown) => onValueChange?.((next as string | null) ?? null)}
       placeholder={placeholder}
       disabled={disabled}
