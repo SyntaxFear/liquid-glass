@@ -7475,7 +7475,7 @@ A GlassSortableGroup holds the rows of several lists by name, and each list in i
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
 | `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel, or with nothing under it, for a card or a panel of yours. |
 | `empty` | `ReactNode` | `'Nothing here'` | Shown while there is nothing in it. A row can still be put there. |
-| `disabled` | `boolean` | `false` | Nothing can be lifted or put in. A single row takes `disabled` in its item: it stays put, and the others pass it. |
+| `disabled` | `boolean` | `false` | Nothing can be lifted or put in, and a row that is held goes back. A single row takes `disabled` in its item: it stays put, and the others pass it. |
 | `handleLabel` | `string` | `'Move'` | What a screen reader says for a handle, before the row's name. |
 | `announce` | `{ help?; lift?; move?; drop?; cancel? }` | — | What a screen reader is told: `help` is a sentence, the others are functions of `{ label, position, total, list }`. English by default. |
 | `tilt` | `number` | `0` | How far a lifted row leans with its speed, in degrees. |
@@ -9888,7 +9888,7 @@ With `asChild` the trigger is your own element, here the button that opens the r
 
 ## Accessibility
 
-- Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name.
+- Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name. A Mac has no such key: what the menu holds must be somewhere else too.
 - Inside, the keys are Menu's: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.
 - A finger presses and holds. While it does, the text under it is not selected.
 - Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.
