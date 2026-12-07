@@ -40,7 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, still, useValue, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -364,6 +364,43 @@ function useMoves(goal: Tracks | null, born: Tracks | null, look: string, place:
       me.release = null
     }
   }, [])
+}
+
+/**
+ * The lines of the scale and the names on it go with the marks: with other numbers the ones that stay slide
+ * to where they are now, and a new one fades in. (What it is told is the layout: a new `place` puts them there at once, as the marks.)
+ */
+function useAxis(axis: RefObject<HTMLElement | null>, layout: unknown, place: unknown, lying: boolean, landed: () => void) {
+  const own = useRef<{ place: unknown; lying: boolean; spots: Map<HTMLElement, { x: number; y: number; run?: Animation }> } | null>(null)
+  const latest = useRef(landed)
+  latest.current = landed
+  useLayoutEffect(() => {
+    const last = own.current
+    own.current = null
+    if (!axis.current || !layout) return
+    const all = [...axis.current.children] as HTMLElement[]
+    // (All are read before any is moved.)
+    const spots = new Map(all.map((el) => [el, { x: el.offsetLeft, y: el.offsetTop, run: undefined as Animation | undefined }]))
+    own.current = { place, lying, spots }
+    if (!last || last.place !== place || still() || !getGlassEngine()) return
+    const froms = all.map((el) => {
+      // (Lying down, or up again, the lines run the other way: they are others.)
+      const was = last.lying === lying && last.spots.get(el)
+      if (!was) return null
+      const { m41, m42 } = was.run?.playState === 'running' ? new DOMMatrix(getComputedStyle(el).transform) : { m41: 0, m42: 0 }
+      return { was, x: was.x + m41, y: was.y + m42 }
+    })
+    let run: Animation | undefined
+    all.forEach((el, i) => {
+      const from = froms[i]
+      const spot = spots.get(el)!
+      if (!from) return void (run = el.animate({ opacity: [0, 1] }, SLIDE))
+      const [x, y] = [from.x - spot.x, from.y - spot.y]
+      from.was.run?.cancel()
+      if (Math.abs(x) + Math.abs(y) >= 1) run = spot.run = el.animate({ transform: [`translate(${x}px, ${y}px)`, 'none'] }, SLIDE)
+    })
+    run?.finished.then(() => latest.current(), () => {})
+  }, [axis, layout, place, lying])
 }
 
 // ── Reading ─────────────────────────────────────────────────────────────────
@@ -984,6 +1021,9 @@ export function GlassChart<Row extends object>({
   const born = useSame(mark === 'bar' && layout ? layout.born : null)
   useMoves(goal, born, `${mark} ${curve} ${stacked}`, place, seen, paint, () => pictureAgain(svg.current))
 
+  const axis = useRef<HTMLDivElement>(null)
+  useAxis(axis, layout, place, horizontal, () => pictureAgain(svg.current))
+
   // A line is drawn from its first point on, once, as it comes into sight; bars come up from the axis (useMoves), and anything fades in where it cannot do that.
   const ready = seen && !!layout
   useLayoutEffect(() => {
@@ -1055,7 +1095,7 @@ export function GlassChart<Row extends object>({
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
           <>
-            <div aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
+            <div ref={axis} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
               {layout.lines.map(({ value, text }) => {
                 const at = Math.round(layout.y(value))
                 // With values on both sides of it, nought has to be told from the lines around it

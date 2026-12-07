@@ -18,7 +18,8 @@
 //
 // `tone` says what kind of news it is, and brings its mark; the title says it in words. With
 // `dismissible` it has a button that closes it: it folds away and what is under it moves up into its
-// place. `open` and `onOpenChange` keep it yours, and it unfolds again in the same way.
+// place. `open` and `onOpenChange` keep it yours, and it unfolds again in the same way. Given other words
+// it is the same one: it glides to its new height, and with another tone the words come in.
 // It is read, not touched, so it is plain: the kit's plate (its thin line and white cover, no canvas)
 // under a quiet wash of its tone. `variant="glass"` is a GlassCard in a glass of that tone, for one
 // that stands over a picture. Its buttons are GlassSoftButtons on either.
@@ -32,7 +33,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type
 
 import { GlassCard } from './glass-card'
 import { followGlass } from './glass-layer'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, softButton, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, SLIDE, TONE, softButton, still, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassAlertProps = {
@@ -115,6 +116,42 @@ export function useFold(inner: RefObject<HTMLElement | null>, open: boolean) {
   return { there, folded }
 }
 
+/**
+ * One that says something else now (the trouble, then the answer) is another height: it goes there from
+ * the one it had, in the time it opens in, and with another `tone` its words come in. `words` is what it
+ * holds, as tall as it wants to be.
+ */
+function useTurn(words: RefObject<HTMLElement | null>, inner: RefObject<HTMLElement | null>, tone: GlassTone, folded: boolean) {
+  const last = useRef<{ height: number; width: number; tone: GlassTone; run?: Animation }>(null)
+  useLayoutEffect(() => {
+    const el = words.current
+    const root = inner.current?.parentElement
+    if (!el || !root) return void (last.current = null)
+    const was = last.current
+    const now = { height: el.offsetHeight, width: el.offsetWidth, tone, run: was?.run }
+    last.current = now
+    if (folded || !was) return void now.run?.cancel()
+    if (was.tone !== tone) el.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' })
+    // (Another width is the page's doing: nothing glides.)
+    if (was.height === now.height || was.width !== now.width || still()) return
+    const seen = now.run?.playState === 'running' ? root.offsetHeight : 0
+    now.run?.cancel()
+    const height = root.offsetHeight
+    now.run = root.animate({ height: [`${seen || height + was.height - now.height}px`, `${height}px`] }, { duration: 320, easing: SLIDE.easing })
+    followGlass(document.body)
+  })
+  // (A new width, a font that has come.)
+  useEffect(() => {
+    const el = words.current
+    if (!el) return
+    const size = new ResizeObserver(() => {
+      if (last.current) Object.assign(last.current, { height: el.offsetHeight, width: el.offsetWidth })
+    })
+    size.observe(el)
+    return () => size.disconnect()
+  }, [words, folded])
+}
+
 /** The button that closes it, by its classes, where UI SDK's part is itself the button: GlassSoftButton's bare circle of 28 px. */
 export const CLOSE = softButton('sm', 'bare', true)
 
@@ -136,6 +173,8 @@ export function GlassAlert({
   const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, open)
+  const words = useRef<HTMLDivElement>(null)
+  useTurn(words, inner, tone, folded)
 
   // In the page as the server wrote it, it is a part of what is read. What comes later interrupts, if it is urgent.
   const written = useWritten()
@@ -162,7 +201,7 @@ export function GlassAlert({
     <div ref={inner} className={`relative min-h-0 ${glass ? 'overflow-clip rounded-[inherit]' : ''}`}>
       {/* The tone: on the plate, and under the words of a glass one before that draws (and for good without WebGL2). */}
       {tone !== 'neutral' && <span aria-hidden data-glass-fallback={glass ? '' : undefined} className={`absolute inset-0 -z-1 ${TONE[tone].wash}`} />}
-      <div className={`flex gap-3 py-3.5 ps-4 ${dismissible ? 'pe-12' : 'pe-4'}`}>
+      <div ref={words} className={`flex gap-3 py-3.5 ps-4 ${dismissible ? 'pe-12' : 'pe-4'}`}>
         {mark !== null && <span className={`flex h-5 shrink-0 items-center [&_svg]:size-5 ${glass ? '' : TONE[tone].text}`}>{mark}</span>}
         <div className={`flex min-w-0 flex-1 gap-x-4 ${alone ? 'flex-wrap items-center gap-y-2.5' : 'flex-col items-start gap-y-3'}`}>
           <div className={`min-w-0 wrap-anywhere ${alone ? 'grow basis-40' : ''}`}>

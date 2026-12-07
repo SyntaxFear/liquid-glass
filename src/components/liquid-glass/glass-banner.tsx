@@ -30,7 +30,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassStyles, GlassSwap } from './glass-layer'
+import { GlassStyles } from './glass-layer'
 import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -170,9 +170,7 @@ export function GlassBanner({
       {/* (As wide as the button at the other end: the words are in the middle of the page.) */}
       {many ? (
         <GlassSoftButton {...button} aria-label={plays ? pauseLabel : playLabel} onClick={() => setAsked(!plays)}>
-          <GlassSwap>
-            <Glyph name={plays ? 'pause' : 'play'} />
-          </GlassSwap>
+          <Glyph name={plays ? 'pause' : 'play'} />
         </GlassSoftButton>
       ) : (
         dismissible && <span aria-hidden className="w-7 shrink-0 max-sm:hidden" />

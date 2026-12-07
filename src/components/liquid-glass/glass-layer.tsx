@@ -380,46 +380,64 @@ function sameLook(a: ReactNode, b: ReactNode): boolean {
   return true
 }
 
-/**
- * What a button says or shows, changing as it does in every glass button: when it becomes
- * something else, plain text comes in letter by letter, each letter out of a blur and the dark,
- * and anything else (an icon) rises in as one piece out of a soft blur. Nothing plays for what
- * was there from the start, and until the first change the children are rendered as they are.
- * GlassButton and GlassButtonGroupItem wrap their label and their icon in it; use it for a label
- * of your own that changes inside glass.
- */
+/** Letters as they are read: an accent stays on its letter, and an emoji of several signs is one. */
+const letters = (text: string) => (typeof Intl.Segmenter === 'function' ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (each) => each.segment) : Array.from(text))
+
+const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
+
+/** `Show {n} more` comes from React in three pieces: it is one text, or the gap of the button would open inside it once a piece has changed. (An empty place is left for each piece, so what comes after keeps its own.) */
+function joined(children: ReactNode[]): ReactNode[] {
+  const all = [...children]
+  for (let i = all.length - 1; i > 0; i--) if (isText(all[i]) && isText(all[i - 1])) all.splice(i - 1, 2, `${all[i - 1]}${all[i]}`, null)
+  return all
+}
+
 /** A component's tempo, as React state: its own `tempo`, else the page's (setGlassTempo), kept up to date. */
 export function useGlassTempo(own?: GlassTempo): GlassTempo {
   return useSyncExternalStore(onGlassTempo, () => tempoOf(own), () => own ?? 'default')
 }
 
-export function GlassSwap({ children }: { children?: ReactNode }) {
+/**
+ * What a button says or shows, changing as it does in every glass button: when it becomes
+ * something else, plain text comes in letter by letter, each letter out of a blur and the dark,
+ * and anything else (an icon) rises in as one piece out of a soft blur. Nothing plays for what
+ * was there from the start, and until the first change the children are rendered as they are.
+ * GlassButton, GlassButtonGroupItem and GlassSoftButton wrap their label and their icon in it; use
+ * it for a label of your own that changes inside glass. (`same` says when two things are one and
+ * the same: by default when they look alike.)
+ */
+export function GlassSwap({ children, same = sameLook }: { children?: ReactNode; same?: (a: ReactNode, b: ReactNode) => boolean }) {
   const [shown, setShown] = useState({ look: children, turn: 0 })
   // Several things side by side (an icon and a word) each change by themselves, and stay the host's own children: its gap still lies between them.
   const many = Array.isArray(children)
   // (Derived during render: the new look is on the screen in the same paint as the change.)
-  if (!many && !sameLook(shown.look, children)) setShown({ look: children, turn: shown.turn + 1 })
-  if (many) return <>{children.map((child, i) => <GlassSwap key={i}>{child}</GlassSwap>)}</>
+  if (!many && !same(shown.look, children)) setShown({ look: children, turn: shown.turn + 1 })
+  if (many) return <>{joined(children).map((child, i) => <GlassSwap key={i} same={same}>{child}</GlassSwap>)}</>
   if (shown.turn === 0 || children === null || children === undefined || typeof children === 'boolean') return <>{children}</>
   if (typeof children === 'string' || typeof children === 'number') {
     const text = String(children)
     return (
       <>
+        <GlassStyles />
         <span key={shown.turn} aria-hidden>
-          {Array.from(text, (char, i) => (
+          {letters(text).map((char, i) => (
             <span key={i} data-glass-letter="" style={{ '--glass-c': i } as CSSProperties}>
               {char}
             </span>
           ))}
         </span>
-        <span className="sr-only">{text}</span>
+        {/* (Not selected with the letters, or a heading would be copied twice.) */}
+        <span className="sr-only select-none">{text}</span>
       </>
     )
   }
   return (
-    <span key={shown.turn} data-glass-in="" style={{ display: 'inline-flex' }}>
-      {children}
-    </span>
+    <>
+      <GlassStyles />
+      <span key={shown.turn} data-glass-in="" style={{ display: 'inline-flex' }}>
+        {children}
+      </span>
+    </>
   )
 }
 

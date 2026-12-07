@@ -637,7 +637,13 @@ export function createSortable(does: () => SortableDoes): Sortable {
 
   // ── The rows change ──
 
-  const note = () => lists.forEach((list) => void (list.was = measure(list)))
+  /** The rows there were in any of the lists before they changed: one that has only gone to another list is not new. */
+  let known = new Set<string | undefined>()
+
+  const note = () => {
+    known = new Set([...lists.values()].flatMap((list) => rowsOf(list).map((row) => row.dataset.sortableRow)))
+    lists.forEach((list) => void (list.was = measure(list)))
+  }
 
   const settle = () => {
     const h = hand
@@ -689,6 +695,8 @@ export function createSortable(does: () => SortableDoes): Sortable {
     lists.forEach(arrange)
     lists.forEach((list) => {
       glide(list, list.was)
+      // (A list that was there before has another row: it fades in. Not in a list that is itself new.)
+      if (list.was) for (const row of rowsOf(list)) if (row !== hand?.row && !known.has(row.dataset.sortableRow)) row.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
       list.was = undefined
     })
     rebase()
