@@ -445,7 +445,8 @@ export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideA
   )
 }
 
-function ErrorPill({ content, leaving, className, onGone }: { content: ReactNode; leaving: boolean; className: string; onGone: () => void }) {
+/** The pill itself, for a message that is not a Field's (GlassEditableText's): it comes in as it is put there, goes once it is `leaving`, and says when it has gone. */
+export function ErrorPill({ content, leaving, className, onGone }: { content: ReactNode; leaving: boolean; className: string; onGone: () => void }) {
   const el = useRef<HTMLSpanElement>(null)
   const arrival = useRef<Animation | null>(null)
   const gone = useRef(onGone)
