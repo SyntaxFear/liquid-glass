@@ -39,6 +39,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncEx
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
 import { LINE, PLATE, TONE, type GlassTone } from './glass-parts'
+import { AT_WORK, SpinnerOver } from './glass-spinner'
 import { useSideFade } from './glass-side-fade'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -296,12 +297,13 @@ function More({ label, list, onLoadMore, className }: { label: string; list: Ref
     <span ref={button} className={`flex ${className}`}>
       <GlassButton
         size="sm"
+        className={AT_WORK}
         onClick={() => {
           had.current = list.current?.querySelectorAll(EVENT).length ?? 0
           return onLoadMore() as void | Promise<void>
         }}
       >
-        {label}
+        <SpinnerOver>{label}</SpinnerOver>
       </GlassButton>
     </span>
   )

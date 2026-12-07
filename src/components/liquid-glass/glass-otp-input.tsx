@@ -119,7 +119,7 @@ function Rim({ root, state, done }: { root: RefObject<HTMLElement | null>; state
 }
 /** Its characters: TONE's red and green, dark or light by the page and, once the cell has its glass, by the tone of that. */
 const INKS =
-  'group-has-[[aria-invalid=true]]/otp:text-red-700 dark:group-has-[[aria-invalid=true]]/otp:text-red-400 in-data-[glass-tone=light]:group-has-[[aria-invalid=true]]/otp:text-red-700! in-data-[glass-tone=dark]:group-has-[[aria-invalid=true]]/otp:text-red-400! group-data-[tone=green]/otp:text-green-800 dark:group-data-[tone=green]/otp:text-green-400 in-data-[glass-tone=light]:group-data-[tone=green]/otp:text-green-800! in-data-[glass-tone=dark]:group-data-[tone=green]/otp:text-green-400!'
+  'group-has-[[aria-invalid=true]]/otp:text-red-700 dark:group-has-[[aria-invalid=true]]/otp:text-red-300 in-data-[glass-tone=light]:group-has-[[aria-invalid=true]]/otp:text-red-700! in-data-[glass-tone=dark]:group-has-[[aria-invalid=true]]/otp:text-red-300! group-data-[tone=green]/otp:text-green-800 dark:group-data-[tone=green]/otp:text-green-400 in-data-[glass-tone=light]:group-data-[tone=green]/otp:text-green-800! in-data-[glass-tone=dark]:group-data-[tone=green]/otp:text-green-400!'
 /** The rim of a code that is wrong, or right. */
 const TONES =
   'group-has-[[aria-invalid=true]]/otp:border-[#ff383c] group-data-[tone=green]/otp:border-[#34c759]! dark:group-has-[[aria-invalid=true]]/otp:border-[#ff4245] dark:group-data-[tone=green]/otp:border-[#30d158]!'

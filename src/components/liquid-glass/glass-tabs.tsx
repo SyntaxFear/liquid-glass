@@ -20,6 +20,7 @@ import type { ReactNode } from 'react'
 
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
+import { SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }
@@ -45,8 +46,24 @@ export type GlassTabsProps<T extends string> = {
 const TRACK = { pointerLight: false }
 
 /** Over text the track covers what is behind it as GlassCard does, and the labels are a shade stronger. (Not a track in a colour of yours.) */
-export const COVERED = '[[data-glass-over-text]&]:bg-neutral-100/90 [[data-glass-over-text]&]:backdrop-blur-[3px] dark:[[data-glass-over-text]&]:bg-neutral-900/90'
-export const LABEL_OVER_TEXT = '[[data-glass-over-text]_&]:not-hover:text-neutral-600 dark:[[data-glass-over-text]_&]:not-hover:text-neutral-300'
+export const COVERED =
+  '[[data-glass-over-text]&]:bg-neutral-100/90 [[data-glass-over-text]&]:backdrop-blur-[3px] dark:[[data-glass-over-text]&]:bg-neutral-900/90 [[data-glass-tone=light]_[data-glass-over-text]&]:bg-neutral-100/90 [[data-glass-tone=dark]_[data-glass-over-text]&]:bg-neutral-900/90'
+export const LABEL_OVER_TEXT =
+  '[[data-glass-over-text]_&]:not-hover:text-neutral-600 dark:[[data-glass-over-text]_&]:not-hover:text-neutral-300 [[data-glass-tone=light]_[data-glass-over-text]_&]:not-hover:text-neutral-600 [[data-glass-tone=dark]_[data-glass-over-text]_&]:not-hover:text-neutral-300'
+
+// The colours go by the page and, once there is glass, by its tone: a light page has dark glass over a
+// strong colour. Frosted or hybrid, that is the track's own glass, and its words are the track's (SURFACE_INK).
+// `liquid`, the track is a plain one, and the glass is a panel's or a dialog's that it lies on.
+/** The track's ground where it is no glass. (Not a track in a colour of yours.) */
+export const GROUND = 'bg-black/[0.05] dark:bg-white/[0.08]'
+export const GROUND_ON_GLASS = '[[data-glass-tone=light]_&]:bg-black/[0.05] [[data-glass-tone=dark]_&]:bg-white/[0.08]'
+/** The chosen option's ground, on a track of glass and on a plain one. */
+export const CHOSEN = {
+  glass: 'bg-black/[0.075] dark:bg-black/[0.34] [[data-glass-tone=light]_&]:bg-black/[0.075] [[data-glass-tone=dark]_&]:bg-black/[0.34]',
+  plain: 'bg-white dark:bg-neutral-700 [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=dark]_&]:bg-neutral-700',
+}
+/** The chosen option's words on a plain track. */
+export const CHOSEN_INK = 'text-neutral-900 dark:text-white [[data-glass-tone=light]_&]:text-neutral-900 [[data-glass-tone=dark]_&]:text-white'
 
 const sizes = {
   sm: 'h-7 px-3 text-xs gap-1.5 [&_svg]:size-3.5',
@@ -76,7 +93,7 @@ export function GlassTabs<T extends string>({
   // Frosted or hybrid, the track is glass too, and the lens over it bends it.
   const glass = useGlassSurface(surface, highlightClassName || /(^|\s)!?bg-/.test(className) ? 'liquid' : DEFAULT_SURFACE) // (A track or a highlight in a colour of yours is that of `liquid`.)
   const frosted = glass !== 'liquid'
-  const highlight = highlightClassName ?? (frosted ? 'bg-black/[0.075] dark:bg-black/[0.34]' : 'bg-white dark:bg-neutral-700')
+  const highlight = highlightClassName ?? (frosted ? CHOSEN.glass : CHOSEN.plain)
   const vertical = orientation === 'vertical'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? stacked[size] : 'rounded-full'
   return (
@@ -89,7 +106,7 @@ export function GlassTabs<T extends string>({
       orientation={orientation}
       name={name}
       data-glass-host=""
-      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} ${frosted ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70' : `bg-black/[0.05] dark:bg-white/[0.08] ${/(^|\s)!?bg-/.test(className) ? '' : COVERED}`} p-1 ${className}`}
+      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}
@@ -103,10 +120,10 @@ export function GlassTabs<T extends string>({
             aria-label={o['aria-label']}
             className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
               frosted
-                ? 'text-neutral-900 dark:text-white'
+                ? ''
                 : selected
-                ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400'
-                : `text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ${LABEL_OVER_TEXT}`
+                ? `${CHOSEN_INK} [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400 [[data-glass-tone=light]_[data-glass-traveling]_&]:text-neutral-500 [[data-glass-tone=dark]_[data-glass-traveling]_&]:text-neutral-400`
+                : `text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white [[data-glass-tone=light]_&]:text-neutral-500 [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:text-neutral-400 [[data-glass-tone=dark]_&]:hover:text-white ${LABEL_OVER_TEXT}`
             }`}
           >
             {selected && (

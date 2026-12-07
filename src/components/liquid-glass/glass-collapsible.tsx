@@ -207,8 +207,9 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
         </div>
       </div>
       {long && (
-        <GlassSoftButton size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-2">
+        <GlassSoftButton aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-2">
           {open ? lessLabel : moreLabel}
+          <Glyph name="chevron-down" className={`-me-1 opacity-60 ${TURNS} ${open ? 'rotate-180' : ''}`} />
         </GlassSoftButton>
       )}
     </div>

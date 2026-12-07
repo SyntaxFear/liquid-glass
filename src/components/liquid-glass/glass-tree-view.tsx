@@ -611,7 +611,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
                   <GlassSpinner size="xs" label="" />
                 ) : (
                   <TreeItemIndicator className={`relative grid place-items-center opacity-60 transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] after:absolute after:-inset-1.5 motion-reduce:transition-none ${state.expanded ? 'rotate-90 rtl:-rotate-90' : ''}`}>
-                    <Glyph name="chevron-right" strokeWidth={2.4} />
+                    <Glyph name="chevron-right" />
                   </TreeItemIndicator>
                 ))}
             </span>

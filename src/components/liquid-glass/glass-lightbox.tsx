@@ -1036,7 +1036,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       onClick={() => step(by)}
       className={`${DISC} absolute! top-1/2 -mt-6 ${by < 0 ? 'start-4' : 'end-4'}`}
     >
-      <Glyph name={by < 0 ? 'chevron-left' : 'chevron-right'} strokeWidth={2.2} />
+      <Glyph name={by < 0 ? 'chevron-left' : 'chevron-right'} />
     </GlassButton>
   )
   return (

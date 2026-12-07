@@ -724,7 +724,7 @@ function Pane({
               {moveHint}
             </span>
             <GlassSoftButton ref={fold} size="sm" variant="bare" iconOnly aria-label={minimizeLabel} aria-expanded onClick={() => turn(true)}>
-              <Glyph name="minus" strokeWidth={2.4} />
+              <Glyph name="minus" />
             </GlassSoftButton>
             <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={closeLabel} onClick={close}>
               <Glyph name="close" />

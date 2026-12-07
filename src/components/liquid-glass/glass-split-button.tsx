@@ -83,7 +83,7 @@ const PARTS: Record<GlassButtonGroupSize, Record<'clear' | 'tinted' | 'main' | '
 }
 
 /** A row that destroys, as Dropdown Menu's has it, for a list of choices, whose rows know no such thing. */
-const RED = 'text-red-600 group-data-[glass-tone=dark]/glass:text-red-400'
+const RED = 'text-red-600 dark:text-red-400 group-data-[glass-tone=light]/glass:text-red-600 group-data-[glass-tone=dark]/glass:text-red-400'
 
 export function GlassSplitButton<V extends string = string>({
   actions,
@@ -151,7 +151,7 @@ export function GlassSplitButton<V extends string = string>({
     <GlassDropdownMenu surface={surface} tempo={tempo}>
       <GlassButtonGroup data-glass-split={id} size={size} material={material} surface={surface} tint={tint} tempo={tempo} disabled={disabled} className={className} {...rest}>
         {/* (Busy, it is not dimmed: it is the one at work. A press on it then does nothing, and leaves the focus where it is.) */}
-        <GlassButtonGroupItem aria-busy={busy || undefined} aria-disabled={busy || main.disabled || disabled || undefined} onClick={() => !busy && !main.disabled && run(main.value)} className={`flex-1 ${more ? `${s[made]} ${s.main}` : ''} ${busy ? 'pointer-events-auto! cursor-default! opacity-100!' : ''}`}>
+        <GlassButtonGroupItem aria-busy={busy || undefined} aria-disabled={busy || main.disabled || disabled || undefined} onClick={() => !busy && !main.disabled && run(main.value)} className={`flex-1 ${more ? `${s[made]} ${s.main}` : ''} ${busy ? 'pointer-events-auto! cursor-progress! opacity-100!' : ''}`}>
           {busy ? <GlassSpinner size={size === 'sm' ? 'xs' : 'sm'} label="" /> : main.icon}
           {busy ? (pendingLabel ?? main.label) : main.label}
         </GlassButtonGroupItem>

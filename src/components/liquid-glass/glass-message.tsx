@@ -378,6 +378,9 @@ const FACE = {
 }
 
 /** One emoji and how many gave it, on the edge of the bubble. One that comes later lands there. */
+/** The number on one's own reaction: TONE's blue, a shade lighter in the dark, where the ground of `mine` is blue itself (4.5:1). */
+const MINE_INK = 'text-blue-700 dark:text-blue-300 in-data-[glass-tone=light]:text-blue-700! in-data-[glass-tone=dark]:text-blue-300!'
+
 function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: GlassMessageReaction & { lands: boolean; onReact?: (emoji: string) => void }) {
   const pill = useRef<HTMLElement>(null)
   const tips = useContext(Tips)
@@ -392,7 +395,7 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
     pill.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' })
     if (!still) pill.current?.animate([{ scale: 0.7 }, { scale: 1 }], { duration: 600, easing: SPRING })
   }, [])
-  const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[13px] leading-none font-medium tabular-nums ${ON_EDGE} ${mine ? `${FACE.mine} ${TONE.blue.text}` : `${FACE.theirs} ${INK}`}`
+  const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[13px] leading-none font-medium tabular-nums ${ON_EDGE} ${mine ? `${FACE.mine} ${MINE_INK}` : `${FACE.theirs} ${INK}`}`
   const face = (
     <>
       <span>{emoji}</span>
