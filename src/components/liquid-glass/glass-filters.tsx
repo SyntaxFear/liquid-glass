@@ -610,7 +610,7 @@ export function GlassFilters<Row>({
   const row = useRef<HTMLDivElement>(null)
   const add = useRef<HTMLButtonElement>(null)
   useRoving(row, STOPS)
-  useComings(row)
+  useComings(row, { folds: true })
 
   const labels: GlassFiltersLabels = { ...LABELS, ...own, operators: { ...LABELS.operators, ...own?.operators } }
   const s = SIZE[size]
