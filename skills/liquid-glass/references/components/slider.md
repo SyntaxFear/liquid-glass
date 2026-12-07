@@ -93,6 +93,7 @@ export default function Demo() {
 | `trackColor` | `string` | — | Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit's grey. |
 | `buffered` | `number` | — | A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`. |
 | `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | — | How a screen reader says the value: `Intl.NumberFormat` options, or your own words ("1 minute 20 seconds" for 80). |
+| `locale` | `string` | — | The language of the value. By default the page's. |
 
 ## Accessibility
 
