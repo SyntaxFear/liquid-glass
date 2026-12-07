@@ -246,7 +246,7 @@ function useSlide(pages: string[]) {
 
 /** A key and what it does, in the line under the list. */
 const Hint = ({ keys, children }: { keys: string[]; children: ReactNode }) => (
-  <span className="flex items-center gap-1.5">
+  <span className="flex h-10 items-center gap-1.5">
     <span aria-hidden className="flex gap-[3px]">
       {keys.map((key) => (
         <GlassKbd key={key} keys={key} size="sm" />
@@ -496,7 +496,8 @@ function Inside({
           <div className={footer === undefined ? 'pointer-coarse:hidden' : ''}>
             <span aria-hidden className={`mx-4 block h-px ${LINE}`} />
             {footer ?? (
-              <div className={`flex h-10 items-center gap-4 px-[22px] text-xs whitespace-nowrap ${QUIET_ON_GLASS}`}>
+              // (A hint there is no room for is on a line of its own, out of sight: whole or not at all.)
+              <div className={`flex h-10 flex-wrap content-start gap-x-4 overflow-clip px-[22px] text-xs whitespace-nowrap ${QUIET_ON_GLASS}`}>
                 <Hint keys={['up', 'down']}>{move}</Hint>
                 <Hint keys={['enter']}>{run}</Hint>
                 {pages.length > 0 && <Hint keys={['backspace']}>{back}</Hint>}

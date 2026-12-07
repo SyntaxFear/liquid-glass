@@ -227,8 +227,9 @@ export function GlassBanner({
         if (!event.currentTarget.contains(event.relatedTarget)) setWithin(false)
       }}
       // It is cut at its sides, where the glass goes on (below), and at the edge it slides out by. At the
-      // top the shadow of its glass falls on the page; at the foot it would make the page longer.
-      className={`${FOLD} w-full text-sm leading-5 font-medium ${side === 'top' ? 'content-end overflow-x-clip [clip-path:inset(0_0_-6rem)]' : 'overflow-clip'} ${sticky ? 'sticky' : 'relative'} ${sticky && !has(side) ? (side === 'top' ? 'top-0' : 'bottom-0') : ''} ${has('z') ? '' : 'z-40'} ${className}`}
+      // top the shadow of its glass falls on the page; at the foot it would make the page longer. (Before the
+      // glass draws, and where it never does, only while it folds: under a clip-path a CSS frost has no page behind it to blur.)
+      className={`${FOLD} w-full text-sm leading-5 font-medium ${side === 'top' ? 'content-end overflow-x-clip has-[[data-glass-ready]]:[clip-path:inset(0_0_-6rem)] data-folded:[clip-path:inset(0_0_-6rem)]' : 'overflow-clip'} ${sticky ? 'sticky' : 'relative'} ${sticky && !has(side) ? (side === 'top' ? 'top-0' : 'bottom-0') : ''} ${has('z') ? '' : 'z-40'} ${className}`}
     >
       {written && storageKey && (
         // (html-ok: a line of this file's own; the name is read from the element, not written into the script.)
@@ -242,7 +243,7 @@ export function GlassBanner({
             <div className={`shrink-0 ${SOLID[tone]}`}>{row}</div>
           ) : (
             // (The glass is longer than the page is wide, so that its two ends are out of sight.)
-            <GlassCard surface={surface} slack={SLACK} className="-mx-6 shrink-0 rounded-none border-0! px-6 shadow-[0_0.5px_0_rgb(0_0_0/0.15)] dark:shadow-[0_0.5px_0_rgb(255_255_255/0.2)]">
+            <GlassCard surface={surface} slack={SLACK} className="-mx-6 shrink-0 rounded-none border-0! px-6 [--glass-card-blur:16px]! shadow-[0_0.5px_0_rgb(0_0_0/0.15)] dark:shadow-[0_0.5px_0_rgb(255_255_255/0.2)]">
               {row}
             </GlassCard>
           )}

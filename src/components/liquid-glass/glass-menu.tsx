@@ -61,7 +61,7 @@ import {
   type MenuSubProps,
 } from '@ui-sdk/react/menu'
 import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
-import { Children, createContext, useContext, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
@@ -243,36 +243,100 @@ export function GlassMenuSeparator({ className = '' }: { className?: string }) {
 
 /** A submenu: a GlassMenuSubTrigger and a GlassMenuSubContent, inside a menu's content. */
 export function GlassMenuSub(props: MenuSubProps) {
-  return <MenuSub {...props} />
+  const row = useRef<Element | null>(null)
+  return (
+    <SubRow.Provider value={row}>
+      <MenuSub {...props} />
+    </SubRow.Provider>
+  )
+}
+
+/** The row of the submenu around. */
+const SubRow = createContext<RefObject<Element | null> | null>(null)
+
+/**
+ * Tells a submenu that no side of its row has room for it, and where it then lies along the row
+ * (`alignOffset`): as far to the roomier side as the window lets it. Asked before it is painted, and again
+ * as the window or the submenu changes. (It stands in the submenu, so it is there as long as that is open.)
+ */
+function Beside({ list, offset, onShift }: { list: RefObject<HTMLElement | null>; offset: number; onShift: (shift: number | null) => void }) {
+  const row = useContext(SubRow)
+  useLayoutEffect(() => {
+    const surface = list.current?.closest<HTMLElement>('[role=menu]')
+    if (!surface) return
+    const measure = () => {
+      if (!row?.current?.isConnected) return
+      const { left, right } = row.current.getBoundingClientRect()
+      const start = visualViewport?.offsetLeft ?? 0
+      const end = start + (visualViewport?.width ?? document.documentElement.clientWidth)
+      const wide = surface.offsetWidth
+      const rtl = getComputedStyle(surface).direction === 'rtl'
+      const [before, after] = [left - start, end - right]
+      // (8 px stay free at the window's edge, as UI SDK keeps them.)
+      if (Math.max(before, after) >= wide + offset + 8) return onShift(null)
+      const x = after > before || (after === before && !rtl) ? right + offset : left - offset - wide
+      onShift(rtl ? right - wide - x : x - left)
+    }
+    measure()
+    const size = new ResizeObserver(measure)
+    size.observe(surface)
+    addEventListener('resize', measure)
+    return () => {
+      size.disconnect()
+      removeEventListener('resize', measure)
+    }
+  }, [list, offset, onShift, row])
+  return null
 }
 
 /** The row that opens its submenu, on hover, a press or the arrow key. */
 export function GlassMenuSubTrigger({ children, className = '', ...rest }: GlassMenuSubTriggerProps) {
+  const row = useContext(SubRow)
   return (
     <MenuSubTrigger data-glass-item="" className={`${ROW} data-[open]:bg-current/10 ${className}`} {...rest}>
       {cutWords(children)}
-      <svg {...icon} className="ms-auto opacity-50 rtl:-scale-x-100">
+      <svg
+        {...icon}
+        ref={(el) => {
+          if (row && el) row.current = el.parentElement
+        }}
+        className="ms-auto opacity-50 rtl:-scale-x-100"
+      >
         <path d="M9 6l6 6-6 6" />
       </svg>
     </MenuSubTrigger>
   )
 }
 
-/** The submenu: a card of the same glass beside its row. It fades in where it lies, and out again. */
-export function GlassMenuSubContent({ children, className = '', sideOffset = 14, alignOffset = -6, ...rest }: GlassMenuContentProps) {
+/**
+ * The submenu: a card of the same glass beside its row. It fades in where it lies, and out again.
+ * On a phone there is no room beside a menu: it then hangs from its row's lower edge, as far to the side as
+ * the window lets it, so that the rows after it are still in reach. (Never over the row itself: it would
+ * come up under the finger or the pointer, and a press meant for the row would take its first choice.)
+ */
+export function GlassMenuSubContent({ children, className = '', side, sideOffset = 14, alignOffset = -6, ...rest }: GlassMenuContentProps) {
+  const list = useRef<HTMLDivElement>(null)
+  const [shift, setShift] = useState<number | null>(null)
+  const under = shift !== null && side !== 'top' && side !== 'bottom'
   const tone = 'data-[glass-tone=light]:[&_[data-destructive]]:text-red-600 data-[glass-tone=dark]:[&_[data-destructive]]:text-red-400'
   return (
     <MenuSubContent
       data-glass-skip=""
       // Measured from the row, which lies 6px inside its menu: 8px clear of the menu's edge, the first rows level.
-      sideOffset={sideOffset}
-      alignOffset={alignOffset}
+      // (Under it, it touches it: on a gap the pointer would come upon the next row, which closes the submenu.)
+      side={under ? 'bottom' : side}
+      sideOffset={under ? 0 : sideOffset}
+      alignOffset={under ? shift : alignOffset}
       // (Never a scroll box itself: the glass is drawn a little past the card's own box. The list in it is.)
       // The glass of the menu it lies beside, not a card's own.
       render={<GlassCard {...SURFACE_CARD} className={`${SURFACE} ${OPENED_ROOM} flex flex-col overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
       {...rest}
     >
-      <div className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>{children}</div>
+      <div ref={list} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>
+        {children}
+      </div>
+      {/* (After the list, or its ref would not be there yet.) */}
+      <Beside list={list} offset={sideOffset} onShift={setShift} />
       <GlassScrollBar />
     </MenuSubContent>
   )

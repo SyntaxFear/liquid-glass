@@ -88,6 +88,29 @@ const PLACE: Record<Position, string> = {
   'bottom-end': 'end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
 }
 const LIST: Record<Position, string> = { 'bottom-start': 'start-0 items-start', 'bottom-center': 'start-1/2 -translate-x-1/2 items-center rtl:translate-x-1/2', 'bottom-end': 'end-0 items-end' }
+/** In a low window they stand in several columns (`fitIn`): the first over the button, the next beside it, or with the button in the middle all of them about it. */
+const COLUMNS: Record<Position, string> = {
+  'bottom-start': 'data-columns:w-0 data-columns:flex-wrap data-columns:content-start',
+  'bottom-center': 'data-columns:w-0 data-columns:flex-wrap data-columns:content-center',
+  // (Turned round, its start is the page's end.)
+  'bottom-end': 'data-columns:w-0 data-columns:flex-wrap-reverse data-columns:content-start data-columns:items-start',
+}
+/** Lets the list be no taller than the room over the button: under the top of the window and of every box that cuts it. */
+function fitIn(list: HTMLElement) {
+  delete list.dataset.columns
+  list.style.maxHeight = ''
+  let top = visualViewport?.offsetTop ?? 0
+  for (let el = list.parentElement; el && el !== document.body && getComputedStyle(el).position !== 'fixed'; el = el.parentElement) {
+    const box = el.parentElement
+    if (box && box !== document.body && getComputedStyle(box).overflowY !== 'visible') top = Math.max(top, box.getBoundingClientRect().top)
+  }
+  const room = (list.parentElement?.getBoundingClientRect().top ?? 0) - top - 8
+  if (list.offsetHeight <= room) return
+  // (One has its place however low it is.)
+  const first = list.firstElementChild as HTMLElement
+  list.style.maxHeight = `${Math.max(room, first.offsetHeight + parseFloat(getComputedStyle(list).paddingBottom))}px`
+  list.dataset.columns = ''
+}
 /** The page goes by under it: it reads from one picture of it for this long a way (px), and so do its droplets. */
 const SLACK = { y: 256 }
 /** The one that goes furthest sets off first, so that none passes another, and the next this long after it (s). A droplet's word opens over the end of its way, from here on (0–1). */
@@ -95,7 +118,7 @@ const DROPLETS = { stagger: 0.035, opens: 0.45 }
 /**
  * The droplets' way out of the button and back in. Each stands where CSS has it; on the way it is
  * drawn between the button's middle and there, small at first, a circle until near the end, when it
- * opens into its word. All of it is written on the engine's frame, and turns round from where it is.
+ * opens into its word. (One of a second column comes from the button too, sideways.) All of it is written on the engine's frame, and turns round from where it is.
  */
 function useBudding(list: RefObject<HTMLElement | null>, mounted: RefObject<boolean>, open: boolean, across: number, tall: number, onGone: () => void) {
   const springs = useRef(new WeakMap<Element, Spring>())
@@ -104,6 +127,7 @@ function useBudding(list: RefObject<HTMLElement | null>, mounted: RefObject<bool
   useLayoutEffect(() => {
     const el = list.current
     if (!el) return
+    if (open) fitIn(el)
     // (Out from the start, they are there from the start.)
     if (!mounted.current && open) return el.childNodes.forEach((item) => springs.current.set(item as Element, { x: 1, v: 0 }))
     const engine = getGlassEngine()
@@ -112,21 +136,24 @@ function useBudding(list: RefObject<HTMLElement | null>, mounted: RefObject<bool
       fade.onfinish = () => (open ? fade.cancel() : gone.current())
       return () => fade.cancel()
     }
-    const buds = ([...el.children] as HTMLElement[]).map((item) => {
+    const items = [...el.children] as HTMLElement[]
+    // (Their own widths: what is written on them from a way they have not finished is off for a moment.)
+    for (const item of items) item.style.width = (item.firstElementChild as HTMLElement).style.width = ''
+    const button = el.parentElement!.firstElementChild as HTMLElement
+    const buds = items.map((item) => {
       const spring = springs.current.get(item) ?? { x: open ? 0 : 1, v: 0 }
       springs.current.set(item, spring)
       const glass = item.firstElementChild as HTMLElement
       const [icon, word] = ['[data-icon]', '[data-word]'].map((part) => glass.querySelector<HTMLElement>(part))
-      // (Its own width: what is written on it from a way it has not finished is off for a moment.)
-      const written = glass.style.width
-      glass.style.width = ''
-      const wide = glass.offsetWidth
-      glass.style.width = written
-      return { item, glass, icon, word, spring, wide, far: el.offsetHeight + across / 2 - item.offsetTop - item.offsetHeight / 2 }
+      // How far the point it grows from, its icon's middle, is from the button's middle: in one column it is over it.
+      const aside = 'columns' in el.dataset ? button.offsetLeft + button.offsetWidth / 2 - el.offsetLeft - item.offsetLeft - parseFloat(getComputedStyle(item).transformOrigin) : 0
+      return { item, glass, icon, word, spring, aside, wide: glass.offsetWidth, far: el.offsetHeight + across / 2 - item.offsetTop - item.offsetHeight / 2 }
     })
-    const write = ({ item, glass, icon, word, spring, wide, far }: (typeof buds)[number]) => {
+    // (Each keeps its room while its glass is narrower, or a column beside it would move with it.)
+    for (const { item, wide } of buds) item.style.width = `${wide}px`
+    const write = ({ item, glass, icon, word, spring, wide, far, aside }: (typeof buds)[number]) => {
       const x = Math.min(spring.x, 1 + BUD.overshoot)
-      item.style.transform = `translateY(${((1 - x) * far).toFixed(2)}px) scale(${lerp(BUD.seed, 1, smooth(0, BUD.grown, x)).toFixed(4)})`
+      item.style.transform = `translate(${((1 - x) * aside).toFixed(2)}px, ${((1 - x) * far).toFixed(2)}px) scale(${lerp(BUD.seed, 1, smooth(0, BUD.grown, x)).toFixed(4)})`
       glass.style.width = `${lerp(tall, wide, smooth(DROPLETS.opens, 1, x)).toFixed(2)}px`
       if (icon) icon.style.opacity = smooth(0.3, 0.7, x).toFixed(3)
       if (word) word.style.opacity = smooth(0.6, 1, x).toFixed(3)
@@ -134,7 +161,7 @@ function useBudding(list: RefObject<HTMLElement | null>, mounted: RefObject<bool
     }
     const land = () => {
       for (const { item, glass, icon, word } of buds) {
-        item.style.transform = glass.style.width = ''
+        item.style.transform = item.style.width = glass.style.width = ''
         for (const part of [icon, word]) if (part) part.style.opacity = ''
         glass.dispatchEvent(new Event('glass-measure'))
       }
@@ -157,6 +184,12 @@ function useBudding(list: RefObject<HTMLElement | null>, mounted: RefObject<bool
     })
     return release
   }, [list, mounted, open, across, tall])
+  // (Another window, a phone turned over.)
+  useEffect(() => {
+    const again = () => list.current && open && fitIn(list.current)
+    addEventListener('resize', again)
+    return () => removeEventListener('resize', again)
+  }, [list, open])
 }
 
 const Shown = createContext<{ icon: ReactNode; label: string; word: boolean; open: boolean }>({ icon: null, label: '', word: false, open: false })
@@ -341,9 +374,9 @@ function Dial({ id, label, actions, open, size, position, list, mounted, glass, 
   const origin = position === 'bottom-center' ? 'origin-center' : last ? 'ltr:origin-[calc(100%-var(--half))_50%] rtl:origin-[var(--half)_50%]' : 'ltr:origin-[var(--half)_50%] rtl:origin-[calc(100%-var(--half))_50%]'
   return (
     // (Under the button, out of which they come. The nearest is the first.)
-    <div ref={list} id={id} role="menu" aria-label={label} aria-orientation="vertical" inert={!open} className={`absolute bottom-full -z-1 flex w-max flex-col-reverse gap-3 pb-3 ${LIST[position]}`} style={{ '--half': `${s.tall / 2}px` } as object}>
+    <div ref={list} id={id} role="menu" aria-label={label} aria-orientation="vertical" inert={!open} className={`absolute bottom-full -z-1 flex w-max flex-col-reverse gap-3 pb-3 ${LIST[position]} ${COLUMNS[position]}`} style={{ '--half': `${s.tall / 2}px` } as object}>
       {actions.map((action) => (
-        <div key={action.label} role="none" className={`${s.inset} ${origin}`}>
+        <div key={action.label} role="none" className={`flex w-max *:shrink-0 ${position === 'bottom-center' ? 'justify-center' : last ? 'justify-end' : ''} ${s.inset} ${origin}`}>
           <GlassButton
             {...glass}
             slack={SLACK}
