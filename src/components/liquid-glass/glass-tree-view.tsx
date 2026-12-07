@@ -45,7 +45,7 @@ import { CheckboxPlain } from './controls/Checkbox'
 import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { glide } from './glass-listbox'
+import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { EASE, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
@@ -188,11 +188,7 @@ function useHighlight(sheet: RefObject<HTMLElement | null>) {
       const at = chosen.indexOf(true)
       const mark = at >= 0 && at === chosen.lastIndexOf(true) ? (rows[at].querySelector('[data-tree-mark]') as HTMLElement) : null
       if (mark && on && mark !== on && slides && on.isConnected && !still()) {
-        const far = on.getBoundingClientRect().top - mark.getBoundingClientRect().top
-        const late = slide?.playState === 'running'
-        slide?.cancel()
-        // (GlassListbox's glide: the spring, held to 4 px past its place; chosen again while on its way, it hurries after the choice.)
-        slide = mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) })
+        slide = slideMark(mark, on, slide)
       }
       on = mark
     }

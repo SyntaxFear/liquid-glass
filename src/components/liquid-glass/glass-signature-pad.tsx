@@ -32,7 +32,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { tellForm } from './controls/shared'
 import { getGlassEngine } from './engine'
 import { INPUT_GLASS, useInputShake } from './glass-input'
-import { GlassLayer, GlassSwap } from './glass-layer'
+import { GlassLayer } from './glass-layer'
 import { Glyph, LINE, useValue } from './glass-parts'
 import { SCRIPT, createPen, inkPath, signatureToPng, type GlassSignature, type GlassSignatureStroke } from './glass-signature-ink'
 import { GlassSoftButton } from './glass-soft-button'
@@ -452,14 +452,14 @@ export function GlassSignaturePad({
           }}
           // (Its letters stand 8 px over the line, whatever their size.)
           style={{ bottom: `calc(${foot} + 8px - 0.4em)`, fontFamily: SCRIPT, fontSize: TYPED }}
-          className="absolute inset-x-11 h-[1.7em] w-auto min-w-0 bg-transparent text-center outline-none placeholder:text-current/50 disabled:cursor-not-allowed"
+          className="absolute inset-x-11 h-[1.7em] w-auto min-w-0 bg-transparent text-center outline-none transition-opacity duration-150 placeholder:text-current/50 disabled:cursor-not-allowed starting:opacity-0"
         />
       )}
       {!readOnly && (
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 *:pointer-events-auto">
           {typing ? (
             <GlassSoftButton disabled={off} onClick={swap} className={ONCE}>
-              <GlassSwap>{types ? labels.draw : labels.type}</GlassSwap>
+              {types ? labels.draw : labels.type}
             </GlassSoftButton>
           ) : (
             <span />
