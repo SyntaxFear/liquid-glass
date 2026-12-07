@@ -33,6 +33,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
+import { useFullWindow } from './glass-gutter'
 import { FOCUS, Glyph, PRESS, still, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -235,6 +236,9 @@ type Does = {
   maxZoom: () => number
 }
 
+/** Without the engine. */
+const BY_CSS = ['transform', 'clip-path', 'opacity'].map((what) => `${what} .28s cubic-bezier(0.2,0.8,0.2,1)`).join()
+
 /** The stage: a row of pictures on a track, one of them in front, which is moved, zoomed and put back by hand. */
 function createStage(does: () => Does) {
   const slides = new Map<HTMLElement, Slide>()
@@ -342,6 +346,7 @@ function createStage(does: () => Does) {
     for (const slide of slides.values()) for (const key of KEYS) slide.now[key] = { x: slide.goal[key], v: 0 }
   }
   const rest = () => {
+    landing = 0
     lift(false)
     tell()
     does().rest()
@@ -385,7 +390,7 @@ function createStage(does: () => Does) {
     write()
     void track?.offsetWidth
     land()
-    write(['transform', 'clip-path', 'opacity'].map((what) => `${what} .28s cubic-bezier(0.2,0.8,0.2,1)`).join())
+    write(BY_CSS)
     clearTimeout(landing)
     landing = window.setTimeout(rest, 300)
   }
@@ -675,7 +680,14 @@ function createStage(does: () => Does) {
     if (!root || !root.clientWidth) return
     const first = !size.w
     size = { w: root.clientWidth, h: root.clientHeight }
-    for (const slide of slides.values()) fit(slide)
+    for (const slide of slides.values()) {
+      const { x, w } = slide.rest
+      fit(slide)
+      // (On its way it stays where it is seen: the window gets wider as it opens, where a scroll bar goes.)
+      if (first || arriving || drag || !release || !w) continue
+      slide.now.x.x += x - slide.rest.x
+      slide.now.s.x *= w / slide.rest.w
+    }
     if (arriving) return arrive()
     if (first) return
     // (Turned round, or a caption that has grown: at once.)
@@ -686,7 +698,7 @@ function createStage(does: () => Does) {
     }
     if (release || drag) return write()
     land()
-    write()
+    write(landing ? BY_CSS : undefined)
     tell()
   }
 
@@ -1126,6 +1138,7 @@ export function GlassLightbox({
   errorLabel = 'This picture cannot be shown',
   className = '',
 }: GlassLightboxProps) {
+  useFullWindow()
   const [shelf] = useState(createShelf)
   const [control] = useState(() => createDialogController())
   const items = useSyncExternalStore(shelf.subscribe, shelf.list, () => NONE)

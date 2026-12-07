@@ -119,10 +119,10 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
       </span>
       <span aria-hidden>
         {prefix}
-        {/* The room of the final number, and the counter at the end of it, where the last digit will be. */}
+        {/* The room of the final number, and the counter at the end of it, where the last digit will be. (On paper the number itself: nobody has scrolled there.) */}
         <span className="inline-grid justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
-          <span className="invisible leading-[1.2]">{last}</span>
-          <GlassCounter value={seen ? value : from} text={text} follow duration={duration} onRest={finish} className="leading-[1.2]" />
+          <span className="invisible leading-[1.2] print:visible">{last}</span>
+          <GlassCounter value={seen ? value : from} text={text} follow duration={duration} onRest={finish} className="leading-[1.2] print:hidden" />
         </span>
         {suffix}
       </span>

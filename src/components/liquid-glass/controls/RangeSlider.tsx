@@ -15,6 +15,7 @@ import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } f
 import { glassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
 import { Icon, type IconName } from './Icon'
+import { FILLED, TRACED } from '../glass-parts'
 import { tellForm, useElementSize, useSyncedState, type Theme } from './shared'
 
 export type RangeSliderProps = {
@@ -275,9 +276,9 @@ export function RangeSlider({
           {/* Without WebGL2: the same track and thumb in plain CSS. */}
           {failed && (
             <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: TRACK * unit, background: trackColor }}>
+              <span className={`absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b] ${TRACED}`} style={{ height: TRACK * unit, background: trackColor }}>
                 {buffered !== undefined && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${partOf(buffered) * 100}%`, background: trackColor }} />}
-                <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${fraction * 100}%`, background: color ?? glassTokens.light.accent }} />
+                <span className={`absolute inset-y-0 left-0 rounded-full ${FILLED}`} style={{ width: `${fraction * 100}%`, background: color ?? glassTokens.light.accent }} />
               </span>
               <span
                 className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10 bg-white"
