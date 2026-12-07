@@ -956,7 +956,7 @@ export function GlassLayer({
           budSide = lone !== 'beside' ? 0 : buds[0].x < 0 ? -Math.max(0, -w / 2 - (buds[0].x - buds[0].r)) : Math.max(0, buds[0].x + buds[0].r - w / 2)
           // Springs step before shapes are read: one more frame lets the droplet start moving.
           if (hasDroplet !== had) engine.wake()
-          const s = engine.resolveColor(surfaceColorOf(host.parentElement))
+          const s = engine.resolveColor(surfaceColorOf(host.parentElement, host))
           surface = [s[0], s[1], s[2]]
           if (clear) {
             const o = tuneRef.current.optics

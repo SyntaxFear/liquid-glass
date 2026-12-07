@@ -1013,13 +1013,25 @@ export const glassHostOf = (canvas: HTMLCanvasElement | null) => {
   return around?.localName === 'glass-canvas' ? around.parentElement : around
 }
 
-/** The colour an element sits on: the first ancestor with a painted background. */
-export function surfaceColorOf(el: Element | null): string {
+/** The ground each glass was last told, by its host, and who hears of what that hangs on: the engine, which has the glass ask again (`regrounded`). */
+const grounds = new WeakMap<Element, string>()
+let watchGround: ((el: Element) => void) | undefined
+
+/** The first ancestor with a painted background, and its colour. */
+const groundOf = (el: Element | null): { by: Element | null; color: string } => {
   for (let a = el; a; a = a.parentElement) {
-    const c = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(c)) return c
+    watchGround?.(a)
+    const color = getComputedStyle(a).backgroundColor
+    if (isVisibleColor(color)) return { by: a, color }
   }
-  return getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white'
+  return { by: null, color: getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white' }
+}
+
+/** The colour an element sits on. `host`: the glass that asks for its own ground, as its view is drawn anew (`refresh`): it is asked to again when that ground becomes another. */
+export function surfaceColorOf(el: Element | null, host?: Element): string {
+  const { color } = groundOf(el)
+  if (host) grounds.set(host, color)
+  return color
 }
 
 /** The lens is designed 120 units tall; every optic below is in those units. */
@@ -3758,6 +3770,58 @@ function createEngine(): GlassEngine | null {
     wake()
   }
 
+  // The ground under a glass may change with nothing said to the glass: a box around it takes another
+  // colour, a panel gets its glass (or has grown too large for one), what holds it is moved elsewhere
+  // in the page. So what a glass asked for its ground is watched, and once it has been left alone for
+  // GROUND_REST and no colour fades there any more, the glass on it asks again. It is drawn again, and
+  // the page pictured, only if the answer is another one.
+  const GROUND_REST = 60
+  const watched = new WeakSet<Element>()
+  const touched = new Set<Element>()
+  let groundTimer = 0
+  const regrounded = () => {
+    if ([...touched].some((el) => el.getAnimations?.().some((a) => 'transitionProperty' in a && String(a.transitionProperty).startsWith('background')))) {
+      groundTimer = window.setTimeout(regrounded, GROUND_REST)
+      return
+    }
+    const now = new Map<Element, ReturnType<typeof groundOf>>()
+    let turned = false
+    for (const v of views) {
+      const host = hostOf(v)
+      const was = host && grounds.get(host)
+      const on = host?.parentElement
+      if (!was || !on || ![...touched].some((el) => el.contains(host))) continue
+      let ground = now.get(on)
+      if (!ground) now.set(on, (ground = groundOf(on)))
+      const { by, color } = ground
+      // (A half-clear fill that comes over the ground, as on a row that is chosen, is no ground of its own: only a glass's frost is.)
+      if (color === was || (/rgba|\//.test(color) && !by?.hasAttribute('data-glass-host'))) continue
+      v.dirty = turned = true
+    }
+    touched.clear()
+    if (turned) wake()
+  }
+  const groundWatch = new MutationObserver((changes) => {
+    let heard = false
+    const touch = (el: Element) => {
+      touched.add(el)
+      heard = true
+    }
+    for (const { type, target, removedNodes } of changes) {
+      if (type === 'attributes') touch(target as Element)
+      // (Taken out and still in the page: it was moved.)
+      else for (const el of removedNodes) if (el instanceof Element && el.isConnected) touch(el)
+    }
+    if (!heard) return
+    clearTimeout(groundTimer)
+    groundTimer = window.setTimeout(regrounded, GROUND_REST)
+  })
+  watchGround = (el) => {
+    if (watched.has(el)) return
+    watched.add(el)
+    groundWatch.observe(el, { attributes: true, childList: true })
+  }
+
   // A box that scrolls within a rim's reach changes what that rim mirrors, under the glass or
   // beside it (a column of slides next to a button), and tells the glass nothing. So the engine
   // listens for every glass that mirrors, whatever it is made of. No picture of the surroundings
@@ -4045,6 +4109,9 @@ function createEngine(): GlassEngine | null {
       if (host && p.scaled) host.style.scale = ''
     }
     pulls.clear()
+    clearTimeout(groundTimer)
+    groundWatch.disconnect()
+    watchGround = undefined
     startCoast()
     engine = undefined
   })
@@ -4052,7 +4119,16 @@ function createEngine(): GlassEngine | null {
   return {
     prepare,
     add: (v) => {
+      // Glass that lies on glass takes its tone from what is under that and has it in its picture, and
+      // until the one below has drawn there is only its CSS frost to read. So views are drawn from the
+      // outside in, whichever was mounted first (a GlassPanel's comes after those of what it holds).
+      const host = hostOf(v)
+      const inside = [...views].filter((o) => o.canvas !== v.canvas && !!host?.contains(o.canvas))
       views.add(v)
+      for (const o of inside) {
+        views.delete(o)
+        views.add(o)
+      }
       meltsChanged = true
       wake()
     },
