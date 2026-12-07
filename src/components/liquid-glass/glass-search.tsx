@@ -46,6 +46,7 @@ import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engi
 import { GlassLayer, useGlassTempo, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { useSideFade } from './glass-side-fade'
 
 export type GlassSearchItem = {
   /** Identifies the result inside its layer. */
@@ -416,6 +417,9 @@ export function GlassSearch({
   // key is pressed many times, and the field would glide under every one of them.
   const host = useRef<HTMLDivElement>(null)
   const clip = useRef<HTMLDivElement>(null)
+  // More layers than fit scroll sideways, and fade where there are more.
+  const chipRow = useRef<HTMLDivElement>(null)
+  useSideFade(chipRow, (open || leaving) && shown.chips.length > 1)
   const tall = useRef<Spring>({ x: HEIGHT, v: 0 })
   const goal = HEIGHT + (open && !melting ? bodyHeight : 0)
   useEffect(() => {
@@ -635,7 +639,7 @@ export function GlassSearch({
             {/* The line under the field goes with the last letter: it fades, it does not wait for the glass to shut. */}
             {(open || leaving) && <div aria-hidden className={`mx-4 h-px bg-current/10 transition-opacity duration-200 ease-out ${open ? 'opacity-100' : 'opacity-0'}`} />}
             {(open || leaving) && shown.chips.length > 1 && (
-              <div className="flex gap-1.5 overflow-x-auto px-3 pt-2.5 [scrollbar-width:none]">
+              <div ref={chipRow} className="flex gap-1.5 overflow-x-auto px-3 pt-2.5 [scrollbar-width:none]">
                 {shown.chips.map((l) => (
                   <button
                     key={l.value}
