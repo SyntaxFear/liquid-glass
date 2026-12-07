@@ -13,10 +13,49 @@
 // none where everything fits: as GlassScrollArea's. It finds the box by itself: the element before
 // it, or the one you hand over as `of`.
 
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 
 /** For the box: the browser's own bars out of sight. */
 export const NO_BARS = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
+/**
+ * Whether the words in a box have less room than they need (`cut`): only then is it to be a box that scrolls, since one
+ * cuts what stands out over its edge, as the focus ring of a link does. `least`: a box that gives way to what
+ * is beside it, down to so much of its words (px). `given` is the `ref` somebody else has for the same box.
+ */
+export function useCut(given?: Ref<HTMLElement>, least?: number) {
+  const box = useRef<HTMLElement | null>(null)
+  const [cut, setCut] = useState(false)
+  const measure = useCallback(() => {
+    const el = box.current
+    if (!el) return
+    if (least !== undefined) {
+      el.style.minHeight = '0px'
+      // (A px less than the words are: their height is rounded.)
+      el.style.minHeight = `${Math.min(least, el.scrollHeight - 1)}px`
+    }
+    setCut(el.scrollHeight > el.clientHeight + 1)
+  }, [least])
+  // (Other words, another height.)
+  useLayoutEffect(measure)
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      box.current = el
+      const theirs = typeof given === 'function' ? given(el) : given && void (given.current = el)
+      const size = new ResizeObserver(measure)
+      if (el) size.observe(el)
+      return () => {
+        size.disconnect()
+        box.current = null
+        if (typeof theirs === 'function') theirs()
+        else if (typeof given === 'function') given(null)
+        else if (given) given.current = null
+      }
+    },
+    [given, measure],
+  )
+  return { ref, cut }
+}
 
 /** What is seen of a thumb, here and in GlassScrollArea: drawn at the outer side of the 14 px that can be held. */
 // (A mark that is looked for and not a fill: under 50% it has no 3:1 on the glass.)

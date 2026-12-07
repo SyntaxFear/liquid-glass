@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, SLIDE, still, usePageBody, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, usePageBody, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -678,7 +678,7 @@ function Pane({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         rest.onKeyDown?.(event)
-        if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
+        if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event) || openedOver(event.currentTarget, event.target)) return
         event.preventDefault()
         if (!float.current?.cancel()) close()
       }}
@@ -735,7 +735,7 @@ function Pane({
           </div>
           <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${NO_BARS}`}>
             {/* (Cut here too: the glass of a control reaches past the control, and there would be bars to scroll to it.) */}
-            <div className={`min-h-full overflow-clip ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
+            <div className={`min-h-full overflow-clip wrap-break-word ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
           </div>
           <GlassScrollBar />
         </div>
