@@ -17,6 +17,8 @@ export { GlassSlideToConfirm, type GlassSlideToConfirmProps, type GlassSlideStat
 export { GlassCard, type GlassCardProps } from './glass-card'
 // GlassPanel is the quiet glass content of the page rests on (a table, a list), GlassSoftButton the button that lies on glass.
 export { GlassPanel, type GlassPanelProps } from './glass-panel'
+// GlassScrollBar is the kit's scroll bar for a box of your own that scrolls (NO_BARS puts the browser's out of sight).
+export { GlassScrollBar, NO_BARS, type GlassScrollBarProps } from './glass-scroll-bar'
 export { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 export {
   GlassButtonGroup,

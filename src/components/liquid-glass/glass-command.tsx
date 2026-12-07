@@ -51,6 +51,7 @@ import { matched } from './glass-matched'
 import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createCommandController } from '@ui-sdk/react/command'
 
@@ -442,7 +443,7 @@ function Inside({
         {/* (Cut to the page that opens: the one that leaves may be longer, and must not run over the line under it.) */}
         <div className="relative overflow-clip">
           <div ref={view} className="flex flex-col">
-            <CommandList className="max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))]">
+            <CommandList className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
               {(state) =>
                 (state.items as Entry[]).map((entry) =>
                   'type' in entry ? (
@@ -456,6 +457,7 @@ function Inside({
                 )
               }
             </CommandList>
+            <GlassScrollBar />
             {status === 'error' && (
               <div className="flex min-h-14 items-center justify-between gap-3 ps-[22px] pe-3">
                 <span role="alert" className="min-w-0 py-2.5 leading-5">
