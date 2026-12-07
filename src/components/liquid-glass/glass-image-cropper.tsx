@@ -22,6 +22,7 @@
 
 import { cropImage } from '@ui-sdk/react/image'
 import { ImageCropper, ImageCropperImage, ImageCropperSelection, ImageCropperViewport, createImageCropperController, type ImageCrop, type ImageCropperOptions } from '@ui-sdk/react/image-cropper'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type Ref, type RefObject } from 'react'
 
 import { RangeSlider } from './controls/RangeSlider'
@@ -32,6 +33,7 @@ import { useFileUrl } from './glass-file'
 import { GlassStyles } from './glass-layer'
 import { Glyph } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
+import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
 export { createImageCropperController } from '@ui-sdk/react/image-cropper'
 
@@ -651,6 +653,21 @@ const Flip = () => (
   </svg>
 )
 
+/** A button that turns or flips, with its name in the tooltip the two share. */
+function Turn({ label, tips, ...rest }: { label: string; tips: ReturnType<typeof createTooltipController> } & Pick<ComponentProps<'button'>, 'children' | 'onClick'>) {
+  // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
+  return <TooltipTrigger controller={tips} payload={label} aria-label={label} {...rest} render={({ 'aria-describedby': _, ...props }: ComponentProps<'button'>) => <GlassButtonGroupItem {...props} className="px-0" />} />
+}
+
+function Tip({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
+  const [words, setWords] = useState<unknown>()
+  return (
+    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+      <GlassTooltipContent>{words as string}</GlassTooltipContent>
+    </GlassTooltip>
+  )
+}
+
 type InsideProps = Required<Pick<GlassImageCropperProps, 'alt' | 'maxZoom' | 'minWidth' | 'controls' | 'disabled' | 'cropLabel' | 'edgeLabel' | 'zoomLabel' | 'rotateLabel' | 'flipLabel' | 'loadingLabel' | 'errorLabel' | 'stageClassName'>> &
   Pick<GlassImageCropperProps, 'positionLabel'> & {
     ratio?: number
@@ -676,6 +693,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
   const latest = useRef({ rules: { aspect: ratio, round, maxZoom, minWidth }, control })
   latest.current = { rules: { aspect: ratio, round, maxZoom, minWidth }, control }
   const free = ratio === undefined
+  const [tips] = useState(createTooltipController)
   const [natural, setNatural] = useState<Size>({ width: 0, height: 0 })
   const there = !!crop && !loading && !error
 
@@ -774,13 +792,14 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
           </div>
           {/* (It pictures the stage it lies on, and that alone: in a dialog the page's own picture leaves the dialog out.) */}
           <GlassButtonGroup aria-label={`${rotateLabel}, ${flipLabel}`} disabled={disabled} backdrop="[data-glass-stage]">
-            <GlassButtonGroupItem aria-label={rotateLabel} className="px-0" onClick={() => void control.rotate(1)}>
+            <Turn tips={tips} label={rotateLabel} onClick={() => void control.rotate(1)}>
               <Glyph name="rotate" />
-            </GlassButtonGroupItem>
-            <GlassButtonGroupItem aria-label={flipLabel} className="px-0" onClick={() => void control.flip()}>
+            </Turn>
+            <Turn tips={tips} label={flipLabel} onClick={() => void control.flip()}>
               <Flip />
-            </GlassButtonGroupItem>
+            </Turn>
           </GlassButtonGroup>
+          <Tip controller={tips} />
         </div>
       )}
     </div>

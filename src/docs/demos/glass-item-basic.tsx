@@ -29,7 +29,7 @@ export default function Demo() {
           {messages.map(({ id, name, text, at, unread }) => (
             <GlassItem
               key={id}
-              media={<GlassAvatar name={name} size="lg" />}
+              media={<GlassAvatar name={name} size="lg" aria-hidden />}
               title={name}
               description={<span className="block truncate">{text}</span>}
               meta={

@@ -21,11 +21,13 @@
 //
 // The button and the droplets are GlassButtons: what melts them together is the engine's own
 // (COHESION), and they travel on its springs for a droplet (SPRINGS.budOut). The actions are a menu
-// written here, UI SDK has no such part: ↑ and ↓ move through it, Escape shuts it. Needs UI SDK's
+// written here, UI SDK has no such part: ↑ and ↓ move through it, a letter goes to the
+// action that begins with it, Escape shuts it. Needs UI SDK's
 // packages, which GlassButton is built on. Under reduced motion, and without WebGL2, the actions fade
 // in where they stand.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { createTypeahead, isTypeaheadKey } from '@ui-sdk/core'
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
@@ -203,6 +205,7 @@ export function GlassFloatingActionButton({
   const mounted = useRef(false)
   useEffect(() => void (mounted.current = true), [])
   const dial = !!actions?.length
+  const [find] = useState(() => createTypeahead())
   const [asked, setOpen] = useValue(ownOpen, defaultOpen, onOpenChange)
   const open = dial && asked && !disabled
   const down = useScrolledDown(root, extended && foldOnScroll)
@@ -258,7 +261,11 @@ export function GlassFloatingActionButton({
       const all = items()
       const at = all.indexOf(document.activeElement as HTMLElement)
       const to = key === 'Home' ? 0 : key === 'End' ? all.length - 1 : step ? (at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length) : -1
-      if (to < 0) return
+      if (to < 0) {
+        // A letter goes to the next action that begins with it, as in every menu.
+        if (isTypeaheadKey(event.nativeEvent)) all[find(key, all.map((item) => item.textContent ?? ''), at)]?.focus()
+        return
+      }
       all[to]?.focus()
     }
     event.preventDefault()
