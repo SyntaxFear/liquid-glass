@@ -23,7 +23,8 @@
 //   <GlassDataTable columns={columns} data={shown} />
 //
 // The operator and the value in a chip are pressed to change them, and what is written counts at once.
-// A condition is only told to you when it is whole: one that is left without a value goes again.
+// A condition is only told to you when it is whole: one that is left without a value goes again, or is
+// what it was when only another operator was looked at.
 // The word between two of them turns "and" into "or" for all. The value is plain data ({ field,
 // operator, value }): keep it in the address of the page, or send it to your server instead of
 // `applyFilters`, which does the same work here for rows you have.
@@ -46,6 +47,7 @@ import { GlassCalendar } from './glass-calendar'
 import { GlassChip, useComings, type GlassChipSize } from './glass-chip'
 import { GlassContextMenuContent } from './glass-context-menu'
 import { usePageLocale } from './glass-dates'
+import { GlassEmptyState } from './glass-empty-state'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
 import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
@@ -324,7 +326,7 @@ function Options({ field, value, onValue, labels }: EditorProps & { field: Glass
           <input type="text" aria-label={labels.search} placeholder={labels.search} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={keys} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" className={FIELD_TEXT} />
         </label>
       )}
-      <GlassListbox multiple activation="manual" aria-label={field.label} options={found} value={chosen} onValueChange={onValue} empty={labels.none} marks="check" className={LIST} />
+      <GlassListbox multiple activation="manual" aria-label={field.label} options={found} value={chosen} onValueChange={onValue} empty={<GlassEmptyState size="sm" kind="search" title={labels.none} className="m-auto" />} marks="check" className={LIST} />
     </div>
   )
 }
@@ -363,7 +365,8 @@ function Editor({ field, operator, locale, ...props }: EditorProps & { field: Gl
     }
     const [from, to] = [value].flat().map(dayIn)
     if (!between) return <GlassCalendar key="day" {...shared} value={from ?? null} onValueChange={take} />
-    return <GlassCalendar key="range" {...shared} mode="range" value={from && to ? [from, to] : null} onValueChange={take} />
+    // (With one day only, from another way to compare, it opens on its month: shown as a range of a day, that day could not be chosen twice.)
+    return <GlassCalendar key="range" {...shared} mode="range" value={from && to ? [from, to] : null} defaultMonth={from ?? undefined} onValueChange={take} />
   }
   if (field.type === 'number') {
     const ends = (Array.isArray(value) ? value : [value]) as (number | null)[]
@@ -421,12 +424,15 @@ const PART = '-ms-1 px-1.5! text-[length:inherit]! enabled:hover:bg-current/10 d
 type ConditionProps = {
   field: GlassFilterField
   filter: GlassFilter
-  /** It has no value yet, and goes if its pane closes without one. */
+  /** It is not whole, and goes if its pane closes like that. */
   draft: boolean
+  /** What it was before another way to compare was looked at: it is that again if its pane closes without a value. */
+  was?: GlassFilter
   open: boolean
   onOpen: (open: boolean) => void
   onFilter: (filter: GlassFilter) => void
   onRemove: () => void
+  onBack: () => void
   /** Where the focus goes when it is given up. */
   add: RefObject<HTMLButtonElement | null>
   size: Size
@@ -435,12 +441,16 @@ type ConditionProps = {
   labels: GlassFiltersLabels
 }
 
-function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add, size, disabled, locale, labels }: ConditionProps) {
+function Condition({ field, filter, draft, was, open, onOpen, onFilter, onRemove, onBack, add, size, disabled, locale, labels }: ConditionProps) {
   const popup = useGlassPopup({ opening: 'grow' })
   const how = useRef<HTMLButtonElement>(null)
   const what = useRef<HTMLButtonElement>(null)
   const pane = useRef<HTMLDivElement>(null)
-  const input = () => pane.current?.querySelector<HTMLElement>('[data-glass-filter-value] :is(input,[tabindex="0"])')
+  /** The first field that has nothing in it yet, or the first. */
+  const input = () => {
+    const all = [...(pane.current?.querySelectorAll<HTMLElement>('[data-glass-filter-value] :is(input,[tabindex="0"])') ?? [])]
+    return all.find((one) => one instanceof HTMLInputElement && !one.value) ?? all[0]
+  }
   const s = SIZE[size]
   const { operator, value } = filter
   const several = operatorsOf(field).length > 1
@@ -456,7 +466,9 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
       open={open}
       onOpenChange={onOpen}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen && draft) onRemove()
+        if (isOpen || !draft) return
+        if (was) onBack()
+        else onRemove()
       }}
     >
       <GlassMenu>
@@ -489,7 +501,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
         sideOffset={8}
         collisionPadding={8}
         initialFocus={input}
-        finalFocus={() => (draft ? add : what.current ? what : how).current}
+        finalFocus={() => (draft && !was ? add : what.current && !(was && isBare(was.operator)) ? what : how).current}
         className={`group/glass flex ${OPENED_ROOM} flex-col ${SURFACE_INK} ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
         onKeyDown={(event) => {
           // (Not the Enter of a form around it.)
@@ -589,7 +601,9 @@ export function GlassFilters<Row>({
   const value = ahead?.list ?? held
   const [match, setMatch] = useValue(givenMatch, defaultMatch, onMatchChange)
   // The one that is not whole: it stands where it will be, and you are not told of it.
-  const [draft, setDraft] = useState<{ at: number; filter: GlassFilter; fresh?: boolean } | null>(null)
+  const [draft, setDraft] = useState<{ at: number; filter: GlassFilter; fresh?: boolean; was?: GlassFilter } | null>(null)
+  const standing = useRef(draft)
+  standing.current = draft
   /** The key of the one whose pane is open: its place changes when one before it goes. */
   const [open, setOpen] = useState<number | null>(null)
   const locale = usePageLocale(ownLocale)
@@ -620,7 +634,9 @@ export function GlassFilters<Row>({
     const others = list.filter((one, at) => at !== i && one !== draft?.filter)
     const whole = filter && isWhole(filter)
     const at = draft && draft.at < i ? i - 1 : i
-    if (filter && !whole) setDraft({ at, filter })
+    // (Another way to compare that wants a value first can be given up. One whose value was taken away is not.)
+    const was = draft?.at === i ? draft.was : filter && filter.operator !== list[i].operator ? list[i] : undefined
+    if (filter && !whole) setDraft({ at, filter, was })
     else if (draft?.at === i) setDraft(null)
     else if (draft && !filter && i < draft.at) setDraft({ ...draft, at: draft.at - 1 })
     // (Of a draft that is still one, or is given up, there is nothing to tell.)
@@ -685,10 +701,13 @@ export function GlassFilters<Row>({
               field={field}
               filter={filter}
               draft={draft?.at === i}
+              was={draft?.at === i ? draft.was : undefined}
               open={open === keys[i]}
               onOpen={(next) => setOpen((was) => (next ? keys[i] : was === keys[i] ? null : was))}
               onFilter={(next) => change(i, next)}
               onRemove={() => change(i, null)}
+              // (A pane also finishes closing when its chip has been taken away: then there is nothing to go back to.)
+              onBack={() => standing.current?.was && change(i, standing.current.was)}
               add={add}
               size={size}
               disabled={disabled}
@@ -697,7 +716,7 @@ export function GlassFilters<Row>({
             />
           </span>
         ))}
-        {value.length > 1 && (
+        {list.length > 1 && (
           <GlassSoftButton
             size={s.soft}
             variant="bare"

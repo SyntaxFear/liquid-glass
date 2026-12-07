@@ -87,12 +87,22 @@ export function toItems<V extends string>(options: GlassFieldOption<V>[]) {
  */
 const typedInput = ({ value, ...props }: ComponentProps<'input'>) => <input {...props} defaultValue={value} />
 
+const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
+/** One name, however its capitals are written. */
+const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'accent' }) === 0
+/** Whether the caret is in it. What is written in a field without it comes from the browser, which fills in what it knows, or from a script. */
+export const hasCaret = (input: Element) => (input.getRootNode() as Document | ShadowRoot).activeElement === input
+const isLeft = (reason: string) => reason === 'focus-out' || reason === 'outside-press'
+
 /**
  * What a field's list shows, and what is typed. With `load` the options come from it: for what is
  * typed, and, where there are no `options` of your own to begin with, for nothing at all when the
  * list opens. `root` goes on UI SDK's Combobox, `field` on the GlassInputGroup, `input` on the input.
+ *
+ * An option whose whole name is written is chosen as the field is left. What the browser fills in is
+ * chosen by its name or its value, or with `custom` as it is when no option has it. `max`: no more than that.
  */
-export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>) {
+export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity }: { custom?: boolean; max?: number } = {}) {
   const [controller] = useState(() => createComboboxController<V, Multiple>())
   const loaded = useAsyncOptions<GlassFieldOption<V>>((text, { signal }) => (load ? load(text, signal) : Promise.resolve([])))
   // What is typed, until something is chosen or the list shuts; null while the field shows what is chosen.
@@ -114,6 +124,46 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
   useMemo(() => {
     for (const option of [...(options ?? NONE), ...loaded.items]) met.set(option.value, option)
   }, [met, options, loaded.items])
+
+  // ── A text that is an option, though nobody pressed its row ──
+  const host = useRef<HTMLDivElement>(null)
+  // The field was left, or filled in, before the options for its text had come: it is asked again when they are there.
+  const waits = useRef<{ text: string; filled: boolean; value: unknown } | null>(null)
+  const chosen = () => controller.getValue() as V | V[] | null
+  const setChosen = (value: V | V[]) => controller.setValue(value as Parameters<typeof controller.setValue>[0])
+  /** Chooses the option of that name. Not when two have it: nothing is guessed. `last`: no more options are on their way. */
+  const take = (text: string, filled: boolean, last: boolean) => {
+    const word = tidy(text)
+    if (!word) return false
+    const all = [...new Map([...(options ?? NONE), ...loaded.items].map((o) => [o.value, o])).values()].filter((o) => !o.disabled)
+    const named = all.filter((o) => same(o.label, word))
+    const [hit, twin] = named.length || !filled ? named : all.filter((o) => same(o.value, word))
+    const value = hit ? hit.value : filled && custom && last ? (word as V) : undefined
+    if (twin || value === undefined) return false
+    const now = chosen()
+    if (!Array.isArray(now)) setChosen(value)
+    else if (!now.includes(value) && now.length < max) setChosen([...now, value])
+    return true
+  }
+  /** The browser has filled it in. UI SDK takes that for typing and opens the list, though the visitor is in another field. */
+  const fill = (text: string, input: HTMLInputElement) => {
+    const wait = !take(text, true, !load) && !!load && text !== ''
+    waits.current = wait ? { text, filled: true, value: chosen() } : null
+    // (Shut before it has been drawn. It is also what ends the typing for UI SDK.)
+    controller.setOpen(false)
+    if (wait) return
+    type(null)
+    if (input.value !== controller.getQuery()) input.value = controller.getQuery()
+  }
+  useEffect(() => {
+    const { current } = waits
+    if (!current || loaded.status === 'loading') return
+    waits.current = null
+    // (Not when something else has been chosen meanwhile.)
+    const now = chosen()
+    if (loaded.status === 'idle' && loaded.query === current.text && (Array.isArray(now) || now === current.value)) take(current.text, current.filled, true)
+    type(null)
+  }, [loaded.status, loaded.query, loaded.items])
 
   const reload = loaded.reload
   return {
@@ -137,19 +187,36 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       itemToLabel: (value: V) => met.get(value)?.label ?? value,
       onQueryChange: (next: string, { reason }: { reason: ComboboxQueryChangeReason }) => {
         const byHand = reason === 'input-change'
+        // (While its options are on their way, the text stays in the field.)
+        if (waits.current && (isLeft(reason) || reason === 'imperative')) return
+        waits.current = null
+        // (In a microtask: UI SDK has done its part by then, and React has not drawn yet.)
+        if (byHand)
+          queueMicrotask(() => {
+            const input = host.current?.querySelector('input')
+            if (input && !hasCaret(input)) fill(next, input)
+          })
         type(byHand ? next : null)
         // (Emptied by a choice of several, or by the clear button, the list goes back to where it began.)
         const asks = byHand || (next === '' && (reason === 'item-press' || reason === 'clear-press'))
         if (load && asks && (next || !options)) loaded.setQuery(next)
       },
-      onOpenChange: (open: boolean) => {
-        if (!open) return type(null)
+      onOpenChange: (open: boolean, { reason }: { reason: string }) => {
+        const text = typed.current
+        if (!open) {
+          if (text && isLeft(reason) && !take(text, false, true) && loaded.status === 'loading' && loaded.query === text) waits.current = { text, filled: false, value: chosen() }
+          // (UI SDK empties a field of several itself.)
+          if (!waits.current || Array.isArray(chosen())) type(null)
+          return
+        }
+        if (waits.current) type((waits.current = null))
         if (!load || options || typed.current || (loaded.query === '' && loaded.status === 'idle' && loaded.items.length)) return
         loaded.setQuery('')
         reload()
       },
     },
     field: {
+      ref: host,
       // A press beside the text (between chips, on an icon) is a press on the field too.
       onClick: (event: MouseEvent<HTMLElement>) => {
         if (event.defaultPrevented || !(event.target instanceof Element) || event.target.closest('button, input')) return
