@@ -1,0 +1,462 @@
+'use client'
+
+// GlassNavbar — the bar at the top of a site: its name, its links and what one comes to do, in one
+// floating pill of glass that the page goes by under.
+//
+//   ( ◆ Wayfare      (Trips)  Places  Journal      Book )      at the top of the page, 56 px
+//   ( ◆ Wayfare      (Trips)  Places  Journal      Book )      scrolled: 48 px, and frostier
+//   ( ◆ Wayfare                                 Book  = )      no room for the links: they are in
+//                                                              a sheet, pulled in by the two lines
+//
+//   <GlassNavbar>
+//     <GlassNavbarBrand href="/"><Logo /> Wayfare</GlassNavbarBrand>
+//     <GlassNavbarLinks>
+//       <GlassNavbarLink href="/trips" current>Trips</GlassNavbarLink>
+//       <GlassNavbarLink asChild><Link to="/places">Places</Link></GlassNavbarLink>
+//     </GlassNavbarLinks>
+//     <GlassNavbarActions>
+//       <GlassNavbarAction variant="solid" asChild><a href="/book">Book</a></GlassNavbarAction>
+//     </GlassNavbarActions>
+//   </GlassNavbar>
+//   <main id="main">…</main>
+//
+// Put it first in the page: it takes its own room there, and stays at the top of the window as the
+// page goes by. `variant="bar"` is a strip from side to side, `hideOnScroll` takes it out of the way
+// while the page is scrolled down. The current link lies under Tabs' highlight, which travels to the
+// next one. The links are written once: under 768 px, and wherever they do not fit beside the name
+// and the actions, they stand in a GlassSheet. What a link opens a panel for is GlassNavigationMenu,
+// which stands in the bar in place of GlassNavbarLinks.
+// Its first stop for Tab is a link past it, to the page's `<main id="main">` (`skipTo`). Give the page
+// `scroll-pt-20`, so that what is jumped to does not end up under the bar.
+// GlassSheet is UI SDK's Drawer: needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it changes
+// its size at once and only fades out of the way. Without WebGL2 it is a plain frosted bar.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { DrawerClose } from '@ui-sdk/react/drawer'
+import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+
+import { getGlassEngine, stepSpring, type Spring } from './engine'
+import { GlassCard, type GlassCardProps } from './glass-card'
+import { useScrolledDown } from './glass-floating-action-button'
+import { followGlass } from './glass-layer'
+import { GlassLens } from './glass-lens'
+import { FOCUS_INSIDE, PICKED, PRESS, SOFT, TONE } from './glass-parts'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
+
+export type GlassNavbarProps = {
+  /** A GlassNavbarBrand, GlassNavbarLinks and GlassNavbarActions, any of them. */
+  children?: ReactNode
+  /** `pill` (default): it floats, 12 px from the edges. `bar`: a strip from side to side. */
+  variant?: 'pill' | 'bar'
+  /** It goes out of the way while the page is scrolled down, and is back on the way up. Default false. */
+  hideOnScroll?: boolean
+  /** Where the link past the bar goes: the address of the page's content. `null` leaves that link out. Default `#main`. */
+  skipTo?: string | null
+  /** The words of that link, seen when Tab reaches it. Default `Skip to content`. */
+  skipLabel?: string
+  /** On the whole of it: its width (66rem at most), its place (`fixed`, `top-14` under a banner), its layer (`z-*`). */
+  className?: string
+} & Pick<GlassCardProps, 'surface'> &
+  Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'>
+
+export type GlassNavbarBrandProps = {
+  /** The site's mark and its name. */
+  children?: ReactNode
+  /** Put it on the single child element (a router's link) instead of an `<a>`. Default false. */
+  asChild?: boolean
+  className?: string
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'>
+
+export type GlassNavbarLinksProps = {
+  /** A GlassNavbarLink each. */
+  children?: ReactNode
+  /** What a screen reader calls the links. Default `Main`. */
+  'aria-label'?: string
+  /** The name of the button that brings the sheet, and the sheet's title. Default `Menu`. */
+  menuLabel?: string
+  /** The name of the button that closes it. Default `Close`. */
+  closeLabel?: string
+  className?: string
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'>
+
+export type GlassNavbarLinkProps = {
+  children?: ReactNode
+  /** It is the page one is on: it lies under the highlight. Default false. */
+  current?: boolean
+  /** Put it on the single child element (a router's link) instead of an `<a>`. Default false. */
+  asChild?: boolean
+  className?: string
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'>
+
+export type GlassNavbarActionsProps = { children?: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+
+export type GlassNavbarActionProps = {
+  children?: ReactNode
+  /** `quiet` (default), a soft fill, or `solid`, the one thing the site is for. */
+  variant?: 'quiet' | 'solid'
+  /** Put it on the single child element (a link) instead of a `<button>`. Default false. */
+  asChild?: boolean
+  className?: string
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
+
+/** It pictures this much more of the page above and below itself, and reads from that as the page goes by. */
+const SLACK = { y: 128, fixedWidth: true }
+/** Scrolled this far (px) it is the smaller one; and past the second, more than its own height, it may go. */
+const FROM = { small: 8, away: 80 }
+/** How it changes its size: useGrow's spring, there within 250 ms and never past it. */
+const SHRINK = { omega: Math.sqrt(545), zeta: 1 }
+/** How much of the material it is made of (GlassCard's `tintAmount`), at the top of the page and scrolled. */
+const AMOUNT = [0.5, 1]
+/**
+ * 56 px, 48 scrolled, and the room at its ends with it, so that the 40 px controls keep the same
+ * distance to its edge all round. `--glass-navbar` is how far along it is, 0–1.
+ */
+const SIZE = 'h-[calc(56px-8px*var(--glass-navbar,0))]'
+const ENDS = 'px-[calc(7px-4px*var(--glass-navbar,0))]'
+/** Its corners, and its edge until the glass draws one. A strip is longer than the page is wide, so that its two ends are out of sight. */
+const LOOK = {
+  pill: 'rounded-full shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_8px_24px_rgb(0_0_0/0.08)] dark:shadow-none',
+  bar: '-mx-6 rounded-none border-0! shadow-[0_0.5px_0_rgb(0_0_0/0.15)] dark:shadow-[0_0.5px_0_rgb(255_255_255/0.2)]',
+}
+
+/** The links in the middle of the bar, whatever is at its two ends. Without them the name has all the room that is left, and is cut where that is too little. */
+const COLUMNS = 'grid h-full grid-cols-[1fr_auto_1fr_auto] items-center max-md:grid-cols-[minmax(0,1fr)_0_auto_auto] data-[folded]:grid-cols-[minmax(0,1fr)_0_auto_auto]'
+
+/** The bar's own state, for its parts. `claim`: this link is the current one, until what it gives back is called. */
+const Bar = createContext<{ claim: (id: string) => () => void } | null>(null)
+/** In the sheet: closes it. In the bar itself: null. */
+const InSheet = createContext<(() => void) | null>(null)
+
+/** For a part that stands in a bar (GlassNavigationMenu): whether it does, and whether it is in the bar's sheet. */
+export const useNavbar = () => ({ inBar: !!useContext(Bar), closeSheet: useContext(InSheet) })
+/** What is seen where the links have room, and what is where they have none. */
+export const WITH_ROOM = 'max-md:hidden in-data-[folded]:hidden'
+const WITHOUT_ROOM = 'hidden max-md:grid in-data-[folded]:grid'
+
+// ── The bar ─────────────────────────────────────────────────────────────────
+
+/** How far the page has gone by under it: 0 at the top, 1 scrolled, 2 past its own height. */
+function useDepth(root: RefObject<HTMLElement | null>) {
+  const [depth, setDepth] = useState(0)
+  const hear = (at: number) => setDepth(at > FROM.away ? 2 : at > FROM.small ? 1 : 0)
+  const down = useScrolledDown(root, true, hear)
+  // (A page that comes back where it was left may have scrolled before anybody listened.)
+  useLayoutEffect(() => {
+    for (let el = root.current?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) return hear(el.scrollTop)
+  }, [root])
+  return { depth, down }
+}
+
+/** Its size and its frost go to where `small` says, on the engine's frame, and turn round from where they are. */
+function useShrink(inside: RefObject<HTMLElement | null>, small: boolean) {
+  const [amount, setAmount] = useState(AMOUNT[0])
+  const spring = useRef<Spring>({ x: 0, v: 0 })
+  useLayoutEffect(() => {
+    const host = inside.current?.parentElement
+    const at = spring.current
+    const goal = small ? 1 : 0
+    if (!host || (at.x === goal && !at.v)) return
+    const write = () => {
+      host.style.setProperty('--glass-navbar', at.x.toFixed(4))
+      host.dispatchEvent(new Event('glass-measure'))
+      // (In steps of a twentieth: each is a render of the glass, though not of what is on it.)
+      setAmount(Math.round((AMOUNT[0] + (AMOUNT[1] - AMOUNT[0]) * at.x) * 20) / 20)
+    }
+    const land = () => {
+      Object.assign(at, { x: goal, v: 0 })
+      write()
+    }
+    const engine = getGlassEngine()
+    if (!engine || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
+    return engine.drive((dt) => {
+      const moving = stepSpring(at, goal, SHRINK, Math.min(dt, 1 / 30))
+      if (moving) write()
+      else land()
+      return moving
+    })
+  }, [inside, small])
+  return amount
+}
+
+/** Whether what stands in the bar is wider than the bar, and until there is room for all of it again. */
+function useFolded(row: RefObject<HTMLElement | null>) {
+  const [folded, setFolded] = useState(false)
+  const whole = useRef(0)
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const measure = () => {
+      if (!el.clientWidth) return
+      if (folded) return el.clientWidth >= whole.current && setFolded(false)
+      // (What is pressed a little past its edge reaches 2 px past the bar's, and is no reason to fold.)
+      whole.current = el.scrollWidth - 2
+      if (whole.current > el.clientWidth) setFolded(true)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const part of [el, ...el.children]) observer.observe(part)
+    return () => observer.disconnect()
+  }, [row, folded])
+  return folded
+}
+
+/** The glass and what is on it. (A part of its own, so that its size and its frost change without the page around it.) */
+function Body({ small, variant, surface, children }: { small: boolean; variant: 'pill' | 'bar'; surface: GlassNavbarProps['surface']; children: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null)
+  const amount = useShrink(row, small)
+  const folded = useFolded(row)
+  const [current, setCurrent] = useState<string | null>(null)
+  const bar = useMemo(
+    () => ({
+      claim: (id: string) => {
+        setCurrent(id)
+        return () => setCurrent((is) => (is === id ? null : is))
+      },
+    }),
+    [],
+  )
+  return (
+    <GlassCard
+      surface={surface}
+      tintAmount={amount}
+      slack={SLACK}
+      className={`${SIZE} ${ENDS} ${LOOK[variant]}`}
+    >
+      <GlassLens value={current} orientation="horizontal" options="[data-glass-navbar-link]" surface="hybrid" />
+      <div ref={row} data-folded={folded ? '' : undefined} className={`${COLUMNS} ${variant === 'bar' ? 'mx-auto max-w-5xl px-6' : ''}`}>
+        <Bar.Provider value={bar}>{children}</Bar.Provider>
+      </div>
+    </GlassCard>
+  )
+}
+
+/** The link past the bar jumps by itself; this puts the focus there too, which not every browser does for what cannot have it. */
+function goPast(to: string) {
+  const content = document.getElementById(to.replace(/^#/, ''))
+  if (!content) return
+  if (!content.hasAttribute('tabindex')) Object.assign(content, { tabIndex: -1 }).style.outline = 'none'
+  content.focus({ preventScroll: true })
+}
+
+export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, skipTo = '#main', skipLabel = 'Skip to content', surface, className = '', ...rest }: GlassNavbarProps) {
+  const root = useRef<HTMLElement>(null)
+  const { depth, down } = useDepth(root)
+  const away = hideOnScroll && down && depth === 2
+  // CSS takes it away and back, and the glass goes with it.
+  useLayoutEffect(() => {
+    if (root.current) followGlass(root.current)
+  }, [away])
+
+  const has = (what: string) => new RegExp(`(^|\\s)!?(${what})(-|\\s|$)`).test(className)
+  // (`fixed`: it lies over the page and takes no room of it.)
+  const over = has('fixed|absolute')
+  const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} ${has('w') ? '' : 'w-full'}`
+  // (On a phone 8 px from the edges, as the sheet is that its links are in.)
+  const pill = `pointer-events-none mx-auto px-2 *:pointer-events-auto md:px-3 ${over || has('mt|m') ? '' : 'mt-[max(0.5rem,env(safe-area-inset-top))] md:mt-3'} ${has('top') ? '' : 'top-[max(0.5rem,env(safe-area-inset-top))] md:top-3'} ${has('max-w') ? '' : 'max-w-[66rem]'}`
+  const bar = `${has('top') ? '' : 'top-0'} [clip-path:inset(0_0_-6rem)]`
+  return (
+    <header
+      ref={root}
+      // No glass pictures it: it stands over the page, its own glass included.
+      data-glass-skip=""
+      // It is cut at its sides, or its glass, which is drawn a little past its edge, would widen the page.
+      className={`h-14 overflow-x-clip ${place} ${variant === 'pill' ? pill : bar} ${className}`}
+      {...rest}
+    >
+      {/* What goes out of the way, a little further than it is tall, shadow and all. It is there for whoever comes to it with Tab, and while something of it is open. (Not the header itself: where that is says which page goes by under it.) */}
+      <div
+        data-away={away ? '' : undefined}
+        className="relative [transition:translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-away:not-has-[:focus-visible,[aria-expanded=true]]:-translate-y-[calc(100%+2.5rem)] motion-reduce:[transition:opacity_.15s_ease-out] motion-reduce:data-away:not-has-[:focus-visible,[aria-expanded=true]]:opacity-0"
+      >
+        {skipTo !== null && (
+          <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>
+            {skipLabel}
+          </a>
+        )}
+        <Body small={depth > 0} variant={variant} surface={surface}>
+          {children}
+        </Body>
+      </div>
+    </header>
+  )
+}
+
+// ── Its parts ───────────────────────────────────────────────────────────────
+
+/** The look on the child of yours, or on an element of the bar's own. Both presses run. */
+function put(own: ReactElement, asChild: boolean, children: ReactNode, props: Record<string, unknown> & { className: string; onClick?: (event: MouseEvent<HTMLAnchorElement & HTMLButtonElement>) => void }, inside: (words: ReactNode) => ReactNode) {
+  const child = asChild ? (Children.only(children) as ReactElement<{ className?: string; children?: ReactNode; onClick?: typeof props.onClick }>) : null
+  if (!child) return cloneElement(own, props, inside(children))
+  const press = child.props.onClick
+  const { onClick } = props
+  return cloneElement(
+    child as ReactElement<Record<string, unknown>>,
+    {
+      ...props,
+      className: `${props.className} ${child.props.className ?? ''}`,
+      onClick: !press ? onClick : (event: Parameters<typeof press>[0]) => (press(event), onClick?.(event)),
+    },
+    inside(child.props.children),
+  )
+}
+
+const plain = (words: ReactNode) => words
+
+/** The site's name, at the start: a link to its first page. */
+export function GlassNavbarBrand({ children, asChild = false, className = '', ...rest }: GlassNavbarBrandProps) {
+  return put(
+    <a />,
+    asChild,
+    children,
+    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 inline-flex h-10 items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full px-3 text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
+    (words) => Children.map(words, (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
+  )
+}
+
+/** The sections of the site, in the middle; without room for them, in a sheet behind a button at the end. */
+export function GlassNavbarLinks({ children, 'aria-label': label = 'Main', menuLabel, closeLabel, className = '', ...rest }: GlassNavbarLinksProps) {
+  return (
+    <>
+      <nav aria-label={label} className={`col-start-2 row-start-1 mx-3 ${WITH_ROOM} ${className}`} {...rest}>
+        <ul className="flex items-center gap-1">{children}</ul>
+      </nav>
+      <GlassNavbarMenu label={menuLabel} closeLabel={closeLabel}>
+        <nav aria-label={label}>
+          <ul className="flex flex-col gap-1">{children}</ul>
+        </nav>
+      </GlassNavbarMenu>
+    </>
+  )
+}
+
+const ROUND = `relative size-10 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color] duration-150 before:absolute before:-inset-0.5 hover:bg-current/10 ${FOCUS_INSIDE}`
+
+/** Two lines that turn into a cross. */
+function Lines({ crossed }: { crossed: boolean }) {
+  const line = 'absolute inset-x-0 top-1/2 -mt-px h-0.5 rounded-full bg-current transition-[translate,rotate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
+  return (
+    <span aria-hidden className="relative block size-[18px]">
+      <span className={`${line} ${crossed ? 'rotate-45 motion-safe:starting:-translate-y-[3.5px] motion-safe:starting:rotate-0' : '-translate-y-[3.5px]'}`} />
+      <span className={`${line} ${crossed ? '-rotate-45 motion-safe:starting:translate-y-[3.5px] motion-safe:starting:rotate-0' : 'translate-y-[3.5px]'}`} />
+    </span>
+  )
+}
+
+/** Where there is no room for the links: the button at the end of the bar, and the sheet that it brings. (GlassNavigationMenu's too.) */
+export function GlassNavbarMenu({ children, label = 'Menu', closeLabel = 'Close' }: { children?: ReactNode; label?: string; closeLabel?: string }) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  // There is room again: the button goes, and its sheet with it.
+  useEffect(() => {
+    const el = button.current
+    if (!el) return
+    const observer = new ResizeObserver(() => {
+      if (!el.offsetWidth) setOpen(false)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const close = useMemo(() => () => setOpen(false), [])
+  return (
+    <GlassSheet side="top" open={open} onOpenChange={setOpen}>
+      <GlassSheetTrigger asChild>
+        <button ref={button} type="button" aria-label={label} data-glass-pick="" className={`col-start-4 row-start-1 ms-1 ${ROUND} ${WITHOUT_ROOM}`}>
+          <Lines crossed={open} />
+        </button>
+      </GlassSheetTrigger>
+      {/* (Its cross lies where the button of a bar on a phone is.) */}
+      <GlassSheetContent className="gap-2! px-2! pt-2!">
+        <div className="flex items-center justify-between ps-4">
+          <GlassSheetTitle>{label}</GlassSheetTitle>
+          <DrawerClose aria-label={closeLabel} data-glass-pick="" className={`grid ${ROUND}`}>
+            <Lines crossed={open} />
+          </DrawerClose>
+        </div>
+        <GlassSheetBody className="mx-0! px-0!">
+          <InSheet.Provider value={close}>{children}</InSheet.Provider>
+        </GlassSheetBody>
+      </GlassSheetContent>
+    </GlassSheet>
+  )
+}
+
+/** A row of the sheet. */
+export const SHEET_ROW = `flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2 text-[17px] leading-6 font-medium ${FOCUS_INSIDE}`
+
+/** One section of the site. */
+export function GlassNavbarLink(props: GlassNavbarLinkProps) {
+  return (
+    <li>
+      <NavbarAnchor {...props} />
+    </li>
+  )
+}
+
+/** The link itself, without its place in a list: GlassNavigationMenu has one of its own. */
+export function NavbarAnchor({ children, current = false, asChild = false, className = '', onClick, ...rest }: GlassNavbarLinkProps) {
+  const id = useId()
+  const bar = useContext(Bar)
+  const close = useContext(InSheet)
+  const claims = current && !close
+  useLayoutEffect(() => (claims ? bar?.claim(id) : undefined), [claims, bar, id])
+
+  const props = { ...rest, 'aria-current': current ? 'page' : undefined, onClick }
+  return close
+    ? put(
+        <a />,
+        asChild,
+        children,
+        {
+          ...props,
+          onClick: (event) => {
+            onClick?.(event)
+            // (Opened in a tab of its own, it leaves this page as it is.)
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey) close()
+          },
+          className: `${SHEET_ROW} hover:bg-current/5 aria-[current]:bg-current/10 ${className}`,
+        },
+        plain,
+      )
+    : put(
+        <a />,
+        asChild,
+        children,
+        {
+          ...props,
+          'data-glass-navbar-link': '',
+          className: `relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-[background-color] duration-150 select-none not-aria-[current]:hover:bg-current/6 [[data-glass-moving]_&]:transition-none ${FOCUS_INSIDE} ${className}`,
+        },
+        (words) => (
+          <>
+            {current && <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full bg-black/[0.075] in-data-[glass-tone=dark]:bg-black/[0.34] [[data-glass-moving]_&]:opacity-0" />}
+            <span className="relative z-20">{words}</span>
+          </>
+        ),
+      )
+}
+
+/** What one comes to do, at the end: GlassNavbarActions, an avatar. They stay in the bar on a phone: hide what has no room there with `max-md:hidden`. */
+export function GlassNavbarActions({ children, className = '', ...rest }: GlassNavbarActionsProps) {
+  return (
+    <div className={`col-start-3 row-start-1 flex items-center gap-1 justify-self-end ${className}`} {...rest}>
+      {children}
+    </div>
+  )
+}
+
+/** A button of the bar, 40 px tall: a soft fill or a solid one, since glass never lies on glass. */
+export function GlassNavbarAction({ children, variant = 'quiet', asChild = false, className = '', ...rest }: GlassNavbarActionProps) {
+  return put(
+    <button type="button" />,
+    asChild,
+    children,
+    {
+      ...rest,
+      'data-glass-pick': '',
+      className: `relative inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full ${/(^|\s)!?px?-/.test(className) ? '' : 'px-4'} text-sm font-semibold whitespace-nowrap select-none before:absolute before:-inset-0.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 ${variant === 'solid' ? `${PICKED} hover:brightness-95` : SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
+    },
+    plain,
+  )
+}
+
+export default GlassNavbar
