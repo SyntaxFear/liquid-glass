@@ -4341,7 +4341,7 @@ const [gain, setGain] = useState(40)
       {
         type: 'list',
         items: [
-          t('A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends. Screen readers say the value as `format` writes it.', 'İşi yerel bir range girişi yapar, yani hiçbir şey sürükleme istemez: ok tuşları bir adım, Page Up ve Down ile Shift ve ok yolun onda biri kadar, Home ve End uçlara gider. Ekran okuyucular değeri `format`\'ın yazdığı gibi okur.'),
+          t('A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends; → is more in right-to-left text too, as the ring fills the same way. Screen readers say the value as `format` writes it.', 'İşi yerel bir range girişi yapar, yani hiçbir şey sürükleme istemez: ok tuşları bir adım, Page Up ve Down ile Shift ve ok yolun onda biri kadar, Home ve End uçlara gider; halka sağdan sola yazıda da aynı yönde dolduğu için → orada da artırır. Ekran okuyucular değeri `format`\'ın yazdığı gibi okur.'),
           t('The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.', 'Tekerlek onu yalnızca odak ondayken ve işaretçi üzerindeyken döndürür; yoksa sayfa kayar.'),
           t('On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.', 'Dokunmatik ekranda onu döndüren parmağın altında sayfa kaymaz: knob\'ların yanında yer bırak.'),
           t('With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.', 'Hareketi azalt açıksa hemen izler, uçlarında esnemez ve sekmez. WebGL2 yoksa aynı halkada düz beyaz bir disktir.'),
@@ -5782,7 +5782,7 @@ import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select
           { name: 'children', type: 'ReactNode', description: t('`<option>` and `<optgroup>` elements, in place of `options`.', '`options` yerine `<option>` ve `<optgroup>` elemanları.') },
           { name: 'value', type: 'string | null', description: t('What is chosen (controlled). `null`: nothing yet, the placeholder.', 'Seçili olan (kontrollü). `null`: henüz yok, yani yer tutucu.') },
           { name: 'defaultValue', type: 'string | null', description: t('What is chosen at first, and again when the form resets. By default the placeholder, else the first option.', 'Başta ve form sıfırlanınca seçili olan. Varsayılan olarak yer tutucu, o da yoksa ilk seçenek.') },
-          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value, or `null` for the placeholder.', 'Yeni değerle, yer tutucu için `null` ile çağrılır.') },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value, or `null` for the placeholder; also when its form resets.', 'Yeni değerle, yer tutucu için `null` ile çağrılır; formu sıfırlanınca da.') },
           { name: 'placeholder', type: 'string', description: t('Shown while nothing is chosen.', 'Hiçbir şey seçili değilken görünür.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Input\'s sizes: 32, 40 or 48 px tall. The text is 16 px on a phone, or iOS would zoom in.', 'Input\'un boyutları: 32, 40 ya da 48 px yükseklik. Telefonda metin 16 px\'tir, yoksa iOS yakınlaştırır.') },
           { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: t('A field on the page, or a quiet fill inside another surface.', 'Sayfada bir alan ya da başka bir yüzeyin içinde sakin bir dolgu.') },
@@ -6541,6 +6541,7 @@ const [cards, setCards] = useState([
       {
         type: 'props',
         rows: [
+          { name: 'bare', type: 'boolean', default: 'false', description: t('On `GlassButtonGroup`: no glass of its own, for a group that lies in another body of glass (a Toolbar).', '`GlassButtonGroup` üzerinde: kendi camı olmaz; başka bir cam gövdede (bir Toolbar) duran grup için.') },
           { name: 'backdrop', type: 'string', description: t('On `GlassButtonGroup`, clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own. Default: the page.', '`GlassButtonGroup` üzerinde, berrak cam: kendi zeminindeki bir grup için, içeriğini büktüğü atanın CSS seçicisi. Varsayılan: sayfa.') },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButtonGroup` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
@@ -6991,7 +6992,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'onValueChange', type: '(value) => void', description: t('Runs with the new value.', 'Yeni değerle çalışır.') },
           { name: 'deselectable', type: 'boolean', default: 'true', description: t('Without `multiple`: whether pressing the pressed one lets it go.', '`multiple` yokken: basılı olana basmanın onu bırakıp bırakmadığı.') },
           { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: t('The colour of what is pressed, as Toggle\'s.', 'Toggle\'daki gibi, basılı olanın rengi.') },
-          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Button Group\'s sizes: items of 28, 32 or 40 px.', 'Button Group\'un boyutları: 28, 32 ya da 40 px öğeler.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Button Group\'s sizes: 32, 40 or 48 px tall, its items 28, 32 or 40.', 'Button Group\'un boyutları: 32, 40 ya da 48 px yükseklik, öğeleri 28, 32 ya da 40.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side, or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('No item can be pressed. The arrow keys still reach them.', 'Hiçbir öğeye basılamaz. Ok tuşları yine ulaşır.') },
           { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys go on from the last item to the first.', 'Ok tuşlarının son öğeden ilkine geçip geçmediği.') },
@@ -7004,6 +7005,8 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'GlassToggleGroupItem icon', type: 'ReactNode', description: t('An icon before the word. Alone, the item is square and needs an `aria-label`.', 'Sözcükten önce bir ikon. Tek başınaysa öğe karedir ve bir `aria-label` ister.') },
           { name: 'GlassToggleGroupItem pressedIcon', type: 'ReactNode', default: 'icon', description: t('The icon while it is pressed.', 'Basılıyken görünen ikon.') },
           { name: 'GlassToggleGroupItem disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed.', 'Ona basılamaz.') },
+          { name: 'GlassToggleGroup bare', type: 'boolean', default: 'false', description: t('No glass of its own, for a group that lies in another body of glass (a Toolbar).', 'Kendi camı olmaz; başka bir cam gövdede (bir Toolbar) duran grup için.') },
+          { name: 'GlassToggleGroupItem pressed', type: 'boolean', description: t('Whether it is on, where your own code keeps each item\'s state instead of the group\'s `value`.', 'Açık olup olmadığı; her öğenin durumunu grubun `value`\'su yerine kendi kodun tutuyorsa.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -7302,7 +7305,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'iconOnly', type: 'boolean', default: 'false', description: t('The icon alone, in a square; the labels are for a screen reader then.', 'Kare içinde yalnızca ikon; etiketler o zaman ekran okuyucu içindir.') },
           { name: 'children', type: 'ReactNode', description: t('With `text`: the words to show, when they are not the value.', '`text` ile: değerin kendisi değilse gösterilecek sözcükler.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it.', '32, 40 ya da 48 px yükseklik; `soft` 28, 32 ya da 40. `text` çevresindeki yazı kadardır.') },
-          { name: 'resetAfter', type: 'number', default: '2000', description: t('How long it says so (ms).', 'Bunu ne kadar süre söylediği (ms).') },
+          { name: 'resetAfter', type: 'number', default: '2000', description: t('How long it says so (ms). `0` stays.', 'Bunu ne kadar süre söylediği (ms). `0` kalıcıdır.') },
           { name: 'onCopied', type: '(text: string) => void', description: t('Runs with the text once it is copied.', 'Metin kopyalanınca onunla çalışır.') },
           { name: 'onCopyError', type: '(error: unknown) => void', description: t('Runs with the reason when it could not be.', 'Kopyalanamayınca nedeniyle çalışır.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('With `glass`: `tinted` takes the colour of your own `bg-*` class.', '`glass` ile: `tinted` kendi `bg-*` sınıfının rengini alır.') },
@@ -12599,6 +12602,14 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Copy Button copies a text and says so on itself, or says that it could not. It is glass on the page, a soft fill inside another surface, or the text itself in a sentence.',
           'Copy Button bir metni kopyalar ve bunu kendi üstünde söyler; kopyalayamadıysa onu söyler. Sayfada camdır, başka bir yüzeyin içinde sakin bir dolgu, bir cümlede ise metnin kendisi.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button-group',
+        text: t(
+          'A clear group is exactly 32, 40 or 48 px tall, as Button is: its hairline is now part of its padding.',
+          'Berrak bir grup artık Button gibi tam 32, 40 ya da 48 px yüksekliğinde: ince çizgisi iç boşluğuna dahil.',
         ),
       },
     ],
