@@ -76,8 +76,9 @@ export type GlassComboboxProps<V extends string = string> = {
 const Clear = (props: ButtonHTMLAttributes<HTMLButtonElement>) => <ComboboxClear keepMounted {...props} />
 
 /** The mark of a list, at the field's end. A press on it opens and shuts the list; the keyboard has the arrow keys. */
-export const FieldChevron = () => (
-  <ComboboxTrigger aria-hidden data-glass-pick="" className="-my-px -me-2 grid h-[calc(100%+2px)] w-8 shrink-0 cursor-pointer place-items-center opacity-60 disabled:cursor-not-allowed">
+export const FieldChevron = ({ readOnly }: { readOnly?: boolean }) => (
+  // (Its field dims as a whole when it is off; where it is only read, the mark alone does.)
+  <ComboboxTrigger aria-hidden disabled={readOnly || undefined} data-glass-pick="" className={`-my-px -me-2 grid h-[calc(100%+2px)] w-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed ${readOnly ? 'opacity-40' : 'opacity-60'}`}>
     <Glyph name="chevron-down" className="size-4!" />
   </ComboboxTrigger>
 )
@@ -185,7 +186,7 @@ export function GlassCombobox<V extends string = string>({
             }}
             className={`h-full flex-1 text-ellipsis ${INPUT_TEXT} ${inputClassName}`}
           />
-          <FieldChevron />
+          <FieldChevron readOnly={readOnly} />
         </GlassInputGroup>
       </GlassFieldList>
     </Combobox>

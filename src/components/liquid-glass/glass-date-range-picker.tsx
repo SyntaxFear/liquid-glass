@@ -30,7 +30,8 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 
 import { GlassCalendarMonths, monthToOpen } from './glass-calendar'
-import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, useReset, type GlassDatePickerProps } from './glass-date-picker'
+import { useReset } from './controls/shared'
+import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
 import { usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
@@ -297,7 +298,7 @@ export function GlassDateRangePicker({
       className={`max-w-full ${width} ${className}`}
       onKeyDown={(event: KeyboardEvent) => {
         // As a browser's own date field opens.
-        if (!event.altKey || event.key !== 'ArrowDown' || open || disabled) return
+        if (!event.altKey || event.key !== 'ArrowDown' || open || disabled || readOnly) return
         event.preventDefault()
         turnOpen(true)
       }}
@@ -316,7 +317,7 @@ export function GlassDateRangePicker({
             <Glyph name="arrow-right" className="opacity-60 @max-[14.75rem]:hidden" />
             {input(1)}
           </span>
-          <DatePickerTrigger aria-label={value ? `${chooseLabel}, ${formatDateRange(value[0], value[1], locale)}` : chooseLabel} render={<GlassInputGroupButton className="px-0" />}>
+          <DatePickerTrigger aria-label={value ? `${chooseLabel}, ${formatDateRange(value[0], value[1], locale)}` : chooseLabel} disabled={disabled || readOnly} render={<GlassInputGroupButton className="px-0" />}>
             <Glyph name="calendar" />
           </DatePickerTrigger>
         </GlassInputGroup>

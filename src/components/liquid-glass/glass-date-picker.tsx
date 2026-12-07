@@ -31,9 +31,9 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
-import { tellForm } from './controls/shared'
+import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
@@ -124,14 +124,14 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
           {segment.type === 'dayPeriod' ? segment.text || '––' : segment.type === 'year' ? '0000' : '00'}
         </span>
         {segment.empty && (
-          <span aria-hidden className={`invisible text-[max(0.75em,12px)] whitespace-pre ${cell}`}>
+          <span aria-hidden className={`invisible text-[max(0.75em,12px)] font-normal whitespace-pre ${cell}`}>
             {hint}
           </span>
         )}
         <Segment
           segment={segment}
           render={(props) => <input {...props} placeholder={hint ?? props.placeholder} />}
-          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:text-current/60 ${cell}`}
+          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
         />
       </span>
     )
@@ -193,20 +193,6 @@ export const INSIDE = `min-h-0 w-min overflow-x-hidden overflow-y-auto overscrol
  */
 export const tellOf = (root: RefObject<HTMLElement | null>, { reason }: { reason: string }) => {
   if (!['imperative', 'reset', 'restore'].includes(reason)) tellForm(root.current?.querySelector('input[type="hidden"]:not([name=""])') ?? root.current, 'input', 'change')
-}
-/** A form that resets puts back what the picker began with (`back`; null where the value is yours alone). UI SDK does it for a value it keeps itself, and here the typed parts and the calendar share one. */
-export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null) {
-  const latest = useRef(back)
-  latest.current = back
-  useEffect(() => {
-    const onReset = (event: Event) => {
-      if (event.target !== root.current?.querySelector('input')?.form) return
-      // (Somebody may still stop it.)
-      setTimeout(() => event.defaultPrevented || latest.current?.())
-    }
-    document.addEventListener('reset', onReset, true)
-    return () => document.removeEventListener('reset', onReset, true)
-  }, [root])
 }
 /** The turn a part of it arrives in. */
 export const turn = (i: number) => ({ 'data-glass-part': '', style: { '--glass-i': i } as CSSProperties })
@@ -302,7 +288,7 @@ export function GlassDatePicker({
       className={`max-w-full ${width} ${className}`}
       onKeyDown={(event: KeyboardEvent) => {
         // As a browser's own date field opens.
-        if (!event.altKey || event.key !== 'ArrowDown' || picker.isOpen() || disabled) return
+        if (!event.altKey || event.key !== 'ArrowDown' || picker.isOpen() || disabled || readOnly) return
         event.preventDefault()
         void picker.open()
       }}
@@ -331,7 +317,7 @@ export function GlassDatePicker({
           >
             {({ segments }) => <DateSegments segments={segments} locale={locale} />}
           </DateInput>
-          <DatePickerTrigger aria-label={day ? `${chooseLabel}, ${formatDate(day, locale)}` : chooseLabel} render={<GlassInputGroupButton className="px-0" />}>
+          <DatePickerTrigger aria-label={day ? `${chooseLabel}, ${formatDate(day, locale)}` : chooseLabel} disabled={disabled || readOnly} render={<GlassInputGroupButton className="px-0" />}>
             <Glyph name="calendar" />
           </DatePickerTrigger>
         </GlassInputGroup>

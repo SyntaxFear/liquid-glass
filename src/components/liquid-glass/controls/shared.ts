@@ -1,20 +1,38 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 /** Per-component theme override; omit it to follow the page (data-theme="dark" or class="dark"). */
 export type Theme = 'light' | 'dark'
 
 // Mirrors a prop into local state so a component stays interactive on the
-// canvas without a handler, yet still follows the prop when it changes.
-export function useSyncedState<T>(value: T, onChange?: (value: T) => void) {
+// canvas without a handler, yet still follows the prop when it changes. A form
+// that resets puts the prop back: what the control began with, or where the
+// value is yours, what you say.
+export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | undefined, root: RefObject<HTMLElement | null>) {
   const [state, setState] = useState(value)
   useEffect(() => setState(value), [value])
   const update = (next: T) => {
     setState(next)
     onChange?.(next)
   }
+  useReset(root, () => Object.is(state, value) || update(value))
   return [state, update] as const
+}
+
+/** A form that resets puts back what a control in `root` began with (`back`; null where the value is yours alone). UI SDK does it for a value it keeps itself, and not for one that is kept here. */
+export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null) {
+  const latest = useRef(back)
+  latest.current = back
+  useEffect(() => {
+    const onReset = (event: Event) => {
+      if (event.target !== root.current?.querySelector('input')?.form) return
+      // (Somebody may still stop it.)
+      setTimeout(() => event.defaultPrevented || latest.current?.())
+    }
+    document.addEventListener('reset', onReset, true)
+    return () => document.removeEventListener('reset', onReset, true)
+  }, [root])
 }
 
 /**
