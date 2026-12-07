@@ -7997,7 +7997,7 @@ import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
           { name: 'value', type: 'string', description: t('The number as E.164 has it (`+995555123456`), when it is yours to keep; an empty text for none.', 'Numara, E.164 biçiminde (`+995555123456`), kontrol sendeyken; yoksa boş metin.') },
           { name: 'defaultValue', type: 'string', default: "''", description: t('The number at first, when the field keeps it itself.', 'Alan kendi numarasını tutarken baştaki numara.') },
           { name: 'onValueChange', type: '(value: string, details: { country: string; complete: boolean }) => void', description: t('Called with the number as far as it is written, its country and whether it is as long as that country\'s numbers are.', 'Yazıldığı kadarıyla numarayla, ülkesiyle ve o ülkenin numaraları kadar uzun olup olmadığıyla çağrılır.') },
-          { name: 'defaultCountry', type: 'string', default: "'US'", description: t('The country it begins with, by its ISO code. Give the visitor\'s, if you know it; it may come late.', 'Başladığı ülke, ISO koduyla. Biliyorsan ziyaretçininkini ver; sonradan da gelebilir.') },
+          { name: 'defaultCountry', type: 'string', default: "'US'", description: t('The country it begins with, by its ISO code. Give the visitor\'s, if you know it; it may come late. Without one it is the first of `countries` where the US is not among them.', 'Başladığı ülke, ISO koduyla. Biliyorsan ziyaretçininkini ver; sonradan da gelebilir. Vermezsen ve `countries` içinde ABD yoksa listedeki ilk ülkedir.') },
           { name: 'onCountryChange', type: '(country: string) => void', description: t('Called with the ISO code when the country changes: chosen, or read off the number.', 'Ülke değişince ISO koduyla çağrılır: seçildiğinde ya da numaradan okunduğunda.') },
           { name: 'countries', type: 'string[]', description: t('Only these countries, by their ISO codes. Default all.', 'Yalnızca bu ülkeler, ISO kodlarıyla. Varsayılan hepsi.') },
           { name: 'locale', type: 'string', description: t('The language of the countries\' names, which are the browser\'s own. Default: the page\'s.', 'Ülke adlarının dili; adlar tarayıcınındır. Varsayılan: sayfanınki.') },
@@ -8394,8 +8394,8 @@ const [html, setHtml] = useState('')
       {
         type: 'p',
         text: t(
-          'The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.',
-          'Değer HTML\'dir, hiçbir şey yazılmamışsa boş bir dizedir: paragraflar, `h1`\'den `h3`\'e başlıklar, iç içe listeler, alıntılar, kalın, italik, altı çizili, üstü çizili, kod ve bağlantılar. `value` ile ya da yapıştırmayla gelen başka her şey yalnızca sözcükleriyle gelir, `javascript:` adresli bir bağlantı ise bağlantı olmaz. `GlassRichText` bu HTML\'yi bir sayfada gösterir ve kim yazmış olursa olsun aynı şekilde temizler.',
+          'The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. Lists stay lists, out of Word and Google Docs too. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.',
+          'Değer HTML\'dir, hiçbir şey yazılmamışsa boş bir dizedir: paragraflar, `h1`\'den `h3`\'e başlıklar, iç içe listeler, alıntılar, kalın, italik, altı çizili, üstü çizili, kod ve bağlantılar. `value` ile ya da yapıştırmayla gelen başka her şey yalnızca sözcükleriyle gelir, `javascript:` adresli bir bağlantı ise bağlantı olmaz. Listeler liste olarak kalır, Word ve Google Docs\'tan gelenler de. `GlassRichText` bu HTML\'yi bir sayfada gösterir ve kim yazmış olursa olsun aynı şekilde temizler.',
         ),
       },
       {
@@ -11197,6 +11197,14 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'phone-input', text: t('Phone Input takes a telephone number of any country: a button with its flag opens the list, the number is grouped as it is written there, and a pasted +… brings its own country. It checks the length of a number, not whether it exists.', 'Phone Input her ülkeden telefon numarası alır: bayraklı bir düğme listeyi açar, numara orada yazıldığı gibi gruplanır, yapıştırılan +… kendi ülkesini getirir. Numaranın var olup olmadığını değil, uzunluğunu denetler.') },
       { kind: 'new', page: 'otp-input', text: t('OTP Input takes a one-time code in cells of glass: each digit drops in while the lit rim moves on, a paste or the phone fills them all, and a code that is right sends a light across.', 'OTP Input tek kullanımlık kodu cam hücrelerde alır: her rakam düşerken ışıklı kenar ilerler, bir yapıştırma ya da telefon hepsini doldurur, doğru kod üzerlerinden bir ışık gönderir.') },
       { kind: 'new', page: 'tags-input', text: t('Tags Input turns words into chips as they are written, or a pasted list into many. Press a chip to write in it where it stands; a word that is there already is not taken twice, its chip nods. `validate`, `max` and `suggestions` do the rest.', 'Tags Input yazıldıkça sözcükleri, yapıştırılınca bir listeyi çiplere dönüştürür. Bir çipe bas, durduğu yerde içine yaz; zaten orada olan sözcük ikinci kez alınmaz, çipi başını sallar. Gerisini `validate`, `max` ve `suggestions` yapar.') },
+      {
+        kind: 'fixed',
+        page: 'select',
+        text: t(
+          'A long list opens with the chosen option in sight, not at its top.',
+          'Uzun bir liste en başında değil, seçili seçenek görünecek şekilde açılır.',
+        ),
+      },
     ],
   },
   {
