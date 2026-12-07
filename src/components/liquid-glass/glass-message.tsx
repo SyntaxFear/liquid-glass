@@ -9,7 +9,7 @@
 //                                ( Two minutes. )
 //                                      Read 14:03
 //
-//   <GlassMessage name="Ana Beridze" avatar={<GlassAvatar name="Ana Beridze" />} time="14:02">Are you at the gate?</GlassMessage>
+//   <GlassMessage name="Ana Beridze" avatar={<GlassAvatar name="Ana Beridze" aria-hidden />} time="14:02">Are you at the gate?</GlassMessage>
 //   <GlassMessage from="me" time="14:03" status="read">Two minutes.</GlassMessage>
 //   <GlassMessage variant="plain" streaming={writing}><Markdown>{answer}</Markdown></GlassMessage>
 //
@@ -33,7 +33,7 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, cloneElement, createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { GlassCounter } from './glass-counter'
 import { GlassReactionBar } from './glass-emoji-picker'
@@ -94,7 +94,7 @@ export type GlassMessageProps = {
   reactions?: readonly GlassMessageReaction[]
   /** Runs with an emoji that was pressed, to give it or to take it back. With it there is a button for one. */
   onReact?: (emoji: string) => void
-  /** What can be done with it: a few GlassMessageActions, or a GlassCopyButton (`variant="soft" size="sm" iconOnly`). */
+  /** What can be done with it: a few GlassMessageActions, one of them round a GlassCopyButton (`asChild`). */
   actions?: ReactNode
   /** Whether it goes on from the message right above it. Default: when that one is by the same author. */
   joined?: boolean
@@ -111,6 +111,8 @@ export type GlassMessageActionProps = {
   label: string
   /** An icon. */
   children?: ReactNode
+  /** Render it on the single child, a button of its own: a GlassCopyButton (`variant="soft" size="sm" iconOnly`). Default false. */
+  asChild?: boolean
   className?: string
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'aria-label'>
 
@@ -325,14 +327,20 @@ function Tip({ controller, near }: { controller: ReturnType<typeof createTooltip
 }
 
 /** A small round button for `actions`: an icon and its name, on GlassSoftButton's `sm`. */
-export function GlassMessageAction({ label, children, className = '', ...rest }: GlassMessageActionProps) {
+export function GlassMessageAction({ label, children, asChild = false, className = '', ...rest }: GlassMessageActionProps) {
+  const controller = useContext(Tips)
+  // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
+  if (asChild) {
+    const child = Children.only(children) as ReactElement<ComponentProps<'button'>>
+    // (The child's own handlers go to the trigger, which runs them beside its own.)
+    return <TooltipTrigger controller={controller} payload={label} aria-label={label} {...rest} {...child.props} render={({ 'aria-describedby': _, ...props }: ComponentProps<'button'>) => cloneElement(child, props)} />
+  }
   return (
     <TooltipTrigger
-      controller={useContext(Tips)}
+      controller={controller}
       payload={label}
       aria-label={label}
       {...rest}
-      // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
       render={({ 'aria-describedby': _, ...props }) => <GlassSoftButton {...props} size="sm" iconOnly className={className} />}
     >
       {children}

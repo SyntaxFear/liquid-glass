@@ -41,7 +41,7 @@ import { isComposing } from '@ui-sdk/core'
 import { FileInput, FileInputDropzone, FileInputTrigger, createFileInputController } from '@ui-sdk/react/file-input'
 import { createInputController, type InputController } from '@ui-sdk/react/input'
 import { matchRanges } from '@ui-sdk/react/text-match'
-import { TriggerMenu, TriggerMenuContent, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuInput, TriggerMenuItem, TriggerMenuList, createTriggerMenuController, type TriggerDefinition, type TriggerMenuData } from '@ui-sdk/react/trigger-menu'
+import { TriggerMenu, TriggerMenuContent, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuInput, TriggerMenuItem, TriggerMenuList, TriggerMenuStatus, createTriggerMenuController, type TriggerDefinition, type TriggerMenuData } from '@ui-sdk/react/trigger-menu'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import { FOLD, useFold } from './glass-alert'
@@ -112,6 +112,8 @@ export type GlassPromptInputLabels = {
   /** In the list while `mentions` are on their way, and in the box when they did not come. */
   loading: string
   loadingFailed: string
+  /** What a screen reader hears as a list of `commands` or `mentions` opens and as one types: how many there are, and the keys. */
+  suggestions: (count: number) => string
   /** GlassVoiceInput's. */
   voice: Partial<GlassVoiceInputLabels>
 }
@@ -129,6 +131,7 @@ const LABELS: GlassPromptInputLabels = {
   rejected: (file, reason) => `${cutFileName(file.name)} ${reason === 'file-too-large' ? 'is too large.' : reason === 'too-many-files' ? 'is one file too many.' : 'is not a kind of file that goes here.'}`,
   loading: 'Loading',
   loadingFailed: 'Could not load',
+  suggestions: (count) => `${count} ${count === 1 ? 'suggestion' : 'suggestions'}. Up and Down to choose, Enter to insert`,
   voice: {},
 }
 
@@ -192,6 +195,15 @@ function Item(props: ComponentProps<typeof TriggerMenuItem>) {
   const typed = useContext(Typed)
   const out = typed !== null && ![props.label, ...(props.keywords ?? [])].some((text) => text && matchRanges(text, typed, 'contains').length)
   return <TriggerMenuItem {...props} data-prompt-row="" data-out={out ? '' : undefined} className={`${props.className} data-out:hidden!`} />
+}
+/** What a screen reader hears of the list, once the typing pauses. (In its own words, UI SDK's part says it in English.) */
+function Heard({ text }: { text: string }) {
+  const [said, setSaid] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => setSaid(text), text ? 350 : 0)
+    return () => clearTimeout(timer)
+  }, [text])
+  return said
 }
 /** UI SDK's list at the caret, in the clothes of a field's. (With nothing that matches it shuts, and Enter sends.) */
 const PARTS: GlassFieldListParts = { Content: TriggerMenuContent, List: TriggerMenuList, Item, Group: TriggerMenuGroup, GroupLabel: TriggerMenuGroupLabel, Empty: () => null }
@@ -646,6 +658,10 @@ export function GlassPromptInput<Result = unknown>({
                   <GlassFieldList parts={PARTS} side={side} surface={surface} loadingLabel={labels.loading}>
                     {box}
                   </GlassFieldList>
+                  {/* (While rows of the letters before are out, how many are left is not known yet.) */}
+                  <TriggerMenuStatus className="sr-only">
+                    {({ open, loading, count }) => <Heard text={!open ? '' : loading || typed !== null ? labels.loading : count ? labels.suggestions(count) : ''} />}
+                  </TriggerMenuStatus>
                 </Typed.Provider>
               </TriggerMenu>
             ) : (

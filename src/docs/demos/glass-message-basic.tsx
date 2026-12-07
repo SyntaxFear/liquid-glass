@@ -41,7 +41,9 @@ export default function Demo() {
           onReact={(emoji) => react(id, emoji)}
           actions={
             <>
-              <GlassCopyButton variant="soft" size="sm" iconOnly value={text} />
+              <GlassMessageAction asChild label="Copy">
+                <GlassCopyButton variant="soft" size="sm" iconOnly value={text} />
+              </GlassMessageAction>
               <GlassMessageAction label="Reply">
                 <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
               </GlassMessageAction>
