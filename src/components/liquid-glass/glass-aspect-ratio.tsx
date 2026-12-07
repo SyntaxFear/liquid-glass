@@ -151,7 +151,7 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
 
   return (
     // (Where nothing gives it a height, what is said of a picture that did not come gives it one: the row is as tall as the words there, and as the frame where there is one.)
-    <span className={`@container relative size-full overflow-clip ${phase === 'failed' ? 'grid! grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]' : 'block'} ${className}`}>
+    <span className={`relative size-full overflow-clip ${phase === 'failed' ? '@container [contain-intrinsic-inline-size:8rem] grid! grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]' : 'block'} ${className}`}>
       {waits && (
         // (What waited goes late and the picture comes early, so that nothing shines through between them.)
         <span aria-hidden className={`absolute inset-0 transition-opacity duration-200 ease-in ${done ? 'opacity-0' : ''}`}>
