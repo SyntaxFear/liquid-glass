@@ -9,7 +9,7 @@ import { useId, useRef, type PointerEvent } from 'react'
 import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
-import { useGlassCanvas } from './glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { FILLED, INK, QUIET, TRACED, useInputShake } from '../glass-parts'
 import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 
@@ -186,7 +186,7 @@ export function Switch({
       className={`peer/box relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
-      <canvas
+      <ControlCanvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute"
