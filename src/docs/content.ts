@@ -617,6 +617,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-signature-pad.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'hover-card',
+    title: 'GlassHoverCard',
+    description: 'Peek: a card of glass that grows out of a link the pointer rests on, stays while the pointer is on it, and travels to the next link instead of opening again. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-hover-card.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'popconfirm',
+    title: 'GlassPopconfirm',
+    description: 'Make sure: a button that unfolds into a small question with two answers, right where it was pressed; busy while a promise runs, still there when it fails, or on your own button with asChild. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-popconfirm.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'tour',
+    title: 'GlassTour',
+    description: 'Guide: a walk through a new screen. The page dims except for a window that travels from target to target, scrolling each into view, with a card of the dialog\'s glass beside it; shown once with storageKey. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-tour.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -6754,6 +6775,318 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
     ],
   },
   {
+    slug: 'hover-card',
+    group: 'components',
+    title: t('Hover Card', 'Hover Card'),
+    name: 'GlassHoverCard',
+    description: t(
+      'A look at what is behind a link before following it. Rest the pointer on the link and a small card of glass grows out of it, and stays while you are on it.',
+      'Bir bağlantının ardında ne olduğuna, ona gitmeden bir bakış. İşaretçiyi bağlantının üstünde beklet: içinden küçük bir cam kart büyür ve sen üstündeyken kalır.',
+    ),
+    verb: t('Peek', 'Göz at'),
+    signature: t('A card that grows out of a link, and travels from one link to the next.', 'Bir bağlantıdan büyüyen, birinden ötekine yolculuk eden bir kart.'),
+    hero: 'glass-hover-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A link to a person, a place or a document that people often follow only to look, and come straight back.', 'İnsanların çoğu kez yalnızca bakmak için girip hemen döndüğü bir kişi, yer ya da belge bağlantısı.'),
+          t('What a row or a name has no room for, one glance away.', 'Bir satıra ya da ada sığmayan, bir bakış uzaktaki ayrıntılar.'),
+        ],
+        avoid: [
+          t('What has to be found or pressed: use Popover. A touch screen has no pointer to rest.', 'Bulunması ya da basılması gereken şey: Popover kullan. Dokunmatik ekranda bekletilecek bir işaretçi yoktur.'),
+          t('The name of an icon, or a few words about a control: use Tooltip.', 'Bir ikonun adı ya da bir kontrol hakkında birkaç sözcük: Tooltip kullan.'),
+        ],
+      },
+      { type: 'install', item: 'hover-card' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the delay, the way from the link to the card, the placement, Escape) comes from UI SDK\'s Hover Card, so Hover Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (gecikme, bağlantıdan karta giden yol, yerleşim, Escape) UI SDK\'nın Hover Card\'ından gelir; bu yüzden Hover Card `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+
+<GlassHoverCard>
+  <p>
+    With{' '}
+    {people.map((person) => (
+      <GlassHoverCardTrigger key={person.id} href={person.url} payload={person}>
+        {person.name}
+      </GlassHoverCardTrigger>
+    ))}
+  </p>
+  <GlassHoverCardContent>{(person: Person) => <Profile {...person} />}</GlassHoverCardContent>
+</GlassHoverCard>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The card opens once the pointer has rested on the link for 400 ms, on the spring every small surface has, and is gone 300 ms after the pointer has left both. On the way from the link to the card it stays. Links near each other share one card: give each its `payload` and write the content as a function of it, and the card goes to the next link within 250 ms and takes the size of what it now says, instead of closing and opening again. A card for a single link needs no `payload`: its content is plain children.',
+          'Kart, işaretçi bağlantının üstünde 400 ms durunca, bütün küçük yüzeylerin yayıyla açılır; işaretçi ikisinden de ayrıldıktan 300 ms sonra gider. Bağlantıdan karta giderken kalır. Yakın bağlantılar tek bir kartı paylaşır: her birine `payload` ver, içeriği onun bir fonksiyonu olarak yaz; kart kapanıp yeniden açılmak yerine 250 ms içinde sıradaki bağlantıya gider ve yeni içeriğinin boyutunu alır. Tek bağlantılık bir kartın `payload`\'a ihtiyacı yoktur: içeriği düz children\'dır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-hover-card-list', title: t('Beside a list', 'Bir listenin yanında') },
+      {
+        type: 'p',
+        text: t(
+          '`asChild` puts the trigger on your own link, here a whole row, and `side="right"` opens the card beside the list, so that it never covers the next row.',
+          '`asChild` tetikleyiciyi kendi bağlantına koyar, burada bütün bir satıra; `side="right"` kartı listenin yanında açar, böylece sıradaki satırı hiç örtmez.',
+        ),
+      },
+      { type: 'demo', id: 'glass-hover-card-loading', title: t('Asked for when it opens', 'Açılınca istenen içerik') },
+      {
+        type: 'p',
+        text: t(
+          'What is in the card is made when it opens, so that is the moment to fetch it. The glass grows around whatever comes later.',
+          'Kartın içindekiler kart açılınca oluşturulur; veriyi istemenin zamanı da budur. Sonradan ne gelirse gelsin cam onun çevresinde büyür.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassHoverCard delay', type: 'number', default: '400', description: t('How long the pointer rests on the link, or the keyboard\'s focus stays on it, before the card opens (ms).', 'Kart açılmadan önce işaretçinin bağlantının üstünde beklediği ya da klavye odağının onda kaldığı süre (ms).') },
+          { name: 'GlassHoverCard closeDelay', type: 'number', default: '300', description: t('How long it waits before it closes once the pointer has left the link and the card (ms).', 'İşaretçi bağlantıdan ve karttan ayrıldıktan sonra kapanmadan önce beklediği süre (ms).') },
+          { name: 'GlassHoverCard disabled', type: 'boolean', default: 'false', description: t('The card does not open; the links still work.', 'Kart açılmaz; bağlantılar yine çalışır.') },
+          { name: 'GlassHoverCard controller', type: 'HoverCardController', description: t('From `createHoverCardController()`: opens and closes the card from anywhere, and connects triggers that stand outside it.', '`createHoverCardController()` ile: kartı her yerden açar ve kapatır, dışındaki tetikleyicileri ona bağlar.') },
+          { name: 'GlassHoverCard …', type: 'UI SDK HoverCard', description: t('`open`, `defaultOpen`, `onOpenChange`, `container`… The card stands in the page\'s `body` unless `container` says otherwise.', '`open`, `defaultOpen`, `onOpenChange`, `container`… `container` başka bir yer söylemedikçe kart sayfanın `body`\'sinde durur.') },
+          { name: 'GlassHoverCardTrigger payload', type: 'Payload', description: t('What the content is given while the card is open from this link.', 'Kart bu bağlantıdan açıkken içeriğe verilen veri.') },
+          { name: 'GlassHoverCardTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a router\'s `<Link>`, a GlassButton) instead of a link of its own.', 'Kendi bağlantısı yerine senin elemanına koyar (bir router `<Link>`\'i, bir GlassButton).') },
+          { name: 'GlassHoverCardTrigger …', type: 'a props', description: t('`href`, `target`, `onClick`…', '`href`, `target`, `onClick`…') },
+          { name: 'GlassHoverCardContent children', type: 'ReactNode | (payload) => ReactNode', description: t('What the card shows; a function of the `payload` where several links share it.', 'Kartın gösterdiği; birkaç bağlantı paylaşıyorsa `payload`\'ın bir fonksiyonu.') },
+          { name: 'GlassHoverCardContent side', type: '\'top\' | \'right\' | \'bottom\' | \'left\'', default: '\'bottom\'', description: t('The side it opens on. It flips when there is no room.', 'Açıldığı yan. Yer yoksa karşıya geçer.') },
+          { name: 'GlassHoverCardContent align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: t('How it lines up with the link along that side.', 'O yan boyunca bağlantıyla nasıl hizalandığı.') },
+          { name: 'GlassHoverCardContent sideOffset', type: 'number', default: '8', description: t('The gap to the link, in px.', 'Bağlantıyla arasındaki boşluk, px.') },
+          { name: 'GlassHoverCardContent className', type: 'string', description: t('On the card: its width (18rem by default) and its corners.', 'Kartın üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The card opens when the keyboard\'s focus has rested on the link too; Tab goes on into it and out again, and Escape closes it.', 'Kart, klavye odağı bağlantının üstünde bekleyince de açılır; Tab içine girip çıkar, Escape kapatır.'),
+          t('On a touch screen nothing opens and the link just works. A screen reader is not told of the card, so whatever is in it has to be on the page behind the link as well.', 'Dokunmatik ekranda hiçbir şey açılmaz, bağlantı doğrudan çalışır. Ekran okuyucuya karttan söz edilmez; bu yüzden içindeki her şey bağlantının götürdüğü sayfada da bulunmalıdır.'),
+          t('With reduced motion it only fades and is at the next link at once; without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa yalnızca solar ve sıradaki bağlantıda hemen belirir; WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'popconfirm',
+    tempo: true,
+    group: 'components',
+    title: t('Popconfirm', 'Popconfirm'),
+    name: 'GlassPopconfirm',
+    description: t(
+      '"Delete this row?", asked right where the button was pressed. The button unfolds into a small question with two answers and folds back once one is given.',
+      '"Bu satır silinsin mi?" sorusu, tam butona basılan yerde. Buton iki yanıtlı küçük bir soruya dönüşerek yayılır, yanıt verilince geri toplanır.',
+    ),
+    verb: t('Make sure', 'Emin ol'),
+    signature: t('A button that unfolds into its own "are you sure?", and waits with you until it is done.', 'Kendi "emin misin?" sorusuna dönüşen ve iş bitene kadar seninle bekleyen bir buton.'),
+    hero: 'glass-popconfirm-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A small action that is hard to take back and belongs to the thing beside it: delete a row, leave a trip, send a letter.', 'Geri alması zor ve yanındaki şeye ait küçük bir eylem: satır silmek, geziden ayrılmak, mektup göndermek.'),
+          t('A row of a list or a table: the question stays with its row, and the page stays usable.', 'Bir listenin ya da tablonun satırı: soru satırının yanında kalır, sayfa kullanılabilir olmayı sürdürür.'),
+        ],
+        avoid: [
+          t('A question that everything else has to wait for: use Dialog with `alert`.', 'Her şeyin beklemesi gereken bir soru: `alert` ile Dialog kullan.'),
+          t('What can be undone: do it at once and offer Undo in a Toast.', 'Geri alınabilen bir şey: hemen yap ve bir Toast içinde Geri al sun.'),
+          t('A step that should take effort, like closing an account: use Slide to Confirm.', 'Çaba istemesi gereken bir adım, örneğin hesap kapatmak: Slide to Confirm kullan.'),
+        ],
+      },
+      { type: 'install', item: 'popconfirm' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the top layer, the placement, the focus, Escape, the outside press and the ARIA) comes from UI SDK\'s Popover, so Popconfirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (en üst katman, yerleşim, odak, Escape, dışarı basma ve ARIA) UI SDK\'nın Popover\'ından gelir; bu yüzden Popconfirm `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
+
+<GlassPopconfirm
+  title="Leave this trip?"
+  description="Your seat goes to the next in line."
+  confirmLabel="Leave"
+  cancelLabel="Stay"
+  tone="red"
+  onConfirm={() => leave(trip.id)}
+>
+  Leave trip
+</GlassPopconfirm>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The title asks, the button that does it answers with a verb, and the other one changes nothing: the focus starts there. Return a promise from `onConfirm` and the question stays open with a spinner in the answer until it settles; nothing closes it meanwhile. If the promise fails the question is still there, says `errorLabel` in place of its description, and can be answered again. The second half of a double click on the button answers nothing.',
+          'Başlık sorar, işi yapan buton bir fiille yanıtlar, öteki hiçbir şeyi değiştirmez: odak orada başlar. `onConfirm`\'dan bir promise döndür; soru, sonuçlanana kadar yanıtın içinde dönen çizgilerle açık kalır ve bu sırada onu hiçbir şey kapatmaz. Promise başarısız olursa soru yerinde durur, açıklamasının yerine `errorLabel`\'ı söyler ve yeniden yanıtlanabilir. Butona yapılan çift tıklamanın ikincisi hiçbir şeyi yanıtlamaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-popconfirm-rows', title: t('In the rows of a list', 'Bir listenin satırlarında') },
+      {
+        type: 'p',
+        text: t(
+          '`asChild` puts it on your own button, and the question opens beside that button on a card of its own. Nothing is drawn until it is asked, so every row of a long table can have one. `align="end"` lines it up with the end of the row, and what the row does when it is pressed is not set off by the answers.',
+          '`asChild` onu kendi butonuna koyar; soru o butonun yanında, kendi kartında açılır. Sorulana kadar hiçbir şey çizilmez, bu yüzden uzun bir tablonun her satırında bir tane olabilir. `align="end"` onu satırın sonuyla hizalar; satıra basınca olan şeyi yanıtlar tetiklemez.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: t('The question, in a few words.', 'Birkaç sözcükle soru.') },
+          { name: 'description', type: 'ReactNode', description: t('What the question cannot say: what is lost, who is told.', 'Sorunun söyleyemediği: neyin kaybolacağı, kime haber gideceği.') },
+          { name: 'confirmLabel', type: 'ReactNode', default: '\'Confirm\'', description: t('The answer that does it: a verb.', 'İşi yapan yanıt: bir fiil.') },
+          { name: 'cancelLabel', type: 'ReactNode', default: '\'Cancel\'', description: t('The answer that leaves everything as it is.', 'Her şeyi olduğu gibi bırakan yanıt.') },
+          { name: 'tone', type: '\'blue\' | \'red\'', default: '\'blue\'', description: t('The colour of the answer that does it: `red` where something is destroyed.', 'İşi yapan yanıtın rengi: bir şey yok ediliyorsa `red`.') },
+          { name: 'onConfirm', type: '() => unknown', description: t('Does it. Return a promise and the question stays, busy, until it settles.', 'İşi yapar. Promise döndürürsen soru sonuçlanana kadar meşgul durumda kalır.') },
+          { name: 'pendingLabel', type: 'string', default: '\'Loading\'', description: t('What a screen reader hears while the promise runs. Write it in the page\'s language.', 'Promise sürerken ekran okuyucunun duyduğu. Sayfanın dilinde yaz.') },
+          { name: 'errorLabel', type: 'ReactNode', default: '\'That did not work. Try again.\'', description: t('What the question says when the promise has failed.', 'Promise başarısız olunca sorunun söylediği.') },
+          { name: 'asChild', type: 'boolean', default: 'false', description: t('Puts it on the single child element, your own button; the question then opens beside it.', 'Tek çocuk elemana, kendi butonuna koyar; soru o zaman onun yanında açılır.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The glass button: 32, 40 or 48 px tall, as Button.', 'Cam buton: Button gibi 32, 40 ya da 48 px yükseklik.') },
+          { name: 'side', type: '\'top\' | \'bottom\'', default: '\'bottom\'', description: t('Which way the question opens. It turns round when there is no room.', 'Sorunun hangi yöne açıldığı. Yer yoksa öbür yana döner.') },
+          { name: 'align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: t('How it lines up with the button.', 'Butonla nasıl hizalandığı.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / (open) => void', description: t('Whether it is asked, when that is yours to keep, or at first; and the change.', 'Sorulup sorulmadığı: sen tutuyorsan ya da başlangıçta; ve değişiklik.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('The button cannot be pressed.', 'Butona basılamaz.') },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: t('Which glass the button is made of. Without it, the nearest `GlassSurfaceProvider` decides.', 'Butonun hangi camdan olduğu. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'tempo', type: '\'default\' | \'quick\'', default: '\'default\'', description: t('`quick`: it opens in 250 ms and shuts in 200. Left out: the page\'s tempo.', '`quick`: 250 ms\'de açılır, 200 ms\'de kapanır. Verilmezse sayfanın hızı.') },
+          { name: '…', type: 'button props', description: t('`aria-label`, `id`, `className` and every other button prop go to the button.', '`aria-label`, `id`, `className` ve öteki bütün buton prop\'ları butona gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A dialog named by its question and described by what is under it. The focus goes to the answer that changes nothing, Tab to the other; Escape and a press outside cancel, and the focus is back on the button.', 'Sorusuyla adlandırılan, altındaki metinle açıklanan bir iletişim kutusu. Odak hiçbir şeyi değiştirmeyen yanıta gider, Tab ötekine; Escape ve dışarı basmak vazgeçer, odak butona döner.'),
+          t('Busy, the answers keep the focus they have, the one at work has `aria-busy`, and a status says `pendingLabel`. A failure is said at once.', 'Meşgulken yanıtlar odağı korur, çalışan yanıt `aria-busy` taşır ve bir durum mesajı `pendingLabel`\'ı söyler. Başarısızlık hemen söylenir.'),
+          t('If the row goes with its question, the focus is on the button that took its place.', 'Satır sorusuyla birlikte giderse odak, onun yerini alan butondadır.'),
+          t('With reduced motion it fades in where it is; without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa yerinde belirir; WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'tour',
+    group: 'components',
+    title: t('Tour', 'Tour'),
+    name: 'GlassTour',
+    description: t(
+      'A walk through a new screen. The page dims except for a window over the one thing being shown, and a card of glass beside it says what it is. Next, and both travel to the next thing.',
+      'Yeni bir ekranda gezinti. Gösterilen tek şeyin üstündeki pencere dışında sayfa kararır, yanındaki cam kart onun ne olduğunu söyler. İleri de, ikisi birden sıradakine gitsin.',
+    ),
+    verb: t('Guide', 'Gezdir'),
+    signature: t('A window in the dimmed page that travels from thing to thing, with a card that says what each is for.', 'Kararan sayfada bir şeyden ötekine giden bir pencere ve her birinin ne işe yaradığını söyleyen bir kart.'),
+    hero: 'glass-tour-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The first visit to a screen with three to five things that are not plain to see.', 'İlk bakışta anlaşılmayan üç ila beş şeyi olan bir ekrana ilk ziyaret.'),
+          t('"Show me around" in a help menu, or what has moved after a redesign.', 'Yardım menüsündeki "Bana etrafı göster" ya da yenilenen tasarımda yeri değişenler.'),
+        ],
+        avoid: [
+          t('One thing to point out: use Popover.', 'Gösterilecek tek bir şey: Popover kullan.'),
+          t('A form or a purchase in parts: use Stepper.', 'Parçalara bölünmüş bir form ya da satın alma: Stepper kullan.'),
+          t('Explaining what a clearer label would say by itself: change the label.', 'Daha açık bir etiketin kendi başına söyleyeceğini açıklamak: etiketi değiştir.'),
+        ],
+      },
+      { type: 'install', item: 'tour' },
+      {
+        type: 'note',
+        text: t(
+          'The card\'s behaviour (the top layer, the focus, Escape and the ARIA) comes from UI SDK\'s Dialog, so Tour needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Kartın davranışı (en üst katman, odak, Escape ve ARIA) UI SDK\'nın Dialog\'undan gelir; bu yüzden Tour `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTour } from '@/components/liquid-glass/glass-tour'
+
+<GlassTour
+  storageKey="tour-2026"
+  steps={[
+    { title: 'Welcome aboard', content: 'Three things, half a minute.' },
+    { target: '#search', title: 'Find a trip', content: 'By place, guide or date.' },
+    { target: '#filters', title: 'Narrow it down', side: 'right' },
+    { target: '#new-trip', title: 'Your turn', content: 'Press it.', interactive: true },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A `target` is a selector, a ref or a function; a step without one stands in the middle of the screen. The window takes the target\'s own corners, a little larger, and what is out of sight is scrolled into view on the way, in the page and in whatever box it lies in. A target that is not on the page, or is hidden on this screen, is passed over and not counted. The card stands under the target or on the `side` you name, goes to another side where there is no room, and stays with its target through a scroll or a new size of the window.',
+          '`target` bir seçici, bir ref ya da bir fonksiyondur; hedefi olmayan adım ekranın ortasında durur. Pencere, hedefin kendi köşelerini biraz büyüterek alır; görünmeyen bir hedef yolda görünür yere kaydırılır, hem sayfada hem içinde durduğu kutuda. Sayfada olmayan ya da bu ekranda gizli olan bir hedef atlanır ve sayılmaz. Kart hedefin altında ya da verdiğin `side`\'da durur, yer yoksa başka bir yana geçer; sayfa kaysa da pencere boyutu değişse de hedefinin yanında kalır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. Without it, open it yourself with `open` and `onOpenChange`.',
+          '`storageKey` ile tur ilk seferinde kendiliğinden açılır; bitirilince ya da atlanınca o tarayıcıda bir daha açılmaz. Yeni bir ad yeni bir tur gösterir. Vermezsen `open` ve `onOpenChange` ile kendin aç.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-tour-interactive', title: t('Going on when the thing is pressed', 'Gösterilen şeye basınca devam etmek') },
+      {
+        type: 'p',
+        text: t(
+          'With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.',
+          '`interactive` ile hedef gösterilirken çalışır, hem işaretçiyle hem Tab ile; başka hiçbir şey çalışmaz. `step`\'i kendin tut, tur gösterilen şeye basılınca devam etsin. Sayfaya ancak o zaman gelen şey, o andan itibaren bir adımdır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'steps', type: 'GlassTourStep[]', description: t('The steps, in order.', 'Sırasıyla adımlar.') },
+          { name: 'GlassTourStep target', type: 'string | RefObject | () => Element', description: t('What the step is about. Left out, the card stands in the middle of the screen.', 'Adımın konusu. Verilmezse kart ekranın ortasında durur.') },
+          { name: 'GlassTourStep title', type: 'ReactNode', description: t('What it is, in a few words.', 'Birkaç sözcükle ne olduğu.') },
+          { name: 'GlassTourStep content', type: 'ReactNode', description: t('What it is good for, in a sentence or two.', 'Bir iki cümleyle ne işe yaradığı.') },
+          { name: 'GlassTourStep side', type: '\'top\' | \'right\' | \'bottom\' | \'left\'', default: '\'bottom\'', description: t('The side of the target the card stands on. Where there is no room it goes to another.', 'Kartın hedefin hangi yanında durduğu. Yer yoksa başka bir yana geçer.') },
+          { name: 'GlassTourStep align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: t('How the card lines up with the target along that side.', 'Kartın o yan boyunca hedefle nasıl hizalandığı.') },
+          { name: 'GlassTourStep interactive', type: 'boolean', default: 'false', description: t('The target can be used while it is shown.', 'Hedef gösterilirken kullanılabilir.') },
+          { name: 'GlassTourStep padding', type: 'number', default: '8', description: t('The room between the target and the edge of the window, in px.', 'Hedefle pencerenin kenarı arasındaki boşluk, px.') },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / (open) => void', description: t('Whether it runs, when that is yours to keep, or once the page is there; and the change.', 'Turun açık olup olmadığı: sen tutuyorsan ya da sayfa hazır olunca; ve değişiklik.') },
+          { name: 'step / defaultStep / onStepChange', type: 'number / (step) => void', default: '0', description: t('Which step it is at, from 0, or the one it begins with; and the change.', 'Kaçıncı adımda olduğu, 0\'dan başlayarak, ya da başladığı adım; ve değişiklik.') },
+          { name: 'storageKey', type: 'string', description: t('Opens it by itself the first time, and remembers under this name, in this browser, that it was seen.', 'İlk seferinde kendiliğinden açar ve görüldüğünü bu tarayıcıda bu adla hatırlar.') },
+          { name: 'onFinish', type: '() => void', description: t('Runs when the last step is done, and not when the tour is skipped.', 'Son adım bitince çalışır; tur atlanınca çalışmaz.') },
+          { name: 'dim', type: 'number', default: '0.4', description: t('How dark the page goes around the window, 0–1. On a dark page 0.6.', 'Sayfanın pencerenin çevresinde ne kadar karardığı, 0–1. Koyu sayfada 0.6.') },
+          { name: 'nextLabel / backLabel / skipLabel / doneLabel', type: 'string', default: '\'Next\' / \'Back\' / \'Skip\' / \'Done\'', description: t('What the buttons say. Write them in the page\'s language.', 'Butonların söyledikleri. Sayfanın dilinde yaz.') },
+          { name: 'countLabel', type: '(step, steps) => string', default: '\'2 of 5\'', description: t('What a screen reader says for the dots; past five steps it is written in their place.', 'Ekran okuyucunun noktalar için söylediği; beş adımdan sonra noktaların yerine yazılır.') },
+          { name: 'className', type: 'string', description: t('On the card: its width (22rem by default) and its corners.', 'Kartın üzerinde: genişliği (varsayılan 22rem) ve köşeleri.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.', 'Başlığıyla adlandırılan kalıcı bir iletişim kutusu. Odak İleri\'ye gider ve adımdan adıma orada kalır, her yeni adım söylenir; sonunda odak eski yerine döner.'),
+          t('→ and ← go on and back (turned round where the text runs right to left), Escape skips the tour. In a field inside the card the arrows move the caret.', '→ ve ← ileri ve geri gider (sağdan sola yazılan metinde tersine), Escape turu atlar. Kartın içindeki bir alanda oklar imleci oynatır.'),
+          t('On an `interactive` step Tab goes from the card into the target and back.', '`interactive` bir adımda Tab karttan hedefe gider ve döner.'),
+          t('With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.', 'Hareketi azalt açıksa ve WebGL2 yoksa hiçbir şey yolculuk etmez: her adım görünür yere kaydırılmış olarak hemen oradadır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'search',
     tempo: true,
     group: 'components',
@@ -10397,6 +10730,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.19.0',
+    date: '2026-12-24',
+    title: t('Hover Card, Popconfirm and Tour.', 'Hover Card, Popconfirm ve Tour.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'hover-card',
+        text: t(
+          'Hover Card shows what is behind a link before you follow it. Between links that share it the card travels, and takes the size of what it now says.',
+          'Hover Card, bir bağlantının ardında ne olduğunu ona gitmeden gösterir. Onu paylaşan bağlantılar arasında kart yolculuk eder ve yeni içeriğinin boyutunu alır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'popconfirm',
+        text: t(
+          'Popconfirm asks "Delete this row?" right where the button was pressed: the button unfolds into the question. Return a promise and it waits; if that fails, it says so and stays.',
+          'Popconfirm "Bu satır silinsin mi?" sorusunu tam butona basılan yerde sorar: buton soruya dönüşerek yayılır. Promise döndürürsen bekler; başarısız olursa bunu söyler ve yerinde kalır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'tour',
+        text: t(
+          'Tour walks people through a new screen: a window in the dimmed page travels from thing to thing, with a card of glass that says what each is for. With `storageKey` it shows itself once.',
+          'Tour insanlara yeni bir ekranı gezdirir: kararan sayfadaki pencere bir şeyden ötekine gider, cam kart her birinin ne işe yaradığını söyler. `storageKey` ile kendini bir kez gösterir.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.18.0',
     date: '2026-12-24',
