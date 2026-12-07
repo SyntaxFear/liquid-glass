@@ -114,6 +114,9 @@ One need, one component. They never overlap.
 | Lead | The top of a site: its name, its sections, the one thing to do | `GlassNavbar` | `navbar` |
 | Dock | The navigation of an app with many places to go, down its side | `GlassSidebar` | `sidebar` |
 | Explore | A site's sections with more pages behind them than a bar has room for (Products ▾) | `GlassNavigationMenu` | `navigation-menu` |
+| Equip | Many tools in groups, in a row that has to fit any width: a text editor, a board, a message | `GlassToolbar` | `toolbar` |
+| Act on | Actions on several chosen things, or on changes not saved yet, while there are any | `GlassActionBar` | `action-bar` |
+| Follow | The headings of a long text and which one is being read | `GlassTableOfContents` | `table-of-contents` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -221,6 +224,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassNavbar` | `glass-navbar` | `variant` (`pill`, `bar`), `hideOnScroll`, `skipTo` / `skipLabel`; in it `GlassNavbarBrand`, `GlassNavbarLinks` (`menuLabel`, `closeLabel`) with a `GlassNavbarLink` each (`current`), `GlassNavbarActions` with `GlassNavbarAction` (`variant`: `quiet`, `solid`); `asChild` on each for a router's link; first in the page, before `<main id="main">`; links written once, the sheet on a phone is its own; never put a GlassButton on it |
 | `GlassSidebar` | `glass-sidebar` | in a `GlassSidebarProvider` (`open` / `defaultOpen` / `onOpenChange`, `storageKey`, `shortcut`) beside a `GlassSidebarInset`; `side`, `variant` (`plain`, `glass`); parts as shadcn/ui's with `Glass` before them: `Header`, `Content`, `Footer`, `Group` / `GroupLabel` / `GroupContent`, `Menu` / `MenuItem` / `MenuButton` (`current`, `size`, `tooltip`, `asChild`, `href`) / `MenuBadge`, `MenuSub` / `MenuSubItem` / `MenuSubButton`, `Trigger`, `Rail`; `collapsible` folds a group or an item; begin every row with an icon; `useGlassSidebar()` for the state |
 | `GlassNavigationMenu` | `glass-navigation-menu` | `size`, `value` / `defaultValue` / `onValueChange`, `delay`, `openOnHover`, `controller`; a `GlassNavigationMenuItem` each, holding a `GlassNavigationMenuLink` (`current`), or a `GlassNavigationMenuTrigger` and a `GlassNavigationMenuContent` (a grid: width and columns by `className`) with `GlassNavigationMenuLink` (`icon`, `description`) and `GlassNavigationMenuCard` (`media`, `description`); `asChild` for a router's link; put it straight into a `GlassNavbar` in place of `GlassNavbarLinks`; places only, commands are a `GlassMenubar`'s |
+| `GlassToolbar` | `glass-toolbar` | `variant` (`glass`, `plain`), `size`, `orientation`, `tone`, `moreLabel`, `slack`; in it `GlassToolbarGroup`, `GlassToolbarButton`, `GlassToolbarToggle`, `GlassToolbarToggleGroup`, `GlassToolbarSelect`, `GlassToolbarMenu`, each with `label` and (directly in the bar) `priority`; `label`, `icon`, `shortcut`, `onSelect` on a tool; shortcuts are only shown, bind them with `useShortcut`; it folds by itself, so give it the width it may take |
+| `GlassActionBar` | `glass-action-bar` | `count`, `onClear`, `open`, `selectedLabel`, `size`; the actions are `GlassToolbarButton`, `GlassToolbarMenu`, `GlassToolbarGroup` of `glass-toolbar` with `priority`; write it last in what scrolls and leave it mounted (`count` says when it shows), or `className="fixed inset-x-0"` |
+| `GlassTableOfContents` | `glass-table-of-contents` | `from` (a selector or a ref, default `article`), `levels` or your own `items`, `variant` (`rail`, `pill`), `label`, `progress`, `hash`, `size`; `sticky` by itself: give it `top-*` and a width; the headings' `scroll-mt-*` is where a jump stops |
 
 Every prop, with its default, is in `references/components.md`.
 
