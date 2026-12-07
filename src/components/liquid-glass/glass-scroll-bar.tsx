@@ -48,7 +48,8 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
     const el = bar.current!
     const thumb = el.firstElementChild as HTMLElement
     let before = el.previousElementSibling
-    while (before?.hasAttribute('data-glass-scroll-bar')) before = before.previousElementSibling
+    // (Not another bar, nor the unseen field UI SDK puts after a list for the form.)
+    while (before?.matches('[data-glass-scroll-bar],[aria-hidden=true]:is(input,textarea,select)')) before = before.previousElementSibling
     const box = of?.current ?? (before as HTMLElement | null)
     if (!box) return
     const upright = axis === 'y'
@@ -222,7 +223,8 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
       data-glass-scroll-bar=""
       className={`group/bar pointer-events-none absolute top-0 left-0 z-2 m-0! opacity-0 transition-opacity duration-150 select-none data-visible:pointer-events-auto data-visible:opacity-100 pointer-coarse:pointer-events-none! ${axis === 'y' ? 'w-3.5' : 'h-3.5'} ${className}`}
     >
-      <div className={`relative ${SCROLL_THUMB.look} ${axis === 'y' ? `w-full ${SCROLL_THUMB.y}` : `h-full ${SCROLL_THUMB.x}`}`} />
+      {/* (From the left, whichever way the page runs: so its place is counted.) */}
+      <div className={`absolute top-0 left-0 ${SCROLL_THUMB.look} ${axis === 'y' ? `w-full ${SCROLL_THUMB.y}` : `h-full ${SCROLL_THUMB.x}`}`} />
     </div>
   )
 }
