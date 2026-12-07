@@ -168,7 +168,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
     </GlassSortableHandle>
   )
   const taken = movable ? { 'data-sortable-handle': '', className: 'cursor-grab select-none in-data-lifted:cursor-grabbing [-webkit-touch-callout:none]' } : { className: '' }
-  const face = `absolute inset-y-0 start-0 flex flex-col transition-opacity duration-150 motion-reduce:transition-none`
+  const face = `absolute inset-y-0 start-0 flex flex-col rounded-[inherit] transition-opacity duration-150 motion-reduce:transition-none`
   return (
     <section
       ref={whole}
