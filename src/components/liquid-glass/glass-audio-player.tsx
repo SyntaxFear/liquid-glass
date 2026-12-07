@@ -396,8 +396,9 @@ export function GlassAudioPlayer({
     if (el?.paused) play(el)
     else el?.pause()
   }
+  // (k from every control, as in GlassVideoPlayer; the space bar on a button is that button's.)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.target instanceof HTMLButtonElement || (event.key !== ' ' && event.key.toLowerCase() !== 'k')) return
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat || (event.key === ' ' ? event.target instanceof HTMLButtonElement : event.key.toLowerCase() !== 'k')) return
     event.preventDefault()
     toggle()
   }
