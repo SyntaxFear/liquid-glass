@@ -255,12 +255,12 @@ export function GlassBlockquote({ children, by, cite, className = '', ...rest }:
 
 /** The pens, light enough for the text to read through them. */
 const PEN: Record<'yellow' | GlassTone, string> = {
-  yellow: '[--pen:#ffd60a99] dark:[--pen:#ffd60a4d]',
+  yellow: '[--pen:#ffd60a99] dark:[--pen:#ffd60a4d] [[data-glass-tone=light]_&]:[--pen:#ffd60a99] [[data-glass-tone=dark]_&]:[--pen:#ffd60a4d]',
   neutral: '[--pen:color-mix(in_srgb,currentColor_14%,transparent)]',
-  blue: '[--pen:#0088ff33] dark:[--pen:#0091ff59]',
-  green: '[--pen:#34c75947] dark:[--pen:#30d15852]',
-  orange: '[--pen:#ff8d284d] dark:[--pen:#ff923059]',
-  red: '[--pen:#ff383c33] dark:[--pen:#ff424559]',
+  blue: '[--pen:#0088ff33] dark:[--pen:#0091ff59] [[data-glass-tone=light]_&]:[--pen:#0088ff33] [[data-glass-tone=dark]_&]:[--pen:#0091ff59]',
+  green: '[--pen:#34c75947] dark:[--pen:#30d15852] [[data-glass-tone=light]_&]:[--pen:#34c75947] [[data-glass-tone=dark]_&]:[--pen:#30d15852]',
+  orange: '[--pen:#ff8d284d] dark:[--pen:#ff923059] [[data-glass-tone=light]_&]:[--pen:#ff8d284d] [[data-glass-tone=dark]_&]:[--pen:#ff923059]',
+  red: '[--pen:#ff383c33] dark:[--pen:#ff424559] [[data-glass-tone=light]_&]:[--pen:#ff383c33] [[data-glass-tone=dark]_&]:[--pen:#ff424559]',
 }
 /** How long the pen takes (ms): so much, and more for every letter, up to the last. */
 // The pen is this motion.
