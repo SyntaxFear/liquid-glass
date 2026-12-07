@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { CLOSE, FOLD, GlassAlertAction, useFold, useWritten, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, PICKED, TONE, type GlassTone } from './glass-parts'
+import { Glyph, PICKED, TONE, isKept, keep, type GlassTone } from './glass-parts'
 
 export type GlassBannerMessage = {
   /** What it says: one line. */
@@ -87,19 +87,6 @@ const SOLID: Record<GlassTone, string> = {
 /** It pictures this much more of the page above and below itself, and reads from that as the page goes by. */
 const SLACK = { y: 128, fixedWidth: true }
 
-/** What is kept in the browser (GlassTour's too). Where it keeps nothing (a private window), the banner comes back. */
-export const isKept = (key?: string) => {
-  try {
-    return !!key && localStorage.getItem(key) === 'closed'
-  } catch {
-    return false
-  }
-}
-export const keep = (key: string) => {
-  try {
-    localStorage.setItem(key, 'closed')
-  } catch {}
-}
 const never = () => () => {}
 /** Run by the browser as it reads the page, on the element it is written in: a banner that was closed is never drawn. */
 const WAS_CLOSED = `try{var b=document.currentScript.parentNode;if(localStorage.getItem(b.dataset.glassBanner)==='closed')b.style.display='none'}catch(e){}`

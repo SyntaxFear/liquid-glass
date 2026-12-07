@@ -27,6 +27,7 @@
 // built on. Under reduced motion nothing shakes or grows. Without WebGL2 the field is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from 'react'
 
 import { ErrorPill, INPUT_ERROR, INPUT_GLASS, INPUT_SHAKE } from './glass-input'
@@ -167,6 +168,13 @@ export function GlassEditableText({
     }
   }, [editing])
 
+  // Turned off while it is written in: it ends there, and does not open by itself when it is on again.
+  useEffect(() => {
+    if (!disabled || !asked) return
+    setDraft(null)
+    setEditing(false)
+  }, [disabled, asked, setEditing])
+
   // The glass stays for as long as it takes to go.
   const [glass, setGlass] = useState(editing)
   if (editing && !glass) setGlass(true)
@@ -210,7 +218,8 @@ export function GlassEditableText({
       return putBack(false)
     }
     putBack(byKey)
-    if (text === saved) return
+    // (Spaces at its ends that were there before are no change.)
+    if (text === saved.trim()) return
     try {
       const work = onSave?.(text)
       if (!isPromise(work)) return setSaved(text)
@@ -229,7 +238,7 @@ export function GlassEditableText({
   }
 
   const keys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing) return
+    if (isComposing(event)) return
     if (event.key === 'Escape') {
       // (It is this field that is left, not the dialog it stands in.)
       event.preventDefault()
@@ -253,10 +262,13 @@ export function GlassEditableText({
   }
 
   const Tag = as as 'span'
+  // (A heading is named by its words alone, not by the pencil in it too.)
+  const named = /^h/.test(as) ? `${id}-words` : undefined
+  const most = /(^|\s)!?max-w-/.test(className) ? '' : 'max-w-full'
   const centred = /(^|\s)!?text-center/.test(className)
   const start = centred ? 'start-4' : '-start-3'
   return (
-    <Tag {...rest} className={`${as === 'span' ? '' : 'block'} ${className}`} onClick={press} aria-busy={pending !== null || undefined}>
+    <Tag aria-labelledby={named} {...rest} className={`${as === 'span' ? '' : 'block'} ${most} ${className}`} onClick={press} aria-busy={pending !== null || undefined}>
       <span ref={body} className={`group/editable relative isolate inline-block max-w-full ${centred ? 'px-7' : 'pe-7'} ${wrong ? 'z-10' : ''} ${disabled || editing ? '' : 'cursor-text'}`}>
         {glass && (
           <span ref={ground} aria-hidden data-glass-host="" className={`${GROUND} ${start} ${INPUT_GLASS.fallback.clear} ${COMES} ${editing ? '' : 'scale-x-[0.985]! scale-y-90! opacity-0! duration-150!'} motion-reduce:scale-100!`}>
@@ -289,7 +301,15 @@ export function GlassEditableText({
               placeholder={placeholder}
               maxLength={maxLength}
               enterKeyHint={multiline ? undefined : 'done'}
-              onChange={({ target }) => setDraft(multiline ? target.value : target.value.replace(/\s*\n\s*/g, ' '))}
+              onChange={({ target }) => {
+                if (!multiline && target.value.includes('\n')) {
+                  // Lines that were pasted are one, and the caret stays behind them.
+                  const [line, before] = [target.value, target.value.slice(0, target.selectionStart)].map((text) => text.replace(/\s*\n\s*/g, ' '))
+                  target.value = line
+                  target.setSelectionRange(before.length, before.length)
+                }
+                setDraft(target.value)
+              }}
               onKeyDown={keys}
               onBlur={(event) => {
                 // (The window lost the focus, not the field: it comes back.)
@@ -322,12 +342,12 @@ export function GlassEditableText({
           </span>
         )}
         {wrong && (
-          <span className="absolute start-0 top-full mt-3 text-start text-sm font-normal tracking-normal normal-case">
+          <span className="absolute start-0 top-full mt-3 w-max max-w-[min(20rem,calc(100vw-4rem))] text-start text-sm font-normal tracking-normal normal-case">
             <span role="alert" className="sr-only">
               {wrong.words}
             </span>
             <span aria-hidden className="block">
-              <ErrorPill key={wrong.key} content={wrong.words} leaving={wrong.leaving} className="inline-block" onGone={() => setWrong(null)} />
+              <ErrorPill key={wrong.key} content={wrong.words} leaving={wrong.leaving} className="inline-block rounded-[16px]! whitespace-normal!" onGone={() => setWrong(null)} />
             </span>
           </span>
         )}

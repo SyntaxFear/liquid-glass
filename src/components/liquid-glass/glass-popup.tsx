@@ -239,6 +239,24 @@ type Page = {
 
 const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, scrolled: false, timer: 0 })
 
+/**
+ * What last pressed anything on the page, a key or a pointer, and which press that was (see `byKey`).
+ * Heard once for all popups, from the first of them on, and not by each while its control is there: a
+ * bare control only comes with its surface, after the press that opened it.
+ */
+const lastPress = { byKey: false, count: 0 }
+let hearing = false
+const hearPresses = () => {
+  if (hearing) return
+  hearing = true
+  for (const type of ['keydown', 'pointerdown']) {
+    addEventListener(type, () => {
+      lastPress.byKey = type === 'keydown'
+      lastPress.count++
+    }, { capture: true })
+  }
+}
+
 /** The shared physics and shape of one popup: the anchor's canvas and the surface's both draw it. */
 function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom) {
   /** Its own tempo (the `tempo` prop), if it has one; else the page's (see GlassTempo in engine.ts). */
@@ -351,9 +369,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
    * Opened or shut from the keyboard (Enter, Space, an arrow, Escape, a choice made with Enter),
    * the surface is there or gone at once, with no motion: a key is pressed many times a day and
    * motion would only make it feel slow. A pointer keeps the whole motion. `byKey` is whether the
-   * last press anywhere was a key; `wasOpen` the state the popup was last seen in.
+   * last press anywhere was a key, or taken for one (`atOnce`, until the next); `wasOpen` the state
+   * the popup was last seen in.
    */
-  let byKey = false
+  let once = -1
+  const byKey = () => lastPress.byKey || once === lastPress.count
   let wasOpen = false
   /** Asked from outside: whatever it is doing is done on the next frame (`atOnce`). */
   let hurry = false
@@ -1149,22 +1169,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
-  /** What last pressed anything on the page: a key or a pointer (see `byKey`). */
-  const watchKeys = () => {
-    const onKey = () => {
-      byKey = true
-    }
-    const onPointer = () => {
-      byKey = false
-    }
-    addEventListener('keydown', onKey, { capture: true })
-    addEventListener('pointerdown', onPointer, { capture: true })
-    return () => {
-      removeEventListener('keydown', onKey, { capture: true })
-      removeEventListener('pointerdown', onPointer, { capture: true })
-    }
-  }
-
   const setTrigger = (canvas: HTMLCanvasElement | null, field = false, dropCanvas: HTMLCanvasElement | null = null, bare = false) => {
     const el = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -1403,7 +1407,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       step: (dt, still) => {
         // Turned by a key: this one frame takes the still path, which puts everything where it ends.
         const now = isOpen()
-        const snap = still || hurry || (now !== wasOpen && byKey)
+        const snap = still || hurry || (now !== wasOpen && byKey())
         hurry = false
         wasOpen = now
         // The popup first: the control's swell reads where it has got to.
@@ -1546,7 +1550,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       pressed = hovered = false
       dirty()
     }
-    const unwatch = watchKeys()
     // (A bare control is no button under the pointer: what it opens, it opens on the press.)
     if (!bare) el.addEventListener('pointerdown', onGate, { capture: true })
     addEventListener('pointerup', onRelease, { capture: true })
@@ -1575,6 +1578,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     e.add(view)
+    // The springs are stepped by this view, so on every frame it comes before the surface's. A surface
+    // that was there first (a bare control stands in it, and mounts after it) goes behind it: drawn
+    // before its springs, its first frame had the content already there and the glass still at its start.
+    if (panelView) {
+      e.remove(panelView)
+      panelView.dirty = true
+      e.add(panelView)
+    }
     const dropCtx = dropCanvas?.getContext('2d')
     if (dropCanvas && dropCtx) {
       const behind = newPage()
@@ -1610,7 +1621,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     return () => {
       if (dropView) e.remove(dropView)
       dropView = null
-      unwatch()
       el.removeEventListener('pointerdown', onGate, { capture: true })
       removeEventListener('pointerup', onRelease, { capture: true })
       removeEventListener('pointercancel', onRelease, { capture: true })
@@ -1833,7 +1843,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   }
   /** What it is doing is done now, and its next turn, out or in, has no motion, as a key's has none: another surface takes its place, or it takes another's. */
   const atOnce = () => {
-    byKey = hurry = true
+    once = lastPress.count
+    hurry = true
     dirty()
   }
   /** Where its glass is while it comes from another surface's box, frame by frame; null: on its own. */
@@ -1843,7 +1854,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (panelView) panelView.repaint = true
     engine?.wake()
   }
-  return { setTrigger, setPanel, setTempo, setSurface, setDroplet, watchKeys, again, atOnce, setTrip }
+  return { setTrigger, setPanel, setTempo, setSurface, setDroplet, again, atOnce, setTrip }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>
@@ -1947,5 +1958,6 @@ export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 
   // (Read on every frame: a change takes effect at once, with nothing made again.)
   popup.setTempo(tempo)
   popup.setSurface(useGlassSurface(surface, DEFAULT_SURFACE))
+  useEffect(hearPresses, [])
   return popup
 }
