@@ -232,7 +232,7 @@ const list = useFieldOptions(options, loadOptions)
 | `value` | `string \| null` | — | The chosen value (controlled). `null`: none. |
 | `defaultValue` | `string \| null` | — | The value chosen at first, when the field keeps it itself. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, `null` when it is cleared. |
-| `allowCustom` | `boolean` | `false` | A row at the end takes the text as it is, when no option has that name. |
+| `allowCustom` | `boolean` | `false` | A row at the end takes the text as it is, when no option has that name. With `loadOptions` it waits for the answer first: a name that is there is chosen. |
 | `customLabel` | `(text: string) => string` | `'Add “…”'` | The words of that row. |
 | `start` | `ReactNode` | — | An icon before the text. The chosen option's own takes its place. |
 | `clearable` | `boolean` | `true` | A clear button that pinches off the field's end while there is text. |

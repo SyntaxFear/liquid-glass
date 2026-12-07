@@ -226,7 +226,7 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `density` | `'compact' \| 'default' \| 'relaxed'` | `'default'` | Rows of 36, 44 or 52 px. |
+| `density` | `'compact' \| 'default' \| 'relaxed'` | `'default'` | Rows of 36, 44 or 52 px. In a `compact` table wider than its place the last one is 4 px taller, for the scroll bar. |
 | `variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`. |
 | `stickyHeader` | `boolean` | `false` | The header stays at the top of the table's box, frosted while rows are under it. Give the box a height. |
 | `stickyColumn` | `boolean` | `false` | The first column stays at its side while the others go by under it. |
