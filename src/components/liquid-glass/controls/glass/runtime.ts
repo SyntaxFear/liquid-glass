@@ -60,6 +60,8 @@ type View = {
   dirty: boolean
   visible: boolean
   surface: string
+  /** The theme it was last drawn in. */
+  theme: GlassThemeName
   /** Last lens centre in design units, for aiming the cursor light. */
   lensX: number
   lensY: number
@@ -382,10 +384,9 @@ function makeLayer() {
 }
 
 function themeOf(el: HTMLElement): GlassThemeName {
-  // The nearest data-theme wins; otherwise a Tailwind/shadcn-style class="dark" on <html>.
-  const scoped = el.closest('[data-theme]')?.getAttribute('data-theme')
-  if (scoped) return scoped === 'dark' ? 'dark' : 'light'
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+  // The nearest one that says it wins, a section or the page: a data-theme, or a Tailwind/shadcn-style class.
+  const near = el.closest('[data-theme]:not([data-theme=""]),.dark,.light')
+  return (near?.getAttribute('data-theme') || (near?.classList.contains('dark') ? 'dark' : 'light')) === 'dark' ? 'dark' : 'light'
 }
 
 function setVec3(u: Vec3, hex: string) {
@@ -547,8 +548,13 @@ async function createRuntime() {
     attributeFilter: ['data-theme'],
     subtree: true,
   })
-  // class="dark" is only watched on <html> (a subtree class watch would fire on every re-render).
-  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  // A class is only watched on what a control stands in (one on the whole page would fire on every
+  // re-render), and draws only the controls whose theme it turned: rows and cards change theirs all the time.
+  const classes = new MutationObserver((changes) => {
+    const page = changes.some(({ target }) => target === document.documentElement)
+    for (const v of views) if (page || themeOf(v.canvas) !== v.theme) v.dirty = true
+    wake()
+  })
 
   function resizeLayers(v: View, spec: GlassViewSpec) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -782,7 +788,7 @@ async function createRuntime() {
     const t0 = performance.now()
     const spec = v.spec()
     resizeLayers(v, spec)
-    const theme = themeOf(v.canvas)
+    const theme = (v.theme = themeOf(v.canvas))
     const tokens = glassTokens[theme]
 
     const bg = v.bgCanvas.getContext('2d')!
@@ -901,6 +907,7 @@ async function createRuntime() {
         dirty: true,
         visible: true,
         surface: '',
+        theme: 'light',
         lensX: 0,
         lensY: 0,
         aim: 9999,
@@ -913,6 +920,7 @@ async function createRuntime() {
       views.add(view)
       if (gone) onGone(true)
       io.observe(canvas)
+      for (let el = canvas.parentElement; el; el = el.parentElement) classes.observe(el, { attributes: true, attributeFilter: ['class'] })
       resizeLayers(view, spec())
       wake()
       return {
