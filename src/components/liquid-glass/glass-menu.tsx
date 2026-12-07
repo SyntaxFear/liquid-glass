@@ -57,6 +57,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
+  createMenuController,
   type MenuProps,
   type MenuSubProps,
 } from '@ui-sdk/react/menu'
@@ -67,7 +68,7 @@ import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
-import { cutWords, OPENED_ROOM } from './glass-parts'
+import { cutWords, OPENED_ROOM, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassMenuProps = MenuProps & {
@@ -112,7 +113,7 @@ const icon = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 
 export function GlassMenu({ children, tempo, surface, ...options }: GlassMenuProps) {
   const popup = useGlassPopup({ opening: 'grow', tempo, surface })
   return (
-    <Menu {...options}>
+    <Menu {...useGoesAlong(options, createMenuController)}>
       <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
     </Menu>
   )
