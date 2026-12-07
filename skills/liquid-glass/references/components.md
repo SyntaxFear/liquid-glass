@@ -14106,7 +14106,7 @@ import { GlassTour } from '@/components/liquid-glass/glass-tour'
 
 A `target` is a selector, a ref or a function; a step without one stands in the middle of the screen. The window takes the target's own corners, a little larger, and what is out of sight is scrolled into view on the way, in the page and in whatever box it lies in. A target that is not on the page, or is hidden on this screen, is passed over and not counted. The card stands under the target or on the `side` you name, goes to another side where there is no room, and stays with its target through a scroll or a new size of the window.
 
-With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. Without it, open it yourself with `open` and `onOpenChange`.
+With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. One that found none of its targets does not count as seen: render it once they are on the page. Without it, open it yourself with `open` and `onOpenChange`.
 
 ## Examples
 

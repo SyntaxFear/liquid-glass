@@ -8658,8 +8658,8 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
       {
         type: 'p',
         text: t(
-          'With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. Without it, open it yourself with `open` and `onOpenChange`.',
-          '`storageKey` ile tur ilk seferinde kendiliğinden açılır; bitirilince ya da atlanınca o tarayıcıda bir daha açılmaz. Yeni bir ad yeni bir tur gösterir. Vermezsen `open` ve `onOpenChange` ile kendin aç.',
+          'With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. One that found none of its targets does not count as seen: render it once they are on the page. Without it, open it yourself with `open` and `onOpenChange`.',
+          '`storageKey` ile tur ilk seferinde kendiliğinden açılır; bitirilince ya da atlanınca o tarayıcıda bir daha açılmaz. Yeni bir ad yeni bir tur gösterir. Hedeflerinden hiçbirini bulamayan tur görülmüş sayılmaz: onu hedefler sayfadayken çiz. Vermezsen `open` ve `onOpenChange` ile kendin aç.',
         ),
       },
       h('Examples', 'Örnekler'),

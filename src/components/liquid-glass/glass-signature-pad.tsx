@@ -98,9 +98,10 @@ export type GlassSignaturePadProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
 
-/** The line to sign on stands this far from the foot of the sheet (px): over the buttons, and lower where there are none. */
-const BASE = 60
-const BARE = 28
+/** The line to sign on stands this far from the foot of the sheet (px): over the buttons, and lower where there are none. On a low sheet it is no higher than this share of it. */
+const BASE = { px: 60, share: 0.4 }
+const BARE = { px: 28, share: 0.3 }
+const lineOn = (height: number, { px, share }: typeof BASE) => Math.min(px, height * share)
 /** The glass of a small field, on a sheet this large: its rim and its shadow do not grow with it. */
 const SHADE = 80
 /** How long the ink takes to run back (seconds): the last stroke, or all of them one after another. */
@@ -145,6 +146,7 @@ export function GlassSignaturePad({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const base = readOnly ? BARE : BASE
+  const foot = `min(${base.px}px, ${base.share * 100}%)`
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -167,7 +169,8 @@ export function GlassSignaturePad({
     if (!el || !ctx) return
     ctx.font = `${TYPED}px ${SCRIPT}`
     const wide = ctx.measureText(el.value).width * 1.08
-    const high = ((canvas.current?.clientHeight ?? 0) - base) * 0.4
+    const tall = canvas.current?.clientHeight ?? 0
+    const high = (tall - lineOn(tall, base)) * 0.4
     el.style.fontSize = `${Math.max(16, Math.min(TYPED, high, (TYPED * el.clientWidth) / Math.max(1, wide))).toFixed(1)}px`
   }, [base])
   useLayoutEffect(fit, [fit, text, types])
@@ -187,9 +190,10 @@ export function GlassSignaturePad({
     const el = canvas.current
     const [width, height] = [el?.clientWidth ?? 0, el?.clientHeight ?? 0]
     if (!signature || !('strokes' in signature)) return { width, height, k: 1, down: 0 }
-    const over = signature.height - BASE
-    const k = Math.min(1, width / signature.width, (height - base) / over)
-    return { width, height, k, down: height - base - over * k }
+    const over = signature.height - lineOn(signature.height, BASE)
+    const line = height - lineOn(height, base)
+    const k = Math.min(1, width / signature.width, line / over)
+    return { width, height, k, down: line - over * k }
   }, [base])
 
   const draw = useCallback(() => {
@@ -358,14 +362,17 @@ export function GlassSignaturePad({
   // ── The form ──────────────────────────────────────────────────────────────
 
   const posts = name ?? field?.name
-  useLayoutEffect(() => {
+  const fill = () => {
     // (Without a name nothing is sent, but it can still be missing.)
     if (sent.current) sent.current.value = !value ? '' : posts ? signatureToPng(value) : ' '
-  }, [value, posts])
+  }
+  useLayoutEffect(fill, [value, posts])
   const first = useRef(defaultValue)
   const reset = useRef(() => {})
   reset.current = () => {
-    if (given === undefined) setValue(first.current)
+    // (The browser has emptied it: it says again what is shown, which may be yours to keep, or as it was at first.)
+    fill()
+    if (given === undefined && value !== first.current) setValue(first.current)
     setChosen('draw')
     other.current = null
   }
@@ -404,14 +411,14 @@ export function GlassSignaturePad({
     >
       {/* The glass layer must be the host's first child. Still under the hand, as a field is. */}
       <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} restHeight={SHADE} />
-      <span aria-hidden className={`pointer-events-none absolute inset-x-5 h-px ${LINE}`} style={{ bottom: base }} />
+      <span aria-hidden className={`pointer-events-none absolute inset-x-5 h-px ${LINE}`} style={{ bottom: foot }} />
       {!readOnly && (
-        <span aria-hidden className="pointer-events-none absolute start-5 opacity-60" style={{ bottom: base + 7 }}>
+        <span aria-hidden className="pointer-events-none absolute start-5 opacity-60" style={{ bottom: `calc(${foot} + 7px)` }}>
           <Glyph name="close" />
         </span>
       )}
       {/* (Gone with the first touch; after Clear it waits until the ink is back.) */}
-      <p aria-hidden className={`pointer-events-none absolute inset-x-0 text-center text-[15px] leading-6 transition-opacity duration-150 in-data-signing:opacity-0! in-data-signing:delay-0! ${types || some || readOnly ? 'opacity-0' : 'opacity-70 delay-300'}`} style={{ bottom: base + 3 }}>
+      <p aria-hidden className={`pointer-events-none absolute inset-x-0 text-center text-[15px] leading-6 transition-opacity duration-150 in-data-signing:opacity-0! in-data-signing:delay-0! ${types || some || readOnly ? 'opacity-0' : 'opacity-70 delay-300'}`} style={{ bottom: `calc(${foot} + 3px)` }}>
         {labels.hint}
       </p>
       {/* (The ink is black, turned to white by CSS where the glass is dark: what is exported is always black.) */}
@@ -444,7 +451,7 @@ export function GlassSignaturePad({
             take(target.value ? { text: target.value } : null)
           }}
           // (Its letters stand 8 px over the line, whatever their size.)
-          style={{ bottom: `calc(${base + 8}px - 0.4em)`, fontFamily: SCRIPT, fontSize: TYPED }}
+          style={{ bottom: `calc(${foot} + 8px - 0.4em)`, fontFamily: SCRIPT, fontSize: TYPED }}
           className="absolute inset-x-11 h-[1.7em] w-auto min-w-0 bg-transparent text-center outline-none placeholder:text-current/50 disabled:cursor-not-allowed"
         />
       )}
