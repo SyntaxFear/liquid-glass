@@ -11,7 +11,7 @@ import { GlassDateRangePicker, type GlassDateRange } from '@/components/liquid-g
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
 const COLS = 15
-const ROWS = 7
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -22,21 +22,21 @@ const fade = (col: number, row: number) => {
 // Press the calendar, then the first day, and move: a band stretches from it to the pointer, and the field
 // and the count of nights say how far. Press the last day and it is chosen. Or type both dates.
 // On a phone there is one month, and it comes up in a sheet.
-// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM,
 // every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [stay, setStay] = useState<GlassDateRange | null>(null)
   return (
-    <div className="flex h-[34rem] w-full max-w-[38rem] justify-center pt-20">
-      <div className="relative isolate h-fit w-[22rem] max-w-full">
-        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
-          {Array.from({ length: COLS * ROWS }, (_, i) => (
-            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-            </span>
-          ))}
-        </div>
+    <div className="relative isolate flex h-[34rem] w-full max-w-[38rem] justify-center pt-20">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="h-fit w-[22rem] max-w-full">
         <GlassField name="stay">
           <GlassFieldLabel>Your stay</GlassFieldLabel>
           <GlassDateRangePicker value={stay} onValueChange={setStay} nights size="lg" className="w-full" />
@@ -134,11 +134,11 @@ The form gets both days: under `startName` and `endName`, or one after the other
 | `chooseLabel` | `string` | `'Choose the dates'` | The name of the calendar, the title of the sheet on a phone and, with the range after it, the name of the button. |
 | `clearLabel` | `string` | `'Clear'` | The button that takes the range away. The calendar stays open for the next. |
 | `className` | `string` | — | Its width (`w-full`; 20rem by default) and its place. |
-| `…` | `as Date Picker` | — | `marks`, `weekNumbers`, `weekStartsOn`, `showOutsideDays`, `locale`, `today`, `timeZone`, `surface`, `tempo`, `previousLabel`, `nextLabel`, `weekLabel`. |
+| `…` | `as Date Picker` | — | `marks`, `weekNumbers`, `weekStartsOn`, `showOutsideDays`, `locale`, `today`, `timeZone`, `surface`, `tempo`, `previousLabel`, `nextLabel`, `weekLabel`, and the props of a `div`. |
 
 ## Accessibility
 
-- The field is a group with the label's name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker.
+- The field is a group with the label's name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker. The typing goes on from the first date to the last by itself.
 - In the calendar Enter begins the range, the arrow keys stretch it over the months, and Enter ends it. Escape drops one that has only begun, and pressed again shuts the calendar.
 - The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.
 - With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.

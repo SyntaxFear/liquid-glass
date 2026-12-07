@@ -174,7 +174,7 @@ const findPeople = (query: string, signal: AbortSignal) =>
   new Promise<GlassCommandItem[]>((resolve, reject) => {
     const id = setTimeout(() => {
       if (query === 'error') return reject(new Error('No connection'))
-      resolve(people.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, icon: <GlassAvatar name={name} size="xs" /> })))
+      resolve(people.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, icon: <GlassAvatar name={name} size="xs" aria-hidden /> })))
     }, 500)
     signal.addEventListener('abort', () => clearTimeout(id))
   })
@@ -235,6 +235,7 @@ const palette = createCommandController()
 | `query / defaultQuery / onQueryChange` | `string / string / (query: string) => void` | — | What is typed: yours to keep, or only to begin with. |
 | `pages / defaultPages / onPagesChange` | `string[] / string[] / (pages: string[]) => void` | — | The pages that are open, each by its command's `value`. |
 | `empty` | `ReactNode` | `'No results'` | Shown when nothing matches. |
+| `announcement` | `(change) => string \| null` | — | What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). |
 | `loadingLabel` | `string` | `'Loading'` | Beside the spinner while commands are fetched. |
 | `errorLabel` | `string` | `'Could not load'` | What it says when fetching them failed. |
 | `retryLabel` | `string` | `'Retry'` | The button that asks again. Enter does it too. |

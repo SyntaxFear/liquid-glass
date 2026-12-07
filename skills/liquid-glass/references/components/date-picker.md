@@ -16,7 +16,7 @@ const presets = [
 ]
 
 const COLS = 13
-const ROWS = 7
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -26,20 +26,20 @@ const fade = (col: number, row: number) => {
 
 // Type a date: a part that is full goes on to the next, and ↑ and ↓ step it. Or press the calendar: it
 // swells out of the field, on a neck that stretches and snaps; choose a day and it goes back in.
-// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM,
 // every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   return (
-    <div className="flex h-[36rem] w-full max-w-xl justify-center pt-20">
-      <div className="relative isolate h-fit w-72 max-w-full">
-        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
-          {Array.from({ length: COLS * ROWS }, (_, i) => (
-            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-            </span>
-          ))}
-        </div>
+    <div className="relative isolate flex h-[36rem] w-full max-w-xl justify-center pt-20">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="h-fit w-72 max-w-full">
         <GlassField name="due">
           <GlassFieldLabel>Due</GlassFieldLabel>
           <GlassDatePicker presets={presets} size="lg" className="w-full" />
@@ -155,10 +155,11 @@ A date that fails its check shakes the field, as in Input, and a `GlassFieldErro
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
 | `tempo` | `'default' \| 'quick'` | — | `quick` opens in 250 ms and shuts in 200. By default the page's (`setGlassTempo`). |
 | `className` | `string` | — | Its width (`w-full`; 18rem by default) and its place. |
+| `…` | `div props` | — | Every other native prop goes to the element around the field: `id`, `title`, `onBlur`, `data-*`… |
 
 ## Accessibility
 
-- The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.
+- The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.
 - Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to its button.
 - A whole written date can be pasted, in the page's language too ("16 October 2026").
 - With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.

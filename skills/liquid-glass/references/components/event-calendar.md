@@ -13,7 +13,7 @@ const week: GlassEventCalendarEvent[] = [
   { value: 'porto', label: 'Mei is in Porto', start: '2026-10-14', end: '2026-10-16', tone: 'green' },
   { value: 'standup-1', label: 'Stand-up', start: '2026-10-12T09:00', end: '2026-10-12T09:15' },
   { value: 'kickoff', label: 'Kick-off', description: 'Room 2, with the printers', start: '2026-10-12T10:00', end: '2026-10-12T11:30', tone: 'orange' },
-  { value: 'kofi', label: 'Call Kofi', start: '2026-10-12T11:00', end: '2026-10-12T12:00' },
+  { value: 'kofi', label: 'Call Kofi', start: '2026-10-12T12:00', end: '2026-10-12T13:00' },
   { value: 'dentist', label: 'Dentist', start: '2026-10-13T10:00', end: '2026-10-13T10:45', tone: 'red' },
   { value: 'lunch', label: 'Lunch with Priya', description: 'The place by the canal', start: '2026-10-13T12:30', end: '2026-10-13T14:00', tone: 'green' },
   { value: 'review', label: 'Review', start: '2026-10-14T09:00', end: '2026-10-14T11:00' },
@@ -164,7 +164,7 @@ export default function Demo() {
             value={event.label}
             onChange={(e) => change(event.value, { label: e.target.value })}
             onFocus={(e) => e.target.select()}
-            className="h-10 rounded-full bg-current/10 px-4 text-base font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#3291FF]"
+            className="h-10 rounded-full bg-current/5 px-4 text-base font-medium outline-none"
           />
           <div role="group" aria-label="Colour" className="flex gap-1">
             {tones.map(({ value, color }) => (
