@@ -29,7 +29,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <>
-      <div className={`h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-96 w-full max-w-xl overflow-y-auto rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {PHOTOS.map(({ name, sky, land }) => {
             const on = chosen.includes(name)

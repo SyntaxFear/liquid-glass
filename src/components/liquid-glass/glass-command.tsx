@@ -445,8 +445,8 @@ function Inside({
         {/* (Cut to the page that opens: the one that leaves may be longer, and must not run over the line under it.) */}
         <div className="relative overflow-clip">
           <div ref={view} className="flex flex-col">
-            {/* (No tab stop: a browser makes one of a box that scrolls, and the keys are the field's.) */}
-            <CommandList tabIndex={-1} className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto has-[[role=group]]:scroll-pt-9 overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
+            {/* (No tab stop: a browser makes one of a box that scrolls, and the keys are the field's. In a dialog the wheel stays in the list; in the page it goes on with the page at the list's end.) */}
+            <CommandList tabIndex={-1} className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto has-[[role=group]]:scroll-pt-9 outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${onDone ? 'overscroll-contain' : ''} ${NO_BARS}`}>
               {(state) =>
                 (state.items as Entry[]).map((entry) =>
                   'type' in entry ? (

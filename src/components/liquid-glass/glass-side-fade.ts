@@ -14,8 +14,8 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 /** How wide the fade is (px). It opens with the first px of the scroll. */
 const FADE = 32
 
-/** Fades the sides of a box that scrolls, and says whether it does, that way or down: then the keyboard must reach it. `over`: how much of its right side something stands on (px): there nothing shows until the end. */
-export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over = 0) {
+/** Fades the sides of a box that scrolls, and says whether it does, that way or down: then the keyboard must reach it. `over`: how much of its right side something stands on (px): there nothing shows until the end. `wide`: a wider fade, for what stands so far apart that the usual one would fall into a gap and not be seen. */
+export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over = 0, wide = FADE) {
   const [scrolls, setScrolls] = useState(false)
   useLayoutEffect(() => {
     const el = box.current
@@ -25,10 +25,11 @@ export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over 
     let mask = ''
     const draw = () => {
       const from = Math.min(far, Math.max(0, el.scrollLeft * way))
-      const [start, end] = [Math.min(FADE, from), Math.min(FADE, far - from)]
+      // (All of it once 32 px are hidden: a wide one is seen as soon as the usual one is.)
+      const [start, end] = [from, far - from].map((hidden) => Math.min(wide, (hidden * wide) / FADE))
       const [left, right] = way > 0 ? [start, end] : [end, start]
       // (gradient-ok: a mask.)
-      const under = over ? `rgb(0 0 0/${1 - right / FADE}) calc(100% - ${over}px)` : 'transparent'
+      const under = over ? `rgb(0 0 0/${1 - right / wide}) calc(100% - ${over}px)` : 'transparent'
       const next = left + right < 1 ? '' : `linear-gradient(to right, transparent, #000 ${left}px, #000 calc(100% - ${over + right}px), ${under})`
       if (next !== mask) el.style.maskImage = mask = next
     }
@@ -59,6 +60,6 @@ export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over 
       el.style.maskImage = ''
       setScrolls(false)
     }
-  }, [box, on, over])
+  }, [box, on, over, wide])
   return scrolls
 }

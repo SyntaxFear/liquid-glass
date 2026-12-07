@@ -4,7 +4,7 @@ import { GlassDateRangePicker, type GlassDateRange } from '@/components/liquid-g
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
 const COLS = 15
-const ROWS = 7
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -15,21 +15,21 @@ const fade = (col: number, row: number) => {
 // Press the calendar, then the first day, and move: a band stretches from it to the pointer, and the field
 // and the count of nights say how far. Press the last day and it is chosen. Or type both dates.
 // On a phone there is one month, and it comes up in a sheet.
-// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM,
 // every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   const [stay, setStay] = useState<GlassDateRange | null>(null)
   return (
-    <div className="flex h-[34rem] w-full max-w-[38rem] justify-center pt-20">
-      <div className="relative isolate h-fit w-[22rem] max-w-full">
-        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
-          {Array.from({ length: COLS * ROWS }, (_, i) => (
-            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-            </span>
-          ))}
-        </div>
+    <div className="relative isolate flex h-[34rem] w-full max-w-[38rem] justify-center pt-20">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="h-fit w-[22rem] max-w-full">
         <GlassField name="stay">
           <GlassFieldLabel>Your stay</GlassFieldLabel>
           <GlassDateRangePicker value={stay} onValueChange={setStay} nights size="lg" className="w-full" />
