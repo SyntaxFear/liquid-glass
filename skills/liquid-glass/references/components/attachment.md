@@ -127,13 +127,13 @@ export default function Demo() {
       <GlassAttachment file={{ name: 'Tower at noon.jpg' }} src={tower} {...picture} onRetry={() => send(setPicture)} />
       <GlassAttachment file={{ name: 'The walk.gpx', size: 48_000 }} variant="tile" />
       <GlassAttachment file={{ name: 'Insurance.pdf', size: 860_000 }} status="uploading" progress={0.35} />
-      <GlassAttachment file={{ name: 'Who pays for what.xlsx', size: 48_000 }} failedLabel="No signal" {...table} onRetry={() => send(setTable)} />
+      <GlassAttachment file={{ name: 'Who pays for what.xlsx', size: 48_000 }} errorLabel="No signal" {...table} onRetry={() => send(setTable)} />
     </GlassAttachmentGroup>
   )
 }
 ```
 
-`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `failedLabel` can say why.
+`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `errorLabel` can say why, and the tooltip says all of it where a row has to cut it. Pressed, the button goes and the focus stays on its file.
 
 ### In a conversation
 
@@ -203,7 +203,7 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 | `onClick` | `(event) => void` | — | Without `href` it is a button. A picture in a group then no longer opens by itself. |
 | `onRemove` | `() => void` | — | Takes it away: a cross on its corner; Delete and Backspace do the same. |
 | `onRetry` | `() => void` | — | Sends one that failed again. |
-| `uploadingLabel / failedLabel / retryLabel / removeLabel` | `string` | `'Uploading' / 'Could not be uploaded' / 'Retry' / 'Remove'` | The words it brings itself. Write them in the page's language. |
+| `uploadingLabel / errorLabel / retryLabel / removeLabel` | `string` | `'Uploading' / 'Not uploaded' / 'Retry' / 'Remove'` | The words it brings itself. Write them in the page's language. |
 | `locale` | `string` | — | The language of its size and its percentage. Default: the page's. |
 | `GlassAttachmentGroup layout` | `'wrap' \| 'strip'` | `'wrap'` | As many lines as it takes, or one that scrolls sideways. |
 | `GlassAttachmentGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of what is in it, where that gives none. |

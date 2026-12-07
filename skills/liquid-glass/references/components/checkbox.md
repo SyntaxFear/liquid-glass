@@ -77,6 +77,7 @@ export default function Demo() {
 | `label` | `string` | `'Remember this device'` | Text beside the box; an empty string leaves the box alone. |
 | `description` | `string` | — | A second, quieter line under the label. |
 | `name` | `string` | — | Submits with the form around it under this name. |
+| `required` | `boolean` | `false` | The form is not sent until it is checked; it says so and shakes. |
 | `shape` | `'rounded' \| 'circle'` | `'rounded'` | A rounded square or a circle. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Box size 18, 22 or 28 px. |
 | `color` | `string` | `'#3291FF'` | The box while checked: a hex, `rgb()` or named colour, not a CSS variable. |

@@ -83,7 +83,7 @@ import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-al
 </GlassAlert>
 ```
 
-It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.
+It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way. Given other words and another tone, the trouble and then the answer, it is the same alert: it glides to its new height.
 
 ## Examples
 
@@ -162,7 +162,7 @@ export default function Demo() {
 | `closeLabel` | `string` | `'Close'` | What a screen reader says for that button. Write it in the page's language. |
 | `className` | `string` | — | Its width, its margins, its corners (20 px by default). |
 | `GlassAlertAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
-| `GlassAlertAction variant / size` | `'quiet' \| 'bare' \| 'solid' \| 'danger' / 'sm' \| 'md' \| 'lg' \| 'xl'` | `'quiet' / 'md'` | GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px. |
+| `GlassAlertAction variant / size` | `'quiet' \| 'bare' \| 'solid' \| 'destructive' / 'sm' \| 'md' \| 'lg' \| 'xl'` | `'quiet' / 'md'` | GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px. |
 
 ## Accessibility
 

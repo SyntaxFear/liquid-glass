@@ -168,7 +168,7 @@ The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goe
 ## Accessibility
 
 - The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.
-- The space bar and k play and pause from the bars. Every button has a name, and the one of the speed says the speed.
+- The space bar plays and pauses from the bars, and k from every control. Every button has a name, and the one of the speed says the speed.
 - A file that does not come says so in words. For a recording of speech, give its text beside it.
 - On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
 - With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song's panel a frosted one.
