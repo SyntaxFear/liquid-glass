@@ -409,7 +409,8 @@ export function GlassTableOfContents({
     return (
       <nav ref={root} aria-label={label} className={look} {...rest}>
         <GlassPopover open={open} onOpenChange={setOpen} surface={surface}>
-          <GlassPopoverTrigger aria-label={now ? `${label}: ${now.label}` : label} className={`w-full justify-start! gap-2.5! [&>span]:min-w-0 [&>span]:flex-1 ${SIZES[size].pill}`}>
+          {/* (Text goes by under it: without its glass it frosts as the popups do, 16 px, which a trigger that stands on the page does not.) */}
+          <GlassPopoverTrigger aria-label={now ? `${label}: ${now.label}` : label} className={`backdrop-blur-lg w-full justify-start! gap-2.5! [&>span]:min-w-0 [&>span]:flex-1 ${SIZES[size].pill}`}>
             {progress && <Ring />}
             <span className="min-w-0 flex-1 truncate text-start">
               {/* (The first one is there: only from one to the next do the letters change.) */}

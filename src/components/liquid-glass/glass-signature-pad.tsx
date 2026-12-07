@@ -452,7 +452,7 @@ export function GlassSignaturePad({
           }}
           // (Its letters stand 8 px over the line, whatever their size.)
           style={{ bottom: `calc(${foot} + 8px - 0.4em)`, fontFamily: SCRIPT, fontSize: TYPED }}
-          className={`absolute inset-x-11 h-[1.7em] w-auto min-w-0 bg-transparent text-center outline-none transition-opacity duration-150 placeholder:text-current/50 disabled:cursor-not-allowed starting:opacity-0 ${AUTOFILL}`}
+          className={`absolute inset-x-11 h-[1.7em] w-auto min-w-0 bg-transparent text-center text-ellipsis outline-none transition-opacity duration-150 placeholder:text-current/50 disabled:cursor-not-allowed starting:opacity-0 ${AUTOFILL}`}
         />
       )}
       {!readOnly && (
