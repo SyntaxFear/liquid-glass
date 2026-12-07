@@ -37,8 +37,9 @@ import { glassTokens } from './controls/glass/tokens'
 import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
-import { followGlass } from './glass-layer'
-import { EASE, INK, QUIET, useValue } from './glass-parts'
+import { GlassSwap, followGlass } from './glass-layer'
+import { EASE, INK, QUIET, TONE, useValue } from './glass-parts'
+import { AT_WORK, SpinnerOver } from './glass-spinner'
 
 export type GlassStep<T extends string = string> = {
   value: T
@@ -401,28 +402,50 @@ export function GlassStepperPanel({ value, keepMounted = true, className = '', c
   )
 }
 
+const Says = createContext<Pick<GlassButtonProps, 'children' | 'icon' | 'iconPosition'>>({})
+/** What Next says, with its icon, or the spinner in the place of both. (By context: the GlassSwap of GlassButton would build it anew as one piece whenever the words change.) */
+function Words() {
+  const { children, icon, iconPosition } = useContext(Says)
+  return (
+    <SpinnerOver>
+      {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
+      <GlassSwap>{children}</GlassSwap>
+      {icon && iconPosition === 'end' && <GlassSwap>{icon}</GlassSwap>}
+    </SpinnerOver>
+  )
+}
+
 /**
  * On to the next step: a GlassButton, with its props. `onClick` runs first: return `false`, or a
  * Promise of it, to stay; a Promise keeps the button pending until it settles, and one that fails
  * stays too, and so does one that settles after the step was left another way. On the last step it
  * only runs your `onClick`, or sends the form with `type="submit"` (without either it is disabled there).
+ * It is Apple's blue, unless you bring a `bg-*` of your own or `material="clear"`.
  */
-export function GlassStepperNext({ children = 'Next', onClick, disabled, ...rest }: GlassButtonProps) {
+export function GlassStepperNext({ children = 'Next', material = 'tinted', icon, iconPosition = 'end', className = '', onClick, disabled, ...rest }: GlassButtonProps) {
   const stepper = useStepper()
   const to = nextTo(stepper, 1)
+  const colour = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? TONE.blue.solid : ''
   return (
-    <GlassButton
-      focusableWhenDisabled
-      disabled={disabled || (!to && !onClick && rest.type !== 'submit')}
-      onClick={(event, ...more) => {
-        const go = (stay: unknown) => void (stay !== false && !event.defaultPrevented && stepper.go(to, stepper.index))
-        const answer: unknown = onClick?.(event, ...more)
-        return answer instanceof Promise ? answer.then(go) : go(answer)
-      }}
-      {...rest}
-    >
-      {children}
-    </GlassButton>
+    <Says.Provider value={{ children, icon, iconPosition }}>
+      <GlassButton
+        focusableWhenDisabled
+        material={material}
+        icon={rest.asChild ? icon : undefined}
+        iconPosition={iconPosition}
+        className={`${AT_WORK} ${colour} ${className}`}
+        disabled={disabled || (!to && !onClick && rest.type !== 'submit')}
+        onClick={(event, ...more) => {
+          const go = (stay: unknown) => void (stay !== false && !event.defaultPrevented && stepper.go(to, stepper.index))
+          const answer: unknown = onClick?.(event, ...more)
+          return answer instanceof Promise ? answer.then(go) : go(answer)
+        }}
+        {...rest}
+      >
+        {/* (An element of yours is the button itself, with what is in it, and an icon stands beside that.) */}
+        {rest.asChild ? children : <Words />}
+      </GlassButton>
+    </Says.Provider>
   )
 }
 

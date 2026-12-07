@@ -24,9 +24,9 @@ import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from
 import { GlassButton } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { Glyph, INK, SLIDE } from './glass-parts'
+import { Glyph, INK, SLIDE, SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
-import { COVERED, LABEL_OVER_TEXT } from './glass-tabs'
+import { CHOSEN, CHOSEN_INK, COVERED, GROUND, GROUND_ON_GLASS, LABEL_OVER_TEXT } from './glass-tabs'
 
 export { createPaginationController } from '@ui-sdk/react/pagination'
 
@@ -113,7 +113,7 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
   return (
     <div
       data-glass-host=""
-      className={`relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70' : `bg-black/[0.05] dark:bg-white/[0.08] ${COVERED}`} ${className}`}
+      className={`relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${GROUND_ON_GLASS} ${COVERED}`} ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={surface} swell={false} optics={TRACK} />}
@@ -128,10 +128,10 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
                 data-glass-page={item}
                 className={`relative inline-flex w-full cursor-pointer items-center justify-center rounded-full tabular-nums transition-colors duration-200 outline-none select-none [[data-glass-moving]_&]:transition-none focus-visible:ring-2 focus-visible:ring-[#3291FF] aria-disabled:cursor-not-allowed ${sizes[size].page} ${
                   frosted
-                    ? 'text-neutral-900 dark:text-white'
+                    ? ''
                     : item === state.page
-                    ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-600 dark:[[data-glass-traveling]_&]:text-neutral-400'
-                    : `text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ${LABEL_OVER_TEXT}`
+                    ? `${CHOSEN_INK} [[data-glass-traveling]_&]:text-neutral-600 dark:[[data-glass-traveling]_&]:text-neutral-400 [[data-glass-tone=light]_[data-glass-traveling]_&]:text-neutral-600 [[data-glass-tone=dark]_[data-glass-traveling]_&]:text-neutral-400`
+                    : `text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:text-neutral-400 [[data-glass-tone=dark]_&]:hover:text-white ${LABEL_OVER_TEXT}`
                 }`}
               >
                 {item === state.page && (
@@ -139,7 +139,7 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
                     aria-hidden
                     data-glass-highlight=""
                     // Tabs' own highlight, white where the glass is `liquid`
-                    className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${frosted ? 'bg-black/[0.075] dark:bg-black/[0.34]' : 'bg-white dark:bg-neutral-700'}`}
+                    className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${frosted ? CHOSEN.glass : CHOSEN.plain}`}
                   />
                 )}
                 <span className="relative z-20">{item}</span>
