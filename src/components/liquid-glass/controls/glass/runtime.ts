@@ -108,6 +108,7 @@ function createUniforms() {
     frostEdge: [0.89, 0.89, 0.91] as Vec3,
     surface: [0.87, 0.87, 0.89] as Vec3,
     lensOn: 1,
+    hole: 0,
     // Cursor light: direction from the lens to the pointer and its fade-in amount.
     lightDir: [0, -1] as Vec2,
     lightMix: 0,
@@ -359,6 +360,17 @@ void main() {
 }
 `
 
+/**
+ * The same glass with a hole in it (LensState.hole): wherever the distance to the box's edge is
+ * written out, the distance to the edge of the hole where that one is nearer. A program of its own,
+ * made when the first such glass is drawn, so the source above stays as it stands for every other.
+ */
+const RING = () =>
+  FRAGMENT.replace('uniform sampler2D uBack;', 'uniform float uHole;\nuniform sampler2D uBack;').replace(
+    /\( \( length\( max\( (q\w*), 0\.0 \) \) \+ min\( max\( \1\.x, \1\.y \), 0\.0 \) \) - uRadius \)/g,
+    (box, q) => `max( ${box}, ( uHole - length( max( ${q}, 0.0 ) ) ) )`,
+  )
+
 /** The members of the shader's Lens block, as createUniforms() names them. */
 const UNIFORMS = ['uSize', 'uUnit', 'uCenter', 'uStretch', 'uHalf', 'uRadius', 'uBevel', 'uRefract', 'uShift', 'uMag', 'uDisp', 'uBlurC', 'uBlurE', 'uBlurShift', 'uSurface', 'uTopRefl', 'uFrostCenter', 'uFrostEdge', 'uFrost', 'uInner', 'uLightDir', 'uLightMix', 'uDevicePx', 'uRim', 'uCaustic', 'uLight', 'uLensOn', 'uFgHide', 'uShSoft', 'uShOff', 'uShOp'] as const
 
@@ -395,9 +407,13 @@ async function createRuntime() {
   let block = new Float32Array(0)
   /** False between a lost context and its return: nothing is drawn. */
   let alive = false
+  /** The program of every glass, the one of glass with a hole in it (none until it is needed), and the one in use. */
+  let whole: WebGLProgram | null = null
+  let ring: { program: WebGLProgram; hole: WebGLUniformLocation | null } | null = null
+  let inUse: WebGLProgram | null = null
 
-  /** The program, the quad and the state every draw shares. Again after a lost context comes back. */
-  function setUp() {
+  /** Compiles and links one of the two, and leaves it in use. Null where it did not link, or the context is lost. */
+  function link(source: string) {
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!
       gl.shaderSource(sh, src)
@@ -405,7 +421,7 @@ async function createRuntime() {
       return sh
     }
     const vs = compile(gl.VERTEX_SHADER, VERTEX)
-    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT)
+    const fs = compile(gl.FRAGMENT_SHADER, source)
     const program = gl.createProgram()!
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
@@ -414,11 +430,24 @@ async function createRuntime() {
     gl.linkProgram(program)
     // A shader's own status is asked for only when linking fails (as in engine.ts).
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      if (gl.isContextLost()) return false
-      for (const sh of [vs, fs]) if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.warn('[liquid-glass] control shader failed to compile', gl.getShaderInfoLog(sh))
-      throw new Error('The glass shader did not link')
+      if (!gl.isContextLost()) for (const sh of [vs, fs]) if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.warn('[liquid-glass] control shader failed to compile', gl.getShaderInfoLog(sh))
+      return null
     }
     gl.useProgram(program)
+    gl.uniformBlockBinding(program, gl.getUniformBlockIndex(program, 'Lens'), 0)
+    gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
+    gl.uniform1i(gl.getUniformLocation(program, 'uFront'), 1)
+    return program
+  }
+
+  /** The program, the quad and the state every draw shares. Again after a lost context comes back. */
+  function setUp() {
+    ring = null
+    const program = (whole = inUse = link(FRAGMENT))
+    if (!program) {
+      if (gl.isContextLost()) return false
+      throw new Error('The glass shader did not link')
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, QUAD, gl.STATIC_DRAW)
     gl.enableVertexAttribArray(0)
@@ -426,14 +455,11 @@ async function createRuntime() {
     gl.enableVertexAttribArray(1)
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8)
     const lens = gl.getUniformBlockIndex(program, 'Lens')
-    gl.uniformBlockBinding(program, lens, 0)
     const offsets: number[] = gl.getActiveUniforms(program, gl.getUniformIndices(program, [...UNIFORMS])!, gl.UNIFORM_OFFSET)
     at = Object.fromEntries(UNIFORMS.map((name, i) => [name, offsets[i] / 4])) as typeof at
     block = new Float32Array(gl.getActiveUniformBlockParameter(program, lens, gl.UNIFORM_BLOCK_DATA_SIZE) / 4)
     gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer())
     gl.bufferData(gl.UNIFORM_BUFFER, block.byteLength, gl.DYNAMIC_DRAW)
-    gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
-    gl.uniform1i(gl.getUniformLocation(program, 'uFront'), 1)
     // The glass is opaque where it draws and the canvas is see-through elsewhere: nothing blends.
     gl.disable(gl.BLEND)
     gl.disable(gl.DEPTH_TEST)
@@ -707,6 +733,14 @@ async function createRuntime() {
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, v.fgTex)
     const u = v.u
+    if (u.hole > 0 && !ring) {
+      const program = (inUse = link(RING()))
+      if (!program) return
+      ring = { program, hole: gl.getUniformLocation(program, 'uHole') }
+    }
+    const program = u.hole > 0 && ring ? ring.program : whole
+    if (program !== inUse) gl.useProgram((inUse = program))
+    if (u.hole > 0 && ring) gl.uniform1f(ring.hole, u.hole)
     block.set(u.size, at.uSize)
     block[at.uUnit] = u.unit
     block[at.uDevicePx] = u.devicePx
@@ -799,6 +833,7 @@ async function createRuntime() {
     if (refresh || !v.surface) v.surface = getComputedStyle(v.canvas).getPropertyValue('--glass-surface').trim() || tokens.surface
     setVec3(u.surface, v.surface.startsWith('#') ? v.surface : tokens.surface)
     u.lensOn = lens.visible === false ? 0 : 1
+    u.hole = lens.hole ?? 0
     u.fgHide = spec.fgUnderLens ?? 0
     v.lensX = lens.x
     v.lensY = lens.y
