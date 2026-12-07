@@ -380,6 +380,20 @@ export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(n
 export const useWritten = () => useSyncExternalStore(never, () => false, () => true)
 
 /**
+ * What something that closes still says on its way out: what it was given last while it was open. An error
+ * that is taken away closes its alert, and the words would be gone from it before it is.
+ */
+export function useAsOpen<T>(open: boolean, given: T): T {
+  const last = useRef(given)
+  if (open) last.current = given
+  return open ? given : last.current
+}
+/** The same for what a popup holds, in the popup. */
+export function AsOpen({ open, children }: { open: boolean; children: ReactNode }) {
+  return useAsOpen(open, children)
+}
+
+/**
  * Whether `el` goes along as `box` (the page, or a box around it) is scrolled, so that nothing of it goes by
  * under `el`: `el` stands in a scroll box of its own further in, or is `absolute` in a frame, beside what
  * scrolls there. What is `fixed`, or `sticky`, itself or by something around it, stays where it is.

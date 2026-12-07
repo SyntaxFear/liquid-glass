@@ -33,6 +33,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, 
 
 import { isPatch, linesOf, tokensOf, type GlassCodeKind, type GlassCodeLang, type GlassCodeToken } from './glass-code-tokens'
 import { GlassCopyButton } from './glass-copy-button'
+import { useGlide } from './glass-grow'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
 import { EASE, Glyph, QUIET, TONE, TURNS, useValue } from './glass-parts'
@@ -224,6 +225,16 @@ export function GlassCodeBlock({
     if (box.current) box.current.scrollLeft = box.current.scrollTop = 0
   }, [shown])
   const [open, setOpen] = useState(false)
+  // Another file is another height: the block goes there, and what stands under it with it.
+  const { glide } = useGlide(() => root.current)
+  const before = useRef(file?.name)
+  useLayoutEffect(() => {
+    if (before.current === file?.name) return
+    before.current = file?.name
+    const way = glide()
+    // (The code keeps its own height meanwhile and is cut by the block, or it would scroll.)
+    if (way) box.current?.parentElement?.animate({ flexShrink: [0, 0] }, 320)
+  })
   const folds = !!maxLines && lines.length > maxLines
 
   const s = SIZE[size]
