@@ -1022,7 +1022,11 @@ const groundOf = (el: Element | null): { by: Element | null; color: string } => 
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
     const color = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(color)) return { by: a, color }
+    if (isVisibleColor(color)) {
+      // (A class further out may colour this one: `.dark` on a section around it.)
+      for (let out = a.parentElement; out; out = out.parentElement) watchGround?.(out)
+      return { by: a, color }
+    }
   }
   return { by: null, color: getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white' }
 }
@@ -3780,7 +3784,8 @@ function createEngine(): GlassEngine | null {
   const touched = new Set<Element>()
   let groundTimer = 0
   const regrounded = () => {
-    if ([...touched].some((el) => el.getAnimations?.().some((a) => 'transitionProperty' in a && String(a.transitionProperty).startsWith('background')))) {
+    const fades = (el: Element | null) => !!el?.getAnimations?.().some((a) => 'transitionProperty' in a && String(a.transitionProperty).startsWith('background'))
+    if ([...touched].some(fades)) {
       groundTimer = window.setTimeout(regrounded, GROUND_REST)
       return
     }
@@ -3794,6 +3799,12 @@ function createEngine(): GlassEngine | null {
       let ground = now.get(on)
       if (!ground) now.set(on, (ground = groundOf(on)))
       const { by, color } = ground
+      // (The ground itself fades, coloured from further out: once it has come to rest.)
+      if (fades(by)) {
+        groundTimer = window.setTimeout(regrounded, GROUND_REST)
+        if (turned) wake()
+        return
+      }
       // (A half-clear fill that comes over the ground, as on a row that is chosen, is no ground of its own: only a glass's frost is.)
       if (color === was || (/rgba|\//.test(color) && !by?.hasAttribute('data-glass-host'))) continue
       v.dirty = turned = true
