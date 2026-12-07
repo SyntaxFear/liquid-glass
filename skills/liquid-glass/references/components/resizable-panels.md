@@ -129,7 +129,7 @@ export default function Demo() {
         <GlassResizableHandle label="Resize the days" />
         <GlassResizablePanel>
           <GlassResizablePanels orientation="vertical" storageKey="trip-panels-side">
-            <GlassResizablePanel defaultSize={58} minSize={30} className="relative rounded-se-[20px] bg-[#bfe0ea] dark:bg-[#23414d]">
+            <GlassResizablePanel defaultSize={56} minSize={30} className="relative rounded-se-[20px] bg-[#bfe0ea] dark:bg-[#23414d]">
               {/* (Flat shapes where you would have a map.) */}
               <svg role="img" aria-label="A map of the islands" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" className="size-full rounded-[inherit]">
                 <path className="fill-[#e9e2c8] dark:fill-[#4a4a3a]" d="M0 0h52c4 8-6 13-16 14S14 26 0 24zM70 34c8-6 24-4 26 4s-10 13-20 12-14-10-6-16zM24 52c6-4 16-2 17 4s-8 9-14 8-9-8-3-12z" />
@@ -190,7 +190,7 @@ export default function Demo() {
         <GlassResizablePanel id="harbour-pages" defaultSize="184px" minSize="144px" maxSize={50} collapsible collapsedSize="56px" className="p-1.5">
           <nav aria-label="Pages">
             {pages.map(({ name, icon }, i) => (
-              <a key={name} data-glass-item="" href="#harbour" aria-current={i === 0 ? 'page' : undefined} onClick={(event) => event.preventDefault()} className="flex h-10 items-center gap-3 rounded-[14px] ps-[13px] font-medium transition-[background-color] duration-150 outline-none hover:bg-current/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10">
+              <a key={name} data-glass-item="" href="#harbour" aria-current={i === 0 ? 'page' : undefined} onClick={(event) => event.preventDefault()} className="flex h-10 items-center gap-3 rounded-[14px] ps-[13px] font-medium transition-[background-color] duration-150 outline-none hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10">
                 <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
                 <span className="truncate transition-opacity duration-150 in-data-collapsed:opacity-0">{name}</span>
               </a>

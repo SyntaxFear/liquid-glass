@@ -106,14 +106,15 @@ Short answers stand side by side with `direction="horizontal"`. `color` is the c
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `options` | `{ value, label, description?, disabled? }[]` | — | The answers, in reading order. |
-| `value` | `string` | `the first option` | The value of the chosen answer. |
+| `value` | `string` | `the first option` | The value of the chosen answer; one that no answer has (`""`) chooses none. |
 | `onChange` | `(value: string) => void` | — | Called with the new value. |
-| `label` | `string` | `'Appearance'` | Names the group, over its answers. An empty string leaves it out; name the group with `ariaLabel` then. |
+| `label` | `string` | — | Names the group, over its answers. Without one, name the group with `ariaLabel`. |
 | `ariaLabel` | `string` | — | The group's name for a screen reader where there is no `label`. |
 | `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | One under the other, or side by side. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Well size 18, 22 or 28 px, as Checkbox's. |
 | `color` | `string` | `'#3291FF'` | The well of the chosen answer: a hex, `rgb()` or named colour, not a CSS variable. |
 | `name` | `string` | — | Submits the value with the form around it under this name. |
+| `required` | `boolean` | `false` | The form is not sent until an answer is chosen; it says so and shakes. Begin with `value=""`, or the first one is. |
 | `disabled` | `boolean` | `false` | Blocks every answer; an option's own `disabled` blocks that one. |
 | `swell` | `number` | `1.18` | How far the cap swells while pressed. |
 | `theme` | `'light' \| 'dark'` | — | Overrides the page's theme for this one. |

@@ -168,7 +168,7 @@ With one question there is no progress, and no list of answers before it is sent
 ## Accessibility
 
 - While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
-- The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.
+- The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to. On Other, one can write at once: the first letter goes into its field.
 - The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
 - With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.
 

@@ -118,7 +118,7 @@ export default function Demo() {
   return (
     <>
       {/* A page, with glass over it. */}
-      <div className={`h-[28rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-[28rem] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <GlassRichTextEditor variant="plain" size="lg" aria-label="Report" defaultValue={report} placeholder="Start with what you found out" />
       </div>
       <GlassScrollBar />
@@ -163,7 +163,7 @@ export default function Demo() {
     <div className="flex w-full max-w-md flex-col gap-5">
       {posts.map((post, i) => (
         <div key={i} className="flex gap-3 text-neutral-900 dark:text-white">
-          <GlassAvatar name={i ? 'Noor Haddad' : 'Mateus Lima'} size="md" />
+          <GlassAvatar name={i ? 'Noor Haddad' : 'Mateus Lima'} size="md" aria-hidden />
           <div className="min-w-0 flex-1 text-sm leading-5">
             <p className="font-semibold">{i ? 'Noor Haddad' : 'Mateus Lima'}</p>
             <GlassRichText html={post} />

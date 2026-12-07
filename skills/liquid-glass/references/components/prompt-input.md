@@ -228,7 +228,7 @@ With `storageKey` what is not sent yet is kept in this browser. Another key is a
 | `side` | `'top' \| 'bottom'` | `'top'` | Where the lists open; they go over to the other side where there is no room. |
 | `disabled` | `boolean` | `false` | Nothing can be written or sent. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `labels` | `Partial<GlassPromptInputLabels>` | — | Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, and Voice Input's under `voice`. |
+| `labels` | `Partial<GlassPromptInputLabels>` | — | Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (from how many a list offers, what a screen reader hears), and Voice Input's under `voice`. |
 | `className / boxClassName` | `string` | — | On the whole of it: its width, its place; and on the glass: its corners. |
 | `…` | `textarea props` | — | Every other prop goes to the native textarea: `placeholder`, `aria-label`, `autoFocus`, `maxLength`… |
 | `GlassPromptTool icon` | `ReactNode` | — | Its mark. On a box under 30rem it stands alone, and the word is read out. |
