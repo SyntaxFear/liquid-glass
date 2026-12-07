@@ -266,22 +266,25 @@ export function GlassKnob({
   const partOf = (at: number) => (at - min) / range
 
   // ── What the hand says ────────────────────────────────────────────────────
-  // UI SDK tells the form of the keys. A value of the hand's is told here once it stands: one that is yours
-  // to keep does after React's next render, or never, if you refuse it. `asked` is the last one that has not
+  // UI SDK tells the form of the keys. A value of the hand's is told here once it stands (`hear`): one that is
+  // yours to keep does after React's next render, or never, if you refuse it. `asked` is the last one that has not
   // been heard of again, `told` whether the form has heard of any, `end` what is left to do when it is let go.
   const own = useRef<{ asked: number | null; told: boolean; end: (() => void) | null; timer: number }>({ asked: null, told: false, end: null, timer: 0 })
   const hidden = () => pad.current?.parentElement?.querySelector('[data-slot="slider-input"]')
   const now = () => control.getValue()
-  useEffect(() => {
+  const hear = () => {
     const o = own.current
     if (o.asked === null || o.asked !== now()) return
     o.asked = null
     o.told = true
     tellForm(hidden(), 'input')
     o.end?.()
-  })
+  }
+  useEffect(hear)
   const set = (next: number, reason: 'drag' | 'track-press' | 'imperative', event: Event) => {
     control.setValue(next, { reason, event })
+    // (One that the knob keeps itself stands already, and renders nothing here.)
+    hear()
   }
   const commit = (before: number) => {
     const o = own.current
@@ -425,6 +428,8 @@ export function GlassKnob({
       {({ value: at }) => (
         <SliderTrack
           ref={pad}
+          // (The ring fills clockwise in every language, so → is more in all of them, and the figure reads from the left.)
+          dir="ltr"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
