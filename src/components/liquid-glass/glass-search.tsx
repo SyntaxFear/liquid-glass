@@ -45,6 +45,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
 import { GlassLayer, useGlassTempo, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSearchItem = {
   /** Identifies the result inside its layer. */
@@ -651,7 +652,7 @@ export function GlassSearch({
                 ))}
               </div>
             )}
-            <CommandList className={`max-h-[min(20rem,60vh)] overflow-y-auto overscroll-contain outline-none ${open && rows.length ? 'p-1.5' : ''}`}>
+            <CommandList className={`max-h-[min(20rem,60vh)] overflow-y-auto overscroll-contain outline-none ${NO_BARS} ${open && rows.length ? 'p-1.5' : ''}`}>
               {open &&
                 rows.map((row) => (
                   <CommandItem key={row.key} value={row.key} label={row.item.label} disabled={row.item.disabled} data-glass-item="" className={rowClass}>
@@ -659,6 +660,7 @@ export function GlassSearch({
                   </CommandItem>
                 ))}
             </CommandList>
+            <GlassScrollBar />
             {/* Shut over: the same rows as a picture, out of the keyboard's and the reader's way. */}
             {leaving && shown.rows.length > 0 && (
               <div aria-hidden className="max-h-[min(20rem,60vh)] overflow-hidden p-1.5">

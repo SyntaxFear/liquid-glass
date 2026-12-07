@@ -25,6 +25,7 @@ import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type 
 
 import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { Glyph, LINE } from './glass-parts'
+import { NO_BARS, SCROLL_THUMB } from './glass-scroll-bar'
 
 export { createScrollAreaController } from '@ui-sdk/react/scroll-area'
 
@@ -96,12 +97,7 @@ function Bar({ axis, inset }: { axis: Axis; inset: string }) {
     >
       {/* (The bar is 14 px to take hold of; what is seen of it is drawn at its outer side.) */}
       <ScrollAreaThumb
-        // The thumb is a mark that is looked for and not a fill: under 50% it has no 3:1 on the glass
-        className={`relative before:absolute before:rounded-full before:bg-current/50 before:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.4)] before:transition-[width,height,background-color] before:content-[''] group-hover/bar:before:bg-current/65 group-data-dragging/bar:before:bg-current/65 dark:before:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)] before:duration-[250ms] before:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:before:transition-none ${
-          upright
-            ? 'w-full before:inset-y-0 before:end-[3px] before:w-[5px] group-hover/bar:before:w-2 group-data-dragging/bar:before:w-2'
-            : 'h-full before:inset-x-0 before:bottom-[3px] before:h-[5px] group-hover/bar:before:h-2 group-data-dragging/bar:before:h-2'
-        }`}
+        className={`relative ${SCROLL_THUMB.look} ${upright ? `w-full ${SCROLL_THUMB.y}` : `h-full ${SCROLL_THUMB.x}`}`}
       />
     </ScrollAreaScrollbar>
   )
@@ -208,7 +204,7 @@ export function GlassScrollArea({
         // (A scroll event does not rise: on the root it would never be heard.)
         onScroll={onScroll}
         // (Only the way it is meant to go: the glass of a button reaches a little past it, and would make the other way scroll too.)
-        className={`min-h-0 grow ${orientation === 'vertical' ? 'overflow-x-hidden!' : orientation === 'horizontal' ? 'overflow-y-hidden!' : ''} overscroll-x-contain rounded-[inherit] outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${snap ? `${orientation === 'both' ? 'snap-both' : orientation === 'vertical' ? 'snap-y' : 'snap-x'} snap-mandatory` : ''}`}
+        className={`min-h-0 grow ${orientation === 'vertical' ? 'overflow-x-hidden!' : orientation === 'horizontal' ? 'overflow-y-hidden!' : ''} overscroll-x-contain rounded-[inherit] outline-none ${NO_BARS} ${snap ? `${orientation === 'both' ? 'snap-both' : orientation === 'vertical' ? 'snap-y' : 'snap-x'} snap-mandatory` : ''}`}
         style={
           {
             maskImage: mask,
