@@ -45,6 +45,8 @@ export const PAGES = [
   { slug: 'textarea', steps: [tap('textarea'), ['wait', 400], ['type', 'Ring twice, the bell is quiet and the door is at the back.']] },
   { slug: 'dialog', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
   { slug: 'sheet', steps: [tap('button'), ['wait', 1600], ['key', 'Escape']] },
+  { slug: 'tour', steps: [tap('button', { text: 'Show me around' }), ['wait', 1200], ['key', 'ArrowRight'], ['wait', 1000], ['key', 'ArrowRight'], ['wait', 1000], ['key', 'Escape']] },
+  { slug: 'popconfirm', steps: [tap('button'), ['wait', 1400], ['key', 'Escape']] },
   { slug: 'signature-pad', steps: [['drag', { sel: '[data-glass-signature] canvas[role=img]' }, [0.2, 0.55], [0.8, 0.3], 24, 16], ['wait', 300], tap('button', { text: 'Undo' }), ['wait', 700]] },
   { slug: 'editable-text', steps: [tap('h2'), ['wait', 900], ['key', 'Escape'], ['wait', 500], tap('h2'), ['wait', 900], ['key', 'Enter']] },
   { slug: 'filters', steps: [tap('button', { text: 'Filter' }), ['wait', 900], tap('[role=menuitem]', { text: 'Total' }), ['wait', 1200], ['key', 'Escape']] },
