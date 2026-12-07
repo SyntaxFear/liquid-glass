@@ -274,12 +274,12 @@ function usePlace(ref: RefObject<HTMLElement | null>) {
 }
 
 let pen: CanvasRenderingContext2D | null = null
-/** How wide a label of 12 px is. */
-function widthOf(text: string, font: string) {
+/** How wide a label of 12 px is. (`even`: with figures that are all as wide as a 0, `tabular-nums`, which a canvas does not know. The Arabic ones are nearly as wide as their 3; as they stand the 0 is a dot.) */
+function widthOf(text: string, font: string, even = true) {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return text.length * 7
   pen.font = `12px ${font}`
-  return Math.ceil(pen.measureText(text).width)
+  return Math.ceil(pen.measureText(even ? text.replace(/\d/g, '0').replace(/[٠-٩۰-۹]/g, '٣') : text).width)
 }
 
 /** Whether a quarter of it has been on screen. */
@@ -391,7 +391,10 @@ function useReading(root: RefObject<HTMLElement | null>, { active: given, defaul
   const last = useRef(0)
   if (active !== null) last.current = active
   const touch = useRef<{ x: number; y: number; timer: number } | null>(null)
+  /** It is read here, and not only in a chart beside it. */
+  const here = useRef(false)
   const set = (index: number | null) => {
+    here.current = index !== null
     if (index !== value) setValue(index)
   }
 
@@ -418,6 +421,11 @@ function useReading(root: RefObject<HTMLElement | null>, { active: given, defaul
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
   }, [reading, root])
+  // With the last value what was under the pointer is gone too, and nothing says that the pointer has left it.
+  const none = !stops.length
+  useEffect(() => {
+    if (none && here.current) close.current(null)
+  }, [none])
 
   const step = (to: number) => {
     keyed.current = true
@@ -765,6 +773,8 @@ function pictureAgain(svg: SVGSVGElement | null) {
 // ── The frame, and what is drawn on two axes ────────────────────────────────
 
 type Rows = {
+  /** The series, by key: where its marks are goes by that, so that one that comes or goes moves no other to its place. */
+  keys: string[]
   /** Their numbers, one list a series; NaN where one is missing. */
   values: number[][]
   /** Their names under the axis. */
@@ -780,7 +790,7 @@ type Shape = Required<Pick<GlassChartProps<object>, 'stacked' | 'horizontal' | '
 const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
 
 /** Where everything is, in px. (The axis the rows stand along is `x`, the values' is `y`: a `horizontal` chart lies on its side.) */
-function layOut({ values, names, places, turns }: Rows, { mark, stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
+function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
   // What stands on what: a value on zero, or in a pile on the ones before it, up or down.
   const piles = names.map(() => [0, 0])
   const spans = values.map((list) =>
@@ -807,8 +817,9 @@ function layOut({ values, names, places, turns }: Rows, { mark, stacked, horizon
   const flat = lo === hi || mark === 'area' || mark === 'bar'
   if (flat || lo < hi / 2) lo = Math.min(lo, 0)
   if (flat || hi > lo / 2) hi = Math.max(hi, 0)
-  lo = Math.min(lo, min ?? lo)
-  hi = Math.max(hi, max ?? hi)
+  // (An end that is no number, 0 / 0, is none.)
+  if (real(min) < lo) lo = real(min)
+  if (real(max) > hi) hi = real(max)
   if (!(hi > lo)) hi = lo + 1
   const counts = !options?.style && values.every((list) => list.every((v) => v !== v || Number.isInteger(v)))
   const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor((horizontal ? width * 0.7 : height - ROOM.names) / 48), 1, 4), counts)
@@ -852,10 +863,10 @@ function layOut({ values, names, places, turns }: Rows, { mark, stacked, horizon
   const born: Tracks = { x: xs }
   const grows = Math.sign(y(1) - y(0))
   spans.forEach((list, s) => {
-    goal[`base${s}`] = list.map(([base]) => y(base))
+    goal[`base ${keys[s]}`] = list.map(([base]) => y(base))
     // (A value that is there is a px tall at least: only zero is nothing.)
-    goal[`top${s}`] = list.map(([base, tip]) => (mark === 'bar' && tip !== base && Math.abs(y(tip) - y(base)) < 1 ? y(base) + grows * Math.sign(tip - base) : y(tip)))
-    born[`base${s}`] = born[`top${s}`] = list.map(([base]) => (base === base ? y(0) : NaN))
+    goal[`top ${keys[s]}`] = list.map(([base, tip]) => (mark === 'bar' && tip !== base && Math.abs(y(tip) - y(base)) < 1 ? y(base) + grows * Math.sign(tip - base) : y(tip)))
+    born[`base ${keys[s]}`] = born[`top ${keys[s]}`] = list.map(([base]) => (base === base ? y(0) : NaN))
   })
   /** In a pile only the outermost has round corners, and the others leave a gap over them. */
   const outer = values.map((list, s) => list.map((v, i) => !stacked || !values.slice(s + 1).some((other) => other[i] && other[i] > 0 === v > 0)))
@@ -916,6 +927,7 @@ export function GlassChart<Row extends object>({
   const lines = mark === 'line' || mark === 'area'
   const horizontal = lying && !lines
 
+  const keys = useSame(series.map(({ key }) => key as string))
   const values = useSame(useMemo(() => series.map(({ key }) => data.map((row) => real(row[key]))), [data, series]))
   // (A Date is a moment, and which day that is depends on where one is: the server and the first render say it in UTC.)
   const here = !!place
@@ -939,8 +951,8 @@ export function GlassChart<Row extends object>({
   const stops = useMemo(() => names.flatMap((_, i) => (values.some((list) => list[i] === list[i]) ? i : [])), [names, values])
   const some = stops.length > 0
   const layout = useMemo(
-    () => (place && some ? layOut({ values, names, places, turns }, { mark, stacked, horizontal, height, min, max }, place, numbers, locale) : null),
-    [values, names, places, turns, mark, stacked, horizontal, height, min, max, place, numbers, locale, some],
+    () => (place && some ? layOut({ keys, values, names, places, turns }, { mark, stacked, horizontal, height, min, max }, place, numbers, locale) : null),
+    [keys, values, names, places, turns, mark, stacked, horizontal, height, min, max, place, numbers, locale, some],
   )
   const inks = series.map(inkOf)
   const dash = (i: number) => (lines && !stacked && series.length > 1 ? DASHES[i % DASHES.length] : undefined)
@@ -953,8 +965,8 @@ export function GlassChart<Row extends object>({
     if (!layout) return
     svg.current?.querySelectorAll('[data-mark]').forEach((path) => {
       const [kind, s] = (path as SVGElement).dataset.mark?.split(' ') ?? []
-      const tops = now[`top${s}`] ?? []
-      const bases = now[`base${s}`] ?? []
+      const tops = now[`top ${keys[+s]}`] ?? []
+      const bases = now[`base ${keys[+s]}`] ?? []
       const { thick, gap, group, outer } = layout
       const bars = () =>
         tops.map((tip, i) => {
@@ -1004,7 +1016,7 @@ export function GlassChart<Row extends object>({
     if (horizontal) return { x: (left + right) / 2, y: at }
     const middle = (top - LENS.over + bottom + LENS.under) / 2
     if (!lines) return { x: at, y: middle }
-    const dots = values.map((list, s) => (stacked || (read !== null && list[read] === list[read]) ? heightAt(shown.current.x ?? [], shown.current[`top${s}`] ?? [], at, curve) : NaN))
+    const dots = values.map((list, s) => (stacked || (read !== null && list[read] === list[read]) ? heightAt(shown.current.x ?? [], shown.current[`top ${keys[s]}`] ?? [], at, curve) : NaN))
     return { x: at, y: single ? dots[0] : middle, dots }
   }
   const cells = useSame(
@@ -1022,7 +1034,7 @@ export function GlassChart<Row extends object>({
   const roomy = useMemo(() => {
     const longest = (texts: string[]) => texts.reduce((most, text) => (text.length > most.length ? text : most), '')
     // (The names are 12 px, the numbers 13 and heavier.)
-    return place ? { name: widthOf(longest(long), place.font), value: Math.ceil(widthOf(longest(cells.flat()), place.font) * 1.16) } : { name: 0, value: 0 }
+    return place ? { name: widthOf(longest(long), place.font, false), value: Math.ceil(widthOf(longest(cells.flat()), place.font) * 1.16) } : { name: 0, value: 0 }
   }, [long, cells, place])
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
@@ -1203,7 +1215,7 @@ export function GlassDonutChart({
   const said = middle(now === null ? total : sizes[now])
   const follow = useRef<(() => void) | null>(null)
   const names = useSame(data.map((slice) => slice.label))
-  const cells = useSame(data.map(({ value }, i) => [`${say(value)} (${parts(share(i))})`]))
+  const cells = useSame(data.map(({ value }, i) => [`${say(real(value) || 0)} (${parts(share(i))})`]))
   const caption = label ?? (labelledBy ? undefined : totalLabel)
   const wide = outer - inner + 36
 
@@ -1256,12 +1268,14 @@ export function GlassDonutChart({
             <li
               key={i}
               className={`flex h-8 items-center rounded-[10px] px-2 transition-[background-color] duration-150 ${now === i ? 'bg-current/8' : ''}`}
-              onPointerEnter={() => stops.includes(i) && reading.set(i)}
+              // (A finger reads with a tap: one that scrolls the page is taken away before it comes up.)
+              onPointerEnter={(event) => event.pointerType !== 'touch' && stops.includes(i) && reading.set(i)}
+              onPointerUp={(event) => event.pointerType === 'touch' && stops.includes(i) && reading.set(i)}
               onPointerLeave={(event) => event.pointerType !== 'touch' && reading.set(null)}
             >
               <Sample ink={inkOf(slice, i)} line={false} />
               <span className="min-w-0 truncate">{slice.label}</span>
-              <span className="ms-auto ps-3 font-semibold tabular-nums">{say(slice.value)}</span>
+              <span className="ms-auto ps-3 font-semibold tabular-nums">{say(real(slice.value) || 0)}</span>
               <span className="min-w-12 shrink-0 text-end text-current/70 tabular-nums">{parts(share(i))}</span>
             </li>
           ))}
@@ -1282,8 +1296,8 @@ export function GlassDonutChart({
 export function GlassSparkline({ data, tone, color, area = false, dot = true, min, max, className = '', 'aria-label': label, ...rest }: GlassSparklineProps) {
   const ys = data.map(real)
   const told = ys.filter((v) => v === v)
-  const lo = told.reduce((a, b) => Math.min(a, b), min ?? Infinity)
-  const hi = told.reduce((a, b) => Math.max(a, b), max ?? -Infinity)
+  const lo = [real(min), ...told].reduce((a, b) => (b < a ? b : a), Infinity)
+  const hi = [real(max), ...told].reduce((a, b) => (b > a ? b : a), -Infinity)
   // (All alike, or only one: a line through the middle.)
   const at = (v: number) => (hi > lo ? 100 - ((v - lo) / (hi - lo)) * 100 : 50)
   const xs = ys.map((_, i) => (ys.length > 1 ? (i / (ys.length - 1)) * 100 : 50))

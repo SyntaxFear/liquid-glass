@@ -271,7 +271,12 @@ function Word({ children, onOpenChange, ...options }: GlassMenubarMenuProps) {
 export function GlassMenubarTrigger({ children, className = '', ...rest }: GlassMenubarTriggerProps) {
   const { size, folded } = useBar()
   const popup = useContext(GlassPopupContext)
-  if (folded) return <GlassMenuSubTrigger disabled={rest.disabled}>{children}</GlassMenuSubTrigger>
+  if (folded)
+    return (
+      <GlassMenuSubTrigger disabled={rest.disabled} aria-label={rest['aria-label']}>
+        {children}
+      </GlassMenuSubTrigger>
+    )
   return (
     <MenuTrigger
       className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color] duration-150 hover:bg-current/6 data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:opacity-40 data-[open]:bg-current/10 [&_svg]:shrink-0 ${sizes[size].word} ${FOCUS_INSIDE} ${className}`}

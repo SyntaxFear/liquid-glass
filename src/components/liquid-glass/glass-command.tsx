@@ -429,8 +429,10 @@ function Inside({
             autoCorrect="off"
             enterKeyHint="go"
             onKeyDown={(event) => {
-              // The caret never leaves the field: with nothing to run, Enter is the press on Retry.
-              if (event.key === 'Enter' && status === 'error' && control.getValue() === null) reload()
+              // With nothing to run, Enter does not send a form around the palette; and it is the press on Retry, since the caret never leaves the field.
+              if (event.key !== 'Enter' || control.getValue() !== null || event.nativeEvent.isComposing) return
+              event.preventDefault()
+              if (status === 'error') reload()
             }}
             className={`h-full min-w-0 flex-1 bg-transparent pe-5 text-[17px] font-medium outline-none placeholder:font-normal placeholder:text-current/50 ${pages.length ? 'ps-3' : 'ps-12'}`}
           />
@@ -545,10 +547,10 @@ function Falling({ shortcut, onClose }: { shortcut: string | null; onClose: () =
 export function GlassCommandDialog({ children, shortcut = 'mod+k', open, defaultOpen = false, onOpenChange, dim = PANE_GLASS.dim, className = '', onAction, ...palette }: GlassCommandDialogProps) {
   const { items = NONE, label = 'Commands', defaultPages = NONE } = palette
   const [shown, setShown] = useValue(open, defaultOpen, onOpenChange)
-  // Each time it opens it begins afresh, on the page it is opened on.
+  // Each time it opens it begins afresh, on the page it is opened on. (Shut, it is on the first one again: `open` may come from you next time.)
   const [visit, setVisit] = useState({ at: 0, pages: defaultPages })
   const change = (next: boolean, pages = defaultPages) => {
-    if (next) setVisit({ at: visit.at + 1, pages })
+    setVisit({ at: visit.at + Number(next), pages })
     setShown(next)
   }
   useShortcut(shortcut, () => change(true))
