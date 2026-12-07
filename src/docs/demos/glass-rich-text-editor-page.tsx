@@ -26,7 +26,7 @@ export default function Demo() {
   return (
     <>
       {/* A page, with glass over it. */}
-      <div className={`h-[28rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-[28rem] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <GlassRichTextEditor variant="plain" size="lg" aria-label="Report" defaultValue={report} placeholder="Start with what you found out" />
       </div>
       <GlassScrollBar />
