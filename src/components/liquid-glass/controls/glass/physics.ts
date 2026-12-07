@@ -68,6 +68,8 @@ export type LensState = {
   frostCenter?: string
   frostEdge?: string
   visible?: boolean
+  /** Round glass (`hx` = `hy` = `radius`) with a hole of this radius in it: a tube bent into a ring. Default 0: none. */
+  hole?: number
 }
 
 export type GlassOptics = {
