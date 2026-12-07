@@ -327,7 +327,8 @@ export function GlassKanban<T extends GlassKanbanCard = GlassKanbanCard>({
       announce={announce}
       empty=""
       className="h-full"
-      listClassName={`${SNAPS} ${/(^|\s)!?gap-/.test(listClassName) ? '' : 'gap-3'} ${listClassName}`}
+      // (Its scroll bar lies under the columns and not on their feet.)
+      listClassName={`${SNAPS} ${/(^|\s)!?gap-/.test(listClassName) ? '' : 'gap-3'} ${/(^|\s)!?(p|py|pb)-/.test(listClassName) ? '' : 'pb-4'} ${listClassName}`}
       itemClassName={COLUMN}
       renderItem={(column, index) => (
         <KanbanColumn<T>
