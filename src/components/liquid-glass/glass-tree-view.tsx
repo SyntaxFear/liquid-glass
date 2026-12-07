@@ -45,6 +45,7 @@ import { CheckboxPlain } from './controls/Checkbox'
 import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
+import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
@@ -441,6 +442,9 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
 
 // ── The whole ───────────────────────────────────────────────────────────────
 
+/** What the rows lie on. */
+const paneOf = (sheet: HTMLElement) => sheet.parentElement!.parentElement!
+
 export function GlassTreeView<Multiple extends boolean = false>({
   items: given,
   multiple,
@@ -496,7 +500,8 @@ export function GlassTreeView<Multiple extends boolean = false>({
 
   // ── Moving ──
   // Where every row stood before the items changed, and what to do once they have: rows slide from there, the focus stays on the one that moved, and it is said.
-  const stood = useRef<{ rows: Map<string, { x: number; y: number }>; moved: string; focus: boolean; said: string } | null>(null)
+  const stood = useRef<{ rows: Map<string, { x: number; y: number }>; moved: string; tall: number; focus: boolean; said: string } | null>(null)
+  const room = useRef<Animation>(null)
   useLayoutEffect(() => {
     const was = stood.current
     const page = sheet.current
@@ -511,6 +516,13 @@ export function GlassTreeView<Multiple extends boolean = false>({
       const y = old && old.y - (row.getBoundingClientRect().top - top)
       if (old && (old.x || Math.abs(y!) > 0.5)) row.animate([{ translate: `${old.x}px ${y}px` }, { translate: '0 0' }], SLIDE)
     }
+    // Into a folder that was shut, or out of one: a row less in sight, or one more, and the pane's edge goes along. (By a margin
+    // under the rows and not by its height, since that folder may be opening at the same time.)
+    room.current?.cancel()
+    const less = was.tall - paneOf(page).offsetHeight
+    if (Math.abs(less) < 1) return
+    room.current = page.animate({ marginBottom: [`${less}px`, '0px'] }, SLIDE)
+    followGlass(document.body)
   }, [given])
 
   const move = (moved: string, to: GlassTreePlace, from: DOMRect | null) => {
@@ -522,7 +534,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
     const { left, top } = page.getBoundingClientRect()
     const rows = new Map(rowsIn(page).map((row) => [itemOf(row).dataset.value as string, { x: 0, y: row.getBoundingClientRect().top - top }]))
     if (from) rows.set(moved, { x: from.left - left, y: from.top - top })
-    const mine = { rows, moved, focus: page.contains(document.activeElement), said: moveLabel(spot.item.label, { parent: folder?.label ?? null, position: to.index + 1, total }) }
+    const mine = { rows, moved, tall: paneOf(page).offsetHeight, focus: page.contains(document.activeElement), said: moveLabel(spot.item.label, { parent: folder?.label ?? null, position: to.index + 1, total }) }
     stood.current = mine
     onMove?.(moved, to)
     // (Your code may refuse the move, or ask a server first: then nothing slides later on, when the items change for another reason.)

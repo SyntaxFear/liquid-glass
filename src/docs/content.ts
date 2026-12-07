@@ -3528,8 +3528,8 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       {
         type: 'p',
         text: t(
-          '`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. One that is `red`, or `removes`, takes the row along: it goes off to the side and its place folds, and then `onSelect` runs. Take it out of your list there; a row that is still in it (you ask first, or the server said no) comes back.',
-          '`swipeActions` parmakla çekince yumuşak butonlar olarak açığa çıkar; herkes için aynıları üç noktanın ardındadır. İlki, sonuna kadar çekilince çalışandır. `red` olan ya da `removes` alan, satırı da götürür: satır yana kayar, yeri katlanır ve sonra `onSelect` çalışır. Onu orada listenden çıkar; hâlâ listedeyse (önce soruyorsan ya da sunucu olmaz dediyse) geri gelir.',
+          '`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. One that is `red`, or `removes`, takes the row along: under a finger it goes off to the side, its place folds, also from the menu, and then `onSelect` runs. Take it out of your list there; a row that is still in it (you ask first, or the server said no) comes back.',
+          '`swipeActions` parmakla çekince yumuşak butonlar olarak açığa çıkar; herkes için aynıları üç noktanın ardındadır. İlki, sonuna kadar çekilince çalışandır. `red` olan ya da `removes` alan, satırı da götürür: parmakla çekilen satır yana kayar, yeri katlanır (menüden seçince de), sonra `onSelect` çalışır. Onu orada listenden çıkar; hâlâ listedeyse (önce soruyorsan ya da sunucu olmaz dediyse) geri gelir.',
         ),
       },
       {
