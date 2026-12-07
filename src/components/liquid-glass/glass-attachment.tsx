@@ -40,7 +40,7 @@ import { GlassProgressCircle } from './glass-progress-circle'
 import { useRoving } from './glass-roving'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
-import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
+import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
 
 export type GlassAttachmentSize = 'sm' | 'md' | 'lg'
 
@@ -123,16 +123,6 @@ const ON_PAGE_PRESSED = 'transition-[background-color,scale,filter]! hover:brigh
 const FULL = 350
 
 const Group = createContext<{ size: GlassAttachmentSize; lightbox: boolean; tips: ReturnType<typeof createTooltipController> } | null>(null)
-
-/** The name of a tile, which has no room for it, and all of one that a row has cut: one tooltip for a group. Its pane is in the page once one of them was reached. */
-function Tip({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
-  const [words, setWords] = useState<unknown>()
-  return (
-    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
-      {words ? <GlassTooltipContent className="wrap-anywhere">{words as string}</GlassTooltipContent> : null}
-    </GlassTooltip>
-  )
-}
 
 /** The ring over it while it is on its way, and for a moment after. */
 function Ring({ uploading, progress, label, round }: { uploading: boolean; progress?: number; label: string; round: string }) {
@@ -308,7 +298,7 @@ export function GlassAttachment({
           <Glyph name="close" strokeWidth={2.75} className="size-2.5!" />
         </button>
       )}
-      {!group && <Tip controller={tips} />}
+      {!group && <GlassTooltipShared controller={tips} />}
     </>
   )
   return <div {...frame}>{inside}</div>
@@ -357,7 +347,7 @@ export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', l
   const all = (
     <>
       {laid}
-      <Tip controller={tips} />
+      <GlassTooltipShared controller={tips} />
     </>
   )
   return around || !lightbox ? all : <GlassLightbox>{all}</GlassLightbox>
