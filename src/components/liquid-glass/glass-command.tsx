@@ -48,7 +48,7 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, useValue } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useGoes, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -573,11 +573,12 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
     return () => offs.forEach((off) => off())
   }, [items])
 
+  const goes = useGoes()
   const optics = usePaneGlass()
   const opener = useOpener()
   const width = /(^|\s)!?w-/.test(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
   return (
-    <Dialog open={shown} onOpenChange={(next) => change(next)}>
+    <Dialog open={shown && !goes} onOpenChange={heedless((next: boolean) => change(next))}>
       {children}
       {dim > 0 && (
         <DialogBackdrop
@@ -593,6 +594,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
         initialFocus="[role=combobox]"
         finalFocus={opener.finalFocus}
         onFocus={opener.seen}
+        onClickCapture={heedlessClick}
         render={
           <GlassCard
             {...PANE}

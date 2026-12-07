@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, inFullYear, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
+import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useGoesAlong, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -251,14 +251,14 @@ export function GlassDatePicker({
   'aria-label': label,
   'aria-labelledby': labelledBy,
   onKeyDown,
-  ...options
+  ...own
 }: GlassDatePickerProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
   const popup = useGlassPopup({ surface, tempo })
   const [field] = useState(createDateInputController)
-  const [picker] = useState(createDatePickerController)
+  const { controller: picker, ...options } = useGoesAlong(own, createDatePickerController)
   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
   // The time a day gets: the one it has, or the last it had, or the first one said here before there was a day.
   const [clock, setClock] = useState(defaultTime)
