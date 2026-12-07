@@ -35,6 +35,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
+import { LABEL } from './glass-parts'
 import type { GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -59,6 +60,8 @@ export type GlassSelectProps = {
   empty?: ReactNode
   disabled?: boolean
   name?: string
+  /** The form around it is not sent until something is chosen; it says so. Default false. */
+  required?: boolean
   /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
   tempo?: GlassTempo
   /** Which glass the control is made of: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
@@ -100,7 +103,7 @@ export function rowInSight(list: HTMLElement | null) {
   }
 }
 
-export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, name, tempo, surface, className = '' }: GlassSelectProps) {
+export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, name, required, tempo, surface, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo, surface })
   const controlled = value !== undefined ? { value } : {}
   const initial = defaultValue !== undefined ? { defaultValue } : {}
@@ -170,9 +173,10 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       placeholder={placeholder}
       disabled={disabled}
       name={name}
+      required={required}
     >
       <div className={`flex w-64 flex-col gap-2 ${className}`}>
-        <SelectLabel className="text-sm font-medium text-neutral-900 dark:text-white">{label}</SelectLabel>
+        <SelectLabel className={`${LABEL} ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'}`}>{label}</SelectLabel>
         <SelectTrigger
           data-glass-host=""
           className="flex h-12 w-full cursor-pointer items-center justify-between rounded-full border border-black/10 bg-white/60 pr-4 pl-5 text-[15px] font-medium text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"

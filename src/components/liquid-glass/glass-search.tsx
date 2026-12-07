@@ -595,7 +595,7 @@ export function GlassSearch({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                className="relative h-full w-full bg-transparent font-medium outline-none placeholder:text-transparent"
+                className="relative h-full w-full bg-transparent font-medium outline-none placeholder:text-transparent autofill:[transition:background-color_999999s_step-end,color_999999s_step-end] autofill:caret-(--glass-ink) autofill:[-webkit-text-fill-color:var(--glass-ink)]"
               />
               {/* The placeholder, drawn here: still while it fits, flowing without end (two copies, sliding by one) while it does not. */}
               {placeholder && (

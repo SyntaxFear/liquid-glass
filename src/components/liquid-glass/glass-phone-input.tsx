@@ -285,12 +285,12 @@ export function GlassPhoneInput({
         <GlassInputGroup size={size} disabled={disabled} shake={shake} className={className}>
           {/* (A Field of its own: the one around it is about the number.) */}
           <Field disabled={off} render={<span data-slot="input-group-button" className="contents" />}>
-            <SelectTrigger aria-label={`${countryLabel}: ${all.find((option) => option.value === code)?.label ?? ''} +${dial}`} disabled={off} render={<GlassInputGroupButton className="gap-1! px-2.5" />}>
+            <SelectTrigger aria-label={`${countryLabel}: ${all.find((option) => option.value === code)?.label ?? ''} +${dial}`} disabled={off || readOnly} render={<GlassInputGroupButton className="gap-1! px-2.5" />}>
               <span dir="ltr" className={`inline-flex items-center gap-1 ${icon}`}>
                 {abroad ? <Globe /> : <Flag code={code} />}
                 <span className="text-[13px] tabular-nums">+{abroad ? '' : dial}</span>
               </span>
-              <Glyph name="chevron-down" className={`${size === 'sm' ? 'size-3.5!' : 'size-4!'} opacity-60`} />
+              <Glyph name="chevron-down" className="size-4! opacity-60" />
             </SelectTrigger>
           </Field>
           <GlassInputGroupInput

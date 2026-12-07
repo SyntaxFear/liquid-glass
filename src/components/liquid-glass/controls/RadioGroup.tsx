@@ -8,14 +8,14 @@ import { Radio, RadioGroup as RadioGroupControl } from '@ui-sdk/react/radio'
 import { useId, useRef } from 'react'
 
 import { useGlassCap } from './Checkbox'
-import { INK, LABEL, QUIET } from '../glass-parts'
+import { INK, LABEL, QUIET, useInputShake } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
 export type RadioOption = { value: string; label: string; description?: string; disabled?: boolean }
 
 export type RadioGroupProps = {
   options?: RadioOption[]
-  /** The value of the chosen option. Default: the first option's. */
+  /** The value of the chosen option. Default: the first option's; one that no option has (`""`) chooses none. */
   value?: string
   onChange?: (value: string) => void
   /** Names the group, over the options. An empty string leaves it out: name it with `ariaLabel` then. `null`: the GlassField around it names it. */
@@ -29,6 +29,8 @@ export type RadioGroupProps = {
   disabled?: boolean
   /** Submits the chosen value with the form around it under this name. */
   name?: string
+  /** The form around it is not sent until an option is chosen (begin with `value=""`); it says so and shakes. Default false. */
+  required?: boolean
   /** Lens swell while pressed. */
   swell?: number
 }
@@ -83,12 +85,12 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
         onPointerUp={() => (pressedRef.current = false)}
         onPointerLeave={() => (pressedRef.current = false)}
         onPointerCancel={() => (pressedRef.current = false)}
-        className={`relative shrink-0 cursor-pointer rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${focusRing}`}
+        className={`peer/box relative shrink-0 cursor-pointer rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${focusRing}`}
         style={{ width: well, height: well }}
       >
         {canvas}
       </Radio>
-      <label htmlFor={id} className={`relative flex flex-col justify-center select-none ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40'}`} style={{ minHeight: well }}>
+      <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: well }}>
         <span className={`text-[13px] leading-5 font-medium ${INK}`}>{option.label}</span>
         {option.description && (
           <span id={`${id}-description`} className={`text-xs ${QUIET}`}>
@@ -112,19 +114,25 @@ export function RadioGroup({
   size = 'md',
   disabled = false,
   name,
+  required,
   swell = 1.18,
 }: RadioGroupProps) {
-  const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange)
+  const root = useRef<HTMLDivElement>(null)
+  const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange, root)
+  useInputShake(root, true)
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   const Frame = label === null ? 'div' : Field
   return (
     <Frame data-theme={theme} className="flex flex-col gap-3">
-      {label && <FieldLabel className={LABEL}>{label}</FieldLabel>}
+      {label && <FieldLabel className={`${LABEL} ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
       <RadioGroupControl
-        value={selected}
+        ref={root}
+        // (With none chosen, Tab still finds the first.)
+        value={options.some((option) => option.value === selected) ? selected : null}
         onValueChange={(next) => next !== null && setSelected(next)}
         disabled={disabled}
         name={name}
+        required={required}
         aria-label={label ? undefined : ariaLabel}
         className={`flex ${direction === 'horizontal' ? 'flex-row flex-wrap gap-x-6 gap-y-3.5' : 'flex-col items-start gap-3.5'}`}
       >

@@ -27,7 +27,7 @@ import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNo
 import { tellForm } from './controls/shared'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { INK, QUIET, SPRING, useValue, type GlassTone } from './glass-parts'
+import { INK, QUIET, SPRING, useInputShake, useValue, type GlassTone } from './glass-parts'
 
 export type GlassRatingSize = 'sm' | 'md' | 'lg'
 
@@ -130,6 +130,7 @@ export function GlassRating({
   const row = useRef<HTMLDivElement>(null)
   const running = useRef<Animation[]>([])
   const locale = usePageLocale()
+  useInputShake(row, !readOnly)
   const s = SIZE[size]
   const gap = readOnly ? s.read : s.press
   const wide = s.star + gap
