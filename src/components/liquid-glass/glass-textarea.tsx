@@ -36,6 +36,7 @@ import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createInputController } from '@ui-sdk/react/input'
 
@@ -117,10 +118,11 @@ export function GlassTextarea({
           <Textarea
             autoResize
             rows={rows}
-            className={`block w-full min-w-0 resize-none bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
+            className={`block w-full min-w-0 resize-none ${NO_BARS} bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
             style={{ minHeight: `${rows}lh`, maxHeight: `${Math.max(rows, maxRows)}lh` }}
             {...rest}
           />
+          <GlassScrollBar />
         </div>
       </div>
     </InputGroup>

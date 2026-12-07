@@ -38,6 +38,7 @@ import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog
 import { useGrow } from './glass-grow'
 import { POP, isKept, keep, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassTourSide = 'top' | 'right' | 'bottom' | 'left'
 
@@ -528,7 +529,7 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skip
       >
         <div ref={inside} className="flex flex-col gap-4 px-[22px] pt-[23px] pb-3.5 wrap-break-word">
           {/* (More words than the screen is tall scroll, and the buttons stay.) */}
-          <div ref={words} className="-mx-1 flex max-h-[calc(100dvh-13rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-1 [&>*]:shrink-0">
+          <div ref={words} className={`-mx-1 flex max-h-[calc(100dvh-13rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-1 [&>*]:shrink-0 ${NO_BARS}`}>
             <DialogTitle className="text-[17px] leading-[22px] font-semibold text-pretty">{step.title}</DialogTitle>
             {step.content && (
               <DialogDescription render={<div />} className="text-[15px] leading-5 text-pretty opacity-70">
@@ -536,6 +537,7 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skip
               </DialogDescription>
             )}
           </div>
+          <GlassScrollBar />
           <div className="-mx-2 flex flex-wrap items-center gap-2">
             {!last && (
               <GlassSoftButton size="xl" variant="bare" onClick={onClose} className="px-2!">

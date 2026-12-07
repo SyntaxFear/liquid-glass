@@ -3,6 +3,7 @@ import { Image01Icon, Link01Icon, Redo03Icon, TextAlignCenterIcon, TextAlignLeft
 import { useState } from 'react'
 
 import { GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarSelect, GlassToolbarToggle, GlassToolbarToggleGroup } from '@/components/liquid-glass/glass-toolbar'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const styles = [
   { value: 'title', label: 'Title' },
@@ -46,12 +47,13 @@ export default function Demo() {
   // A page, whose lines go by under the bar
   return (
     <div className="relative h-72 w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div tabIndex={0} role="region" aria-label="Note" className="h-full space-y-4 overflow-y-auto px-6 pt-6 pb-24 text-[15px] leading-6 text-pretty outline-none">
+      <div tabIndex={0} role="region" aria-label="Note" className={`h-full space-y-4 overflow-y-auto px-6 pt-6 pb-24 text-[15px] leading-6 text-pretty outline-none ${NO_BARS}`}>
         <p className={`${SIZE[look.style]} ${ALIGN[look.align]} ${look.bold ? 'font-semibold' : ''} ${look.italic ? 'italic' : ''} ${look.underline ? 'underline underline-offset-4' : ''}`}>{lines[0]}</p>
         {lines.slice(1).map((line) => (
           <p key={line}>{line}</p>
         ))}
       </div>
+      <GlassScrollBar />
       <GlassToolbar aria-label="Text" slack={{ y: 64 }} className="absolute inset-x-4 bottom-4 w-auto justify-items-center">
         <GlassToolbarGroup label="History">
           <GlassToolbarButton label="Undo" icon={<HugeiconsIcon icon={Undo03Icon} />} shortcut="mod+z" disabled={!past.length} onSelect={undo} />

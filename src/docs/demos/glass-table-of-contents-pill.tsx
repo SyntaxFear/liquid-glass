@@ -1,4 +1,5 @@
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const STEPS = [
   { title: 'The dough', text: 'Flour, water, salt and a spoon of yoghurt. Knead it for ten minutes, until it stops arguing, and leave it under a cloth for an hour.', tone: 'bg-amber-200 dark:bg-amber-900' },
@@ -14,17 +15,20 @@ const STEPS = [
 export default function Demo() {
   // A page, with the pill over its text
   return (
-    <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
-      <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
-      <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
-        {STEPS.map(({ title, text, tone }) => (
-          <section key={title} className="mb-8">
-            <h2 className="scroll-mt-20 text-xl leading-7 font-semibold text-neutral-900 dark:text-white">{title}</h2>
-            <div aria-hidden className={`mt-3 h-28 rounded-2xl ${tone}`} />
-            <p className="mt-3">{text}</p>
-          </section>
-        ))}
-      </article>
-    </div>
+    <>
+      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
+        <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+          {STEPS.map(({ title, text, tone }) => (
+            <section key={title} className="mb-8">
+              <h2 className="scroll-mt-20 text-xl leading-7 font-semibold text-neutral-900 dark:text-white">{title}</h2>
+              <div aria-hidden className={`mt-3 h-28 rounded-2xl ${tone}`} />
+              <p className="mt-3">{text}</p>
+            </section>
+          ))}
+        </article>
+      </div>
+      <GlassScrollBar />
+    </>
   )
 }
