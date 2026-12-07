@@ -659,6 +659,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-compare-slider.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'navbar',
+    title: 'GlassNavbar',
+    description: 'Lead: the bar at the top of a site, its name, links and actions in one floating pill of glass that the page scrolls under; it shrinks and frosts more once scrolled, the current link lies under a lens that travels, and without room the links are in a sheet (GlassSheet included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-navbar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'sidebar',
+    title: 'GlassSidebar',
+    description: 'Dock: the navigation of an app down its side, in groups that fold, with counts and sub-links; it folds to 64 px of icons with their names in tooltips (⌘B, a rail to press or drag), remembers it, and is a sheet on a phone (GlassSheet and GlassTooltip included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-sidebar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'navigation-menu',
+    title: 'GlassNavigationMenu',
+    description: 'Explore: the links of a site with panels behind some of them; one surface of glass slides from panel to panel and takes the size of each, links with an icon and a line of text, a featured card; alone a bar of its own, or in a GlassNavbar (included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-navigation-menu.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -1586,6 +1607,376 @@ const [tab, setTab] = useState('home')
           t('Tabs pattern: one tab stop, the arrow keys, Home and End move the selection, and each tab names its panel.', 'Tabs kalıbı: tek sekme durağı; ok tuşları, Home ve End seçimi taşır; her sekme panelini adlandırır.'),
           t('Every tab has a visible word; its icon is hidden from screen readers.', 'Her sekmenin görünen bir sözcüğü var; ikonu ekran okuyuculardan gizlidir.'),
           t('With reduced motion, or without WebGL2, the selection simply jumps.', 'Hareketi azalt açıksa ya da WebGL2 yoksa seçim doğrudan yer değiştirir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'navbar',
+    group: 'components',
+    title: t('Navbar', 'Navbar'),
+    name: 'GlassNavbar',
+    description: t(
+      'The bar at the top of a site: its name, its links and what one comes to do, in one floating pill of glass that the page goes by under. Scrolled, it gives back 8 px and frosts more.',
+      'Bir sitenin tepesindeki çubuk: adı, bağlantıları ve yapılmaya gelinen şey, sayfanın altından geçtiği, yüzen tek bir cam hapta. Sayfa kayınca 8 px geri verir ve daha çok buzlanır.',
+    ),
+    verb: t('Lead', 'Öncülük et'),
+    signature: t('One pill for the whole site: the page goes by under it, and the current link lies under a lens that travels to the next.', 'Bütün site için tek bir hap: sayfa altından geçer, geçerli bağlantı da bir sonrakine yol alan bir merceğin altındadır.'),
+    hero: 'glass-navbar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A site with a handful of sections: a product, a shop, a magazine.', 'Birkaç bölümü olan bir site: bir ürün, bir mağaza, bir dergi.'),
+          t('A long page whose way elsewhere has to stay at hand.', 'Başka yere giden yolun hep elde kalması gereken uzun bir sayfa.'),
+        ],
+        avoid: [
+          t('An app one works in all day, with many places to go: use Sidebar.', 'İçinde bütün gün çalışılan, gidilecek çok yeri olan bir uygulama: Sidebar kullan.'),
+          t('The three to five sections of an app on a phone: use Tab Bar.', 'Telefondaki bir uygulamanın üç beş bölümü: Tab Bar kullan.'),
+          t('Views of one thing on one page: use Tabs.', 'Tek bir sayfada tek bir şeyin görünümleri: Tabs kullan.'),
+        ],
+      },
+      { type: 'install', item: 'navbar' },
+      {
+        type: 'note',
+        text: t(
+          'The sheet that holds the links on a phone is UI SDK\'s Drawer, so Navbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Telefonda bağlantıları tutan panel UI SDK\'nın Drawer\'ıdır; bu yüzden Navbar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'layout.tsx',
+        code: `import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+
+<html className="scroll-pt-20">
+  …
+  <GlassNavbar>
+    <GlassNavbarBrand href="/"><Logo /> Wayfare</GlassNavbarBrand>
+    <GlassNavbarLinks>
+      {sections.map(({ href, name }) => (
+        <GlassNavbarLink key={href} asChild current={path === href}>
+          <Link href={href}>{name}</Link>
+        </GlassNavbarLink>
+      ))}
+    </GlassNavbarLinks>
+    <GlassNavbarActions>
+      <GlassNavbarAction variant="solid" asChild><Link href="/book">Book</Link></GlassNavbarAction>
+    </GlassNavbarActions>
+  </GlassNavbar>
+  <main id="main">…</main>
+</html>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs\' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links.',
+          'Onu sayfanın başına koy. Orada kendi yerini alır, sayfa geçerken pencerenin tepesinden 12 px uzakta kalır ve sayfa kayınca 250 ms içinde 56\'dan 48 px\'e iner; içindekiler yol boyunca onunla eş merkezli kalır, sayfada hiçbir şey oynamaz. Geçerli bağlantı Tabs\'ın vurgusunun altındadır: başka bir bağlantıya bir mercek olarak yol alır. Basılı tutulursa bağlantılar boyunca sürüklenebilir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.',
+          'Üstündekiler yumuşak dolgulardır, çünkü cam camın üstüne konmaz: `GlassNavbarAction`, bir GlassAvatar. Sayfadaki `scroll-pt-20`, atlanan yerin çubuğun altında kalmasını önler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-navbar-fold', title: t('No room for the links', 'Bağlantılara yer kalmayınca') },
+      {
+        type: 'p',
+        text: t(
+          'Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.',
+          '768 px\'in altında ve bağlantıların ad ile eylemlerin arasına sığmadığı her yerde, iki çizgisi çarpıya dönen bir düğmenin arkasında, tepeden gelen bir Sheet\'e geçerler. Onları bir kez yazarsın. Eylemler çubukta kalır: telefonda yeri olmayanı `max-md:hidden` ile gizle, yalnızca panelde görünecek bir bağlantıyı da `md:hidden` ile diğerlerinin yanına koy.',
+        ),
+      },
+      { type: 'demo', id: 'glass-navbar-bar', title: t('A strip that goes out of the way', 'Yoldan çekilen bir şerit') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="bar"` is a strip from side to side. With `hideOnScroll` it leaves the page to the reader on the way down and is back at the first scroll up, when Tab reaches it, and for as long as something of it is open.',
+          '`variant="bar"` boydan boya bir şerittir. `hideOnScroll` ile aşağı inerken sayfayı okura bırakır; yukarı ilk kaydırmada, Tab ona ulaşınca ve bir şeyi açık olduğu sürece geri gelir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'variant', type: "'pill' | 'bar'", default: "'pill'", description: t('A pill that floats 12 px from the edges, or a strip from side to side.', 'Kenarlardan 12 px uzakta yüzen bir hap ya da boydan boya bir şerit.') },
+          { name: 'hideOnScroll', type: 'boolean', default: 'false', description: t('It goes out of the way while the page is scrolled down, and is back on the way up.', 'Sayfa aşağı kayarken yoldan çekilir, yukarı çıkarken geri gelir.') },
+          { name: 'skipTo', type: 'string | null', default: "'#main'", description: t('Where the link past the bar goes, its first stop for Tab. `null` leaves it out.', 'Çubuğu atlayan bağlantının gittiği yer; Tab\'ın ilk durağıdır. `null` onu kaldırır.') },
+          { name: 'skipLabel', type: 'string', default: "'Skip to content'", description: t('The words of that link. Write them in the page\'s language.', 'O bağlantının sözcükleri. Sayfanın dilinde yaz.') },
+          { name: 'surface', type: "'frosted' | 'hybrid' | 'liquid'", default: "'frosted'", description: t('Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled.', 'Hangi cam, Card\'daki gibi. Buzlu olan bağlantıları her sayfanın üstünde okunur tutar; kaydırınca daha çok buzlanan da odur.') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width (66rem at most by default), its place (`fixed` over a picture, `top-14` under a banner), its layer (`z-*`, 40 by default).', 'Bütününün üzerinde: genişliği (varsayılan en çok 66rem), yeri (bir resmin üstünde `fixed`, bir banner\'ın altında `top-14`), katmanı (`z-*`, varsayılan 40).') },
+          { name: 'GlassNavbarBrand href', type: 'string', default: "'/'", description: t('Where the name goes.', 'Adın gittiği yer.') },
+          { name: 'GlassNavbarLinks aria-label', type: 'string', default: "'Main'", description: t('What a screen reader calls the links.', 'Ekran okuyucunun bağlantılara verdiği ad.') },
+          { name: 'GlassNavbarLinks menuLabel / closeLabel', type: 'string', default: "'Menu' / 'Close'", description: t('The name of the button and of its sheet, and of the cross in it.', 'Düğmenin ve panelinin adı; ve içindeki çarpınınki.') },
+          { name: 'GlassNavbarLink current', type: 'boolean', default: 'false', description: t('It is the page one is on: it lies under the highlight.', 'Bulunulan sayfa odur: vurgunun altındadır.') },
+          { name: 'GlassNavbarAction variant', type: "'quiet' | 'solid'", default: "'quiet'", description: t('A soft fill, or the one thing the site is for. An icon alone takes `px-0` and an `aria-label`.', 'Yumuşak bir dolgu ya da sitenin asıl işi. Yalnız bir ikon `px-0` ve bir `aria-label` alır.') },
+          { name: 'GlassNavbarBrand / Link / Action asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a router\'s link). Its class and its `onClick` stay.', 'Onu kendi elemanına (bir router bağlantısına) koyar. Elemanın sınıfı ve `onClick`\'i kalır.') },
+          { name: 'GlassNavbarActions …', type: 'div props', description: t('What stands at the end of the bar, on a phone too.', 'Çubuğun sonunda, telefonda da duranlar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `<header>` with a named `<nav>` and a list of links; the current one is `aria-current="page"`.', 'Adı olan bir `<nav>` ve bağlantı listesi taşıyan bir `<header>`; geçerli olan `aria-current="page"` taşır.'),
+          t('The first stop for Tab is a link past the bar, seen when it is reached; it puts the focus on the page\'s content.', 'Tab\'ın ilk durağı, ulaşılınca görünen ve çubuğu atlayan bir bağlantıdır; odağı sayfanın içeriğine koyar.'),
+          t('The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.', 'Panel bir `dialog`\'dur: odak içeri girer ve düğmeye döner; Escape, çarpı, dışarı basmak ya da bir bağlantı onu kapatır.'),
+          t('With reduced motion it changes its size at once, the highlight jumps, and out of the way it only fades. Without WebGL2 it is a plain frosted bar.', 'Hareketi azalt açıksa boyutunu hemen değiştirir, vurgu atlar ve yoldan çekilirken yalnızca solar. WebGL2 yoksa düz, buzlu bir çubuktur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sidebar',
+    group: 'components',
+    title: t('Sidebar', 'Sidebar'),
+    name: 'GlassSidebar',
+    description: t(
+      'The navigation of an app, down its side: links in groups, with counts and links under them. It folds to a strip of icons that keep their place, and on a phone it is a sheet.',
+      'Bir uygulamanın yan tarafındaki gezinme: gruplar hâlinde bağlantılar, sayıları ve altlarındaki bağlantılarla. Yerini koruyan ikonlardan bir şeride katlanır; telefonda bir paneldir.',
+    ),
+    verb: t('Dock', 'Yanaştır'),
+    signature: t('Fold it and only the names go: every icon stays where it was, and the highlight still slides to the page you choose.', 'Katla, yalnızca adlar gider: her ikon olduğu yerde kalır, vurgu da seçtiğin sayfaya kaymayı sürdürür.'),
+    hero: 'glass-sidebar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An app one works in for hours, with more places to go than a bar has room for.', 'İçinde saatlerce çalışılan, bir çubuğa sığmayacak kadar çok gidilecek yeri olan bir uygulama.'),
+          t('Places that come in groups, or have places of their own under them.', 'Gruplar hâlinde gelen ya da altında kendi yerleri olan yerler.'),
+        ],
+        avoid: [
+          t('A site with a handful of pages: use Navbar.', 'Birkaç sayfası olan bir site: Navbar kullan.'),
+          t('An app on a phone with three to five sections: use Tab Bar.', 'Telefonda, üç beş bölümü olan bir uygulama: Tab Bar kullan.'),
+          t('Files in folders in folders: use Tree View.', 'İç içe klasörlerde dosyalar: Tree View kullan.'),
+        ],
+      },
+      { type: 'install', item: 'sidebar' },
+      {
+        type: 'note',
+        text: t(
+          'The sheet on a phone, the names beside the icons and ⌘B are UI SDK\'s Drawer, Tooltip and Shortcuts, so Sidebar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Telefondaki panel, ikonların yanındaki adlar ve ⌘B, UI SDK\'nın Drawer, Tooltip ve Shortcuts\'ından gelir; bu yüzden Sidebar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'layout.tsx',
+        code: `import { GlassSidebar, GlassSidebarContent, GlassSidebarFooter, GlassSidebarGroup, GlassSidebarGroupContent, GlassSidebarGroupLabel, GlassSidebarInset, GlassSidebarMenu, GlassSidebarMenuBadge, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarRail, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+
+<GlassSidebarProvider>
+  <GlassSidebar>
+    <GlassSidebarContent>
+      <GlassSidebarGroup collapsible>
+        <GlassSidebarGroupLabel>Office</GlassSidebarGroupLabel>
+        <GlassSidebarGroupContent>
+          <GlassSidebarMenu>
+            <GlassSidebarMenuItem>
+              <GlassSidebarMenuButton asChild current={path === '/invoices'}>
+                <Link href="/invoices"><InvoiceIcon /> Invoices</Link>
+              </GlassSidebarMenuButton>
+              <GlassSidebarMenuBadge>3</GlassSidebarMenuBadge>
+            </GlassSidebarMenuItem>
+          </GlassSidebarMenu>
+        </GlassSidebarGroupContent>
+      </GlassSidebarGroup>
+    </GlassSidebarContent>
+    <GlassSidebarFooter>…</GlassSidebarFooter>
+    <GlassSidebarRail />
+  </GlassSidebar>
+  <GlassSidebarInset>
+    <GlassSidebarTrigger />
+    {children}
+  </GlassSidebarInset>
+</GlassSidebarProvider>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It goes from 256 to 64 px in 250 ms. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.',
+          '250 ms içinde 256\'dan 64 px\'e iner. Her satıra bir ikon ya da avatarla başla: ondan geriye, tam olduğu yerde, bu kalır ve işaretçi üstünde durunca adını söyler. Sayı, ikonun üstünde bir noktaya döner. Onu tetikleyici katlar; ⌘B ve kenarı boyunca uzanan, basılıp sürüklenebilen ray da öyle. Provider bunu bu tarayıcıda hatırlar; sunucudan gelen sayfada ilk çizimden önce doğrudur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The parts have the names of shadcn/ui\'s Sidebar with `Glass` before them, so an app moves over by its imports. Two things are different: the page one is on is `current` and not `isActive`, and groups and items fold by themselves with `collapsible`.',
+          'Parçalar shadcn/ui\'daki Sidebar\'ın adlarını, başlarında `Glass` ile taşır; böylece bir uygulama yalnızca import\'larıyla geçer. İki şey farklıdır: bulunulan sayfa `isActive` değil `current`\'tır ve gruplar ile öğeler `collapsible` ile kendileri katlanır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-sidebar-glass', title: t('Glass over a map', 'Bir haritanın üstünde cam') },
+      {
+        type: 'p',
+        text: t(
+          'It is plain by default, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu\'s trigger, as the name at its foot is here.',
+          'Varsayılan hâli düzdür, çünkü bütün gün okunur. `variant="glass"` kenarlardan 12 px uzakta yüzer: resmi arkasında süren bir uygulama için. Bir GlassMenu içindeki satır o menünün tetikleyicisidir; burada en alttaki ad gibi.',
+        ),
+      },
+      h('From your own code', 'Kendi kodundan'),
+      {
+        type: 'code',
+        title: 'toolbar.tsx',
+        code: `import { useGlassSidebar } from '@/components/liquid-glass/glass-sidebar'
+
+// Anywhere in the provider:
+const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar } = useGlassSidebar()`,
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassSidebarProvider open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is open: yours to keep, or what it starts with when this browser remembers nothing.', 'Açık olup olmadığı: sen yönetirsin ya da bu tarayıcı bir şey hatırlamıyorken başlangıcını verirsin.') },
+          { name: 'GlassSidebarProvider onOpenChange', type: '(open: boolean) => void', description: t('Runs when it folds and unfolds.', 'Katlanınca ve açılınca çalışır.') },
+          { name: 'GlassSidebarProvider storageKey', type: 'string | null', default: "'glass-sidebar'", description: t('The name it is remembered under in this browser. `null` remembers nothing.', 'Bu tarayıcıda hangi adla hatırlandığı. `null` hiçbir şey hatırlamaz.') },
+          { name: 'GlassSidebarProvider shortcut', type: 'string | null', default: "'mod+b'", description: t('The keys that fold it. Not in a text that is being edited, where ⌘B is bold.', 'Onu katlayan tuşlar. Düzenlenen bir metinde çalışmaz; orada ⌘B kalındır.') },
+          { name: 'side', type: "'start' | 'end'", default: "'start'", description: t('The side of the page it stands on, and its sheet comes from.', 'Sayfanın durduğu ve panelinin geldiği yanı.') },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: t('A panel of the page, or a pane that floats 12 px from the edges.', 'Sayfanın bir paneli ya da kenarlardan 12 px uzakta yüzen bir cam.') },
+          { name: 'label', type: 'string', default: "'Sidebar'", description: t('What a screen reader calls the sheet on a phone.', 'Ekran okuyucunun telefondaki panele verdiği ad.') },
+          { name: 'className', type: 'string', description: t('Its width open (`w-72`; 16rem by default).', 'Açıkkenki genişliği (`w-72`; varsayılan 16rem).') },
+          { name: 'GlassSidebarHeader / Content / Footer', type: 'div props', description: t('What stays at the top, the links that scroll (a `<nav>`: name it with `aria-label`), and what stays at the foot.', 'Tepede kalan, kayan bağlantılar (bir `<nav>`: `aria-label` ile ad ver) ve dipte kalan.') },
+          { name: 'GlassSidebarInset', type: 'main props', description: t('The page beside it, a `<main>`.', 'Yanındaki sayfa, bir `<main>`.') },
+          { name: 'GlassSidebarGroup / MenuItem collapsible', type: 'boolean', default: 'false', description: t('A group folds under its label, and an item under its row.', 'Grup etiketinin altına, öğe satırının altına katlanır.') },
+          { name: 'GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', default: 'true / false', description: t('Whether it is open: at first a group is, and an item is not.', 'Açık olup olmadığı: başlangıçta grup açık, öğe kapalıdır.') },
+          { name: 'GlassSidebarMenuButton href', type: 'string', description: t('Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it.', 'Gittiği yer. Yoksa bir `<button>`\'dır; katlanan bir öğede de onu katlayan düğmedir.') },
+          { name: 'GlassSidebarMenuButton current', type: 'boolean', default: 'false', description: t('It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them.', 'Bulunulan sayfa odur: vurgu onun üstündedir. Alt bağlantılar da alır; katlandıklarında vurguyu onların yerine öğeleri taşır.') },
+          { name: 'GlassSidebarMenuButton size', type: "'md' | 'lg'", default: "'md'", description: t('36 px, or 48 for an avatar and two lines. In the sheet 44 and 48.', '36 px ya da avatar ve iki satır için 48. Panelde 44 ve 48.') },
+          { name: 'GlassSidebarMenuButton tooltip', type: 'string', description: t('Its name beside the folded sidebar. Default: the text of the row.', 'Katlı kenar çubuğunun yanındaki adı. Varsayılan: satırın metni.') },
+          { name: 'GlassSidebarMenuButton toggleLabel', type: 'string', default: "'Toggle'", description: t('Said before the row\'s name for the button that folds an item whose row is a link.', 'Satırı bağlantı olan bir öğeyi katlayan düğme için, satırın adından önce söylenen.') },
+          { name: 'GlassSidebarMenuButton / MenuSubButton asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a router\'s link). Its class and its handlers stay.', 'Onu kendi elemanına (bir router bağlantısına) koyar. Elemanın sınıfı ve olayları kalır.') },
+          { name: 'GlassSidebarMenuBadge', type: 'span props', description: t('A count at the end of the row; a dot on the icon when the sidebar is folded.', 'Satırın sonunda bir sayı; kenar çubuğu katlıyken ikonun üstünde bir nokta.') },
+          { name: 'GlassSidebarMenuSub / MenuSubItem / MenuSubButton', type: 'ul / li / a props', description: t('The links under an item, in line with its name.', 'Bir öğenin altındaki, adıyla aynı hizada duran bağlantılar.') },
+          { name: 'GlassSidebarTrigger label / asChild', type: 'string / boolean', default: "'Toggle sidebar' / false", description: t('The button that folds it and brings the sheet; or your own, a GlassButton.', 'Onu katlayan ve paneli getiren düğme; ya da kendi düğmen, bir GlassButton.') },
+          { name: 'GlassSidebarRail label', type: 'string', default: "'Toggle sidebar'", description: t('The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last.', 'İç kenarı boyunca uzanan, basılan ya da sürüklenen şerit ve işaretçi üstünde durunca söylediği. En sona koy.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A named `<nav>` of plain lists: Tab goes from link to link, and the current one is `aria-current="page"`.', 'Düz listelerden oluşan, adı olan bir `<nav>`: Tab bağlantıdan bağlantıya gider, geçerli olan `aria-current="page"` taşır.'),
+          t('What folds has a button with `aria-expanded`. A link that has links under it has that button beside it, so the link still goes to its page. When the focus is in what folds, it goes to that button\'s row.', 'Katlananın `aria-expanded` taşıyan bir düğmesi vardır. Altında bağlantılar olan bir bağlantının düğmesi yanındadır, böylece bağlantı yine sayfasına gider. Odak katlananın içindeyse satıra geçer.'),
+          t('Folded, the names are still read: they are only out of sight. The rail is for the pointer; the trigger and ⌘B do the same.', 'Katlıyken adlar yine okunur: yalnızca görünmezler. Ray işaretçi içindir; tetikleyici ve ⌘B aynısını yapar.'),
+          t('On a phone it is a `dialog`, with rows of 44 px. With reduced motion nothing slides; without WebGL2 the glass is a plain frosted panel.', 'Telefonda satırları 44 px olan bir `dialog`\'dur. Hareketi azalt açıksa hiçbir şey kaymaz; WebGL2 yoksa cam düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'navigation-menu',
+    group: 'components',
+    title: t('Navigation Menu', 'Navigation Menu'),
+    name: 'GlassNavigationMenu',
+    description: t(
+      'The links of a site, with a panel of glass behind some of them. Move along the bar and the panels do not close and open: one surface goes with you, and is as large as each of them on the way.',
+      'Bir sitenin bağlantıları, bazılarının ardında camdan bir panelle. Çubuk boyunca ilerle; paneller kapanıp açılmaz: tek bir yüzey seninle gelir ve yolda her birinin boyutunu alır.',
+    ),
+    verb: t('Explore', 'Keşfet'),
+    signature: t('Products, Learn, Prices: one pane of glass under them that slides from one to the next and takes its size.', 'Ürünler, Öğren, Fiyatlar: altlarında birinden ötekine kayan ve onun boyutunu alan tek bir cam.'),
+    hero: 'glass-navigation-menu-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A site with more pages than a bar has room for, in a few groups people know.', 'Bir çubuğa sığmayacak kadar çok sayfası olan, bunları bilinen birkaç grupta toplayan bir site.'),
+          t('Places that need a line of text, or a picture, to be chosen well.', 'İyi seçilebilmesi için bir satır metin ya da bir resim gereken yerler.'),
+        ],
+        avoid: [
+          t('Commands, things that are done and not places to go: use Menubar or Menu.', 'Komutlar, gidilecek yer değil yapılacak işler: Menubar ya da Menu kullan.'),
+          t('A handful of links and nothing behind them: use Navbar alone.', 'Arkasında bir şey olmayan birkaç bağlantı: yalnızca Navbar kullan.'),
+          t('An app one works in all day: use Sidebar.', 'İçinde bütün gün çalışılan bir uygulama: Sidebar kullan.'),
+        ],
+      },
+      { type: 'install', item: 'navigation-menu' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (when a panel opens and closes, the safe way of the pointer to it, the keys, the focus, touch and the ARIA) comes from UI SDK\'s Navigation Menu, so Navigation Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (bir panelin ne zaman açılıp kapandığı, işaretçinin ona giden güvenli yolu, tuşlar, odak, dokunma ve ARIA) UI SDK\'nın Navigation Menu\'sünden gelir; bu yüzden Navigation Menu `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassNavigationMenu, GlassNavigationMenuCard, GlassNavigationMenuContent, GlassNavigationMenuItem, GlassNavigationMenuLink, GlassNavigationMenuTrigger } from '@/components/liquid-glass/glass-navigation-menu'
+
+<GlassNavigationMenu aria-label="Main">
+  <GlassNavigationMenuItem>
+    <GlassNavigationMenuTrigger>Travel</GlassNavigationMenuTrigger>
+    <GlassNavigationMenuContent className="w-80 sm:w-[32rem] sm:grid-cols-2">
+      <GlassNavigationMenuLink asChild icon={<RouteIcon />} description="Every line on one map">
+        <Link href="/routes">Routes</Link>
+      </GlassNavigationMenuLink>
+      <GlassNavigationMenuCard href="/spring" media={<img src="/spring.jpg" alt="" className="size-full object-cover" />} description="Six trains, one ticket">
+        Spring by rail
+      </GlassNavigationMenuCard>
+    </GlassNavigationMenuContent>
+  </GlassNavigationMenuItem>
+  <GlassNavigationMenuItem>
+    <GlassNavigationMenuLink href="/prices">Prices</GlassNavigationMenuLink>
+  </GlassNavigationMenuItem>
+</GlassNavigationMenu>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The first panel grows out of its word, as Menubar\'s menus do. From there on the glass is one surface: its place and its size each run on a spring, within 250 ms and never past the next box, while what is on it crosses, the old going 12 px one way and the new coming from the other. Turned round half way, it goes on from where it is. The keyboard changes panels at once.',
+          'İlk panel, Menubar\'ın menüleri gibi sözcüğünden büyür. Ondan sonra cam tek bir yüzeydir: yeri ve boyutu birer yayla, 250 ms içinde ve sonraki kutuyu hiç aşmadan gider; üstündekiler ise yer değiştirir, eskisi 12 px bir yana giderken yenisi öteki yandan gelir. Yarı yolda geri çevrilirse bulunduğu yerden devam eder. Klavye panelleri anında değiştirir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A panel is a grid as wide as you say (20rem by default): rows of links, a card, or anything of yours. Without a script the words are still links, and a word with a panel opens it under the pointer or with Tab, by CSS alone.',
+          'Panel, senin söylediğin genişlikte (varsayılan 20rem) bir ızgaradır: bağlantı satırları, bir kart ya da sana ait herhangi bir şey. Script olmadan da sözcükler bağlantıdır; paneli olan sözcük onu işaretçinin altında ya da Tab ile, yalnızca CSS\'le açar.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-navigation-menu-navbar', title: t('In a Navbar', 'Bir Navbar içinde') },
+      {
+        type: 'p',
+        text: t(
+          'In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar\'s travelling highlight, and where the words have no room its panels are lists in the bar\'s sheet, each under its word. Nothing is written twice.',
+          'Bir GlassNavbar içinde `GlassNavbarLinks`\'in yerinde durur ve kendi camı yoktur: cam çubuktur. Bağlantıları çubuğun yol alan vurgusunu alır; sözcüklere yer kalmayınca panelleri çubuğun panelinde, her biri kendi sözcüğünün altında birer listedir. Hiçbir şey iki kez yazılmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Menubar. In a Navbar its words are that bar\'s.', '32, 40 ya da 48 px yükseklik, Menubar gibi. Navbar içinde sözcükleri o çubuğunkidir.') },
+          { name: 'aria-label', type: 'string', default: "'Main'", description: t('What a screen reader calls the links.', 'Ekran okuyucunun bağlantılara verdiği ad.') },
+          { name: 'value / defaultValue', type: 'string | null', description: t('Which panel is open, by the `value` of its item: yours to keep, or what it starts with. `null`: none.', 'Hangi panelin açık olduğu, öğesinin `value`\'suyla: sen yönetirsin ya da başlangıcını verirsin. `null`: hiçbiri.') },
+          { name: 'onValueChange', type: '(value: string | null, details) => void', description: t('Runs when a panel opens, changes or closes, with the reason. `details.cancel()` stops it.', 'Bir panel açılınca, değişince ya da kapanınca nedeniyle birlikte çalışır. `details.cancel()` durdurur.') },
+          { name: 'delay / closeDelay', type: 'number', default: '50 / 50', description: t('How long the pointer rests on a word before its panel opens, and how long it may be away before it closes, in ms.', 'Panel açılmadan önce işaretçinin sözcüğün üstünde beklediği ve kapanmadan önce uzakta kalabildiği süre, ms.') },
+          { name: 'openOnHover', type: 'boolean', default: 'true', description: t('`false`: panels open with a press alone.', '`false`: paneller yalnızca basınca açılır.') },
+          { name: 'controller', type: 'NavigationMenuController', description: t('`createNavigationMenuController()`: `setValue`, `close`, `focus` and `isOpen` from outside.', '`createNavigationMenuController()`: dışarıdan `setValue`, `close`, `focus` ve `isOpen`.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the bar is; the panels are always frosted. Without it, the nearest `GlassSurfaceProvider` decides.', 'Çubuğun hangi cam olduğu; paneller hep buzludur. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'menuLabel / closeLabel', type: 'string', default: "'Menu' / 'Close'", description: t('In a Navbar: the name of the button that brings the sheet, and of the cross in it.', 'Navbar içinde: paneli getiren düğmenin ve içindeki çarpının adı.') },
+          { name: 'GlassNavigationMenuItem value', type: 'string', description: t('What `value` calls it.', '`value`\'nun ona verdiği ad.') },
+          { name: 'GlassNavigationMenuTrigger disabled', type: 'boolean', default: 'false', description: t('Dims the word and keeps its panel shut.', 'Sözcüğü soluklaştırır ve panelini kapalı tutar.') },
+          { name: 'GlassNavigationMenuContent className', type: 'string', description: t('On what is in the panel, a grid: its width (`w-[30rem]`) and its columns (`sm:grid-cols-2`).', 'Panelin içindekinin, bir ızgaranın üzerinde: genişliği (`w-[30rem]`) ve sütunları (`sm:grid-cols-2`).') },
+          { name: 'GlassNavigationMenuContent align', type: "'start' | 'center' | 'end'", default: "'start'", description: t('How it lines up with its word. In a Navbar `center`. It stays inside the screen whatever it is.', 'Sözcüğüyle nasıl hizalandığı. Navbar içinde `center`. Ne olursa olsun ekranın içinde kalır.') },
+          { name: 'GlassNavigationMenuLink icon / description', type: 'ReactNode', description: t('In a panel: an icon before its name, and a line of text under it.', 'Panelde: adından önce bir ikon, altında bir satır metin.') },
+          { name: 'GlassNavigationMenuLink current', type: 'boolean', default: 'false', description: t('It is the page one is on.', 'Bulunulan sayfa odur.') },
+          { name: 'GlassNavigationMenuCard media', type: 'ReactNode', description: t('What the card shows over its name: a picture, some shapes. It has `description` and `current` as a link has.', 'Kartın adının üstünde gösterdiği: bir resim, birkaç şekil. Bir bağlantı gibi `description` ve `current` alır.') },
+          { name: 'GlassNavigationMenuLink / Card asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element (a router\'s link). Its class and its `onClick` stay.', 'Onu kendi elemanına (bir router bağlantısına) koyar. Elemanın sınıfı ve `onClick`\'i kalır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A named `<nav>` with a list: a word with a panel is a button with `aria-expanded`, the others are links. They are places, so nothing in it is a `menu`.', 'Bir listesi ve adı olan bir `<nav>`: paneli olan sözcük `aria-expanded` taşıyan bir düğme, diğerleri bağlantıdır. Bunlar gidilecek yerlerdir, bu yüzden içindeki hiçbir şey `menu` değildir.'),
+          t('← and → (turned round where the text runs right to left), Home and End go along the words. Enter or Space open a panel, ↓ goes into it, and Tab goes through it and on to the next word. Escape closes it and puts the focus back.', '← ve → (metin sağdan sola akıyorsa tersi), Home ve End sözcükler arasında gezer. Enter ya da Boşluk bir paneli açar, ↓ içine girer, Tab içinden geçip sonraki sözcüğe gider. Escape kapatır ve odağı geri koyar.'),
+          t('The pointer may go straight from a word to a link in its panel, across other words, and the panel stays. A press keeps it open until the next one; on a touch screen a press is all it takes.', 'İşaretçi bir sözcükten panelindeki bir bağlantıya, başka sözcüklerin üstünden, dosdoğru gidebilir ve panel kalır. Basmak onu bir sonraki basışa dek açık tutar; dokunmatik ekranda bir basış yeterlidir.'),
+          t('With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.', 'Hareketi azalt açıksa hiçbir şey yol almaz ya da kaymaz; WebGL2 yoksa düz, buzlu bir çubuk ve panellerdir.'),
         ],
       },
     ],
@@ -11084,6 +11475,16 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.21.0',
+    date: '2026-12-24',
+    title: t('Navbar, Sidebar and Navigation Menu.', 'Navbar, Sidebar ve Navigation Menu.'),
+    changes: [
+      { kind: 'new', page: 'navbar', text: t('Navbar puts a site\'s name, links and actions in one floating pill of glass that the page scrolls under. It shrinks and frosts more once scrolled, and on a phone its links come in a sheet from the top.', 'Navbar bir sitenin adını, bağlantılarını ve eylemlerini, sayfanın altından kaydığı, yüzen tek bir cam hapa koyar. Sayfa kayınca küçülür ve daha çok buzlanır; telefonda bağlantıları tepeden gelen bir panelde açılır.') },
+      { kind: 'new', page: 'sidebar', text: t('Sidebar is the navigation of an app down its side: groups, counts and sub-links, and a highlight that slides to the page you choose. It folds to a strip of icons that keep their place, and is a sheet on a phone. Its parts have the names of shadcn/ui\'s.', 'Sidebar bir uygulamanın yan tarafındaki gezinmedir: gruplar, sayılar, alt bağlantılar ve seçtiğin sayfaya kayan bir vurgu. Yerini koruyan ikonlardan bir şeride katlanır, telefonda bir paneldir. Parçaları shadcn/ui\'dakilerin adlarını taşır.') },
+      { kind: 'new', page: 'navigation-menu', text: t('Navigation Menu puts a panel of glass behind the links of a site: move along the bar and one surface goes with you, slides to the next panel and takes its size. It stands alone or in a Navbar, and works without a script.', 'Navigation Menu bir sitenin bağlantılarının ardına camdan bir panel koyar: çubuk boyunca ilerle, tek bir yüzey seninle gelir, sonraki panele kayar ve onun boyutunu alır. Tek başına ya da bir Navbar içinde durur ve script olmadan da çalışır.') },
+    ],
+  },
   {
     version: '4.20.0',
     date: '2026-12-24',

@@ -922,6 +922,792 @@ The panels come before the bar in the page, and `className` places the bar: pinn
 
 Source: https://liquidglass.onemorethink.dev/docs/tab-bar
 
+# GlassNavbar
+
+> The bar at the top of a site: its name, its links and what one comes to do, in one floating pill of glass that the page goes by under. Scrolled, it gives back 8 px and frosts more.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Compass01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+
+const sections = [
+  { name: 'Trips', line: 'Four ways to spend a week in May.', cards: [['Svaneti', '6 days on foot', '#0f766e'], ['Lofoten', '8 days by boat', '#0a5fd6'], ['Oaxaca', '5 days, all food', '#b45309'], ['Shikoku', '9 days by bicycle', '#be123c'], ['Puglia', '7 days by the sea', '#7e22ce'], ['Azores', '10 days, two islands', '#15803d']] },
+  { name: 'Places', line: 'Where our guides live.', cards: [['Tbilisi', '14 guides', '#be123c'], ['Bergen', '6 guides', '#0f766e'], ['Kyoto', '9 guides', '#7e22ce'], ['Lisbon', '11 guides', '#b45309'], ['Cusco', '5 guides', '#15803d'], ['Hobart', '3 guides', '#0a5fd6']] },
+  { name: 'Journal', line: 'Written on the way.', cards: [['Rain in Mestia', 'Nino, 4 min', '#15803d'], ['The last ferry', 'Ingrid, 6 min', '#7e22ce'], ['Nine kinds of mole', 'Mateo, 5 min', '#0a5fd6'], ['Tyres and tea', 'Haruka, 3 min', '#be123c'], ['Bread at five', 'Chiara, 4 min', '#0f766e'], ['Whales, maybe', 'Tiago, 7 min', '#b45309']] },
+]
+
+// A page in a window: scroll it, and it goes by under the bar, which gives back 8 px and frosts more.
+// Press another section and the highlight travels there; hold it, and drag it along the links.
+// On a phone the links are behind the two lines at its end, in a sheet from the top.
+export default function Demo() {
+  const [at, setAt] = useState('Trips')
+  const { line, cards } = sections.find(({ name }) => name === at)!
+  return (
+    <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="h-[26rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
+        <GlassNavbar skipTo="#wayfare">
+          <GlassNavbarBrand href="#wayfare">
+            <HugeiconsIcon icon={Compass01Icon} strokeWidth={2} />
+            Wayfare
+          </GlassNavbarBrand>
+          <GlassNavbarLinks aria-label="Wayfare">
+            {sections.map(({ name }) => (
+              <GlassNavbarLink key={name} href="#wayfare" current={name === at} onClick={(event) => (event.preventDefault(), setAt(name))}>
+                {name}
+              </GlassNavbarLink>
+            ))}
+          </GlassNavbarLinks>
+          <GlassNavbarActions>
+            <GlassNavbarAction variant="solid">Book</GlassNavbarAction>
+          </GlassNavbarActions>
+        </GlassNavbar>
+        <div id="wayfare" className="scroll-mt-20 px-5 pt-7 pb-8">
+          <h3 className="text-[28px] leading-9 font-semibold">{at}</h3>
+          <p className="mt-1 text-[15px] text-neutral-600 dark:text-neutral-400">{line}</p>
+          <ul className="mt-5 grid grid-cols-2 gap-3">
+            {cards.map(([name, more, colour]) => (
+              <li key={name} className="flex h-36 flex-col justify-end rounded-2xl p-4 text-white" style={{ background: colour }}>
+                <span className="text-[17px] leading-6 font-semibold">{name}</span>
+                <span className="text-sm">{more}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A site with a handful of sections: a product, a shop, a magazine.
+- A long page whose way elsewhere has to stay at hand.
+
+**Not for**
+
+- An app one works in all day, with many places to go: use Sidebar.
+- The three to five sections of an app on a phone: use Tab Bar.
+- Views of one thing on one page: use Tabs.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navbar.json
+```
+
+> The sheet that holds the links on a phone is UI SDK's Drawer, so Navbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+
+<html className="scroll-pt-20">
+  …
+  <GlassNavbar>
+    <GlassNavbarBrand href="/"><Logo /> Wayfare</GlassNavbarBrand>
+    <GlassNavbarLinks>
+      {sections.map(({ href, name }) => (
+        <GlassNavbarLink key={href} asChild current={path === href}>
+          <Link href={href}>{name}</Link>
+        </GlassNavbarLink>
+      ))}
+    </GlassNavbarLinks>
+    <GlassNavbarActions>
+      <GlassNavbarAction variant="solid" asChild><Link href="/book">Book</Link></GlassNavbarAction>
+    </GlassNavbarActions>
+  </GlassNavbar>
+  <main id="main">…</main>
+</html>
+```
+
+Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links.
+
+What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.
+
+## Examples
+
+### No room for the links
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+
+const rooms = [
+  { name: 'Today', beds: ['Room 4, Ines', 'Room 7, Kofi', 'Room 9, Aiko'] },
+  { name: 'Bookings', beds: ['2 May, Lars', '4 May, Priya', '11 May, Tomas'] },
+  { name: 'Guests', beds: ['Aiko, from Kobe', 'Kofi, from Accra', 'Ines, from Porto'] },
+  { name: 'Prices', beds: ['Single, €64', 'Double, €92', 'Family, €130'] },
+]
+
+// The same parts where the links do not fit between the name and the actions: press the two lines, and
+// they come in a sheet from the top of the screen. Every bar does this on a phone.
+export default function Demo() {
+  const [at, setAt] = useState('Today')
+  return (
+    <div className="w-full max-w-[22.5rem] overflow-hidden rounded-[36px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="h-[22rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The app">
+        <GlassNavbar skipTo={null}>
+          <GlassNavbarBrand href="#guest-house">Casa Lume</GlassNavbarBrand>
+          <GlassNavbarLinks aria-label="Casa Lume">
+            {rooms.map(({ name }) => (
+              <GlassNavbarLink key={name} href="#guest-house" current={name === at} onClick={(event) => (event.preventDefault(), setAt(name))}>
+                {name}
+              </GlassNavbarLink>
+            ))}
+          </GlassNavbarLinks>
+          <GlassNavbarActions>
+            <GlassNavbarAction aria-label="Ines Duarte" className="px-0">
+              <GlassAvatar name="Ines Duarte" className="size-8" />
+            </GlassNavbarAction>
+          </GlassNavbarActions>
+        </GlassNavbar>
+        <div id="guest-house" className="px-5 pt-6 pb-6">
+          <h3 className="text-[22px] leading-7 font-semibold">{at}</h3>
+          <ul className="mt-4 flex flex-col gap-3">
+            {rooms.find(({ name }) => name === at)!.beds.map((bed, i) => (
+              <li key={bed} className="flex h-24 items-end rounded-2xl p-4 font-medium text-white" style={{ background: ['#0f766e', '#7e22ce', '#b45309'][i] }}>
+                {bed}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
+
+### A strip that goes out of the way
+
+```tsx
+import { useState } from 'react'
+
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+
+const issues = ['Night trains', 'Harbours', 'Borders']
+
+const text = [
+  'The 23:55 to Batumi leaves from the far platform, and everybody on it seems to know everybody else. Somebody has brought a watermelon. By Mtskheta it has been cut, and there is a slice of it on every knee in the carriage.',
+  'You sleep in pieces. The train stops at stations that have a lamp, a bench and a dog, waits there for no reason that anybody can give, and goes on. At four the window is black, at five it is grey, and then all at once it is green and there are palms in it.',
+  'Manana, who has worked this line for thirty-one years, wakes each compartment with tea and the same sentence: the sea is on the left. She has seen it, she says, about nine thousand times. She still looks.',
+  'On the way back we took the day train. It is faster, it has screens, and nobody spoke to us at all.',
+]
+
+// A strip from side to side in place of the pill. Read down the page and it goes out of the way;
+// scroll up a little, anywhere, and it is back. Tab into it brings it back too.
+export default function Demo() {
+  const [at, setAt] = useState(issues[0])
+  return (
+    <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The article">
+        <GlassNavbar variant="bar" hideOnScroll skipTo="#slow-line">
+          <GlassNavbarBrand href="#slow-line">Slow Line</GlassNavbarBrand>
+          <GlassNavbarLinks aria-label="Slow Line">
+            {issues.map((name) => (
+              <GlassNavbarLink key={name} href="#slow-line" current={name === at} onClick={(event) => (event.preventDefault(), setAt(name))}>
+                {name}
+              </GlassNavbarLink>
+            ))}
+          </GlassNavbarLinks>
+          <GlassNavbarActions>
+            <GlassNavbarAction>Subscribe</GlassNavbarAction>
+          </GlassNavbarActions>
+        </GlassNavbar>
+        <article id="slow-line" className="mx-auto max-w-lg px-6 pt-8 pb-12">
+          <div aria-hidden className="grid h-36 grid-cols-6 overflow-hidden rounded-2xl">
+            {['#0b3b5c', '#0f766e', '#eab308', '#c2410c', '#be123c', '#4c1d95'].map((colour) => (
+              <span key={colour} style={{ background: colour }} />
+            ))}
+          </div>
+          <h3 className="mt-6 text-[28px] leading-9 font-semibold">The sea is on the left</h3>
+          {text.map((paragraph) => (
+            <p key={paragraph} className="mt-4 text-[15px] leading-6 text-neutral-700 dark:text-neutral-300">
+              {paragraph}
+            </p>
+          ))}
+        </article>
+      </div>
+    </div>
+  )
+}
+```
+
+`variant="bar"` is a strip from side to side. With `hideOnScroll` it leaves the page to the reader on the way down and is back at the first scroll up, when Tab reaches it, and for as long as something of it is open.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'pill' \| 'bar'` | `'pill'` | A pill that floats 12 px from the edges, or a strip from side to side. |
+| `hideOnScroll` | `boolean` | `false` | It goes out of the way while the page is scrolled down, and is back on the way up. |
+| `skipTo` | `string \| null` | `'#main'` | Where the link past the bar goes, its first stop for Tab. `null` leaves it out. |
+| `skipLabel` | `string` | `'Skip to content'` | The words of that link. Write them in the page's language. |
+| `surface` | `'frosted' \| 'hybrid' \| 'liquid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled. |
+| `className` | `string` | — | On the whole of it: its width (66rem at most by default), its place (`fixed` over a picture, `top-14` under a banner), its layer (`z-*`, 40 by default). |
+| `GlassNavbarBrand href` | `string` | `'/'` | Where the name goes. |
+| `GlassNavbarLinks aria-label` | `string` | `'Main'` | What a screen reader calls the links. |
+| `GlassNavbarLinks menuLabel / closeLabel` | `string` | `'Menu' / 'Close'` | The name of the button and of its sheet, and of the cross in it. |
+| `GlassNavbarLink current` | `boolean` | `false` | It is the page one is on: it lies under the highlight. |
+| `GlassNavbarAction variant` | `'quiet' \| 'solid'` | `'quiet'` | A soft fill, or the one thing the site is for. An icon alone takes `px-0` and an `aria-label`. |
+| `GlassNavbarBrand / Link / Action asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its `onClick` stay. |
+| `GlassNavbarActions …` | `div props` | — | What stands at the end of the bar, on a phone too. |
+
+## Accessibility
+
+- A `<header>` with a named `<nav>` and a list of links; the current one is `aria-current="page"`.
+- The first stop for Tab is a link past the bar, seen when it is reached; it puts the focus on the page's content.
+- The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.
+- With reduced motion it changes its size at once, the highlight jumps, and out of the way it only fades. Without WebGL2 it is a plain frosted bar.
+
+Source: https://liquidglass.onemorethink.dev/docs/navbar
+
+# GlassSidebar
+
+> The navigation of an app, down its side: links in groups, with counts and links under them. It folds to a strip of icons that keep their place, and on a phone it is a sheet.
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar03Icon, CargoShipIcon, InboxIcon, Invoice01Icon, Route01Icon, Settings01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassSidebar, GlassSidebarContent, GlassSidebarFooter, GlassSidebarGroup, GlassSidebarGroupContent, GlassSidebarGroupLabel, GlassSidebarHeader, GlassSidebarMenu, GlassSidebarMenuBadge, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarMenuSub, GlassSidebarMenuSubButton, GlassSidebarMenuSubItem, GlassSidebarProvider, GlassSidebarRail, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+
+const work = [
+  { name: 'Inbox', icon: InboxIcon, count: 12 },
+  { name: 'Calendar', icon: Calendar03Icon },
+  { name: 'Routes', icon: Route01Icon, routes: ['Porto to Bergen', 'Batumi to Varna', 'Kobe to Busan'] },
+]
+const office = [
+  { name: 'Crew', icon: UserGroupIcon },
+  { name: 'Invoices', icon: Invoice01Icon, count: 3 },
+  { name: 'Settings', icon: Settings01Icon },
+]
+
+// Press another page and the highlight slides there. Then fold it: with the button in the page, with
+// ⌘B, or by its edge, which can be pressed and dragged. The icons keep their place, and each says its
+// name when the pointer rests on it. On a phone the button brings it in from the side.
+export default function Demo() {
+  const [at, setAt] = useState('Inbox')
+  const page = (name: string) => ({ href: '#harbour', current: name === at, onClick: (event: React.MouseEvent) => (event.preventDefault(), setAt(name)) })
+  const links = (list: typeof work) =>
+    list.map(({ name, icon, count, routes }) => (
+      <GlassSidebarMenuItem key={name} collapsible={!!routes} defaultOpen>
+        <GlassSidebarMenuButton {...page(name)}>
+          <HugeiconsIcon icon={icon} />
+          {name}
+        </GlassSidebarMenuButton>
+        {count && <GlassSidebarMenuBadge>{count}</GlassSidebarMenuBadge>}
+        {routes && (
+          <GlassSidebarMenuSub>
+            {routes.map((route) => (
+              <GlassSidebarMenuSubItem key={route}>
+                <GlassSidebarMenuSubButton {...page(route)}>{route}</GlassSidebarMenuSubButton>
+              </GlassSidebarMenuSubItem>
+            ))}
+          </GlassSidebarMenuSub>
+        )}
+      </GlassSidebarMenuItem>
+    ))
+  return (
+    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-neutral-50 text-neutral-900 dark:border-white/12 dark:bg-[#141517] dark:text-white">
+      <GlassSidebar className="w-60">
+        <GlassSidebarHeader>
+          <GlassSidebarMenuButton size="lg" href="#harbour" onClick={(event) => event.preventDefault()} tooltip="Harbour">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#1e6ef4] text-white">
+              <HugeiconsIcon icon={CargoShipIcon} size={18} />
+            </span>
+            <span className="text-[15px] font-semibold">Harbour</span>
+          </GlassSidebarMenuButton>
+        </GlassSidebarHeader>
+        <GlassSidebarContent aria-label="Harbour">
+          <GlassSidebarMenu>{links(work)}</GlassSidebarMenu>
+          <GlassSidebarGroup collapsible>
+            <GlassSidebarGroupLabel>Office</GlassSidebarGroupLabel>
+            <GlassSidebarGroupContent>
+              <GlassSidebarMenu>{links(office)}</GlassSidebarMenu>
+            </GlassSidebarGroupContent>
+          </GlassSidebarGroup>
+        </GlassSidebarContent>
+        <GlassSidebarFooter>
+          <GlassSidebarMenuButton size="lg" tooltip="Ines Duarte">
+            <GlassAvatar name="Ines Duarte" className="size-8" />
+            <span className="min-w-0 leading-[18px]">
+              <span className="block truncate">Ines Duarte</span>
+              <span className="block truncate text-xs font-normal opacity-70">Porto, day shift</span>
+            </span>
+          </GlassSidebarMenuButton>
+        </GlassSidebarFooter>
+        <GlassSidebarRail />
+      </GlassSidebar>
+      <div id="harbour" className="min-w-0 flex-1 p-3">
+        <GlassSidebarTrigger />
+        <div className="px-3 pt-4">
+          <h3 className="truncate text-[22px] leading-7 font-semibold">{at}</h3>
+          <div aria-hidden className="mt-5 flex flex-col gap-3">
+            {[72, 100, 88, 94].map((width) => (
+              <span key={width} className="h-3 rounded-full bg-current/10" style={{ width: `${width}%` }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </GlassSidebarProvider>
+  )
+}
+```
+
+**Use it for**
+
+- An app one works in for hours, with more places to go than a bar has room for.
+- Places that come in groups, or have places of their own under them.
+
+**Not for**
+
+- A site with a handful of pages: use Navbar.
+- An app on a phone with three to five sections: use Tab Bar.
+- Files in folders in folders: use Tree View.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sidebar.json
+```
+
+> The sheet on a phone, the names beside the icons and ⌘B are UI SDK's Drawer, Tooltip and Shortcuts, so Sidebar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassSidebar, GlassSidebarContent, GlassSidebarFooter, GlassSidebarGroup, GlassSidebarGroupContent, GlassSidebarGroupLabel, GlassSidebarInset, GlassSidebarMenu, GlassSidebarMenuBadge, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarRail, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+
+<GlassSidebarProvider>
+  <GlassSidebar>
+    <GlassSidebarContent>
+      <GlassSidebarGroup collapsible>
+        <GlassSidebarGroupLabel>Office</GlassSidebarGroupLabel>
+        <GlassSidebarGroupContent>
+          <GlassSidebarMenu>
+            <GlassSidebarMenuItem>
+              <GlassSidebarMenuButton asChild current={path === '/invoices'}>
+                <Link href="/invoices"><InvoiceIcon /> Invoices</Link>
+              </GlassSidebarMenuButton>
+              <GlassSidebarMenuBadge>3</GlassSidebarMenuBadge>
+            </GlassSidebarMenuItem>
+          </GlassSidebarMenu>
+        </GlassSidebarGroupContent>
+      </GlassSidebarGroup>
+    </GlassSidebarContent>
+    <GlassSidebarFooter>…</GlassSidebarFooter>
+    <GlassSidebarRail />
+  </GlassSidebar>
+  <GlassSidebarInset>
+    <GlassSidebarTrigger />
+    {children}
+  </GlassSidebarInset>
+</GlassSidebarProvider>
+```
+
+It goes from 256 to 64 px in 250 ms. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.
+
+The parts have the names of shadcn/ui's Sidebar with `Glass` before them, so an app moves over by its imports. Two things are different: the page one is on is `current` and not `isActive`, and groups and items fold by themselves with `collapsible`.
+
+## Examples
+
+### Glass over a map
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Bicycle01Icon, Bus01Icon, Logout01Icon, Settings01Icon, Train01Icon, Tree06Icon, WalkingIcon } from '@hugeicons/core-free-icons'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
+import { GlassSidebar, GlassSidebarContent, GlassSidebarFooter, GlassSidebarGroup, GlassSidebarGroupContent, GlassSidebarGroupLabel, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarRail, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+
+const layers = [
+  { name: 'Trams', icon: Train01Icon },
+  { name: 'Buses', icon: Bus01Icon },
+  { name: 'Bicycles', icon: Bicycle01Icon },
+  { name: 'On foot', icon: WalkingIcon },
+  { name: 'Parks', icon: Tree06Icon },
+]
+
+// Flat blocks for a town: `span` columns by `tall` rows each.
+const blocks = [
+  [2, 2, '#86c98f'], [1, 1, '#f1c27a'], [2, 1, '#e7e3da'], [3, 2, '#6fb1e4'], [1, 1, '#e98b75'], [2, 1, '#e7e3da'],
+  [1, 2, '#e7e3da'], [2, 2, '#e98b75'], [1, 1, '#b69be0'], [2, 1, '#e7e3da'], [3, 1, '#6fb1e4'], [2, 2, '#f1c27a'],
+  [1, 1, '#86c98f'], [2, 1, '#e7e3da'], [2, 2, '#86c98f'], [1, 1, '#e98b75'], [2, 2, '#e7e3da'], [1, 1, '#6fb1e4'],
+  [3, 1, '#b69be0'], [2, 1, '#e7e3da'], [1, 1, '#f1c27a'], [2, 1, '#e98b75'], [1, 1, '#e7e3da'], [2, 1, '#86c98f'],
+] as const
+
+// Over a map the sidebar floats, 12 px from the edges, and the town goes on behind it. Fold it and it
+// gives the town back. Press the name at its foot: the glass of a menu grows out of that row.
+export default function Demo() {
+  const [at, setAt] = useState('Trams')
+  return (
+    <GlassSidebarProvider storageKey={null} shortcut={null} className="relative isolate h-[30rem] max-w-2xl overflow-hidden rounded-[36px] bg-[#f7f4ec] dark:bg-[#26292e]">
+      <div aria-hidden className="absolute inset-0 -z-10 grid auto-rows-[4.5rem] grid-flow-dense grid-cols-8 gap-2.5 overflow-hidden dark:opacity-45">
+        {blocks.map(([span, tall, colour], i) => (
+          <span key={i} className="rounded-md" style={{ gridColumn: `span ${span}`, gridRow: `span ${tall}`, background: colour }} />
+        ))}
+      </div>
+      <GlassSidebar variant="glass" className="w-59">
+        <GlassSidebarContent aria-label="The map" className="pt-3">
+          <GlassSidebarGroup>
+            <GlassSidebarGroupLabel>On the map</GlassSidebarGroupLabel>
+            <GlassSidebarGroupContent>
+              <GlassSidebarMenu>
+                {layers.map(({ name, icon }) => (
+                  <GlassSidebarMenuItem key={name}>
+                    <GlassSidebarMenuButton current={name === at} onClick={() => setAt(name)}>
+                      <HugeiconsIcon icon={icon} />
+                      {name}
+                    </GlassSidebarMenuButton>
+                  </GlassSidebarMenuItem>
+                ))}
+              </GlassSidebarMenu>
+            </GlassSidebarGroupContent>
+          </GlassSidebarGroup>
+        </GlassSidebarContent>
+        <GlassSidebarFooter>
+          <GlassMenu>
+            <GlassMenuTrigger asChild>
+              <GlassSidebarMenuButton size="lg" tooltip="Aiko Tanaka">
+                <GlassAvatar name="Aiko Tanaka" className="size-8" />
+                <span>Aiko Tanaka</span>
+              </GlassSidebarMenuButton>
+            </GlassMenuTrigger>
+            <GlassMenuContent side="top">
+              <GlassMenuItem>
+                <HugeiconsIcon icon={Settings01Icon} />
+                Settings
+              </GlassMenuItem>
+              <GlassMenuItem>
+                <HugeiconsIcon icon={Logout01Icon} />
+                Sign out
+              </GlassMenuItem>
+            </GlassMenuContent>
+          </GlassMenu>
+        </GlassSidebarFooter>
+        <GlassSidebarRail />
+      </GlassSidebar>
+      <div className="min-w-0 flex-1 p-3">
+        <GlassSidebarTrigger className="bg-white text-neutral-900 hover:bg-neutral-100" />
+      </div>
+    </GlassSidebarProvider>
+  )
+}
+```
+
+It is plain by default, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
+
+## From your own code
+
+```tsx
+import { useGlassSidebar } from '@/components/liquid-glass/glass-sidebar'
+
+// Anywhere in the provider:
+const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar } = useGlassSidebar()
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `GlassSidebarProvider open / defaultOpen` | `boolean` | `true` | Whether it is open: yours to keep, or what it starts with when this browser remembers nothing. |
+| `GlassSidebarProvider onOpenChange` | `(open: boolean) => void` | — | Runs when it folds and unfolds. |
+| `GlassSidebarProvider storageKey` | `string \| null` | `'glass-sidebar'` | The name it is remembered under in this browser. `null` remembers nothing. |
+| `GlassSidebarProvider shortcut` | `string \| null` | `'mod+b'` | The keys that fold it. Not in a text that is being edited, where ⌘B is bold. |
+| `side` | `'start' \| 'end'` | `'start'` | The side of the page it stands on, and its sheet comes from. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel of the page, or a pane that floats 12 px from the edges. |
+| `label` | `string` | `'Sidebar'` | What a screen reader calls the sheet on a phone. |
+| `className` | `string` | — | Its width open (`w-72`; 16rem by default). |
+| `GlassSidebarHeader / Content / Footer` | `div props` | — | What stays at the top, the links that scroll (a `<nav>`: name it with `aria-label`), and what stays at the foot. |
+| `GlassSidebarInset` | `main props` | — | The page beside it, a `<main>`. |
+| `GlassSidebarGroup / MenuItem collapsible` | `boolean` | `false` | A group folds under its label, and an item under its row. |
+| `GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | `true / false` | Whether it is open: at first a group is, and an item is not. |
+| `GlassSidebarMenuButton href` | `string` | — | Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it. |
+| `GlassSidebarMenuButton current` | `boolean` | `false` | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. |
+| `GlassSidebarMenuButton size` | `'md' \| 'lg'` | `'md'` | 36 px, or 48 for an avatar and two lines. In the sheet 44 and 48. |
+| `GlassSidebarMenuButton tooltip` | `string` | — | Its name beside the folded sidebar. Default: the text of the row. |
+| `GlassSidebarMenuButton toggleLabel` | `string` | `'Toggle'` | Said before the row's name for the button that folds an item whose row is a link. |
+| `GlassSidebarMenuButton / MenuSubButton asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its handlers stay. |
+| `GlassSidebarMenuBadge` | `span props` | — | A count at the end of the row; a dot on the icon when the sidebar is folded. |
+| `GlassSidebarMenuSub / MenuSubItem / MenuSubButton` | `ul / li / a props` | — | The links under an item, in line with its name. |
+| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The button that folds it and brings the sheet; or your own, a GlassButton. |
+| `GlassSidebarRail label` | `string` | `'Toggle sidebar'` | The strip along its inner edge, to press or drag, and what it says when the pointer rests on it. Put it last. |
+
+## Accessibility
+
+- A named `<nav>` of plain lists: Tab goes from link to link, and the current one is `aria-current="page"`.
+- What folds has a button with `aria-expanded`. A link that has links under it has that button beside it, so the link still goes to its page. When the focus is in what folds, it goes to that button's row.
+- Folded, the names are still read: they are only out of sight. The rail is for the pointer; the trigger and ⌘B do the same.
+- On a phone it is a `dialog`, with rows of 44 px. With reduced motion nothing slides; without WebGL2 the glass is a plain frosted panel.
+
+Source: https://liquidglass.onemorethink.dev/docs/sidebar
+
+# GlassNavigationMenu
+
+> The links of a site, with a panel of glass behind some of them. Move along the bar and the panels do not close and open: one surface goes with you, and is as large as each of them on the way.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { BookOpen01Icon, CustomerSupportIcon, Location01Icon, NewsIcon, Route01Icon, Ticket01Icon, Train01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassNavigationMenu, GlassNavigationMenuCard, GlassNavigationMenuContent, GlassNavigationMenuItem, GlassNavigationMenuLink, GlassNavigationMenuTrigger } from '@/components/liquid-glass/glass-navigation-menu'
+
+const travel = [
+  { name: 'Routes', line: 'Every line on one map', icon: Route01Icon },
+  { name: 'Stations', line: 'Lockers, lifts, first trains', icon: Location01Icon },
+  { name: 'Passes', line: 'One ticket for a week or a month', icon: Ticket01Icon },
+]
+const learn = [
+  { name: 'Guides', line: 'How to sleep on a night train', icon: BookOpen01Icon },
+  { name: 'News', line: 'New lines and works on old ones', icon: NewsIcon },
+]
+const help = [
+  { name: 'Ask us', line: 'People, from six to midnight', icon: CustomerSupportIcon },
+  { name: 'Late trains', line: 'What you get back, and how', icon: Train01Icon },
+]
+
+const COLS = 13
+const ROWS = 11
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const links = (list: typeof travel) =>
+  list.map(({ name, line, icon }) => (
+    <GlassNavigationMenuLink key={name} href="#trains" onClick={(event) => event.preventDefault()} icon={<HugeiconsIcon icon={icon} />} description={line}>
+      {name}
+    </GlassNavigationMenuLink>
+  ))
+
+// Rest the pointer on Travel, then move along the bar: one pane of glass goes with you, and is as
+// large as each panel. From the word down to a link the way is safe, also across another word. With
+// the keyboard ← and → go along the bar and ↓ goes into the panel; on a phone a press opens it.
+export default function Demo() {
+  return (
+    <div id="trains" className="relative isolate flex h-[26rem] w-full max-w-xl justify-center pt-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassNavigationMenu aria-label="Trains" className="self-start">
+        <GlassNavigationMenuItem>
+          <GlassNavigationMenuTrigger>Travel</GlassNavigationMenuTrigger>
+          <GlassNavigationMenuContent className="w-80 sm:w-[32rem] sm:grid-cols-[1fr_12rem]">
+            <div className="grid gap-1">{links(travel)}</div>
+            <GlassNavigationMenuCard
+              href="#trains"
+              onClick={(event) => event.preventDefault()}
+              description="Six trains, one ticket"
+              media={
+                <span aria-hidden className="absolute inset-0 grid grid-rows-[3fr_2fr_1fr] bg-[#8ecae6]">
+                  <span className="relative">
+                    <span className="absolute end-5 top-4 size-7 rounded-full bg-[#ffd166]" />
+                  </span>
+                  <span className="bg-[#4f9d69]" />
+                  <span className="bg-[#2d6a4f]" />
+                </span>
+              }
+            >
+              Spring by rail
+            </GlassNavigationMenuCard>
+          </GlassNavigationMenuContent>
+        </GlassNavigationMenuItem>
+        <GlassNavigationMenuItem>
+          <GlassNavigationMenuTrigger>Learn</GlassNavigationMenuTrigger>
+          <GlassNavigationMenuContent className="w-72">{links(learn)}</GlassNavigationMenuContent>
+        </GlassNavigationMenuItem>
+        <GlassNavigationMenuItem>
+          <GlassNavigationMenuTrigger>Help</GlassNavigationMenuTrigger>
+          <GlassNavigationMenuContent className="w-80">
+            {links(help)}
+            <p className="px-3 pt-2 pb-2 text-[13px] leading-[18px] opacity-70">The office in Tbilisi is closed on 26 May.</p>
+          </GlassNavigationMenuContent>
+        </GlassNavigationMenuItem>
+        <GlassNavigationMenuItem>
+          <GlassNavigationMenuLink href="#trains" onClick={(event) => event.preventDefault()}>
+            Prices
+          </GlassNavigationMenuLink>
+        </GlassNavigationMenuItem>
+      </GlassNavigationMenu>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A site with more pages than a bar has room for, in a few groups people know.
+- Places that need a line of text, or a picture, to be chosen well.
+
+**Not for**
+
+- Commands, things that are done and not places to go: use Menubar or Menu.
+- A handful of links and nothing behind them: use Navbar alone.
+- An app one works in all day: use Sidebar.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navigation-menu.json
+```
+
+> The behaviour (when a panel opens and closes, the safe way of the pointer to it, the keys, the focus, touch and the ARIA) comes from UI SDK's Navigation Menu, so Navigation Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassNavigationMenu, GlassNavigationMenuCard, GlassNavigationMenuContent, GlassNavigationMenuItem, GlassNavigationMenuLink, GlassNavigationMenuTrigger } from '@/components/liquid-glass/glass-navigation-menu'
+
+<GlassNavigationMenu aria-label="Main">
+  <GlassNavigationMenuItem>
+    <GlassNavigationMenuTrigger>Travel</GlassNavigationMenuTrigger>
+    <GlassNavigationMenuContent className="w-80 sm:w-[32rem] sm:grid-cols-2">
+      <GlassNavigationMenuLink asChild icon={<RouteIcon />} description="Every line on one map">
+        <Link href="/routes">Routes</Link>
+      </GlassNavigationMenuLink>
+      <GlassNavigationMenuCard href="/spring" media={<img src="/spring.jpg" alt="" className="size-full object-cover" />} description="Six trains, one ticket">
+        Spring by rail
+      </GlassNavigationMenuCard>
+    </GlassNavigationMenuContent>
+  </GlassNavigationMenuItem>
+  <GlassNavigationMenuItem>
+    <GlassNavigationMenuLink href="/prices">Prices</GlassNavigationMenuLink>
+  </GlassNavigationMenuItem>
+</GlassNavigationMenu>
+```
+
+The first panel grows out of its word, as Menubar's menus do. From there on the glass is one surface: its place and its size each run on a spring, within 250 ms and never past the next box, while what is on it crosses, the old going 12 px one way and the new coming from the other. Turned round half way, it goes on from where it is. The keyboard changes panels at once.
+
+A panel is a grid as wide as you say (20rem by default): rows of links, a card, or anything of yours. Without a script the words are still links, and a word with a panel opens it under the pointer or with Tab, by CSS alone.
+
+## Examples
+
+### In a Navbar
+
+```tsx
+import { useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { BookOpen01Icon, CameraIcon, Compass01Icon, GiftIcon, Tree06Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
+
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand } from '@/components/liquid-glass/glass-navbar'
+import { GlassNavigationMenu, GlassNavigationMenuContent, GlassNavigationMenuItem, GlassNavigationMenuLink, GlassNavigationMenuTrigger } from '@/components/liquid-glass/glass-navigation-menu'
+
+const panels = [
+  {
+    word: 'Visit',
+    links: [
+      { name: 'The garden', line: 'Open till dusk', icon: Tree06Icon },
+      { name: 'Walks', line: 'Sundays, with Mateo', icon: Compass01Icon },
+      { name: 'Groups', line: 'Up to forty people', icon: UserGroupIcon },
+      { name: 'Photographs', line: 'Tripods before ten', icon: CameraIcon },
+    ],
+  },
+  {
+    word: 'Shop',
+    links: [
+      { name: 'Seeds', line: 'Picked and dried here', icon: GiftIcon },
+      { name: 'Books', line: 'Ferns, mosses, one on rain', icon: BookOpen01Icon },
+    ],
+  },
+]
+const beds = [['Ferns', '#166534'], ['Magnolias', '#be185d'], ['Irises', '#4338ca'], ['Marigolds', '#c2410c'], ['Blue poppies', '#0369a1'], ['Camellias', '#9f1239']]
+
+// In a GlassNavbar the menu stands where the links do: the bar is the glass, and a panel grows out of
+// it. The page still goes by under both. On a phone the panels are lists in the bar's sheet.
+export default function Demo() {
+  const [at, setAt] = useState('Map')
+  const go = (name: string) => ({ href: '#garden', current: name === at, onClick: (event: React.MouseEvent) => (event.preventDefault(), setAt(name)) })
+  return (
+    <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <div className="h-[28rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
+        <GlassNavbar skipTo="#garden">
+          <GlassNavbarBrand href="#garden">Fern Hill</GlassNavbarBrand>
+          <GlassNavigationMenu aria-label="Fern Hill">
+            {panels.map(({ word, links }) => (
+              <GlassNavigationMenuItem key={word}>
+                <GlassNavigationMenuTrigger>{word}</GlassNavigationMenuTrigger>
+                <GlassNavigationMenuContent className={links.length > 2 ? 'w-80 sm:w-[27rem] sm:grid-cols-2' : 'w-72'}>
+                  {links.map(({ name, line, icon }) => (
+                    <GlassNavigationMenuLink key={name} {...go(name)} icon={<HugeiconsIcon icon={icon} />} description={line}>
+                      {name}
+                    </GlassNavigationMenuLink>
+                  ))}
+                </GlassNavigationMenuContent>
+              </GlassNavigationMenuItem>
+            ))}
+            {['Map', 'Join'].map((name) => (
+              <GlassNavigationMenuItem key={name}>
+                <GlassNavigationMenuLink {...go(name)}>{name}</GlassNavigationMenuLink>
+              </GlassNavigationMenuItem>
+            ))}
+          </GlassNavigationMenu>
+          <GlassNavbarActions>
+            <GlassNavbarAction variant="solid">Tickets</GlassNavbarAction>
+          </GlassNavbarActions>
+        </GlassNavbar>
+        <div id="garden" className="px-5 pt-7 pb-8">
+          <h3 className="text-[28px] leading-9 font-semibold">{at}</h3>
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {beds.map(([name, colour]) => (
+              <li key={name} className="flex h-56 items-end rounded-2xl p-4 text-[17px] font-semibold text-white" style={{ background: colour }}>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar's travelling highlight, and where the words have no room its panels are lists in the bar's sheet, each under its word. Nothing is written twice.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Menubar. In a Navbar its words are that bar's. |
+| `aria-label` | `string` | `'Main'` | What a screen reader calls the links. |
+| `value / defaultValue` | `string \| null` | — | Which panel is open, by the `value` of its item: yours to keep, or what it starts with. `null`: none. |
+| `onValueChange` | `(value: string \| null, details) => void` | — | Runs when a panel opens, changes or closes, with the reason. `details.cancel()` stops it. |
+| `delay / closeDelay` | `number` | `50 / 50` | How long the pointer rests on a word before its panel opens, and how long it may be away before it closes, in ms. |
+| `openOnHover` | `boolean` | `true` | `false`: panels open with a press alone. |
+| `controller` | `NavigationMenuController` | — | `createNavigationMenuController()`: `setValue`, `close`, `focus` and `isOpen` from outside. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the bar is; the panels are always frosted. Without it, the nearest `GlassSurfaceProvider` decides. |
+| `menuLabel / closeLabel` | `string` | `'Menu' / 'Close'` | In a Navbar: the name of the button that brings the sheet, and of the cross in it. |
+| `GlassNavigationMenuItem value` | `string` | — | What `value` calls it. |
+| `GlassNavigationMenuTrigger disabled` | `boolean` | `false` | Dims the word and keeps its panel shut. |
+| `GlassNavigationMenuContent className` | `string` | — | On what is in the panel, a grid: its width (`w-[30rem]`) and its columns (`sm:grid-cols-2`). |
+| `GlassNavigationMenuContent align` | `'start' \| 'center' \| 'end'` | `'start'` | How it lines up with its word. In a Navbar `center`. It stays inside the screen whatever it is. |
+| `GlassNavigationMenuLink icon / description` | `ReactNode` | — | In a panel: an icon before its name, and a line of text under it. |
+| `GlassNavigationMenuLink current` | `boolean` | `false` | It is the page one is on. |
+| `GlassNavigationMenuCard media` | `ReactNode` | — | What the card shows over its name: a picture, some shapes. It has `description` and `current` as a link has. |
+| `GlassNavigationMenuLink / Card asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its `onClick` stay. |
+
+## Accessibility
+
+- A named `<nav>` with a list: a word with a panel is a button with `aria-expanded`, the others are links. They are places, so nothing in it is a `menu`.
+- ← and → (turned round where the text runs right to left), Home and End go along the words. Enter or Space open a panel, ↓ goes into it, and Tab goes through it and on to the next word. Escape closes it and puts the focus back.
+- The pointer may go straight from a word to a link in its panel, across other words, and the panel stays. A press keeps it open until the next one; on a touch screen a press is all it takes.
+- With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.
+
+Source: https://liquidglass.onemorethink.dev/docs/navigation-menu
+
 # GlassBreadcrumb
 
 > Where this page is: a link for each level above it, and the page itself last. Where there is no room, the levels in the middle fold into three dots that open as a menu.

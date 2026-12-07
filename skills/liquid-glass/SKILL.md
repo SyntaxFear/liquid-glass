@@ -111,6 +111,9 @@ One need, one component. They never overlap.
 | Enlarge | A closer look at pictures: a gallery, a product, a video over the page | `GlassLightbox` | `lightbox` |
 | Hover | Something kept at hand, or going on, while the page is used: an inspector, a call | `GlassFloatingWindow` | `floating-window` |
 | Reveal | Before and after: two versions of one picture, or of one screen | `GlassCompareSlider` | `compare-slider` |
+| Lead | The top of a site: its name, its sections, the one thing to do | `GlassNavbar` | `navbar` |
+| Dock | The navigation of an app with many places to go, down its side | `GlassSidebar` | `sidebar` |
+| Explore | A site's sections with more pages behind them than a bar has room for (Products ▾) | `GlassNavigationMenu` | `navigation-menu` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -215,6 +218,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassLightbox` | `glass-lightbox` | around your own layout of `GlassLightboxImage` (`src`, `alt`, `thumbnail`, `caption`, `width`, `height`, `video`, `children`), `actions` with `GlassLightboxAction` (`label`, `asChild`), `strip`, `maxZoom`, `dim`, `index` / `onIndexChange`, `open` / `onOpenChange`, `counterLabel` |
 | `GlassFloatingWindow` | `glass-floating-window` | `title`, `icon`, `corner`, `snap`, `resizable`, `width` / `height`, `minimized` / `onMinimizedChange`, `open` / `onOpenChange` (open by default), `storageKey`, `inline` (inside the box around it), `bodyClassName` |
 | `GlassCompareSlider` | `glass-compare-slider` | `before`, `after` (nodes), `value` / `defaultValue` / `onValueChange` / `onValueCommit` (how much of `before` shows, 0–100), `orientation`, `follow`, `live` (videos), `nudge`, `beforeLabel` / `afterLabel`, `label` |
+| `GlassNavbar` | `glass-navbar` | `variant` (`pill`, `bar`), `hideOnScroll`, `skipTo` / `skipLabel`; in it `GlassNavbarBrand`, `GlassNavbarLinks` (`menuLabel`, `closeLabel`) with a `GlassNavbarLink` each (`current`), `GlassNavbarActions` with `GlassNavbarAction` (`variant`: `quiet`, `solid`); `asChild` on each for a router's link; first in the page, before `<main id="main">`; links written once, the sheet on a phone is its own; never put a GlassButton on it |
+| `GlassSidebar` | `glass-sidebar` | in a `GlassSidebarProvider` (`open` / `defaultOpen` / `onOpenChange`, `storageKey`, `shortcut`) beside a `GlassSidebarInset`; `side`, `variant` (`plain`, `glass`); parts as shadcn/ui's with `Glass` before them: `Header`, `Content`, `Footer`, `Group` / `GroupLabel` / `GroupContent`, `Menu` / `MenuItem` / `MenuButton` (`current`, `size`, `tooltip`, `asChild`, `href`) / `MenuBadge`, `MenuSub` / `MenuSubItem` / `MenuSubButton`, `Trigger`, `Rail`; `collapsible` folds a group or an item; begin every row with an icon; `useGlassSidebar()` for the state |
+| `GlassNavigationMenu` | `glass-navigation-menu` | `size`, `value` / `defaultValue` / `onValueChange`, `delay`, `openOnHover`, `controller`; a `GlassNavigationMenuItem` each, holding a `GlassNavigationMenuLink` (`current`), or a `GlassNavigationMenuTrigger` and a `GlassNavigationMenuContent` (a grid: width and columns by `className`) with `GlassNavigationMenuLink` (`icon`, `description`) and `GlassNavigationMenuCard` (`media`, `description`); `asChild` for a router's link; put it straight into a `GlassNavbar` in place of `GlassNavbarLinks`; places only, commands are a `GlassMenubar`'s |
 
 Every prop, with its default, is in `references/components.md`.
 
