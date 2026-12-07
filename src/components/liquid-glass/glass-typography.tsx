@@ -104,6 +104,7 @@ const on = (...what: string[]) => what.map((one) => `:where(.glass-prose ${one})
 const step = (share: number | string = 1) => `calc(var(--glass-prose-gap,.6em)*${share})`
 const faint = (share: number) => `color-mix(in oklab,currentcolor ${share}%,transparent)`
 const HEADS = ':is(h1,h2,h3,h4)'
+/** (Read from left to right on every page, as Code Block's: or the dashes before `--port` would go behind it.) */
 const CODE = ':is(code,kbd,samp)'
 /** Blocks with an edge of their own: they have more room round them. */
 const WIDE = ':is(figure,table,pre,.not-prose)'
@@ -133,9 +134,9 @@ ${on('.contains-task-list')}{list-style-type:none;padding-inline-start:0}
 ${on('li>input[type=checkbox]:first-child', 'li>p:first-child>input[type=checkbox]:first-child')}{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:1.25em;height:1.25em;margin:0;margin-inline-end:.5em;border:0;border-radius:.35em;vertical-align:-.25em;background:var(--glass-prose-well) center/100% no-repeat;box-shadow:var(--glass-prose-rim);print-color-adjust:exact}
 ${on('li>input[type=checkbox]:first-child:checked', 'li>p:first-child>input[type=checkbox]:first-child:checked')}{background-color:#3291ff;background-image:${CHECK}}
 ${on('blockquote')},:where(.glass-quote){border-inline-start:3px solid ${faint(15)};padding-inline-start:.9em}
-${on(CODE)},:where(.glass-code){border-radius:.35em;background:${faint(10)};-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.1em .35em;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.9em}
+${on(CODE)},:where(.glass-code){direction:ltr;unicode-bidi:isolate;border-radius:.35em;background:${faint(10)};-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.1em .35em;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.9em}
 ${on('a')}{color:var(--glass-prose-link);padding-block:2px;text-decoration:underline ${faint(40)};text-underline-offset:2px}
-${on('pre')}{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 50%,transparent) transparent;border-radius:14px;background:${faint(5)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
+${on('pre')}{direction:ltr;overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 50%,transparent) transparent;border-radius:14px;background:${faint(5)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
 ${on(`pre ${CODE}`)}{border-radius:0;background:none;padding:0;font-size:1em}
 ${on('hr')}{height:1px;border:0;background:${faint(15)};margin-block:${step(2)}}
 :where(.glass-prose>hr+*){margin-top:0}
