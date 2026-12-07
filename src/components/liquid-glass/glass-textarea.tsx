@@ -35,6 +35,7 @@ import { useMemo, useRef, type ComponentProps } from 'react'
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { AUTOFILL } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -67,11 +68,12 @@ export type GlassTextareaProps = {
 
 // GlassInput's text and side room; the room above and below makes one line, with the glass's 1 px
 // border, as tall as an input of the size, and the corners are that input's ends. (The text is
-// 16 px on a phone, or iOS zooms in on focus: its line is taller there, and the room smaller.)
-const sizes: Record<GlassInputSize, { corners: string; text: string; room: string }> = {
-  sm: { corners: 'rounded-[16px]', text: 'text-[16px] leading-6 sm:text-[13px] sm:leading-5', room: 'px-3 py-[3px] sm:py-[5px]' },
-  md: { corners: 'rounded-[20px]', text: 'text-[16px] leading-6 sm:text-sm sm:leading-5', room: 'px-4 py-[7px] sm:py-[9px]' },
-  lg: { corners: 'rounded-[24px]', text: 'text-[16px] leading-6', room: 'px-[18px] py-[11px]' },
+// 16 px on a phone, or iOS zooms in on focus: its line is taller there, and the room smaller.) The side room is the textarea's own: the
+// box that scrolls reaches the glass's edge, and its bar lies in that room and not on the last letters.
+const sizes: Record<GlassInputSize, { corners: string; text: string; above: string; beside: string }> = {
+  sm: { corners: 'rounded-[16px]', text: 'text-[16px] leading-6 sm:text-[13px] sm:leading-5', above: 'py-[3px] sm:py-[5px]', beside: 'px-3' },
+  md: { corners: 'rounded-[20px]', text: 'text-[16px] leading-6 sm:text-sm sm:leading-5', above: 'py-[7px] sm:py-[9px]', beside: 'px-4' },
+  lg: { corners: 'rounded-[24px]', text: 'text-[16px] leading-6', above: 'py-[11px]', beside: 'px-[18px]' },
 }
 /** The same for the field that holds a text of more than one line and its controls (GlassInputGroup). */
 export const TEXTAREA_SIZES = sizes
@@ -114,11 +116,11 @@ export function GlassTextarea({
       <GlassLayer material={material} surface={made} tint={ownTint ?? INPUT_GLASS.tint} blur={ownBlur ?? INPUT_GLASS.blur} swell={false} optics={glass} />
       {/* The text is cut to the glass while its edge is on the way to a new line. (Not the host itself: its glass reaches past its edge. `clip`, not `hidden`: the caret would scroll that.) */}
       <div className="h-full w-full overflow-clip rounded-[inherit]">
-        <div ref={inside} className={s.room}>
+        <div ref={inside} className={s.above}>
           <Textarea
             autoResize
             rows={rows}
-            className={`block w-full min-w-0 resize-none ${NO_BARS} bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
+            className={`block w-full min-w-0 resize-none ${s.beside} ${NO_BARS} bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL} ${inputClassName}`}
             style={{ minHeight: `${rows}lh`, maxHeight: `${Math.max(rows, maxRows)}lh` }}
             {...rest}
           />
