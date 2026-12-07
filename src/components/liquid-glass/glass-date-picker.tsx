@@ -31,7 +31,7 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
@@ -96,7 +96,8 @@ export type GlassDatePickerProps = {
   /** Its width (`w-full`; 18rem by default) and its place. */
   className?: string
 } & GlassCalendarLook &
-  Pick<DatePickerOptions, 'unavailable' | 'locale' | 'weekStartsOn' | 'showOutsideDays' | 'today' | 'timeZone'>
+  Pick<DatePickerOptions, 'unavailable' | 'locale' | 'weekStartsOn' | 'showOutsideDays' | 'today' | 'timeZone'> &
+  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The parts ───────────────────────────────────────────────────────────────
 
@@ -232,6 +233,7 @@ export function GlassDatePicker({
   className = '',
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  onKeyDown,
   ...options
 }: GlassDatePickerProps) {
   const id = useId()
@@ -286,9 +288,10 @@ export function GlassDatePicker({
       closeOnSelect={!withTime}
       fixedWeeks
       className={`max-w-full ${width} ${className}`}
-      onKeyDown={(event: KeyboardEvent) => {
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event)
         // As a browser's own date field opens.
-        if (!event.altKey || event.key !== 'ArrowDown' || picker.isOpen() || disabled || readOnly) return
+        if (event.defaultPrevented || !event.altKey || event.key !== 'ArrowDown' || picker.isOpen() || disabled || readOnly) return
         event.preventDefault()
         void picker.open()
       }}
