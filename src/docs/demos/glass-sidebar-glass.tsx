@@ -55,7 +55,7 @@ export default function Demo() {
           <GlassMenu>
             <GlassMenuTrigger asChild>
               <GlassSidebarMenuButton size="lg" tooltip="Aiko Tanaka">
-                <GlassAvatar name="Aiko Tanaka" className="size-8" />
+                <GlassAvatar name="Aiko Tanaka" className="size-8" aria-hidden />
                 <span>Aiko Tanaka</span>
               </GlassSidebarMenuButton>
             </GlassMenuTrigger>

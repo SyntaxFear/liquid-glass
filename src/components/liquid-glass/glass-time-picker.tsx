@@ -180,6 +180,8 @@ function useMiddle(list: RefObject<HTMLElement | null>, value: string | null) {
 type Clock = ReturnType<typeof clockFormat>
 type PaneProps = { value: string | null; now: string | null; min?: string; max?: string; clock: Clock }
 
+type Row = { value: string; text: string; disabled: boolean }
+
 /** A time every so often: Select's rows. */
 function Times({ value, now, times, clock, label, onTake }: PaneProps & { times: string[]; label: string; onTake: (time: string) => void }) {
   const list = useRef<HTMLDivElement>(null)
@@ -188,10 +190,17 @@ function Times({ value, now, times, clock, label, onTake }: PaneProps & { times:
   // The chosen time, or the one before it that is in the list; with none, the next to come today, else the first.
   const first = chosen ? times.filter((time) => time <= chosen).length - 1 : times.findIndex((time) => now !== null && time >= now)
   const start = Math.max(0, first)
+  const [control] = useState(() => createListboxController<string>())
+  const digits = useDigits(
+    times.map((time) => ({ value: time, text: clock.text(time), disabled: false })),
+    (next) => control.highlight(next),
+  )
   return (
     <>
       <Listbox<string>
         ref={list}
+        controller={control}
+        onKeyDown={digits}
         aria-label={label}
         activation="manual"
         // (The chosen one pressed again shuts the list too.)
@@ -223,8 +232,6 @@ function Times({ value, now, times, clock, label, onTake }: PaneProps & { times:
   )
 }
 
-type Row = { value: string; text: string; disabled: boolean }
-
 /** A row of a column (px). */
 const TALL = 40
 
@@ -246,6 +253,26 @@ function useMark(at: number) {
   return mark
 }
 
+/** The row a typed number means: 9 is 09, 09 is too, and 3 is 30 where there is no 03. What follows joins it while the typing goes on. (Letters are UI SDK's.) */
+function useDigits(rows: Row[], go: (value: string) => void) {
+  const typed = useRef({ digits: '', at: -Infinity })
+  return (event: KeyboardEvent<HTMLElement>) => {
+    if (!/^[\d:.]$/.test(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
+    const before = event.timeStamp - typed.current.at < 800 ? typed.current.digits : ''
+    // (From the row one is on, and with the first digit from the next.)
+    const at = [...event.currentTarget.querySelectorAll('[role=option]')].indexOf(event.target as Element)
+    for (const digits of [before + event.key, event.key]) {
+      const from = digits.length > 1 ? Math.max(0, at) : at + 1
+      const open = [...rows.slice(from), ...rows.slice(0, from)].filter((row) => !row.disabled)
+      const row = open.find(({ text }) => text === digits || text === `0${digits}`) ?? open.find(({ text }) => text.startsWith(digits) || text.startsWith(`0${digits}`))
+      if (!row) continue
+      event.preventDefault()
+      typed.current = { digits, at: event.timeStamp }
+      return go(row.value)
+    }
+  }
+}
+
 /** One part of the time: a press or an arrow key chooses, and the rows come to rest whole. */
 function Column({ label, rows, value, first, order, onTake }: { label: string; rows: Row[]; value: string | null; first: string; order: number; onTake: (value: string) => void }) {
   const list = useRef<HTMLDivElement>(null)
@@ -260,6 +287,10 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
   const begin = rows[start].value
   const none = value === null || here < 0
   const mark = useMark(none ? -1 : here)
+  const digits = useDigits(rows, (next) => {
+    control.highlight(next)
+    onTake(next)
+  })
   useLayoutEffect(() => {
     if (none) control.highlight(begin)
   }, [control, none, begin])
@@ -270,6 +301,7 @@ function Column({ label, rows, value, first, order, onTake }: { label: string; r
       aria-label={label}
       value={value}
       onValueChange={(next) => next !== null && onTake(next)}
+      onKeyDown={digits}
       // (Five rows and a half, and half a row of room after the last: the half says that there are more, and the columns stand row by row at their ends too.)
       className="relative max-h-[220px] w-14 snap-y snap-mandatory overflow-y-auto overscroll-contain pb-5 outline-none [overflow-anchor:none] [scrollbar-width:none]"
     >

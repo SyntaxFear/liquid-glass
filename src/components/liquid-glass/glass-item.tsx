@@ -9,7 +9,7 @@
 //   | (KM) Kwame Mensah                    Mon  ⋯    |
 //
 //   <GlassItemGroup aria-label="Messages">
-//     <GlassItem media={<GlassAvatar name="Ana Beridze" size="lg" />} title="Ana Beridze" description="The jeep leaves at six" meta="2 h" href="/ana" />
+//     <GlassItem media={<GlassAvatar name="Ana Beridze" size="lg" aria-hidden />} title="Ana Beridze" description="The jeep leaves at six" meta="2 h" href="/ana" />
 //     <GlassItem title="Language" meta="English" onClick={choose} />
 //     <GlassItem title="Offline maps" actions={<GlassItemAction onClick={get}>Download</GlassItemAction>} />
 //   </GlassItemGroup>

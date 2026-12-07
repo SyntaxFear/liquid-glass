@@ -200,9 +200,13 @@ export function GlassNativeSelect<V extends string = string>({
       data-glass-host={soft ? undefined : ''}
       // (On a surface of glass a press lights it, as on every soft control.)
       data-glass-pick={soft ? '' : undefined}
+      // (A ring round it is for the keys: a press leaves the focus here, and some browsers show it after a press too.)
+      onPointerDown={(event) => (event.currentTarget.dataset.byHand = '')}
+      onKeyDown={(event) => delete event.currentTarget.dataset.byHand}
+      onBlur={(event) => delete event.currentTarget.dataset.byHand}
       style={{ height: s.h }}
       // No shrink under a press: the system's list takes the press, and a shrink would wait for its end
-      className={`group/glass relative inline-flex shrink-0 items-center has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[#3291FF] has-[select:disabled]:opacity-40 ${s.text} ${corners} ${width} ${soft ? 'bg-current/10 transition-[background-color] duration-150 not-has-[select:disabled]:hover:bg-current/15' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative inline-flex shrink-0 items-center not-data-by-hand:has-[select:focus-visible]:outline-2 not-data-by-hand:has-[select:focus-visible]:outline-offset-2 not-data-by-hand:has-[select:focus-visible]:outline-[#3291FF] has-[select:disabled]:opacity-40 ${s.text} ${corners} ${width} ${soft ? 'bg-current/10 transition-[background-color] duration-150 not-has-[select:disabled]:hover:bg-current/15' : INPUT_GLASS.fallback.clear} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       {!soft && <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} />}

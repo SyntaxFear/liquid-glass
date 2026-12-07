@@ -46,7 +46,7 @@ export default function Demo() {
               defaultValue={name}
               required
               autoComplete="off"
-              className="-mx-2 h-12 rounded-full bg-current/8 px-5 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
+              className="-mx-2 h-12 rounded-full bg-current/8 px-5 outline-none placeholder:opacity-50"
             />
             <GlassDialogFooter>
               <GlassDialogClose>Cancel</GlassDialogClose>

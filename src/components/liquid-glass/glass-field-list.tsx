@@ -347,7 +347,8 @@ export function GlassFieldList({
             <GlassPopupSurface popup={popup} />
             <Held open={state.open} onSide={setHeld}>
               {header}
-              <List ref={rowInSight} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none ${NO_BARS}`}>
+              {/* (No tab stop: a browser makes one of a box that scrolls, and the keys are the field's.) */}
+              <List ref={rowInSight} tabIndex={-1} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none ${NO_BARS}`}>
                 {first}
                 {rows(state)}
                 {last}

@@ -28,6 +28,7 @@ import {
   SelectList,
   SelectTrigger,
   SelectValue,
+  type SelectProps,
 } from '@ui-sdk/react/select'
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -58,6 +59,8 @@ export type GlassSelectProps = {
   search?: string
   /** Shown when nothing matches the search. Default `No results`. */
   empty?: ReactNode
+  /** With `search`: what a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). */
+  announcement?: SelectProps['announcement']
   disabled?: boolean
   name?: string
   /** The form around it is not sent until something is chosen; it says so and shakes. Default false. */
@@ -103,7 +106,7 @@ export function rowInSight(list: HTMLElement | null) {
   }
 }
 
-export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', disabled, name, required, tempo, surface, className = '' }: GlassSelectProps) {
+export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, search, empty = 'No results', announcement, disabled, name, required, tempo, surface, className = '' }: GlassSelectProps) {
   const popup = useGlassPopup({ matchWidth: true, tempo, surface })
   const host = useRef<HTMLDivElement>(null)
   useInputShake(host, true)
@@ -148,7 +151,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
   })
   const list = (
     <>
-      <SelectList ref={rowInSight} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
+      <SelectList ref={rowInSight} tabIndex={-1} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
         {runs.map(({ group, from, options }) =>
           group ? (
             <SelectGroup key={`${group} ${options[0].value}`}>
@@ -171,6 +174,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       {...controlled}
       {...initial}
       {...searching}
+      announcement={announcement}
       onValueChange={(next: unknown) => onValueChange?.((next as string | null) ?? null)}
       placeholder={placeholder}
       disabled={disabled}

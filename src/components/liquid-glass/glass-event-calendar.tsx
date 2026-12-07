@@ -1453,8 +1453,9 @@ function Month<T extends GlassEventCalendarEvent>({ days, rows, tab, today, mova
                   return (
                     <div key={day} role="gridcell" aria-current={day === today ? 'date' : undefined} data-event-day={day} className={`relative min-w-0 ${i ? `border-s ${RULE}` : ''}`}>
                       {tab === slotId(day, -200) && <Slot day={day} at={-200} label={make ? undefined : long} make={() => (make ? make({ day, minute: null }) : open?.())} className="inset-0.5 items-start justify-end py-1" />}
+                      {/* (Where nothing can be written, the button over the day does the same under the same name: one of the two is said.) */}
                       {open ? (
-                        <GlassSoftButton size="sm" variant="bare" iconOnly tabIndex={-1} aria-label={long} onClick={open} className={`${look} ${dim} hover:bg-current/10`}>
+                        <GlassSoftButton size="sm" variant="bare" iconOnly tabIndex={-1} aria-hidden={(!make && tab === slotId(day, -200)) || undefined} aria-label={long} onClick={open} className={`${look} ${dim} hover:bg-current/10`}>
                           {number}
                         </GlassSoftButton>
                       ) : (
