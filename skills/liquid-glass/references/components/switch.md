@@ -71,6 +71,7 @@ export default function Demo() {
 | `label` | `string` | `'Notifications'` | Text beside the switch; an empty string leaves the switch alone. |
 | `description` | `string` | — | A second, quieter line under the label. |
 | `name` | `string` | — | Submits with the form around it under this name. |
+| `required` | `boolean` | `false` | The form is not sent until it is on; it says so and shakes. |
 | `labelSide` | `'left' \| 'right'` | `'right'` | Which side the label sits on. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 22, 28 or 36 px. |
 | `color` | `string` | `'#3291FF'` | The track while on: a hex, `rgb()` or named colour, not a CSS variable. |

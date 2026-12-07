@@ -43,7 +43,7 @@ export default function Demo() {
       </div>
       <GlassTabBar items={items} aria-label="Music library">
         {items.map((item) => (
-          <GlassTabBarPanel key={item.value} value={item.value} className="sr-only">
+          <GlassTabBarPanel key={item.value} value={item.value} tabIndex={-1} className="sr-only">
             {item.label}
           </GlassTabBarPanel>
         ))}

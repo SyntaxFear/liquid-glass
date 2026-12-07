@@ -25,7 +25,7 @@ export default function Demo() {
   // A page, with the pill over its text
   return (
     <>
-      <div className={`h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-96 w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <div className="flex gap-8">
           <div className="min-w-0 flex-1">
             <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
@@ -120,7 +120,7 @@ export default function Demo() {
   // A page, with the pill over its text
   return (
     <>
-      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
         <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
           {STEPS.map(({ title, text, tone }) => (
@@ -160,7 +160,7 @@ const chapters = DAYS.flatMap((town, day) => [
 export default function Demo() {
   return (
     <GlassPanel className="h-96 w-full max-w-2xl overflow-clip">
-      <div className={`flex h-full gap-6 overflow-y-auto overscroll-contain px-5 sm:gap-8 sm:px-7 ${NO_BARS}`}>
+      <div className={`flex h-full gap-6 overflow-y-auto px-5 sm:gap-8 sm:px-7 ${NO_BARS}`}>
         <article id="itinerary" className="min-w-0 flex-1 pt-6 pb-10">
           {chapters.map(({ id, label, level }, i) => {
             const Heading = level === 2 ? 'h2' : 'h3'
