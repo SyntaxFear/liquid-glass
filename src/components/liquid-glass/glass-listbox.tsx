@@ -238,7 +238,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     </Listbox>
   )
   const nothing = !options.length && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : empty)
-  const width = /(^|\s)!?(w-|max-w-|flex-1)/.test(className) ? '' : 'w-full'
+  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
   if (variant === 'glass') {
     return (
       <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>

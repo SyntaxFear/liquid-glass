@@ -25,7 +25,7 @@ export default function Demo() {
   const [tool, setTool] = useState<keyof typeof tools>('select')
   const { title, hint } = tools[tool]
   return (
-    <div className="flex items-center gap-8">
+    <div className="flex max-w-full items-center gap-6 sm:gap-8">
       <GlassTabs
         aria-label="Tools"
         orientation="vertical"

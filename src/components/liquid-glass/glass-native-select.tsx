@@ -192,7 +192,7 @@ export function GlassNativeSelect<V extends string = string>({
 
   const soft = variant === 'soft'
   // Your width, or 18rem; your corners, or round ends.
-  const width = /(^|\s)!?(w-|max-w-|flex-1)/.test(className) ? '' : soft ? 'w-fit max-w-full' : 'w-72 max-w-full'
+  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : soft ? 'w-fit max-w-full' : 'w-72 max-w-full'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   return (
     <span
