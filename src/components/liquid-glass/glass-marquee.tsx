@@ -439,7 +439,7 @@ export function GlassMarquee({
       </div>
       {pauseLabel !== null && (
         <GlassButton size="sm" aria-label={paused ? playLabel : pauseLabel} className={`${BUTTON_SQUARE.sm} motion-reduce:hidden`} onClick={() => setPaused(!paused)}>
-          <Glyph name={paused ? 'play' : 'pause'} strokeWidth={2.4} />
+          <Glyph name={paused ? 'play' : 'pause'} />
         </GlassButton>
       )}
     </div>
