@@ -1107,7 +1107,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (!host || !engine) return
     // (A bare control may lie in glass, on a fill of its own: what counts is the ground under that glass.)
     const around = (isBare && host.closest('[data-glass-host]')) || host
-    const s = engine.resolveColor(surfaceColorOf(around.parentElement))
+    const s = engine.resolveColor(surfaceColorOf(around.parentElement, isBare ? undefined : host))
     surface = [s[0], s[1], s[2]]
     let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5
     tint = light ? [1, 1, 1] : [0, 0, 0]
