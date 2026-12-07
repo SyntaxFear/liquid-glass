@@ -83,7 +83,7 @@ const [teams, setTeams] = useState<string[]>(['guides'])
 </GlassField>
 ```
 
-It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.
+It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. An option whose whole name is written is taken as the field is left. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.
 
 ## Examples
 

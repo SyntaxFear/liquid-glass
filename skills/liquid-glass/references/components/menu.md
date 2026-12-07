@@ -276,7 +276,7 @@ export default function Demo() {
 
 ## Submenus
 
-Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. The menu at the top of the page has one.
+Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. On a phone, where neither side has room for it, it hangs under its row instead, as far to the side as the screen lets it. The menu at the top of the page has one.
 
 ```tsx
 <GlassMenuContent>

@@ -48,7 +48,9 @@ export default function Demo() {
           onReact={(emoji) => react(id, emoji)}
           actions={
             <>
-              <GlassCopyButton variant="soft" size="sm" iconOnly value={text} />
+              <GlassMessageAction asChild label="Copy">
+                <GlassCopyButton variant="soft" size="sm" iconOnly value={text} />
+              </GlassMessageAction>
               <GlassMessageAction label="Reply">
                 <HugeiconsIcon icon={ArrowTurnBackwardIcon} />
               </GlassMessageAction>
@@ -176,7 +178,9 @@ export default function Demo() {
         streaming={length < answer.length}
         actions={
           <>
-            <GlassCopyButton variant="soft" size="sm" iconOnly value={answer} />
+            <GlassMessageAction asChild label="Copy">
+              <GlassCopyButton variant="soft" size="sm" iconOnly value={answer} />
+            </GlassMessageAction>
             <GlassMessageAction label="Good answer">
               <HugeiconsIcon icon={ThumbsUpIcon} />
             </GlassMessageAction>
@@ -252,12 +256,13 @@ export default function Demo() {
 | `attachments` | `ReactNode` | — | Files and pictures over the bubble: a `GlassAttachmentGroup`. |
 | `reactions` | `{ emoji, count?, mine?, label? }[]` | — | The emoji it was answered with, on the bubble's edge. `label` says who. |
 | `onReact` | `(emoji: string) => void` | — | Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar. |
-| `actions` | `ReactNode` | — | What can be done with it: two or three `GlassMessageAction`, or a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |
+| `actions` | `ReactNode` | — | What can be done with it: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |
 | `joined` | `boolean` | — | Whether it goes on from the one above. Default: when that is by the same author. |
 | `labels` | `Partial<GlassMessageLabels>` | — | The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English. |
 | `bubbleClassName` | `string` | — | On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners. |
 | `className` | `string` | — | On the whole row: its margins. |
 | `GlassMessageAction label` | `string` | — | What the button does: its accessible name, and shown in a tooltip when the pointer rests on it. |
+| `GlassMessageAction asChild` | `boolean` | `false` | Renders it on its single child, a button of its own such as a `GlassCopyButton`, which then has its name in the same tooltip. |
 
 ## Accessibility
 

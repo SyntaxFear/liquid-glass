@@ -157,6 +157,7 @@ export default function Demo() {
 | `disabled / readOnly` | `boolean` | `false` | It cannot be turned; `disabled` dims it too. A disabled Field or fieldset does the same. |
 | `name / form` | `string` | — | Sends the value with the form under this name; a GlassField's `name` does it too. |
 | `className` | `string` | — | On the whole of it: its place. |
+| `…` | `div props` | — | Every other native prop goes to the whole of it: `id`, `title`, `onBlur`, `data-*`… |
 
 ## Accessibility
 

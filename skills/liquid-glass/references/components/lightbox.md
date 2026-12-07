@@ -232,7 +232,7 @@ export default function Demo() {
 | `GlassLightbox label` | `string` | `'Pictures'` | What a screen reader says for the whole of it. |
 | `GlassLightbox countLabel` | `(position: number, count: number) => string` | — | Which one of them it is, shown at the top and read out. Default `2 of 6`. |
 | `GlassLightbox closeLabel / previousLabel / nextLabel` | `string` | `'Close' / 'Previous' / 'Next'` | The names of the buttons, in the page's language. |
-| `GlassLightbox loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While a large picture is on its way, and in place of one that cannot be shown. |
+| `GlassLightbox loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While a large picture is on its way, and in place of one that cannot be shown, on the page too. |
 | `GlassLightbox className` | `string` | — | On what opens over the page. |
 | `GlassLightboxImage src` | `string` | — | The picture, as large as you have it. |
 | `GlassLightboxImage alt` | `string` | — | What it shows. The thumbnail is a button of this name. |
