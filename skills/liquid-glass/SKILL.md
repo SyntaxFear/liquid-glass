@@ -117,6 +117,11 @@ One need, one component. They never overlap.
 | Equip | Many tools in groups, in a row that has to fit any width: a text editor, a board, a message | `GlassToolbar` | `toolbar` |
 | Act on | Actions on several chosen things, or on changes not saved yet, while there are any | `GlassActionBar` | `action-bar` |
 | Follow | The headings of a long text and which one is being read | `GlassTableOfContents` | `table-of-contents` |
+| Ring | How far something has come where a bar has no room, or a goal and how much of it is done | `GlassProgressCircle` | `progress-circle` |
+| Rush | Going from page to page, or anything else the whole page waits for | `GlassTopLoadingBar` | `top-loading-bar` |
+| Signal | The state of a thing in a row, a table or a header (a service, a deploy) | `GlassStatusDot` | `status-dot` |
+| Measure | The few figures a page is opened for, with how they have changed | `GlassStat`, `GlassStatGroup` | `stat` |
+| Count | A number that makes a show of itself on a landing page, or the time left to a day | `GlassNumberTicker` | `number-ticker` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -227,6 +232,11 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassToolbar` | `glass-toolbar` | `variant` (`glass`, `plain`), `size`, `orientation`, `tone`, `moreLabel`, `slack`; in it `GlassToolbarGroup`, `GlassToolbarButton`, `GlassToolbarToggle`, `GlassToolbarToggleGroup`, `GlassToolbarSelect`, `GlassToolbarMenu`, each with `label` and (directly in the bar) `priority`; `label`, `icon`, `shortcut`, `onSelect` on a tool; shortcuts are only shown, bind them with `useShortcut`; it folds by itself, so give it the width it may take |
 | `GlassActionBar` | `glass-action-bar` | `count`, `onClear`, `open`, `selectedLabel`, `size`; the actions are `GlassToolbarButton`, `GlassToolbarMenu`, `GlassToolbarGroup` of `glass-toolbar` with `priority`; write it last in what scrolls and leave it mounted (`count` says when it shows), or `className="fixed inset-x-0"` |
 | `GlassTableOfContents` | `glass-table-of-contents` | `from` (a selector or a ref, default `article`), `levels` or your own `items`, `variant` (`rail`, `pill`), `label`, `progress`, `hash`, `size`; `sticky` by itself: give it `top-*` and a width; the headings' `scroll-mt-*` is where a jump stops |
+| `GlassProgressCircle` | `glass-progress-circle` | `value`, `max`, `indeterminate`, `rings` (`label`, `value`, `max`, `color`; up to four, in place of `value`), `segments`, `size` (`xs`, `sm` plain; `md`, `lg` in glass), `label` or `aria-label`, `children` (in the middle), `format`, `celebrate`, `color`, `tube` |
+| `GlassTopLoadingBar` | `glass-top-loading-bar` | `controller` (`createLoadingBar()`: `start`, `done`, `set`, `track(promise)`) or `loading`, `delay`, `color`, `label`, `className` (`absolute` for the top of a box). One per page, near the root |
+| `GlassStatusDot` | `glass-status-dot` | `tone`, `label` (always: it is never colour alone), `showLabel`, `pulse`, `shapes`, `count`, `max`, `size` |
+| `GlassStat` | `glass-stat` | `label`, `value` (or `null`), `format`, `change` (a share: 0.12), `changeFormat`, `goodWhen` (`up`, `down`), `note`, `icon`, `chart` (a `GlassSparkline`), `size`, `variant` (`plain`, `glass`), `upLabel`, `downLabel`, `sameLabel`, `emptyLabel`; `GlassStatGroup`: `columns`, `size`, `variant`, an `aria-label` |
+| `GlassNumberTicker` | `glass-number-ticker` | `value`, `from`, `duration`, `format`, `compact`, `prefix`, `suffix`, `onEnd`; or `until`, `units`, `size`, `variant` (`plain`, `glass`), `onEnd`. A new `key` has it count again |
 
 Every prop, with its default, is in `references/components.md`.
 
