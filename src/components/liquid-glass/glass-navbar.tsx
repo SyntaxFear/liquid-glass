@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, softButton, useScrolledDown } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, softButton, goesWith, useScrolledDown } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -141,7 +141,8 @@ function useDepth(root: RefObject<HTMLElement | null>) {
   const down = useScrolledDown(root, true, hear)
   // (A page that comes back where it was left may have scrolled before anybody listened.)
   useLayoutEffect(() => {
-    for (let el = root.current?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) return hear(el.scrollTop)
+    const bar = root.current
+    for (let el = bar?.parentElement; bar && el; el = el.parentElement) if (el.scrollTop > 0 && !goesWith(bar, el)) return hear(el.scrollTop)
   }, [root])
   return { depth, down }
 }

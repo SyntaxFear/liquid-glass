@@ -518,7 +518,7 @@ export function GlassPromptInput<Result = unknown>({
                   onRemove={disabled ? undefined : () => picker.removeFile(file)}
                   onRetry={() => retry(file)}
                   uploadingLabel={labels.uploading}
-                  failedLabel={job?.message ?? labels.failed}
+                  errorLabel={job?.message ?? labels.failed}
                   retryLabel={labels.retry}
                   removeLabel={labels.remove}
                 />
@@ -564,7 +564,7 @@ export function GlassPromptInput<Result = unknown>({
                 transcribe={typeof voice !== 'function'}
                 sendIcon={<Glyph name="check" strokeWidth={2.6} />}
                 disabled={disabled || running}
-                labels={{ record: 'Dictate', send: 'Done', denied: 'No microphone access', unsupported: 'Cannot record here', ...labels.voice }}
+                labels={{ record: 'Dictate', send: 'Done', ...labels.voice }}
                 onOpenChange={(open) => {
                   if (open) beginToSpeak()
                   setHearing((now) => (open ? 'on' : now === 'on' ? null : now))

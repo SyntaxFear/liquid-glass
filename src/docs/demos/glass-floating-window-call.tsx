@@ -62,7 +62,7 @@ export default function Demo() {
           <GlassSoftButton size="xl" iconOnly aria-label="Microphone" aria-pressed={!muted} onClick={() => setMuted(!muted)}>
             <HugeiconsIcon icon={muted ? MicOff01Icon : Mic01Icon} />
           </GlassSoftButton>
-          <GlassSoftButton size="xl" variant="danger" iconOnly aria-label="End call" onClick={() => setOpen(false)}>
+          <GlassSoftButton size="xl" variant="destructive" iconOnly aria-label="End call" onClick={() => setOpen(false)}>
             <HugeiconsIcon icon={CallEnd01Icon} />
           </GlassSoftButton>
         </div>

@@ -51,7 +51,7 @@ export type GlassFieldOption<V extends string = string> = {
   /** An icon or a GlassAvatar (`sm`) before the name. */
   icon?: ReactNode
   /** A few quiet letters at the row's end, before its check: a code, a count. */
-  end?: ReactNode
+  trailing?: ReactNode
   /** The heading it stands under. Options of one group stand next to each other. */
   group?: string
   /** More words it is found by. */
@@ -306,7 +306,7 @@ export function GlassFieldList({
           <span className="block truncate leading-5">{name}</span>
           {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-60' : ''}`}>{second}</span>}
         </span>
-        {o.end && <span className="ms-auto shrink-0 font-normal tabular-nums opacity-60 [&+svg]:ms-0">{o.end}</span>}
+        {o.trailing && <span className="ms-auto shrink-0 font-normal tabular-nums opacity-60 [&+svg]:ms-0">{o.trailing}</span>}
         <ListCheck />
       </Item>
     )

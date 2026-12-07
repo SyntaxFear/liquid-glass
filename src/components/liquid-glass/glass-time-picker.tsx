@@ -29,7 +29,7 @@ import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/listbox'
 import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
 import { TimeInput, createTimeInputController } from '@ui-sdk/react/time-input'
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import type { GlassTempo } from './engine'
 import { useReset } from './controls/shared'
@@ -102,7 +102,7 @@ export type GlassTimePickerProps = {
   'aria-labelledby'?: string
   /** Its width (`w-full`; 11rem by default, `lg` and with seconds 13rem) and its place. */
   className?: string
-}
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The clock ───────────────────────────────────────────────────────────────
 // A time is a string, "14:30" or "14:30:15", so that two of them compare as they are.
@@ -417,6 +417,8 @@ export function GlassTimePicker({
   className = '',
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  onKeyDown,
+  ...rest
 }: GlassTimePickerProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -445,12 +447,14 @@ export function GlassTimePicker({
 
   return (
     <div
+      {...rest}
       ref={root}
       // (A row, or the line of text it would stand on made it taller than a small field.)
       className={`flex max-w-full ${width} ${className}`}
       onKeyDown={(event) => {
+        onKeyDown?.(event)
         // As a browser's own time field opens.
-        if (!event.altKey || event.key !== 'ArrowDown' || popover.isOpen() || off || readOnly) return
+        if (event.defaultPrevented || !event.altKey || event.key !== 'ArrowDown' || popover.isOpen() || off || readOnly) return
         event.preventDefault()
         void popover.open()
       }}

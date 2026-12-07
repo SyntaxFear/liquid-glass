@@ -24,7 +24,7 @@ export default function Demo() {
           </div>
         ))}
       </dl>
-      <GlassButton onClick={() => setTurn(turn + 1)}>Count again</GlassButton>
+      <GlassButton size="sm" onClick={() => setTurn(turn + 1)}>Count again</GlassButton>
     </div>
   )
 }

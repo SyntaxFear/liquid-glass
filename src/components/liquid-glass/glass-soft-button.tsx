@@ -23,7 +23,7 @@ import { softButton, type SoftSize, type SoftVariant } from './glass-parts'
 export type GlassSoftButtonProps = {
   /** 28, 32, 40 or 48 px tall: beside a line of text, on a toast or a row, on a popover, on a dialog. Default `md`. */
   size?: SoftSize
-  /** `quiet`: a soft fill. `bare`: no fill, for a close or one of many. `solid`: blue, the one that is meant. `danger`: red words on the soft fill. Default `quiet`. */
+  /** `quiet`: a soft fill. `bare`: no fill, for a close or one of many. `solid`: blue, the one that is meant. `destructive`: red words on the soft fill. Default `quiet`. */
   variant?: SoftVariant
   /** An icon alone, in a circle; give it an `aria-label`. Default false. */
   iconOnly?: boolean

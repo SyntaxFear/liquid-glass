@@ -84,7 +84,7 @@ export type GlassFormMessageProps = {
   tone?: 'red' | 'green'
   /** The line once the form was sent. Default: none. */
   sent?: ReactNode
-  /** The line when the form could not be sent and nothing else says why. Default `'Something went wrong. Try again.'`. */
+  /** The line when the form could not be sent and nothing else says why. Default `'That did not work. Try again.'`. */
   failed?: ReactNode
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
@@ -341,7 +341,7 @@ export function GlassFormReset({ children = 'Reset', disabled, ...rest }: GlassF
 }
 
 /** One line about the form as a whole: that it was sent, or why it was not. It takes no room while it has nothing to say. */
-export function GlassFormMessage({ children, tone = 'red', sent, failed = 'Something went wrong. Try again.', className = '', ...rest }: GlassFormMessageProps) {
+export function GlassFormMessage({ children, tone = 'red', sent, failed = 'That did not work. Try again.', className = '', ...rest }: GlassFormMessageProps) {
   const status = useContext(FormContext)
   const own = children !== undefined && children !== null && children !== false
   const red = own ? tone === 'red' && children : (status.said ?? (status.failed && failed))

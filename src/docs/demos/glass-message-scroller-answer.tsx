@@ -47,7 +47,7 @@ export default function Demo() {
           ]
         })}
       </GlassMessageScroller>
-      <GlassButton onClick={ask} disabled={writes}>
+      <GlassButton size="sm" onClick={ask} disabled={writes}>
         Ask the next one
       </GlassButton>
     </div>

@@ -48,7 +48,7 @@ export const PRESS = 'transition-[background-color,scale] duration-150 active:sc
  * that is the button itself (a close, a trigger).
  */
 export type SoftSize = 'sm' | 'md' | 'lg' | 'xl'
-export type SoftVariant = 'quiet' | 'bare' | 'solid' | 'danger'
+export type SoftVariant = 'quiet' | 'bare' | 'solid' | 'destructive'
 const SOFT_BASE =
   'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:active:scale-100 aria-disabled:active:scale-100 data-[disabled]:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
 // (Under a finger the two small ones answer 44 px of height: `before` is the room around them. To the sides it is 2 px, half the least gap of a row (`gap-1`), or a button would take the presses of the one before it.)
@@ -63,15 +63,15 @@ const SOFT_LOOKS: Record<SoftVariant, string> = {
   quiet: 'bg-current/10 hover:bg-current/15',
   bare: 'opacity-70 hover:opacity-100 focus-visible:opacity-100',
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
-  danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
+  destructive: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
 }
 /** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
-const DANGER_SMALL =
+const DESTRUCTIVE_SMALL =
   'bg-neutral-900/10 text-red-700 hover:bg-neutral-900/15 dark:bg-white/10 dark:text-red-300 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-red-700 [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-red-300 [[data-glass-tone=dark]_&]:hover:bg-white/15'
 /** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
 const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
-  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'danger' && size !== 'xl' ? DANGER_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'destructive' && size !== 'xl' ? DESTRUCTIVE_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
 
 /**
  * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
@@ -175,6 +175,9 @@ export function startNow(animation: Animation) {
   return animation
 }
 
+/** The words over a control that a Field (`group/field`) or a fieldset around it turns off dim with it. */
+export const OFF_AROUND = 'group-data-[disabled]/field:opacity-40 in-[fieldset:disabled]:opacity-40'
+
 /**
  * A value that fails its check shakes the field (INPUT_SHAKE): on a submit (`invalid`, also
  * when it comes again for the same value) and when it is marked invalid. The two come together
@@ -208,10 +211,15 @@ export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolea
       was = now
     })
     watch.observe(glass, { subtree: true, childList: true, attributeFilter: ['aria-invalid'] })
-    glass.addEventListener('invalid', play, true)
+    // (What a form reads of a Select stands beside it, not in it.)
+    const around = glass.parentElement ?? glass
+    const refused = ({ target }: Event) => {
+      if (target instanceof Element && (glass.contains(target) || (target === glass.nextElementSibling && target.matches('[data-slot="select-form-input"]')))) play()
+    }
+    around.addEventListener('invalid', refused, true)
     return () => {
       watch.disconnect()
-      glass.removeEventListener('invalid', play, true)
+      around.removeEventListener('invalid', refused, true)
       running?.cancel()
     }
   }, [host, shake])
@@ -339,6 +347,25 @@ export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(n
 /** True while React takes over what the server wrote, and false in a page that the browser made. */
 export const useWritten = () => useSyncExternalStore(never, () => false, () => true)
 
+/**
+ * Whether `el` goes along as `box` (the page, or a box around it) is scrolled, so that nothing of it goes by
+ * under `el`: `el` stands in a scroll box of its own further in, or is `absolute` in a frame, beside what
+ * scrolls there. What is `fixed`, or `sticky`, itself or by something around it, stays where it is.
+ */
+export function goesWith(el: Element, box: Element) {
+  if (!box.contains(el)) return false
+  let loose = false
+  let held = false
+  for (let at: Element | null = el; at && at !== box; at = at.parentElement) {
+    const { position, overflowY } = getComputedStyle(at)
+    if (at !== el && /auto|scroll/.test(overflowY) && at.scrollHeight > at.clientHeight) return true
+    if (position === 'fixed') return false
+    if (position === 'sticky') held = true
+    if (position === 'absolute') loose = true
+  }
+  return loose && !held
+}
+
 /** A scroll shorter than this (px) says nothing about which way one is going. */
 const SCROLLED = 8
 /** Whether the page, or the box that `root` floats over, is on its way down. `onScroll` is told how far down that page is, each time it scrolls (GlassNavbar). */
@@ -353,7 +380,7 @@ export function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean
       const el = root.current
       const page = document.scrollingElement
       const box = event.target instanceof Element ? event.target : page
-      if (!el || !box || el.contains(box)) return
+      if (!el || !box || el.contains(box) || goesWith(el, box)) return
       if (box !== page) {
         const a = box.getBoundingClientRect()
         const b = el.getBoundingClientRect()

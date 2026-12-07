@@ -178,7 +178,7 @@ export function GlassPopconfirm({
           {cancelLabel}
         </GlassSoftButton>
         {/* (The one that is at work is not dimmed: its spinner is what there is to see.) */}
-        <GlassSoftButton size="lg" variant={tone === 'red' ? 'danger' : 'solid'} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={(event) => answer(event, true)} className="aria-busy:cursor-progress! aria-busy:opacity-100!">
+        <GlassSoftButton size="lg" variant={tone === 'red' ? 'destructive' : 'solid'} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={(event) => answer(event, true)} className="aria-busy:cursor-progress! aria-busy:opacity-100!">
           <span className="grid place-items-center *:col-start-1 *:row-start-1">
             <span className={`transition-opacity duration-150 ${busy || state === 'done' ? 'opacity-0' : ''}`}>{confirmLabel}</span>
             {busy && <GlassSpinner size="sm" label="" />}
