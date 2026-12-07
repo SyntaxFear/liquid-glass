@@ -41,11 +41,11 @@
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
-import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
-import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
 import { AUTOFILL, LINE, softButton } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -150,7 +150,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
-      {popup ? <GlassPopupAnchor popup={popup} field droplet={drop} /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} droplet={drop} optics={INPUT_GLASS.optics} />}
+      {popup ? <GlassPopupAnchor popup={popup} field droplet={drop} glass={INPUT_GLASS} /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} droplet={drop} optics={INPUT_GLASS.optics} />}
       {/* The text is cut to the glass while its edge is on the way to a new line. (Not the host itself: its glass reaches past its edge.) */}
       <div className="h-full w-full min-w-0 overflow-clip rounded-[inherit]">
         <div ref={inside} style={{ height: s.h - 2, paddingInline: s.pad }} className={`${ROW} ${BLOCK} ${LINES} ${s.icon} ${TEXTAREA_SIZES[size].text}`}>
@@ -209,9 +209,7 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
   }
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
-    // (A link cannot be `disabled`: it says so and is out of reach.)
-    const spent = disabled || off ? { 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : null
-    return cloneElement(child, { ...shared, ...spent, className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
+    return cloneElement(child, { ...shared, ...offProps(child, disabled || off || undefined), className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
   }
   return (
     // GlassSoftButton's classes and not the part itself, because the room at its ends is yours to replace without a `!`
