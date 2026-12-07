@@ -32,9 +32,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProp
 
 import { glassHostOf, type GlassTempo } from './engine'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LIST_SURFACE, ROW } from './glass-parts'
+import { Glyph, GROUP_LABEL, LIST_SURFACE, OPENED_ROOM, ROW } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
-import { rowInSight } from './glass-select'
+import { NAMED, rowInSight } from './glass-select'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
@@ -340,14 +340,14 @@ export function GlassFieldList({
         side={held ?? side}
         sideOffset={12}
         // (Where there is little room it is as tall as the room, down to four rows: with less than those it opens on the other side.)
-        className={`${LIST_SURFACE} flex max-h-[max(var(--available-height),11rem)] w-(--anchor-width) flex-col`}
+        className={`${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) flex-col`}
       >
         {(state: State) => (
           <>
             <GlassPopupSurface popup={popup} />
             <Held open={state.open} onSide={setHeld}>
               {header}
-              <List ref={rowInSight} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none ${NO_BARS}`}>
+              <List ref={rowInSight} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none ${NO_BARS}${NAMED}`}>
                 {first}
                 {rows(state)}
                 {last}

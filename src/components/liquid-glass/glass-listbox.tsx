@@ -32,7 +32,7 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefO
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, FROST_STUCK, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
+import { FOCUS_INSIDE, FROST_STUCK, Glyph, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -70,6 +70,8 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
   size?: GlassListboxSize
   /** `plain` (default): a GlassPanel that lies on the page. `glass`: a pane that floats over what is behind it. */
   variant?: 'plain' | 'glass'
+  /** How a chosen row is told: `fill` (default), its ground, or `check`, a check at its end, as in the lists that open. */
+  marks?: 'fill' | 'check'
   /** Shown while there is nothing to choose from: words, or an element of yours in place of the mark and the words. Default `Nothing here`. */
   empty?: ReactNode
   disabled?: boolean
@@ -163,7 +165,7 @@ function useStuck(list: RefObject<HTMLElement | null>, groups: boolean) {
   }, [list, groups])
 }
 
-export function GlassListbox<V extends string = string, Multiple extends boolean = false>({ options, multiple, activation = 'automatic', size = 'md', variant = 'plain', empty = 'Nothing here', className = '', ...rest }: GlassListboxProps<V, Multiple>) {
+export function GlassListbox<V extends string = string, Multiple extends boolean = false>({ options, multiple, activation = 'automatic', size = 'md', variant = 'plain', marks = 'fill', empty = 'Nothing here', className = '', ...rest }: GlassListboxProps<V, Multiple>) {
   const list = useRef<HTMLDivElement>(null)
   const highlight = useRef<HTMLSpanElement>(null)
   useHighlight(list, highlight)
@@ -172,6 +174,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     options.some((o) => o.group),
   )
   const s = LIST_ROWS[size]
+  const checks = marks === 'check'
 
   const row = (o: GlassListboxOption<V>) => (
     <ListboxItem
@@ -180,7 +183,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       label={o.label}
       disabled={o.disabled}
       data-glass-item=""
-      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:not-data-[selected]:hover:bg-current/10 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
+      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 ${checks ? 'not-data-[disabled]:hover:bg-current/10' : 'not-data-[disabled]:not-data-[selected]:hover:bg-current/10'} data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${checks ? 'group/option data-[selected]:font-semibold' : CHOSEN}`}
     >
       {o.icon}
       <span className="min-w-0">
@@ -188,6 +191,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
         {o.description && <span className={`block truncate font-normal opacity-70 ${s.second}`}>{o.description}</span>}
       </span>
       {o.trailing !== undefined && <span className={`ms-auto flex shrink-0 items-center ps-2 font-normal tabular-nums opacity-70 ${s.second}`}>{o.trailing}</span>}
+      {checks && <Glyph name="check" className={`${o.trailing === undefined ? 'ms-auto' : ''} opacity-0 transition-opacity duration-150 group-data-[selected]/option:opacity-100`} />}
     </ListboxItem>
   )
   // Options of one group, next to each other, under its name.
@@ -205,9 +209,9 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       // (Its border is the px in which the rim of the glass is seen: nothing of the list goes over it. With 5 px more it is the 6 round every list.)
       // (An arrow key brings a row into sight from under the name of its group.)
       // No GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
-      className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${NO_BARS} ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
+      className={`relative min-h-0 overflow-y-auto rounded-[inherit] border border-transparent outline-none ${NO_BARS} ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
-      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
+      <span ref={highlight} hidden={checks} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
           <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="not-first-of-type:mt-1">

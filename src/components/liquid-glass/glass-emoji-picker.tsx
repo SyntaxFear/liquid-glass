@@ -741,7 +741,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
     side,
     sideOffset: asChild ? 8 : 12,
     finalFocus,
-    className: `group/glass flex max-h-[max(var(--available-height),11.5rem)] flex-col ${PANE} ${SURFACE_INK}`,
+    className: `group/glass flex max-h-[max(var(--available-height),min(11.5rem,50dvh-4rem))] flex-col ${PANE} ${SURFACE_INK}`,
   }
   const inside = (
     <Board
