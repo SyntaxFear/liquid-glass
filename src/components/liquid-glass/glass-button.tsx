@@ -44,6 +44,8 @@ export type GlassButtonProps = {
   pull?: boolean
   /** Room in its picture of the page (px), for a button that floats over a page that scrolls under it (see GlassLayer's). Default 0. */
   slack?: GlassLayerProps['slack']
+  /** Clear glass: CSS selector of an ancestor whose content it bends, for a button that lies on something of its own (a picture that fills the screen). Default: the page. */
+  backdrop?: string
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
   asChild?: boolean
   /** `quick`: a label or an icon that changes comes in over 250 ms instead of about 400 (Emil Kowalski's timings). Default: the page's tempo (`setGlassTempo`), else `default`. */
@@ -82,6 +84,7 @@ export function GlassButton({
   tint,
   pull = true,
   slack,
+  backdrop,
   asChild = false,
   tempo,
   className = '',
@@ -98,7 +101,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} surface={glass} tint={tint} pull={pull} slack={slack} />
+      <GlassLayer material={material} surface={glass} tint={tint} pull={pull} slack={slack} backdrop={backdrop} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
