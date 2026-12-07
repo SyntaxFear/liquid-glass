@@ -79,8 +79,8 @@ export type GlassMenubarTriggerProps = {
 export type GlassMenubarContentProps = Omit<GlassMenuContentProps, 'side'>
 
 // Button Group's body, its items and their text at each size; and the one button it folds into.
-// (`pad`: the room round the words, 1 px of it the glass's border.)
-const sizes: Record<GlassMenubarSize, { pad: number; body: string; word: string; folded: string }> = {
+// (`pad`: the room round the words, 1 px of it the glass's border. GlassNavigationMenu's bar is the same.)
+export const MENUBAR_SIZES: Record<GlassMenubarSize, { pad: number; body: string; word: string; folded: string }> = {
   sm: { pad: 2, body: 'h-8 px-px', word: 'h-7 gap-1.5 px-3 text-[13px] [&_svg]:size-3.5', folded: 'h-8! gap-1.5! ps-4! pe-3! text-[13px]! [&_svg]:size-3.5!' },
   md: { pad: 4, body: 'h-10 px-[3px]', word: 'h-8 gap-2 px-3.5 text-sm [&_svg]:size-4', folded: 'h-10! gap-1.5! ps-5! pe-3.5! text-sm!' },
   lg: { pad: 4, body: 'h-12 px-[3px]', word: 'h-10 gap-2 px-4.5 text-[15px] [&_svg]:size-[18px]', folded: 'gap-1.5! ps-6! pe-4!' },
@@ -97,7 +97,7 @@ const TRAVEL = { omega: Math.sqrt(545), zeta: 1 }
  * its glass where the first one's was: it goes from there to its own box, each side on a spring that
  * keeps its speed when one has already moved on to the next.
  */
-function createJourney() {
+export function createJourney() {
   const sides: Spring[] = [0, 1, 2, 3].map(() => ({ x: 0, v: 0 }))
   /** The menu that is out; what stops its glass on the way. */
   let out: HTMLElement | null = null
@@ -133,14 +133,14 @@ function createJourney() {
       leaving?.atOnce()
       leaving = null
     },
-    /** Its surface is on the page. */
-    arrive: (el: HTMLElement, popup: GlassPopup, taken: boolean) => {
+    /** Its surface is on the page. (`fades`: what is on it fades up as it takes over; GlassNavigationMenu's does more.) */
+    arrive: (el: HTMLElement, popup: GlassPopup, taken: boolean, fades = true) => {
       out = el
       const engine = taken ? getGlassEngine() : null
       if (engine) {
         const from = box()
         popup.setTrip({ from, at: from })
-        el.querySelector('[data-glass-list]')?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
+        if (fades) el.querySelector('[data-glass-list]')?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
         const release = engine.drive((dt) => {
           const to = goals(el)
           // (It is still being placed.)
@@ -213,7 +213,7 @@ export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabl
       <BarContext.Provider value={bar}>
         {folded ? (
           <GlassMenu loop={loop} tempo={tempo} surface={surface}>
-            <GlassMenuTrigger disabled={disabled} className={sizes[size].folded}>
+            <GlassMenuTrigger disabled={disabled} className={MENUBAR_SIZES[size].folded}>
               {menuLabel}
               <Glyph name="chevron-down" className="opacity-60" />
             </GlassMenuTrigger>
@@ -227,7 +227,7 @@ export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabl
             loop={loop}
             controller={controller}
             data-glass-host=""
-            className={`flex w-max shrink-0 items-center rounded-full font-medium whitespace-nowrap select-none ${sizes[size].body} ${BUTTON_FALLBACK}`}
+            className={`flex w-max shrink-0 items-center rounded-full font-medium whitespace-nowrap select-none ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK}`}
           >
             {/* The glass layer must be the host's first child. It holds still: a menu hangs from it. */}
             <GlassLayer surface={glass} swell={false} />
@@ -279,7 +279,7 @@ export function GlassMenubarTrigger({ children, className = '', ...rest }: Glass
     )
   return (
     <MenuTrigger
-      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color] duration-150 hover:bg-current/6 data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:opacity-40 data-[open]:bg-current/10 [&_svg]:shrink-0 ${sizes[size].word} ${FOCUS_INSIDE} ${className}`}
+      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color] duration-150 hover:bg-current/6 data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:opacity-40 data-[open]:bg-current/10 [&_svg]:shrink-0 ${MENUBAR_SIZES[size].word} ${FOCUS_INSIDE} ${className}`}
       {...rest}
     >
       {/* The middle of it is the word's lower edge: there its menu grows out of, and covers no letter. */}
@@ -310,7 +310,7 @@ export function GlassMenubarContent({ className = '', ...rest }: GlassMenubarCon
   const { size, folded } = useBar()
   const popup = useContext(GlassPopupContext)
   if (folded) return <GlassMenuSubContent className={className}>{rest.children}</GlassMenuSubContent>
-  const { pad } = sizes[size]
+  const { pad } = MENUBAR_SIZES[size]
   return <GlassMenuContent sideOffset={8 + pad} alignOffset={-pad} className={`${MENU_SCROLLS} ${className}`} behind={popup && <Arrival popup={popup} />} {...rest} />
 }
 
