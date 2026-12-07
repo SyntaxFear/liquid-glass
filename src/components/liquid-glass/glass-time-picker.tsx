@@ -38,7 +38,7 @@ import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { glide } from './glass-listbox'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, PICKED, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LIST_SURFACE, OPENED_ROOM, PICKED, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
@@ -485,6 +485,7 @@ export function GlassTimePicker({
         </GlassPopupContext.Provider>
         <PopoverContent
           {...PANE}
+          align="start"
           anchor={`[data-time-field="${id}"]`}
           aria-label={chooseLabel}
           initialFocus={`[${FIRST}]`}
@@ -495,7 +496,7 @@ export function GlassTimePicker({
             popover.close()
           }}
           // (Where there is little room it is as tall as the room, down to four rows: with less than those it opens on the other side.)
-          className={columns ? `${PANE.className} text-[15px]` : `${LIST_SURFACE} flex max-h-[max(var(--available-height),11rem)] w-(--anchor-width) flex-col`}
+          className={columns ? `${PANE.className} text-[15px]` : `${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) flex-col`}
         >
           <GlassPopupSurface popup={popup} />
           <Pane

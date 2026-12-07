@@ -437,8 +437,8 @@ export function GlassTimeline({
 
   return (
     <div className={`@container/timeline flex min-w-0 flex-col ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${className}`} style={{ ...place, ...style }} {...rest}>
-      {/* (Room for the ring round an event at the row's end, and for the halo of the active one.) */}
-      <div ref={scroller} className={across ? `-m-1.5 overflow-x-auto overscroll-x-contain scroll-px-8 p-1.5 ${NO_BARS}` : 'contents'}>
+      {/* (Room for the ring round an event at the row's end, and for the halo of the active one; under the row, for the bar.) */}
+      <div ref={scroller} className={across ? `-m-1.5 -mb-4 overflow-x-auto overscroll-x-contain scroll-px-8 p-1.5 pb-4 ${NO_BARS}` : 'contents'}>
         <div ref={list} className={`relative isolate ${across ? 'w-max min-w-full' : ''}`}>
           <span aria-hidden className="pointer-events-none absolute inset-0">
             <span
