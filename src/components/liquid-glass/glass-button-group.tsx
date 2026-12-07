@@ -76,6 +76,8 @@ export type GlassButtonGroupProps = {
   loop?: boolean
   /** `quick`: a label or an icon that changes comes in over 250 ms instead of about 400 (Emil Kowalski's timings). Default: the page's tempo (`setGlassTempo`), else `default`. Set on the outermost group. */
   tempo?: GlassTempo
+  /** No body of its own, for items that lie in another one's glass (GlassToolbar). Default false. */
+  bare?: boolean
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
 
@@ -170,6 +172,7 @@ export function GlassButtonGroup({
   disabled,
   loop,
   tempo,
+  bare = false,
   className = '',
   ...rest
 }: GlassButtonGroupProps) {
@@ -197,14 +200,14 @@ export function GlassButtonGroup({
       orientation={orientation}
       disabled={disabled}
       loop={loop}
-      data-glass-host=""
+      data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
       data-glass-fill={popup && material === 'tinted' ? '' : undefined}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${corners} ${bodies[size].pad} font-semibold whitespace-nowrap select-none ${fallback[material]} ${white} ${className}`}
+      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${bodies[size].pad} ${fallback[material]} ${white}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} backdrop={backdrop} optics={vertical ? STACKED : undefined} />}
+      {!bare && (popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} backdrop={backdrop} optics={vertical ? STACKED : undefined} />)}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )
@@ -300,5 +303,7 @@ export function GlassButtonGroupText({ children, className = '', ...rest }: { ch
 
 /** The body's room and corners, an item's size and the shadow of a stack, for another row of the kind (GlassToggleGroup). */
 export { bodies as GROUP_BODIES, items as GROUP_ITEMS, STACKED as GROUP_STACKED }
+/** What tells a group and its items that a toolbar is around them, and what size they are: for a toolbar that is not a group itself (GlassToolbar). */
+export { Bar as GroupBar, GroupContext as GroupRow }
 
 export default GlassButtonGroup
