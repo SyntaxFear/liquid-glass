@@ -363,7 +363,7 @@ function Inside({
             {item.icon}
             <span className="min-w-0">
               <span className="block truncate leading-5">{name}</span>
-              {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? QUIET_ON_GLASS : ''}`}>{second}</span>}
+              {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-60' : ''}`}>{second}</span>}
             </span>
             <span className="ms-auto flex shrink-0 items-center gap-2 ps-2">
               {pending ? (
@@ -439,11 +439,11 @@ function Inside({
             className={`h-full min-w-0 flex-1 bg-transparent pe-5 text-base font-medium outline-none placeholder:font-normal placeholder:text-current/60 ${pages.length ? 'ps-3' : 'ps-12'}`}
           />
         </div>
-        <span aria-hidden className={`mx-4 h-px shrink-0 ${LINE}`} />
+        <span aria-hidden className="mx-4 h-px shrink-0 bg-current/10" />
         {/* (Cut to the page that opens: the one that leaves may be longer, and must not run over the line under it.) */}
         <div className="relative overflow-clip">
           <div ref={view} className="flex flex-col">
-            <CommandList className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
+            <CommandList className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto has-[[role=group]]:scroll-pt-9 overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
               {(state) =>
                 (state.items as Entry[]).map((entry) =>
                   'type' in entry ? (
