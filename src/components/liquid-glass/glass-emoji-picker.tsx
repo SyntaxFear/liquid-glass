@@ -57,7 +57,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { glide } from './glass-listbox'
-import { FIELD_BOX, FIELD_TEXT, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -770,7 +770,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
             aria-label={name}
             disabled={disabled}
             style={{ fontFamily: FONT }}
-            className={`inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
+            className={`inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
           >
             <GlassPopupAnchor popup={popup} />
             <span className="grid place-items-center">{children ?? <Kind name="smile" className="" />}</span>

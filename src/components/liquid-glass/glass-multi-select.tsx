@@ -15,7 +15,8 @@
 // It is GlassCombobox for many: the same field, the same list, the same `options` and `loadOptions`.
 // The list stays open while you choose, and a check marks what is taken. Backspace in the empty
 // field takes back the last one in two presses: the first marks it, the second removes it. ← goes
-// into the chips. `max` stops at a number and says so in the list. Each value is sent with the
+// into the chips. An option whose whole name is written is taken as the field is left, and one the
+// browser fills in at once. `max` stops at a number and says so in the list. Each value is sent with the
 // form under `name`. Words of the visitor's own, in no list, are a GlassTagsInput.
 //
 // UI SDK's Combobox owns the behaviour (the values, the keys of the list and of the chips, the form,
@@ -126,7 +127,7 @@ export function GlassMultiSelect<V extends string = string>({
   onBlur,
   ...rest
 }: GlassMultiSelectProps<V>) {
-  const list = useFieldOptions<V, true>(options, loadOptions)
+  const list = useFieldOptions<V, true>(options, loadOptions, { max })
   const [values, setValues] = useValue<V[]>(value, defaultValue ?? NONE, onValueChange)
   const s = LINES[size]
   const lines = useRef<HTMLDivElement>(null)

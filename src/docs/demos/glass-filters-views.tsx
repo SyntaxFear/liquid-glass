@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { GlassEmptyState } from '@/components/liquid-glass/glass-empty-state'
 import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
@@ -51,6 +52,7 @@ export default function Demo() {
       />
       <GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} />
       <GlassPanel className="w-full px-4 text-[15px]">
+        {shown.length === 0 && <GlassEmptyState size="sm" kind="search" title="No task fits" />}
         <ul className="divide-y divide-current/15">
           {shown.map(({ name, owner, hours, done }) => (
             <li key={name} className="flex min-h-11 items-center justify-between gap-4 py-2">

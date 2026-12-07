@@ -16,8 +16,8 @@
 //
 // An option has a name, and may have an icon, a second line, a `group` and more words it is found
 // by. `loadOptions` fetches them as you type; `options` beside it are what the list begins with.
-// Text that nobody chose goes back to the last choice when the field is left; with `allowCustom` a
-// row at the end takes it as it is. Name the field with a GlassField around it, or an `aria-label`.
+// An option whose whole name is written is chosen when the field is left, and one the browser fills in
+// at once; any other text goes back to the last choice. With `allowCustom` a row at the end takes it as it is. Name the field with a GlassField around it, or an `aria-label`.
 //
 // The glass, the text and the sizes are GlassInput's, and so is the clear button, a droplet of the
 // field. The list is GlassFieldList's: Select's motion, out of the whole field. UI SDK's Combobox
@@ -115,7 +115,7 @@ export function GlassCombobox<V extends string = string>({
   onClick,
   ...rest
 }: GlassComboboxProps<V>) {
-  const list = useFieldOptions(options, loadOptions)
+  const list = useFieldOptions(options, loadOptions, { custom: allowCustom })
   const [chosen, setChosen] = useState<V | null>(defaultValue ?? null)
   const current = value !== undefined ? value : chosen
   // The name of what is chosen, once your code has taken it: a choice that is refused never shows.
