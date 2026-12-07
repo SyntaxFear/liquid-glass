@@ -108,6 +108,9 @@ One need, one component. They never overlap.
 | Peek | A look at a person, a place or a document behind a link | `GlassHoverCard` | `hover-card` |
 | Make sure | A small question before something that is hard to take back: delete a row, send | `GlassPopconfirm` | `popconfirm` |
 | Guide | Showing a new screen on the first visit, step by step | `GlassTour` | `tour` |
+| Enlarge | A closer look at pictures: a gallery, a product, a video over the page | `GlassLightbox` | `lightbox` |
+| Hover | Something kept at hand, or going on, while the page is used: an inspector, a call | `GlassFloatingWindow` | `floating-window` |
+| Reveal | Before and after: two versions of one picture, or of one screen | `GlassCompareSlider` | `compare-slider` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -209,6 +212,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassHoverCard` | `glass-hover-card` | `GlassHoverCardTrigger` (a link: `href`, or `asChild` on yours), `GlassHoverCardContent` (`side`, `align`, `w-*`). One card for several links: `payload` on each trigger and the content as a function `{(person: Person) => …}`. `delay`, `closeDelay`. Never the only place of anything: touch and screen readers do not get it |
 | `GlassPopconfirm` | `glass-popconfirm` | `title` (the question), `description`, `confirmLabel` (a verb), `cancelLabel`, `onConfirm` (return a promise: busy meanwhile, `errorLabel` if it fails), `tone="red"` where something is destroyed, `asChild` around your own button (in rows: nothing is drawn until it is asked), `side`, `align`, `size` |
 | `GlassTour` | `glass-tour` | `steps` (`{ target?, title, content?, side?, align?, interactive?, padding? }[]`; `target` is a selector, a ref or a function, left out: the middle of the screen; one that is not on the page is passed over), `storageKey` (by itself, once), or `open` / `onOpenChange`; `step` / `onStepChange` to go on when the target was pressed; `onFinish`; `nextLabel`, `backLabel`, `skipLabel`, `doneLabel`, `countLabel` |
+| `GlassLightbox` | `glass-lightbox` | around your own layout of `GlassLightboxImage` (`src`, `alt`, `thumbnail`, `caption`, `width`, `height`, `video`, `children`), `actions` with `GlassLightboxAction` (`label`, `asChild`), `strip`, `maxZoom`, `dim`, `index` / `onIndexChange`, `open` / `onOpenChange`, `counterLabel` |
+| `GlassFloatingWindow` | `glass-floating-window` | `title`, `icon`, `corner`, `snap`, `resizable`, `width` / `height`, `minimized` / `onMinimizedChange`, `open` / `onOpenChange` (open by default), `storageKey`, `inline` (inside the box around it), `bodyClassName` |
+| `GlassCompareSlider` | `glass-compare-slider` | `before`, `after` (nodes), `value` / `defaultValue` / `onValueChange` / `onValueCommit` (how much of `before` shows, 0–100), `orientation`, `follow`, `live` (videos), `nudge`, `beforeLabel` / `afterLabel`, `label` |
 
 Every prop, with its default, is in `references/components.md`.
 
