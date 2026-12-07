@@ -540,6 +540,34 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-emoji-picker.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'password-input',
+    title: 'GlassPasswordInput',
+    description: 'Hide: a password in Input\'s glass with an eye that opens while the dots turn into letters, a word for Caps Lock, and for a new password a strength meter and a list of rules that are ticked as they are met (GlassInputGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-password-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'phone-input',
+    title: 'GlassPhoneInput',
+    description: 'Call: a telephone number from any country in Input\'s glass: a button with the flag and the code opens a list to search in, the number is grouped as it is written there, a pasted +… brings its country, and the form gets +995555123456. It checks the length, not whether the number exists (GlassFieldList, GlassInputGroup and a table of countries included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-phone-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'otp-input',
+    title: 'GlassOtpInput',
+    description: 'Verify: a one-time code in separate cells of glass over one input: a digit drops in while the lit rim moves on, a paste or the phone fills them all, a wrong code turns red and shakes, a right one sends a light across; groups, letters and a masked PIN. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-otp-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'tags-input',
+    title: 'GlassTagsInput',
+    description: 'Label: a field that turns words into chips as they are written: a comma, Enter or a pasted list, a chip that is written in where it stands, no word twice, a limit, a check of your own and suggestions; the glass grows line by line (GlassMultiSelect, GlassFieldList, GlassChip and GlassInputGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-tags-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -6825,6 +6853,439 @@ import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
     ],
   },
   {
+    slug: 'password-input',
+    group: 'components',
+    title: t('Password Input', 'Password Input'),
+    name: 'GlassPasswordInput',
+    description: t(
+      'A password in a field of glass, with an eye at its end. Press it and the dots turn into letters, one after another; for a new password a meter and a list of rules stand under it.',
+      'Sonunda bir göz duran cam bir alanda parola. Göze bas, noktalar birbiri ardına harfe dönüşür; yeni bir parola için altında bir gösterge ve kural listesi durur.',
+    ),
+    verb: t('Hide', 'Gizle'),
+    signature: t('An eye that opens, and dots that turn into letters within 200 ms and back the same way.', 'Açılan bir göz ve 200 ms içinde harfe dönüşüp aynı yoldan geri dönen noktalar.'),
+    hero: 'glass-password-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Signing in: the field alone, which a password manager fills.', 'Giriş yapmak: parola yöneticisinin doldurduğu, tek başına alan.'),
+          t('Choosing a new password, with `strength`, `rules` or both.', 'Yeni bir parola seçmek; `strength`, `rules` ya da ikisiyle.'),
+        ],
+        avoid: [
+          t('A code that comes in a message, or a PIN: use OTP Input.', 'Mesajla gelen bir kod ya da PIN: OTP Input kullan.'),
+          t('Text that only looks secret, such as an API key to be copied: use Input Group with a Copy button.', 'Yalnızca gizli görünen metin, örneğin kopyalanacak bir API anahtarı: kopyalama düğmesiyle Input Group kullan.'),
+        ],
+      },
+      { type: 'install', item: 'password-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the native field, the caret that stays in its place, Caps Lock, hiding the password again as the form is sent) comes from UI SDK\'s Password Input, so Password Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel alan, yerinde kalan imleç, Caps Lock, form gönderilirken parolanın yeniden gizlenmesi) UI SDK\'nın Password Input\'undan gelir; bu yüzden Password Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassPasswordInput } from '@/components/liquid-glass/glass-password-input'
+
+<GlassField name="password">
+  <GlassFieldLabel>Password</GlassFieldLabel>
+  <GlassPasswordInput required className="w-full" />
+  <GlassFieldError match="valueMissing">Enter your password.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The field changes once, as the eye is pressed; what turns is a picture over it, which no script on the page can read. Pressed again on the way, it turns back from where it is. The password is hidden again when the form is sent and when the page is left. While Caps Lock is on, the field says so. Pasting is always allowed.',
+          'Göze basıldığında alan bir kez değişir; dönüşen, üstündeki bir resimdir ve sayfadaki hiçbir betik onu okuyamaz. Yoldayken yeniden basarsan olduğu yerden geri döner. Form gönderilirken ve sayfadan çıkılırken parola yeniden gizlenir. Caps Lock açıkken alan bunu söyler. Yapıştırmaya her zaman izin verilir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-password-input-rules', title: t('Rules', 'Kurallar') },
+      {
+        type: 'p',
+        text: t(
+          'Each of the `rules` is ticked as it is met. A password that breaks one is not sent: the field shakes, and the rules that are left turn red. Ask for length before anything else.',
+          '`rules` içindeki her kural karşılandıkça işaretlenir. Birine uymayan parola gönderilmez: alan sallanır, kalan kurallar kırmızıya döner. Her şeyden önce uzunluk iste.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`strength` puts a meter under the field: four steps and a word. `scorePassword` is a rule of thumb: it counts how much there is to guess, and gives little for common words, years and runs like `4321`. It has no list of leaked passwords. Give `score` a function of a library such as zxcvbn if you want one, and check on your server either way.',
+          '`strength` alanın altına bir gösterge koyar: dört adım ve bir sözcük. `scorePassword` kaba bir ölçüdür: tahmin edilecek ne kadar şey olduğunu sayar; yaygın sözcüklere, yıllara ve `4321` gibi dizilere az puan verir. Sızmış parolaların listesi onda yoktur. İstersen `score`\'a zxcvbn gibi bir kütüphanenin fonksiyonunu ver; her durumda sunucunda da kontrol et.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'strength', type: 'boolean', default: 'false', description: t('A meter under the field: four steps and a word.', 'Alanın altında bir gösterge: dört adım ve bir sözcük.') },
+          { name: 'score', type: '(password: string) => number', default: 'scorePassword', description: t('How strong a password is, from 1 to 4; 0 for nothing to say.', 'Parolanın ne kadar güçlü olduğu, 1\'den 4\'e; söylenecek bir şey yoksa 0.') },
+          { name: 'strengthLabels', type: '[string, string, string, string]', default: "['Weak', 'Fair', 'Good', 'Strong']", description: t('The words of the four steps. Write them in the page\'s language.', 'Dört adımın sözcükleri. Sayfanın dilinde yaz.') },
+          { name: 'strengthLabel', type: 'string', default: "'Password strength'", description: t('What a screen reader calls the meter.', 'Ekran okuyucunun göstergeye verdiği ad.') },
+          { name: 'rules', type: '{ label: string; test: RegExp | ((password: string) => boolean) }[]', description: t('What a password must have, as a list that is ticked while it is written. One that breaks a rule is not sent.', 'Parolada bulunması gerekenler; yazılırken işaretlenen bir liste. Bir kurala uymayan parola gönderilmez.') },
+          { name: 'metLabel', type: 'string', default: "'met'", description: t('What a screen reader says after a rule that is met.', 'Karşılanan bir kuraldan sonra ekran okuyucunun söylediği.') },
+          { name: 'unmetLabel', type: 'string', default: "'not met'", description: t('And after one that is not.', 'Karşılanmayan bir kuraldan sonra söylediği.') },
+          { name: 'showLabel', type: 'string', default: "'Show password'", description: t('The eye\'s accessible name. That it is pressed says the rest.', 'Gözün erişilebilir adı. Gerisini basılı olması söyler.') },
+          { name: 'capsLockLabel', type: 'string', default: "'Caps Lock is on'", description: t('What the field says while Caps Lock is on; in a narrow field only its mark is seen.', 'Caps Lock açıkken alanda yazan; dar bir alanda yalnızca işareti görünür.') },
+          { name: 'value / defaultValue / onValueChange', type: 'UI SDK Password Input', description: t('The password, for a controlled field, or the one it starts with; and the change, with its reason.', 'Kontrollü alan için parola ya da başladığı değer; ve değişiklik, nedeniyle birlikte.') },
+          { name: 'visible / defaultVisible / onVisibleChange', type: 'boolean', description: t('Whether it is shown: yours to control, or as it starts; and the change, with its reason (`toggle-press`, `form-submit`…).', 'Gösterilip gösterilmediği: senin denetiminde ya da başlangıçtaki hâli; ve değişiklik, nedeniyle birlikte (`toggle-press`, `form-submit`…).') },
+          { name: 'autoComplete', type: 'string', default: "'current-password'", description: t('For password managers. With `strength` or `rules` it is `new-password`.', 'Parola yöneticileri için. `strength` ya da `rules` varken `new-password` olur.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Input.', '32, 40 ya da 48 px yükseklik, Input gibi.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the password fails its check, as Input does.', 'Parola kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'name / form', type: 'string', description: t('The password is sent with the form under this name; a GlassField\'s `name` does it too.', 'Parola formla bu adla gönderilir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: t('As on a native input. One that is read-only can still be shown.', 'Yerel bir input\'taki gibi. Salt okunur olanı da gösterilebilir.') },
+          { name: 'controller', type: 'PasswordInputController', description: t('From `createPasswordInputController()`: reads, sets, shows and hides it from anywhere.', '`createPasswordInputController()` ile: onu her yerden okur, ayarlar, gösterir ve gizler.') },
+          { name: 'className', type: 'string', description: t('On the whole: its width (18rem by default) and the field\'s corners.', 'Bütünün üzerinde: genişliği (varsayılan 18rem) ve alanın köşeleri.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçindeki yerel input\'un üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native prop goes to the input: `aria-label`, `placeholder`, `onBlur`…', 'Diğer her yerel prop input\'a gider: `aria-label`, `placeholder`, `onBlur`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('One native password field, named by a GlassField\'s label or an `aria-label`. The eye is a button that stays pressed while the password is shown; Space or Enter on it leaves the focus there.', 'Tek bir yerel parola alanı; adını bir GlassField etiketinden ya da `aria-label`\'dan alır. Göz, parola gösterilirken basılı kalan bir düğmedir; üzerinde Boşluk ya da Enter odağı orada bırakır.'),
+          t('The rules describe the field, each with whether it is met. The word of the meter is said once the typing pauses.', 'Kurallar alanı betimler; her biri karşılanıp karşılanmadığını söyler. Göstergenin sözcüğü, yazma durunca bir kez okunur.'),
+          t('Colour is never the only sign: the meter has a word, a rule its tick.', 'Renk hiçbir zaman tek işaret değildir: göstergenin sözcüğü, kuralın işareti vardır.'),
+          t('With reduced motion the letters are simply there; without WebGL2 it is a plain frosted field.', 'Hareketi azalt açıksa harfler doğrudan yerindedir; WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'phone-input',
+    tempo: true,
+    group: 'components',
+    title: t('Phone Input', 'Phone Input'),
+    name: 'GlassPhoneInput',
+    description: t(
+      'A telephone number from anywhere, in one field of glass. The country is a button at its start, the number is grouped as it is written there, and what you get is one text: `+995555123456`.',
+      'Dünyanın her yerinden bir telefon numarası, tek bir cam alanda. Ülke, alanın başında bir düğmedir; numara orada yazıldığı gibi gruplanır ve senin aldığın tek bir metindir: `+995555123456`.',
+    ),
+    verb: t('Call', 'Ara'),
+    signature: t('Write or paste a number any way you like: it is grouped as you go, and a plus brings its own country.', 'Numarayı dilediğin gibi yaz ya da yapıştır: yazdıkça gruplanır, artıyla başlayan kendi ülkesini getirir.'),
+    hero: 'glass-phone-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A number you will call or send a message to, where it may be of any country.', 'Arayacağın ya da mesaj göndereceğin, herhangi bir ülkeden olabilecek bir numara.'),
+          t('Numbers of a few countries only, with `countries`.', 'Yalnızca birkaç ülkenin numaraları, `countries` ile.'),
+        ],
+        avoid: [
+          t('Making sure that a number is real: send it a code, and take that with OTP Input.', 'Numaranın gerçek olduğundan emin olmak: ona bir kod gönder ve kodu OTP Input ile al.'),
+          t('Choosing a country and nothing else: use Combobox.', 'Yalnızca ülke seçmek: Combobox kullan.'),
+        ],
+      },
+      { type: 'install', item: 'phone-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour of the list (the keys, the search, the focus, positioning, ARIA) comes from UI SDK\'s Select, so Phone Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Listenin davranışı (tuşlar, arama, odak, konumlandırma, ARIA) UI SDK\'nın Select\'inden gelir; bu yüzden Phone Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      {
+        type: 'note',
+        text: t(
+          'It checks how long a number is, not whether there is such a number. It knows the dial code and the length of the numbers of 245 countries and territories, from a small table in `glass-phone-data.ts`; there is no libphonenumber in it. A number of the right length may belong to nobody.',
+          'Numaranın uzunluğunu denetler, öyle bir numara olup olmadığını değil. 245 ülke ve bölgenin alan kodunu ve numara uzunluğunu `glass-phone-data.ts` içindeki küçük bir tablodan bilir; içinde libphonenumber yoktur. Uzunluğu doğru olan bir numara kimsenin olmayabilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
+
+<GlassField name="phone">
+  <GlassFieldLabel>Phone</GlassFieldLabel>
+  <GlassPhoneInput defaultCountry="GE" required className="w-full" />
+  <GlassFieldError match="valueMissing">Enter your phone number.</GlassFieldError>
+  <GlassFieldError match="customError">That number is not complete.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Spaces, brackets and dashes may be written or not. The 0 that is dialled at home may stay while you write; it goes when the field is left. A number that begins with + or 00 says its country itself: once its code is whole, the code goes into the button. Where countries share a code (+1, +7, +44, +39…) the first digits tell them apart, unless the country was chosen by hand. `onValueChange` gives the number as far as it is written, with its `country` and whether it is `complete`.',
+          'Boşluk, ayraç ve tire yazılsa da olur, yazılmasa da. Yurt içinde çevrilen 0 yazarken kalabilir; alandan çıkılınca gider. + ya da 00 ile başlayan bir numara ülkesini kendi söyler: kodu tamamlanınca kod düğmeye geçer. Aynı kodu paylaşan ülkeleri (+1, +7, +44, +39…) ilk rakamlar ayırır; ülke elle seçildiyse öyle kalır. `onValueChange` numarayı yazıldığı kadarıyla, `country` ve `complete` bilgisiyle verir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-phone-input-form', title: t('A few countries, in a form', 'Birkaç ülke, bir formda') },
+      {
+        type: 'p',
+        text: t(
+          'A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system\'s emoji: Windows has none and shows the two letters of the country.',
+          'Fazla kısa ya da fazla uzun bir numara formu bekletir; bunu `<GlassFieldError match="customError">` söyler. `countries` verilince ötekiler listede yer almaz ve başka alan kodlu bir numara kabul edilmez. Bayraklar sistemin emojileridir: Windows\'ta yoktur, onun yerine ülkenin iki harfi görünür.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string', description: t('The number as E.164 has it (`+995555123456`), when it is yours to keep; an empty text for none.', 'Numara, E.164 biçiminde (`+995555123456`), kontrol sendeyken; yoksa boş metin.') },
+          { name: 'defaultValue', type: 'string', default: "''", description: t('The number at first, when the field keeps it itself.', 'Alan kendi numarasını tutarken baştaki numara.') },
+          { name: 'onValueChange', type: '(value: string, details: { country: string; complete: boolean }) => void', description: t('Called with the number as far as it is written, its country and whether it is as long as that country\'s numbers are.', 'Yazıldığı kadarıyla numarayla, ülkesiyle ve o ülkenin numaraları kadar uzun olup olmadığıyla çağrılır.') },
+          { name: 'defaultCountry', type: 'string', default: "'US'", description: t('The country it begins with, by its ISO code. Give the visitor\'s, if you know it; it may come late.', 'Başladığı ülke, ISO koduyla. Biliyorsan ziyaretçininkini ver; sonradan da gelebilir.') },
+          { name: 'onCountryChange', type: '(country: string) => void', description: t('Called with the ISO code when the country changes: chosen, or read off the number.', 'Ülke değişince ISO koduyla çağrılır: seçildiğinde ya da numaradan okunduğunda.') },
+          { name: 'countries', type: 'string[]', description: t('Only these countries, by their ISO codes. Default all.', 'Yalnızca bu ülkeler, ISO kodlarıyla. Varsayılan hepsi.') },
+          { name: 'locale', type: 'string', description: t('The language of the countries\' names, which are the browser\'s own. Default: the page\'s.', 'Ülke adlarının dili; adlar tarayıcınındır. Varsayılan: sayfanınki.') },
+          { name: 'countryLabel', type: 'string', default: "'Country'", description: t('What a screen reader says before the country on its button. Write it in the page\'s language.', 'Ekran okuyucunun düğmedeki ülkeden önce söylediği. Sayfanın dilinde yaz.') },
+          { name: 'searchLabel', type: 'string', default: "'Search countries'", description: t('The placeholder and the name of the search over the list.', 'Listenin üstündeki aramanın yer tutucusu ve adı.') },
+          { name: 'incompleteLabel', type: 'string', default: "'Enter a complete phone number.'", description: t('What the browser says of a number that is too short or too long, where no GlassFieldError does.', 'Bir GlassFieldError söylemiyorsa, fazla kısa ya da uzun numara için tarayıcının söylediği.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when no country matches.', 'Hiçbir ülke eşleşmediğinde görünür.') },
+          { name: 'announcement', type: '(change) => string | null', description: t('What a screen reader hears as the list is searched, in your language; UI SDK\'s own option.', 'Listede aranırken ekran okuyucunun duyduğu, kendi dilinde; UI SDK\'nın kendi seçeneği.') },
+          { name: 'placeholder', type: 'string', description: t('Default: the shape of a number of the country, in noughts.', 'Varsayılan: ülkenin numara biçimi, sıfırlarla.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall, as Input.', '32, 40 ya da 48 px yükseklik, Input gibi.') },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'name / form', type: 'string', description: t('The number is sent with the form under this name, with its plus and code; a GlassField\'s `name` does it too.', 'Numara formla bu adla, artısı ve koduyla gönderilir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the number fails its check, as Input does.', 'Numara kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: liste 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi camdan yapıldığı, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and its corners.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçindeki yerel input\'un üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native prop goes to the input: `aria-label`, `autoFocus`, `onBlur`…', 'Diğer her yerel prop input\'a gider: `aria-label`, `autoFocus`, `onBlur`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native `tel` field with the telephone keyboard and `autocomplete="tel"`, named by a GlassField\'s label or an `aria-label`. The button before it says the country and its code.', 'Telefon klavyesi açan ve `autocomplete="tel"` taşıyan yerel bir `tel` alanı; adını bir GlassField etiketinden ya da `aria-label`\'dan alır. Önündeki düğme ülkeyi ve kodunu söyler.'),
+          t('Enter, Space, ↓ or ↑ on the button opens the list at the country there is, with the caret in the search. A country is found by its name in the page\'s language or in English, by its code or by its two letters. Once it is chosen the caret is in the number; Escape goes back to the button.', 'Düğmede Enter, Boşluk, ↓ ya da ↑ listeyi seçili ülkeden, imleç aramadayken açar. Ülke; sayfanın dilindeki ya da İngilizce adıyla, koduyla ya da iki harfiyle bulunur. Seçilince imleç numaraya geçer; Escape düğmeye döner.'),
+          t('The caret stays beside the digit it was at while the spaces move, and Backspace at a space takes the digit before it.', 'Boşluklar yer değiştirirken imleç bulunduğu rakamın yanında kalır; bir boşlukta Backspace, önündeki rakamı siler.'),
+          t('A number reads from the left in every language, also where the page reads from the right. With reduced motion the list only fades; without WebGL2 field and list are plain frosted ones.', 'Numara her dilde soldan okunur; sayfa sağdan sola okunuyor olsa da. Hareketi azalt açıksa liste yalnızca belirir; WebGL2 yoksa alan ve liste düz, buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'otp-input',
+    group: 'components',
+    title: t('OTP Input', 'OTP Input'),
+    name: 'GlassOtpInput',
+    description: t(
+      'A one-time code, with a cell of glass for each of its characters. A digit drops into its cell while the lit rim moves on to the next; a code that is right sends a light across them all.',
+      'Her karakteri için bir cam hücresi olan tek kullanımlık kod. Rakam hücresine düşerken ışıklı kenar sıradakine geçer; doğru kod hepsinin üzerinden bir ışık gönderir.',
+    ),
+    verb: t('Verify', 'Doğrula'),
+    signature: t('Digits that drop into cells of glass, one lit rim that moves along, and a single input under them.', 'Cam hücrelere düşen rakamlar, boyunca ilerleyen tek bir ışıklı kenar ve altlarında tek bir input.'),
+    hero: 'glass-otp-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A code from a message, an email or an authenticator app.', 'Mesajdan, e-postadan ya da doğrulama uygulamasından gelen bir kod.'),
+          t('A short PIN, with `mask`; the number on a ticket, with `pattern`.', 'Kısa bir PIN, `mask` ile; bir biletin numarası, `pattern` ile.'),
+        ],
+        avoid: [
+          t('A password: use Password Input.', 'Parola: Password Input kullan.'),
+          t('Anything of no fixed length, or longer than eight: use Input.', 'Uzunluğu belli olmayan ya da sekizden uzun her şey: Input kullan.'),
+        ],
+      },
+      { type: 'install', item: 'otp-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the one input under the cells, the caret between them, the keys, the paste, the form) comes from UI SDK\'s OTP Input, so OTP Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (hücrelerin altındaki tek input, aralarında gezen imleç, tuşlar, yapıştırma, form) UI SDK\'nın OTP Input\'undan gelir; bu yüzden OTP Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
+
+const [answer, setAnswer] = useState<'right' | 'wrong' | null>(null)
+
+<GlassOtpInput
+  aria-label="Code from the message"
+  groups={[3, 3]}
+  onValueChange={() => setAnswer(null)}
+  onComplete={async (code) => setAnswer((await verify(code)) ? 'right' : 'wrong')}
+  success={answer === 'right'}
+  invalid={answer === 'wrong'}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`onComplete` runs when the last cell is filled, whoever filled it: a hand, a paste, or the phone that read the message. A paste may have spaces and dashes in it. `invalid` turns the cells red, shakes them and takes the whole code, so that the next digit begins a new one; `success` turns them green, from the first to the last. Say either in words too: colour alone does not reach everybody.',
+          '`onComplete` son hücre dolunca çalışır; onu kim doldurmuş olursa olsun: bir el, bir yapıştırma ya da mesajı okuyan telefon. Yapıştırılan metinde boşluk ve tire olabilir. `invalid` hücreleri kırmızıya çevirir, sallar ve kodun tamamını seçer; böylece sıradaki rakam yenisini başlatır. `success` onları ilkinden sonuncusuna yeşile çevirir. İkisini de sözle de söyle: renk tek başına herkese ulaşmaz.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-otp-input-kinds', title: t('Letters, a PIN, a form', 'Harfler, bir PIN, bir form') },
+      {
+        type: 'p',
+        text: t(
+          '`pattern` says which characters are taken: `digits`, `letters`, `alphanumeric` or an expression for one of them. `groups` puts a dash between the cells that stand apart. In a form a code that is not whole holds it back, and a GlassField\'s error turns the cells red as `invalid` does. For anything that is not sent in a message, turn the autofill off with `autoComplete="off"`.',
+          '`pattern` hangi karakterlerin alındığını söyler: `digits`, `letters`, `alphanumeric` ya da tek karakter için bir ifade. `groups` ayrı duran hücrelerin arasına bir çizgi koyar. Formda, tamamlanmamış bir kod formu bekletir; bir GlassField hatası da hücreleri `invalid` gibi kırmızıya çevirir. Mesajla gelmeyen her şey için otomatik doldurmayı `autoComplete="off"` ile kapat.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'length', type: 'number', default: '6', description: t('How many characters the code has, 4 to 8. With `groups`, as many as they say.', 'Kodun karakter sayısı, 4 ile 8 arası. `groups` varken onların toplamı.') },
+          { name: 'groups', type: 'number[]', description: t('How many cells stand together, with a dash between: `[3, 3]`.', 'Kaç hücrenin bir arada durduğu; aralarında bir çizgiyle: `[3, 3]`.') },
+          { name: 'onComplete', type: '(code: string) => void', description: t('Called with the whole code when the last cell is filled.', 'Son hücre dolunca kodun tamamıyla çağrılır.') },
+          { name: 'invalid', type: 'boolean', default: 'false', description: t('The code is wrong: red, shaken, and taken as a whole. A GlassField\'s `invalid` does it too.', 'Kod yanlış: kırmızı, sallanmış ve bütünüyle seçili. Bir GlassField\'ın `invalid`\'i de bunu yapar.') },
+          { name: 'success', type: 'boolean', default: 'false', description: t('The code is right: green, and a light runs across.', 'Kod doğru: yeşil, ve üzerinden bir ışık geçer.') },
+          { name: 'mask', type: 'boolean', default: 'false', description: t('Dots in place of the characters, for a PIN. Not a password field: the input holds the text as it is.', 'Karakterlerin yerine noktalar, bir PIN için. Parola alanı değildir: input metni olduğu gibi tutar.') },
+          { name: 'pattern', type: "'digits' | 'letters' | 'alphanumeric' | RegExp", default: "'digits'", description: t('Which characters are taken; anything else is left out.', 'Hangi karakterlerin alındığı; gerisi dışarıda kalır.') },
+          { name: 'value / defaultValue / onValueChange', type: 'string', description: t('The code, for a controlled field, or the one it starts with; and the change, with its reason.', 'Kontrollü alan için kod ya da başladığı değer; ve değişiklik, nedeniyle birlikte.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('The cells are 36 × 44, 44 × 52 or 52 × 60 px. Where there is no room they get narrower.', 'Hücreler 36 × 44, 44 × 52 ya da 52 × 60 px\'tir. Yer yoksa daralırlar.') },
+          { name: 'autoComplete', type: 'string', default: "'one-time-code'", description: t('Has the phone offer the code out of its message.', 'Telefonun kodu mesajından önermesini sağlar.') },
+          { name: 'inputMode', type: 'string', description: t('The keyboard of a touch screen. Default: numbers for digits, letters otherwise.', 'Dokunmatik ekranın klavyesi. Varsayılan: rakamlar için sayılar, yoksa harfler.') },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: t('As on a native input.', 'Yerel bir input\'taki gibi.') },
+          { name: 'name / form', type: 'string', description: t('The code is sent with the form under this name; a GlassField\'s `name` does it too.', 'Kod formla bu adla gönderilir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'controller', type: 'OTPInputController', description: t('From `createOTPInputController()`: reads, sets, empties and focuses it from anywhere.', '`createOTPInputController()` ile: onu her yerden okur, ayarlar, boşaltır ve odaklar.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the code fails its check, as Input does.', 'Kod kontrolden geçemeyince Input gibi iki yana sallanır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the row: the room between the cells (`gap-*`, 8 px by default).', 'Sıranın üzerinde: hücrelerin arasındaki boşluk (`gap-*`, varsayılan 8 px).') },
+          { name: 'cellClassName', type: 'string', description: t('On each cell: a size or corners of your own.', 'Her hücrenin üzerinde: kendi boyutun ya da köşelerin.') },
+          { name: 'id / autoFocus / aria-*', type: 'input props', description: t('Go to the input. Every other prop goes to the row.', 'Input\'a gider. Diğer her prop sıraya gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('To a screen reader it is one text field, named by a GlassField\'s label or an `aria-label`; the cells are only a picture of it.', 'Ekran okuyucu için tek bir metin alanıdır; adını bir GlassField etiketinden ya da `aria-label`\'dan alır. Hücreler onun yalnızca bir resmidir.'),
+          t('← and → go from cell to cell, Home and End to the ends, and a digit takes the place of the one it is on. Backspace empties cells from the last. A press on a filled cell goes to it.', '← ve → hücreden hücreye, Home ve End uçlara gider; bir rakam, üzerinde durulanın yerini alır. Backspace hücreleri sondan boşaltır. Dolu bir hücreye basmak oraya götürür.'),
+          t('A code reads from the left in every language, also where the page reads from the right.', 'Kod her dilde soldan okunur; sayfa sağdan sola okunuyor olsa da.'),
+          t('With reduced motion digits and the lit rim are there at once, and no light runs; without WebGL2 the cells are plain frosted ones.', 'Hareketi azalt açıksa rakamlar ve ışıklı kenar hemen yerindedir, ışık geçmez; WebGL2 yoksa hücreler düz ve buzludur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'tags-input',
+    tempo: true,
+    group: 'components',
+    title: t('Tags Input', 'Tags Input'),
+    name: 'GlassTagsInput',
+    description: t(
+      'A field that turns words into chips as they are written. A comma or Enter ends one, a pasted list becomes as many, and a press on a chip lets you write in it where it stands.',
+      'Yazıldıkça sözcükleri çipe dönüştüren bir alan. Virgül ya da Enter birini bitirir, yapıştırılan bir liste o kadar çip olur; bir çipe basınca durduğu yerde içine yazarsın.',
+    ),
+    verb: t('Label', 'Adlandır'),
+    signature: t('Words of the visitor\'s own, kept as chips; one that is there already nods instead of coming twice.', 'Ziyaretçinin kendi sözcükleri, çip olarak durur; zaten orada olan ikinci kez gelmez, başını sallar.'),
+    hero: 'glass-tags-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Words in no list of yours: tags of a picture, ingredients, names.', 'Senin hiçbir listende olmayan sözcükler: bir resmin etiketleri, malzemeler, adlar.'),
+          t('Several addresses at once, checked with `validate`.', 'Aynı anda birkaç adres, `validate` ile denetlenerek.'),
+        ],
+        avoid: [
+          t('Values out of a list that is fixed: use Multi Select.', 'Belirli bir listeden değerler: Multi Select kullan.'),
+          t('Chips that are pressed on and off, with nothing to write: use Chip.', 'Yazılacak bir şey olmadan açılıp kapanan çipler: Chip kullan.'),
+          t('A sentence: use Input or Textarea.', 'Bir cümle: Input ya da Textarea kullan.'),
+        ],
+      },
+      { type: 'install', item: 'tags-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the values, the keys of the chips and of the list, the form, positioning, ARIA) comes from UI SDK\'s Combobox, so Tags Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (değerler, çiplerin ve listenin tuşları, form, konumlandırma, ARIA) UI SDK\'nın Combobox\'ından gelir; bu yüzden Tags Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
+
+const [tags, setTags] = useState(['harbour', 'night'])
+
+<GlassField name="tags">
+  <GlassFieldLabel>Tags</GlassFieldLabel>
+  <GlassTagsInput value={tags} onValueChange={setTags} placeholder="Add a tag" className="w-full" />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'What is still in the field when it is left becomes a chip too, so nothing that was written is lost. Capitals do not make another word: `Night` is there already if `night` is. In the empty field Backspace takes back the last one in two presses, as in Multi Select: the first turns its chip blue, the second removes it. The glass grows by a line when one is full. In a form each word is sent under `name`.',
+          'Alandan çıkılırken içinde kalan da çip olur; yazılan hiçbir şey kaybolmaz. Büyük harf başka bir sözcük yapmaz: `night` varsa `Night` da vardır. Boş alanda Backspace sonuncuyu Multi Select\'teki gibi iki basışta geri alır: ilki çipini maviye çevirir, ikincisi kaldırır. Satır dolunca cam bir satır büyür. Formda her sözcük `name` ile gönderilir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-tags-input-invite', title: t('Checked, five at most', 'Denetimli, en çok beş') },
+      {
+        type: 'p',
+        text: t(
+          '`validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.',
+          '`validate` bir sözcüğe alınmadan önce bakar ve neyin yanlış olduğunu döndürür; doğruysa hiçbir şey döndürmez. Geri çevrilen sözcük alanda kalır; alan sallanır ve sözcük düzeltilene ya da silinene dek formu bekletir. Mesajı `<GlassFieldError match="customError">`\'dır; yoksa tarayıcı seninkini gösterir. `max` dolunca alan harf almaz ve bunu `maxLabel` ile söyler.',
+        ),
+      },
+      { type: 'demo', id: 'glass-tags-input-suggestions', title: t('Suggestions', 'Öneriler') },
+      {
+        type: 'p',
+        text: t(
+          'With `suggestions` a list opens out of the field while something in it matches. Enter takes what is written; ↓ goes into the list first. A word that is written as one of them takes its spelling, and what is taken is no longer offered.',
+          '`suggestions` verilince, eşleşen bir şey oldukça alandan bir liste açılır. Enter yazılanı alır; ↓ önce listeye girer. Onlardan biri gibi yazılan sözcük onun yazımını alır; alınan artık önerilmez.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string[]', description: t('The words (controlled), in their order.', 'Sözcükler (kontrollü), sırasıyla.') },
+          { name: 'defaultValue', type: 'string[]', description: t('The words at first, when the field keeps them itself.', 'Alan kendi sözcüklerini tutarken baştakiler.') },
+          { name: 'onValueChange', type: '(value: string[]) => void', description: t('Called with the new words.', 'Yeni sözcüklerle çağrılır.') },
+          { name: 'suggestions', type: 'string[]', description: t('Words to choose from in a list; any other word is taken too.', 'Bir listeden seçilecek sözcükler; başka her sözcük de alınır.') },
+          { name: 'validate', type: '(tag: string) => string | null | undefined', description: t('Returns what is wrong with a word, or nothing when it is right.', 'Sözcükte neyin yanlış olduğunu döndürür; doğruysa hiçbir şey.') },
+          { name: 'max', type: 'number', description: t('How many there can be at most.', 'En çok kaç tane olabileceği.') },
+          { name: 'maxLabel', type: '(max: number) => string', default: "'No more than …'", description: t('What the field says once they are there.', 'Sınıra gelince alanda yazan.') },
+          { name: 'duplicateLabel', type: '(tag: string) => string', default: "'… is already there'", description: t('What a screen reader says of a word that is there already.', 'Zaten orada olan bir sözcük için ekran okuyucunun söylediği.') },
+          { name: 'editLabel', type: 'string', default: "'Edit'", description: t('What a screen reader says for a chip, before its word.', 'Ekran okuyucunun bir çip için, sözcüğünden önce söylediği.') },
+          { name: 'removeLabel', type: 'string', default: "'Remove'", description: t('And for its remove button.', 'Kaldırma düğmesi için söylediği.') },
+          { name: 'announcement', type: '(change) => string | null', description: t('What a screen reader hears as the list changes and a chip goes, in your language; UI SDK\'s own option. Default its English words.', 'Liste değişirken ve bir çip giderken ekran okuyucunun duyduğu, kendi dilinde; UI SDK\'nın kendi seçeneği. Varsayılan onun İngilizce sözleri.') },
+          { name: 'placeholder', type: 'string', description: t('Shown while there is no word.', 'Hiç sözcük yokken görünür.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('One line is 32, 40 or 48 px tall, as Input; the chips follow.', 'Tek satır 32, 40 ya da 48 px yüksekliktedir, Input gibi; çipler ona uyar.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed and not interactive.', 'Soluk ve etkileşimsiz.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('It keeps its words: none is written, changed or removed.', 'Sözcüklerini korur: yazılmaz, değişmez, kaldırılmaz.') },
+          { name: 'required', type: 'boolean', default: 'false', description: t('The form is not sent without a word.', 'Sözcük olmadan form gönderilmez.') },
+          { name: 'name', type: 'string', description: t('Submits each word under this name; a GlassField\'s `name` does it too.', 'Her sözcüğü formla bu adla gönderir; bir GlassField\'ın `name`\'i de bunu yapar.') },
+          { name: 'form', type: 'string', description: t('The id of a form elsewhere on the page.', 'Sayfanın başka yerindeki bir formun id\'si.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when a word is refused, as Input does.', 'Bir sözcük geri çevrilince Input gibi iki yana sallanır.') },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.', '`quick`: liste 250 ms\'de açılır, 200 ms\'de kapanır; aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Alanın hangi camdan yapıldığı, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and its corners.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve köşeleri.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçindeki yerel input\'un üzerinde.') },
+          { name: '…', type: 'input props', description: t('Every other native prop goes to the input: `aria-label`, `inputMode`, `onBlur`…', 'Diğer her yerel prop input\'a gider: `aria-label`, `inputMode`, `onBlur`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A text field named by a GlassField\'s label or an `aria-label`; with `suggestions` it is a combobox. It is one tab stop however many chips it holds.', 'Adını bir GlassField etiketinden ya da `aria-label`\'dan alan bir metin alanı; `suggestions` ile bir combobox. Kaç çip tutarsa tutsun tek bir sekme durağıdır.'),
+          t('← from the start of the field goes to the chips; in right-to-left text it is →. Enter there writes in one, Delete removes it, Escape goes back to the field.', 'Alanın başındayken ← çiplere geçer; sağdan sola yazıda bu tuş →\'dur. Orada Enter birinin içine yazdırır, Delete onu kaldırır, Escape alana döner.'),
+          t('In a chip, Enter or a comma keeps what is written, Escape puts back what was there, and one that is emptied goes.', 'Bir çipin içinde Enter ya da virgül yazılanı tutar, Escape eskisini geri koyar; boşaltılan çip gider.'),
+          t('The chip that Backspace marks, a word that is there already and one that goes are said. With reduced motion chips come and go where they stand, and one that would nod only turns blue; without WebGL2 it is a plain frosted field.', 'Backspace\'in işaretlediği çip, zaten orada olan bir sözcük ve giden bir çip duyurulur. Hareketi azalt açıksa çipler durdukları yerde gelir ve gider, başını sallayacak olan yalnızca maviye döner; WebGL2 yoksa düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'textarea',
     group: 'components',
     title: t('Textarea', 'Textarea'),
@@ -9119,6 +9580,17 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.16.0',
+    date: '2026-12-24',
+    title: t('Password Input, Phone Input, OTP Input and Tags Input.', 'Password Input, Phone Input, OTP Input ve Tags Input.'),
+    changes: [
+      { kind: 'new', page: 'password-input', text: t('Password Input is a password in a field of glass: press the eye and its dots turn into letters, one after another. `strength` puts a meter under it, `rules` a list that is ticked as it is met.', 'Password Input cam bir alanda bir paroladır: göze bas, noktaları birbiri ardına harfe dönüşür. `strength` altına bir gösterge, `rules` karşılandıkça işaretlenen bir liste koyar.') },
+      { kind: 'new', page: 'phone-input', text: t('Phone Input takes a telephone number of any country: a button with its flag opens the list, the number is grouped as it is written there, and a pasted +… brings its own country. It checks the length of a number, not whether it exists.', 'Phone Input her ülkeden telefon numarası alır: bayraklı bir düğme listeyi açar, numara orada yazıldığı gibi gruplanır, yapıştırılan +… kendi ülkesini getirir. Numaranın var olup olmadığını değil, uzunluğunu denetler.') },
+      { kind: 'new', page: 'otp-input', text: t('OTP Input takes a one-time code in cells of glass: each digit drops in while the lit rim moves on, a paste or the phone fills them all, and a code that is right sends a light across.', 'OTP Input tek kullanımlık kodu cam hücrelerde alır: her rakam düşerken ışıklı kenar ilerler, bir yapıştırma ya da telefon hepsini doldurur, doğru kod üzerlerinden bir ışık gönderir.') },
+      { kind: 'new', page: 'tags-input', text: t('Tags Input turns words into chips as they are written, or a pasted list into many. Press a chip to write in it where it stands; a word that is there already is not taken twice, its chip nods. `validate`, `max` and `suggestions` do the rest.', 'Tags Input yazıldıkça sözcükleri, yapıştırılınca bir listeyi çiplere dönüştürür. Bir çipe bas, durduğu yerde içine yaz; zaten orada olan sözcük ikinci kez alınmaz, çipi başını sallar. Gerisini `validate`, `max` ve `suggestions` yapar.') },
+    ],
+  },
   {
     version: '4.15.0',
     date: '2026-12-24',
