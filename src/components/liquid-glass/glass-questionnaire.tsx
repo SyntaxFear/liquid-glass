@@ -198,9 +198,11 @@ function wordsOf(question: GlassQuestion, answer: GlassAnswer): ReactNode {
 
 const numbersOf = ({ min = 1, max = 5 }: { min?: number; max?: number }) => Array.from({ length: Math.max(1, Math.min(11, Math.floor(max - min) + 1)) }, (_, i) => min + i)
 
-/** A choice on the pane: a soft capsule as tall as a finger needs, 14 px in from its edge, as Dialog's buttons are. */
+/** Off as a whole, the card is dimmed once, with all that is on it: a button of it does not dim again. */
+const ONCE = 'in-[fieldset:disabled]:opacity-100!'
+/** A choice on the pane (dimmed alone where it alone is off, see ONCE): a soft capsule as tall as a finger needs, 14 px in from its edge, as Dialog's buttons are. */
 const ROW =
-  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/5 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/10 has-[[data-checked]]:bg-[#0088ff]/8 dark:has-[[data-checked]]:bg-[#0091ff]/14 group-data-[glass-tone=light]/glass:has-[[data-checked]]:bg-[#0088ff]/8 group-data-[glass-tone=dark]/glass:has-[[data-checked]]:bg-[#0091ff]/14 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/5 has-[[role]:disabled]:opacity-40 has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
+  'relative flex min-h-11 cursor-pointer gap-3 rounded-[22px] bg-current/5 py-[11px] ps-[11px] pe-3 text-[16px] leading-[22px] sm:text-[15px] transition-[background-color] duration-150 hover:bg-current/10 has-[[data-checked]]:bg-[#0088ff]/8 dark:has-[[data-checked]]:bg-[#0091ff]/14 group-data-[glass-tone=light]/glass:has-[[data-checked]]:bg-[#0088ff]/8 group-data-[glass-tone=dark]/glass:has-[[data-checked]]:bg-[#0091ff]/14 has-[[role]:disabled]:cursor-not-allowed has-[[role]:disabled]:bg-current/5 has-[[role]:disabled]:opacity-40 in-[fieldset:disabled]:opacity-100! has-[[role]:focus-visible]:outline-2 has-[[role]:focus-visible]:outline-solid has-[[role]:focus-visible]:-outline-offset-2 has-[[role]:focus-visible]:outline-[#3291FF]'
 /** Radio Group's and Checkbox's `md`. */
 const WELL = { width: 22, height: 22 }
 
@@ -653,7 +655,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
           {!done && (
             <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 p-3.5">
               {(at.edits || back !== undefined) && (
-                <GlassSoftButton size="xl" aria-disabled={busy || undefined} onClick={() => busy || go(at.edits ? null : (back as string))} className="me-auto">
+                <GlassSoftButton size="xl" aria-disabled={busy || undefined} onClick={() => busy || go(at.edits ? null : (back as string))} className={`me-auto ${ONCE}`}>
                   {labels.back}
                 </GlassSoftButton>
               )}
@@ -667,6 +669,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
                     write(question, draftOf(question, null))
                     onward()
                   }}
+                  className="in-[fieldset:disabled]:opacity-70!"
                 >
                   {labels.skip}
                 </GlassSoftButton>
@@ -678,7 +681,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
                 aria-busy={busy || undefined}
                 // (The second click of a double one on Next is not a press on what has come in its place.)
                 onClick={(event: MouseEvent) => (step === null && event.detail > 1) || next()}
-                className="min-w-24 aria-busy:cursor-progress! aria-busy:opacity-100!"
+                className={`min-w-24 aria-busy:cursor-progress! aria-busy:opacity-100! ${ONCE}`}
               >
                 <span className="grid place-items-center *:col-start-1 *:row-start-1">
                   <span className={`transition-opacity duration-150 ${busy ? 'opacity-0' : ''}`}>

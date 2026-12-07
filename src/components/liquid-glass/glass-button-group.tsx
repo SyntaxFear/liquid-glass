@@ -208,7 +208,7 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {!bare && (popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} backdrop={backdrop} optics={vertical ? STACKED : undefined} />)}
+      {!bare && (popup ? <GlassPopupAnchor popup={popup} tint={tint} /> : <GlassLayer material={material} surface={glass} tint={tint} backdrop={backdrop} optics={vertical ? STACKED : undefined} />)}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )
