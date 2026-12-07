@@ -31,6 +31,7 @@ import { Dialog, DialogContent, createDialogController, type DialogProps } from 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
 
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
+import { GlassImage } from './glass-aspect-ratio'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
 import { useFullWindow } from './glass-gutter'
@@ -189,6 +190,8 @@ function createShelf() {
 const NONE: Item[] = []
 type Shelf = ReturnType<typeof createShelf>
 export const ShelfContext = createContext<{ shelf: Shelf; open: (id: string, event: Event) => void } | null>(null)
+/** What a picture that does not come says, on the page and over it. */
+const ErrorLabel = createContext<string | undefined>(undefined)
 
 /** The picture on the page that the open one came out of. */
 const thumbOf = (item: Item | undefined): HTMLElement | null => item?.button.querySelector('img') ?? item?.button ?? null
@@ -1103,7 +1106,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
                   onClick={() => setIndex(i)}
                   className={`size-11 shrink-0 cursor-pointer overflow-hidden rounded-[10px] opacity-60 hover:opacity-100 ${PRESS} transition-[opacity,scale]! aria-current:opacity-100 aria-current:not-focus-visible:outline-2 aria-current:not-focus-visible:outline-offset-2 aria-current:not-focus-visible:outline-white aria-current:not-focus-visible:outline-solid ${FOCUS}`}
                 >
-                  <img src={thumbnail} alt="" loading="lazy" draggable={false} className="size-full object-cover" />
+                  <GlassImage src={thumbnail} alt="" loading="lazy" placeholder="transparent" errorLabel={errorLabel} draggable={false} className="has-[>div]:bg-white/10 [&>div]:text-white!" />
                 </button>
               ))}
             </div>
@@ -1164,7 +1167,7 @@ export function GlassLightbox({
   }))
   return (
     <ShelfContext.Provider value={context}>
-      {children}
+      <ErrorLabel.Provider value={errorLabel}>{children}</ErrorLabel.Provider>
       <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} controller={control}>
         <DialogContent
           // The glass of the page behind it does not picture it.
@@ -1202,6 +1205,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
   const context = useContext(ShelfContext)
   if (!context) throw new Error('GlassLightboxImage must be used inside <GlassLightbox>.')
   const { shelf, open } = context
+  const errorLabel = useContext(ErrorLabel)
   const id = useId()
   const button = useRef<HTMLButtonElement>(null)
   // (Yours, a tooltip's, beside the one the shelf needs.)
@@ -1231,7 +1235,8 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
       }}
       {...rest}
     >
-      {children ?? <img src={thumbnail ?? src} alt={alt} draggable={false} className="block size-full rounded-[inherit] object-cover" />}
+      {/* (Not a bare `<img>`: one that does not come says so, where a browser has a torn picture. It then has a quiet ground, to be seen as a tile of its row; nothing waits in its place.) */}
+      {children ?? <GlassImage src={thumbnail ?? src} alt={alt} placeholder="transparent" errorLabel={errorLabel} draggable={false} className="rounded-[inherit] has-[>div]:bg-current/5" />}
       {video && (
         <span aria-hidden className="absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md">
           <Glyph name="play" className="size-5 translate-x-px" />

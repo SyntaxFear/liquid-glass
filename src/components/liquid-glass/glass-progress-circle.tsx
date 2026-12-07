@@ -25,7 +25,7 @@ import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode, type Ref
 
 import { pressedLens, saturate, stepSpring, type Spring } from './controls/glass/physics'
 import { glassTokens } from './controls/glass/tokens'
-import { useGlassCanvas } from './controls/glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
 import { GlassStyles } from './glass-layer'
 import { Glyph, INK } from './glass-parts'
@@ -226,7 +226,7 @@ function Tube(props: DialProps) {
   })
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute max-w-none" style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...canvas, visibility: failed ? 'hidden' : undefined }} />
+      <ControlCanvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute max-w-none" style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...canvas, visibility: failed ? 'hidden' : undefined }} />
       {failed && <Plain {...props} />}
     </>
   )

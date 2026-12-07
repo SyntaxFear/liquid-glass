@@ -13,7 +13,7 @@ import { FILLED, INK, QUIET, TRACED } from '../glass-parts'
 import { drawTrack } from './glass/draw'
 import { pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
-import { useGlassCanvas } from './glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { useElementSize, type Theme } from './shared'
 
 export type ProgressProps = {
@@ -149,7 +149,7 @@ export function Progress({
         </div>
       )}
       <ProgressTrack ref={ref} className="relative w-full" style={{ height: areaH }}>
-        <canvas
+        <ControlCanvas
           ref={canvasRef}
           aria-hidden="true"
           className="pointer-events-none absolute"

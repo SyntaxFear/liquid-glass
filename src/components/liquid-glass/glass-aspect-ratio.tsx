@@ -188,7 +188,7 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
           kind="error"
           role={undefined}
           title={errorLabel}
-          className={`relative col-start-1 row-start-1 min-h-0 p-4 pb-[var(--glass-foot,1rem)] transition-opacity duration-200 starting:opacity-0 @max-[120px]:[&>div:first-of-type]:sr-only @max-[200px]:[&>div:nth-of-type(2)]:hidden ${INK}`}
+          className={`relative col-start-1 row-start-1 min-h-0 p-4 @max-[200px]:px-2 pb-[var(--glass-foot,1rem)] transition-opacity duration-200 starting:opacity-0 @max-[120px]:[&>div:first-of-type]:sr-only @max-[200px]:[&>div:nth-of-type(2)]:hidden ${INK}`}
         >
           {alt && (
             <span aria-hidden className="line-clamp-2">

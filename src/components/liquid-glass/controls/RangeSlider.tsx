@@ -15,7 +15,7 @@ import { OFF_AROUND } from '../glass-parts'
 import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
-import { useGlassCanvas } from './glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { Icon, type IconName } from './Icon'
 import { FILLED, TRACED } from '../glass-parts'
 import { tellForm, useElementSize, useSyncedState, type Theme } from './shared'
@@ -271,7 +271,7 @@ export function RangeSlider({
           className="relative flex-1 cursor-grab data-[disabled]:cursor-not-allowed touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
           style={{ height: areaH }}
         >
-          <canvas
+          <ControlCanvas
             ref={canvasRef}
             aria-hidden="true"
             className="pointer-events-none absolute"

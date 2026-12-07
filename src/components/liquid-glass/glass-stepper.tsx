@@ -34,7 +34,7 @@ import { useGlassCap } from './controls/Checkbox'
 import { roundRect } from './controls/glass/draw'
 import { pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
 import { glassTokens } from './controls/glass/tokens'
-import { useGlassCanvas } from './controls/glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap, followGlass } from './glass-layer'
@@ -182,7 +182,7 @@ function Tube({ full, vertical, thickness, color, style }: { full: boolean; vert
   return (
     <span ref={ref} aria-hidden className={`pointer-events-none absolute ${vertical ? '' : 'rtl:-scale-x-100'}`} style={style}>
       {/* (Its size is a share of the tube's, not a number: a tube that is getting longer has it on the same frame.) */}
-      <canvas
+      <ControlCanvas
         ref={canvasRef}
         className="absolute max-w-none"
         style={{ left: -ROOM.x * unit, top: -ROOM.top * unit, width: `calc(100% + ${2 * ROOM.x * unit}px)`, height: `calc(100% + ${(ROOM.top + ROOM.bottom) * unit}px)`, visibility: failed ? 'hidden' : undefined }}

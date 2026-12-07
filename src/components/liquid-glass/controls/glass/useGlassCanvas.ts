@@ -1,8 +1,19 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createElement, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 
 import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
+
+/**
+ * The canvas of a control, in a box as large as the control. It is larger than that: the shadow and a
+ * swell need the room, and a page counts a box that stands out of another into its own width. On a
+ * phone it could then be dragged sideways for a switch at the end of its row. Contained, what stands
+ * out is painted there and counts for nothing. (GlassCanvas of glass-layer.tsx is the same for the
+ * engine's glass, which not every control brings along.)
+ */
+export function ControlCanvas(props: ComponentProps<'canvas'>) {
+  return createElement('glass-canvas', { 'aria-hidden': true, style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', props))
+}
 
 /**
  * Registers a canvas with the shared glass renderer. The spec is read fresh every

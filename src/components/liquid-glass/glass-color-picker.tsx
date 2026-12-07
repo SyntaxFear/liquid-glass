@@ -48,7 +48,7 @@ import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTM
 
 import { roundRect } from './controls/glass/draw'
 import { PRESS as SWELL, pressedLens, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
-import { useGlassCanvas } from './controls/glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { tellForm, useElementSize } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -317,7 +317,7 @@ const Well = memo(function Well({ kind, x, y = 0.5, tint = '', locked, label, te
     // (A press on the colours is no choice of the pane's: said to be off, it does not flood the glass with light.)
     <div ref={box} data-glass-pick="" data-disabled="" className={`relative [--on:right] active:z-1 rtl:[--on:left] ${kind === 'area' ? 'h-40' : 'h-3'}`}>
       <span aria-hidden className={`absolute inset-0 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] ${kind === 'area' ? 'rounded-[20px]' : 'rounded-full'}`} style={{ background: css[kind](tint) }} />
-      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute max-w-none" style={{ left: -DROP.room, top: -DROP.room, width: w + 2 * DROP.room, height: h + 2 * DROP.room, visibility: failed ? 'hidden' : undefined }} />
+      <ControlCanvas ref={canvasRef} aria-hidden className="pointer-events-none absolute max-w-none" style={{ left: -DROP.room, top: -DROP.room, width: w + 2 * DROP.room, height: h + 2 * DROP.room, visibility: failed ? 'hidden' : undefined }} />
       {/* UI SDK reads the pointer against its own box (which it makes `relative`): as wide as the colours go, and pressed as far as the well. */}
       <div className={`absolute ${kind === 'area' ? 'inset-[13px]' : 'inset-x-[13px] inset-y-0'}`}>
         {kind === 'area' ? (
