@@ -36,7 +36,7 @@ import { useId, useRef, useState, type CSSProperties, type FocusEvent, type HTML
 import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
-import { dayOf, inFullYear, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
+import { dayOf, inFullYear, readDayHours, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useGoesAlong, useValue } from './glass-parts'
@@ -108,6 +108,7 @@ export type GlassDatePickerProps = {
  * those letters, or the room between them would not be even. (The field itself lies over that room and
  * asks for none: Firefox would give it the width of its `size`, twice as much.) A year of two digits that
  * stands before other parts, as in Swedish, is written out as it is left; `min` and `max` say which it is.
+ * 14:30 is taken where the clock goes to twelve (`readDayHours`).
  */
 export function DateSegments({ segments, locale, time = false, min, max }: { segments: DateInputSegmentData[]; locale: string; time?: boolean; min?: string; max?: string }) {
   const { fields, placeholder } = datePattern(locale)
@@ -127,7 +128,7 @@ export function DateSegments({ segments, locale, time = false, min, max }: { seg
     // A marked piece of a text and no control: rounder, its blue would cut the figures
     const cell = 'rounded-md px-(--glass-date-gap,2px) text-center [grid-area:1/1]'
     return (
-      <span key={segment.key} className="relative inline-grid shrink-0">
+      <span key={segment.key} ref={segment.type === 'hour' ? readDayHours : undefined} className="relative inline-grid shrink-0">
         {/* (Empty, it still says how tall the part is.) */}
         <span aria-hidden className={`invisible whitespace-pre ${cell} ${hint && segment.empty ? 'w-0 overflow-hidden px-0!' : ''}`}>
           {segment.type === 'dayPeriod' ? segment.text || '––' : segment.type === 'year' ? '0000' : '00'}

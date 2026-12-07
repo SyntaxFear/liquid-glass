@@ -349,14 +349,14 @@ export function GlassNavbarLinks({ children, 'aria-label': label = 'Main', menuL
 /** A control of the bar is pressed 2 px past its edge too: 44 px for a thumb. */
 const EDGE_ROOM = 'before:absolute before:-inset-0.5'
 
-/** Two lines that turn into a cross. */
+/** Two lines that turn into a cross. `under`: they lie where the sheet's own will be, and are lines while it is open only where the sheet does not cover them: it is 32rem wide at most. */
 // The kit's glyphs have no such mark, and one path cannot turn into the other: each line is an element that moves
-function Lines({ crossed }: { crossed: boolean }) {
+function Lines({ crossed, under = false }: { crossed: boolean; under?: boolean }) {
   const line = 'absolute inset-x-0 top-1/2 -mt-px h-0.5 rounded-full bg-current transition-[translate,rotate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
   return (
     <span aria-hidden className="relative block size-[18px]">
-      <span className={`${line} ${crossed ? 'rotate-45 motion-safe:starting:-translate-y-[3.5px] motion-safe:starting:rotate-0' : '-translate-y-[3.5px]'}`} />
-      <span className={`${line} ${crossed ? '-rotate-45 motion-safe:starting:translate-y-[3.5px] motion-safe:starting:rotate-0' : 'translate-y-[3.5px]'}`} />
+      <span className={`${line} ${crossed ? `rotate-45 ${under ? 'min-[34rem]:-translate-y-[3.5px] min-[34rem]:rotate-0' : ''} motion-safe:starting:-translate-y-[3.5px] motion-safe:starting:rotate-0` : '-translate-y-[3.5px]'}`} />
+      <span className={`${line} ${crossed ? `-rotate-45 ${under ? 'min-[34rem]:translate-y-[3.5px] min-[34rem]:rotate-0' : ''} motion-safe:starting:translate-y-[3.5px] motion-safe:starting:rotate-0` : 'translate-y-[3.5px]'}`} />
     </span>
   )
 }
@@ -380,7 +380,7 @@ export function GlassNavbarMenu({ children, label = 'Menu', closeLabel = 'Close'
     <GlassSheet side="top" open={open} onOpenChange={setOpen}>
       <GlassSheetTrigger asChild>
         <GlassSoftButton ref={button} size="lg" variant="bare" iconOnly aria-label={label} className={`col-start-4 row-start-1 ms-1 ${EDGE_ROOM} ${WITHOUT_ROOM}`}>
-          <Lines crossed={open} />
+          <Lines crossed={open} under />
         </GlassSoftButton>
       </GlassSheetTrigger>
       {/* (Its cross lies where the button of a bar on a phone is.) */}

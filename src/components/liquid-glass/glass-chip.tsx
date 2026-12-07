@@ -195,8 +195,12 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
     const places = new Map<Node, { x: number; y: number; w: number }>()
     const slides = new WeakMap<Node, Animation>()
     const chips = () => ([...el.children] as HTMLElement[]).filter((chip) => !chip.inert)
+    // A field's row stands further out while there are chips in it (GlassMultiSelect's `LINES`), and goes there at once: that is part of the way.
+    const out = () => parseFloat(getComputedStyle(el).marginLeft) || 0
+    let start = 0
     const note = () => {
       places.clear()
+      start = out()
       for (const chip of chips()) {
         places.set(chip, { x: chip.offsetLeft, y: chip.offsetTop, w: chip.offsetWidth })
         size.observe(chip)
@@ -209,6 +213,7 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
 
     const watch = new MutationObserver((changes) => {
       const gone = new Set(changes.flatMap((change) => [...change.removedNodes])) as Set<HTMLElement>
+      const moved = start - out()
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches
       for (const chip of chips()) {
         const was = places.get(chip)
@@ -217,7 +222,7 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
           continue
         }
         const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)
-        const from = { x: was.x + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
+        const from = { x: was.x + moved + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
         if (still || Math.abs(from.x) + Math.abs(from.y) < 1) continue
         slides.get(chip)?.cancel()
         slides.set(chip, chip.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: '0px 0px' }], SLIDE))
@@ -228,7 +233,7 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
         size.unobserve(chip)
         chip.inert = true
         // (As wide as it was too: out of the row, a share of the row's width or a cut word would be measured anew.)
-        Object.assign(chip.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px`, width: `${was.w}px`, maxWidth: 'none', margin: '0' })
+        Object.assign(chip.style, { position: 'absolute', left: `${was.x + moved}px`, top: `${was.y}px`, width: `${was.w}px`, maxWidth: 'none', margin: '0' })
         el.append(chip)
         chip.animate([{}, { opacity: 0, ...(still ? {} : { scale: '0.8' }) }], LEAVE).finished.then(() => chip.remove(), () => {})
       }

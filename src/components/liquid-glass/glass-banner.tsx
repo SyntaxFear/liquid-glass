@@ -26,7 +26,7 @@
 // No packages: React alone. Under reduced motion it and its messages only fade. Without WebGL2 it is
 // a plain frosted strip. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
 
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
@@ -157,6 +157,13 @@ export function GlassBanner({
   const { lines, tone } = useAsOpen(shown, { lines: given, tone: toneNow })
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, shown)
+  // As it opens it comes out from under its edge: until it is as tall as it is, it is cut there, whether its glass draws or not.
+  const was = useRef(folded)
+  useLayoutEffect(() => {
+    const opens = was.current && !folded
+    was.current = folded
+    if (opens && side === 'top') inner.current?.parentElement?.animate({ clipPath: ['inset(0 0 -6rem)', 'inset(0 0 -6rem)'] }, 320)
+  }, [folded, side])
   const written = useWritten()
   const many = lines.length > 1
   const { at, moved, show, setOver, setWithin, plays, setAsked } = useTurns(lines.length, interval, shown)
