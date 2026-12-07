@@ -21,7 +21,7 @@
 // `swipeActions` are what one does with the row: a finger draws it aside and uncovers them as soft
 // buttons, and drawn all the way it runs the first one. Everyone else has the same ones in a menu behind
 // three dots; on a touch screen those are only for a screen reader and a keyboard. One that `removes` the
-// row takes it along: it goes off to the side and its place folds, then `onSelect` runs.
+// row takes it along: under a finger it goes off to the side, then, as from the menu, its place folds, and `onSelect` runs.
 //
 // The group lies on one pane of glass (GlassPanel) or, `variant="bare"`, in a GlassCard of yours. The rows have no
 // glass of their own, and neither has a menu that is closed: a list may have hundreds. UI SDK has no such
@@ -33,6 +33,7 @@
 import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
+import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
@@ -54,7 +55,7 @@ export type GlassItemSwipeAction = {
   onSelect: () => void
   /** The button's colour; `red` is red in the menu too. Default `neutral`. */
   tone?: GlassTone
-  /** It takes the row out of your list: on a touch screen the row leaves first, then `onSelect` runs. One that is still there after that comes back. Default: whether it is `red`. */
+  /** It takes the row out of your list: the row leaves first (off to the side under a finger, folding from the menu), then `onSelect` runs. One that is still there after that comes back. Default: whether it is `red`. */
   removes?: boolean
   /** It cannot be chosen now. Default false. */
   disabled?: boolean
@@ -142,12 +143,16 @@ const FULL = 0.55
 const SETTLE = SLIDE.duration
 const LEAVE = 150
 const OUT = 'cubic-bezier(0.23,1,0.32,1)'
+const takes = ({ removes, tone }: GlassItemSwipeAction) => removes ?? tone === 'red'
+/** The panel gets lower as a row folds, over a page that stands still. */
+const SLACK = { y: 48, fixedWidth: true }
 
 /**
  * The row under a finger. Vertical ways are the page's (`touch-action: pan-y`); a sideways one draws the
  * row towards its start, and the tray at its end is as wide as what it leaves free: the buttons share that,
  * so they grow out of the edge. (The tray's width is the one thing laid out on the way: a box of its own
- * that nothing else goes by.) `inside` holds both; `run` in what it returns is a press on a button.
+ * that nothing else goes by.) `inside` holds both; `run` in what it returns is a press on a button,
+ * or in the menu: from there a row that goes does not go off to the side, it only folds.
  */
 function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElement | null>, tray: RefObject<HTMLElement | null>, actions: readonly GlassItemSwipeAction[] | undefined) {
   const latest = useRef(actions)
@@ -156,7 +161,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
   })
   const on = !!actions?.length
   const [open, setOpen] = useState(false)
-  const run = useRef<(index: number) => void>(() => {})
+  const run = useRef<(index: number, aside?: boolean) => void>(() => {})
 
   useEffect(() => {
     const box = inside.current
@@ -190,10 +195,10 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       setOpen(to > 0)
     }
 
-    run.current = (index) => {
+    run.current = (index, aside = true) => {
       const action = latest.current?.[index]
       if (!action || action.disabled || leaving) return rest(0)
-      if (!(action.removes ?? action.tone === 'red')) {
+      if (!takes(action)) {
         rest(0)
         return action.onSelect()
       }
@@ -205,16 +210,19 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       }
       const fold = () => {
         item?.setAttribute('data-folded', '')
+        // (The panel it is on, and glass that stands under that.)
+        followGlass(document.body)
         timer = window.setTimeout(() => {
           leaving?.()
           // (Still in the list, a moment later: it was kept.)
           timer = window.setTimeout(() => {
             item?.removeAttribute('data-folded')
+            followGlass(document.body)
             rest(0)
           }, 100)
         }, SETTLE)
       }
-      if (still()) return fold()
+      if (!aside || still()) return fold()
       write(box.offsetWidth, LEAVE, OUT)
       timer = window.setTimeout(fold, LEAVE - 40)
     }
@@ -471,7 +479,7 @@ export function GlassItem({
               {inMenu.map((action, i) => [
                 // (As in every menu: what cannot be undone is last, under a line.)
                 i > 0 && action.tone === 'red' && inMenu[i - 1].tone !== 'red' && <GlassMenuSeparator key="line" />,
-                <GlassMenuItem key={swipeActions?.indexOf(action)} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={action.onSelect}>
+                <GlassMenuItem key={swipeActions?.indexOf(action)} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={() => (takes(action) ? run.current(swipeActions?.indexOf(action) ?? 0, false) : action.onSelect())}>
                   {action.icon}
                   {action.label}
                 </GlassMenuItem>,
@@ -539,7 +547,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   )
   if (variant === 'panel')
     return (
-      <GlassPanel style={style} className={`min-w-0 ${width} ${className}`}>
+      <GlassPanel slack={SLACK} style={style} className={`min-w-0 ${width} ${className}`}>
         {list('p-1.5')}
       </GlassPanel>
     )

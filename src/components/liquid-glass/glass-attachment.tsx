@@ -321,7 +321,7 @@ export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', l
   const strip = layout === 'strip'
   const [tips] = useState(createTooltipController)
   useRoving(row, ':is(button,a[href]):not(:disabled,[inert] *)')
-  useComings(row)
+  useComings(row, { folds: !strip })
   useSideFade(box, strip)
   // One that is added to a strip is brought into sight.
   useEffect(() => {

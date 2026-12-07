@@ -25,6 +25,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
+import { followGlass } from './glass-layer'
 import { still } from './glass-parts'
 
 /** A place in a list, counted without the one that is moving: from 0. */
@@ -56,6 +57,8 @@ export type SortableHow = {
   handle?: boolean
   /** Nothing in it can be lifted, and nothing can be put in it. */
   disabled?: boolean
+  /** What ends where its rows end: with other rows it goes to its new height as they go to their places, and what stands under it goes along. */
+  edge?: () => HTMLElement | null
 }
 
 type Point = { x: number; y: number }
@@ -63,7 +66,7 @@ type Slide = { x: Spring; y: Spring }
 /** Where a row is laid out, from the start of what the list holds. */
 type Spot = Point & { w: number; h: number }
 /** (`k`: how large it is seen, where what it stands in is scaled. Spots and slides are in its own px, all else in the window's.) */
-type List = { name: string; el: HTMLElement; how: () => SortableHow; k: number; rows: HTMLElement[]; spots: Map<HTMLElement, Spot>; was?: Map<HTMLElement, Spot> }
+type List = { name: string; el: HTMLElement; how: () => SortableHow; k: number; rows: HTMLElement[]; spots: Map<HTMLElement, Spot>; was?: Map<HTMLElement, Spot>; tall?: number }
 type Press = Pick<PointerEvent, 'target' | 'button' | 'isPrimary' | 'pointerId' | 'pointerType' | 'clientX' | 'clientY' | 'defaultPrevented'>
 
 type Hand = {
@@ -211,9 +214,12 @@ export function createSortable(does: () => SortableDoes): Sortable {
   const lists = new Map<string, List>()
   /** The rows on their way to their place. */
   const slides = new Map<HTMLElement, Slide>()
+  /** The edges on their way: the height each is to have, and how far it still is from that. */
+  const edges = new Map<HTMLElement, { to: number; off: Spring }>()
   /** The boxes that are told so (`lead`), until the row has landed. */
   const calmed = new Set<HTMLElement>()
-  const wide = new Set<HTMLElement>()
+  /** The lists that keep their width (`lead`), and the least one they had of their own. */
+  const wide = new Map<HTMLElement, string>()
   let hand: Hand | null = null
   let release: (() => void) | null = null
   let holding: AbortController | null = null
@@ -270,6 +276,35 @@ export function createSortable(does: () => SortableDoes): Sortable {
     }
   }
 
+  /** How tall the edge of a list is seen. */
+  const tall = (list: List) => list.how().edge?.()?.offsetHeight
+  const settled = (el: HTMLElement) => {
+    edges.delete(el)
+    el.style.removeProperty('height')
+    el.style.removeProperty('overflow-y')
+  }
+  /** It stays where it was seen, and goes from there: on the rows' spring, and with their speed. */
+  const stretch = (list: List, seen?: number) => {
+    const el = list.how().edge?.()
+    if (!el || seen === undefined) return
+    const off = edges.get(el)?.off ?? spring()
+    settled(el)
+    const to = el.offsetHeight
+    if (still() || Math.abs(seen - to) < 1) return
+    off.x = seen - to
+    edges.set(el, { to, off })
+    reach(el, to + off.x)
+    run()
+    // (After the frame above: glass that this moves is drawn where it is.)
+    followGlass(document.body)
+  }
+  /** (What is under the edge is cut on the way, where that is a pane.) */
+  const reach = (el: HTMLElement, height: number) => {
+    el.style.height = `${Math.max(0, height).toFixed(2)}px`
+    if (el.hasAttribute('data-glass-panel')) el.style.overflowY = 'clip'
+    el.dispatchEvent(new Event('glass-measure'))
+  }
+
   /** Where the room is in the window. */
   const slot = (h: Hand): Point => {
     const r = room(h).getBoundingClientRect()
@@ -310,7 +345,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
   const lead = (h: Hand, list: List) => {
     // (A list as wide as its rows keeps its width while the widest of them is in the hand.)
     if (list.how().layout !== 'horizontal' && !wide.has(list.el)) {
-      wide.add(list.el)
+      wide.set(list.el, list.el.style.minWidth)
       list.el.style.minWidth = getComputedStyle(list.el).width
     }
     const was = h.scrollers
@@ -328,6 +363,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const from = h.list
     const touched = list === from ? [list] : [from, list]
     const was = touched.map((one) => measure(one))
+    const seen = touched.map(tall)
     if (list !== from) {
       h.stand?.remove()
       h.stand = null
@@ -347,6 +383,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     h.index = index
     touched.forEach(arrange)
     touched.forEach((one, i) => glide(one, was[i]))
+    touched.forEach((one, i) => stretch(one, seen[i]))
     changed = true
     if (tell) does().onOver?.(h.value, { list: list.name, index }, homeOf(h))
   }
@@ -527,6 +564,15 @@ export function createSortable(does: () => SortableDoes): Sortable {
       else slides.delete(row)
       changed = true
     }
+    for (const [el, { to, off }] of edges) {
+      if (toRest(off, SPRINGS.slide, t)) moving = true
+      else {
+        settled(el)
+        el.dispatchEvent(new Event('glass-measure'))
+        continue
+      }
+      reach(el, to + off.x)
+    }
     if (hand) {
       const h = hand
       if (h.by !== 'pointer') {
@@ -603,7 +649,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     lists.forEach(arrange)
     for (const box of calmed) box.style.removeProperty('overflow-anchor')
     calmed.clear()
-    for (const el of wide) el.style.removeProperty('min-width')
+    for (const [el, own] of wide) el.style.minWidth = own
     wide.clear()
     does().onRest?.()
   }
@@ -650,7 +696,10 @@ export function createSortable(does: () => SortableDoes): Sortable {
 
   const note = () => {
     known = new Set([...lists.values()].flatMap((list) => rowsOf(list).map((row) => row.dataset.sortableRow)))
-    lists.forEach((list) => void (list.was = measure(list)))
+    lists.forEach((list) => {
+      list.was = measure(list)
+      list.tall = tall(list)
+    })
   }
 
   const settle = () => {
@@ -705,7 +754,8 @@ export function createSortable(does: () => SortableDoes): Sortable {
       glide(list, list.was)
       // (A list that was there before has another row: it fades in. Not in a list that is itself new.)
       if (list.was) for (const row of rowsOf(list)) if (row !== hand?.row && !known.has(row.dataset.sortableRow)) row.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
-      list.was = undefined
+      stretch(list, list.tall)
+      list.was = list.tall = undefined
     })
     rebase()
     changed = true
@@ -920,6 +970,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
           row.style.translate = ''
           slides.delete(row)
         }
+      for (const edge of edges.keys()) if (edge.contains(el) || !edge.isConnected) settled(edge)
       if (lists.size) return
       stop()
       release?.()

@@ -437,7 +437,7 @@ function ReactionRow({ list, lands, me, plain, onReact, onGone }: Parameters<typ
   const row = useRef<HTMLDivElement>(null)
   const came = useRef(lands)
   const some = list.length > 0
-  useComings(row, true)
+  useComings(row, { lands: true })
   useLayoutEffect(() => {
     const el = row.current
     // (One of them is one line.)
