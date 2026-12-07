@@ -79,6 +79,8 @@ export type GlassTimePickerProps = {
   form?: string
   /** The accessible name of the list and, with the chosen time after it, of the button that opens it. Default `'Choose a time'`. */
   chooseLabel?: string
+  /** The button that takes the time away. There is none where one is `required`. Default `'Clear'`. */
+  clearLabel?: ReactNode
   /** The accessible name of the column of hours. Default `'Hour'`. */
   hourLabel?: string
   /** The same of the minutes. Default `'Minute'`. */
@@ -258,13 +260,20 @@ function useDigits(rows: Row[], go: (value: string) => void) {
   const typed = useRef({ digits: '', at: -Infinity })
   return (event: KeyboardEvent<HTMLElement>) => {
     if (!/^[\d:.]$/.test(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
+    // (Between the hours and the minutes nothing needs to be typed, as in the field: 1430 is 14:30.)
+    if (/\D/.test(event.key)) return event.preventDefault()
     const before = event.timeStamp - typed.current.at < 800 ? typed.current.digits : ''
     // (From the row one is on, and with the first digit from the next.)
     const at = [...event.currentTarget.querySelectorAll('[role=option]')].indexOf(event.target as Element)
     for (const digits of [before + event.key, event.key]) {
       const from = digits.length > 1 ? Math.max(0, at) : at + 1
       const open = [...rows.slice(from), ...rows.slice(0, from)].filter((row) => !row.disabled)
-      const row = open.find(({ text }) => text === digits || text === `0${digits}`) ?? open.find(({ text }) => text.startsWith(digits) || text.startsWith(`0${digits}`))
+      const says = (of: 'text' | 'value') => {
+        const all = open.map((row) => [row, row[of].replace(/\D/g, '')] as const)
+        return (all.find(([, said]) => said === digits || said === `0${digits}`) ?? all.find(([, said]) => said.startsWith(digits) || said.startsWith(`0${digits}`)))?.[0]
+      }
+      // (1430 finds 02:30 PM too.)
+      const row = says('text') ?? (digits.length > 1 ? says('value') : undefined)
       if (!row) continue
       event.preventDefault()
       typed.current = { digits, at: event.timeStamp }
@@ -389,7 +398,7 @@ function Columns({ value, now, min, max, clock, step, withSeconds, labels, onTak
 }
 
 /** What stands on the glass. (A field of its own: the one around the picker is the typed time's.) */
-function Pane({ presets, variant, step, onTake, onDone, times, label, withSeconds, labels, ...shared }: Omit<PaneProps, 'now'> & { presets?: GlassTimePreset[]; variant: 'list' | 'columns'; step: number; times: string[]; label: string; withSeconds: boolean; labels: Parameters<typeof Columns>[0]['labels']; onTake: (time: string) => void; onDone: () => void }) {
+function Pane({ presets, variant, step, onTake, onDone, clearLabel, onClear, times, label, withSeconds, labels, ...shared }: Omit<PaneProps, 'now'> & { presets?: GlassTimePreset[]; variant: 'list' | 'columns'; step: number; times: string[]; label: string; withSeconds: boolean; labels: Parameters<typeof Columns>[0]['labels']; onTake: (time: string) => void; onDone: () => void; clearLabel: ReactNode; onClear?: () => void }) {
   const now = useNow()
   const done = (time: string) => {
     onTake(time)
@@ -412,6 +421,20 @@ function Pane({ presets, variant, step, onTake, onDone, times, label, withSecond
         </div>
       )}
       {columns ? <Columns {...shared} now={now} step={step} withSeconds={withSeconds} labels={labels} onTake={onTake} /> : <Times {...shared} now={now} times={times} label={label} onTake={done} />}
+      {onClear && (
+        <div {...turn(8)} className={`flex ${columns ? 'w-0 min-w-full pt-2 pb-3' : 'pt-1.5'}`}>
+          <GlassSoftButton
+            size="lg"
+            className="flex-1"
+            onClick={() => {
+              onClear()
+              onDone()
+            }}
+          >
+            {clearLabel}
+          </GlassSoftButton>
+        </div>
+      )}
     </Field>
   )
 }
@@ -436,6 +459,7 @@ export function GlassTimePicker({
   name,
   form,
   chooseLabel = 'Choose a time',
+  clearLabel = 'Clear',
   hourLabel = 'Hour',
   minuteLabel = 'Minute',
   secondLabel = 'Second',
@@ -542,6 +566,16 @@ export function GlassTimePicker({
             label={label ?? chooseLabel}
             labels={{ hour: hourLabel, minute: minuteLabel, second: secondLabel, period: periodLabel }}
             onTake={take}
+            clearLabel={clearLabel}
+            onClear={
+              required
+                ? undefined
+                : () => {
+                    // (With no time yet, what was half typed goes.)
+                    if (!value) field.clear()
+                    change(null, { reason: 'item-press' })
+                  }
+            }
             onDone={() => popover.close()}
           />
         </PopoverContent>

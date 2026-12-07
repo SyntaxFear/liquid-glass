@@ -31,12 +31,12 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
-import { useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
-import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
+import { dayOf, inFullYear, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
@@ -106,13 +106,21 @@ export type GlassDatePickerProps = {
  * is a field as wide as its digits, so nothing moves while it is typed. Empty, the parts of a date say what
  * goes in them, in the letters of the language, at 12 px or three quarters of the digits, and are as wide as
  * those letters, or the room between them would not be even. (The field itself lies over that room and
- * asks for none: Firefox would give it the width of its `size`, twice as much.)
+ * asks for none: Firefox would give it the width of its `size`, twice as much.) A year of two digits that
+ * stands before other parts, as in Swedish, is written out as it is left; `min` and `max` say which it is.
  */
-export function DateSegments({ segments, locale, time = false }: { segments: DateInputSegmentData[]; locale: string; time?: boolean }) {
+export function DateSegments({ segments, locale, time = false, min, max }: { segments: DateInputSegmentData[]; locale: string; time?: boolean; min?: string; max?: string }) {
   const { fields, placeholder } = datePattern(locale)
   const letters: string[] = placeholder.match(/\p{L}+/gu) ?? []
   // (The two are one part with two names.)
   const Segment = time ? (TimeInputSegment as typeof DateInputSegment) : DateInputSegment
+  // (Only on the way to the next part: UI SDK goes there by itself after a whole year. Once the date is whole its owner sees to it.)
+  const writeOut = ({ currentTarget: input, relatedTarget }: FocusEvent<HTMLInputElement>) => {
+    const parts = [...(input.closest('[role=group]')?.querySelectorAll('input:not([type=hidden])') ?? [])]
+    if (!/^00\d\d$/.test(input.value) || !relatedTarget || parts[parts.indexOf(input) + 1] !== relatedTarget) return
+    input.value = inFullYear(input.value, min, max)
+    input.dispatchEvent(new Event('input'))
+  }
   const part = (segment: DateInputSegmentData) => {
     if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-60 select-none" />
     const hint = letters[(fields as string[]).indexOf(segment.type)]
@@ -131,7 +139,16 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
         )}
         <Segment
           segment={segment}
-          render={(props) => <input {...props} placeholder={hint ?? props.placeholder} />}
+          render={(props) => (
+            <input
+              {...props}
+              placeholder={hint ?? props.placeholder}
+              onBlur={(event) => {
+                props.onBlur?.(event)
+                if (segment.type === 'year') writeOut(event)
+              }}
+            />
+          )}
           className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
         />
       </span>
@@ -252,7 +269,9 @@ export function GlassDatePicker({
     const [first, last] = [min, max].map((end) => (dayOf(end) === date ? timeOf(end) : null))
     return first && time < first ? first : last && time > last ? last : time
   }
-  const change = (next: string | null, details: { reason: string }) => {
+  const change = (asked: string | null, details: { reason: string }) => {
+    const next = asked && details.reason === 'input-change' ? inFullYear(asked, min, max) : asked
+    if (next === value) return
     setClock(timeOf(next) ?? time)
     setValue(next)
     tellOf(root, details)
@@ -318,7 +337,7 @@ export function GlassDatePicker({
             onClick={toNearest}
             className={`-ms-0.5 flex-1 ${SEGMENTS}`}
           >
-            {({ segments }) => <DateSegments segments={segments} locale={locale} />}
+            {({ segments }) => <DateSegments segments={segments} locale={locale} min={min} max={max} />}
           </DateInput>
           <DatePickerTrigger aria-label={day ? `${chooseLabel}, ${formatDate(day, locale)}` : chooseLabel} disabled={disabled || readOnly} render={<GlassInputGroupButton className="px-0" />}>
             <Glyph name="calendar" />
