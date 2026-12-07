@@ -135,14 +135,14 @@ ${on('li>input[type=checkbox]:first-child:checked', 'li>p:first-child>input[type
 ${on('blockquote')},:where(.glass-quote){border-inline-start:3px solid ${faint(15)};padding-inline-start:.9em}
 ${on(CODE)},:where(.glass-code){border-radius:.35em;background:${faint(10)};-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.1em .35em;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.9em}
 ${on('a')}{color:var(--glass-prose-link);padding-block:2px;text-decoration:underline ${faint(40)};text-underline-offset:2px}
-${on('pre')}{overflow-x:auto;border-radius:14px;background:${faint(5)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
+${on('pre')}{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 50%,transparent) transparent;border-radius:14px;background:${faint(5)};padding:.9em 1.1em;font-size:.875em;line-height:1.7;overflow-wrap:normal}
 ${on(`pre ${CODE}`)}{border-radius:0;background:none;padding:0;font-size:1em}
 ${on('hr')}{height:1px;border:0;background:${faint(15)};margin-block:${step(2)}}
 :where(.glass-prose>hr+*){margin-top:0}
 ${on(':is(img,video,svg,canvas,iframe)')}{max-width:100%}
 ${on(':is(img,video)')}{height:auto;border-radius:14px}
 ${on('figcaption', 'caption')}{font-size:.875em;line-height:1.5;opacity:.7;text-align:start}
-${on('table')}{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.875em;line-height:1.5;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+${on('table')}{display:block;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 50%,transparent) transparent;border-collapse:collapse;font-size:.875em;line-height:1.5;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 ${on(':is(th,td)')}{border-bottom:1px solid ${faint(15)};padding:.6em 1.6em .6em 0;text-align:start;vertical-align:top}
 ${on('th')}{font-weight:500;color:${faint(70)}}
 ${on(':is(th,td)[align=right]')}{text-align:end}

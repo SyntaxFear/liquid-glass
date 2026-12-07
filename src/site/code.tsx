@@ -100,7 +100,7 @@ export function CodeBlock({
       )}
       <div className="relative">
         {!title && <CopyButton text={code} locale={locale} className="absolute top-2 right-2" />}
-        <pre className="max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground">
+        <pre className="thin-bar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground">
           <code>{highlight(code, langOf(title))}</code>
         </pre>
       </div>

@@ -347,7 +347,7 @@ function MobileMenu({ locale }: { locale: Locale }) {
             </div>
           </div>
         </div>
-        <div ref={list} className={`${column} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-10`}>
+        <div ref={list} className={`${column} thin-bar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-10`}>
           <nav aria-label={t.nav.primary} className="flex flex-col gap-7">
             <div className="flex flex-col">
               <p className={group}>{t.nav.docs}</p>

@@ -970,7 +970,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
 
           <details className="border-t border-border pt-4">
             <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground">JSON</summary>
-            <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[11.5px] leading-relaxed text-muted-foreground">{json}</pre>
+            <pre className="thin-bar mt-3 max-h-72 overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[11.5px] leading-relaxed text-muted-foreground">{json}</pre>
           </details>
         </div>
       </div>

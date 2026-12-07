@@ -85,7 +85,7 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
   }
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
-      <nav ref={list} aria-label={UI[locale].nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui [scrollbar-width:thin]">
+      <nav ref={list} aria-label={UI[locale].nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui thin-bar">
         <FrameworkRows locale={locale} />
         <Group title={START.title[locale]}>{START.pages.map(link)}</Group>
         {KINDS.map((k, i) => (
@@ -372,7 +372,7 @@ export function Toc({ items, locale, after }: { items: { id: string; label: stri
   const t = UI[locale].docs
   return (
     // No taller than the screen under the header: a long list (the changelog's releases) scrolls inside it. The 4px at each side keep the focus ring clear of that clip.
-    <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
+    <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] thin-bar w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
       <p className="pb-3 text-caption font-medium text-faint">{t.onThisPage}</p>
       <ul ref={list} className="relative flex flex-col border-l border-border text-ui">
         {mark && (
