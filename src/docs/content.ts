@@ -15108,6 +15108,48 @@ const EVERY_RELEASE: Release[] = [
           'Her yerde tek kaydırma çubuğu. Select, Combobox ve Phone Input listeleri, menüler, sheet\'ler, tablolar, kod ve uzun metin alanları, çubukları hep gösteren bilgisayarlarda tarayıcının gri çubuğunu gösteriyor ve onun kadar daralıyordu. Artık hepsinde Scroll Area\'nın tutamağı var; kendi kutun için de: GlassScrollBar.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Fields: what the browser fills in stays glass instead of a pale box, and is really sent; a form\'s reset puts every control back; read-only, disabled and required behave alike everywhere. Type an option\'s whole name in a Combobox and leave it: it is chosen.',
+          'Alanlar: tarayıcının doldurduğu yer soluk bir kutu değil, cam kalıyor ve gerçekten gönderiliyor; formu sıfırlamak her kontrolü geri alıyor; salt okunur, kapalı ve zorunlu her yerde aynı davranıyor. Bir Combobox\'a seçeneğin tam adını yazıp çıkınca o seçiliyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'What opens stays in the window: a long menu scrolls, a submenu hangs under its row on a phone, long names wrap, and the answers of a long question stay in sight. Beside a scroll bar the dimmed page is dim to its last pixel.',
+          'Açılan her şey pencerenin içinde kalıyor: uzun menü kayıyor, alt menü telefonda satırının altına iniyor, uzun adlar satır atlıyor ve uzun bir sorunun yanıtları gözden kaybolmuyor. Kaydırma çubuğunun yanında kararan sayfa son piksele kadar kararıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Glass in a panel takes its light or dark from that panel, words in Tabs, Pagination and Tab Bar follow the glass they stand on, and all glass follows a page that changes its theme, also while something is opening.',
+          'Paneldeki cam açık ya da koyu oluşunu o panelden alıyor; Tabs, Pagination ve Tab Bar\'daki yazılar üstünde durdukları camı izliyor; sayfanın teması değişince bütün cam da değişiyor, bir şey açılırken bile.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'What used to jump glides: Alert and Code Block to a new height, the chosen row of Item, a chart\'s scale, the words of every soft button. What closes keeps its words until it has gone.',
+          'Zıplayan şeyler artık kayıyor: Alert ve Code Block yeni boyuna, Item\'ın seçili satırı, grafiğin ölçeği, her yumuşak butonun yazısı. Kapanan şey, gidene kadar yazısını koruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Dates and planning: a date typed in two digits is of this century, a range can be typed straight through, a time can be cleared, and Space after a drag no longer makes a new event.',
+          'Tarih ve planlama: iki haneyle yazılan yıl bu yüzyıldan, bir aralık baştan sona yazılabiliyor, saat temizlenebiliyor ve sürüklemeden sonra boşluk tuşu yeni bir etkinlik açmıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Keyboard and screen reader: one focus ring, whole everywhere; a hint on every icon button; nothing named twice; Escape closes one thing at a time. Windows high contrast has its own look, and print shows the final numbers.',
+          'Klavye ve ekran okuyucu: tek bir odak halkası, her yerde tam; her simge butonunda ipucu; hiçbir şey iki kez okunmuyor; Escape her seferinde tek şeyi kapatıyor. Windows yüksek karşıtlığın kendi görünümü var, baskıda son sayılar çıkıyor.',
+        ),
+      },
     ],
   },
   {
