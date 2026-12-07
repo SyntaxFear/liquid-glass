@@ -76,6 +76,23 @@ const same = (a: Format, b: Format) => FORMATS.every((name) => (a[name] || undef
 const before = (a: Point, b: Point) => a.line < b.line || (a.line === b.line && a.at < b.at)
 const equal = (a: Point, b: Point) => a.line === b.line && a.at === b.at
 
+/** The same place in another text: behind the same letters while what comes before it is the same, else before the same letters. */
+function moved(point: Point, was: Doc, now: Doc): Point {
+  const [a, b] = [plain(was), plain(now)]
+  let at = was.slice(0, point.line).reduce((sum, line) => sum + long(line) + 1, point.at)
+  let begin = 0
+  while (begin < at && a[begin] === b[begin]) begin++
+  if (begin < at) {
+    const most = Math.min(a.length - at, b.length - begin)
+    let end = 0
+    while (end < most && a[a.length - 1 - end] === b[b.length - 1 - end]) end++
+    at = b.length - end
+  }
+  let line = 0
+  while (line < now.length - 1 && at > long(now[line])) at -= long(now[line++]) + 1
+  return { line, at }
+}
+
 /** The last one that is so, or -1. */
 function lastOf<T>(list: T[], is: (one: T) => boolean) {
   let i = list.length - 1
@@ -133,11 +150,11 @@ const reformat = (doc: Doc, from: Point, to: Point, change: (format: Format) => 
     return { ...line, runs: tidy([...cut(line.runs, 0, a), ...cut(line.runs, a, b).map((run) => ({ text: run.text, format: change(run.format) })), ...cut(line.runs, b)]) }
   })
 
-/** An item is at most one list deeper than the one before it. (A line with nothing to change stays the same object: that is how its HTML is kept.) */
+/** An item is at most one list deeper than the one before it, and none is past the deepest. (A line with nothing to change stays the same object: that is how its HTML is kept.) */
 function settle(doc: Doc): Doc {
   let last: Line | undefined
   return doc.map((line) => {
-    const most = isList(line.kind) && last && isList(last.kind) ? last.depth + 1 : 0
+    const most = isList(line.kind) && last && isList(last.kind) ? Math.min(DEEPEST, last.depth + 1) : 0
     last = line.depth > most ? { ...line, depth: most } : line
     return last
   })
@@ -172,7 +189,7 @@ export function safeLink(address: string): string | null {
 export function readLink(written: string): string | null {
   const text = written.trim()
   if (/^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/.test(text)) return `mailto:${text}`
-  if (/^[\w-]+(\.[\w-]+)+(:\d+)?([/?#]\S*)?$/.test(text) || /^localhost(:\d+)?(\/\S*)?$/.test(text)) return `https://${text}`
+  if (/^[\p{L}\p{M}\p{N}_-]+(\.[\p{L}\p{M}\p{N}_-]+)+(:\d+)?([/?#]\S*)?$/u.test(text) || /^localhost(:\d+)?(\/\S*)?$/.test(text)) return `https://${text}`
   return /^\S+$/.test(text) && /^([a-z]+:|\/|#|\?)/i.test(text) ? safeLink(text) : null
 }
 
@@ -263,12 +280,14 @@ const isBlock = /^(?:p|h[1-6]|li|ul|ol|dl|dt|dd|blockquote|pre|div|section|artic
 const isLine = /^(?:p|h[1-6]|li)$/
 
 type Read = (name: string) => string | null | undefined
-type Frame = { tag: string; format: Format; kind: Kind; list: List | null; depth: number; item: object | null; pre: boolean; skip: boolean; from: number }
+type Frame = { tag: string; format: Format; kind: Kind; list: List | null; depth: number; item: object | null; pre: boolean; skip: boolean; mark: boolean; from: number }
+/** Elements in elements in elements: a page has no more than this, and a hostile text would take seconds. (A browser stops here too.) */
+const INMOST = 500
 
 /** Takes elements and words in the order they come and makes lines of them. `live`: every space is meant (the editor's own element). */
 function reader(live = false) {
   const doc: Doc = []
-  const stack: Frame[] = [{ tag: '', format: {}, kind: 'p', list: null, depth: 0, item: null, pre: live, skip: false, from: 0 }]
+  const stack: Frame[] = [{ tag: '', format: {}, kind: 'p', list: null, depth: 0, item: null, pre: live, skip: false, mark: false, from: 0 }]
   let line: Line | null = null
   let item: object | null = null
   const top = () => stack[stack.length - 1]
@@ -293,14 +312,17 @@ function reader(live = false) {
     line = null
   }
   function text(words: string) {
-    const { skip, pre, format } = top()
+    const { skip, mark, pre, format } = top()
+    // (Word's mark before an item is a number, `1.` or `b)`, or a dot of some kind.)
+    if (mark && /^\s*\(?[^\s.)]{1,9}[.)]/.test(words)) for (const frame of stack.slice(lastOf(stack, ({ tag }) => tag === 'p'))) frame.kind = 'ol'
     if (skip) return
     const said = pre ? words.replace(/\r\n?/g, '\n') : words.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ /, !line?.runs.length || /[ \n]$/.test(line.runs[line.runs.length - 1].text) ? '' : ' ')
     if (said) begin().runs.push({ text: said, format })
   }
   function open(tag: string, read: Read) {
     if (tag === 'br') {
-      if (!top().skip) begin().runs.push({ text: '\n', format: top().format })
+      // (A browser puts one with this name after what is copied.)
+      if (!top().skip && read('class') !== 'Apple-interchange-newline') begin().runs.push({ text: '\n', format: top().format })
       return
     }
     if (isVoid.test(tag)) return
@@ -311,7 +333,7 @@ function reader(live = false) {
       if (isLine.test(tag) && last > lastOf(stack, (frame) => frame.tag === 'ul' || frame.tag === 'ol')) close(tag)
       end()
     } else if ((tag === 'td' || tag === 'th') && line) text(' ')
-    const next: Frame = { ...top(), tag, from: doc.length, skip: top().skip || isSkipped.test(tag) }
+    const next: Frame = { ...top(), tag, from: doc.length, skip: top().skip || isSkipped.test(tag) || tag === 'o:p' }
     const format: Format = { ...next.format }
     if (tag === 'ul' || tag === 'ol') Object.assign(next, { depth: next.list ? next.depth + 1 : 0, list: tag })
     else if (tag === 'li') Object.assign(next, { kind: next.list ?? 'ul', item: {} })
@@ -321,14 +343,19 @@ function reader(live = false) {
     else if (tag === 'a') format.link = safeLink(read('href') ?? '') ?? undefined
     if (MARKS[tag]) format[MARKS[tag]] = true
     // Other editors say it in a style. (A block's own weight is the look of that page, a heading's say.)
-    const style = block ? '' : (read('style') ?? '')
+    const said = read('style') ?? ''
+    const style = block ? '' : said
     const weight = /font-weight:\s*(\w+)/i.exec(style)?.[1]
     if (weight) format.bold = /^(bold|[6-9]\d\d)/i.test(weight)
     if (/font-style:\s*italic/i.test(style)) format.italic = true
-    if (/text-decoration[^;]*line-through/i.test(style)) format.strike = true
-    if (/text-decoration[^;]*underline/i.test(style) && !format.link) format.underline = true
+    if (/text-decoration[^;]{0,99}line-through/i.test(style)) format.strike = true
+    if (/text-decoration[^;]{0,99}underline/i.test(style) && !format.link) format.underline = true
+    // Word's items are paragraphs that say so in a style, each with its dot or its number written before it. (And its `o:p` is a space that holds an empty line open.)
+    const level = tag === 'p' && !next.item && /mso-list:[^;]{0,99}level([1-9])/i.exec(said)
+    if (level) Object.assign(next, { kind: 'ul', depth: Number(level[1]) - 1, item: {} })
+    if (/mso-list:\s*ignore/i.test(said)) Object.assign(next, { mark: true, skip: true })
     next.format = format
-    stack.push(next)
+    if (stack.length < INMOST) stack.push(next)
   }
   function close(tag: string) {
     const at = lastOf(stack, (frame) => frame.tag === tag)
@@ -413,9 +440,9 @@ const STARTS: [RegExp, Kind][] = [
 /** Round some words, once the second mark is there. The first group is what comes before, the second the words. */
 const ROUND: [RegExp, Mark][] = [
   [/(^|[^*])\*\*([^\s*](?:[^*]*[^\s*])?)\*\*$/, 'bold'],
-  [/(^|[^\w_])__([^\s_](?:[^_]*[^\s_])?)__$/, 'bold'],
+  [/(^|[^\p{L}\p{N}_])__([^\s_](?:[^_]*[^\s_])?)__$/u, 'bold'],
   [/(^|[^*])\*([^\s*](?:[^*]*[^\s*])?)\*$/, 'italic'],
-  [/(^|[^\w_])_([^\s_](?:[^_]*[^\s_])?)_$/, 'italic'],
+  [/(^|[^\p{L}\p{N}_])_([^\s_](?:[^_]*[^\s_])?)_$/u, 'italic'],
   [/(^|[^~])~~([^\s~](?:[^~]*[^\s~])?)~~$/, 'strike'],
   [/(^|[^`])`([^`]+)`$/, 'code'],
 ]
@@ -440,6 +467,8 @@ export type GlassEditorState = {
   can: { undo: boolean; redo: boolean; indent: boolean; outdent: boolean }
 }
 
+type Step = { doc: Doc; selection: Selection | null; before: Selection | null }
+
 type Options = {
   /** Read on every key: whether it can be changed now. */
   editable: () => boolean
@@ -463,7 +492,10 @@ export function createEditor(first: string, options: Options) {
   let composing: { from: Point; pending: Format | null } | null = null
   let dragged: { from: Point; to: Point } | null = null
   let pressed = false
-  const stack = createUndoStack<{ doc: Doc; selection: Selection | null }>({ doc, selection })
+  let fresh = true
+  // A step has the caret as it was before it and after it: an undo goes back to the first, a redo to the second.
+  let step: Step = { doc, selection, before: null }
+  const stack = createUndoStack(step)
   const listeners = new Set<() => void>()
 
   // Where things are ─────────────────────────────────────────
@@ -472,12 +504,17 @@ export function createEditor(first: string, options: Options) {
   const inside = (point: Point): Point => (point.line >= doc.length ? last() : { line: point.line, at: Math.min(point.at, long(doc[point.line])) })
   const caret = (point: Point): Selection => ({ anchor: point, focus: point })
 
-  /** The two ends of the selection, the first one first. Three clicks on a line select to the start of the next, which is not meant. */
+  /** The two ends of the selection, the first one first. Three clicks on a line select from its start to the start of the next, which is not meant. */
   function ends(): { from: Point; to: Point } {
     const { anchor, focus } = selection ?? caret(last())
     const [from, to] = before(focus, anchor) ? [focus, anchor] : [anchor, focus]
-    const past = to.at === 0 && to.line > from.line && !(from.line === to.line - 1 && from.at === long(doc[from.line]))
+    const past = !from.at && !to.at && to.line > from.line && !(from.line === to.line - 1 && !long(doc[from.line]))
     return { from, to: past ? { line: to.line - 1, at: long(doc[to.line - 1]) } : to }
+  }
+  /** The first and the last of the lines that are selected, for what is done to whole lines: not one that is only reached. */
+  function rows(): [number, number] {
+    const { from, to } = ends()
+    return [from.line, to.at || to.line === from.line ? to.line : to.line - 1]
   }
 
   /** The format at a place: that of the letter before it, so words go on as they were. After a link they are no longer the link. */
@@ -487,6 +524,14 @@ export function createEditor(first: string, options: Options) {
     const [right] = cut(runs, at, at + 1)
     const format = (left ?? right)?.format ?? {}
     return format.link && !(left && right && right.format.link === format.link) ? { ...format, link: undefined } : format
+  }
+
+  /** The format of what is written over some words: that of the first of them. A link goes on only where it goes on after them. */
+  function formatOver({ from, to }: { from: Point; to: Point }): Format {
+    const [first] = equal(from, to) ? [] : cut(doc[from.line].runs, from.at, from.at + 1)
+    if (!first) return formatAt(from)
+    const [next] = cut(doc[to.line].runs, to.at, to.at + 1)
+    return { ...first.format, link: next?.format.link === first.format.link ? first.format.link : undefined }
   }
 
   /** The words round a place that are one link. */
@@ -508,8 +553,9 @@ export function createEditor(first: string, options: Options) {
 
   function snapshot(): GlassEditorState {
     const { from, to } = ends()
-    const lines = doc.slice(from.line, to.line + 1)
-    const runs = lines.flatMap((line, i) => cut(line.runs, i ? 0 : from.at, i === lines.length - 1 ? to.at : undefined))
+    const runs = doc.slice(from.line, to.line + 1).flatMap((line, i) => cut(line.runs, i ? 0 : from.at, from.line + i === to.line ? to.at : undefined))
+    const [first, last] = rows()
+    const lines = doc.slice(first, last + 1)
     const format: Format = {}
     // (Before anybody has been in the text there is no caret to speak of.)
     if (!selection) return { format, kind: null, empty: isEmpty(doc), length: count(doc), selected: '', focused: false, can: { undo: stack.canUndo(), redo: stack.canRedo(), indent: false, outdent: false } }
@@ -533,7 +579,8 @@ export function createEditor(first: string, options: Options) {
 
   // The element ──────────────────────────────────────────────
 
-  const lines = () => [...(el as HTMLElement).querySelectorAll<HTMLElement>('p,h1,h2,h3,li')]
+  const LINE = 'p,h1,h2,h3,li'
+  const lines = () => [...(el as HTMLElement).querySelectorAll<HTMLElement>(LINE)]
   /** What a line's words are drawn with: texts, and breaks, which count as one letter. (Not those of a list inside an item.) */
   function leaves(line: HTMLElement) {
     const found: (Text | HTMLBRElement)[] = []
@@ -554,7 +601,8 @@ export function createEditor(first: string, options: Options) {
     const place = document.createRange()
     place.setStart(node, offset)
     const all = lines()
-    const line = lastOf(all, (one) => one.contains(node) || place.comparePoint(one, 0) < 0)
+    const own = (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest<HTMLElement>(LINE)
+    const line = own && all.includes(own) ? all.indexOf(own) : lastOf(all, (one) => place.comparePoint(one, 0) < 0)
     if (line < 0) return { line: 0, at: 0 }
     let at = 0
     for (const leaf of leaves(all[line])) {
@@ -665,6 +713,7 @@ export function createEditor(first: string, options: Options) {
     doc = settle(next)
     const now = html()
     const changed = now !== made
+    const was = selection
     made = now
     selection = after
     pending = null
@@ -674,7 +723,18 @@ export function createEditor(first: string, options: Options) {
       place()
       reveal()
     }
-    if (changed && record) stack.record({ doc, selection }, { group })
+    if (changed && record) {
+      const last = step
+      step = { doc, selection, before: was }
+      stack.record(step, { group })
+      // (One that joins the step before it begins where that one began.)
+      let joined = true
+      stack.map((one) => {
+        if (one === last) joined = false
+        return one
+      })
+      if (joined) step.before = last.before
+    }
     tell()
     if (!changed) return
     source = made
@@ -695,7 +755,17 @@ export function createEditor(first: string, options: Options) {
   const paragraphs = (text: string, format: Format): Doc => text.replace(/[\r\n]+$/, '').split(/[\r\n]+/).map((line) => ({ ...EMPTY, runs: tidy([{ text: line, format }]) }))
 
   function type(text: string, at: { from: Point; to: Point }) {
-    if (put(letters(text, pending ?? formatAt(at.from)), at, 'type')) typed(text)
+    if (put(letters(text, pending ?? formatOver(at)), at, 'type')) typed(text)
+  }
+  /** A word that a spelling checker puts in place of another: it is what that one was, a link too, and the caret stays where the visitor is by now. */
+  function correct(text: string, at: { from: Point; to: Point }) {
+    const { focus } = selection as Selection
+    const [first] = cut(doc[at.from.line].runs, at.from.at, at.from.at + 1)
+    const { doc: next, end } = replace(doc, at.from, at.to, letters(text, first?.format ?? formatAt(at.from)))
+    const most = options.maxLength()
+    if (most !== undefined && count(next) > Math.max(most, count(doc))) return
+    const beyond = before(at.to, focus) && focus.line === at.to.line
+    commit(next, caret(beyond ? { line: end.line, at: focus.at + end.at - at.to.at } : end))
   }
   /** After what was typed: a word is undone at a time, and Markdown takes shape. The marks as they were written are one step back. */
   function typed(text: string) {
@@ -770,6 +840,8 @@ export function createEditor(first: string, options: Options) {
       else if (back) from = { line: from.line, at: from.at - ([...textOf(doc[from.line]).slice(0, from.at)].pop() ?? '').length }
       else to = { line: to.line, at: to.at + ([...textOf(doc[to.line]).slice(to.at)][0] ?? '').length }
     }
+    // Across a line's end the two become one, in the upper one's kind. With nothing in the upper one it goes, and the lower one stays what it is.
+    if (single && from.line < to.line && !long(doc[from.line]) && !isList(doc[from.line].kind)) return commit(doc.filter((_, i) => i !== from.line), caret({ line: from.line, at: 0 }))
     // (With all of it gone, so is the heading or the list it was.)
     const far = selection && (before(selection.anchor, selection.focus) ? selection.focus : selection.anchor)
     const all = !single && !from.line && !from.at && !!far && equal(far, last())
@@ -779,8 +851,8 @@ export function createEditor(first: string, options: Options) {
 
   /** The selected items one list further in, or out. */
   function nested(by: 1 | -1): Doc {
-    const { from, to } = ends()
-    const next = settle(doc.map((line, i) => (i < from.line || i > to.line || !isList(line.kind) ? line : { ...line, depth: Math.min(DEEPEST, Math.max(0, line.depth + by)) })))
+    const [first, last] = rows()
+    const next = settle(doc.map((line, i) => (i < first || i > last || !isList(line.kind) ? line : { ...line, depth: Math.min(DEEPEST, Math.max(0, line.depth + by)) })))
     return next.some((line, i) => line.depth !== doc[i].depth) ? next : doc
   }
 
@@ -794,13 +866,16 @@ export function createEditor(first: string, options: Options) {
     if (tool === 'undo' || tool === 'redo') {
       const entry = stack[tool]()
       if (!entry) return
+      const at = tool === 'undo' ? step.before : entry.selection
       const was = selection.focus
+      step = entry
       doc = entry.doc
-      commit(doc, entry.selection ?? caret(inside(was)), { record: false })
+      commit(doc, at ?? caret(inside(was)), { record: false })
     } else if (tool === 'indent' || tool === 'outdent') commit(nested(tool === 'indent' ? 1 : -1), selection)
     else if (as) {
       const next: Kind = kind === as ? 'p' : as
-      commit(doc.map((line, i) => (i < from.line || i > to.line ? line : { ...line, kind: next, depth: isList(next) ? line.depth : 0 })), selection)
+      const [first, last] = rows()
+      commit(doc.map((line, i) => (i < first || i > last ? line : { ...line, kind: next, depth: isList(next) ? line.depth : 0 })), selection)
     } else if (isMark(tool)) {
       const on = !format[tool]
       if (!equal(from, to)) return commit(reformat(doc, from, to, (own) => ({ ...own, [tool]: on })), selection)
@@ -877,20 +952,30 @@ export function createEditor(first: string, options: Options) {
     event.preventDefault()
     if (kind === 'insertText') type(text, ends())
     // (A spelling that was corrected: the word is where the browser says.)
-    else if (kind === 'insertReplacementText') type(text, target ?? ends())
+    else if (kind === 'insertReplacementText') correct(text, target ?? ends())
     else if (kind === 'insertParagraph') enter()
     else if (kind === 'insertLineBreak') put(letters('\n', formatAt(ends().from)))
     else if (kind.startsWith('delete')) erase(kind, target)
     else if (BROWSER[kind]) run(BROWSER[kind])
+    // (Dictated, put back by Control+Y, two letters turned round by Control+T.)
+    else if (text && kind.startsWith('insert')) type(text, target && !equal(target.from, target.to) ? target : ends())
   }
   function onInput(event: Event) {
     const { inputType, data } = event as InputEvent
     // (Only what the browser did itself: `tellForm` says it too, with no kind.)
     if (!inputType) return
+    if (!options.editable()) return asItWas()
     readBack('type')
     if (!composing) typed(data ?? '')
   }
+  /** What an input method writes cannot be stopped: where nothing may be written, it is taken out again. */
+  function asItWas() {
+    shown = null
+    draw()
+    place()
+  }
   function onCompositionStart() {
+    if (!options.editable()) return
     look()
     const { from, to } = ends()
     // (An input method cannot take out the lines between two others.)
@@ -901,6 +986,7 @@ export function createEditor(first: string, options: Options) {
     const began = composing
     composing = null
     if (!began || !el) return
+    if (!options.editable()) return asItWas()
     readBack()
     const most = options.maxLength()
     const at = (selection as Selection).focus
@@ -948,7 +1034,7 @@ export function createEditor(first: string, options: Options) {
     const link = /^https?:\/\/\S+$/.test(text.trim()) ? safeLink(text) : null
     // (An address pasted over some words is what they lead to.)
     if (link && !equal(at.from, at.to) && at.from.line === at.to.line) return setLink(link)
-    const format = pending ?? formatAt(at.from)
+    const format = pending ?? formatOver(at)
     const content = rich ? readNodes(new DOMParser().parseFromString(rich, 'text/html').body.childNodes) : [EMPTY]
     if (!isEmpty(content)) put(content, at)
     else if (text) put(link ? letters(text.trim(), { ...format, link }) : paragraphs(text, format), at)
@@ -996,8 +1082,19 @@ export function createEditor(first: string, options: Options) {
   /** Listens to the element; its text is already drawn (by the server, or by the first render). */
   function bind(element: HTMLElement) {
     el = element
+    // (Somebody may have written in what the server drew before any of this was there.)
+    const early = fresh ? readNodes(element.childNodes, true) : doc
+    fresh = false
     shown = null
-    draw()
+    if (write(early, true).join('') === write(doc, true).join('')) draw()
+    else {
+      const was = doc
+      const now = document.getSelection()
+      doc = early
+      const after = now?.anchorNode && now.focusNode && element.contains(now.anchorNode) && element.contains(now.focusNode) ? { anchor: pointOf(now.anchorNode, now.anchorOffset), focus: pointOf(now.focusNode, now.focusOffset) } : caret(last())
+      doc = was
+      commit(early, after)
+    }
     const on = {
       beforeinput: onBeforeInput,
       input: onInput,
@@ -1047,16 +1144,17 @@ export function createEditor(first: string, options: Options) {
     insertText(text: string) {
       if (!options.editable()) return
       selection ??= caret(last())
-      put(paragraphs(text, pending ?? formatAt(ends().from)))
+      put(paragraphs(text, pending ?? formatOver(ends())))
     },
     /** Other HTML from outside: a value of yours. What was done before cannot be undone into it. */
     load(value: string) {
+      const was = doc
       doc = read(value)
       source = value
       made = html()
       pending = null
-      if (selection) selection = { anchor: inside(selection.anchor), focus: inside(selection.focus) }
-      stack.reset({ doc, selection })
+      if (selection) selection = { anchor: moved(selection.anchor, was, doc), focus: moved(selection.focus, was, doc) }
+      stack.reset((step = { doc, selection, before: null }))
       draw()
       place()
       tell()
