@@ -469,6 +469,7 @@ function Retry({ file, words, off, tabIndex, onRetry }: { file: File; words: Wor
         ;(currentTarget.closest<HTMLElement>('[data-glass-file]') ?? controlOf(currentTarget))?.focus()
         onRetry(file)
       }}
+      className="starting:opacity-0"
     >
       {words.retryLabel}
     </GlassSoftButton>

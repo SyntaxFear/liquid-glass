@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassFloatingWindow } from '@/components/liquid-glass/glass-floating-window'
-import { GlassSwap } from '@/components/liquid-glass/glass-layer'
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 
 /** Where you would have the other side's `<video>`: Amina, in flat shapes. */
@@ -61,9 +60,7 @@ export default function Demo() {
         <Face />
         <div className="flex justify-center gap-3 py-3">
           <GlassSoftButton size="xl" iconOnly aria-label="Microphone" aria-pressed={!muted} onClick={() => setMuted(!muted)}>
-            <GlassSwap>
-              <HugeiconsIcon key={String(muted)} icon={muted ? MicOff01Icon : Mic01Icon} />
-            </GlassSwap>
+            <HugeiconsIcon icon={muted ? MicOff01Icon : Mic01Icon} />
           </GlassSoftButton>
           <GlassSoftButton size="xl" variant="danger" iconOnly aria-label="End call" onClick={() => setOpen(false)}>
             <HugeiconsIcon icon={CallEnd01Icon} />
