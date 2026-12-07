@@ -52,7 +52,7 @@ export type GlassToggleGroupProps<V extends string = string, Multiple extends bo
   /** The colour of what is pressed, as GlassToggle's. Default `blue`. */
   tone?: GlassTone
   className?: string
-} & Pick<GlassButtonGroupProps, 'size' | 'orientation' | 'surface' | 'tint' | 'disabled' | 'loop' | 'tempo'> &
+} & Pick<GlassButtonGroupProps, 'size' | 'orientation' | 'surface' | 'tint' | 'disabled' | 'loop' | 'tempo' | 'bare'> &
   Pick<ToggleGroupOptions<V>, 'controller'> &
   Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange' | 'onSelect'>
 
@@ -67,6 +67,8 @@ export type GlassToggleGroupItemProps = {
   pressedIcon?: ReactNode
   /** It cannot be pressed. The arrow keys still reach it. */
   disabled?: boolean
+  /** Whether it is pressed, where no group says so: one that stands by itself in a GlassToolbar. */
+  pressed?: boolean
   className?: string
 } & Omit<ComponentProps<typeof Toggle>, 'value' | 'children' | 'className' | 'render' | 'disabled' | 'pressed' | 'defaultPressed'>
 
@@ -101,6 +103,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
   surface,
   tint,
   tempo,
+  bare = false,
   className = '',
   ...rest
 }: GlassToggleGroupProps<V, Multiple>) {
@@ -117,13 +120,13 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       defaultValue={list(defaultValue)}
       onValueChange={(next) => (onValueChange as ((value: V[] | V | null) => void) | undefined)?.(multiple ? next : (next[0] ?? null))}
       orientation={orientation}
-      data-glass-host=""
+      data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${corners} ${GROUP_BODIES[size].pad} font-semibold whitespace-nowrap select-none ${BUTTON_FALLBACK} ${className}`}
+      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer surface={glass} tint={tint} optics={vertical ? GROUP_STACKED : undefined} />
+      {!bare && <GlassLayer surface={glass} tint={tint} optics={vertical ? GROUP_STACKED : undefined} />}
       <GroupContext.Provider value={{ size, vertical, tone }}>{children}</GroupContext.Provider>
     </ToggleGroup>
   )
@@ -148,6 +151,9 @@ export function GlassToggleGroupItem({ children, icon, pressedIcon, className = 
     </Toggle>
   )
 }
+
+/** What colour and size the toggles of a row are: for one that is not a group itself (GlassToolbar). */
+export { GroupContext as ToggleRow }
 
 function Fill({ on }: { on: boolean }) {
   const { size, vertical, tone } = useContext(GroupContext)
