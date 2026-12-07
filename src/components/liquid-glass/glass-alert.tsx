@@ -32,8 +32,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
+import { useGlide } from './glass-grow'
 import { followGlass } from './glass-layer'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, SLIDE, TONE, softButton, still, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, softButton, useAsOpen, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassAlertProps = {
@@ -118,27 +119,25 @@ export function useFold(inner: RefObject<HTMLElement | null>, open: boolean) {
 
 /**
  * One that says something else now (the trouble, then the answer) is another height: it goes there from
- * the one it had, in the time it opens in, and with another `tone` its words come in. `words` is what it
- * holds, as tall as it wants to be.
+ * the one it was seen at, also while it still opens, and with another `tone` its words come in. `words` is
+ * what it holds, as tall as it wants to be.
  */
-function useTurn(words: RefObject<HTMLElement | null>, inner: RefObject<HTMLElement | null>, tone: GlassTone, folded: boolean) {
-  const last = useRef<{ height: number; width: number; tone: GlassTone; run?: Animation }>(null)
+function useTurn(words: RefObject<HTMLElement | null>, inner: RefObject<HTMLElement | null>, tone: GlassTone, there: boolean, folded: boolean) {
+  const { glide, stop } = useGlide(() => inner.current?.parentElement, there)
+  const last = useRef<{ height: number; width: number; tone: GlassTone }>(null)
   useLayoutEffect(() => {
     const el = words.current
     const root = inner.current?.parentElement
     if (!el || !root) return void (last.current = null)
     const was = last.current
-    const now = { height: el.offsetHeight, width: el.offsetWidth, tone, run: was?.run }
+    const now = { height: el.offsetHeight, width: el.offsetWidth, tone }
     last.current = now
-    if (folded || !was) return void now.run?.cancel()
+    if (folded || !was) return stop()
     if (was.tone !== tone) el.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' })
     // (Another width is the page's doing: nothing glides.)
-    if (was.height === now.height || was.width !== now.width || still()) return
-    const seen = now.run?.playState === 'running' ? root.offsetHeight : 0
-    now.run?.cancel()
-    const height = root.offsetHeight
-    now.run = root.animate({ height: [`${seen || height + was.height - now.height}px`, `${height}px`] }, { duration: 320, easing: SLIDE.easing })
-    followGlass(document.body)
+    if (was.height === now.height || was.width !== now.width) return
+    const { paddingTop, paddingBottom } = getComputedStyle(root)
+    glide(now.height + parseFloat(paddingTop) + parseFloat(paddingBottom) + root.offsetHeight - root.clientHeight)
   })
   // (A new width, a font that has come.)
   useEffect(() => {
@@ -149,19 +148,19 @@ function useTurn(words: RefObject<HTMLElement | null>, inner: RefObject<HTMLElem
     })
     size.observe(el)
     return () => size.disconnect()
-  }, [words, folded])
+  }, [words, there])
 }
 
 /** The button that closes it, by its classes, where UI SDK's part is itself the button: GlassSoftButton's bare circle of 28 px. */
 export const CLOSE = softButton('sm', 'bare', true)
 
 export function GlassAlert({
-  tone = 'neutral',
+  tone: toneNow = 'neutral',
   variant = 'plain',
-  icon,
-  title,
-  children,
-  actions,
+  icon: iconNow,
+  title: titleNow,
+  children: childrenNow,
+  actions: actionsNow,
   dismissible = false,
   closeLabel = 'Close',
   open: given,
@@ -174,7 +173,9 @@ export function GlassAlert({
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, open)
   const words = useRef<HTMLDivElement>(null)
-  useTurn(words, inner, tone, folded)
+  // (With `open={error !== null}` what it says is gone as it begins to close.)
+  const { tone, icon, title, children, actions } = useAsOpen(open, { tone: toneNow, icon: iconNow, title: titleNow, children: childrenNow, actions: actionsNow })
+  useTurn(words, inner, tone, there, folded)
 
   // In the page as the server wrote it, it is a part of what is read. What comes later interrupts, if it is urgent.
   const written = useWritten()
@@ -199,8 +200,8 @@ export function GlassAlert({
   const content = (
     // (What it says is cut while it folds: by the alert, or, where that is glass, by this. Glass is drawn a little past its edge.)
     <div ref={inner} className={`relative min-h-0 ${glass ? 'overflow-clip rounded-[inherit]' : ''}`}>
-      {/* The tone: on the plate, and under the words of a glass one before that draws (and for good without WebGL2). */}
-      {tone !== 'neutral' && <span aria-hidden data-glass-fallback={glass ? '' : undefined} className={`absolute inset-0 -z-1 ${TONE[tone].wash}`} />}
+      {/* The tone: on the plate, and under the words of a glass one before that draws (and for good without WebGL2). On the plate it is as tall as it may ever be: that is cut a little under what this has folded to, and the wash would end before it. */}
+      {tone !== 'neutral' && <span aria-hidden data-glass-fallback={glass ? '' : undefined} className={`absolute -z-1 ${glass ? 'inset-0' : 'inset-x-0 top-0 h-screen min-h-full'} ${TONE[tone].wash}`} />}
       <div ref={words} className={`flex gap-3 py-3.5 ps-4 ${dismissible ? 'pe-12' : 'pe-4'}`}>
         {mark !== null && <span className={`flex h-5 shrink-0 items-center [&_svg]:size-5 ${glass ? '' : TONE[tone].text}`}>{mark}</span>}
         <div className={`flex min-w-0 flex-1 gap-x-4 ${alone ? 'flex-wrap items-center gap-y-2.5' : 'flex-col items-start gap-y-3'}`}>

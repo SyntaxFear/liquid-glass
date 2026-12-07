@@ -241,7 +241,8 @@ export function GlassCopyButton({
         >
           <GlassStyles />
           <span className="sr-only">{label} </span>
-          {children ?? (typeof value === 'string' ? value : null)}
+          {/* (A number, a code or an address reads its own way on a page that runs the other. A long one still wraps.) */}
+          <bdi>{children ?? (typeof value === 'string' ? value : null)}</bdi>
           {/* (It stays with the last word.) */}
           <span className="ms-1.5 inline-flex align-[-0.08em] opacity-60">
             <Mark />

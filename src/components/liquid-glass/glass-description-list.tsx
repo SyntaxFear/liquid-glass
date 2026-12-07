@@ -129,6 +129,9 @@ export function GlassDescriptionItem({ label, children, copy = false, copyLabel 
               </span>
               <span className="sr-only">{emptyLabel}</span>
             </>
+          ) : typeof children === 'string' || typeof children === 'number' ? (
+            // (A phone number, or one under nought, reads its own way on a page that runs the other.)
+            <bdi>{children}</bdi>
           ) : (
             children
           )}
