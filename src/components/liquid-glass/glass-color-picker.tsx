@@ -54,7 +54,6 @@ import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
-import { GlassSwap } from './glass-layer'
 import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -391,7 +390,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
         // (One width for all three names.)
         className="w-[68px] gap-1! px-0! disabled:opacity-100!"
       >
-        <GlassSwap>{format.toUpperCase()}</GlassSwap>
+        {format.toUpperCase()}
         <Glyph name="chevrons-up-down" className="size-3.5! opacity-60" />
       </GlassSoftButton>
     </div>

@@ -1439,8 +1439,8 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'p',
         text: t(
-          'Glass never lies on glass. For a button in a card, in a dialog, on a `GlassPanel` or in a row of a list, take the `GlassSoftButton` that comes with Button: a soft fill in the colour of the words around it, so it is right on light and on dark glass. It draws no glass itself; a press lights the glass it lies on. Tour\'s and Prompt Input\'s own buttons are this one.',
-          'Cam camın üstüne konmaz. Bir kartın, dialogun ya da `GlassPanel`\'in üstündeki, bir listenin satırındaki buton için Button ile birlikte gelen `GlassSoftButton`\'ı kullan: çevresindeki yazının renginde yumuşak bir dolgu; açık camda da koyu camda da yerindedir. Kendisi cam çizmez; basınca üstünde durduğu camı aydınlatır. Tour\'un ve Prompt Input\'un butonları da budur.',
+          'Glass never lies on glass. For a button in a card, in a dialog, on a `GlassPanel` or in a row of a list, take the `GlassSoftButton` that comes with Button: a soft fill in the colour of the words around it, so it is right on light and on dark glass. It draws no glass itself; a press lights the glass it lies on. A text or an icon that changes in it comes in as in Button. Tour\'s and Prompt Input\'s own buttons are this one.',
+          'Cam camın üstüne konmaz. Bir kartın, dialogun ya da `GlassPanel`\'in üstündeki, bir listenin satırındaki buton için Button ile birlikte gelen `GlassSoftButton`\'ı kullan: çevresindeki yazının renginde yumuşak bir dolgu; açık camda da koyu camda da yerindedir. Kendisi cam çizmez; basınca üstünde durduğu camı aydınlatır. İçinde değişen yazı ya da ikon Button\'daki gibi gelir. Tour\'un ve Prompt Input\'un butonları da budur.',
         ),
       },
       {
@@ -13805,8 +13805,8 @@ page?.end()`,
       {
         type: 'p',
         text: t(
-          'It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone\'s mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way.',
-          'Dokunulmaz, okunur; bu yüzden varsayılan hâli sadedir: tonuyla hafifçe boyanmış bir plaka, tonun işareti ve yumuşak butonlar. Tek başına bir satır butonunu sonunda tutar; başlık ve metin varsa butonlar onların altında durur. Kapanması 250 ms sürer ve sütunundaki boşluğu da onunla gider; bu yüzden gittiğinde hiçbir şey zıplamaz. `open` ile aynı şekilde açılır.',
+          'It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone\'s mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way. Given other words and another tone, the trouble and then the answer, it is the same alert: it glides to its new height.',
+          'Dokunulmaz, okunur; bu yüzden varsayılan hâli sadedir: tonuyla hafifçe boyanmış bir plaka, tonun işareti ve yumuşak butonlar. Tek başına bir satır butonunu sonunda tutar; başlık ve metin varsa butonlar onların altında durur. Kapanması 250 ms sürer ve sütunundaki boşluğu da onunla gider; bu yüzden gittiğinde hiçbir şey zıplamaz. `open` ile aynı şekilde açılır. Ona başka yazılar ve başka bir ton verirsen, önce sorun sonra yanıt gibi, aynı uyarı kalır: yeni yüksekliğine kayarak geçer.',
         ),
       },
       h('Examples', 'Örnekler'),

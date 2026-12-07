@@ -186,8 +186,9 @@ const LEAVE = { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)', fill: 'for
  * when React has taken one away or put one in, before the page is drawn again, the ones that are
  * now elsewhere start from where they were seen (a slide still on its way goes on from there), and
  * the one that is gone is put back where it stood, out of reach, for as long as it takes to go.
+ * `lands`: one that comes has a way in of its own.
  */
-export function useComings(row: RefObject<HTMLElement | null>) {
+export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
@@ -212,7 +213,7 @@ export function useComings(row: RefObject<HTMLElement | null>) {
       for (const chip of chips()) {
         const was = places.get(chip)
         if (!was) {
-          chip.animate([{ opacity: 0, ...(still ? {} : { scale: '0.8' }) }, {}], { duration: LEAVE.duration, easing: 'ease-out' })
+          if (!lands) chip.animate([{ opacity: 0, ...(still ? {} : { scale: '0.8' }) }, {}], { duration: LEAVE.duration, easing: 'ease-out' })
           continue
         }
         const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)
@@ -225,12 +226,11 @@ export function useComings(row: RefObject<HTMLElement | null>) {
         const was = places.get(chip)
         if (!was || chip.isConnected) continue
         size.unobserve(chip)
-        if (still) continue
         chip.inert = true
         // (As wide as it was too: out of the row, a share of the row's width or a cut word would be measured anew.)
         Object.assign(chip.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px`, width: `${was.w}px`, maxWidth: 'none', margin: '0' })
         el.append(chip)
-        chip.animate([{}, { opacity: 0, scale: '0.8' }], LEAVE).finished.then(() => chip.remove(), () => {})
+        chip.animate([{}, { opacity: 0, ...(still ? {} : { scale: '0.8' }) }], LEAVE).finished.then(() => chip.remove(), () => {})
       }
       note()
     })
@@ -239,7 +239,7 @@ export function useComings(row: RefObject<HTMLElement | null>) {
       watch.disconnect()
       size.disconnect()
     }
-  }, [row])
+  }, [row, lands])
 }
 
 export function GlassChipGroup({ children, size = 'md', className = '', ...rest }: GlassChipGroupProps) {

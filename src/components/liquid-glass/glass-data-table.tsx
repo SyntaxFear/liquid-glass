@@ -243,9 +243,10 @@ const boxOf = (body: Element | null) => body?.closest('table')?.parentElement?.p
  * Rows that are there before and after a change, in another order, slide from the one place to the
  * other. Whoever sorted them: a press, your own `sort`, or rows that came from your server. Only a
  * class component is asked just before React changes the page, so this is one: the rows are where they
- * are seen then, also in the middle of a slide.
+ * are seen then, also in the middle of a slide. Rows that are all others (another page) fade in (`fades`:
+ * not under a column that stays, whose frost sees nothing inside an opacity).
  */
-class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>; order: string[]; children: ReactNode }> {
+class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>; order: string[]; fades: boolean; children: ReactNode }> {
   /** The slides on their way. */
   slides = new Map<HTMLElement, Animation>()
 
@@ -258,8 +259,10 @@ class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>;
     return matchMedia('(prefers-reduced-motion: reduce)').matches ? null : this.places()
   }
 
-  componentDidUpdate(_: unknown, __: unknown, before: Map<string, number> | null) {
+  componentDidUpdate({ order }: { order: string[] }, _: unknown, before: Map<string, number> | null) {
+    const { order: next, fades } = this.props
     const body = this.props.body.current
+    if (fades && order !== next && order.length && next.length && !next.some((id) => order.includes(id))) body?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
     const box = boxOf(body)
     if (!before || !body || !box) return
     // What is seen of the rows, measured as they are: from the top of the table.
@@ -786,7 +789,7 @@ export function GlassDataTable<Row>({
                 })}
               </GlassTableRow>
             </GlassTableHeader>
-            <Moves body={body} order={order}>
+            <Moves body={body} order={order} fades={!rest.stickyColumn}>
               {/* (Under an opacity the frost of a column that stays has nothing to blur: there the words step back by their colour.) */}
               <GlassTableBody ref={body} className={`transition-opacity duration-150 ${loading && rows.length ? (rest.stickyColumn ? 'text-current/60' : 'opacity-60') : ''}`}>
                 {waits

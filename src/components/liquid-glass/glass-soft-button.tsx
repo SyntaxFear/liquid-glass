@@ -8,11 +8,16 @@
 //   <GlassSoftButton variant="bare" iconOnly aria-label="Close"><Glyph name="close" /></GlassSoftButton>
 //   <GlassSoftButton asChild><a href="/trips">All trips</a></GlassSoftButton>
 //
+// Its words change letter by letter and its icon rises in, as GlassButton's do (GlassSwap): give it another
+// text or another icon. What changes only its class or its props stays the same element, so a chevron still
+// turns, and what is inside an element of yours changes as you have it.
+//
 // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
 // whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, type ComponentProps, type MouseEvent, type ReactElement } from 'react'
+import { Children, cloneElement, isValidElement, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
+import { GlassSwap } from './glass-layer'
 import { softButton, type SoftSize, type SoftVariant } from './glass-parts'
 
 export type GlassSoftButtonProps = {
@@ -26,6 +31,12 @@ export type GlassSoftButtonProps = {
   asChild?: boolean
 } & ComponentProps<'button'>
 
+/** The same text, or the same element: its type, its key, and which icon it is (`name` of Glyph, `icon` of an icon set). Only what React would build anew, or another icon, is something else. */
+function isSame(a: ReactNode, b: ReactNode): boolean {
+  if (!isValidElement<{ name?: unknown; icon?: unknown }>(a) || !isValidElement<{ name?: unknown; icon?: unknown }>(b)) return Object.is(a, b)
+  return a.type === b.type && a.key === b.key && a.props.name === b.props.name && a.props.icon === b.props.icon
+}
+
 export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = false, asChild = false, className = '', type = 'button', children, ...rest }: GlassSoftButtonProps) {
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
@@ -36,7 +47,7 @@ export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = fal
   }
   return (
     <button data-glass-pick="" type={type} className={`${softButton(size, variant, iconOnly)} ${className}`} {...rest}>
-      {children}
+      <GlassSwap same={isSame}>{children}</GlassSwap>
     </button>
   )
 }

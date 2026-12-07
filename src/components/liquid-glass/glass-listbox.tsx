@@ -106,6 +106,14 @@ export const glide = (far: number) => {
   return `linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
 }
 
+/** A mark that every row has of its own (Sidebar, Tree View, Item) comes from where the last one's was. Chosen again while `last` is on its way, it hurries after the choice. Ask `still()` first. */
+export function slideMark(mark: HTMLElement, from: HTMLElement, last?: Animation) {
+  const far = from.getBoundingClientRect().top - mark.getBoundingClientRect().top
+  const late = last?.playState === 'running'
+  last?.cancel()
+  return mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) })
+}
+
 /** The highlight under the one chosen row: it slides when another is chosen, and is simply there when the list itself changes. */
 function useHighlight(list: RefObject<HTMLElement | null>, highlight: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {

@@ -134,9 +134,10 @@ function Tip({ controller }: { controller: ReturnType<typeof createTooltipContro
   )
 }
 
-/** The ring over it while it is on its way, and for a moment after. */
-function Ring({ uploading, progress, label, round }: { uploading: boolean; progress?: number; label: string; round: string }) {
+/** The ring over it while it is on its way, and for a moment after. (`veiled`: sent once more, its veil was there already, and only the ring comes in.) */
+function Ring({ uploading, progress, label, round, veiled = false }: { uploading: boolean; progress?: number; label: string; round: string; veiled?: boolean }) {
   const [there, setThere] = useState(uploading)
+  const [again] = useState(veiled)
   if (uploading && !there) setThere(true)
   useEffect(() => {
     if (uploading || !there) return
@@ -145,8 +146,8 @@ function Ring({ uploading, progress, label, round }: { uploading: boolean; progr
   }, [uploading, there])
   if (!there) return null
   return (
-    <span aria-hidden={uploading ? undefined : true} className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 ${VEIL} ${round} ${uploading ? '' : 'opacity-0 delay-350'}`}>
-      <GlassProgressCircle size="sm" aria-label={label} value={uploading ? (progress ?? 0) * 100 : 100} indeterminate={uploading && progress === undefined} />
+    <span aria-hidden={uploading ? undefined : true} className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 ${VEIL} ${round} ${uploading ? '' : 'opacity-0 delay-350'} ${again ? '' : 'starting:opacity-0'}`}>
+      <GlassProgressCircle size="sm" className={again ? 'transition-opacity duration-200 starting:opacity-0' : ''} aria-label={label} value={uploading ? (progress ?? 0) * 100 : 100} indeterminate={uploading && progress === undefined} />
     </span>
   )
 }
@@ -187,6 +188,8 @@ export function GlassAttachment({
   const own = useFileUrl(src === undefined && picture ? file : undefined)
   const url = src ?? own
   const failed = status === 'failed'
+  const before = useRef(failed)
+  useEffect(() => void (before.current = failed), [failed])
   const ending = fileEnding(file.name)
   // (Yours take the place of the default ones, each by itself.)
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
@@ -276,18 +279,18 @@ export function GlassAttachment({
           {face}
         </span>
       )) as ReactElement<Record<string, unknown>>)}
-      {tile && !failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={round} />}
+      {tile && !failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={round} veiled={before.current} />}
       {failed && tile && (
         <span className={`pointer-events-none absolute inset-0 grid place-items-center inset-ring-2 inset-ring-[#ff383c] dark:inset-ring-[#ff4245] ${VEIL} ${round}`}>
           {onRetry ? (
             // (It is as large as the tile, and says what went wrong in its place.)
             named(
-              <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto ${t.reach}`}>
+              <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto starting:opacity-0 ${t.reach}`}>
                 <Glyph name="retry" strokeWidth={2.4} />
               </GlassSoftButton>,
             )
           ) : (
-            <Glyph name="error" className={`size-6 ${TONE.red.text}`} />
+            <Glyph name="error" className={`size-6 transition-opacity duration-150 starting:opacity-0 ${TONE.red.text}`} />
           )}
         </span>
       )}

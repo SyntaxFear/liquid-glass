@@ -28,7 +28,7 @@
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
-import { GlassStyles, GlassSwap, followGlass } from './glass-layer'
+import { GlassStyles, followGlass } from './glass-layer'
 import { FOCUS_INSIDE, Glyph, SLIDE, TURNS, still, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -208,7 +208,7 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
       </div>
       {long && (
         <GlassSoftButton size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-2">
-          <GlassSwap>{open ? lessLabel : moreLabel}</GlassSwap>
+          {open ? lessLabel : moreLabel}
         </GlassSoftButton>
       )}
     </div>
