@@ -93,9 +93,10 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
+import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput } from '@/components/liquid-glass/glass-input-group'
+import { GlassMenuRadioGroup, GlassMenuRadioItem } from '@/components/liquid-glass/glass-menu'
 
 const units = [
   { short: 'kg', name: 'Kilograms' },
@@ -122,11 +123,14 @@ export default function Demo() {
             </GlassDropdownMenuTrigger>
           </GlassInputGroup>
           <GlassDropdownMenuContent align="end">
-            {units.map((u) => (
-              <GlassDropdownMenuItem key={u.short} onSelect={() => setUnit(u)}>
-                {u.name}
-              </GlassDropdownMenuItem>
-            ))}
+            <GlassMenuRadioGroup value={unit.short} onValueChange={(next) => setUnit(units.find((u) => u.short === next) ?? units[0])}>
+              {units.map((u, i) => (
+                // (`--glass-i` is its turn: the rows come in one after another.)
+                <GlassMenuRadioItem key={u.short} value={u.short} closeOnSelect style={{ '--glass-i': i } as object}>
+                  {u.name}
+                </GlassMenuRadioItem>
+              ))}
+            </GlassMenuRadioGroup>
           </GlassDropdownMenuContent>
         </GlassDropdownMenu>
       </GlassField>

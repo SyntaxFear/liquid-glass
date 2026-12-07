@@ -12,9 +12,10 @@ const bay = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 160 120"><path fill="#f6b38b" d="M0 0h160v120H0z"/><path fill="#f9cba0" d="M0 34h160v40H0z"/><circle cx="112" cy="40" r="13" fill="#fff1c9"/><path fill="#b0607a" d="M0 66 26 40l18 17 20-24 30 33 22-15 44 22v20H0z"/><path fill="#7b3f5e" d="M0 78 20 62l24 14 28-18 26 20z"/><path fill="#2f6f8f" d="M0 74h160v46H0z"/><path fill="#3f86a6" d="M0 82h160v5H0zm0 14h160v4H0z"/><path fill="#fff1c9" d="M96 78h32v2H96zm5 6h22v2h-22zm-3 7h28v2H98z"/><path fill="#fdf6ea" d="M52 56v32h20C70 74 62 62 52 56zM49 64v24H36c1-10 6-19 13-24z"/><path fill="#c8402f" d="M32 91h46c-3 7-8 9-12 9H42c-5 0-9-4-10-9z"/><path fill="#fff" d="M10 70h6v6h-6zm9-3h5v9h-5zm8 4h6v5h-6z"/><path fill="#c8402f" d="m9 70 4-4 4 4zm9-3 3.500-4 3.500 4zm8 4 4-3 4 3z"/></svg>`,
 )}`
 
-// Drag the picture under the frame, and past its edge: it gives, and comes back when it is let go. The
-// wheel, two fingers or the slider zoom it, and a grid of thirds is there while it moves. Pull a side of
-// the frame: once it is let go it fills the stage again. The two buttons turn and mirror the picture.
+// Drag the picture under the frame, and past its edge: it gives, and comes back when it is let go. Two
+// fingers or the slider zoom it, and the wheel too once you have pressed the picture: until then the wheel
+// scrolls the page. A grid of thirds is there while it moves. Pull a side of the frame: once it is let go
+// it fills the stage again. The two buttons turn and mirror the picture.
 export default function Demo() {
   return <GlassImageCropper src={bay} alt="A boat in a bay, in the evening" />
 }
@@ -54,7 +55,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
 </GlassButton>
 ```
 
-Drag the picture, zoom it with the wheel, two fingers or the slider, and turn or mirror it with the two buttons. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.
+Drag the picture, zoom it with two fingers, the wheel or the slider, and turn or mirror it with the two buttons. In a page the wheel zooms once the cropper has the focus (a press in it is enough), or with Ctrl or Cmd held; until then the page scrolls. In a Dialog it always zooms. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.
 
 ## Examples
 
@@ -177,7 +178,7 @@ export default function Demo() {
 }
 ```
 
-File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane.
+File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.
 
 ## API reference
 
@@ -195,12 +196,12 @@ File Upload hands over the picture, the Dialog opens with it, and Save keeps the
 | `controls` | `boolean` | `true` | The slider and the two buttons at the foot of the stage. |
 | `controller` | `ImageCropperController` | — | From `createImageCropperController()`: `rotate`, `flip`, `setZoom`, `setCrop` and `getCrop` from anywhere, for controls of your own. |
 | `disabled` | `boolean` | `false` | Nothing can be changed. |
-| `cropLabel / zoomLabel / rotateLabel / flipLabel` | `string` | `'Crop' / 'Zoom' / 'Rotate' / 'Flip'` | What a screen reader says for the frame, the slider and the two buttons. |
+| `cropLabel / zoomLabel / rotateLabel / flipLabel` | `string` | `'Crop' / 'Zoom' / 'Rotate' / 'Flip'` | What a screen reader says for the frame, the slider and the two buttons, which show theirs in a tooltip too. |
 | `edgeLabel` | `(edge: 'top' \| 'right' \| 'bottom' \| 'left') => string` | — | The same for the sides of a free frame. Default `Top edge`… |
 | `positionLabel` | `(crop) => string` | — | What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`. |
 | `loadingLabel / errorLabel` | `string` | `'Loading' / 'This picture cannot be shown'` | While the picture is on its way, and in place of one that cannot be shown. |
 | `className` | `string` | — | On the whole of it: its width (24rem by default). |
-| `stageClassName` | `string` | — | On the stage: its height (`aspect-square` by default, or `h-80`, `aspect-video`) and its corners (`rounded-*`). |
+| `stageClassName` | `string` | — | On the stage: its height (`aspect-square` by default, less in a low window; or `h-80`, `aspect-video`) and its corners (`rounded-*`). |
 
 ## Accessibility
 

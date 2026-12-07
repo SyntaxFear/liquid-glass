@@ -26,7 +26,7 @@ export default function Demo() {
   const [added, setAdded] = useState('')
   const add = (what: string) => () => setAdded(what)
   return (
-    <GlassPanel className="h-[26rem] w-full max-w-sm overflow-clip">
+    <GlassPanel className="h-[27rem] w-full max-w-sm overflow-clip">
       <div className="px-5 pt-5 pb-3">
         <h3 className="text-[17px] leading-6 font-semibold">Saturday</h3>
         <p className="text-sm opacity-70">{added ? `${added} added` : 'Four things planned'}</p>
@@ -95,7 +95,7 @@ import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-float
 />
 ```
 
-It stands 16 px from the end and the bottom of the screen, or further where a phone's home bar asks for it. The droplets are made of the button's glass: they leave it on the engine's spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. The page is not dimmed and can be used; a press on it takes them back in and does what it does.
+It stands 16 px from the end and the bottom of the screen, or further where a phone's home bar asks for it. The droplets are made of the button's glass: they leave it on the engine's spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two. The page is not dimmed and can be used; a press on it takes them back in and does what it does.
 
 ## Examples
 
@@ -126,7 +126,7 @@ const mail = [
 export default function Demo() {
   return (
     <GlassPanel className="w-full max-w-sm overflow-clip">
-      <ul tabIndex={0} aria-label="Inbox" className={`h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${NO_BARS}`}>
+      <ul tabIndex={0} aria-label="Inbox" className={`h-[24rem] overflow-y-auto py-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${NO_BARS}`}>
         {mail.map(([from, subject, text]) => (
           <li key={from} className="px-5 py-3 text-sm leading-5">
             <span className="block text-base leading-6 font-semibold">{from}</span>
@@ -171,7 +171,7 @@ export default function Demo() {
 
 ## Accessibility
 
-- With `actions` it is a menu button: Enter, Space and ↑ let them out with the focus on the nearest, ↓ on the furthest. ↑ and ↓ move, Home and End go to the ends, Escape takes them in and gives the focus back.
+- With `actions` it is a menu button: Enter, Space and ↑ let them out with the focus on the nearest, ↓ on the furthest. ↑ and ↓ move, Home and End go to the ends, a letter goes to the action that begins with it, Escape takes them in and gives the focus back.
 - Pressed with a pointer, the focus stays on the button. Tab leaves and shuts them.
 - The label is its name whether it shows or not.
 - With reduced motion, and without WebGL2, the actions fade in where they stand.

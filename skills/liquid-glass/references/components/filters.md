@@ -115,7 +115,7 @@ const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filt
 
 Choose a field and its chip comes at once, with the pane open on it. What you write counts from the first letter, so the rows follow while the pane is still there. A condition that has no value yet is not told to you, and one that is left without a value goes again. Enter, Escape or a press outside shuts the pane.
 
-In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.
+In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits; where the new operator wants another one and the pane is shut without it, the condition is what it was. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.
 
 ## Examples
 
@@ -124,6 +124,7 @@ In a chip the operator opens a menu and the value opens the pane. A value stays 
 ```tsx
 import { useState } from 'react'
 
+import { GlassEmptyState } from '@/components/liquid-glass/glass-empty-state'
 import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
@@ -175,6 +176,7 @@ export default function Demo() {
       />
       <GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} />
       <GlassPanel className="w-full px-4 text-[15px]">
+        {shown.length === 0 && <GlassEmptyState size="sm" kind="search" title="No task fits" />}
         <ul className="divide-y divide-current/15">
           {shown.map(({ name, owner, hours, done }) => (
             <li key={name} className="flex min-h-11 items-center justify-between gap-4 py-2">
@@ -272,7 +274,7 @@ On your server, leave `applyFilters` out and send the value. In it a text is a s
 
 - The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.
 - Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.
-- The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; one that is given up gives it to + Filter.
+- The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; a new one that is given up gives it to + Filter.
 - A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.
 - With reduced motion nothing travels: panes are there and gone at once. Without WebGL2 they are plain and frosted.
 
