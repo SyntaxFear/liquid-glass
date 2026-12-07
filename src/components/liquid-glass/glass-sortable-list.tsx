@@ -406,7 +406,7 @@ function SortableRows<T extends GlassSortableItem>({
           onClick?.(event)
           sortable.click(name, event)
         }}
-        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? `overflow-x-auto overscroll-x-contain ${NO_BARS}` : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : `overflow-y-auto overscroll-contain ${NO_BARS}`}` : 'shrink-0'} ${listClassName}`}
+        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? `overflow-x-auto overscroll-x-contain ${NO_BARS}` : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : `overflow-y-auto ${NO_BARS}`}` : 'shrink-0'} ${listClassName}`}
         {...rest}
       >
         {items.map(row)}

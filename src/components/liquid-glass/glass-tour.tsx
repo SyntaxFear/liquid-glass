@@ -528,8 +528,8 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skip
         className="h-full overflow-clip rounded-[inherit]"
       >
         <div ref={inside} className="flex flex-col gap-4 px-[22px] pt-[23px] pb-3.5 wrap-break-word">
-          {/* (More words than the screen is tall scroll, and the buttons stay.) */}
-          <div ref={words} className={`-mx-1 flex max-h-[calc(100dvh-13rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-1 [&>*]:shrink-0 ${NO_BARS}`}>
+          {/* (More words than the screen is tall scroll, and the buttons stay. As wide as the card, so that the bar lies beside them.) */}
+          <div ref={words} className={`-mx-[22px] flex max-h-[calc(100dvh-13rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain px-[22px] [&>*]:shrink-0 ${NO_BARS}`}>
             <DialogTitle className="text-[17px] leading-[22px] font-semibold text-pretty">{step.title}</DialogTitle>
             {step.content && (
               <DialogDescription render={<div />} className="text-[15px] leading-5 text-pretty opacity-70">

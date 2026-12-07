@@ -344,7 +344,7 @@ export function GlassSidebarFooter({ className = '', ...rest }: Box) {
 export function GlassSidebarContent({ className = '', 'aria-label': label = 'Main', ...rest }: Box) {
   return (
     <>
-      <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto overscroll-contain px-3 py-1 ${NO_BARS} ${className}`} {...rest} />
+      <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto px-3 py-1 ${NO_BARS} ${className}`} {...rest} />
       <GlassScrollBar className="in-data-[sidebar-folded]:hidden" />
     </>
   )
@@ -492,7 +492,7 @@ function Mark({ on, tall }: { on: boolean; tall: string }) {
 
 /** Heights: 40 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
 const TALL = { md: 'h-10 in-data-[sidebar-sheet]:h-11', lg: 'h-12', sub: 'h-8 in-data-[sidebar-sheet]:h-11' }
-const ROW = `relative flex w-full cursor-pointer items-center overflow-clip ${ROW_CORNERS} text-start font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
+const ROW = `relative flex w-full cursor-pointer items-center overflow-clip ${ROW_CORNERS} text-start font-medium aria-[current]:font-semibold whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
 
 /** The words of a row in elements of their own, so that they can fade and be cut. */
 const parted = (children: ReactNode) =>

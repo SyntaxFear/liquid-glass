@@ -34,7 +34,9 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, type MenuProps
 import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, spellLabel, useGlassPopup } from './glass-popup'
+import { cutWords, OPENED_ROOM } from './glass-parts'
+import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
 
 export type GlassDropdownMenuProps = MenuProps & {
@@ -109,28 +111,31 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
       data-glass-skip=""
       sideOffset={sideOffset ?? (over ? 0 : 12)}
       align={align}
-      className={`group/glass min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${over && sideOffset === undefined ? (centered ? OVER_CENTER : OVER_EDGE) : ''} ${className}`}
+      className={`group/glass min-w-44 max-w-[calc(100vw-1rem)] rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 flex flex-col ${over && sideOffset === undefined ? (centered ? `${OVER_CENTER} ${OVER_ROOM.center}` : `${OVER_EDGE} ${OVER_ROOM.edge}`) : OPENED_ROOM} ${className}`}
       {...rest}
       {...(centered ? { side: 'bottom' as const } : null)}
     >
       {popup && <GlassPopupSurface popup={popup} />}
-      <div data-glass-list="" className="flex flex-col">
+      <div data-glass-list="" className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>
         {/* Each child's place in the queue. */}
         {Children.toArray(children).map((child, i) =>
           isValidElement<{ style?: CSSProperties }>(child) ? cloneElement(child, { style: { '--glass-i': i, ...child.props.style } as CSSProperties }) : child,
         )}
       </div>
+      <GlassScrollBar />
     </MenuContent>
   )
 }
 
 /** An action. Pressing it runs `onSelect` and closes the menu. `destructive` paints it red. */
-export function GlassDropdownMenuItem({ className = '', ...rest }: GlassDropdownMenuItemProps) {
+export function GlassDropdownMenuItem({ children, className = '', ...rest }: GlassDropdownMenuItemProps) {
   return (
     <MenuItem
       className={`relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-current/10 data-[destructive]:text-red-600 dark:data-[destructive]:text-red-400 group-data-[glass-tone=light]/glass:data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
-    />
+    >
+      {typeof children === 'function' ? children : cutWords(children)}
+    </MenuItem>
   )
 }
 

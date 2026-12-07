@@ -35,6 +35,7 @@ import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'r
 
 import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
+import { cutWords, OPENED_ROOM } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { LABEL, OFF_AROUND, useInputShake } from './glass-parts'
 import type { GlassSurface } from './glass-surface'
@@ -71,6 +72,9 @@ export type GlassSelectProps = {
   surface?: GlassSurface
   className?: string
 }
+
+/** For a list of UI SDK's with groups in it: an arrow key that brings the first row of one into sight from below brings its name too. */
+export const NAMED = ' has-[[role=group]]:scroll-pt-7'
 
 /** Where `query` is in `text`, as UI SDK's own filter finds it: case and accents by the rules of the browser's language. */
 const found = (text: string, query: string) => (query.trim() ? matchRanges(text, query, 'contains') : [])
@@ -132,7 +136,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       style={{ '--glass-i': i } as CSSProperties}
       className={`relative flex h-10 cursor-pointer items-center rounded-2xl px-3.5 font-medium outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-black/8 data-[selected]:font-semibold dark:data-[highlighted]:bg-white/12${search ? ' justify-between gap-3' : ''}`}
     >
-      {search && typeof o.label === 'string' ? <span className="min-w-0 truncate">{matched(o.label, query)}</span> : o.label}
+      {search && typeof o.label === 'string' ? <span className="min-w-0 truncate">{matched(o.label, query)}</span> : cutWords(o.label)}
       {search && (
         <SelectItemIndicator className="shrink-0">
           <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="size-4">
@@ -151,7 +155,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
   })
   const list = (
     <>
-      <SelectList ref={rowInSight} tabIndex={-1} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
+      <SelectList ref={rowInSight} tabIndex={-1} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}${NAMED}`}>
         {runs.map(({ group, from, options }) =>
           group ? (
             <SelectGroup key={`${group} ${options[0].value}`}>
@@ -198,13 +202,13 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
         data-glass-popup=""
         data-glass-skip=""
         sideOffset={12}
-        className="rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+        className={`flex max-w-[calc(100vw-1rem)] flex-col rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${OPENED_ROOM}`}
       >
         <GlassPopupSurface popup={popup} />
         {search ? (
           // One content for the glass to carry: the field and the list arrive and leave together.
-          <div data-glass-list="">
-            <div data-glass-item="" style={{ '--glass-i': 0 } as CSSProperties}>
+          <div data-glass-list="" className="flex min-h-0 flex-col">
+            <div data-glass-item="" style={{ '--glass-i': 0 } as CSSProperties} className="shrink-0">
               <div className="flex h-10 items-center gap-2.5 px-3.5">
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-4 shrink-0 opacity-60">
                   <circle cx="11" cy="11" r="7" />
@@ -223,7 +227,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
             </div>
             {list}
             {/* On the page at all times, empty while something matches, so that its message is announced: it takes room only with one. */}
-            <SelectEmpty className="text-center text-sm opacity-60 not-empty:px-4 not-empty:py-6">{empty}</SelectEmpty>
+            <SelectEmpty className="shrink-0 text-center text-sm opacity-60 not-empty:px-4 not-empty:py-6">{empty}</SelectEmpty>
           </div>
         ) : (
           list

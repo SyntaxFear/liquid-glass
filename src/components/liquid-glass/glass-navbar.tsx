@@ -431,7 +431,7 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
             // (Opened in a tab of its own, it leaves this page as it is.)
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey) close()
           },
-          className: `${SHEET_ROW} transition-[background-color] duration-150 hover:bg-current/10 aria-[current]:bg-current/10 ${className}`,
+          className: `${SHEET_ROW} transition-[background-color] duration-150 hover:bg-current/10 aria-[current]:bg-current/10 aria-[current]:font-semibold ${className}`,
         },
         plain,
       )

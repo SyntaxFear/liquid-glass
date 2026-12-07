@@ -31,7 +31,7 @@
 import { MenuContextTrigger } from '@ui-sdk/react/menu'
 import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
-import { GlassMenu, GlassMenuContent, MENU_SCROLLS, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
+import { GlassMenu, GlassMenuContent, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
 import { FOCUS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
@@ -92,7 +92,7 @@ export function GlassContextMenuContent({ className = '', sideOffset = 4, 'aria-
     <GlassMenuContent
       aria-label={label}
       sideOffset={sideOffset}
-      className={`${MENU_SCROLLS} ${className}`}
+      className={className}
       behind={
         popup && (
           // The point, 48 px round it so the glass's edge is a menu's (its height says how deep that is). UI SDK writes where on the menu it lies.

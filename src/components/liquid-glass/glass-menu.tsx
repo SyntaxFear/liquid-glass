@@ -67,7 +67,8 @@ import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
-import { GlassScrollBar } from './glass-scroll-bar'
+import { cutWords, OPENED_ROOM } from './glass-parts'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassMenuProps = MenuProps & {
   /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
@@ -101,10 +102,10 @@ export type GlassMenuSubTriggerProps = { children?: ReactNode; className?: strin
 const ROW =
   'relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-current/10 [&_svg]:size-4 [&_svg]:shrink-0'
 /** The surface's own words: the menu's, and a submenu's. */
-const SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+const SURFACE = 'min-w-44 max-w-[calc(100vw-1rem)] rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
-/** For a menu that may be longer than the room it has (`className` of its content): it scrolls inside its glass. */
-export const MENU_SCROLLS = 'flex max-h-[max(var(--available-height),11rem)] flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] *:data-glass-list:[scrollbar-width:none] [&>[data-glass-list]::-webkit-scrollbar]:hidden [&>[data-glass-list]>*]:shrink-0'
+/** What every menu is laid out by: longer than the room it has, it scrolls inside its glass. (A list in a panel of another part takes it too.) */
+export const MENU_SCROLLS = `flex ${OPENED_ROOM} flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] *:data-glass-list:[scrollbar-width:none] [&>[data-glass-list]::-webkit-scrollbar]:hidden [&>[data-glass-list]>*]:shrink-0`
 
 const icon = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
@@ -152,7 +153,7 @@ export function GlassMenuContent({
 }) {
   const popup = useContext(GlassPopupContext)
   return (
-    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${SURFACE} ${className}`} {...rest}>
+    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${SURFACE} ${MENU_SCROLLS} ${className}`} {...rest}>
       {popup && <GlassPopupSurface popup={popup} />}
       {behind}
       {/* A submenu inside is a surface of its own, not this menu's. */}
@@ -178,7 +179,7 @@ export function GlassMenuItem({ children, asChild = false, shortcut, className =
     // (Not UI SDK's own `shortcut`: that one also writes the keys at the end by itself, in no style and beside the GlassMenuShortcut.)
     <Keys.Provider value={shortcut ? formatShortcut(shortcut, apple) : ''}>
       <MenuItem render={own} aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut, apple) : undefined} className={`${ROW} data-[destructive]:text-red-600 dark:data-[destructive]:text-red-400 group-data-[glass-tone=light]/glass:data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
-        {own ? own.props.children : children}
+        {typeof children === 'function' ? children : cutWords(own ? own.props.children : children)}
       </MenuItem>
     </Keys.Provider>
   )
@@ -188,7 +189,7 @@ export function GlassMenuItem({ children, asChild = false, shortcut, className =
 export function GlassMenuCheckboxItem({ children, className = '', ...rest }: GlassMenuCheckboxItemProps) {
   return (
     <MenuCheckboxItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>
-      {children}
+      {cutWords(children)}
       <MenuItemIndicator className="ms-auto ps-4">
         <svg {...icon} strokeWidth={2.4}>
           <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -207,7 +208,7 @@ export function GlassMenuRadioGroup({ className = '', ...rest }: { className?: s
 export function GlassMenuRadioItem({ children, className = '', ...rest }: GlassMenuRadioItemProps) {
   return (
     <MenuRadioItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>
-      {children}
+      {cutWords(children)}
       <MenuItemIndicator className="ms-auto ps-4">
         <span aria-hidden className="block size-2 rounded-full bg-current" />
       </MenuItemIndicator>
@@ -220,9 +221,9 @@ export function GlassMenuGroup({ className = '', ...rest }: { className?: string
   return <MenuGroup className={`flex flex-col ${className}`} {...rest} />
 }
 
-/** The quiet heading of a group. */
+/** The quiet heading of a group. (An arrow key that brings the row after it into sight brings it too.) */
 export function GlassMenuLabel({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof MenuGroupLabel>, 'className' | 'render'>) {
-  return <MenuGroupLabel className={`px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none ${className}`} {...rest} />
+  return <MenuGroupLabel className={`px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none [&+*]:scroll-mt-7 ${className}`} {...rest} />
 }
 
 /** The keys of its item's `shortcut`, at the item's end: `⌘S`, or `Ctrl+S`. With children it says those. */
@@ -249,7 +250,7 @@ export function GlassMenuSub(props: MenuSubProps) {
 export function GlassMenuSubTrigger({ children, className = '', ...rest }: GlassMenuSubTriggerProps) {
   return (
     <MenuSubTrigger data-glass-item="" className={`${ROW} data-[open]:bg-current/10 ${className}`} {...rest}>
-      {children}
+      {cutWords(children)}
       <svg {...icon} className="ms-auto opacity-50 rtl:-scale-x-100">
         <path d="M9 6l6 6-6 6" />
       </svg>
@@ -266,12 +267,13 @@ export function GlassMenuSubContent({ children, className = '', sideOffset = 14,
       // Measured from the row, which lies 6px inside its menu: 8px clear of the menu's edge, the first rows level.
       sideOffset={sideOffset}
       alignOffset={alignOffset}
-      // (Never a scroll box: the glass is drawn a little past the card's own box.)
+      // (Never a scroll box itself: the glass is drawn a little past the card's own box. The list in it is.)
       // The glass of the menu it lies beside, not a card's own.
-      render={<GlassCard {...SURFACE_CARD} className={`${SURFACE} overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
+      render={<GlassCard {...SURFACE_CARD} className={`${SURFACE} ${OPENED_ROOM} flex flex-col overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
       {...rest}
     >
-      <div className="flex flex-col">{children}</div>
+      <div className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>{children}</div>
+      <GlassScrollBar />
     </MenuSubContent>
   )
 }

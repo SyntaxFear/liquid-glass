@@ -433,7 +433,7 @@ export function GlassItem({
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. With the three dots at the end it is 3.5, or they would go down alone.) */}
-        <div className={`${actions ? 'min-w-[min(100%,7rem)]' : isWord(meta) ? (swipes ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,5rem)]') : 'min-w-0'} flex-1 rounded-[inherit] font-medium text-pretty wrap-break-word ${dim}`}>
+        <div className={`${actions ? 'min-w-[min(100%,7rem)]' : isWord(meta) ? (swipes ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,5rem)]') : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
             <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>

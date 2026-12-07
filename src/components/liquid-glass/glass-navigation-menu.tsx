@@ -43,6 +43,7 @@ import { FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS } from 
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar } from './glass-scroll-bar'
+import { useSideFade } from './glass-side-fade'
 
 export { createNavigationMenuController } from '@ui-sdk/react/navigation-menu'
 
@@ -185,6 +186,8 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     observer.observe(el)
     return () => observer.disconnect()
   }, [inBar, menu])
+  // (Narrower than its words, the bar scrolls sideways: they fade where there are more.)
+  useSideFade(list, !inBar)
   const state = { value, defaultValue, onValueChange: change, controller: menu, 'aria-label': label }
   const words = <NavigationMenuList ref={list} className={`flex items-center ${inBar ? 'gap-1' : 'overflow-x-auto overflow-y-hidden rounded-full [scrollbar-width:none] [@media(scripting:none)]:overflow-visible'}`}>{children}</NavigationMenuList>
 
@@ -352,8 +355,8 @@ export function GlassNavigationMenuLink({ children, icon, description, current =
         <>
           {icon && <span className={`grid shrink-0 place-items-center [&_svg]:size-5 ${description ? 'h-5' : ''}`}>{icon}</span>}
           <span className="min-w-0">
-            <span className="block text-[15px] leading-5 font-medium">{words}</span>
-            {description && <span className={`mt-0.5 block text-[13px] leading-[18px] text-pretty ${QUIET_ON_GLASS}`}>{description}</span>}
+            <span className={`block text-[15px] leading-5 ${current ? 'font-semibold' : 'font-medium'}`}>{words}</span>
+            {description && <span className="mt-0.5 block text-[13px] leading-[18px] text-pretty opacity-60">{description}</span>}
           </span>
         </>
       )}
@@ -385,8 +388,8 @@ export function GlassNavigationMenuCard({ children, media, description, current 
         <>
           <span className="relative block min-h-20 flex-1 overflow-clip">{media}</span>
           <span className="block p-3">
-            <span className="block text-[15px] leading-5 font-medium">{words}</span>
-            {description && <span className={`mt-0.5 block text-[13px] leading-[18px] text-pretty ${QUIET_ON_GLASS}`}>{description}</span>}
+            <span className={`block text-[15px] leading-5 ${current ? 'font-semibold' : 'font-medium'}`}>{words}</span>
+            {description && <span className="mt-0.5 block text-[13px] leading-[18px] text-pretty opacity-60">{description}</span>}
           </span>
         </>
       )}

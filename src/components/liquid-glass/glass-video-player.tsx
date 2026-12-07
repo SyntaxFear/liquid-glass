@@ -38,7 +38,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime, type GlassMediaState } from './glass-media'
 import { FROST_PILL } from './glass-marker'
-import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
+import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { Glyph } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -789,7 +789,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
                   </GlassSoftButton>
                 </GlassMenuTrigger>
               </Named>
-              <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12} className={MENU_SCROLLS}>
+              <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12}>
                 {speeds.length > 0 && (
                   <GlassMenuGroup>
                     <GlassMenuLabel>{words.speed}</GlassMenuLabel>

@@ -242,7 +242,7 @@ function Detail({ live, children }: { live: boolean; children: ReactNode }) {
   const fade = 'linear-gradient(#0000, #000 2lh)'
   return (
     // (Turned over, a box that scrolls begins at its end, and stays there as it gets longer.)
-    <div ref={box} className={`text-sm leading-[22px] wrap-anywhere ${live ? 'flex max-h-[9lh] flex-col-reverse overflow-y-auto overscroll-contain [scrollbar-width:none]' : ''}`} style={long ? { mask: fade, WebkitMask: fade } : undefined}>
+    <div ref={box} className={`text-sm leading-[22px] wrap-anywhere ${live ? 'flex max-h-[9lh] flex-col-reverse overflow-y-auto [scrollbar-width:none]' : ''}`} style={long ? { mask: fade, WebkitMask: fade } : undefined}>
       <div>{children}</div>
     </div>
   )
