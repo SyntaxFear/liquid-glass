@@ -48,7 +48,7 @@ import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue } fro
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
-import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
+import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
 
 export type GlassSource = {
   /** What the page is called. */
@@ -385,16 +385,6 @@ export type GlassTraceSourcesProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLUListElement>, 'children' | 'className'>
 
-/** What the page of a chip is called: one tooltip for a list. Its pane is in the page once one of them was reached. */
-function Tip({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
-  const [words, setWords] = useState<unknown>()
-  return (
-    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
-      {words ? <GlassTooltipContent className="wrap-anywhere">{words as string}</GlassTooltipContent> : null}
-    </GlassTooltip>
-  )
-}
-
 /** The pages behind a step or an answer, as chips: an icon and whose page it is. Each is a link. */
 export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) => `${count} more`, label = 'Sources', className = '', ...rest }: GlassTraceSourcesProps) {
   const cited = useContext(Cited)
@@ -448,7 +438,7 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
   return (
     <>
       {chips}
-      <Tip controller={tips} />
+      <GlassTooltipShared controller={tips} />
     </>
   )
 }

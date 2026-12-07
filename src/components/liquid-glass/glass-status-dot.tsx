@@ -87,10 +87,10 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
             {/* The ring is what the part is, two seconds on Tailwind's own curve */}
             {pulse && (
               <span className="absolute inset-0 opacity-60 motion-safe:animate-ping motion-safe:[animation-duration:2s] motion-reduce:scale-[1.8] motion-reduce:opacity-40">
-                <span className={`block size-full ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
+                <span className={`block size-full ${shape.className} ${COLOUR[tone]} forced-colors:bg-[CanvasText]!`} style={shape.style} />
               </span>
             )}
-            <span className={`relative block size-full transition-colors duration-150 ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
+            <span className={`relative block size-full transition-colors duration-150 ${shape.className} ${COLOUR[tone]} forced-colors:bg-[CanvasText]!`} style={shape.style} />
           </span>
         )}
       </span>
