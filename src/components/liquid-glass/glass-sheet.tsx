@@ -37,7 +37,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { usePageBody } from './glass-parts'
+import { AsOpen, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController } from '@ui-sdk/react/drawer'
@@ -214,22 +214,26 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
         }
         {...rest}
       >
-        {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <Moving />
-        {grabs &&
-          (steps ? (
-            <DrawerHandle
-              aria-label={grabberLabel}
-              className={`absolute left-1/2 ${at} grid h-6 w-16 -translate-x-1/2 cursor-grab place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] active:cursor-grabbing`}
-            >
-              <span aria-hidden className={bar} />
-            </DrawerHandle>
-          ) : (
-            <span aria-hidden className={`absolute left-1/2 ${at} grid h-6 w-16 -translate-x-1/2 place-items-center`}>
-              <span className={bar} />
-            </span>
-          ))}
-        {children}
+        {({ open }) => (
+          <>
+            {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
+            <Moving />
+            {grabs &&
+              (steps ? (
+                <DrawerHandle
+                  aria-label={grabberLabel}
+                  className={`absolute left-1/2 ${at} grid h-6 w-16 -translate-x-1/2 cursor-grab place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] active:cursor-grabbing`}
+                >
+                  <span aria-hidden className={bar} />
+                </DrawerHandle>
+              ) : (
+                <span aria-hidden className={`absolute left-1/2 ${at} grid h-6 w-16 -translate-x-1/2 place-items-center`}>
+                  <span className={bar} />
+                </span>
+              ))}
+            <AsOpen open={open || !!rest.keepMounted}>{children}</AsOpen>
+          </>
+        )}
       </DrawerContent>
     </>
   )

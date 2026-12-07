@@ -26,7 +26,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { useContext, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { OPENED_ROOM } from './glass-parts'
+import { AsOpen, OPENED_ROOM } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -124,14 +124,18 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
       className={`group/glass flex w-72 max-w-[calc(100vw-1rem)] flex-col rounded-[26px] p-4 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
       {...rest}
     >
-      {popup && <GlassPopupSurface popup={popup} />}
-      {/* A group or a menu of your own inside the popover is not this popover's anchor. */}
-      <GlassPopupContext.Provider value={null}>
-        <div ref={scrollsWhenCut} data-glass-list="" className={`flex min-h-0 flex-col gap-3 *:shrink-0 data-cut:-mx-3 data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain data-cut:px-3 ${NO_BARS}`}>
-          {children}
-        </div>
-        <GlassScrollBar />
-      </GlassPopupContext.Provider>
+      {({ open }) => (
+        <>
+          {popup && <GlassPopupSurface popup={popup} />}
+          {/* A group or a menu of your own inside the popover is not this popover's anchor. */}
+          <GlassPopupContext.Provider value={null}>
+            <div ref={scrollsWhenCut} data-glass-list="" className={`flex min-h-0 flex-col gap-3 *:shrink-0 data-cut:-mx-3 data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain data-cut:px-3 ${NO_BARS}`}>
+              <AsOpen open={open || !!rest.keepMounted}>{children}</AsOpen>
+            </div>
+            <GlassScrollBar />
+          </GlassPopupContext.Provider>
+        </>
+      )}
     </PopoverContent>
   )
 }

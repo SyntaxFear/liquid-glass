@@ -33,7 +33,7 @@ import { Children, createContext, useContext, useEffect, useId, useLayoutEffect,
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { FOCUS, POP, SETTLE, usePageBody } from './glass-parts'
+import { AsOpen, FOCUS, POP, SETTLE, usePageBody } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -124,7 +124,11 @@ export function GlassHoverCardContent<Payload = unknown>({ children, className =
       render={<GlassCard {...SURFACE_CARD} slack={SLACK} className={`group/glass max-h-(--available-height) max-w-[calc(100vw-1rem)] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${width} ${corners} ${POP} ${className}`} />}
       {...rest}
     >
-      {({ payload }: { payload: unknown }) => <Inside>{typeof children === 'function' ? children(payload as Payload) : children}</Inside>}
+      {({ open, payload }: { open: boolean; payload: unknown }) => (
+        <Inside>
+          <AsOpen open={open || !!rest.keepMounted}>{typeof children === 'function' ? children(payload as Payload) : children}</AsOpen>
+        </Inside>
+      )}
     </HoverCardContent>
   )
 }

@@ -258,9 +258,6 @@ function Summary({ heading }: { heading: ReactNode }) {
     const form = mark.current?.closest('form')
     if (form) followGlass(form)
   }, [wrong.length])
-  // (On its way out it still says what it said.)
-  const last = useRef(wrong)
-  if (wrong.length) last.current = wrong
   return (
     <>
       {/* (By which it finds its form while there is nothing to say.) */}
@@ -268,7 +265,7 @@ function Summary({ heading }: { heading: ReactNode }) {
       {/* (A group and not an alert: the focus goes to the first field that is wrong, and that is what is read.) */}
       <GlassAlert tone="red" role="group" aria-labelledby={id} open={wrong.length > 0} title={<span id={id}>{heading}</span>}>
         <ul>
-          {last.current.map(({ field, label, message }, i) => (
+          {wrong.map(({ field, label, message }, i) => (
             <li key={i}>
               {/* A line of text that wraps and leads to its field, as a link does */}
               <button type="button" onClick={() => focusField(field)} className={`cursor-pointer rounded-[6px] py-0.5 text-start underline-offset-2 hover:underline ${FOCUS}`}>
