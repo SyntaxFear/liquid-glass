@@ -34,7 +34,7 @@ export default function Demo() {
           ))}
         </ul>
       </div>
-      <GlassButton onClick={() => setShown(0)}>Load again</GlassButton>
+      <GlassButton size="sm" onClick={() => setShown(0)}>Load again</GlassButton>
     </div>
   )
 }

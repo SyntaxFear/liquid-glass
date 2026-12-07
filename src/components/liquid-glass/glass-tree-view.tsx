@@ -112,7 +112,7 @@ export type GlassTreeViewProps<Multiple extends boolean = false> = {
   size?: GlassTreeViewSize
   /** `plain` (default): a GlassPanel that lies on the page. `glass`: a pane that floats over what is behind it. */
   variant?: 'plain' | 'glass'
-  /** Shown in an open folder with nothing in it, and in a tree with no items. Default `Empty`. */
+  /** Shown in an open folder with nothing in it, and in a tree with no items. Default `Nothing here`. */
   empty?: ReactNode
   disabled?: boolean
   /** The accessible name of the field a name is written in. Default `Name`. */
@@ -463,7 +463,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
   onRenamingChange,
   size = 'sm',
   variant = 'plain',
-  empty = 'Empty',
+  empty = 'Nothing here',
   disabled = false,
   renameLabel = 'Name',
   errorLabel = 'Not loaded',
