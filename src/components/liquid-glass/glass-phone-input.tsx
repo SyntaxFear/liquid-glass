@@ -99,7 +99,7 @@ function countriesIn(locale: string) {
     value: code,
     label: names.of(code) ?? code,
     icon: <Flag code={code} />,
-    end: <span dir="ltr">+{dial}</span>,
+    trailing: <span dir="ltr">+{dial}</span>,
     keywords: [code, dial, english.of(code) ?? code],
   })).sort((a, b) => a.label.localeCompare(b.label, locale))
   named.set(locale, list)
