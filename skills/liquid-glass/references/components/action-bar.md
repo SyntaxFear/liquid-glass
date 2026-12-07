@@ -13,6 +13,7 @@ import { CheckboxPlain } from '@/components/liquid-glass/controls/Checkbox'
 import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
 import { GlassToolbarButton, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const LETTERS = [
   { id: 'keys', from: 'Nino Kapanadze', about: 'The keys are in the shop downstairs' },
@@ -37,31 +38,34 @@ export default function Demo() {
   }
   // A page, which goes by under the bar
   return (
-    <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <ul aria-label="Letters">
-        {letters.map(({ id, from, about }) => (
-          <li key={id} className="border-b border-current/15 last:border-0">
-            <label className="flex cursor-pointer items-center gap-4 px-5 py-3 transition-[background-color] duration-150 hover:bg-current/10 has-checked:bg-current/10">
-              <CheckboxPlain checked={chosen.includes(id)} onChange={() => setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id])} />
-              <span className="min-w-0">
-                <span className="block text-[15px] leading-5 font-medium text-neutral-900 dark:text-white">{from}</span>
-                <span className="block truncate text-sm text-neutral-600 dark:text-neutral-400">{about}</span>
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
-        <GlassToolbarButton priority={1} label="Archive" icon={<HugeiconsIcon icon={ArchiveIcon} />} onSelect={remove} />
-        <GlassToolbarMenu label="Move" icon={<HugeiconsIcon icon={FolderTransferIcon} />}>
-          <GlassMenuItem onSelect={remove}>Travel</GlassMenuItem>
-          <GlassMenuItem onSelect={remove}>Work</GlassMenuItem>
-          <GlassMenuItem onSelect={remove}>Family</GlassMenuItem>
-        </GlassToolbarMenu>
-        <GlassToolbarButton label="Add a label" icon={<HugeiconsIcon icon={Tag01Icon} />} onSelect={() => setChosen([])} />
-        <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={remove} />
-      </GlassActionBar>
-    </div>
+    <>
+      <div className={`h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white ${NO_BARS}`}>
+        <ul aria-label="Letters">
+          {letters.map(({ id, from, about }) => (
+            <li key={id} className="border-b border-current/15 last:border-0">
+              <label className="flex cursor-pointer items-center gap-4 px-5 py-3 transition-[background-color] duration-150 hover:bg-current/10 has-checked:bg-current/10">
+                <CheckboxPlain checked={chosen.includes(id)} onChange={() => setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id])} />
+                <span className="min-w-0">
+                  <span className="block text-[15px] leading-5 font-medium text-neutral-900 dark:text-white">{from}</span>
+                  <span className="block truncate text-sm text-neutral-600 dark:text-neutral-400">{about}</span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+          <GlassToolbarButton priority={1} label="Archive" icon={<HugeiconsIcon icon={ArchiveIcon} />} onSelect={remove} />
+          <GlassToolbarMenu label="Move" icon={<HugeiconsIcon icon={FolderTransferIcon} />}>
+            <GlassMenuItem onSelect={remove}>Travel</GlassMenuItem>
+            <GlassMenuItem onSelect={remove}>Work</GlassMenuItem>
+            <GlassMenuItem onSelect={remove}>Family</GlassMenuItem>
+          </GlassToolbarMenu>
+          <GlassToolbarButton label="Add a label" icon={<HugeiconsIcon icon={Tag01Icon} />} onSelect={() => setChosen([])} />
+          <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={remove} />
+        </GlassActionBar>
+      </div>
+      <GlassScrollBar />
+    </>
   )
 }
 ```
@@ -114,6 +118,7 @@ import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
 import { Glyph } from '@/components/liquid-glass/glass-parts'
 import { GlassToolbarButton, GlassToolbarGroup, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const PHOTOS = [
   { name: 'Harbour', sky: '#8ecdf0', land: '#1d5f8a' },
@@ -135,45 +140,48 @@ export default function Demo() {
   const many = chosen.length > 1
   // A page, which goes by under the bar
   return (
-    <div className="h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20]">
-      <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {PHOTOS.map(({ name, sky, land }) => {
-          const on = chosen.includes(name)
-          // A picture that is pressed, and no button on it
-          return (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={on}
-              aria-label={name}
-              onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
-              className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
-              style={{ background: sky }}
-            >
-              <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
-              {on && (
-                <span className="absolute end-2 top-2 grid size-6 place-items-center rounded-full bg-[#0088ff] text-white">
-                  <Glyph name="check" className="size-3.5" />
-                </span>
-              )}
-            </button>
-          )
-        })}
+    <>
+      <div className={`h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {PHOTOS.map(({ name, sky, land }) => {
+            const on = chosen.includes(name)
+            // A picture that is pressed, and no button on it
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={on}
+                aria-label={name}
+                onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
+                className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
+                style={{ background: sky }}
+              >
+                <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
+                {on && (
+                  <span className="absolute end-2 top-2 grid size-6 place-items-center rounded-full bg-[#0088ff] text-white">
+                    <Glyph name="check" className="size-3.5" />
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
+          <GlassToolbarButton priority={2} label="Share" icon={<HugeiconsIcon icon={Share08Icon} />} />
+          <GlassToolbarMenu priority={1} label="Add to an album" icon={<HugeiconsIcon icon={FolderAddIcon} />}>
+            <GlassMenuItem>Georgia in May</GlassMenuItem>
+            <GlassMenuItem>Favourites</GlassMenuItem>
+            <GlassMenuItem>New album…</GlassMenuItem>
+          </GlassToolbarMenu>
+          <GlassToolbarGroup label="Picture">
+            <GlassToolbarButton label="Use as the cover" icon={<HugeiconsIcon icon={FavouriteIcon} />} disabled={many} />
+            <GlassToolbarButton label="Copy" icon={<HugeiconsIcon icon={Copy01Icon} />} disabled={many} />
+            <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={() => setChosen([])} />
+          </GlassToolbarGroup>
+        </GlassActionBar>
       </div>
-      <GlassActionBar count={chosen.length} onClear={() => setChosen([])}>
-        <GlassToolbarButton priority={2} label="Share" icon={<HugeiconsIcon icon={Share08Icon} />} />
-        <GlassToolbarMenu priority={1} label="Add to an album" icon={<HugeiconsIcon icon={FolderAddIcon} />}>
-          <GlassMenuItem>Georgia in May</GlassMenuItem>
-          <GlassMenuItem>Favourites</GlassMenuItem>
-          <GlassMenuItem>New album…</GlassMenuItem>
-        </GlassToolbarMenu>
-        <GlassToolbarGroup label="Picture">
-          <GlassToolbarButton label="Use as the cover" icon={<HugeiconsIcon icon={FavouriteIcon} />} disabled={many} />
-          <GlassToolbarButton label="Copy" icon={<HugeiconsIcon icon={Copy01Icon} />} disabled={many} />
-          <GlassToolbarButton label="Delete" icon={<HugeiconsIcon icon={Delete02Icon} />} destructive onSelect={() => setChosen([])} />
-        </GlassToolbarGroup>
-      </GlassActionBar>
-    </div>
+      <GlassScrollBar />
+    </>
   )
 }
 ```

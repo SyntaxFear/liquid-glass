@@ -154,6 +154,7 @@ import { BookOpen01Icon, CameraIcon, Compass01Icon, GiftIcon, Tree06Icon, UserGr
 
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand } from '@/components/liquid-glass/glass-navbar'
 import { GlassNavigationMenu, GlassNavigationMenuContent, GlassNavigationMenuItem, GlassNavigationMenuLink, GlassNavigationMenuTrigger } from '@/components/liquid-glass/glass-navigation-menu'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const panels = [
   {
@@ -183,7 +184,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div className="h-[28rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
+      <div className={`h-[28rem] overflow-y-auto ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
         <GlassNavbar skipTo="#garden">
           <GlassNavbarBrand href="#garden">Fern Hill</GlassNavbarBrand>
           <GlassNavigationMenu aria-label="Fern Hill">
@@ -220,6 +221,7 @@ export default function Demo() {
           </ul>
         </div>
       </div>
+      <GlassScrollBar />
     </div>
   )
 }
