@@ -31,8 +31,9 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, POP, SURFACE_INK, TONE, useAsOpen, useValue } from './glass-parts'
-import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
+import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, useAsOpen, useValue } from './glass-parts'
+import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
@@ -83,7 +84,7 @@ export type GlassPopconfirmProps = {
 /** Its words, by the tone of the glass; and nothing of the cell or the line it is written in. */
 const WORDS = `text-start font-normal whitespace-normal ${SURFACE_INK}`
 /** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
-const QUESTION = 'group/glass w-72 max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
+const QUESTION = 'group/glass flex w-72 flex-col max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
 /** A press this soon after it is asked (ms) is the second half of a double click on the button. It answers nothing, though an answer may have come up under it. */
 const TOO_SOON = 400
 
@@ -162,8 +163,9 @@ export function GlassPopconfirm({
   const busy = state === 'busy'
   const inside = (
     // (The light of a press passes over the words of a popover and brightens them. A blue answer would turn cyan, so here only the blur of the way in is left.)
-    <div data-glass-list="" className="flex flex-col gap-3 [filter:var(--glass-soft,)]!">
-      <div className="flex flex-col gap-1 px-2 pt-1.5 wrap-break-word">
+    <div data-glass-list="" className="flex min-h-0 flex-col gap-3 [filter:var(--glass-soft,)]!">
+      {/* (More words than the window has room for scroll, and the answers stay. As wide as the surface, so that the bar lies beside them.) */}
+      <div className={`-mx-2.5 flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-4.5 pt-1.5 wrap-break-word *:shrink-0 ${NO_BARS}`}>
         <PopoverTitle className="text-base leading-[22px] font-semibold tracking-tight text-pretty">{title}</PopoverTitle>
         {state === 'failed' ? (
           <p role="alert" className={`text-sm leading-5 text-pretty ${TONE.red.text}`}>
@@ -173,8 +175,9 @@ export function GlassPopconfirm({
           description && <PopoverDescription className="text-sm leading-5 text-pretty opacity-70">{description}</PopoverDescription>
         )}
       </div>
+      <GlassScrollBar />
       {/* Side by side in one width, or, where one needs more than half, the one that does it above the other. */}
-      <div className="flex flex-wrap-reverse gap-2.5 *:grow *:basis-[calc(50%-5px)]">
+      <div className="flex shrink-0 flex-wrap-reverse gap-2.5 *:grow *:basis-[calc(50%-5px)]">
         {/* (Busy, they keep the focus they have.) */}
         <GlassSoftButton size="lg" aria-disabled={busy || undefined} onClick={(event) => answer(event, false)}>
           {cancelLabel}
@@ -206,7 +209,7 @@ export function GlassPopconfirm({
       {asChild ? (
         <>
           <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
-          <PopoverContent {...content} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} overflow-visible! ${POP}`} />}>
+          <PopoverContent {...content} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
             {inside}
           </PopoverContent>
         </>
@@ -222,7 +225,7 @@ export function GlassPopconfirm({
             {/* One element: the label goes as the glass leaves, and its text comes back letter by letter. */}
             <span className="inline-flex items-center gap-[inherit]">{spellLabel(children)}</span>
           </PopoverTrigger>
-          <PopoverContent {...content} data-glass-popup="" sideOffset={0} className={`${QUESTION} ${WORDS} ${OVER_EDGE}`}>
+          <PopoverContent {...content} data-glass-popup="" sideOffset={0} className={`${QUESTION} ${WORDS} ${OVER_EDGE} ${OVER_ROOM.edge}`}>
             <GlassPopupSurface popup={popup} />
             {inside}
           </PopoverContent>

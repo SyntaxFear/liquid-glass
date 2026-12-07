@@ -125,6 +125,16 @@ export const LIST_SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral
  */
 export const OPENED_ROOM = 'max-h-[max(var(--available-height),min(11rem,50dvh-4rem))]'
 
+/** What UI SDK has open over the page and Escape closes. (Not a dialog: it stands by itself. Not what is on its way out, which has had its Escape.) */
+const ESCAPES = ':is([data-slot$=-content],[data-slot$=-popup])[popover][data-open]:not([data-ending-style],[data-slot$=dialog-content],[data-slot=drawer-content])'
+/**
+ * Whether something is open that Escape is for first: a list, a calendar, a tooltip in a window or a card of yours. UI SDK
+ * hears the key at the document, after your component has. `root` is your component's own element, `at` where the key was
+ * pressed: React hands on the key of a dialog that was opened from in it, too.
+ */
+export const openedOver = (root: Element, at: EventTarget | null = root) =>
+  !root.contains(at as Node) || [...document.querySelectorAll(ESCAPES)].some((el) => !el.contains(root))
+
 /** The bare words of a row in an element of their own, which are cut where the row is as wide as the window lets it be: words that lie in the row itself could not be. */
 export const cutWords = (children: ReactNode) => {
   const parts: ReactNode[] = []
