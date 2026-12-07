@@ -283,7 +283,7 @@ export function GlassAttachment({
             // (It is as large as the tile, and says what went wrong in its place.)
             named(
               <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto ${t.reach}`}>
-                <Glyph name="retry" strokeWidth={2.4} />
+                <Glyph name="retry" />
               </GlassSoftButton>,
             )
           ) : (

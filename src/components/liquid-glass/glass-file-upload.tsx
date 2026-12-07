@@ -542,7 +542,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
   // (Still under the pointer, as a field is: it is a file that moves it.)
   const glass = <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} optics={INPUT_GLASS.optics} swell={false} slack={SLACK} restHeight={SHADE} />
   const line = <Dashes running={over} className={`${s.inset} ${over ? TINT.over : refused ? TINT.refused : TINT.rest}`} />
-  const mark = over ? <Glyph name="plus" strokeWidth={2.2} /> : refused ? <Glyph name="close" /> : null
+  const mark = over ? <Glyph name="plus" /> : refused ? <Glyph name="close" /> : null
 
   if (variant === 'avatar') {
     const file = files.at(0)
@@ -671,7 +671,7 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
         // (Pressed, it goes: the focus is the picture's then.)
         // UI SDK's part is the button.
         <FileInputItemRemove file={file} render={<button type="button" tabIndex={0} />} aria-label={`${busy ? words.cancelLabel : words.removeLabel} ${file.name}`} onClick={() => well.current?.focus()} className={`cursor-pointer before:absolute before:-inset-[11px] hover:text-neutral-900 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${edge} ${PRESS} ${FOCUS}`}>
-          <Glyph name="close" />
+          <Glyph name="close" strokeWidth={2.75} className="size-2.5!" />
         </FileInputItemRemove>
       ) : (
         picture && (
