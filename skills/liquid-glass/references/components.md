@@ -3583,6 +3583,280 @@ The whole has a height here, and the rows scroll in it under the header and besi
 
 Source: https://liquidglass.onemorethink.dev/docs/data-table
 
+# GlassFilters
+
+> Conditions that narrow a list, built one after another into a row that reads as a sentence: “Status is Open and Total is over $50”. Press a part of it to change it.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar03Icon, Coins01Icon, Flag01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { useMemo, useState } from 'react'
+
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+import { GlassEmptyState } from '@/components/liquid-glass/glass-empty-state'
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField, type GlassFilterMatch } from '@/components/liquid-glass/glass-filters'
+
+type Order = { id: string; customer: string; placed: string; status: 'Paid' | 'Due' | 'Late'; total: number }
+
+const customers = ['Ana Beridze', 'Mateo Silva', 'Yuki Tanaka', 'Kwame Mensah', 'Ingrid Dahl', 'Farah Aziz', 'Leilani Kahale', 'Tomasz Nowak', 'Chidi Okafor', 'Lucía Ortega', 'Giorgi Lomidze', 'Mei Chen']
+const orders: Order[] = Array.from({ length: 34 }, (_, i) => ({
+  id: String(4134 - i),
+  customer: customers[(i * 7) % customers.length],
+  placed: new Date(Date.UTC(2026, 11, 22 - Math.floor(i / 2))).toISOString().slice(0, 10),
+  status: (['Paid', 'Paid', 'Due', 'Paid', 'Late'] as const)[(i * 3) % 5],
+  total: 24 + ((i * 137) % 860),
+}))
+
+const TONE = { Paid: 'green', Due: 'orange', Late: 'red' } as const
+const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+const columns: GlassDataTableColumn<Order>[] = [
+  { accessor: 'customer', header: 'Customer', sortable: true, cell: ({ customer }) => <span className="font-medium">{customer}</span> },
+  { accessor: 'placed', header: 'Placed', sortable: true, cell: ({ placed }) => day.format(new Date(placed)) },
+  {
+    accessor: 'status',
+    header: 'Status',
+    sortable: true,
+    cell: ({ status }) => (
+      <GlassChip size="sm" tone={TONE[status]} dot>
+        {status}
+      </GlassChip>
+    ),
+  },
+  { accessor: 'total', header: 'Total', sortable: true, align: 'end', cell: ({ total }) => `$${total}.00` },
+]
+
+const fields: GlassFilterField<Order>[] = [
+  { id: 'customer', label: 'Customer', icon: <HugeiconsIcon icon={UserIcon} /> },
+  {
+    id: 'status',
+    label: 'Status',
+    icon: <HugeiconsIcon icon={Flag01Icon} />,
+    type: 'options',
+    options: [
+      { value: 'Paid', label: 'Paid' },
+      { value: 'Due', label: 'Due' },
+      { value: 'Late', label: 'Late' },
+    ],
+  },
+  { id: 'placed', label: 'Placed', icon: <HugeiconsIcon icon={Calendar03Icon} />, type: 'date' },
+  { id: 'total', label: 'Total', icon: <HugeiconsIcon icon={Coins01Icon} />, type: 'number', format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } },
+]
+
+// Press “is” or “Due, Late” in the chip to change it, or add another condition with + Filter: the rows
+// follow as you write. The “and” between two of them turns to “or”. The rows are filtered here, with
+// `applyFilters`, and handed to a Data Table.
+export default function Demo() {
+  const [filters, setFilters] = useState<GlassFilter[]>([{ field: 'status', operator: 'is', value: ['Due', 'Late'] }])
+  const [match, setMatch] = useState<GlassFilterMatch>('all')
+  const shown = useMemo(() => applyFilters(orders, filters, fields, match), [filters, match])
+  return (
+    <div className="flex min-h-[29rem] w-full max-w-2xl flex-col gap-4">
+      <GlassFilters fields={fields} value={filters} onValueChange={setFilters} match={match} onMatchChange={setMatch} results={shown.length} total={orders.length} />
+      <GlassDataTable aria-label="Orders" columns={columns} data={shown} pageSize={7} defaultSort={[{ id: 'placed', desc: true }]} empty={<GlassEmptyState size="sm" title="No order is like that" />} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A list with many fields, where nobody knows beforehand which of them will be asked for.
+- Conditions that belong together and can be kept: a view, a link to a list as it is now.
+
+**Not for**
+
+- Two or three fixed choices: use Chip, pressed or not.
+- A word to look for in every column: the filter field of Data Table is enough.
+- A whole form of settings that are always there: use Field in a Sheet.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/filters.json
+```
+
+> What opens (its place, its focus, Escape and the ARIA) and the number field come from UI SDK's Popover, Menu and Number Input, so Filters needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+
+const fields: GlassFilterField<Order>[] = [
+  { id: 'customer', label: 'Customer' },
+  { id: 'status', label: 'Status', type: 'options', options: [{ value: 'paid', label: 'Paid' }, { value: 'due', label: 'Due' }] },
+  { id: 'total', label: 'Total', type: 'number', format: { style: 'currency', currency: 'USD' } },
+  { id: 'placed', label: 'Placed', type: 'date' },
+]
+
+const [filters, setFilters] = useState<GlassFilter[]>([])
+const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filters])
+
+<GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} total={orders.length} />
+<GlassDataTable columns={columns} data={shown} aria-label="Orders" />
+```
+
+Choose a field and its chip comes at once, with the pane open on it. What you write counts from the first letter, so the rows follow while the pane is still there. A condition that has no value yet is not told to you, and one that is left without a value goes again. Enter, Escape or a press outside shuts the pane.
+
+In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.
+
+## Examples
+
+### Views
+
+```tsx
+import { useState } from 'react'
+
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+
+type Task = { name: string; owner: string; hours: number; done: boolean }
+
+const tasks: Task[] = [
+  { name: 'Book the ferry to Naxos', owner: 'Mateo', hours: 1, done: true },
+  { name: 'Compare the four hostels', owner: 'Amara', hours: 3, done: false },
+  { name: 'Renew two passports', owner: 'Yuki', hours: 6, done: false },
+  { name: 'Ask Lena about the boat', owner: 'Amara', hours: 1, done: false },
+  { name: 'Pack the first aid kit', owner: 'Mateo', hours: 2, done: false },
+]
+
+const fields: GlassFilterField<Task>[] = [
+  { id: 'name', label: 'Task' },
+  { id: 'owner', label: 'Owner', type: 'options', options: ['Amara', 'Mateo', 'Yuki'].map((name) => ({ value: name, label: name })) },
+  { id: 'hours', label: 'Hours', type: 'number', format: { style: 'unit', unit: 'hour' } },
+  { id: 'done', label: 'Done', type: 'boolean' },
+]
+
+const views = {
+  all: [],
+  open: [{ field: 'done', operator: 'is', value: false }],
+  amara: [
+    { field: 'owner', operator: 'is', value: ['Amara'] },
+    { field: 'hours', operator: 'under', value: 3 },
+  ],
+} satisfies Record<string, GlassFilter[]>
+const names = Object.keys(views) as (keyof typeof views)[]
+
+// A view is a list of conditions, kept as plain data: press one and its chips come. Change a chip, and
+// no view is chosen any more, until the conditions are those of one again.
+export default function Demo() {
+  const [filters, setFilters] = useState<GlassFilter[]>(views.open)
+  const shown = applyFilters(tasks, filters, fields)
+  const view = names.find((name) => JSON.stringify(views[name]) === JSON.stringify(filters)) ?? null
+  return (
+    <div className="flex min-h-[26rem] w-full max-w-lg flex-col items-start gap-4">
+      <GlassTabs
+        aria-label="View"
+        value={view}
+        onValueChange={(name) => setFilters(views[name])}
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'open', label: 'Open' },
+          { value: 'amara', label: 'Amara, short' },
+        ]}
+      />
+      <GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} />
+      <ul className="w-full divide-y divide-black/10 text-[15px] text-neutral-900 dark:divide-white/15 dark:text-white">
+        {shown.map(({ name, owner, hours, done }) => (
+          <li key={name} className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <span className={done ? 'line-through opacity-70' : ''}>{name}</span>
+            <span className="shrink-0 text-sm text-neutral-600 tabular-nums dark:text-neutral-400">
+              {owner}, {hours} h
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+The value is plain data, so a view is only a list of conditions, and one can be kept as JSON or in the address of the page. New objects on every render are fine: a chip is known again by what it says.
+
+### What a field can say
+
+```tsx
+import { useState } from 'react'
+
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+
+type Guest = { name: string; from: string; arrives: string; nights: number }
+
+const guests: Guest[] = [
+  { name: 'Ana Beridze', from: 'Tbilisi', arrives: '2026-12-27', nights: 3 },
+  { name: 'Kofi Mensah', from: 'Accra', arrives: '2026-12-28', nights: 7 },
+  { name: 'Priya Nair', from: 'Kochi', arrives: '2026-12-30', nights: 2 },
+  { name: 'Omar Haddad', from: 'Amman', arrives: '2027-01-02', nights: 5 },
+]
+const cities = ['Accra', 'Amman', 'Bogotá', 'Kochi', 'Lagos', 'Lisbon', 'Osaka', 'Porto', 'Tbilisi', 'Zürich']
+
+const fields: GlassFilterField<Guest>[] = [
+  // Options with pictures.
+  { id: 'name', label: 'Guest', type: 'options', options: guests.map(({ name }) => ({ value: name, label: name, icon: <GlassAvatar size="xs" name={name} aria-hidden /> })) },
+  // More than eight: there is a search field over them.
+  { id: 'from', label: 'From', type: 'options', operators: ['is', 'is-not'], options: cities.map((city) => ({ value: city, label: city })) },
+  // A value that no field of the row has.
+  { id: 'leaves', label: 'Leaves', type: 'date', operators: ['before', 'after', 'between'], accessor: ({ arrives, nights }) => new Date(Date.parse(arrives) + nights * 864e5) },
+  // One way to compare: it is a word in the chip, and there is no menu for it.
+  { id: 'nights', label: 'Stays', type: 'number', operators: ['over'], format: { style: 'unit', unit: 'day', unitDisplay: 'long' } },
+]
+
+// Each field says how it is compared. Press + Filter and take “From”: past eight options there is a
+// search field. “Leaves” is counted from two fields of the row. Under it is what you are given: keep
+// it, put it in the address of the page, or send it to your server.
+export default function Demo() {
+  const [filters, setFilters] = useState<GlassFilter[]>([{ field: 'leaves', operator: 'after', value: '2026-12-31' }])
+  const shown = applyFilters(guests, filters, fields)
+  return (
+    <div className="flex min-h-[28rem] w-full max-w-lg flex-col gap-4 text-neutral-900 dark:text-white">
+      <GlassFilters fields={fields} value={filters} onValueChange={setFilters} results={shown.length} total={guests.length} />
+      <p className="text-[15px] leading-6">{shown.map(({ name }) => name).join(', ') || 'Nobody'}</p>
+      <pre className="overflow-x-auto text-xs leading-5 text-neutral-600 dark:text-neutral-400">{filters.map((filter) => JSON.stringify(filter)).join('\n')}</pre>
+    </div>
+  )
+}
+```
+
+`operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.
+
+On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fields` | `GlassFilterField<Row>[]` | — | What can be looked at (below). |
+| `value / defaultValue / onValueChange` | `{ field, operator, value }[]` | `[]` | The conditions. You are told of those that are whole, on every change. |
+| `match / defaultMatch / onMatchChange` | `'all' \| 'any'` | `'all'` | Whether a row must pass every condition or one of them. |
+| `results` | `number` | — | How many rows are left. It stands at the end of the row and is read out as it changes. |
+| `total` | `number` | — | Out of how many. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 28, 32 or 40 px tall: the button, the chips and the words. |
+| `disabled` | `boolean` | `false` | Nothing in it can be pressed. |
+| `labels` | `Partial<GlassFiltersLabels>` | — | Its own words in your language: `add`, `filters`, `clear`, `remove`, `and`, `or`, `all`, `any`, `yes`, `no`, `value`, `from`, `to`, `search`, `none`, `results`, and `operators`, one for each. |
+| `locale` | `string` | — | The language numbers and dates are written in. By default the page's. |
+| `className` | `string` | — | On the whole: its width, that of its place by default. |
+| `field id` | `string` | — | What a condition calls it, and the name of the row's own field it looks at. |
+| `field label` | `string` | — | Its name, in the menu and in the chip. |
+| `field type` | `'text' \| 'number' \| 'options' \| 'date' \| 'boolean'` | `'text'` | What the pane holds, and the ways to compare. |
+| `field icon` | `ReactNode` | — | Before the name. |
+| `field accessor` | `(row) => unknown` | — | What `applyFilters` compares, where it is not the row's field of that name. A list passes when one of its values does. |
+| `field operators` | `GlassFilterOperator[]` | — | The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type. |
+| `field options` | `GlassListboxOption[]` | — | With `options`: what can be chosen, one or several. |
+| `field format / step` | `Intl.NumberFormatOptions / number` | `— / 1` | With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices. |
+| `field min / max` | `string` | — | With `date`: the first and the last day that can be chosen. |
+| `applyFilters` | `(rows, value, fields, match?) => rows` | — | The rows that pass, in their order. Capitals and accents make no difference; with no condition you get the same array back. |
+
+## Accessibility
+
+- The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.
+- Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.
+- The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; one that is given up gives it to + Filter.
+- A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.
+- With reduced motion nothing travels: panes are there and gone at once. Without WebGL2 they are plain and frosted.
+
+Source: https://liquidglass.onemorethink.dev/docs/filters
+
 # GlassChart
 
 > Numbers as a picture: lines, areas, bars, a ring, and a line the size of a word. Point at one, and a clear lens rides along it to the nearest point and shows what it says.
@@ -11135,6 +11409,215 @@ With `GlassInputGroupTextarea` in place of the input, what comes after it stands
 
 Source: https://liquidglass.onemorethink.dev/docs/input-group
 
+# GlassEditableText
+
+> Text on the page that becomes a field where it stands: the name of a board, a heading, a note. Press it, and Input's glass comes in round the very same letters.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press the title: the glass comes in round the letters, and none of them moves. Write, and Enter saves it,
+// Escape puts back what there was. The line under it is one of its own, and may be empty.
+// Behind them, only the Press demo's fine grid on the page's own colour: plain DOM, every cell draws its own
+// top and left line, fainter towards the edge.
+export default function Demo() {
+  const [name, setName] = useState('Weekend in Lisbon')
+  return (
+    <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="flex w-80 max-w-full flex-col gap-3">
+        <GlassEditableText as="h2" label="Trip name" required value={name} onSave={setName} className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white" />
+        <GlassEditableText as="p" label="Description" placeholder="Add a description" defaultValue="Four days, two trams, one long lunch." className="text-[15px] leading-6 text-neutral-600 dark:text-neutral-400" />
+      </div>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A name that is read all day and changed now and then: of a list, a file, a trip.
+- A line or a note that should not look like a form.
+
+**Not for**
+
+- Something a form asks for: use Input or Textarea, in a Field.
+- Text with headings, lists and links: use Rich Text Editor.
+- A choice from a list: use Select.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/editable-text.json
+```
+
+> The glass and the message are Input's, which is built on UI SDK, so Editable Text needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+
+<GlassEditableText
+  as="h1"
+  label="Board name"
+  required
+  className="text-3xl font-semibold tracking-tight"
+  value={board.name}
+  onSave={(name) => renameBoard(board.id, name)}
+/>
+```
+
+The font, the size and the colour are your classes, on the element you name with `as`; the component brings no look of its own to the text. The field lies over it in the same font and on the same lines, and the caret is where you pressed. Enter saves, Escape puts back what there was, and going somewhere else saves too, unless `submitOnBlur` is false.
+
+It keeps 28 px at its end for the pencil, so nothing moves when that comes; centred text has the same room on both sides. On a touch screen the pencil is always there. Give text that will be written on an iPhone 16 px or more: Safari zooms the page in on a smaller field.
+
+## Examples
+
+### A server that may refuse
+
+```tsx
+import { useState } from 'react'
+
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+
+const start = [
+  { id: 1, name: 'Tickets', count: 4 },
+  { id: 2, name: 'Places to stay', count: 7 },
+  { id: 3, name: 'Packing', count: 12 },
+]
+
+/** What your server would do: it takes a moment, and refuses a name that is there already. */
+const rename = (names: string[], next: string) =>
+  new Promise<void>((done, refuse) => setTimeout(() => (names.includes(next) ? refuse(new Error(`There is a “${next}” already`)) : done()), 1200))
+
+// Rename a list: the new name is there at once, and a spinner turns until the server has it. Now call one
+// “Packing”: it is refused, the old name comes back with a shake, and the message says why. Press it again
+// and what you wrote is still in the field.
+export default function Demo() {
+  const [lists, setLists] = useState(start)
+  return (
+    <ul className="flex w-full max-w-xs flex-col gap-5 text-neutral-900 dark:text-white">
+      {lists.map(({ id, name, count }) => (
+        <li key={id} className="flex items-baseline justify-between gap-4">
+          <GlassEditableText
+            label="List name"
+            required
+            className="min-w-0 text-lg leading-7 font-medium"
+            value={name}
+            onSave={async (next) => {
+              await rename(lists.filter((list) => list.id !== id).map((list) => list.name), next)
+              setLists((was) => was.map((list) => (list.id === id ? { ...list, name: next } : list)))
+            }}
+            errorLabel={(error) => (error as Error).message}
+          />
+          <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-400">{count}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+Return a Promise from `onSave` and the new text shows at once, with a spinner in the pencil's place until it settles. If it fails, the old text comes back with Input's shake, and its message says why (`errorLabel`). What was written is not lost: it is in the field when the text is pressed again. Have your own `value` changed by the time the Promise is done.
+
+### From a menu, and with lines
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, Edit02Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
+
+// `editing` opens it from somewhere else: take Rename in the menu, and the whole name is marked, ready
+// for another. The note under it has lines: Enter is a new one, ⌘ or Ctrl with Enter saves.
+export default function Demo() {
+  const [name, setName] = useState('Ferry to Naxos')
+  const [renaming, setRenaming] = useState(false)
+  return (
+    <div className="flex min-h-[20rem] w-full max-w-sm flex-col gap-3 text-neutral-900 dark:text-white">
+      <div className="flex items-center justify-between gap-4">
+        <GlassEditableText as="h3" label="Name" required className="min-w-0 text-2xl leading-8 font-semibold tracking-tight" value={name} onSave={setName} editing={renaming} onEditingChange={setRenaming} />
+        <GlassMenu>
+          <GlassMenuTrigger aria-label={`More about ${name}`} className="h-10! w-10 px-0!">
+            <HugeiconsIcon icon={MoreHorizontalIcon} />
+          </GlassMenuTrigger>
+          <GlassMenuContent align="end">
+            <GlassMenuItem onSelect={() => setRenaming(true)}>
+              <HugeiconsIcon icon={Edit02Icon} />
+              Rename
+            </GlassMenuItem>
+            <GlassMenuItem destructive>
+              <HugeiconsIcon icon={Delete02Icon} />
+              Delete
+            </GlassMenuItem>
+          </GlassMenuContent>
+        </GlassMenu>
+      </div>
+      <GlassEditableText
+        as="p"
+        multiline
+        label="Note"
+        placeholder="Add a note"
+        className="text-[15px] leading-6 text-neutral-600 dark:text-neutral-400"
+        defaultValue={'Leaves at 07:25 from gate E7.\nMateo has the tickets, Yuki the biscuits.'}
+      />
+    </div>
+  )
+}
+```
+
+`editing` opens it from somewhere else, and the whole text is marked then, ready for another. With `multiline` Enter is a new line, and ⌘ or Ctrl with Enter saves; the glass takes the height of the text as it is written.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / defaultValue / onValueChange` | `string` | `''` | The text. `onValueChange` runs once it is saved. |
+| `onSave` | `(value: string) => unknown` | — | Saves the new text; not called when nothing has changed. A Promise shows a spinner until it settles, and one that fails brings the old text back. |
+| `as` | `'h1' … 'h6' \| 'p' \| 'div' \| 'span'` | `'span'` | The element the text is. |
+| `multiline` | `boolean` | `false` | Room for more than one line. |
+| `submitOnBlur` | `boolean` | `true` | Whether going somewhere else saves. `false` puts the old text back. |
+| `required` | `boolean` | `false` | An empty text is not taken: the field shakes and stays. |
+| `maxLength` | `number` | — | The most letters it takes. |
+| `placeholder` | `string` | `'Add text'` | Stands there quietly while there is no text. |
+| `editing / defaultEditing / onEditingChange` | `boolean` | `false` | Whether it is being written. |
+| `disabled` | `boolean` | `false` | It is text and nothing more: no pencil, and a press does nothing. |
+| `label` | `string` | `'Text'` | What the text is, for a screen reader in the field: `Board name`. |
+| `editLabel` | `string` | `'Edit'` | The pencil's name, read out before the text. |
+| `savingLabel` | `string` | `'Saving'` | What a screen reader says while it is being saved. |
+| `errorLabel` | `string \| (error) => string` | `'Could not save'` | The message when saving fails, or a function that makes one from what `onSave` threw. |
+| `className` | `string` | — | On the element: its font, its size, its colour, its width. |
+| `…` | `HTML` | — | Every other native prop goes to the element. |
+
+## Accessibility
+
+- A heading stays a heading: its text is plain text that can be marked and copied, and beside it stands a button, “Edit Weekend in Lisbon”.
+- Tab reaches the pencil, Enter, Space or F2 opens the field with the text marked, and after Enter or Escape the focus is on the pencil again.
+- In a dialog Escape leaves the field and not the dialog.
+- While it is saved the element is `aria-busy`, and a message about a failure is read out at once.
+- With reduced motion the glass fades in where it stands and nothing shakes. Without WebGL2 it is a plain frosted field.
+
+Source: https://liquidglass.onemorethink.dev/docs/editable-text
+
 # GlassNumberInput
 
 > A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.
@@ -12750,6 +13233,186 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 - With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.
 
 Source: https://liquidglass.onemorethink.dev/docs/file-upload
+
+# GlassSignaturePad
+
+> A name written by hand, on a sheet of frosted glass with a line to sign on. The ink is thick where the hand is slow and thin where it is quick.
+
+```tsx
+import { GlassSignaturePad } from '@/components/liquid-glass/glass-signature-pad'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Sign on the line: slow, the ink is thick, and quick, it is thin. Undo runs the last stroke backwards, and
+// Clear all of them. Or press “Type instead” and write your name.
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM, every cell draws its own
+// top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[20rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassSignaturePad aria-label="Your signature" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A signature that goes with something: a contract, a delivery, a consent.
+- Showing one that was given before, at any size (`readOnly`).
+
+**Not for**
+
+- Agreeing, where no signature is needed: use Checkbox, or Slide to Confirm.
+- A name for its own sake: use Input.
+- A picture of a paper that is signed already: use File Upload.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/signature-pad.json
+```
+
+> The Field around it (its label, its errors, whether it is off) is UI SDK's, so Signature Pad needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is its own: no drawing library is used.
+
+## Usage
+
+```tsx
+import { GlassSignaturePad, signatureToPng, type GlassSignature } from '@/components/liquid-glass/glass-signature-pad'
+
+// In a form: a PNG in a data URL, under this name.
+<GlassSignaturePad name="signature" required />
+
+// Or yours to keep, and to make into a picture when you need one.
+const [signature, setSignature] = useState<GlassSignature | null>(null)
+
+<GlassSignaturePad value={signature} onValueChange={setSignature} className="h-52 w-full" />
+<button onClick={() => send(signatureToPng(signature))}>Send</button>
+```
+
+Sign with a finger, a pen or a mouse. The width of the line follows the speed of the hand, and the pressure of a pen that knows it; between its points it is drawn as curves, so it has no corners. ⌘ or Ctrl with Z does what Undo does. “Type instead” is for whoever cannot draw or has only a keyboard: the name is written in a script the system has, and what was drawn is there again on the way back.
+
+## Examples
+
+### In a form
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInputError } from '@/components/liquid-glass/glass-input'
+import { GlassSignaturePad } from '@/components/liquid-glass/glass-signature-pad'
+
+// A receipt for a parcel. Send it unsigned: the field shakes and says what is missing. Sign, and send it again:
+// what the form gets under `signature` is the picture you see then, black, cut to the ink and twice its size.
+export default function Demo() {
+  const [picture, setPicture] = useState<string | null>(null)
+  return (
+    <form
+      className="flex min-h-[24rem] w-96 max-w-full flex-col gap-4 text-neutral-900 dark:text-white"
+      onReset={() => setPicture(null)}
+      onSubmit={(event) => {
+        event.preventDefault()
+        setPicture(String(new FormData(event.currentTarget).get('signature')))
+      }}
+    >
+      <GlassField name="signature">
+        <GlassFieldLabel>Received by</GlassFieldLabel>
+        <GlassSignaturePad required className="w-full" />
+        <GlassInputError match="valueMissing">Sign on the line first.</GlassInputError>
+      </GlassField>
+      <div className="mt-6 flex h-12 items-center justify-between gap-4">
+        {picture ? <img src={picture} alt="The signature that was sent" className="h-12 min-w-0 object-contain dark:invert" /> : <span className="text-sm text-neutral-600 dark:text-neutral-400">Parcel 4134, one box</span>}
+        <div className="flex gap-2">
+          {picture && <GlassButton type="reset">Again</GlassButton>}
+          <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+            Send
+          </GlassButton>
+        </div>
+      </div>
+    </form>
+  )
+}
+```
+
+In a Field it has a label and errors, as every field has, and the form gets it under the Field's name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.
+
+### Kept, and shown again
+
+```tsx
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassSignaturePad, signatureToPng, signatureToSvg, type GlassSignature } from '@/components/liquid-glass/glass-signature-pad'
+
+/** Hands the browser a file to save. */
+const save = (name: string, address: string) => Object.assign(document.createElement('a'), { download: name, href: address }).click()
+
+// What you get is data, not a picture: sign on the large pad and the small one shows the same signature, on its
+// own line. Undo there follows too. PNG and SVG are made from it when you ask, black, and cut to the ink.
+export default function Demo() {
+  const [signature, setSignature] = useState<GlassSignature | null>({ text: 'Lucía Ortega' })
+  return (
+    <div className="flex w-full max-w-2xl flex-col items-center gap-6">
+      <GlassSignaturePad aria-label="Signature of the tenant" value={signature} onValueChange={setSignature} className="h-52 w-[28rem] max-w-full" />
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-4">
+        <GlassSignaturePad readOnly aria-label="The same, on the contract" value={signature} className="h-32 w-56" />
+        <div className="flex gap-2">
+          <GlassButton disabled={!signature} onClick={() => save('signature.png', signatureToPng(signature, { scale: 3 }))}>
+            PNG
+          </GlassButton>
+          <GlassButton disabled={!signature} onClick={() => save('signature.svg', `data:image/svg+xml,${encodeURIComponent(signatureToSvg(signature))}`)}>
+            SVG
+          </GlassButton>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / defaultValue / onValueChange` | `GlassSignature \| null` | `null` | The signature: `{ width, height, strokes }`, or `{ text }` for a typed name. You are told after each stroke, letter, Undo and Clear. |
+| `name` | `string` | — | The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it. |
+| `form` | `string` | — | The id of a form elsewhere on the page. |
+| `required` | `boolean` | `false` | The form is not sent without it. |
+| `disabled` | `boolean` | `false` | Nothing can be done with it, and it is not sent. |
+| `readOnly` | `boolean` | `false` | It is shown and not changed: no buttons, and no × on the line. |
+| `typing` | `boolean` | `true` | Whether a name can be typed in place of drawing. Without it, whoever cannot draw needs another way to sign. |
+| `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the sheet is. |
+| `labels` | `Partial<GlassSignaturePadLabels>` | — | Its own words in your language: `pad`, `hint`, `signed`, `unsigned`, `undo`, `clear`, `type`, `draw`, `name`. |
+| `className` | `string` | — | On the sheet: its width (24rem by default), its height (`h-*`, 12rem), its corners (`rounded-*`). |
+| `signatureToPng` | `(signature, { scale, color, background }?) => string` | `2, #000000, —` | A PNG in a data URL, cut to the ink; an empty text without one. In the browser only. |
+| `signatureToSvg` | `(signature, { color }?) => string` | `#000000` | The same as an SVG. In the browser only. |
+
+## Accessibility
+
+- Nobody has to draw: “Type instead” comes first with Tab and leads to a text field, and either way the form gets a picture.
+- The pad is a group with the name of its Field or your `aria-label`, and says whether it is signed.
+- Undo and Clear are there only while there is something to take away; when they go, the focus stays on the pad.
+- A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.
+- With reduced motion, and without WebGL2, strokes are gone at once; without WebGL2 the sheet is a plain frosted one.
+
+Source: https://liquidglass.onemorethink.dev/docs/signature-pad
 
 # GlassImageCropper
 
