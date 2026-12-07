@@ -153,7 +153,7 @@ export function GlassCombobox<V extends string = string>({
         surface={surface}
         last={
           allowCustom && (
-            <ComboboxCreate onCreate={(text) => list.controller.setValue(text as V)} style={placed(7)} className={LIST_ROW}>
+            <ComboboxCreate onCreate={list.create} style={placed(7)} className={LIST_ROW}>
               {(state) => (
                 <>
                   <Glyph name="plus" />
