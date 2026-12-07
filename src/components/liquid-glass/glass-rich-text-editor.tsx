@@ -72,6 +72,7 @@ import { DEFAULT_SURFACE, SURFACE_CARD, useGlassSurface, type GlassSurface } fro
 import { TEXTAREA_SIZES } from './glass-textarea'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, createTooltipController } from './glass-tooltip'
 import { PROSE, ProseStyles } from './glass-typography'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type { GlassEditorTool } from './glass-editor'
 
@@ -723,7 +724,7 @@ export function GlassRichTextEditor({
       data-placeholder={placeholder}
       data-empty={empty ? '' : undefined}
       style={{ minHeight: `calc(${rows}lh + 2 * var(--room))`, maxHeight: maxRows ? `calc(${Math.max(rows, maxRows)}lh + 2 * var(--room))` : undefined, ...style }}
-      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto overscroll-contain' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
+      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${NO_BARS} ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto overscroll-contain' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
     />
   )
   const under = counts && <Count id={`${madeId}-count`} most={maxLength} className={glass ? `pb-2.5 ${s.inset} ${QUIET_ON_GLASS}` : `pt-1 ${QUIET}`} />
@@ -767,6 +768,7 @@ export function GlassRichTextEditor({
             <div className="h-full overflow-clip rounded-[inherit]">
               <div ref={inside}>
                 {field}
+                <GlassScrollBar />
                 {under}
               </div>
             </div>
@@ -775,6 +777,7 @@ export function GlassRichTextEditor({
         ) : (
           <div ref={host} className={`relative has-[textarea:disabled]:opacity-40 ${INK}`}>
             {field}
+            <GlassScrollBar />
             {under}
             {posted}
           </div>

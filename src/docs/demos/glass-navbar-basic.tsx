@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Compass01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const sections = [
   { name: 'Trips', line: 'Four ways to spend a week in May.', cards: [['Svaneti', '6 days on foot', '#0f766e'], ['Lofoten', '8 days by boat', '#0a5fd6'], ['Oaxaca', '5 days, all food', '#b45309'], ['Shikoku', '9 days by bicycle', '#be123c'], ['Puglia', '7 days by the sea', '#7e22ce'], ['Azores', '10 days, two islands', '#15803d']] },
@@ -19,7 +20,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div className="h-[26rem] overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
+      <div className={`h-[26rem] overflow-y-auto ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
         <GlassNavbar skipTo="#wayfare">
           <GlassNavbarBrand href="#wayfare">
             <HugeiconsIcon icon={Compass01Icon} strokeWidth={2} />
@@ -49,6 +50,7 @@ export default function Demo() {
           </ul>
         </div>
       </div>
+      <GlassScrollBar />
     </div>
   )
 }
