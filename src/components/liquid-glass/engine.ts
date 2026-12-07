@@ -4023,12 +4023,34 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  let turned = -Infinity
+  const themeTurned = () => {
+    turned = performance.now()
+    invalidateAll()
+  }
+  new MutationObserver(themeTurned).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
+  new MutationObserver(themeTurned).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeTurned)
+  // A page whose colours fade into the other theme only has them once they have: what the glass read
+  // as the theme turned were the old ones, and nothing would ask it again. Only glass with the faded
+  // thing under it or beside it looks again: the page itself, as a rule, and not a chip further down.
+  document.addEventListener('transitionend', (e) => {
+    const beside = MIRROR.reachMax
+    const faded = e.target
+    if (!/color$|^(fill|stroke)$/.test(e.propertyName) || performance.now() - turned > 2000 || !(faded instanceof Element)) return
+    const at = faded.getBoundingClientRect()
+    for (const v of views) {
+      const host = hostOf(v)
+      // (What a glass holds is not in its own picture.)
+      if (!host || v.dirty || host.contains(faded)) continue
+      const box = host.getBoundingClientRect()
+      if (box.right + beside > at.left && box.left - beside < at.right && box.bottom + beside > at.top && box.top - beside < at.bottom) v.dirty = true
+    }
+    wake()
+  })
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
   glCanvas.addEventListener('webglcontextlost', () => {
