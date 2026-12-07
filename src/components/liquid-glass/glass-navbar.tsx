@@ -233,7 +233,8 @@ function Body({ small, variant, surface, children }: { small: boolean; variant: 
       surface={surface}
       tintAmount={amount}
       slack={SLACK}
-      className={`${SIZE} ${ENDS} ${LOOK[variant]}`}
+      // (Its frost before the glass draws, and where it never does: a popup's 16 px. A card's 3 are too few for text that goes by under words.)
+      className={`${SIZE} ${ENDS} ${LOOK[variant]} [--glass-card-blur:16px]!`}
     >
       <GlassLens value={current} orientation="horizontal" options="[data-glass-navbar-link]" surface="hybrid" />
       <div ref={row} data-folded={folded ? '' : undefined} className={`${COLUMNS} ${variant === 'bar' ? 'mx-auto max-w-5xl px-6' : ''}`}>
@@ -266,7 +267,8 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
   const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} ${has('w') ? '' : 'w-full'}`
   // (On a phone 8 px from the edges, as the sheet is that its links are in.)
   const pill = `pointer-events-none mx-auto px-2 *:pointer-events-auto md:px-3 ${over || has('mt|m') ? '' : 'mt-[max(0.5rem,env(safe-area-inset-top))] md:mt-3'} ${has('top') ? '' : 'top-[max(0.5rem,env(safe-area-inset-top))] md:top-3'} ${has('max-w') ? '' : 'max-w-[66rem]'}`
-  const bar = `${has('top') ? '' : 'top-0'} [clip-path:inset(0_0_-6rem)]`
+  // (Cut at its top only once the glass draws: under a clip-path a CSS frost has no page behind it to blur.)
+  const bar = `${has('top') ? '' : 'top-0'} has-[[data-glass-ready]]:[clip-path:inset(0_0_-6rem)]`
   return (
     <header
       ref={root}
