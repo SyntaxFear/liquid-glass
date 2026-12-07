@@ -313,7 +313,11 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
           aria-label={key === OTHER ? labels.other : undefined}
           aria-describedby={option?.description ? `${control}-about` : undefined}
           aria-keyshortcuts={place < 9 ? String(place + 1) : undefined}
-          onKeyDown={() => (byHand.current = false)}
+          onKeyDown={(event) => {
+            byHand.current = false
+            // (Reached with the arrow keys, "Other" is written in at once: the field has the focus before the letter lands. A number is still the choice of that number.)
+            if (key === OTHER && !event.ctrlKey && !event.metaKey && !event.altKey && /^([^\s\d]|Dead)$/u.test(event.key)) own.current?.focus()
+          }}
           onClick={() => {
             if (key !== OTHER) return byHand.current && !several ? onPress() : undefined
             // (With several, a press on what is chosen takes it away.)
