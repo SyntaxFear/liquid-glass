@@ -37,13 +37,14 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, toast as pageToaster, type ToastData, type ToastItem, type ToastRegionProps } from '@ui-sdk/react/toast'
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getGlassEngine } from './engine'
 import { GlassButton } from './glass-button'
 import { GATHER, canGather, gatherPage } from './glass-gather'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, type GlassOptics } from './glass-layer'
+import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createToaster, toast } from '@ui-sdk/react/toast'
 export type { ToastData as GlassToastData } from '@ui-sdk/react/toast'
@@ -427,6 +428,10 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         onPointerDown={(event: ReactPointerEvent<HTMLElement>) => (down.current = { x: event.clientX, y: event.clientY })}
         onClick={press}
         onFocus={focus}
+        // A press on one of its buttons leaves the focus where it is: a popover that is open under the toast would take it for a press beside it, and shut.
+        onMouseDown={(event: MouseEvent<HTMLElement>) => {
+          if ((event.target as Element).closest('button,a') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
+        }}
         // (`contain: layout`: what reaches past the region, a toast as it lands a little larger than its size or one swiped off to the side, is paint and no part of the page's width. iOS would otherwise let the page be dragged sideways for as long as it does.)
         // (`interpolate-size: numeric-only`: UI SDK measures a toast by setting its height to `auto` for a moment and reading it. On a page that sets `interpolate-size: allow-keywords`, the toast's height transition would run towards `auto` from the height it has, and what is read is where it starts: a toast behind the newest, which is as tall as the newest in a pile, was measured as tall as the newest, and stood cut to that height in the open list.)
         className={`group/toaster m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
@@ -435,7 +440,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         {children ??
           ((item) => (
             <GlassToast>
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
                 <GlassToastTitle />
                 <GlassToastDescription />
               </div>
@@ -699,7 +704,7 @@ function ToastContent({ icon, children }: { icon: ReactNode; children: ReactNode
       {icon === undefined ? <TypeIcon /> : icon}
       {children ?? (
         <>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
             <GlassToastTitle />
             <GlassToastDescription />
           </div>
@@ -715,9 +720,16 @@ export function GlassToastTitle({ className = '', ...rest }: { className?: strin
   return <ToastTitle className={`leading-snug font-semibold ${className}`} {...rest} />
 }
 
-/** More detail under the title (a `div`); the toast's `description` when it has no children. */
-export function GlassToastDescription({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastDescription>, 'className' | 'render'>) {
-  return <ToastDescription className={`leading-snug opacity-70 ${className}`} {...rest} />
+/** More detail under the title (a `div`); the toast's `description` when it has no children. With more words than the window is tall, it scrolls. */
+export function GlassToastDescription({ className = '', ref, ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastDescription>, 'className' | 'render'>) {
+  const words = useCut(ref as Ref<HTMLElement>)
+  return (
+    <>
+      {/* (A finger scrolls it up and down, and takes the toast off sideways.) */}
+      <ToastDescription ref={words.ref} className={`max-h-[calc(100dvh-7.5rem)] leading-snug opacity-70 ${words.cut ? `-me-3 touch-pan-y overflow-y-auto overscroll-contain pe-3 ${NO_BARS}` : ''} ${className}`} {...rest} />
+      {words.cut && <GlassScrollBar />}
+    </>
+  )
 }
 
 /**
