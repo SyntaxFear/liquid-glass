@@ -209,7 +209,10 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     const box = rules().inline ? (host.offsetParent as HTMLElement | null) : null
     const seen = box ? null : window.visualViewport
     const zoomed = seen && Math.abs(seen.scale - 1) > 0.01
-    const [w, h] = box ? [box.clientWidth, box.clientHeight] : [document.documentElement.clientWidth, seen && !zoomed ? seen.height : window.innerHeight]
+    const page = document.documentElement
+    // (Under a dialog a scroll bar's room is no longer kept free, and UI SDK notes how wide it was: the window stays where it is.)
+    const bar = page.hasAttribute('data-glass-gutter') ? parseFloat(page.style.getPropertyValue('--scrollbar-width')) || 0 : 0
+    const [w, h] = box ? [box.clientWidth, box.clientHeight] : [page.clientWidth - bar, seen && !zoomed ? seen.height : window.innerHeight]
     if (!w || !h) return
     docked = w < DOCK.narrow
     const edge = docked ? EDGE.tight : EDGE.wide

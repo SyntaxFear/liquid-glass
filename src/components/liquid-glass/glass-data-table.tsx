@@ -677,6 +677,9 @@ export function GlassDataTable<Row>({
                   start={<Glyph name="search" />}
                   placeholder={labels.filter}
                   aria-label={labels.filter}
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
                   clearLabel={labels.clearFilter}
                   className="w-full max-w-72 @max-[520px]/data:max-w-none"
                 />

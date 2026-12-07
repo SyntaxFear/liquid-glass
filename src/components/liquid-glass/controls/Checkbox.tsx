@@ -10,6 +10,7 @@ import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens, type GlassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
+import { FILLED } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
 export type CheckboxProps = {
@@ -118,7 +119,7 @@ export function useGlassCap({
       {failed && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 border ${on ? 'border-transparent' : 'border-black/45 dark:border-white/45'}`}
+          className={`pointer-events-none absolute inset-0 border ${on ? `border-transparent ${FILLED}` : 'border-black/45 dark:border-white/45'}`}
           style={{ borderRadius: (radius / BOX) * box, backgroundColor: on ? (color ?? glassTokens.light.accent) : undefined }}
         >
           {on && mark}
@@ -162,7 +163,7 @@ export function useCheckCap(cap: { box: number; radius?: number; on: boolean; pr
       ctx.restore()
     },
     mark: (
-      <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="absolute -inset-px">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="absolute -inset-px forced-colors:stroke-[HighlightText]">
         <path d={CHECK} />
       </svg>
     ),
@@ -253,9 +254,9 @@ export function CheckboxPlain({ mixed = false, className = '', onChange, ref, ..
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute -inset-[1.8px] rounded-[6.5px] bg-[#cdcdd2] shadow-[inset_0_1px_1px_rgb(0_0_0/0.2),inset_1px_0_0.75px_rgb(200_222_255/0.85),inset_-1px_0_0.75px_rgb(255_255_255/0.85),inset_0_-1px_0.75px_rgb(255_255_255/0.5),inset_0_4px_4px_rgb(0_20_60/0.07),0_3px_4px_rgb(0_0_0/0.07)] dark:shadow-[inset_1px_0_0.75px_rgb(110_160_230/0.5),inset_-1px_0_0.75px_rgb(255_255_255/0.45),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_4px_4px_rgb(0_20_60/0.12)] transition-[background-color,scale] duration-150 peer-checked:bg-[#3291FF] peer-indeterminate:bg-[#3291FF] peer-enabled:peer-active:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3291FF] peer-disabled:opacity-40 motion-reduce:scale-100! dark:bg-[#1f2023]"
+        className="pointer-events-none absolute -inset-[1.8px] rounded-[6.5px] bg-[#cdcdd2] shadow-[inset_0_1px_1px_rgb(0_0_0/0.2),inset_1px_0_0.75px_rgb(200_222_255/0.85),inset_-1px_0_0.75px_rgb(255_255_255/0.85),inset_0_-1px_0.75px_rgb(255_255_255/0.5),inset_0_4px_4px_rgb(0_20_60/0.07),0_3px_4px_rgb(0_0_0/0.07)] dark:shadow-[inset_1px_0_0.75px_rgb(110_160_230/0.5),inset_-1px_0_0.75px_rgb(255_255_255/0.45),inset_0_-1px_0.75px_rgb(255_255_255/0.3),inset_0_0_0_0.5px_rgb(255_255_255/0.22),inset_0_4px_4px_rgb(0_20_60/0.12)] transition-[background-color,scale] duration-150 peer-checked:bg-[#3291FF] peer-indeterminate:bg-[#3291FF] peer-enabled:peer-active:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3291FF] peer-disabled:opacity-40 motion-reduce:scale-100! dark:bg-[#1f2023] forced-colors:border forced-colors:peer-checked:bg-[Highlight]! forced-colors:peer-indeterminate:bg-[Highlight]!"
       />
-      <svg aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 size-full! opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100">
+      <svg aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 size-full! opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100 forced-colors:stroke-[HighlightText]">
         <path d={mixed ? 'M28 50h44' : CHECK} />
       </svg>
     </span>

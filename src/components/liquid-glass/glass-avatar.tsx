@@ -200,7 +200,7 @@ export function GlassAvatar({
       >
         {children ?? (initialsOf(name, s.px < 32) || FIGURE)}
       </span>
-      {src && <AvatarImage {...imageProps} src={src} alt="" className="absolute inset-0 size-full object-cover transition-opacity duration-200" />}
+      {src && <AvatarImage draggable={false} {...imageProps} src={src} alt="" className="absolute inset-0 size-full object-cover transition-opacity duration-200" />}
     </span>
   )
   return (
