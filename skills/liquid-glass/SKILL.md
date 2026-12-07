@@ -98,6 +98,10 @@ One need, one component. They never overlap.
 | Call | A telephone number, of any country or of a few | `GlassPhoneInput` | `phone-input` |
 | Verify | A one-time code, a PIN, a short number of fixed length | `GlassOtpInput` | `otp-input` |
 | Label | Several words of the visitor's own: tags, names, addresses | `GlassTagsInput` | `tags-input` |
+| Defer | A long list on phones, a form without script, or many selects on one page | `GlassNativeSelect` | `native-select` |
+| Clock | A time in a form (typed or picked), from the hours you offer or to the minute | `GlassTimePicker` | `time-picker` |
+| Compare | A few choices weighed against each other: plans, deliveries, layouts, extras | `GlassChoiceCard` | `choice-card` |
+| Dial | Many values side by side, or one that is turned in life too (a volume, an oven) | `GlassKnob` | `knob` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -189,6 +193,10 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassPhoneInput` | `glass-phone-input` | `value` / `onValueChange` (E.164 text, then `{ country, complete }`), `defaultCountry`, `countries`, `onCountryChange`, `locale`, `countryLabel`, `searchLabel`, `size`; its error is `match="customError"`; checks length only |
 | `GlassOtpInput` | `glass-otp-input` | `length` or `groups` (`[3, 3]`), `onComplete`, `value` / `onValueChange`, `invalid`, `success`, `mask`, `pattern` (`digits`, `letters`, `alphanumeric`, a RegExp), `size`; name it with `GlassField` or `aria-label` |
 | `GlassTagsInput` | `glass-tags-input` | `value` / `onValueChange` (an array of words), `validate` (returns what is wrong), `max` (`maxLabel`), `suggestions`, `placeholder`, `size`; its error is `match="customError"`; name it with `GlassField` or `aria-label` |
+| `GlassNativeSelect` | `glass-native-select` | `<option>` / `<optgroup>` children or `options` (`{ value, label, disabled, group }`), `value` / `defaultValue` / `onValueChange` (`null` for none), `placeholder`, `size`, `variant` (`soft` inside another surface), native select props; label and errors by `GlassField` |
+| `GlassTimePicker` | `glass-time-picker` | `value` (`"14:30"`, or `"14:30:15"` with `withSeconds`), `variant` (`list`, `columns`), `step`, `min`, `max`, `hourCycle`, `presets` (`{ label, value: (now) => time }`), `name`, `size`; label and errors by `GlassField` |
+| `GlassChoiceCardGroup`, `GlassChoiceCard` | `glass-choice-card` | Group: `value` / `defaultValue` / `onValueChange` (an array with `multiple`), `variant` (`glass` over a picture), `name`, `required`, `className` for its columns. Card: `value`, `title`, `description`, `trailing`, `media`, `children`, `disabled` |
+| `GlassKnob` | `glass-knob` | `value` / `defaultValue` / `onValueChange` / `onValueCommit`, `min`, `max`, `step`, `marks` (values it clicks into), `gesture` (`vertical`, `around`), `size`, `format`, `label` or `aria-label`, `color`, `showValue`, `name` |
 
 Every prop, with its default, is in `references/components.md`.
 
