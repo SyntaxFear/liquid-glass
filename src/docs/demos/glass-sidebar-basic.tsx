@@ -43,7 +43,7 @@ export default function Demo() {
     ))
   return (
     // A page
-    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34.5rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassSidebar className="w-60">
         <GlassSidebarHeader>
           <GlassSidebarMenuButton size="lg" href="#harbour" onClick={(event) => event.preventDefault()} tooltip="Harbour">
