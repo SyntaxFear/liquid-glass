@@ -31,7 +31,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, useAsOpen, useGoes, useValue } from './glass-parts'
+import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useGoes, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -85,7 +85,7 @@ export type GlassPopconfirmProps = {
 const WORDS = `text-start font-normal whitespace-normal ${SURFACE_INK}`
 /** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
 const QUESTION = 'group/glass flex w-72 flex-col max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
-/** A press this soon after it is asked (ms) is the second half of a double click on the button. It answers nothing, though an answer may have come up under it. */
+/** A press on the button this soon after it is asked (ms) is the second half of a double click: it does not take the question back. (On an answer that has come up under the pointer it is `heedlessClick`'s.) */
 const TOO_SOON = 400
 
 export function GlassPopconfirm({
@@ -136,10 +136,10 @@ export function GlassPopconfirm({
     if (disabled && open && !running.current) setOpen(false)
   }, [disabled, open, setOpen])
 
-  const tooSoon = () => performance.now() - asked.current < TOO_SOON
-  const answer = (event: MouseEvent, agreed: boolean) => {
-    // (A key's click has no `detail`: it is always meant.)
-    if (running.current || (event.detail > 0 && tooSoon())) return
+  // (A script's press is always meant.)
+  const tooSoon = (event?: Event) => event?.isTrusted !== false && performance.now() - asked.current < TOO_SOON
+  const answer = (agreed: boolean) => {
+    if (running.current) return
     if (!agreed) return setOpen(false)
     const settle = (worked: boolean) => {
       running.current = false
@@ -180,11 +180,11 @@ export function GlassPopconfirm({
       {/* Side by side in one width, or, where one needs more than half, the one that does it above the other. */}
       <div className="flex shrink-0 flex-wrap-reverse gap-2.5 *:grow *:basis-[calc(50%-5px)]">
         {/* (Busy, they keep the focus they have.) */}
-        <GlassSoftButton size="lg" aria-disabled={busy || undefined} onClick={(event) => answer(event, false)}>
+        <GlassSoftButton size="lg" aria-disabled={busy || undefined} onClick={() => answer(false)}>
           {cancelLabel}
         </GlassSoftButton>
         {/* (The one that is at work is not dimmed: its spinner is what there is to see.) */}
-        <GlassSoftButton size="lg" variant={tone === 'red' ? 'destructive' : 'solid'} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={(event) => answer(event, true)} className="aria-busy:cursor-progress! aria-busy:opacity-100!">
+        <GlassSoftButton size="lg" variant={tone === 'red' ? 'destructive' : 'solid'} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={() => answer(true)} className="aria-busy:cursor-progress! aria-busy:opacity-100!">
           <span className="grid place-items-center *:col-start-1 *:row-start-1">
             <span className={`transition-opacity duration-150 ${busy || state === 'done' ? 'opacity-0' : ''}`}>{confirmLabel}</span>
             {busy && <GlassSpinner size="sm" label="" />}
@@ -206,11 +206,11 @@ export function GlassPopconfirm({
     onClick: (event: MouseEvent) => event.stopPropagation(),
   }
   return (
-    <Popover open={open} onOpenChange={(next, { reason }) => (next || reason !== 'trigger-press' || !tooSoon()) && setOpen(next)} dismissible={!busy}>
+    <Popover open={open} onOpenChange={(next, { reason, event }) => (next || reason !== 'trigger-press' || !tooSoon(event)) && setOpen(next)} dismissible={!busy}>
       {asChild ? (
         <>
           <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
-          <PopoverContent {...content} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
+          <PopoverContent {...content} onClickCapture={heedlessClick} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
             {inside}
           </PopoverContent>
         </>

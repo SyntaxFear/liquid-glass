@@ -31,7 +31,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 
 import { GlassCalendarMonths, monthToOpen } from './glass-calendar'
 import { useReset } from './controls/shared'
-import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
+import { DatePresets, DateSegments, FOOT, INSIDE, LINES, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
 import { inFullYear, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { Glyph, QUIET_ON_GLASS, useGoes, useValue } from './glass-parts'
@@ -265,7 +265,7 @@ export function GlassDateRangePicker({
       data-date-end={end}
       aria-labelledby={`${id}-${end}-name`}
       onClick={toNearest}
-      className={`${end === 0 ? '-ms-0.5' : 'flex-1'} ${SEGMENTS}`}
+      className={`${end === 0 ? '' : 'flex-auto'} ${SEGMENTS}`}
     >
       {({ segments }) => <DateSegments segments={segments} locale={locale} min={(end === 1 && ends[0]) || min} max={max} />}
     </DateInput>
@@ -375,11 +375,13 @@ export function GlassDateRangePicker({
           <span id={`${id}-1-name`} className="hidden">
             {endLabel}
           </span>
-          {/* Two dates in the 16 px a phone needs are wider than a card on one: there they stand closer, without the arrow. (Its own width is what it would have in a field as wide as its content.) */}
-          <span className="@container flex h-full min-w-0 flex-1 items-center gap-2 [contain-intrinsic-inline-size:16rem] @max-[14.75rem]:*:[--glass-date-gap:0px]">
-            {input(0)}
-            <Glyph name="arrow-right" className="opacity-60 @max-[14.75rem]:hidden" />
-            {input(1)}
+          {/* Two dates in the 16 px a phone needs are wider than a card on one: there they stand closer, without the arrow, and in a narrow column one under the other. (Its own width is what it would have in a field as wide as its content.) */}
+          <span data-input-group-lines="" className="@container min-w-0 flex-1 [contain-intrinsic-inline-size:16rem]">
+            <span className={`-ms-0.5 flex items-center gap-x-2 @max-[14.75rem]:ms-0 @max-[14.75rem]:[--glass-date-gap:0px] ${LINES[size]}`}>
+              {input(0)}
+              <Glyph name="arrow-right" className="opacity-60 @max-[14.75rem]:hidden" />
+              {input(1)}
+            </span>
           </span>
           <DatePickerTrigger aria-label={value ? `${chooseLabel}, ${formatDateRange(value[0], value[1], locale)}` : chooseLabel} disabled={disabled || readOnly} render={<GlassInputGroupButton className="px-0" />}>
             <Glyph name="calendar" />

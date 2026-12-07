@@ -447,8 +447,10 @@ const DOUBLE = { time: 400, way: 10 }
 /**
  * Whether a press is the second half of a double click on the button that opened the pane. The first half has opened it, and
  * this one lands on the dim, or on an answer that has come up under the pointer: it is meant for neither.
+ * (A click that a script sends is always meant: a test presses the next thing at once, and its clicks have no place, so all are near.)
  */
 const isSecondHalf = (event: Event, pane?: Element) =>
+  event.isTrusted &&
   'clientX' in event &&
   clicks.some(({ at, x, y, path }) => {
     const since = event.timeStamp - at

@@ -156,10 +156,12 @@ export function DateSegments({ segments, locale, time = false, min, max }: { seg
     )
   }
   // In a text that runs right to left the date and the time each still read from the left, one after the other.
+  // (Where they do not fit side by side the time goes under the date, AM and all; what stands between the two stays with the date.)
   const past = (types: string) => segments.reduce((end, { type }, i) => (types.includes(type) ? i + 1 : end), 0)
   const date = past('year month day')
   const from = Math.max(date, segments.findIndex(({ type }) => type === 'hour'))
   const to = Math.max(from, past('hour minute second'))
+  const clock = date && segments[date]?.type === 'literal' ? date + 1 : date
   const run = (some: DateInputSegmentData[]) => (
     <span dir="ltr" className="inline-flex items-center">
       {some.map(part)}
@@ -168,15 +170,28 @@ export function DateSegments({ segments, locale, time = false, min, max }: { seg
   return (
     <>
       {run(segments.slice(0, date))}
-      {segments.slice(date, from).map(part)}
-      {run(segments.slice(from, to))}
-      {segments.slice(to).map(part)}
+      {segments.slice(date, clock).map(part)}
+      <span className="inline-flex items-center">
+        {segments.slice(clock, from).map(part)}
+        {run(segments.slice(from, to))}
+        {segments.slice(to).map(part)}
+      </span>
     </>
   )
 }
 
 /** What a field of DateSegments has around them: a row as tall as the field, in digits of one width. */
 export const SEGMENTS = 'flex h-full min-w-0 items-center font-medium tabular-nums'
+/**
+ * Two of them, or a date and a time, in a field too narrow for both: they go one under the other and the glass is
+ * as tall as they are (GlassInputGroup's `data-input-group-lines`). Each is as tall as the field, so that one line is
+ * pressed as ever, and lies over the next by what brings the figures of two lines together.
+ */
+export const LINES: Record<GlassInputSize, string> = {
+  sm: 'flex-wrap py-[5px] *:-my-[5px] *:min-h-[30px]',
+  md: 'flex-wrap py-[7px] *:-my-[7px] *:min-h-[38px]',
+  lg: 'flex-wrap py-[9px] *:-my-[9px] *:min-h-[46px]',
+}
 
 /** A press beside the parts goes to the nearest one, which UI SDK's Date Input sees to; the group around it would send it to the first. */
 export const toNearest = (event: MouseEvent) => event.stopPropagation()
@@ -336,7 +351,8 @@ export function GlassDatePicker({
             aria-label={label}
             aria-labelledby={labelledBy}
             onClick={toNearest}
-            className={`-ms-0.5 flex-1 ${SEGMENTS}`}
+            data-input-group-lines={withTime ? '' : undefined}
+            className={`-ms-0.5 flex-1 ${SEGMENTS} ${withTime ? `*:inline-flex *:items-center ${LINES[size]}` : ''}`}
           >
             {({ segments }) => <DateSegments segments={segments} locale={locale} min={min} max={max} />}
           </DateInput>

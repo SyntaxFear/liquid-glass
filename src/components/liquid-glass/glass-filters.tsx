@@ -421,6 +421,16 @@ const SIZE: Record<Size, { chip: GlassChipSize; box: string; part: string; add: 
 /** A part of a chip that is pressed to change it, in the chip's own type: its fill, under the pointer and while what it opened is there, reaches 6 px past its word, over the space beside it. (Its ring is inside, or the chip would cut it. The chip dims both when it is off.) */
 const PART = '-ms-1 px-1.5! text-[length:inherit]! enabled:hover:bg-current/10 data-[open]:bg-current/10 focus-visible:-outline-offset-2!'
 
+/**
+ * Where a chip has less room than its words, each ends in dots, the way of comparing first, then the value, the name last;
+ * and each keeps room for a letter or two before them, or a browser cuts the letter and shows no dots. What is that short stays whole.
+ * (The shares are that far apart because a word that gives way by a hundredth of a px has its dots, too.)
+ */
+const CUT = {
+  how: (words: string, last: boolean) => (last ? 'min-w-0 shrink!' : words.length > 3 ? 'min-w-[min(3.25rem,32%)] shrink-[1e10]!' : ''),
+  what: (words: string) => (words.length > 3 ? 'min-w-10 shrink-[1e5]!' : ''),
+}
+
 type ConditionProps = {
   field: GlassFilterField
   filter: GlassFilter
@@ -454,6 +464,7 @@ function Condition({ field, filter, draft, was, open, onOpen, onFilter, onRemove
   const s = SIZE[size]
   const { operator, value } = filter
   const several = operatorsOf(field).length > 1
+  const [compares, says] = [labels.operators[operator], isBare(operator) ? '' : wordsOf(field, value, locale, labels)]
   const change = (next: GlassFilterOperator) => {
     const now = { ...filter, operator: next, value: valueFor(next, filter) }
     onFilter(now)
@@ -474,19 +485,19 @@ function Condition({ field, filter, draft, was, open, onOpen, onFilter, onRemove
       <GlassMenu>
         <GlassChip size={s.chip} icon={field.icon} onRemove={onRemove} removeLabel={labels.remove} disabled={disabled} className={`min-w-0 shrink! ${s.box}`}>
           <span className="flex min-w-0 items-center gap-[7px]">
-            <span className="shrink-0">{field.label}</span>
+            <span className="min-w-7 truncate">{field.label}</span>
             {several ? (
               <GlassMenuTrigger asChild>
-                <GlassSoftButton ref={how} size="sm" variant="bare" disabled={disabled} className={`font-normal! data-[open]:opacity-100 disabled:opacity-70! ${isBare(operator) ? '' : '-me-1.5'} ${s.part} ${PART}`}>
-                  {labels.operators[operator]}
+                <GlassSoftButton ref={how} size="sm" variant="bare" disabled={disabled} className={`font-normal! data-[open]:opacity-100 disabled:opacity-70! block! truncate ${isBare(operator) ? '' : '-me-1.5'} ${CUT.how(compares, isBare(operator))} ${s.part} ${PART}`}>
+                  {compares}
                 </GlassSoftButton>
               </GlassMenuTrigger>
             ) : (
-              <span className="shrink-0 font-normal opacity-70">{labels.operators[operator]}</span>
+              <span className={`truncate font-normal opacity-70 ${CUT.how(compares, isBare(operator))}`}>{compares}</span>
             )}
             {!isBare(operator) && (
-              <PopoverTrigger ref={what} disabled={disabled} className={`${softButton('sm', 'bare')} min-w-0 shrink! opacity-100! ${s.part} ${PART}`}>
-                <span className="max-w-48 truncate">{wordsOf(field, value, locale, labels)}</span>
+              <PopoverTrigger ref={what} disabled={disabled} className={`${softButton('sm', 'bare')} ${CUT.what(says)} opacity-100! ${s.part} ${PART}`}>
+                <span className="max-w-48 truncate">{says}</span>
               </PopoverTrigger>
             )}
           </span>
