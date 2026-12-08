@@ -413,7 +413,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const solid = scrolled || !home
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-rail">
+    // (Over what a demo on the page sticks to the window: the kit's own bars are z-40.)
+    <header className="sticky top-0 z-[41] w-full border-b border-rail">
       {/* The material is a layer of its own: a backdrop-filter on the header itself would make
           the header the containing block of anything fixed inside it. */}
       <div
