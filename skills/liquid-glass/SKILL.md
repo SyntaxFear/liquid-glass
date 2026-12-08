@@ -126,6 +126,11 @@ One need, one component. They never overlap.
 | Scroll | A list or a text longer than its place, a strip of cards that goes on past the side | `GlassScrollArea` | `scroll-area` |
 | Divide | A list beside its detail, an editor's panes: places whose sizes are the visitor's | `GlassResizablePanels` | `resizable-panels` |
 | Frame | A picture, a video or a map whose place must not jump while it loads | `GlassAspectRatio` | `aspect-ratio` |
+| Present | A row for a setting, a file, a person or a message, alone or in a list | `GlassItem` | `item` |
+| Recount | What happened and when: an order on its way, a history, a plan | `GlassTimeline` | `timeline` |
+| Detail | The facts about one thing: an order, a booking, a profile | `GlassDescriptionList` | `description-list` |
+| Read | An article from Markdown or a CMS, or the headings, quotes, marks and links of a page | `GlassTypography` | `typography` |
+| Quote | Code, a command or a change to show and to copy | `GlassCodeBlock` | `code-block` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -245,6 +250,11 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassScrollArea` | `glass-scroll-area` | `orientation` (`vertical`, `horizontal`, `both`), `edges` (`fade`, `blur`, `line`, `none`), `snap` (`start`, `center`), `arrows`, `type`, `stickToEnd`, `controller`; `className` is the box (`h-72`), `contentClassName` what is scrolled (`p-4`, `gap-3`); name it with `aria-label` |
 | `GlassResizablePanels` | `glass-resizable-panels` | `orientation`, `storageKey`, `layout` / `defaultLayout` / `onLayoutChange` / `onLayoutCommit`, `controller`; in it, one after another, `GlassResizablePanel` (`defaultSize`, `minSize`, `maxSize` as `30` for 30% or `"240px"`, `collapsible`, `collapsedSize`; `data-collapsed` when shut) and `GlassResizableHandle` (`label`, `grabber`, `disabled`); give the whole a height |
 | `GlassAspectRatio` | `glass-aspect-ratio` | `ratio` (`16 / 9`, `"4 / 5"`), `fit`, `position`, `caption` (a glass each: for a picture or two); its one child fills it; `GlassImage` (`src`, `alt`, `placeholder` as a colour or a tiny data URL, `errorLabel`, and every `<img>` prop) |
+| `GlassItem` | `glass-item` | `title`, `description`, `media`, `meta`, `actions` (`GlassItemAction`), `href` or `onClick` or `asChild` with an empty link, `selected`, `disabled`, `size`, `swipeActions` (`label`, `icon`, `onSelect`, `tone`, `removes`; take the row out of your list in `onSelect`); `GlassItemGroup` with an `aria-label`, `variant="bare"` in a GlassCard |
+| `GlassTimeline` | `glass-timeline` | `items` (`id`, `title`, `time` as ISO, ms or Date, `timeLabel`, `icon`, `tone`, `active`, `body`), `reversed` (newest first), `groupByDay`, `alternate` (from 640 px), `orientation`, `size`, `onLoadMore` (return a Promise; leave it out when there is no more), `locale`, `aria-label` |
+| `GlassDescriptionList` | `glass-description-list` | `columns` (the most: 2 from 480 px, 3 from 720), `layout` (`beside`, `above`), `variant="bare"` in a GlassCard, `size`, `empty`; `GlassDescriptionItem` with `label`, `copy` (`true` or the text), `action`, `wide`; its children are the value, a `GlassEditableText` for one that is written in |
+| `GlassTypography` | `glass-typography` | `GlassProse` (`size`, `asChild` on an `<article>`, `max-w-*` in place of 65ch; `not-prose` on what it should leave alone), `GlassHeading` (`level`, `size`), `GlassText` (`size`, `tone="quiet"`, `truncate`, `lines`), `GlassBlockquote` (`by`, `cite`), `GlassMark` (`tone`), `GlassLink` (`tone`, `asChild`). HTML your visitors wrote goes through `GlassRichText` |
+| `GlassCodeBlock` | `glass-code-block` | `code`, `lang` (`tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`), `title`, `files` (`name`, `code`, `lang`; `value` / `onValueChange`), `lineNumbers`, `marks="2,5-7"`, `diff`, `wrap`, `maxLines`, `highlight` (a reader of yours, kept the same between renders), `variant="bare"` in a GlassCard; in `bash` begin a command with `$ `; `GlassInlineCode` |
 
 Every prop, with its default, is in `references/components.md`.
 

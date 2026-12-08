@@ -761,6 +761,40 @@ const ITEMS: RegistryItem[] = [
     description: 'Frame: a frame that keeps its shape for a picture, a video or a map before that is there, with a caption at its foot on a strip of frosted glass; and GlassImage, a picture that waits behind a skeleton, a colour or a tiny copy of itself, fades in, and says when it does not come.',
     entries: [liquid('glass-aspect-ratio.tsx')],
   },
+  {
+    name: 'item',
+    title: 'GlassItem',
+    description: 'Present: one row of anything, with media, a title, a description, a meta and actions, as a link, a button or plain; in a group with hairlines that start at the text; actions uncovered by a swipe on a touch screen and in a menu for everyone else (GlassMenu included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-item.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'timeline',
+    title: 'GlassTimeline',
+    description: 'Recount: events in order along a hairline with dots, icons or avatars, their times in words that keep up, a line drawn to the active one as it comes into view; down a column, on both sides of it, in a row that scrolls, or by day; a button that loads more. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-timeline.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'description-list',
+    title: 'GlassDescriptionList',
+    description: 'Detail: names and their values in one, two or three columns by the room there is, beside or above, with hairlines, values that can be copied (GlassCopyButton included) or written in, and a dash for nothing. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-description-list.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'typography',
+    title: 'GlassTypography',
+    description: 'Read: GlassProse sets plain HTML or Markdown on one rhythm (headings, lists, quotes, code, tables, figures, footnotes), and single parts: GlassHeading, GlassText, GlassBlockquote, GlassMark, whose stroke is drawn when it is seen, and GlassLink, whose line draws itself in. No packages.',
+    entries: [liquid('glass-typography.tsx')],
+  },
+  {
+    name: 'code-block',
+    title: 'GlassCodeBlock',
+    description: 'Quote: code on a plain panel, coloured by a small reader of the kit\'s own (ts, tsx, js, json, css, html, bash, diff) or by yours, with a title or tabs, line numbers, marked lines, changes, commands whose prompt is not copied, a fold, a button that copies, and GlassInlineCode (GlassTabs and GlassCopyButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-code-block.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -3260,6 +3294,618 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
           t('A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.', 'Kayan bir tabloya Tab ile ulaşılır ve ok tuşlarıyla kaydırılır. Ona bir `GlassTableCaption` ya da `aria-label` ver: o yerin de adıdır.'),
           t('The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.', 'Seçili satırın zemini tek işaret olmasın: bir hücrede de söyle ya da Data Table gibi bir onay kutusu kullan.'),
           t('With reduced motion only the frost and the shadow fade in. It needs no WebGL2.', 'Hareketi azalt açıksa yalnızca buz ve gölge belirir. WebGL2 gerekmez.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'item',
+    group: 'components',
+    title: t('Item', 'Item'),
+    name: 'GlassItem',
+    description: t(
+      'One row of anything: a setting, a file, a person. What it is, a line about it, and what can be done with it, under a swipe or in a menu.',
+      'Her şeyin bir satırı: bir ayar, bir dosya, bir kişi. Ne olduğu, hakkında bir satır ve onunla yapılabilecekler; kaydırınca altında ya da bir menüde.',
+    ),
+    verb: t('Present', 'Sun'),
+    signature: t('Drawn aside on a phone, the row uncovers its actions; drawn all the way, it runs the first and folds away.', 'Telefonda yana çekilen satır eylemlerini açığa çıkarır; sonuna kadar çekilince ilkini çalıştırır ve katlanıp gider.'),
+    hero: 'glass-item-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Lists of things one opens or acts on: messages, files, people.', 'Açılan ya da üstünde işlem yapılan şeylerin listeleri: mesajlar, dosyalar, kişiler.'),
+          t('Rows of settings that lead somewhere, with their value at the end.', 'Sonunda değeri duran ve bir yere götüren ayar satırları.'),
+          t('One thing in a card: who sent it, what was attached.', 'Karttaki tek bir şey: kimin gönderdiği, neyin eklendiği.'),
+        ],
+        avoid: [
+          t('The same facts about many things, to compare: use Table.', 'Birçok şey hakkında aynı bilgiler, karşılaştırmak için: Table kullan.'),
+          t('A setting that is changed in the row: use Field with `orientation="horizontal"`.', 'Satırın içinde değiştirilen bir ayar: Field\'ı `orientation="horizontal"` ile kullan.'),
+          t('Choosing from a list: use Listbox. Putting it in order: use Sortable List.', 'Listeden seçim yapmak: Listbox kullan. Sıralamak: Sortable List kullan.'),
+        ],
+      },
+      { type: 'install', item: 'item' },
+      {
+        type: 'note',
+        text: t(
+          'The menu behind the three dots is a GlassMenu, so Item needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such row, and the rest is the kit\'s own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Üç noktanın ardındaki menü bir GlassMenu\'dür; bu yüzden Item `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. UI SDK\'da böyle bir satır yoktur, gerisi kitin kendisinindir. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+
+<GlassItemGroup aria-label="Messages">
+  {messages.map((m) => (
+    <GlassItem
+      key={m.id}
+      media={<GlassAvatar name={m.from} size="lg" />}
+      title={m.from}
+      description={m.text}
+      meta={m.time}
+      href={\`/messages/\${m.id}\`}
+      swipeActions={[
+        { label: 'Delete', icon: <TrashIcon />, tone: 'red', onSelect: () => remove(m.id) },
+        { label: 'Pin', icon: <PinIcon />, onSelect: () => pin(m.id) },
+      ]}
+    />
+  ))}
+</GlassItemGroup>
+
+<GlassItem title="Offline maps" actions={<GlassItemAction onClick={get}>Download</GlassItemAction>} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.',
+          '`href` ile satır bir bağlantıdır, `onClick` ile bir buton; ikisi de yoksa yalnızca okunur. Router için `asChild` ver ve boş bağlantıyı içine koy: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. Basılan şey, bütün satırın altına yayılmış başlıktır; böylece `actions` içindekilerin kendi basışı kalır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. One that is `red`, or `removes`, takes the row along: it goes off to the side and its place folds, and then `onSelect` runs. Take it out of your list there; a row that is still in it (you ask first, or the server said no) comes back.',
+          '`swipeActions` parmakla çekince yumuşak butonlar olarak açığa çıkar; herkes için aynıları üç noktanın ardındadır. İlki, sonuna kadar çekilince çalışandır. `red` olan ya da `removes` alan, satırı da götürür: satır yana kayar, yeri katlanır ve sonra `onSelect` çalışır. Onu orada listenden çıkar; hâlâ listedeyse (önce soruyorsan ya da sunucu olmaz dediyse) geri gelir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.',
+          'Yazı alt satıra geçer. Aynı yükseklikte satırlar için metni tek satırda tut: `description={<span className="block truncate">…</span>}`.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-item-card', title: t('On a card of glass', 'Cam bir kartın üstünde') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="bare"` puts nothing under the rows, and they take the corners of the card around them. The rows have no glass of their own: a press lights the card where it lands.',
+          '`variant="bare"` satırların altına hiçbir şey koymaz; çevrelerindeki kartın köşelerini alırlar. Satırların kendi camı yoktur: basış, kartı bastığın yerde aydınlatır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-item-sizes', title: t('Sizes, and rows that are only read', 'Boyutlar ve yalnızca okunan satırlar') },
+      {
+        type: 'p',
+        text: t(
+          'A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.',
+          'Gruba verilen boyut satırlarının boyutudur. `children` sözcüklerin altında durur, yüklemenin çubuğu gibi; `disabled` sözcükleri soluklaştırır, basışı ve kaydırmayı kaldırır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: t('What it is: the name of the row.', 'Ne olduğu: satırın adı.') },
+          { name: 'description', type: 'ReactNode', description: t('A quieter line under the title.', 'Başlığın altında daha sakin bir satır.') },
+          { name: 'media', type: 'ReactNode', description: t('Before the words: an icon, a GlassAvatar, a GlassFileThumb.', 'Sözcüklerden önce: bir ikon, bir GlassAvatar, bir GlassFileThumb.') },
+          { name: 'meta', type: 'ReactNode', description: t('At the end, quiet: a time, a size, the value of a setting.', 'Sonda, sakin: bir saat, bir boyut, bir ayarın değeri.') },
+          { name: 'actions', type: 'ReactNode', description: t('Controls at the end with a press of their own.', 'Sonda, kendi basışı olan kontroller.') },
+          { name: 'href', type: 'string', description: t('Where the row leads: it is a link. `target` and `rel` go with it.', 'Satırın götürdüğü yer: bir bağlantıdır. `target` ve `rel` onunla gider.') },
+          { name: 'onClick', type: '(event) => void', description: t('Runs when the row is pressed; without `href` it is a button.', 'Satıra basılınca çalışır; `href` yoksa satır bir butondur.') },
+          { name: 'asChild', type: 'boolean', default: 'false', description: t('Puts the press on the single child element, empty (a router\'s link).', 'Basışı tek alt elemana koyar; eleman boş verilir (router bağlantısı).') },
+          { name: 'children', type: 'ReactNode', description: t('Under the words: a bar, a row of chips. With `asChild`, the element that is pressed.', 'Sözcüklerin altında: bir çubuk, bir dizi çip. `asChild` ile basılan eleman.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group\'s.', '40, 48 ya da 56 px\'lik satırlar; açıklamayla 8 px fazlası. Grupta grubunki.') },
+          { name: 'selected', type: 'boolean', description: t('It is the one chosen: a wash of blue, and a screen reader says so of a link or a button.', 'Seçili olan odur: mavi bir zemin alır; bağlantı ya da butonsa ekran okuyucu bunu söyler.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable.', 'Basılamaz, yana çekilemez ve sözcükleri soluklaşır. `actions` içindekileri devre dışı bırakmak sana kalır.') },
+          { name: 'swipeActions', type: '{ label, icon, onSelect, tone?, removes?, disabled? }[]', description: t('What one does with it. `tone` is a kit colour (`red` is red in the menu too); `removes` takes the row away first, by default when it is red.', 'Onunla yapılanlar. `tone` kitin bir rengidir (`red` menüde de kırmızıdır); `removes` önce satırı götürür, varsayılan olarak kırmızıysa.') },
+          { name: 'moreLabel', type: 'string', default: '\'More\'', description: t('What a screen reader says for the menu\'s button, before the title.', 'Ekran okuyucunun menünün butonu için, başlıktan önce söylediği.') },
+          { name: 'className', type: 'string', description: t('On the row: its room (`px-*`), its ground (`bg-*`), its corners.', 'Satırda: boşluğu (`px-*`), zemini (`bg-*`), köşeleri.') },
+          { name: 'GlassItemGroup variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: t('On a plain panel of its own, or with nothing under it, for a card or a panel of yours.', 'Kendi düz panelinde ya da altında hiçbir şey olmadan, kendi kartın ya da panelin için.') },
+          { name: 'GlassItemGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of its rows, where they give none.', 'Kendileri vermediğinde satırların boyutu.') },
+          { name: 'GlassItemAction', type: 'button props', description: t('A small button for `actions`: a soft pill, or your own element with `asChild`.', '`actions` için küçük bir buton: yumuşak bir hap ya da `asChild` ile kendi elemanın.') },
+          { name: '…', type: 'div / ul props', description: t('Every other native prop goes to the row, or to the list.', 'Diğer her yerel prop satıra ya da listeye gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A group is a list: give it an `aria-label`, or `aria-labelledby` with the heading over it.', 'Grup bir listedir: ona bir `aria-label` ya da üstündeki başlıkla `aria-labelledby` ver.'),
+          t('The link or the button is named by the title alone, and described by the description and the meta. Actions are stops of their own.', 'Bağlantının ya da butonun adı yalnızca başlıktır; açıklama ve meta onu betimler. Eylemlere ayrıca Tab ile ulaşılır.'),
+          t('Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.', 'Hiçbir şey yalnızca kaydırmanın altında değildir: hepsi menüdedir. Dokunmatik ekranda butonu görünmez ama ekran okuyucu ve klavye için oradadır.'),
+          t('When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.', 'İçinde odak varken bir satır giderse odak yerine gelen satıra geçer. Escape ya da başka bir yere basmak, yana çekilmiş satırı kapatır.'),
+          t('With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the menu is a plain frosted list.', 'Hareketi azalt açıksa satır parmağı izler ve sonra doğrudan yerindedir; WebGL2 yoksa menü sade, buzlu bir listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'timeline',
+    group: 'components',
+    title: t('Timeline', 'Timeline'),
+    name: 'GlassTimeline',
+    description: t(
+      'What happened, in order, along a line: a dot, an icon or a face for every event, and the time as people say it.',
+      'Olan bitenler, sırayla ve bir çizgi boyunca: her olaya bir nokta, bir ikon ya da bir yüz ve insanların söylediği gibi zaman.',
+    ),
+    verb: t('Recount', 'Anlat'),
+    signature: t('The line is drawn as far as where things stand, when that comes into view.', 'Çizgi, işlerin geldiği yere kadar çizilir; orası görünür olunca.'),
+    hero: 'glass-timeline-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An order on its way, a plan with a today in it.', 'Yoldaki bir sipariş, içinde bugün olan bir plan.'),
+          t('The history of a page, a booking, a person: who did what, and when.', 'Bir sayfanın, bir rezervasyonun, bir kişinin geçmişi: kim, neyi, ne zaman yaptı.'),
+        ],
+        avoid: [
+          t('Steps the visitor goes through: use Stepper.', 'Ziyaretçinin geçtiği adımlar: Stepper kullan.'),
+          t('How far one task has come: use Progress.', 'Tek bir işin ne kadar ilerlediği: Progress kullan.'),
+          t('Rows to open and act on: use Item.', 'Açılacak ve üstünde işlem yapılacak satırlar: Item kullan.'),
+        ],
+      },
+      { type: 'install', item: 'timeline' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (one tab stop, the arrow keys from event to event and the ARIA) comes from UI SDK\'s Timeline, so Timeline needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tek Tab durağı, olaydan olaya ok tuşları ve ARIA) UI SDK\'nın Timeline\'ından gelir; bu yüzden Timeline `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+
+<GlassTimeline
+  aria-label="Order 4118"
+  items={[
+    { id: 'packed', title: 'Packed', time: '2026-12-21T09:12', body: 'Two boxes, 4 kg' },
+    { id: 'way', title: 'On the way', time: '2026-12-24T06:30Z', active: true },
+    { id: 'door', title: 'At your door', timeLabel: 'Around five' },
+  ]}
+/>
+
+<GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is the `title` of the word. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor\'s. `timeLabel` puts your own words in its place.',
+          '`time` bir ISO metni, milisaniye ya da Date alır ve insanlar gibi söyler: şimdi, 3 saat önce, dün, 4 Aralık. Sayfa açıkken güncel kalır, sayfanın dilindedir ve tam tarih sözcüğün `title`ıdır. Saat dilimi yazılmamış bir metin oradaki duvar saatidir ve herkes için aynıdır; dilimi yazılı olan ziyaretçinin saatiyle söylenir. `timeLabel` yerine kendi sözcüklerini koyar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'One event may be `active`: it is filled, the ones before it have been, and the ones after it step back. The line is drawn to it once, when it comes into view, and goes on from there when another one is.',
+          'Olaylardan biri `active` olabilir: o doludur, öncekiler geçmiştir, sonrakiler geri çekilir. Çizgi ona bir kez, görünür olunca çizilir; başka biri `active` olunca oradan devam eder.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The first event is the oldest. For a list with the newest on top say `reversed`: the line then comes up from the end.',
+          'İlk olay en eskisidir. En yenisi üstte olan bir liste için `reversed` ver: çizgi o zaman sondan yukarı gelir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-timeline-days', title: t('By day, and more of them', 'Günlere göre ve devamı') },
+      {
+        type: 'p',
+        text: t(
+          '`groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.',
+          '`groupByDay` bir günün olaylarını adının altına toplar ve her biri saatini söyler. `onLoadMore` ile çizginin bittiği yerde bir buton durur: eski olayları `items`a ekle, Promise döndürürsen buton onu bekler; daha fazlası yoksa prop\'u verme.',
+        ),
+      },
+      { type: 'demo', id: 'glass-timeline-row', title: t('Side by side', 'Yan yana') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="horizontal"` sets the events in a row. Where it does not fit it scrolls, fades out at the side where there is more, and brings the active event into sight.',
+          '`orientation="horizontal"` olayları bir sıraya dizer. Sığmadığı yerde kayar, devamı olan yanda silikleşir ve etkin olayı görünür yere getirir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-timeline-sides', title: t('On both sides of the line', 'Çizginin iki yanında') },
+      {
+        type: 'p',
+        text: t(
+          '`alternate` lets the events change sides in a place at least 640 px wide. It goes by the width of the place, not of the window.',
+          '`alternate`, en az 640 px genişliğinde bir yerde olayların yan değiştirmesini sağlar. Pencerenin değil, yerin genişliğine bakar.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassTimelineEvent[]', description: t('The events, in order: `{ id, title, time?, timeLabel?, icon?, tone?, active?, body? }`.', 'Olaylar, sırayla: `{ id, title, time?, timeLabel?, icon?, tone?, active?, body? }`.') },
+          { name: 'GlassTimelineEvent time', type: 'string | number | Date', description: t('When. A day alone (`2026-12-24`) has no hour.', 'Ne zaman. Yalnızca gün (`2026-12-24`) verilirse saati yoktur.') },
+          { name: 'GlassTimelineEvent timeLabel', type: 'ReactNode', description: t('What stands there in place of the time in words.', 'Zamanın sözcüklerinin yerinde duran.') },
+          { name: 'GlassTimelineEvent icon', type: 'ReactNode', description: t('An icon or a GlassAvatar in place of the dot.', 'Noktanın yerine bir ikon ya da GlassAvatar.') },
+          { name: 'GlassTimelineEvent tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', description: t('The colour of the dot, or of the disc behind the icon.', 'Noktanın ya da ikonun arkasındaki diskin rengi.') },
+          { name: 'GlassTimelineEvent active', type: 'boolean', default: 'false', description: t('Where it all stands now. One at most.', 'İşlerin şu an geldiği yer. En fazla bir tane.') },
+          { name: 'GlassTimelineEvent body', type: 'ReactNode', description: t('More about it, under the title.', 'Başlığın altında, hakkında daha fazlası.') },
+          { name: 'orientation', type: '\'vertical\' | \'horizontal\'', default: '\'vertical\'', description: t('One under another, or side by side in a row that scrolls.', 'Alt alta ya da kayan bir sırada yan yana.') },
+          { name: 'reversed', type: 'boolean', default: 'false', description: t('The newest is first.', 'En yenisi en başta.') },
+          { name: 'alternate', type: 'boolean', default: 'false', description: t('The events change sides from 640 px on (down a column only).', 'Olaylar 640 px\'ten sonra yan değiştirir (yalnızca sütunda).') },
+          { name: 'groupByDay', type: 'boolean', default: 'false', description: t('Under the name of their day: Today, Yesterday, the date (down a column only).', 'Günlerinin adının altında: Bugün, Dün, tarih (yalnızca sütunda).') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Names of 13, 15 or 17 px, with discs of 24, 32 or 40.', '13, 15 ya da 17 px\'lik adlar; 24, 32 ya da 40 px\'lik disklerle.') },
+          { name: 'onLoadMore', type: '() => unknown', description: t('There is more: a button under the list asks for it, and waits for a Promise.', 'Devamı var: listenin altındaki buton onu ister ve bir Promise\'i bekler.') },
+          { name: 'loadMoreLabel', type: 'string', default: '\'Load more\'', description: t('What that button says.', 'O butonun söylediği.') },
+          { name: 'locale', type: 'string', description: t('The language of the times. Default: the page\'s (`<html lang>`).', 'Zamanların dili. Varsayılan: sayfanınki (`<html lang>`).') },
+          { name: 'className', type: 'string', description: t('On the whole of it: its width, its margins.', 'Tamamının üzerinde: genişliği, boşlukları.') },
+          { name: '…', type: 'div props', description: t('Every other native prop. `aria-label` goes to the list.', 'Diğer her yerel prop. `aria-label` listeye gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('An ordered list, with a `<time>` in each event; by day, a list of lists named by their days. Give it an `aria-label`.', 'Her olayında bir `<time>` olan sıralı bir liste; günlere göreyse adları günler olan listelerin listesi. Ona bir `aria-label` ver.'),
+          t('Tab reaches the list once, at the active event; ↑ and ↓ (← and → in a row) go from event to event, Home and End to the ends. Links and buttons in the events stay stops of their own.', 'Tab listeye bir kez, etkin olayda ulaşır; ↑ ve ↓ (sırada ← ve →) olaydan olaya, Home ve End uçlara gider. Olayların içindeki bağlantı ve butonlara ayrıca ulaşılır.'),
+          t('The active event is announced as the current step. Say in words what else a colour or an icon says.', 'Etkin olay şu anki adım olarak okunur. Bir rengin ya da ikonun söylediğini sözcüklerle de söyle.'),
+          t('When the button for more goes, the first event it brought has the focus.', 'Devamı isteyen buton gidince odak, getirdiği ilk olaya geçer.'),
+          t('With reduced motion the line is simply there. It needs no WebGL2.', 'Hareketi azalt açıksa çizgi doğrudan oradadır. WebGL2 gerekmez.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'description-list',
+    group: 'components',
+    title: t('Description List', 'Description List'),
+    name: 'GlassDescriptionList',
+    description: t(
+      'Names and their values: an order, a booking, a profile. In one, two or three columns, by the room there is.',
+      'Adlar ve değerleri: bir sipariş, bir rezervasyon, bir profil. Olan yere göre bir, iki ya da üç sütunda.',
+    ),
+    verb: t('Detail', 'Ayrıntıla'),
+    signature: t('A value that is not there is a dash, and one that is worth copying has a button for it.', 'Olmayan bir değer çizgidir; kopyalamaya değer olanın yanında butonu vardır.'),
+    hero: 'glass-description-list-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The facts about one thing: what was ordered, who is coming, where to.', 'Tek bir şeyin bilgileri: ne sipariş edildi, kim geliyor, nereye.'),
+          t('A profile or a setting that is read more often than changed.', 'Değiştirildiğinden daha sık okunan bir profil ya da ayar.'),
+        ],
+        avoid: [
+          t('The same facts about many things: use Table.', 'Birçok şey hakkında aynı bilgiler: Table kullan.'),
+          t('A form to fill in: use Field.', 'Doldurulacak bir form: Field kullan.'),
+          t('Rows to press: use Item.', 'Basılacak satırlar: Item kullan.'),
+        ],
+      },
+      { type: 'install', item: 'description-list' },
+      {
+        type: 'note',
+        text: t(
+          'The button that copies is GlassCopyButton, so Description List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Kopyalayan buton GlassCopyButton\'dır; bu yüzden Description List `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+
+<GlassDescriptionList>
+  <GlassDescriptionItem label="Booking" copy>NX-4821</GlassDescriptionItem>
+  <GlassDescriptionItem label="Guests">Ana, Kwame and Yuki</GlassDescriptionItem>
+  <GlassDescriptionItem label="Arrives">{arrives}</GlassDescriptionItem>
+</GlassDescriptionList>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. It goes by the width of the place, not of the window, and works before the script does.',
+          'Tek sütunda adlar değerlerin yanındadır ve bir satır 44 px\'tir. İki ya da üç sütunda üstlerinde dururlar; `layout` bunu değiştirir. `columns` en fazla sütun sayısıdır: 720 px\'lik yerden sonra üç, 480\'den sonra iki, altında bir. Pencerenin değil yerin genişliğine bakar ve betik yüklenmeden de çalışır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`copy` puts a button at the end of the value: `true` copies its text, a string copies that. A value that is `null` or empty is the dash of the list (`empty`) and has no button.',
+          '`copy` değerin sonuna bir buton koyar: `true` metnini, bir metin verirsen onu kopyalar. `null` ya da boş bir değer listenin çizgisidir (`empty`) ve butonu yoktur.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-description-list-columns', title: t('Up to three columns', 'En fazla üç sütun') },
+      {
+        type: 'p',
+        text: t(
+          'An item with `wide` has the whole row, for a note or an address. Values may be anything: a chip, a link, a row of avatars.',
+          '`wide` verilen bir öğe, bir not ya da adres için bütün satırı alır. Değer her şey olabilir: bir çip, bir bağlantı, bir dizi avatar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-description-list-edit', title: t('Values that change', 'Değişen değerler') },
+      {
+        type: 'p',
+        text: t(
+          'A GlassEditableText in place of the text is written where it stands, and no row grows. What changes somewhere else has a button of yours in `action`. On a card of glass the list is `bare`.',
+          'Metnin yerine konan bir GlassEditableText durduğu yerde yazılır ve hiçbir satır büyümez. Başka bir yerde değişen, `action` içinde senin butonunu alır. Cam bir kartın üstünde liste `bare`dir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'columns', type: '1 | 2 | 3', default: '1', description: t('The most columns there are: two from 480 px of room, three from 720.', 'En fazla sütun sayısı: 480 px\'lik yerden sonra iki, 720\'den sonra üç.') },
+          { name: 'layout', type: '\'beside\' | \'above\'', description: t('Where the names stand. Default: beside in one column, above in more.', 'Adların durduğu yer. Varsayılan: tek sütunda yanda, fazlasında üstte.') },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: t('On a plain panel of its own, or with nothing under it, for a card or a panel of yours.', 'Kendi düz panelinde ya da altında hiçbir şey olmadan, kendi kartın ya da panelin için.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Rows of 36, 44 or 52 px where the names stand beside; the text goes along.', 'Adlar yandayken 36, 44 ya da 52 px\'lik satırlar; yazı da onunla değişir.') },
+          { name: 'empty', type: 'ReactNode', default: '\'—\'', description: t('What stands for a value that is not there.', 'Olmayan bir değerin yerinde duran.') },
+          { name: 'emptyLabel', type: 'string', default: '\'None\'', description: t('What a screen reader says for it.', 'Ekran okuyucunun onun için söylediği.') },
+          { name: 'className', type: 'string', description: t('On the list: its width (that of its place by default), its room (`px-*`), its corners (`rounded-*`).', 'Listede: genişliği (varsayılan, durduğu yerinki), boşluğu (`px-*`), köşeleri (`rounded-*`).') },
+          { name: 'GlassDescriptionItem label', type: 'ReactNode', description: t('The name of the value.', 'Değerin adı.') },
+          { name: 'GlassDescriptionItem copy', type: 'boolean | string', default: 'false', description: t('A button that copies the value: `true` for one that is text, or the text to copy.', 'Değeri kopyalayan bir buton: metin olan bir değer için `true` ya da kopyalanacak metin.') },
+          { name: 'GlassDescriptionItem copyLabel', type: 'string', default: '\'Copy\'', description: t('What that button is called, before the name of the value.', 'O butonun, değerin adından önce söylenen adı.') },
+          { name: 'GlassDescriptionItem action', type: 'ReactNode', description: t('At the end of the value: a button of yours, such as Change.', 'Değerin sonunda: senin bir butonun, örneğin Değiştir.') },
+          { name: 'GlassDescriptionItem wide', type: 'boolean', default: 'false', description: t('It has the whole row in a list of more than one column.', 'Birden çok sütunlu listede bütün satırı alır.') },
+          { name: '…', type: 'dl / div props', description: t('Every other native prop goes to the `<dl>`, or to the element around a name and its value.', 'Diğer her yerel prop `<dl>`\'e ya da bir ad ile değerini saran elemana gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.', 'Gerçek bir `<dl>`: her değer adıyla okunur. Üstüne bir başlık koy ya da ona bir `aria-label` ver.'),
+          t('The dash is not read as a dash: a screen reader says `emptyLabel`.', 'Çizgi, çizgi diye okunmaz: ekran okuyucu `emptyLabel`ı söyler.'),
+          t('Each copy button is named with its value: "Copy Booking".', 'Her kopyalama butonunun adında değerinki de vardır: "Copy Booking".'),
+          t('Nothing in it moves, and it needs no WebGL2.', 'İçinde hiçbir şey hareket etmez ve WebGL2 gerekmez.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'typography',
+    group: 'components',
+    title: t('Typography', 'Typography'),
+    name: 'GlassTypography',
+    description: t(
+      'Text as it should read: an article out of Markdown or a CMS on one rhythm, and the single parts of a page that is written by hand.',
+      'Okunması gerektiği gibi yazı: Markdown\'dan ya da bir CMS\'ten gelen, tek ritimde bir makale ve elle yazılan bir sayfanın tek tek parçaları.',
+    ),
+    verb: t('Read', 'Oku'),
+    signature: t('A highlighter that draws its stroke when it is seen, and a line that draws itself in under a link.', 'Görünür olunca çizgisini çeken bir fosforlu kalem ve bağlantının altına kendini çizen bir çizgi.'),
+    hero: 'glass-typography-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('HTML nobody gave a class: Markdown, a CMS, a changelog.', 'Kimsenin sınıf vermediği HTML: Markdown, bir CMS, bir değişiklik günlüğü.'),
+          t('Headings, quotes and links of a page you write yourself.', 'Kendi yazdığın bir sayfanın başlıkları, alıntıları ve bağlantıları.'),
+        ],
+        avoid: [
+          t('HTML your visitors have written: `GlassRichText` of the Rich Text Editor cleans it first, and wears the same prose.', 'Ziyaretçilerinin yazdığı HTML: Rich Text Editor\'ün `GlassRichText`i onu önce temizler ve aynı yazı düzenini kullanır.'),
+          t('Code of more than a word or two: use Code Block.', 'Bir iki sözcükten uzun kod: Code Block kullan.'),
+          t('A table to sort or scroll under its header: use Table.', 'Sıralanacak ya da başlığının altında kayacak bir tablo: Table kullan.'),
+        ],
+      },
+      { type: 'install', item: 'typography' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBlockquote, GlassHeading, GlassLink, GlassMark, GlassProse, GlassText } from '@/components/liquid-glass/glass-typography'
+
+<GlassProse asChild>
+  <article>
+    <Markdown>{post.body}</Markdown>
+  </article>
+</GlassProse>
+
+<GlassHeading level={1}>Three days in Lisbon</GlassHeading>
+<GlassText size="lg" tone="quiet">What we ate, and where.</GlassText>
+<GlassText>
+  Leave <GlassMark>before noon</GlassMark>, says <GlassLink href="/map">the map</GlassLink>.
+</GlassText>
+<GlassBlockquote by="Lena Fischer">Take the last ferry.</GlassBlockquote>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.',
+          '`GlassProse` içindeki sade elemanları düzenler: h1\'den h4\'e başlıklar, paragraflar, iç içe listeler, görevler, alıntılar, kod, tablolar, şekiller, bağlantılar, çizgiler ve dipnotlar. Aralarındaki bütün boşluk tek bir adımın, `--glass-prose-gap`in payıdır ve her şey yazının boyutuyla gider. Bir satır en fazla 65 harftir; senin `max-w-*` sınıfın onun yerini alır. `GlassTypography`, bu sayfanın adını taşıyan aynı bileşendir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A class of yours on any element inside it wins, without `!`. What is glass is left alone, and so is everything in an element with the class `not-prose`; Code Block brings that itself. The parts have the colour of the text around them, so they are right on the page, on a panel and on a card of glass.',
+          'İçindeki herhangi bir elemana verdiğin sınıf, `!` olmadan kazanır. Cam olana dokunulmaz, `not-prose` sınıflı bir elemanın içindekilere de; Code Block bunu kendisi getirir. Parçalar çevrelerindeki yazının rengindedir; bu yüzden sayfada, panelde ve cam bir kartta yerlerindedir.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-typography-article', title: t('What Markdown gives', 'Markdown\'ın verdikleri') },
+      {
+        type: 'p',
+        text: t(
+          'A table wider than the text scrolls in its place. For one with a caption, a header that stays or rows that become cards, map `table` to GlassTable in your Markdown renderer, and `pre` to GlassCodeBlock.',
+          'Yazıdan geniş bir tablo yerinde kayar. Başlığı üstte kalan ya da satırları karta dönen bir tablo için Markdown dönüştürücünde `table`ı GlassTable\'a, `pre`yi GlassCodeBlock\'a bağla.',
+        ),
+      },
+      { type: 'demo', id: 'glass-typography-parts', title: t('The parts by themselves', 'Tek tek parçalar') },
+      {
+        type: 'p',
+        text: t(
+          'A heading\'s `level` says what it is on the page and `size` how large it is. `lines` cuts a text after so many lines, `truncate` after one. A mark goes from line to line in one stroke.',
+          'Başlığın `level`ı sayfadaki yerini, `size`ı büyüklüğünü söyler. `lines` metni o kadar satırdan sonra keser, `truncate` tek satırda. Vurgu, satırdan satıra tek bir çizgiyle geçer.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassProse size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Text of 14, 16 or 18 px, and everything with it.', '14, 16 ya da 18 px yazı ve onunla birlikte her şey.') },
+          { name: 'GlassProse asChild', type: 'boolean', default: 'false', description: t('Sets the text in your own element, an `<article>`, instead of a `<div>` around it.', 'Yazıyı çevresindeki bir `<div>` yerine kendi elemanında, bir `<article>` içinde düzenler.') },
+          { name: 'GlassHeading level', type: '1 – 6', default: '2', description: t('What it is: `h1` to `h6`.', 'Ne olduğu: `h1`\'den `h6`\'ya.') },
+          { name: 'GlassHeading size', type: '\'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', description: t('17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on.', '17, 20, 24, 32 ya da 44 px. Varsayılan: düzeyine göre `xl`, `lg`, `md`, dördüncüden sonra `sm`.') },
+          { name: 'GlassText size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('13, 15 or 17 px.', '13, 15 ya da 17 px.') },
+          { name: 'GlassText tone', type: '\'neutral\' | \'quiet\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'neutral\'', description: t('The colour of the text around it, a step back from it, or a colour of the kit.', 'Çevresindeki yazının rengi, ondan bir adım geride ya da kitin bir rengi.') },
+          { name: 'GlassText truncate', type: 'boolean', default: 'false', description: t('One line, cut at its end.', 'Sonunda kesilen tek satır.') },
+          { name: 'GlassText lines', type: 'number', description: t('This many lines at most.', 'En fazla bu kadar satır.') },
+          { name: 'GlassText asChild', type: 'boolean', default: 'false', description: t('On your own element instead of a `<p>`.', 'Bir `<p>` yerine kendi elemanında.') },
+          { name: 'GlassBlockquote by', type: 'ReactNode', description: t('Who said it, or where it stands: a quiet line under it.', 'Kimin söylediği ya da nerede geçtiği: altında sakin bir satır.') },
+          { name: 'GlassBlockquote cite', type: 'string', description: t('The address it was taken from, for machines.', 'Alındığı adres, makineler için.') },
+          { name: 'GlassMark tone', type: '\'yellow\' | \'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'yellow\'', description: t('The colour of the pen.', 'Kalemin rengi.') },
+          { name: 'GlassLink tone', type: '\'blue\' | \'neutral\'', default: '\'blue\'', description: t('`neutral` is the colour of the text around it.', '`neutral`, çevresindeki yazının rengidir.') },
+          { name: 'GlassLink asChild', type: 'boolean', default: 'false', description: t('On a router\'s link instead of an `<a>`.', 'Bir `<a>` yerine router\'ın bağlantısında.') },
+          { name: 'className', type: 'string', description: t('On each of them.', 'Her birinin üzerinde.') },
+          { name: '…', type: 'native props', description: t('Every other prop goes to the element itself.', 'Diğer her prop elemanın kendisine gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The elements are what they say: headings, a `<blockquote>` in a `<figure>` with its source, a `<mark>`. Keep the levels of headings in order, whatever their size.', 'Elemanlar söyledikleri şeydir: başlıklar, kaynağıyla bir `<figure>` içinde `<blockquote>`, bir `<mark>`. Boyutları ne olursa olsun başlık düzeylerini sırada tut.'),
+          t('A link in a text has a line at rest: colour is never the only sign. The full one comes with the keyboard\'s focus as with the pointer.', 'Metindeki bir bağlantının dururken de çizgisi vardır: renk hiçbir zaman tek işaret değildir. Tam çizgi imleçle olduğu gibi klavye odağıyla da gelir.'),
+          t('Few screen readers say that a text is marked. What must not be missed belongs in the words.', 'Bir metnin vurgulandığını söyleyen ekran okuyucu azdır. Gözden kaçmaması gereken, sözcüklerde olmalıdır.'),
+          t('With reduced motion the stroke and the line are simply there. No WebGL2 is needed, and without a script the marks are drawn from the start.', 'Hareketi azalt açıksa vurgu ve çizgi doğrudan oradadır. WebGL2 gerekmez; betik yoksa vurgular baştan çizilidir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'code-block',
+    group: 'components',
+    title: t('Code Block', 'Code Block'),
+    name: 'GlassCodeBlock',
+    description: t(
+      'Code to read and to copy: coloured, numbered, with the lines that matter marked, a tab for each file, and a change shown line by line.',
+      'Okunacak ve kopyalanacak kod: renkli, numaralı, önemli satırları işaretli; her dosyaya bir sekme ve satır satır gösterilen bir değişiklik.',
+    ),
+    verb: t('Quote', 'Alıntıla'),
+    signature: t('What is copied is the code and nothing else: no number, no prompt, no plus or minus.', 'Kopyalanan yalnızca koddur: ne numara, ne komut işareti, ne artı ya da eksi.'),
+    hero: 'glass-code-block-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Code in docs, in a post, in an answer: a file, a command, a change.', 'Belgelerdeki, bir yazıdaki, bir yanıttaki kod: bir dosya, bir komut, bir değişiklik.'),
+          t('The same thing for npm, pnpm and yarn, one tab each.', 'npm, pnpm ve yarn için aynı şey, her birine bir sekme.'),
+        ],
+        avoid: [
+          t('A word of code in a sentence: use `GlassInlineCode`, from the same file.', 'Cümle içindeki bir kod sözcüğü: aynı dosyadaki `GlassInlineCode`u kullan.'),
+          t('One value to copy, a key or an address: use Copy Button.', 'Kopyalanacak tek bir değer, bir anahtar ya da adres: Copy Button kullan.'),
+          t('Code to be written: use Textarea, or an editor made for it.', 'Yazılacak kod: Textarea ya da bunun için yapılmış bir düzenleyici kullan.'),
+        ],
+      },
+      { type: 'install', item: 'code-block' },
+      {
+        type: 'note',
+        text: t(
+          'The tabs are GlassTabs and the button that copies is GlassCopyButton, so Code Block needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Sekmeler GlassTabs, kopyalayan buton GlassCopyButton\'dır; bu yüzden Code Block `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCodeBlock, GlassInlineCode } from '@/components/liquid-glass/glass-code-block'
+
+<GlassCodeBlock title="app.tsx" lang="tsx" code={code} lineNumbers marks="2,5-7" />
+
+<GlassCodeBlock
+  lang="bash"
+  files={[
+    { name: 'npm', code: '$ npm install tide' },
+    { name: 'pnpm', code: '$ pnpm add tide' },
+  ]}
+/>
+
+<GlassCodeBlock title="book.ts" lang="ts" diff code={change} />
+
+<p>Call <GlassInlineCode>open()</GlassInlineCode> first.</p>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The colours come from a small reader of the kit\'s own, for `tsx`, `ts`, `js`, `json`, `css`, `html` and `bash`: no package, and the code is coloured in the page your server sends. For another language or a theme give `highlight`, which gets the code and the language and returns the lines, each its runs of letters: `highlight={(code, lang) => shiki.codeToTokensBase(code, { lang, theme }).map((line) => line.map((t) => ({ text: t.content, style: { color: t.color } })))}`, with that function kept the same between renders.',
+          'Renkler kitin kendi küçük okuyucusundan gelir: `tsx`, `ts`, `js`, `json`, `css`, `html` ve `bash`. Paket gerekmez ve kod, sunucunun gönderdiği sayfada renklidir. Başka bir dil ya da tema için `highlight` ver; kodu ve dili alır, her biri harf dizilerinden oluşan satırları döndürür: `highlight={(code, lang) => shiki.codeToTokensBase(code, { lang, theme }).map((line) => line.map((t) => ({ text: t.content, style: { color: t.color } })))}`; bu fonksiyon render\'lar arasında aynı kalmalı.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A line that is too long scrolls and fades out at the side where there is more; `wrap` lets it break. With `maxLines` the rest is folded away under a button that says how many lines there are, and is copied all the same.',
+          'Fazla uzun bir satır kayar ve devamı olan yanda silikleşir; `wrap` alt satıra geçmesini sağlar. `maxLines` ile gerisi, kaç satır olduğunu söyleyen bir butonun altına katlanır ve yine de tamamı kopyalanır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-code-block-tabs', title: t('Tabs, and a terminal', 'Sekmeler ve bir terminal') },
+      {
+        type: 'p',
+        text: t(
+          'In a shell a line that begins with `$ ` is a command. The sign is drawn, not written: it can be neither marked nor copied. Lines without one are what the command said, quiet, and the button leaves them out. Keep `value` yourself to have one choice for all the blocks of a page.',
+          'Kabukta `$ ` ile başlayan bir satır komuttur. İşaret yazılmaz, çizilir: ne seçilir ne kopyalanır. İşaretsiz satırlar komutun yanıtıdır, sakindir ve buton onları almaz. Bir sayfadaki bütün blokların tek seçimi olsun istersen `value`yu kendin tut.',
+        ),
+      },
+      { type: 'demo', id: 'glass-code-block-diff', title: t('A change', 'Bir değişiklik') },
+      {
+        type: 'p',
+        text: t(
+          '`diff` reads the first letter of every line: `+`, `-` or a space. The rest is coloured in its own language, and the button copies the code as it is after the change. `lang="diff"` is a patch as such, and is copied whole.',
+          '`diff` her satırın ilk harfini okur: `+`, `-` ya da boşluk. Gerisi kendi dilinde renklenir ve buton kodu değişiklikten sonraki haliyle kopyalar. `lang="diff"` ise yamanın kendisidir ve olduğu gibi kopyalanır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-code-block-fold', title: t('Folded', 'Katlanmış') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'code', type: 'string', description: t('The code. An empty line at its start and what is empty at its end are left out.', 'Kod. Başındaki boş satır ve sonundaki boşluklar alınmaz.') },
+          { name: 'lang', type: 'string', default: '\'text\'', description: t('The language: `tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`, or any that `highlight` knows.', 'Dil: `tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff` ya da `highlight`ın bildiği herhangi biri.') },
+          { name: 'title', type: 'ReactNode', description: t('Over the code: the file\'s name.', 'Kodun üstünde: dosyanın adı.') },
+          { name: 'files', type: '{ name, code, lang? }[]', description: t('Several pieces with a tab each, in place of `code`.', '`code` yerine, her birinin sekmesi olan birkaç parça.') },
+          { name: 'value', type: 'string', description: t('The name of the file that is shown, when it is yours to keep.', 'Sen tutuyorsan, gösterilen dosyanın adı.') },
+          { name: 'defaultValue', type: 'string', description: t('The one shown at first. Default: the first.', 'Başta gösterilen. Varsayılan: ilki.') },
+          { name: 'onValueChange', type: '(name: string) => void', description: t('Runs with the name of the file whose tab is pressed.', 'Sekmesine basılan dosyanın adıyla çalışır.') },
+          { name: 'lineNumbers', type: 'boolean | number', default: 'false', description: t('Numbers before the lines, or the number of the first.', 'Satırlardan önce numaralar ya da ilkinin numarası.') },
+          { name: 'marks', type: 'string | number[]', description: t('The lines to look at: `"2,5-7"`. They count as `lineNumbers` does.', 'Bakılacak satırlar: `"2,5-7"`. `lineNumbers` gibi sayılırlar.') },
+          { name: 'diff', type: 'boolean', default: 'false', description: t('Each line begins with `+`, `-` or a space.', 'Her satır `+`, `-` ya da bir boşlukla başlar.') },
+          { name: 'wrap', type: 'boolean', default: 'false', description: t('Long lines break, and do not scroll.', 'Uzun satırlar kaymaz, alt satıra geçer.') },
+          { name: 'maxLines', type: 'number', description: t('More lines than this are folded away under a button.', 'Bundan fazlası bir butonun altına katlanır.') },
+          { name: 'copy', type: 'boolean', default: 'true', description: t('A button that copies the code.', 'Kodu kopyalayan bir buton.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Letters of 12, 13 or 14 px.', '12, 13 ya da 14 px\'lik harfler.') },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: t('On a plain panel of its own, or with nothing under it, for a card or a panel of yours.', 'Kendi düz panelinde ya da altında hiçbir şey olmadan, kendi kartın ya da panelin için.') },
+          { name: 'highlight', type: '(code, lang) => GlassCodeToken[][]', description: t('Reads the code in place of the kit\'s own: lines of `{ text, kind?, className?, style? }`.', 'Kodu kitinki yerine okur: `{ text, kind?, className?, style? }` satırları.') },
+          { name: 'label', type: 'string', default: '\'Code\'', description: t('What a screen reader calls code that scrolls and has no title.', 'Kayan ve başlığı olmayan koda ekran okuyucunun verdiği ad.') },
+          { name: 'filesLabel', type: 'string', default: '\'File\'', description: t('What it calls the row of tabs.', 'Sekmelerin sırasına verdiği ad.') },
+          { name: 'copyLabel', type: 'string', default: '\'Copy code\'', description: t('What the button that copies is called.', 'Kopyalayan butonun adı.') },
+          { name: 'moreLabel', type: '(lines: number) => string', description: t('What the button under a folded block says. Default: `Show all 48 lines`.', 'Katlanmış bloğun altındaki butonun söylediği. Varsayılan: `Show all 48 lines`.') },
+          { name: 'lessLabel', type: 'string', default: '\'Show less\'', description: t('What it says once it is open.', 'Açılınca söylediği.') },
+          { name: 'className', type: 'string', description: t('On the block: its width, its corners, a height it scrolls in (`max-h-*`).', 'Blokta: genişliği, köşeleri, içinde kayacağı bir yükseklik (`max-h-*`).') },
+          { name: 'GlassInlineCode', type: 'code props', description: t('A word of code in a sentence, as the prose has it.', 'Cümle içinde bir kod sözcüğü, yazı düzenindeki haliyle.') },
+          { name: '…', type: 'div props', description: t('Every other native prop goes to the block.', 'Diğer her yerel prop bloğa gider.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Code that scrolls is a stop for Tab, moves with the arrow keys and has a name: its title, the name of its file, or `label`.', 'Kayan koda Tab ile ulaşılır, ok tuşlarıyla kaydırılır ve bir adı vardır: başlığı, dosyasının adı ya da `label`.'),
+          t('Added and removed lines are `<ins>` and `<del>`, and have a sign besides their ground; a marked line has a bar at its start.', 'Eklenen ve çıkarılan satırlar `<ins>` ve `<del>`dir, zeminlerinin yanında bir işaretleri vardır; işaretli satırın başında bir çubuk durur.'),
+          t('Every colour is 4.5:1 on the panel and on a marked, an added and a removed line, on either page.', 'Her renk, panelde ve işaretli, eklenmiş ya da çıkarılmış bir satırda, iki temada da 4.5:1\'dir.'),
+          t('Code runs from left to right on a page that runs the other way too.', 'Kod, ters yöne akan bir sayfada da soldan sağa akar.'),
+          t('With reduced motion it unfolds at once; without WebGL2 only the tabs look another way.', 'Hareketi azalt açıksa hemen açılır; WebGL2 yoksa yalnızca sekmeler başka görünür.'),
         ],
       },
     ],
@@ -12781,6 +13427,53 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.25.0',
+    date: '2026-12-24',
+    title: t('Item, Timeline, Description List, Typography and Code Block.', 'Item, Timeline, Description List, Typography ve Code Block.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'item',
+        text: t(
+          'Item is one row of anything: a setting, a file, a person. On a touch screen a row drawn aside uncovers what can be done with it, and everyone else has the same in a menu.',
+          'Item, her şeyin bir satırıdır: bir ayar, bir dosya, bir kişi. Dokunmatik ekranda yana çekilen satır onunla yapılabilecekleri açığa çıkarır; herkes için aynıları bir menüdedir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'timeline',
+        text: t(
+          'Timeline tells what happened, in order: the times are said as people say them, and the line is drawn as far as where things stand, when that comes into view.',
+          'Timeline olan biteni sırayla anlatır: zamanlar insanların söylediği gibidir ve çizgi, işlerin geldiği yer görünür olunca oraya kadar çizilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'description-list',
+        text: t(
+          'Description List sets names beside their values, or above them in two or three columns where there is room; a value can be copied or changed where it stands.',
+          'Description List adları değerlerinin yanına, yer varsa iki ya da üç sütunda üstüne koyar; bir değer durduğu yerde kopyalanabilir ya da değiştirilebilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'typography',
+        text: t(
+          'Typography sets an article out of Markdown on one rhythm, and brings headings, text, quotes, a highlighter that draws its stroke when it is seen and links whose line draws itself in.',
+          'Typography, Markdown\'dan gelen bir makaleyi tek ritimde düzenler; başlıkları, metni, alıntıları, görünür olunca çizgisini çeken bir fosforlu kalemi ve çizgisi kendini çizen bağlantıları getirir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'code-block',
+        text: t(
+          'Code Block shows code to read and to copy: coloured without a package, with numbers, marked lines, a tab for each file and a change line by line; what is copied is the code and nothing else.',
+          'Code Block okunacak ve kopyalanacak kodu gösterir: paket olmadan renkli, numaralı, işaretli satırları, dosya başına sekmesi ve satır satır değişikliğiyle; kopyalanan yalnızca koddur.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.24.0',
     date: '2026-12-24',
