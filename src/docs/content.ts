@@ -913,7 +913,7 @@ export const REGISTRY: RegistryItem[] = [
 ]
 
 /** What the whole folder imports, at the versions it is written for. */
-const UI_SDK = (['@ui-sdk/core', '@ui-sdk/react'] as const).map((name) => `${name}@${packageJson.dependencies[name]}`).join(' ')
+export const UI_SDK = (['@ui-sdk/core', '@ui-sdk/react'] as const).map((name) => `${name}@${packageJson.dependencies[name]}`).join(' ')
 
 // ── Pages ───────────────────────────────────────────────────────────────────
 
@@ -972,13 +972,15 @@ const EVERY_PAGE: DocPage[] = [
     title: t('Installation', 'Kurulum'),
     description: t('Add components with the shadcn CLI, or copy the folder by hand.', 'Bileşenleri shadcn CLI ile ekle ya da klasörü elle kopyala.'),
     blocks: [
-      h('Requirements', 'Gereksinimler'),
+      h('What your project needs', 'Projenin ihtiyacı olanlar'),
       {
         type: 'list',
         items: [
-          t('React 19 (Next.js 15+, Vite, TanStack Start, React Router…)', 'React 19 (Next.js 15+, Vite, TanStack Start, React Router…)'),
-          t('Tailwind CSS v4', 'Tailwind CSS v4'),
+          t('React 19 (Next.js 15+, Vite, TanStack Start, React Router…). In a JavaScript project set `"tsx": true` in `components.json` first: the files are TypeScript.', 'React 19 (Next.js 15+, Vite, TanStack Start, React Router…). Bir JavaScript projesinde önce `components.json` içinde `"tsx": true` yap: dosyalar TypeScript\'tir.'),
+          t('Tailwind CSS 4.1 or newer, with its reset (Preflight, part of `@import \'tailwindcss\'`) and no prefix.', 'Tailwind CSS 4.1 ya da yenisi; sıfırlamasıyla (`@import \'tailwindcss\'` içindeki Preflight) ve ön eksiz.'),
           t('An `@/` import alias pointing at your source folder (the shadcn default).', 'Kaynak klasörünü gösteren bir `@/` içe aktarma takma adı (shadcn varsayılanı).'),
+          t('Your own rules for plain elements (`button`, `p`, `svg`) in `@layer base`: outside a layer they win over every class of a component.', 'Yalın öğeler için yazdığın kurallar (`button`, `p`, `svg`) `@layer base` içinde: katman dışında kalırlarsa bileşenlerin bütün sınıflarını ezerler.'),
+          t('Under a Content Security Policy: `style-src \'unsafe-inline\'` and `img-src data: blob:`.', 'Content Security Policy varsa: `style-src \'unsafe-inline\'` ve `img-src data: blob:`.'),
         ],
       },
       h('Frameworks', 'Framework\'ler'),
@@ -999,6 +1001,13 @@ const EVERY_PAGE: DocPage[] = [
         ),
       },
       { type: 'install', item: 'liquid-glass' },
+      {
+        type: 'p',
+        text: t(
+          'The files arrive as they are here, in the components folder of your `components.json`, under two lines that keep ESLint, Oxlint and the TypeScript compiler off them (with Biome, leave the folder out in `biome.json`). Your own code is still checked against their props. To update, run the command again with `--overwrite`; `--diff` in its place shows what would change.',
+          'Dosyalar buradaki halleriyle, `components.json` dosyandaki bileşen klasörüne gelir; başlarındaki iki satır ESLint, Oxlint ve TypeScript derleyicisini onlardan uzak tutar (Biome kullanıyorsan klasörü `biome.json` içinde dışarıda bırak). Kendi kodun yine onların prop\'larına göre denetlenir. Güncellemek için komutu `--overwrite` ile yeniden çalıştır; yerine `--diff` yazarsan nelerin değişeceğini gösterir.',
+        ),
+      },
       h('By hand', 'Elle'),
       {
         type: 'p',
@@ -1007,7 +1016,7 @@ const EVERY_PAGE: DocPage[] = [
           'Depodaki `src/components/liquid-glass/` klasörünü projene `components/liquid-glass/` olarak kopyala ve çoğu bileşenin davranışını aldığı iki paketi ekle. UI SDK beta aşamasında: tam bu sürümleri koru. CSS dosyası yok: bileşenler ihtiyaç duydukları birkaç kuralı kendileri ekler.',
         ),
       },
-      { type: 'code', title: 'terminal', code: `npm install ${UI_SDK}` },
+      { type: 'code', title: 'terminal', code: `npm install --save-exact ${UI_SDK}` },
       {
         type: 'code',
         title: 'app.tsx',
@@ -1021,8 +1030,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The glass reads its colours from your CSS (the nearest opaque background and the element\'s own colours), so it follows whatever theme system you use. Clear glass picks its text colour from the tone it ends up, so labels stay readable on light and dark backdrops alike.',
-          'Cam renklerini senin CSS\'inden okur (en yakın opak arka plan ve öğenin kendi renkleri); hangi tema sistemini kullanırsan onu izler. Berrak cam yazı rengini vardığı tondan seçer; etiketler açık ve koyu zeminlerde aynı şekilde okunur.',
+          'The glass reads its colours from your CSS (the nearest opaque background and the element\'s own colours), so it follows whatever theme system you use. Clear glass picks its text colour from the tone it ends up, so labels stay readable on light and dark backdrops alike. Checkbox, Slider and the other controls take the nearest `data-theme`, `.dark` or `.light`, and where nothing says it, your `dark:` variant: the system\'s setting, unless you gave Tailwind another.',
+          'Cam renklerini senin CSS\'inden okur (en yakın opak arka plan ve öğenin kendi renkleri); hangi tema sistemini kullanırsan onu izler. Berrak cam yazı rengini vardığı tondan seçer; etiketler açık ve koyu zeminlerde aynı şekilde okunur. Checkbox, Slider ve öteki kontroller en yakın `data-theme`, `.dark` ya da `.light` değerini alır; bunu söyleyen yoksa `dark:` varyantını izler: Tailwind\'e başkasını vermediysen sistemin ayarını.',
         ),
       },
       h('Next.js', 'Next.js'),
@@ -12951,6 +12960,14 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           '`onReachStart`, en eskiler yaklaşınca çalışır. Bir promise döndür, sonuçlanana dek bir çark döner; aynıları için iki kez sorulmaz. Daha eskisi kalmayınca prop\'u verme. Üstüne ne yüklenirse yüklensin, görünen ilk mesaj pikseli pikseline yerinde kalır; kaydırmayı kendisi sabitlemeyen eski Safari\'de de.',
         ),
       },
+      {
+        type: 'list',
+        items: [
+          t('Give each message one `key` for good. A message of yours whose key changes when the server answers is a new one to it: it lands again, and takes you to the end.', 'Her mesaja hep aynı `key`\'i ver. Sunucu cevap verince `key`\'i değişen mesajın onun için yenidir: bir daha belirir ve seni sona götürür.'),
+          t('Where one box shows several conversations, give the scroller the conversation\'s own key (`key={chat.id}`), so that each opens at its end.', 'Bir kutu birden çok konuşma gösteriyorsa, kaydırıcıya konuşmanın kendi `key`\'ini ver (`key={chat.id}`); her biri sonundan açılsın.'),
+          t('To go to a message from your own code (a search result, a quote), call `scrollIntoView({ block: \'center\' })` on its element, without `behavior: \'smooth\'`: a smooth way ends early if something above it changes its height meanwhile.', 'Kendi kodundan bir mesaja gitmek için (bir arama sonucu, bir alıntı) öğesinde `scrollIntoView({ block: \'center\' })` çağır, `behavior: \'smooth\'` olmadan: o sırada yukarıda bir şeyin yüksekliği değişirse yumuşak kaydırma yarıda kalır.'),
+        ],
+      },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-message-scroller-answer', title: t('An answer that grows', 'Büyüyen bir cevap') },
       {
@@ -14136,6 +14153,13 @@ page?.end()`,
       {
         type: 'p',
         text: t(
+          'In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.',
+          'Cache Components açık bir Next.js projesinde onu bir `<Suspense>` içine koy: bugünün hangi gün olduğu ancak sayfa istendiğinde bellidir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
           'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
           'Değer UI SDK\'nındır: bir ISO metni, `"2026-12-10T09:00"` (`mode="date"` ile `"2026-12-10"`, `mode="time"` ile `"09:00"`); `onValueChange` makara dönerken değil, durduğunda bir kez çalışır. Ay, gün, saat ve dakika döner durur; yıl biter. Saat sayfanın dilinin düzenindedir: Türkçede 24 saattir, ÖÖ/ÖS makarası çıkmaz; 12 saatlik bir dilde (İngilizcede AM/PM) o makara da biter. Şeridin üstündeki ya da altındaki bir girdiye dokunmak onu şeride çevirir; fare tekerleği de makarayı çevirir. Değeri başka bir yerden ayarlamak için (yarın dokuz için bir buton) UI SDK\'nın controller\'ını ver (`createDateInputController()`): makaralar ona sırayla döner.',
         ),
@@ -14477,6 +14501,13 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       {
         type: 'p',
         text: t(
+          'In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.',
+          'Cache Components açık bir Next.js projesinde onu bir `<Suspense>` içine koy: bugünün hangi gün olduğu ancak sayfa istendiğinde bellidir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
           'The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.',
           'Değer düz bir metindir, `"2026-10-16"` ya da `withTime` ile `"2026-10-16T09:00"`: ziyaretçinin okuduğu gün ve saat, saat dilimi olmadan. Form onu `name` altında alır. Tarih yarım yazılmışken değer `null`\'dır.',
         ),
@@ -14576,6 +14607,13 @@ const [stay, setStay] = useState<GlassDateRange | null>(null)
   <GlassFieldLabel>Your stay</GlassFieldLabel>
   <GlassDateRangePicker value={stay} onValueChange={setStay} minDays={2} nights />
 </GlassField>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.',
+          'Cache Components açık bir Next.js projesinde onu bir `<Suspense>` içine koy: bugünün hangi gün olduğu ancak sayfa istendiğinde bellidir.',
+        ),
       },
       {
         type: 'p',
@@ -15297,6 +15335,21 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Fields side by side share the row on a phone, and Tabs, Toggle Group, Button Group and Chip are only as wide as what is in them in a column.',
           'Yan yana alanlar telefonda satırı paylaşıyor; Tabs, Toggle Group, Button Group ve Chip bir sütunda yalnızca içindekiler kadar geniş.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: t(
+          'A fast answer in Message is seen as it is written: its words no longer fall behind.',
+          'Message\'da hızlı gelen bir yanıt yazıldıkça görünüyor: sözcükleri artık geride kalmıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Components installed with the shadcn CLI are now exactly the files on this site: in its base styles the CLI rewrote them, and Split Button and Item came out wrong. `next build` passes, your linter and compiler options leave the files alone, and a fresh install keeps UI SDK\'s exact version. Checkbox, Slider, Switch and the other controls follow the system\'s dark mode where nothing else sets it. A JavaScript project now needs `"tsx": true` in `components.json`.',
+          'shadcn CLI ile kurulan bileşenler artık bu sitedeki dosyaların aynısı: CLI, base stillerinde onları yeniden yazıyordu; Split Button ve Item bozuk çıkıyordu. `next build` geçiyor, linter\'ın ve derleyici ayarların dosyalara karışmıyor, yeni bir kurulum UI SDK\'nın tam sürümünü koruyor. Checkbox, Slider, Switch ve öteki kontroller, başka bir şey belirlemiyorsa sistemin karanlık modunu izliyor. Bir JavaScript projesinde artık `components.json` içinde `"tsx": true` gerekiyor.',
         ),
       },
     ],

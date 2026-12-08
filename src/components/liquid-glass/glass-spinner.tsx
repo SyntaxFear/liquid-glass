@@ -190,7 +190,7 @@ function Drop({ size }: { size: number }) {
   }, [size, r])
   return (
     <span aria-hidden className="relative isolate block shrink-0" style={{ width: size, height: size }}>
-      <canvas ref={canvasRef} className="pointer-events-none absolute z-10 max-w-none motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]" style={{ width: 0, height: 0 }} />
+      <canvas ref={canvasRef} className="pointer-events-none absolute z-10 max-w-none motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]" style={{ width: 0, height: 0, maxWidth: 'none' }} />
       <span className="absolute rounded-full border-current/15" style={{ inset: r - (size * DROP.ring) / 2, borderWidth: size * DROP.ring }} />
       {/* Before the glass draws, and for good without WebGL2. */}
       {!drawn && (

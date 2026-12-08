@@ -209,7 +209,6 @@ function NameField({ label, folder, name, onDone }: { label: string; folder: boo
     const dot = folder ? -1 : label.lastIndexOf('.')
     field.current?.focus()
     field.current?.setSelectionRange(0, dot > 0 ? dot : label.length)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const done = (text: string | null, byKey: boolean) => {
     if (over.current) return

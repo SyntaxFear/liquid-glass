@@ -823,7 +823,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     h.by = null
     setHeld({ ...it, phase: 'lands' })
     run()
-  }, [does.events]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [does.events])
 
   // Turned off while something is held: it goes back.
   useLayoutEffect(() => {
@@ -946,7 +946,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     const bars = from.flatMap((item, i): Bar<T>[] => (lanes[i] && !hidden.has(i) ? [{ ...item, ...(lanes[i] as Bar<T>) }] : []))
     return { day, bars, more, lanes: Math.max(0, ...bars.map((bar) => bar.lane + 1), more.some(Boolean) ? most : 0) }
   }
-  const weeks = useMemo(() => (month ? monthGrid(date, { weekStartsOn, fixedWeeks: false }).map((week) => week.map(startOf)) : []), [month, date.slice(0, 7), weekStartsOn]) // eslint-disable-line react-hooks/exhaustive-deps
+  const weeks = useMemo(() => (month ? monthGrid(date, { weekStartsOn, fixedWeeks: false }).map((week) => week.map(startOf)) : []), [month, date.slice(0, 7), weekStartsOn])
   const days = view === 'day' ? [first] : view === 'week' ? Array.from({ length: 7 }, (_, i) => first + i * DAY) : weeks.flat()
   const rows = month ? weeks.map((week) => rowOf(week[0], 7, shown, room)) : timed ? [rowOf(first, days.length, shown.filter((item) => isLong(item.span)), LONG_LANES)] : []
 

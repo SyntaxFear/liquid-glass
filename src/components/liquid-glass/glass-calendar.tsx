@@ -149,7 +149,7 @@ function Page({ place, left, children }: { place: Place; left: RefObject<Left | 
       left.current = { ...place, copy, from: { page: [looks(page)], weeks: weeksOf(page).map(looks) } }
     }
     // (A page has one place for as long as it lives: its key says it.)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <div ref={el} className="absolute inset-0">
       {children}

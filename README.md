@@ -13,10 +13,10 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json
 or copy `src/components/liquid-glass/` into your project as `components/liquid-glass/` and add what it takes its behaviour from (UI SDK is in beta: keep the exact versions):
 
 ```sh
-npm install @ui-sdk/core@0.1.0-beta.13 @ui-sdk/react@0.1.0-beta.13
+npm install --save-exact @ui-sdk/core@0.1.0-beta.13 @ui-sdk/react@0.1.0-beta.13
 ```
 
-Requirements: React 19, Tailwind CSS v4, an `@/` alias. Vue, Svelte, Solid and Angular are coming soon.
+Requirements: React 19, Tailwind CSS 4.1 or newer with its reset, an `@/` alias. Keep your own rules for plain elements in `@layer base`; [Installation](https://liquidglass.onemorethink.dev/docs/installation) has the rest. Vue, Svelte, Solid and Angular are coming soon.
 
 ```tsx
 import { GlassButton } from '@/components/liquid-glass/glass-button'
