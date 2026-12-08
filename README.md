@@ -124,6 +124,10 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Signal | `GlassStatusDot` | How something is, in a dot and a word. `pulse` for what goes on right now, `shapes` gives each tone a form besides its colour, `count` puts a number in its place. |
 | Measure | `GlassStat` | One figure that matters: its digits roll to a new value, an arrow and a tone say how it changed (`goodWhen="down"` where fewer is better), with a note, an icon and a sparkline. `GlassStatGroup` puts one to four across by its own width, plain or on one glass card. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Count | `GlassNumberTicker` | A number that counts up on rolling drums as it comes into view, in the room of its final width; or down to a time (`until`), in cells of days, hours, minutes and seconds. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Fold | `GlassCollapsible` | One part of a page that is shown or put away: a plain row whose chevron turns, content that opens to its own height and is still found by the browser. `GlassReadMore` cuts a long text after a few lines. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Scroll | `GlassScrollArea` | A box that scrolls and looks the same in every browser: a slim thumb that grows under the pointer, edges that fade, blur or draw a line only where there is more; a strip can snap and have a glass button at each end. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Divide | `GlassResizablePanels` | Panels side by side or one over the other, with a line between them to drag by a small capsule of glass; they snap shut, hold other panels, and are remembered with `storageKey`. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Frame | `GlassAspectRatio` | A frame that keeps its shape for a picture, a video or a map before that is there, with a caption on a strip of frosted glass; `GlassImage` waits behind a skeleton, a colour or a tiny copy, and says when the picture does not come. |
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
