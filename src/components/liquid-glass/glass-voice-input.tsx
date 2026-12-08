@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_FALLBACK, type GlassButtonSize } from './glass-button'
 import { GlassLayer, GlassSwap, followGlass } from './glass-layer'
 import { hush, useGlassClock } from './glass-media'
-import { FOCUS, FOCUS_INSIDE, Glyph, noWider, PICKED, TONE } from './glass-parts'
+import { FOCUS, FOCUS_INSIDE, Glyph, noWider, ownsTap, PICKED, TONE } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -423,6 +423,7 @@ export function GlassVoiceInput({
   const words = { ...LABELS, ...ownLabels }
   const host = useRef<HTMLDivElement>(null)
   const main = useRef<HTMLButtonElement>(null)
+  useEffect(() => void (main.current && ownsTap(main.current)), [])
   const surface = useGlassSurface(undefined, DEFAULT_SURFACE)
   const latest = useRef({ onSend, onTranscript, onOpenChange, onCancel, onProblem })
   latest.current = { onSend, onTranscript, onOpenChange, onCancel, onProblem }
@@ -579,6 +580,8 @@ export function GlassVoiceInput({
     const { current } = hold
     if (current?.id !== event.pointerId) return
     hold.current = null
+    // (Whoever gets the recording may take this off the page, under the finger.)
+    ownsTap(event.currentTarget)()
     setHeld(false)
     setSlid(0)
     // (Taken away by the browser, or only tapped, or let go while it still asked: it stays open, with its buttons.)
