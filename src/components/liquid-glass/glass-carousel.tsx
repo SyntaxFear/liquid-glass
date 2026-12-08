@@ -105,6 +105,7 @@ import { drawDom } from './dom-snapshot'
 import { BUD, SPRINGS, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButton } from './glass-button'
 import { GlassLayer, followGlass, type GlassDroplet, type GlassMaterial } from './glass-layer'
+import { NO_BARS } from './glass-scroll-bar'
 
 export { createCarouselController }
 
@@ -1151,7 +1152,7 @@ export function GlassCarouselItem({ children, className = '', ...rest }: GlassCa
  * one such column, on the side you write it on: before the slides at their start, after them at
  * their end.
  */
-const COLUMN = 'relative z-[1] flex shrink-0 flex-col items-center justify-center gap-2 self-center [@container(max-height:340px)]:gap-1'
+const COLUMN = 'relative z-[1] flex max-h-full shrink-0 flex-col items-center justify-center gap-2 self-center [@container(max-height:340px)]:gap-1'
 
 /**
  * Whether the row fits. The controls are 48 px wherever the row they make fits in the carousel,
@@ -1173,7 +1174,9 @@ function Fit() {
       const [w, m] = [row.style.width, row.style.maxWidth]
       row.style.width = 'max-content'
       row.style.maxWidth = 'none'
-      const needs = row.offsetWidth
+      // (The dots are eased from one size to the other, so right here they still have the old one: what they lack is added.)
+      const lacks = [...row.querySelectorAll<HTMLElement>('[data-glass-carousel-dot]')].reduce((sum, dot) => sum + (dot.hasAttribute('data-selected') ? CAROUSEL.bar : CAROUSEL.dot) - parseFloat(getComputedStyle(dot.firstElementChild!).width), 0)
+      const needs = row.offsetWidth + lacks
       row.style.width = w
       row.style.maxWidth = m
       root.toggleAttribute('data-glass-carousel-tight', needs > width + 0.5)
@@ -1225,7 +1228,7 @@ export function GlassCarouselControls({ children, className = '', ...rest }: Gla
     )
   return (
     <div data-glass-carousel-controls="" className={row} {...rest}>
-      <Arrives className="flex shrink-0 items-center gap-2 @max-[340px]:gap-1">
+      <Arrives className="flex min-w-0 items-center gap-2 @max-[340px]:gap-1">
         {rotates && <GlassCarouselPlay />}
         <GlassCarouselIndicators />
       </Arrives>
@@ -1435,6 +1438,75 @@ function Twin({ vertical, droplet }: { vertical: boolean; droplet: GlassDroplet 
 const PILL =
   'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 
+/** How far the dots fade out where there are more of them (px): as wide as every fade at a side in the kit. */
+const FADE = 32
+
+/**
+ * More dots than there is room for, even small: the pill is then as long as its room, and its dots
+ * scroll in it, with the current one in the middle and a fade where there are more. All of them are
+ * there for a finger, the arrow keys and a screen reader. Where they fit nothing of this shows.
+ */
+function useCrowd(vertical: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!box) return
+    const [top, scroll, client, offset] = vertical ? (['top', 'scrollHeight', 'clientHeight', 'offsetHeight'] as const) : (['left', 'scrollWidth', 'clientWidth', 'offsetWidth'] as const)
+    let mask = ''
+    let glides = false
+    const fade = () => {
+      const more = box[scroll] - box[client]
+      const from = Math.abs(vertical ? box.scrollTop : box.scrollLeft)
+      const [start, end] = [from, more - from].map((hidden) => Math.min(FADE, box[client] / 3, Math.max(0, hidden)))
+      const way = vertical ? 'to bottom' : getComputedStyle(box).direction === 'rtl' ? 'to left' : 'to right'
+      // (A px of it is only a size that was rounded.)
+      const next = more < 2 ? '' : `linear-gradient(${way}, transparent, #000 ${start}px, #000 calc(100% - ${end}px), transparent)`
+      if (next !== mask) box.style.maskImage = mask = next
+    }
+    const centre = (glide: boolean) => {
+      const crowded = box[scroll] - box[client] > 1
+      // (Firefox makes a box that scrolls a tab stop.)
+      if (crowded) box.tabIndex = -1
+      else box.removeAttribute('tabindex')
+      const dots = [...box.querySelectorAll<HTMLElement>('[data-glass-carousel-dot]')]
+      const at = dots.findIndex((dot) => dot.hasAttribute('data-selected'))
+      if (crowded && at >= 0) {
+        // Where the bar will be: it and the last one are still on their way to their widths, which add up to the same.
+        const dot = Math.min(...dots.map((el) => el[offset]))
+        const bar = box[scroll] - (dots.length - 1) * dot
+        const to = at * dot + (bar - box[client]) / 2
+        const rtl = !vertical && getComputedStyle(box).direction === 'rtl'
+        box.scrollTo({ [top]: rtl ? -to : to, behavior: glide && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' })
+      }
+      fade()
+    }
+    const sized = new ResizeObserver(() => {
+      centre(false)
+      glides = true
+    })
+    sized.observe(box)
+    const chosen = new MutationObserver(() => centre(glides))
+    chosen.observe(box, { childList: true, subtree: true, attributeFilter: ['data-selected'] })
+    // (`Fit` lays the row out at its full width to measure it, where nothing scrolls: the box is back at its start then.)
+    const fitted = new MutationObserver(() => centre(false))
+    const root = box.closest('[data-glass-carousel]')
+    if (root) fitted.observe(root, { attributeFilter: ['data-glass-carousel-tight'] })
+    // (Several dots may be on their way at once, and the sum is a few px out until they are there.)
+    const arrived = ({ propertyName }: TransitionEvent) => propertyName === (vertical ? 'height' : 'width') && centre(true)
+    box.addEventListener('transitionend', arrived)
+    box.addEventListener('scroll', fade, { passive: true })
+    return () => {
+      sized.disconnect()
+      chosen.disconnect()
+      fitted.disconnect()
+      box.removeEventListener('transitionend', arrived)
+      box.removeEventListener('scroll', fade)
+      box.style.maskImage = ''
+    }
+  }, [vertical])
+  return ref
+}
+
 /**
  * The pill of dots, one for each slide: a tablist with one tab stop, arrows between the dots, Home
  * and End for the ends. The pill is the glass of the buttons beside it, as a surface: it does not
@@ -1446,6 +1518,7 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
   // and shadow. Glass is shaded for its height unless told, so it is told its width (read from
   // the page: 32 px in a short carousel).
   const pillRef = useRef<HTMLDivElement>(null)
+  const crowd = useCrowd(vertical)
   const arrival = useContext(Arrival)
   const [wide, setWide] = useState(48)
   useEffect(() => {
@@ -1461,25 +1534,27 @@ export function GlassCarouselIndicators({ className = '', material = 'clear', ti
   const pill = vertical ? 'w-12 flex-col py-3 [@container_(max-height:420px)_or_(max-width:340px)]:w-8 [@container_(max-height:420px)_or_(max-width:340px)]:py-2 [@container(max-height:340px)]:py-1.5' : 'h-12 px-3 [[data-glass-carousel-tight]_&]:h-8 [[data-glass-carousel-tight]_&]:px-2 @max-[340px]:px-1.5'
   const dot = vertical ? 'w-12 py-2 [@container_(max-height:420px)_or_(max-width:340px)]:w-8 [@container_(max-height:420px)_or_(max-width:340px)]:py-1.5 [@container(max-height:340px)]:py-1' : 'h-12 px-2 [[data-glass-carousel-tight]_&]:h-8 [[data-glass-carousel-tight]_&]:px-1.5 @max-[340px]:px-1'
   return (
-    <CarouselIndicatorGroup ref={pillRef} data-glass-host="" aria-orientation={vertical ? 'vertical' : undefined} className={`flex shrink-0 items-center rounded-full ${pill} ${material === 'clear' ? PILL : ''} ${className}`} {...rest}>
+    <CarouselIndicatorGroup ref={pillRef} data-glass-host="" aria-orientation={vertical ? 'vertical' : undefined} className={`flex min-h-0 min-w-0 items-center rounded-full ${pill} ${material === 'clear' ? PILL : ''} ${className}`} {...rest}>
       {(state) => (
         <>
           {/* The glass layer must be the host's first child. */}
           <GlassLayer material={material} tint={tint} swell={false} droplet={arrival} restHeight={vertical ? wide : undefined} />
-          {Array.from({ length: state.pageCount ?? count ?? 0 }, (_, i) => (
-            <CarouselIndicator
-              key={i}
-              page={i + 1}
-              aria-label={label(i + 1)}
-              data-glass-carousel-dot=""
-              data-glass-item=""
-              className={`group/glass-carousel-dot grid shrink-0 cursor-pointer place-items-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-inset ${dot}`}
-            >
-              <span aria-hidden className={`relative block overflow-hidden rounded-full bg-current/35 forced-colors:border group-hover/glass-carousel-dot:bg-current/60 ${vertical ? '' : 'h-2 [[data-glass-carousel-tight]_&]:h-1.5'}`}>
-                <span data-glass-carousel-fill="" className="absolute inset-0 rounded-[inherit] bg-current forced-colors:bg-[Highlight]!" />
-              </span>
-            </CarouselIndicator>
-          ))}
+          <div ref={crowd} className={`flex min-h-0 min-w-0 items-center outline-none ${vertical ? 'flex-col overflow-x-hidden overflow-y-auto' : 'overflow-x-auto overflow-y-hidden'} ${NO_BARS}`}>
+            {Array.from({ length: state.pageCount ?? count ?? 0 }, (_, i) => (
+              <CarouselIndicator
+                key={i}
+                page={i + 1}
+                aria-label={label(i + 1)}
+                data-glass-carousel-dot=""
+                data-glass-item=""
+                className={`group/glass-carousel-dot grid shrink-0 cursor-pointer place-items-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-inset ${dot}`}
+              >
+                <span aria-hidden className={`relative block overflow-hidden rounded-full bg-current/35 forced-colors:border group-hover/glass-carousel-dot:bg-current/60 ${vertical ? '' : 'h-2 [[data-glass-carousel-tight]_&]:h-1.5'}`}>
+                  <span data-glass-carousel-fill="" className="absolute inset-0 rounded-[inherit] bg-current forced-colors:bg-[Highlight]!" />
+                </span>
+              </CarouselIndicator>
+            ))}
+          </div>
           {/* The play button's stand-in while the two arrive, put where the button is (the controls
               do). The pill's glass draws it as a droplet and says how big and how far out it is. */}
           {arrival !== 'none' && (
