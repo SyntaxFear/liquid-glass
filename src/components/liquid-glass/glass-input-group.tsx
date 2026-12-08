@@ -46,7 +46,7 @@ import { Children, cloneElement, createContext, useContext, useImperativeHandle,
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
-import { AUTOFILL, LINE, softButton, upTo } from './glass-parts'
+import { AUTOFILL, LINE, ownHeight, softButton, upTo } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -146,7 +146,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
     <InputGroup
       ref={host}
       data-glass-host=""
-      className={`group/glass relative inline-flex shrink-0 cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
