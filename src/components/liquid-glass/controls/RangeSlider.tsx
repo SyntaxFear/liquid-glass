@@ -6,11 +6,11 @@
 
 import { scrubTo } from '@ui-sdk/core/number'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
-import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
+import { Slider, SliderThumb, SliderTrack, type NumberFormat } from '@ui-sdk/react/slider'
 import { useEffect, useRef, type PointerEvent } from 'react'
 
 import { GlassCounter } from '../glass-counter'
-import { drawTrack, scaleOptics } from './glass/draw'
+import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
@@ -34,6 +34,12 @@ export type RangeSliderProps = {
   theme?: Theme
   /** Colour of the filled part of the track: a hex, rgb() or named colour, not a CSS variable. Defaults to the kit's blue. */
   color?: string
+  /** Colour of the rest of the track, where it does not lie on the page (over a picture, on glass): as `color`. Default: the theme's grey. */
+  trackColor?: string
+  /** With a half-clear `trackColor`: a second coat of it up to this value (how much of a video is there already). Default: none. */
+  buffered?: number
+  /** How a screen reader says the value: `Intl.NumberFormat` options, or a function of the value. */
+  format?: NumberFormat
   size?: 'sm' | 'md' | 'lg' | 'xl'
   startIcon?: IconName | 'none'
   endIcon?: IconName | 'none'
@@ -74,6 +80,9 @@ export function RangeSlider({
   disabled = false,
   theme,
   color,
+  trackColor,
+  buffered,
+  format,
   size = 'md',
   startIcon = 'none',
   endIcon = 'none',
@@ -95,7 +104,8 @@ export function RangeSlider({
   const unit = trackHeights[size] / TRACK
   const length = Math.max(areaW / unit, 1)
   const areaH = REST.h * unit + 8
-  const fraction = max > min ? saturate((current - min) / (max - min)) : 0
+  const partOf = (at: number) => (max > min ? saturate((at - min) / (max - min)) : 0)
+  const fraction = partOf(current)
 
   const sim = useRef({ value: { x: fraction, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring, stretch: 0, pressed: false })
   // One pointer at a time (a second finger changes nothing). `before`: the value the press found, put back if the browser takes the touch for a scroll before it has moved the thumb.
@@ -149,15 +159,14 @@ export function RangeSlider({
     },
     draw(bg, _fg, tokens) {
       const s = sim.current
-      drawTrack(bg, {
-        x: MARGIN.x * unit,
-        y: MARGIN.top * unit,
-        length: areaW,
-        height: TRACK * unit,
-        fillEnd: (MARGIN.x + s.value.x * length) * unit,
-        track: tokens.track,
-        accent: color ?? tokens.accent,
-      })
+      const track = { x: MARGIN.x * unit, y: MARGIN.top * unit, length: areaW, height: TRACK * unit, track: trackColor ?? tokens.track }
+      if (buffered !== undefined) {
+        // (Under the fill, and twice the track's own strength.)
+        roundRect(bg, track.x, track.y - track.height / 2, partOf(buffered) * areaW, track.height, track.height / 2)
+        bg.fillStyle = track.track
+        bg.fill()
+      }
+      drawTrack(bg, { ...track, fillEnd: (MARGIN.x + s.value.x * length) * unit, accent: color ?? tokens.accent })
       const { lens, x } = glassCenter()
       return {
         ...lens,
@@ -237,6 +246,7 @@ export function RangeSlider({
         step={step}
         largeStep={(max - min) / 10}
         name={name}
+        format={format}
         disabled={disabled}
         className="flex items-center gap-4 text-neutral-500 data-[disabled]:opacity-40"
       >
@@ -265,7 +275,8 @@ export function RangeSlider({
           {/* Without WebGL2: the same track and thumb in plain CSS. */}
           {failed && (
             <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: TRACK * unit }}>
+              <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: TRACK * unit, background: trackColor }}>
+                {buffered !== undefined && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${partOf(buffered) * 100}%`, background: trackColor }} />}
                 <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${fraction * 100}%`, background: color ?? glassTokens.light.accent }} />
               </span>
               <span
