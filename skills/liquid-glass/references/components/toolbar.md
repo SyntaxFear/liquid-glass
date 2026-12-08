@@ -5,6 +5,8 @@
 > The tools of an editor in one row: buttons, toggles, a choice of style, a menu. It measures the room it has, and what does not fit folds into a menu behind three dots, the least important first.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Image01Icon, Link01Icon, Redo03Icon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBoldIcon, TextItalicIcon, TextUnderlineIcon, Undo03Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -103,6 +105,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toolbar.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (one tab stop, the arrow keys, toggles, menus, tooltips, focus, ARIA) comes from UI SDK's Toolbar, Toggle, Menu and Tooltip, so Toolbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -142,6 +150,8 @@ In a text editor give the bar `onMouseDown={(event) => event.preventDefault()}`:
 ### Less and less room
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArchiveIcon, Clock01Icon, Delete02Icon, Flag02Icon, MailOpenIcon, Tag01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -191,11 +201,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Slider:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+```
+
 `variant="plain"` is a row along the top of what it is for: the bar itself is nothing, and each group is a body of glass, as nested Button Groups are. It is as wide as its place, so `ms-auto` on a group sends it to the far end. A `GlassToolbarMenu` opens a menu of its own, and is a submenu where it has folded.
 
 ### Down the side
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CircleIcon, GridIcon, PaintBoardIcon, RotateClockwiseIcon, SquareIcon, TriangleIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
