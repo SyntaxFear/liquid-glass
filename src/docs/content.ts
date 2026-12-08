@@ -865,6 +865,27 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-attachment.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'prompt-input',
+    title: 'GlassPromptInput',
+    description: 'Prompt: the box one talks to an assistant from: a body of glass that grows with the text and its files, with tools, a menu of models, a microphone, lists at / and @, suggestions, a draft that is kept, and a send button that is Stop while an answer comes. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-prompt-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'questionnaire',
+    title: 'GlassQuestionnaire',
+    description: 'Inquire: a few questions one at a time on one card of glass, with one or several answers, an answer of one\'s own, a scale or a text, number keys, Back and Skip, and all the answers at the end. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-questionnaire.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'trace',
+    title: 'GlassTrace',
+    description: 'Explain: what an assistant did on the way to its answer, as steps that run, are done or failed, and fold into "Worked for 12s"; with the pages behind it as chips, and numbers in the text that open a card. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-trace.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -5583,6 +5604,8 @@ const code = useRef<HTMLDivElement>(null)
           { name: 'onProblem', type: "(problem: 'denied' | 'missing' | 'unsupported') => void", description: t('Runs when it cannot listen. The pill says so in words, too.', 'Dinleyemediğinde çalışır. Hap bunu sözcüklerle de söyler.') },
           { name: 'constraints', type: 'MediaTrackConstraints', description: t('What to ask of the microphone, as `getUserMedia` takes it: a device, no noise suppression.', 'Mikrofondan ne isteneceği, `getUserMedia`\'nın aldığı gibi: bir aygıt, gürültü engellemesiz.') },
           { name: 'mimeType', type: 'string', description: t('The format to record in, where the browser can; otherwise its own.', 'Tarayıcı yapabiliyorsa kaydedilecek biçim; yoksa kendisininki.') },
+          { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: t('`soft` has no glass of its own: for inside something that is glass already, as in Prompt Input.', '`soft`\'un kendi camı yoktur: zaten cam olan bir şeyin içi için, Prompt Input\'taki gibi.') },
+          { name: 'sendIcon', type: 'ReactNode', description: t('What the button shows while it listens, instead of the arrow that sends.', 'Dinlerken gönderme oku yerine düğmede ne görüneceği.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px, as Button and Input.', '32, 40 ya da 48 px, Button ve Input gibi.') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be used, and is dimmed. Turned off while it listens, it throws that away.', 'Kullanılamaz ve soluktur. Dinlerken kapatılırsa kaydı atar.') },
           { name: 'labels', type: 'Partial<GlassVoiceInputLabels>', description: t('Its words, in the page\'s language: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`.', 'Sözcükleri, sayfanın dilinde: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`.') },
@@ -13021,6 +13044,354 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
     ],
   },
   {
+    slug: 'prompt-input',
+    group: 'components',
+    title: t('Prompt Input', 'Prompt Input'),
+    name: 'GlassPromptInput',
+    description: t(
+      'The box one talks to an assistant from: one body of glass that grows with what is written and with the files that go with it. Its tools stand under the text, and its send button is Stop while an answer comes.',
+      'Bir asistanla konuşulan kutu: yazılanla ve onunla giden dosyalarla büyüyen tek bir cam gövde. Araçları metnin altında durur; yanıt gelirken gönder butonu Durdur olur.',
+    ),
+    verb: t('Prompt', 'İste'),
+    signature: t('Text, files, tools and voice in one body of glass, whose lists swell out of the whole of it.', 'Metin, dosyalar, araçlar ve ses tek bir cam gövdede; listeleri de gövdenin bütününden kabarır.'),
+    hero: 'glass-prompt-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The message box of an assistant, with files, tools or a choice of models.', 'Dosyaları, araçları ya da model seçimi olan bir asistanın mesaj kutusu.'),
+          t('A chat in which people are mentioned (`mentions`) or commands are given (`commands`).', 'İnsanlardan söz edilen (`mentions`) ya da komut verilen (`commands`) bir sohbet.'),
+        ],
+        avoid: [
+          t('A plain message with nothing around it: use Textarea with `submitShortcut="enter"`.', 'Çevresinde hiçbir şey olmayan düz bir mesaj: `submitShortcut="enter"` ile Textarea kullan.'),
+          t('A long text in a form: use Textarea, or Rich Text Editor.', 'Bir formdaki uzun metin: Textarea ya da Rich Text Editor kullan.'),
+          t('Looking for something or running a command of the app: use Search, or Command.', 'Bir şey aramak ya da uygulamanın bir komutunu çalıştırmak: Search ya da Command kullan.'),
+        ],
+      },
+      { type: 'install', item: 'prompt-input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour of its parts (the field, the files that are chosen, dropped and pasted, the lists at the caret, the menu) comes from UI SDK\'s Textarea, File Input, Trigger Menu and Menu, so Prompt Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Parçalarının davranışı (alan; seçilen, bırakılan ve yapıştırılan dosyalar; imleçteki listeler; menü) UI SDK\'nın Textarea, File Input, Trigger Menu ve Menu\'sünden gelir; bu yüzden Prompt Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPromptInput, GlassPromptModel, GlassPromptTool } from '@/components/liquid-glass/glass-prompt-input'
+
+<GlassPromptInput
+  placeholder="Ask anything"
+  accept="image/*,.pdf"
+  upload={upload}
+  voice
+  running={answering}
+  onStop={stop}
+  onSend={({ text, files }) => ask(text, files.map((one) => one.result))}
+>
+  <GlassPromptTool icon={<GlobeIcon />} pressed={search} onPressedChange={setSearch}>Search</GlassPromptTool>
+  <GlassPromptModel models={models} value={model} onValueChange={setModel} />
+</GlassPromptInput>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, so there Enter is a line and the button sends. What is sent leaves the box at once; return a Promise from `onSend` and the box is busy until it settles, and if it fails, the text and the files come back. One can go on writing meanwhile.',
+          'Enter gönderir, Shift+Enter yeni satır açar. Dokunmatik klavyede Shift+Enter yoktur; orada Enter yeni satırdır, buton gönderir. Gönderilen, kutudan hemen çıkar; `onSend`\'den bir Promise döndür, kutu o sonuçlanana kadar meşgul olur, başarısız olursa metin ve dosyalar geri gelir. Bu sırada yazmaya devam edilebilir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          '`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload\'s, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser\'s own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.',
+          '`accept` dosyalara izin verir: artıyla seçilen, kutunun üstüne bırakılan ya da içine yapıştırılan. File Upload\'daki gibi yazılan `upload` ile her biri gelir gelmez yola çıkar, göndermek hepsi varana kadar bekler. `voice` söyleneni tarayıcının kendi duymasıyla yazar; bu Chrome ve Safari\'de vardır, Firefox\'ta yoktur: kaydı sözcüklere çeviren bir işlev ver, hepsinde çalışır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-prompt-input-suggestions', title: t('What one might ask', 'Sorulabilecekler') },
+      {
+        type: 'p',
+        text: t(
+          '`suggestions` are chips over the box while it is empty. A press writes their text into it, so that it can still be changed. `GlassPromptSuggestions` is the same row alone, for a place of its own.',
+          '`suggestions`, kutu boşken üstünde duran çiplerdir. Basınca metinleri kutuya yazılır, böylece hâlâ değiştirilebilir. `GlassPromptSuggestions` aynı sıranın tek başına, başka bir yer için olanıdır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-prompt-input-lists', title: t('Commands and mentions', 'Komutlar ve söz etmeler') },
+      {
+        type: 'p',
+        text: t(
+          'A slash at the very start opens the `commands`, an @ after a space the `mentions`. A command is written into the text, or does something at once with `onSelect`. Mentions can be a function that fetches them; `onSend` has the `value` of everyone who is still in the text.',
+          'En baştaki bir eğik çizgi `commands`\'ı, bir boşluktan sonraki @ `mentions`\'ı açar. Bir komut metne yazılır ya da `onSelect` ile hemen bir şey yapar. Söz edilenler onları getiren bir işlev olabilir; `onSend`, metinde hâlâ duran herkesin `value`\'sunu alır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-prompt-input-draft', title: t('A draft for each conversation', 'Her konuşmaya bir taslak') },
+      {
+        type: 'p',
+        text: t(
+          'With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.',
+          '`storageKey` ile henüz gönderilmeyen metin bu tarayıcıda saklanır. Başka bir anahtar başka bir taslaktır. Dosyalar saklanmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onSend', type: '({ text, files, mentions }) => unknown', description: t('Runs with what is sent; `files` are `{ file, result }`. A Promise keeps the box busy until it settles.', 'Gönderilenle çalışır; `files` `{ file, result }` biçimindedir. Bir Promise, sonuçlanana kadar kutuyu meşgul tutar.') },
+          { name: 'running', type: 'boolean', description: t('An answer is on its way: nothing is sent, and the button is Stop. Default: while a Promise from `onSend` is.', 'Bir yanıt yolda: hiçbir şey gönderilmez, buton Durdur olur. Varsayılan: `onSend`\'in Promise\'i sürerken.') },
+          { name: 'onStop', type: '() => void', description: t('Runs when Stop is pressed. Without it the button only shows that it is busy.', 'Durdur\'a basılınca çalışır. Verilmezse buton yalnızca meşgul görünür.') },
+          { name: 'children', type: 'ReactNode', description: t('What stands in the row under the text: tools, a model, a GlassInputGroupButton of yours.', 'Metnin altındaki sırada duranlar: araçlar, bir model, kendi GlassInputGroupButton\'ın.') },
+          { name: 'value / defaultValue / onValueChange', type: 'string / string / (text) => void', description: t('The text, when it is yours to keep; the one it starts with; and each change.', 'Metin, sen tutuyorsan; başladığı metin; ve her değişiklik.') },
+          { name: 'controller', type: 'InputController', description: t('From `createInputController()`: reads, writes and focuses the text from anywhere.', '`createInputController()` ile: metni her yerden okur, yazar ve odaklar.') },
+          { name: 'accept', type: 'string', description: t('Which files may go with it, as on an input: `image/*,.pdf`, or `*` for any. Without it there are none.', 'Hangi dosyaların eklenebileceği, bir input\'taki gibi: `image/*,.pdf` ya da hepsi için `*`. Verilmezse dosya eklenemez.') },
+          { name: 'maxFiles / maxSize', type: 'number', description: t('How many files, and how large each may be, in bytes. One that is left out is named in the box, with the reason.', 'Kaç dosya ve her birinin en çok kaç bayt olabileceği. Dışarıda kalan, nedeniyle birlikte kutuda söylenir.') },
+          { name: 'upload', type: '(file, { signal, onProgress }) => Promise<Result>', description: t('Sends one file as soon as it is there. What it returns is the file\'s `result`.', 'Bir dosyayı gelir gelmez gönderir. Döndürdüğü şey dosyanın `result`\'ıdır.') },
+          { name: 'commands', type: 'GlassPromptCommand[]', description: t('What a slash at the start offers: options with a `value`, a `label` and, if need be, a `text` to write or an `onSelect` to run.', 'Baştaki eğik çizginin sundukları: `value`, `label` ve gerekirse yazılacak bir `text` ya da çalışacak bir `onSelect` ile seçenekler.') },
+          { name: 'mentions', type: 'GlassFieldOption[] | (query, signal) => Promise', description: t('Who or what an @ offers, or a function that fetches them.', 'Bir @\'ın sundukları ya da onları getiren bir işlev.') },
+          { name: 'voice', type: 'boolean | (recording) => string | Promise<string>', default: 'false', description: t('A microphone: the browser\'s own hearing, where it has one, or a service of yours.', 'Bir mikrofon: varsa tarayıcının kendi duyması ya da senin bir hizmetin.') },
+          { name: 'suggestions', type: '(string | { label, text, icon })[]', description: t('Chips over the box while it is empty.', 'Kutu boşken üstünde duran çipler.') },
+          { name: 'storageKey', type: 'string', description: t('Keeps what is not sent yet in this browser, under this name.', 'Henüz gönderilmeyeni bu tarayıcıda, bu adla saklar.') },
+          { name: 'rows / maxRows', type: 'number', default: '1 / 8', description: t('The lines it has room for while empty, and those it grows to.', 'Boşken yeri olan satırlar ve büyüdüğü en çok satır.') },
+          { name: 'side', type: "'top' | 'bottom'", default: "'top'", description: t('Where the lists open; they go over to the other side where there is no room.', 'Listelerin nereye açıldığı; yer yoksa öteki yana geçerler.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Nothing can be written or sent.', 'Hiçbir şey yazılamaz ve gönderilemez.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
+          { name: 'labels', type: 'Partial<GlassPromptInputLabels>', description: t('Its words, in the page\'s language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, and Voice Input\'s under `voice`.', 'Sözcükleri, sayfanın dilinde: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed` ve `voice` altında Voice Input\'unkiler.') },
+          { name: 'className / boxClassName', type: 'string', description: t('On the whole of it: its width, its place; and on the glass: its corners.', 'Bütününün üzerinde: genişliği, yeri; camın üzerinde: köşeleri.') },
+          { name: '…', type: 'textarea props', description: t('Every other prop goes to the native textarea: `placeholder`, `aria-label`, `autoFocus`, `maxLength`…', 'Diğer her prop yerel textarea\'ya gider: `placeholder`, `aria-label`, `autoFocus`, `maxLength`…') },
+          { name: 'GlassPromptTool icon', type: 'ReactNode', description: t('Its mark. On a box under 30rem it stands alone, and the word is read out.', 'İşareti. 30rem\'den dar bir kutuda tek başına durur, sözcüğü ekran okuyucu söyler.') },
+          { name: 'GlassPromptTool pressed / defaultPressed / onPressedChange', type: 'boolean / boolean / (pressed) => void', description: t('Whether it is on. Without all three it is a button for your `onClick`.', 'Açık olup olmadığı. Üçü de yoksa senin `onClick`\'in için bir butondur.') },
+          { name: 'GlassPromptModel models', type: '{ value, label, description, disabled }[]', description: t('The models to choose from.', 'Aralarından seçilecek modeller.') },
+          { name: 'GlassPromptModel value / defaultValue / onValueChange', type: 'string', description: t('The one that answers. By default it begins with the first.', 'Yanıtlayan model. Varsayılan olarak ilkiyle başlar.') },
+          { name: 'GlassPromptModel label', type: 'string', default: "'Model'", description: t('What a screen reader says before its name.', 'Ekran okuyucunun adından önce söylediği.') },
+          { name: 'GlassPromptSuggestions suggestions / onSelect', type: 'as above / (text) => void', description: t('The chips alone, and what a press on one does.', 'Tek başına çipler ve birine basınca ne olduğu.') },
+          { name: 'GlassPromptSuggestions size', type: "'sm' | 'md' | 'lg'", default: "'lg'", description: t('Chips of 24, 28 or 32 px.', '24, 28 ya da 32 px\'lik çipler.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native `<textarea>`, named by its `aria-label` or its placeholder. The Enter that ends a word in Japanese, Chinese or Korean belongs to the word.', 'Yerel bir `<textarea>`; adını `aria-label`\'ından ya da placeholder\'ından alır. Japonca, Çince ya da Korecede bir sözcüğü bitiren Enter sözcüğündür.'),
+          t('In an open list the arrow keys choose, Enter or Tab takes, and Escape shuts it and leaves what was written. With nothing that matches it shuts, and Enter sends.', 'Açık bir listede ok tuşları seçer, Enter ya da Tab alır, Escape listeyi kapatır ve yazılanı bırakır. Eşleşen yoksa liste kapanır, Enter gönderir.'),
+          t('Every control in the row is reached with Tab. Send and Stop are one button, so it keeps the focus as it changes.', 'Sıradaki her kontrole Tab ile ulaşılır. Gönder ve Durdur tek bir butondur; değişirken odağı korur.'),
+          t('A file that was left out and a list that did not come are said aloud, once.', 'Dışarıda kalan bir dosya ve gelmeyen bir liste bir kez sesli söylenir.'),
+          t('With reduced motion the box takes its new size at once; without WebGL2 it is a plain frosted one.', 'Hareketi azalt açıksa kutu yeni boyutunu hemen alır; WebGL2 yoksa düz, buzlu bir kutudur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'questionnaire',
+    group: 'components',
+    title: t('Questionnaire', 'Questionnaire'),
+    name: 'GlassQuestionnaire',
+    description: t(
+      'A few questions, one at a time, on one card of glass. Press an answer or its number, and the next question slides in while the glass takes its size.',
+      'Tek bir cam kartın üstünde, teker teker birkaç soru. Bir yanıta ya da numarasına bas; cam boyutunu alırken sonraki soru kayarak gelir.',
+    ),
+    verb: t('Inquire', 'Soruştur'),
+    signature: t('One card that is as large as the question it asks, and at the end holds all the answers.', 'Sorduğu soru kadar büyük olan, sonunda da bütün yanıtları taşıyan tek bir kart.'),
+    hero: 'glass-questionnaire-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('An assistant that has to know something before it goes on.', 'Devam etmeden önce bir şeyi bilmesi gereken bir asistan.'),
+          t('Three to six questions on somebody\'s first day: what they came for, how they like it.', 'Birinin ilk gününde üç ila altı soru: ne için geldiği, nasıl sevdiği.'),
+        ],
+        avoid: [
+          t('What people fill in from papers, or go back and forth in: use Form.', 'İnsanların belgelerden doldurduğu ya da içinde gidip geldiği şeyler: Form kullan.'),
+          t('The steps of a longer task, with fields of your own in them: use Stepper.', 'İçinde kendi alanların olan, daha uzun bir işin adımları: Stepper kullan.'),
+          t('One yes or no: use Popconfirm, or Dialog.', 'Tek bir evet ya da hayır: Popconfirm ya da Dialog kullan.'),
+        ],
+      },
+      { type: 'install', item: 'questionnaire' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour of the choices and the field (one tab stop and the arrow keys, the boxes, the ARIA) comes from UI SDK\'s Radio Group, Checkbox Group and Textarea, so Questionnaire needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Seçeneklerin ve alanın davranışı (tek sekme durağı ve ok tuşları, kutular, ARIA) UI SDK\'nın Radio Group, Checkbox Group ve Textarea\'sından gelir; bu yüzden Questionnaire `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassQuestionnaire } from '@/components/liquid-glass/glass-questionnaire'
+
+<GlassQuestionnaire
+  aria-label="About your trip"
+  questions={[
+    { id: 'who', title: 'Who is coming?', required: true, other: true, options: [{ value: 'one', label: 'Just me' }, { value: 'two', label: 'Two of us' }] },
+    { id: 'likes', type: 'multiple', title: 'What do you like?', options: [{ value: 'walks', label: 'Long walks' }, { value: 'food', label: 'Good food' }] },
+    { id: 'pace', type: 'scale', title: 'How full should a day be?', minLabel: 'Slow', maxLabel: 'Full' },
+    { id: 'more', type: 'text', title: 'Anything else?' },
+  ]}
+  onComplete={(answers) => plan(answers)} // { who: 'two', likes: ['food'], pace: 3, more: null }
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The answers are an object with one entry for each question, by its `id`: the option\'s value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.',
+          'Yanıtlar, her soru için `id`\'siyle bir kaydı olan bir nesnedir: seçeneğin değeri ya da Other\'ın yanına yazılan sözcükler, `multiple` için bir dizi, `scale` için bir sayı, atlanan içinse `null`. Tek yanıt seçilebiliyorsa ona basmak, seçildiği görülür görülmez kendiliğinden devam eder; `autoAdvance={false}` bunu Next\'e bırakır. Göndermek hep ayrı bir basıştır. `onComplete`\'ten bir Promise döndür, buton o sonuçlanana kadar meşgul görünür; sonra kart, söylenenlerin kaydı olarak kalır.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-questionnaire-single', title: t('One question in a conversation', 'Bir konuşmanın içinde tek soru') },
+      {
+        type: 'p',
+        text: t(
+          'With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.',
+          'Tek soruda ilerleme çizgisi ve göndermeden önceki yanıt listesi olmaz. Kartın bütün sözcükleri `labels` içindedir; yazmadıkların İngilizce kalır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'questions', type: 'GlassQuestion[]', description: t('The questions, in order. Each has an `id`, a `title`, and what its `type` needs.', 'Sorular, sırasıyla. Her birinin bir `id`\'si, bir `title`\'ı ve `type`\'ının gerektirdikleri vardır.') },
+          { name: 'onComplete', type: '(answers) => unknown', description: t('Runs with every answer, by the `id` of its question. A Promise keeps the button busy; if it fails, it can be pressed again.', 'Bütün yanıtlarla çalışır, sorularının `id`\'siyle. Bir Promise butonu meşgul tutar; başarısız olursa yeniden basılabilir.') },
+          { name: 'defaultAnswers', type: 'GlassAnswers', description: t('The answers it starts with.', 'Başladığı yanıtlar.') },
+          { name: 'onAnswersChange', type: '(answers) => void', description: t('Runs with all the answers so far each time one changes: to save them half-way.', 'Bir yanıt her değiştiğinde o ana kadarkilerin hepsiyle çalışır: yarı yolda kaydetmek için.') },
+          { name: 'autoAdvance', type: 'boolean', default: 'true', description: t('A press on an answer, or its number, goes on where only one can be chosen.', 'Tek yanıt seçilebilen yerde bir yanıta ya da numarasına basmak devam eder.') },
+          { name: 'summary', type: 'boolean', description: t('All the answers after the last question, before they are sent; a press on one goes back to it. Default: where there is more than one question.', 'Son sorudan sonra, gönderilmeden önce bütün yanıtlar; birine basınca ona dönülür. Varsayılan: birden çok soru varsa.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be answered any more, and is dimmed.', 'Artık yanıtlanamaz ve soluktur.') },
+          { name: 'labels', type: 'Partial<GlassQuestionnaireLabels>', description: t('Its words, in the page\'s language: `next`, `back`, `skip`, `done`, `other`, `progress`, `summary`, `change`, `skipped`, `busy`, `failed`.', 'Sözcükleri, sayfanın dilinde: `next`, `back`, `skip`, `done`, `other`, `progress`, `summary`, `change`, `skipped`, `busy`, `failed`.') },
+          { name: 'className', type: 'string', description: t('On the card: its width (28rem at most), its corners (`rounded-*`).', 'Kartın üzerinde: genişliği (en çok 28rem), köşeleri (`rounded-*`).') },
+          { name: 'question type', type: "'single' | 'multiple' | 'text' | 'scale'", default: "'single'", description: t('One of the options, any number of them, a text, or a number on a scale.', 'Seçeneklerden biri, istenen kadarı, bir metin ya da bir ölçekte bir sayı.') },
+          { name: 'question title / description', type: 'ReactNode', description: t('The question, and why it is asked.', 'Soru ve neden sorulduğu.') },
+          { name: 'question required', type: 'boolean', default: 'false', description: t('It cannot be skipped.', 'Atlanamaz.') },
+          { name: 'question options', type: 'GlassQuestionOption[]', description: t('`single` and `multiple`: each with a `value`, a `label` and, if need be, a `description` or `disabled`.', '`single` ve `multiple` için: her birinin bir `value`\'su, bir `label`\'ı ve gerekirse `description`\'ı ya da `disabled`\'ı vardır.') },
+          { name: 'question other', type: 'boolean', default: 'false', description: t('One more choice, with a field in it for an answer of one\'s own.', 'İçinde kendi yanıtını yazacak bir alan olan bir seçenek daha.') },
+          { name: 'question placeholder', type: 'string', description: t('`text`: what stands in the empty field.', '`text` için: boş alanda duran yazı.') },
+          { name: 'question min / max', type: 'number', default: '1 / 5', description: t('`scale`: the first and the last number, eleven of them at most.', '`scale` için: ilk ve son sayı, en çok on bir tane.') },
+          { name: 'question minLabel / maxLabel', type: 'string', description: t('`scale`: what the ends of it mean.', '`scale` için: uçlarının ne anlama geldiği.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('While the focus is in the card, 1 to 9 choose, and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.', 'Odak karttayken 1\'den 9\'a kadar olan tuşlar seçer, Enter devam eder. Bir metinde Enter devam eder, Shift+Enter yeni satır açar.'),
+          t('The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.', 'Ok tuşları ve ekran okuyucudan gelen bir basış seçer ve kalır: istenmeden hiçbir şey ilerlemez.'),
+          t('The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".', 'Odak sonraki soruya birlikte gider; seçenekler adını sorudan, açıklamasını nerede olunduğundan alır: "2 of 4".'),
+          t('With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.', 'Hareketi azalt açıksa sorular solar, hiçbir şey kaymaz; WebGL2 yoksa düz, buzlu bir karttır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'trace',
+    group: 'components',
+    title: t('Trace', 'Trace'),
+    name: 'GlassTrace',
+    description: t(
+      'What an assistant did on the way to its answer: what it thought, looked for, read and ran. It is open while it works, and folds into one line when it is done.',
+      'Bir asistanın yanıtına giderken yaptıkları: ne düşündüğü, ne aradığı, ne okuduğu, ne çalıştırdığı. Çalışırken açıktır, bitince tek satıra katlanır.',
+    ),
+    verb: t('Explain', 'Açıkla'),
+    signature: t('Steps one can follow while they happen, and one quiet line, "Worked for 12s", once there is an answer.', 'Olurken izlenebilen adımlar; yanıt gelince de sessiz tek bir satır: "Worked for 12s".'),
+    hero: 'glass-trace-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Over the answer of an assistant that thinks, searches or uses tools.', 'Düşünen, arayan ya da araç kullanan bir asistanın yanıtının üstünde.'),
+          t('Numbers in an answer that lead to the pages it stands on (`GlassCitation`).', 'Bir yanıtta, dayandığı sayfalara götüren numaralar (`GlassCitation`).'),
+        ],
+        avoid: [
+          t('The history of an order or a page: use Timeline.', 'Bir siparişin ya da bir sayfanın geçmişi: Timeline kullan.'),
+          t('The steps somebody has to take themselves: use Stepper.', 'Birinin kendi atması gereken adımlar: Stepper kullan.'),
+          t('A wait with nothing to tell about it: use Spinner, or the dots of Message.', 'Hakkında söylenecek bir şey olmayan bir bekleyiş: Spinner ya da Message\'ın noktalarını kullan.'),
+        ],
+      },
+      { type: 'install', item: 'trace' },
+      {
+        type: 'note',
+        text: t(
+          'The folding is Collapsible\'s and the card Hover Card\'s, which stand on UI SDK, so Trace needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Katlanması Collapsible\'dan, kartı Hover Card\'dan gelir; ikisi de UI SDK\'ya dayanır. Bu yüzden Trace `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTrace } from '@/components/liquid-glass/glass-trace'
+
+<GlassTrace
+  running={busy}
+  steps={[
+    { id: 'think', kind: 'think', title: 'Thought about the pass', duration: 4000, detail: thoughts },
+    { id: 'road', kind: 'search', title: 'Searched for the road', duration: 3000, sources },
+    { id: 'files', kind: 'read', title: 'Reading 3 files', status: 'running' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'A light runs over the step that is at work, and its `detail` is open: thoughts can be read as they are written, the last nine lines of them. When the step is done its detail folds, and when all of it is done so does the whole. Whatever somebody has touched stays as they left it. The time is counted by itself while it runs on the page; for an answer from before, give it the `duration` in milliseconds. Write the `title` for the state it is in: Searching, then Searched.',
+          'O an çalışan adımın üstünden bir ışık geçer ve `detail`\'i açıktır: düşünceler yazılırken, son dokuz satırıyla okunabilir. Adım bitince ayrıntısı, hepsi bitince de bütünü katlanır. Birinin dokunduğu şey bıraktığı gibi kalır. Süre, sayfada çalıştığı sürece kendiliğinden sayılır; daha önceki bir yanıt için `duration`\'ı milisaniye olarak ver. `title`\'ı bulunduğu duruma göre yaz: önce Aranıyor, sonra Arandı.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-trace-citations', title: t('Numbers in the answer', 'Yanıttaki numaralar') },
+      {
+        type: 'p',
+        text: t(
+          'Put `GlassCitations` around the answer with the pages it stands on. `GlassCitation n={1}` is a number in the text, a link that opens a card first, and all of them share that card. `GlassTraceSources` without `sources` lists the same pages with their numbers. `icon` is the place for a favicon.',
+          'Yanıtın çevresine, dayandığı sayfalarla `GlassCitations` koy. `GlassCitation n={1}` metindeki bir numaradır: önce bir kart açan bir bağlantı; hepsi aynı kartı paylaşır. `sources` verilmeyen `GlassTraceSources` aynı sayfaları numaralarıyla sıralar. `icon` bir favicon\'un yeridir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-trace-tools', title: t('What a tool was given', 'Bir araca ne verildi') },
+      {
+        type: 'p',
+        text: t(
+          '`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.',
+          '`detail` her şeyi alır: burada bir Code Block. Başarısız olan bir adım bunu sözcüklerle söyler ve nedeni açıktır. `defaultOpen` ile hiçbir şey kendiliğinden katlanmaz.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassTrace steps', type: 'GlassTraceStep[]', description: t('What was done, in order.', 'Yapılanlar, sırasıyla.') },
+          { name: 'GlassTrace running', type: 'boolean', description: t('It is still at work. Default: while one of the steps is.', 'Hâlâ çalışıyor. Varsayılan: adımlardan biri çalıştığı sürece.') },
+          { name: 'GlassTrace duration', type: 'number', description: t('How long all of it took, in ms. Left out, it is counted while it runs on the page.', 'Hepsinin ne kadar sürdüğü, ms. Verilmezse sayfada çalışırken sayılır.') },
+          { name: 'GlassTrace open / onOpenChange', type: 'boolean / (open) => void', description: t('Whether the steps show, when that is yours to keep; and each change, by hand or by itself.', 'Adımların görünüp görünmediği, sen tutuyorsan; ve elle ya da kendiliğinden her değişiklik.') },
+          { name: 'GlassTrace defaultOpen', type: 'boolean', description: t('Whether they show at first; it then stays so until it is pressed. Default: open while it works.', 'Başta görünüp görünmedikleri; sonra basılana kadar öyle kalır. Varsayılan: çalışırken açık.') },
+          { name: 'GlassTrace locale', type: 'string', description: t('The language of the time. Default: the page\'s.', 'Sürenin dili. Varsayılan: sayfanınki.') },
+          { name: 'GlassTrace labels', type: 'Partial<GlassTraceLabels>', description: t('Its words, in the page\'s language: `working`, `worked(time)`, `steps(count)`, `failed`.', 'Sözcükleri, sayfanın dilinde: `working`, `worked(time)`, `steps(count)`, `failed`.') },
+          { name: 'step title', type: 'ReactNode', description: t('What it did, or is doing.', 'Ne yaptığı ya da yapmakta olduğu.') },
+          { name: 'step kind / icon', type: "'think' | 'search' | 'read' | 'tool' / ReactNode", description: t('Its mark, or one of yours. Default a dot.', 'İşareti ya da senin bir işaretin. Varsayılan bir nokta.') },
+          { name: 'step status', type: "'running' | 'done' | 'failed'", default: "'done'", description: t('How it stands.', 'Ne durumda olduğu.') },
+          { name: 'step duration', type: 'number', description: t('How long it took, in ms. Left out, it is counted while it runs.', 'Ne kadar sürdüğü, ms. Verilmezse çalışırken sayılır.') },
+          { name: 'step detail', type: 'ReactNode', description: t('More of it, folded under its line.', 'Daha fazlası, satırının altında katlı.') },
+          { name: 'step sources', type: 'GlassSource[]', description: t('The pages it found, as chips under its line.', 'Bulduğu sayfalar, satırının altında çip olarak.') },
+          { name: 'GlassCitations sources', type: 'GlassSource[]', description: t('The pages behind an answer: `title`, `url` and, if you have them, `site`, `icon`, `excerpt`. The first is number 1.', 'Bir yanıtın arkasındaki sayfalar: `title`, `url` ve varsa `site`, `icon`, `excerpt`. İlki 1 numaradır.') },
+          { name: 'GlassCitation n', type: 'number', description: t('Which of them, from 1. Before its page has come it is a number alone.', 'Hangisi olduğu, 1\'den başlayarak. Sayfası gelmeden önce yalnızca bir numaradır.') },
+          { name: 'GlassCitation label', type: 'string', default: "'Source'", description: t('What a screen reader says before the number.', 'Ekran okuyucunun numaradan önce söylediği.') },
+          { name: 'GlassTraceSources sources', type: 'GlassSource[]', description: t('The pages. Default: those of the GlassCitations around it.', 'Sayfalar. Varsayılan: çevresindeki GlassCitations\'ınkiler.') },
+          { name: 'GlassTraceSources max / moreLabel', type: 'number / (count) => string', default: '6', description: t('How many show before the rest is asked for, and what the button for the rest says.', 'Kalanı istenmeden önce kaç tanesinin göründüğü ve kalanların butonunun ne dediği.') },
+          { name: 'GlassTraceSources label', type: 'string', default: "'Sources'", description: t('What a screen reader calls the list.', 'Ekran okuyucunun listeye verdiği ad.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Each line that opens is a button that says whether it is open. The steps are an ordered list, and one that failed says so in a word, not by its colour alone.', 'Açılan her satır, açık olup olmadığını söyleyen bir butondur. Adımlar sıralı bir listedir; başarısız olan bunu yalnızca rengiyle değil, bir sözcükle söyler.'),
+          t('A screen reader is told what the assistant is at, step by step, and not the seconds.', 'Ekran okuyucuya asistanın ne yaptığı adım adım söylenir, saniyeler söylenmez.'),
+          t('A citation is a link named "Source 2: …". Its card opens for the keyboard too; on a touch screen the link just works, and the list under the answer has the same pages.', 'Bir alıntı, "Source 2: …" adlı bir bağlantıdır. Kartı klavyeyle de açılır; dokunmatik ekranda bağlantı doğrudan çalışır, yanıtın altındaki listede de aynı sayfalar vardır.'),
+          t('With reduced motion no light runs, and what opens is there at once.', 'Hareketi azalt açıksa ışık geçmez, açılan şey hemen oradadır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'collapsible',
     group: 'components',
     title: t('Collapsible', 'Collapsible'),
@@ -14567,6 +14938,37 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.0',
+    date: '2026-12-24',
+    title: t('Prompt Input, Questionnaire and Trace.', 'Prompt Input, Questionnaire ve Trace.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'prompt-input',
+        text: t(
+          'Prompt Input is the box one talks to an assistant from: it grows with what is written and with the files that are dropped on it, opens its lists at / and @, takes what is said, and its send button is Stop while an answer comes.',
+          'Prompt Input, bir asistanla konuşulan kutudur: yazılanla ve üstüne bırakılan dosyalarla büyür, listelerini / ve @ ile açar, söyleneni yazar; yanıt gelirken gönder butonu Durdur olur.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'questionnaire',
+        text: t(
+          'Questionnaire asks a few things one at a time: press an answer or its number and the next question slides in while the glass takes its size. At the end all the answers stand on the card, and each can still be changed.',
+          'Questionnaire birkaç şeyi teker teker sorar: bir yanıta ya da numarasına bas, cam boyutunu alırken sonraki soru kayarak gelir. Sonunda bütün yanıtlar kartın üstünde durur ve her biri hâlâ değiştirilebilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'trace',
+        text: t(
+          'Trace shows what an assistant did on the way to its answer: thoughts, searches and tools as steps, open while it works and one line, "Worked for 12s", once it is done. Its sources stand as chips, and a number in the answer opens a card about the page behind it.',
+          'Trace, bir asistanın yanıtına giderken ne yaptığını gösterir: düşünceler, aramalar ve araçlar adım adım; çalışırken açık, bitince tek satır: "Worked for 12s". Kaynakları çip olarak durur, yanıttaki bir numara da arkasındaki sayfayı anlatan bir kart açar.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.29.0',
     date: '2026-12-24',
