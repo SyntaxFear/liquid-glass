@@ -15327,6 +15327,13 @@ const EVERY_RELEASE: Release[] = [
           'Message\'da hızlı gelen bir yanıt yazıldıkça görünüyor: sözcükleri artık geride kalmıyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Components installed with the shadcn CLI are now exactly the files on this site: in its base styles the CLI rewrote them, and Split Button and Item came out wrong. `next build` passes, your linter and compiler options leave the files alone, and a fresh install keeps UI SDK\'s exact version. Checkbox, Slider, Switch and the other controls follow the system\'s dark mode where nothing else sets it. A JavaScript project now needs `"tsx": true` in `components.json`.',
+          'shadcn CLI ile kurulan bileşenler artık bu sitedeki dosyaların aynısı: CLI, base stillerinde onları yeniden yazıyordu; Split Button ve Item bozuk çıkıyordu. `next build` geçiyor, linter\'ın ve derleyici ayarların dosyalara karışmıyor, yeni bir kurulum UI SDK\'nın tam sürümünü koruyor. Checkbox, Slider, Switch ve öteki kontroller, başka bir şey belirlemiyorsa sistemin karanlık modunu izliyor. Bir JavaScript projesinde artık `components.json` içinde `"tsx": true` gerekiyor.',
+        ),
+      },
     ],
   },
   {
