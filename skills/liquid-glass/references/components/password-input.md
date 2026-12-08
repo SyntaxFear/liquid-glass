@@ -5,6 +5,8 @@
 > A password in a field of glass, with an eye at its end. Press it and the dots turn into letters, one after another; for a new password a meter and a list of rules stand under it.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassPasswordInput } from '@/components/liquid-glass/glass-password-input'
 
@@ -55,6 +57,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/password-input.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the native field, the caret that stays in its place, Caps Lock, hiding the password again as the form is sent) comes from UI SDK's Password Input, so Password Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -77,6 +85,8 @@ The field changes once, as the eye is pressed; what turns is a picture over it, 
 ### Rules
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -111,6 +121,12 @@ export default function Demo() {
     </GlassForm>
   )
 }
+```
+
+This example also uses Form:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
 ```
 
 Each of the `rules` is ticked as it is met. A password that breaks one is not sent: the field shakes, and the rules that are left turn red. Ask for length before anything else.

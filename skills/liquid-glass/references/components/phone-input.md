@@ -5,6 +5,8 @@
 > A telephone number from anywhere, in one field of glass. The country is a button at its start, the number is grouped as it is written there, and what you get is one text: `+995555123456`.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
 
@@ -56,6 +58,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/phone-input.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour of the list (the keys, the search, the focus, positioning, ARIA) comes from UI SDK's Select, so Phone Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 > It checks how long a number is, not whether there is such a number. It knows the dial code and the length of the numbers of 245 countries and territories, from a small table in `glass-phone-data.ts`; there is no libphonenumber in it. A number of the right length may belong to nobody.
@@ -81,6 +89,8 @@ Spaces, brackets and dashes may be written or not. The 0 that is dialled at home
 ### A few countries, in a form
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
@@ -109,6 +119,12 @@ export default function Demo() {
     </GlassForm>
   )
 }
+```
+
+This example also uses Form:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
 ```
 
 A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system's emoji: Windows has none and shows the two letters of the country.
