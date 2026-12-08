@@ -34,9 +34,11 @@ function radiusOf(style: CSSStyleDeclaration, w: number, h: number): Radius {
   const first = style.borderTopLeftRadius
   if (!first.includes('%') && !first.includes(' ') && first === style.borderTopRightRadius && first === style.borderBottomRightRadius && first === style.borderBottomLeftRadius)
     return Math.min(parseFloat(first) || 0, w / 2, h / 2)
-  return CORNERS.map((corner) => {
-    const [rx = '0', ry = rx] = style[`border${corner}Radius`].split(' ')
-    return { x: Math.max(0, lengthOf(rx, w)), y: Math.max(0, lengthOf(ry, h)) }
+  // (Safari gives `rounded-full` as 3.4e38 px. Two of those are too much for its canvas, which then draws the corners square; a million rounds as well.)
+  const corner = (token: string, span: number) => Math.min(1e6, Math.max(0, lengthOf(token, span)))
+  return CORNERS.map((name) => {
+    const [rx = '0', ry = rx] = style[`border${name}Radius`].split(' ')
+    return { x: corner(rx, w), y: corner(ry, h) }
   })
 }
 
