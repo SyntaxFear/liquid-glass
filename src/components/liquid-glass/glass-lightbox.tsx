@@ -184,7 +184,7 @@ function createShelf() {
 }
 const NONE: Item[] = []
 type Shelf = ReturnType<typeof createShelf>
-const ShelfContext = createContext<{ shelf: Shelf; open: (id: string, event: Event) => void } | null>(null)
+export const ShelfContext = createContext<{ shelf: Shelf; open: (id: string, event: Event) => void } | null>(null)
 
 /** The picture on the page that the open one came out of. */
 const thumbOf = (item: Item | undefined): HTMLElement | null => item?.button.querySelector('img') ?? item?.button ?? null
