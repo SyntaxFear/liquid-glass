@@ -102,7 +102,7 @@ export function GlassResizablePanels({ children, storageKey, className = '', con
   const { layout, defaultLayout, orientation } = rest
   const upright = orientation === 'vertical'
   const root = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => root.current!)
+  useImperativeHandle(ref, () => root.current!, [])
   const [own] = useState(createResizableController)
   const control = controller ?? own
   const written = useWritten()

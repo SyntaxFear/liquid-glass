@@ -621,7 +621,7 @@ export function GlassRichTextEditor({
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const glass = variant === 'glass'
   const s = SIZE[size]
-  useImperativeHandle(ref, () => text.current as HTMLDivElement)
+  useImperativeHandle(ref, () => text.current as HTMLDivElement, [glass])
   useInputShake(host, true)
   useGrow(host, inside, glass)
 

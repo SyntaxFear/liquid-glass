@@ -130,7 +130,7 @@ export function GlassOtpInput({
   const s = CELL[size]
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const root = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => root.current as HTMLDivElement)
+  useImperativeHandle(ref, () => root.current as HTMLDivElement, [])
   const [own] = useState(createOTPInputController)
   const code = controller ?? own
   useInputShake(root, shake)

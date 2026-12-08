@@ -161,7 +161,7 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
 export function GlassChoiceCardGroup<V extends string = string, Multiple extends boolean = false>({ children, multiple, variant = 'plain', className = '', ref, ...rest }: GlassChoiceCardGroupProps<V, Multiple>) {
   const group = useRef<HTMLDivElement>(null)
   const edge = useRef<HTMLSpanElement>(null)
-  useImperativeHandle(ref, () => group.current as HTMLDivElement)
+  useImperativeHandle(ref, () => group.current as HTMLDivElement, [])
   useEdge(group, edge)
   const context = useMemo(() => ({ multiple: !!multiple, glass: variant === 'glass' }), [multiple, variant])
   const columns = /(^|\s)!?grid-cols-/.test(className) ? '' : 'grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]'
