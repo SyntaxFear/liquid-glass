@@ -288,7 +288,7 @@ export function GlassStepper<T extends string>({
   const Step = live ? 'button' : 'span'
 
   return (
-    <div ref={root} className={`@container ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose @container ${fills(className)} ${className}`} {...rest}>
       <StepperContext.Provider value={stepper}>
         <ol aria-label={name} className={vertical ? 'flex flex-col' : 'flex'}>
           {steps.map((step, i) => {

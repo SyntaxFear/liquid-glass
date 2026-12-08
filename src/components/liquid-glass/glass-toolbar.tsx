@@ -601,6 +601,7 @@ export function GlassToolbarToggle({ label, icon, showLabel = !icon, value, pres
     )
     // (The mark stands right after the keys.)
     const row = { label, disabled: disabled || off, className: shortcut && on ? '[&>:last-child]:ms-0' : '' }
+    // (A choice leaves the menu open, as a tick does: it is one of several tools in there.)
     return choice?.radio ? (
       <GlassMenuRadioItem {...row} value={value ?? label}>
         {face}

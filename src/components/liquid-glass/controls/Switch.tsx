@@ -213,7 +213,7 @@ export function Switch({
     </SwitchControl>
   )
 
-  if (!label) return <span ref={root} data-theme={theme} className="inline-flex">{control}</span>
+  if (!label) return <span ref={root} data-theme={theme} className="inline-flex align-middle">{control}</span>
 
   return (
     <div ref={root} data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>

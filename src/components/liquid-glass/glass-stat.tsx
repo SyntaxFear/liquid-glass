@@ -183,7 +183,7 @@ export function GlassStat({
   )
   if (group)
     return (
-      <div className={`min-w-0 ${LINES} ${className}`} {...rest}>
+      <div className={`not-prose min-w-0 ${LINES} ${className}`} {...rest}>
         {inside}
       </div>
     )
@@ -194,7 +194,7 @@ export function GlassStat({
       </GlassCard>
     )
   return (
-    <dl className={`min-w-0 ${INK} ${className}`} {...rest}>
+    <dl className={`not-prose min-w-0 ${INK} ${className}`} {...rest}>
       {inside}
     </dl>
   )
@@ -248,7 +248,7 @@ export function GlassStatGroup({ children, columns, size = 'md', variant = 'plai
     </div>
   )
   // (A name of yours wants something to be the name of.)
-  const root = { role: rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined, className: `${fills(className)} ${className}`, ...rest }
+  const root = { role: rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined, className: `not-prose ${fills(className)} ${className}`, ...rest }
   return <Group.Provider value={{ size, glass }}>{glass ? <GlassCard {...root}>{list}</GlassCard> : <div {...root}>{list}</div>}</Group.Provider>
 }
 

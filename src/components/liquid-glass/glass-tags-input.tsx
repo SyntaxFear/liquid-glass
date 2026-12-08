@@ -118,7 +118,7 @@ export function GlassTagsInput({
   onBeforeInput,
   ...rest
 }: GlassTagsInputProps) {
-  const [values, setValues] = useValue<string[]>(value, defaultValue ?? NONE, onValueChange)
+  const [values, setValues] = useValue<string[]>(value === null ? NONE : value, defaultValue ?? NONE, onValueChange)
   const options = useMemo(() => (suggestions ?? NONE).filter((word) => !values.some((one) => same(one, word))).map((word) => ({ value: word, label: word })), [suggestions, values])
   const { controller, field, input, root } = useFieldOptions<string, true>(options)
   const [text, setText] = useState('')
