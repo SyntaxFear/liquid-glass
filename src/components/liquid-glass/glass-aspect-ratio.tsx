@@ -72,6 +72,8 @@ export function GlassAspectRatio({ ratio = 16 / 9, fit = 'cover', position = 'ce
   // (`{note && …}` may leave a `false`: those are no words.)
   const words = caption != null && typeof caption !== 'boolean' && caption !== ''
   const Frame = words ? 'figure' : 'div'
+  // (`width / height` of a picture that is not known yet is no number: the frame would have no height.)
+  const shape = typeof ratio === 'number' && !(ratio > 0 && ratio < Infinity) ? 16 / 9 : ratio
 
   // What fades in under the strip does so in the glass too: it looks anew for as long as that takes.
   const strip = useRef<HTMLElement>(null)
@@ -91,7 +93,7 @@ export function GlassAspectRatio({ ratio = 16 / 9, fit = 'cover', position = 'ce
   return (
     <Frame
       className={`relative isolate overflow-clip ${has('w') || has('size') ? '' : 'w-full'} ${has('rounded') ? '' : 'rounded-3xl'} ${className}`}
-      style={{ ...(has('aspect') ? undefined : { aspectRatio: ratio }), '--glass-fit': fit, '--glass-position': position, '--glass-foot': words ? '54px' : undefined, ...style } as CSSProperties}
+      style={{ ...(has('aspect') ? undefined : { aspectRatio: shape }), '--glass-fit': fit, '--glass-position': position, '--glass-foot': words ? '54px' : undefined, ...style } as CSSProperties}
       {...rest}
     >
       {/* (Its quiet ground is here, not on the frame: the strip of glass would read its tone from that.) */}
@@ -176,7 +178,8 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
           setPhase('failed')
           onError?.(event)
         }}
-        className={`relative block size-full transition-opacity duration-300 ease-out ${FITS} ${phase === 'waiting' || phase === 'failed' ? 'opacity-0' : ''}`}
+        // (It fades in, never out: on its way out Firefox would show its `alt` over what waits.)
+        className={`relative block size-full ${FITS} ${phase === 'waiting' ? 'opacity-0' : 'transition-opacity duration-300 ease-out'} ${phase === 'failed' ? 'opacity-0' : ''}`}
       />
       {phase === 'failed' && (
         <span className={`absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 pt-4 pb-[var(--glass-foot,1rem)] text-center text-[13px] leading-[18px] transition-opacity duration-300 starting:opacity-0 ${QUIET}`}>
