@@ -188,7 +188,7 @@ export default function Demo() {
 
   return (
     // Three rows, the outer two as tall as each other: the button stays in the middle of the grid.
-    <div className="relative isolate grid h-[27rem] w-full max-w-xl grid-rows-[1fr_auto_1fr] justify-items-center text-neutral-900 dark:text-white">
+    <div className="relative isolate grid h-[27rem] w-full max-w-xl grid-cols-1 grid-rows-[1fr_auto_1fr] justify-items-center text-neutral-900 dark:text-white">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
         {Array.from({ length: COLS * ROWS }, (_, i) => (
           <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>

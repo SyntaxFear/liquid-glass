@@ -79,6 +79,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tooltip.json
 ## Usage
 
 ```tsx
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
 
 <GlassTooltip shortcut="mod+k" type="label">
