@@ -335,7 +335,7 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       else if (c.carried) step(c, now + 0.01, o)
       else rest(c, c.from)
     })
-    if (duration) {
+    if (duration !== undefined && duration >= 0) {
       // (The landing begins a little before a drum has come round, and keeps its own time.)
       const landing = REEL.anticDur + REEL.landDur
       const moving = cols.filter((c) => !c.done && !c.carried)
