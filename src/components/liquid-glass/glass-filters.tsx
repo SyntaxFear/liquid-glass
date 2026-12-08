@@ -621,7 +621,7 @@ export function GlassFilters<Row>({
   const row = useRef<HTMLDivElement>(null)
   const add = useRef<HTMLButtonElement>(null)
   useRoving(row, STOPS)
-  useComings(row, { folds: true })
+  useComings(row, { folds: true, ends: true })
 
   const labels: GlassFiltersLabels = { ...LABELS, ...own, operators: { ...LABELS.operators, ...own?.operators } }
   const s = SIZE[size]
@@ -694,20 +694,20 @@ export function GlassFilters<Row>({
           </GlassMenu>
         </span>
         {known.map(({ field, filter, i }, n) => (
-          <span key={keys[i]} className="inline-flex max-w-full min-w-0 items-center gap-2">
-            {n > 0 && (
-              <GlassSoftButton
-                size={s.soft}
-                variant="bare"
-                data-glass-filter=""
-                disabled={disabled}
-                aria-label={`${word}, ${match === 'all' ? labels.all : labels.any}`}
-                onClick={() => setMatch(match === 'all' ? 'any' : 'all')}
-                className={`-mx-1 px-2! font-normal! ${INK}`}
-              >
-                {word}
-              </GlassSoftButton>
-            )}
+          <span key={keys[i]} className="relative inline-flex max-w-full min-w-0 items-center gap-2">
+            {/* (The first has none. Where the one before it goes, its word leaves with that one: it stands where it was, before the chip, and takes no room.) */}
+            <GlassSoftButton
+              size={s.soft}
+              variant="bare"
+              data-glass-filter={n ? '' : undefined}
+              inert={!n}
+              disabled={disabled}
+              aria-label={`${word}, ${match === 'all' ? labels.all : labels.any}`}
+              onClick={() => setMatch(match === 'all' ? 'any' : 'all')}
+              className={`px-2! font-normal! ${INK} ${n ? '-mx-1' : 'absolute! end-full me-1 opacity-0!'}`}
+            >
+              {word}
+            </GlassSoftButton>
             <Condition
               field={field}
               filter={filter}

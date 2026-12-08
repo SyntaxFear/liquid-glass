@@ -808,7 +808,7 @@ export function GlassFileUpload<Result = unknown>({
     () => ({ waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale }),
     [waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale],
   )
-  const width = avatar ? upTo(className, 'w-48') : upTo(className, 'w-96')
+  const width = avatar ? upTo(className, 'w-48', { holds: 'min-w-[min(12rem,calc(100%-10rem))]' }) : upTo(className, 'w-96', { holds: 'min-w-[min(24rem,calc(100%-10rem))]' })
   return (
     <FileInput
       ref={root}

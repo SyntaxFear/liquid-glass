@@ -32,7 +32,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Component
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer } from './glass-layer'
-import { AUTOFILL, fitWidth, Glyph, noWider, upTo } from './glass-parts'
+import { AUTOFILL, FITS_PLACE, fitWidth, givesWay, Glyph, onlyMost, ownHeight, upTo } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassNativeSelectOption<V extends string = string> = {
@@ -192,7 +192,7 @@ export function GlassNativeSelect<V extends string = string>({
 
   const soft = variant === 'soft'
   // Your width, or 18rem; your corners, or round ends.
-  const width = soft ? (fitWidth(className) ? '' : `w-fit ${noWider(className)}`) : upTo(className, 'w-72')
+  const width = soft ? (fitWidth(className) ? givesWay(className) : onlyMost(className) ? FITS_PLACE : 'w-fit max-w-full') : upTo(className, 'w-72')
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   return (
     <span
@@ -204,9 +204,10 @@ export function GlassNativeSelect<V extends string = string>({
       onPointerDown={(event) => (event.currentTarget.dataset.byHand = '')}
       onKeyDown={(event) => delete event.currentTarget.dataset.byHand}
       onBlur={(event) => delete event.currentTarget.dataset.byHand}
-      style={{ height: s.h }}
+      // (Never less than its height: in a column that is too low, what gives way in a row gives way too.)
+      style={{ height: s.h, minHeight: ownHeight(className) ? undefined : s.h }}
       // No shrink under a press: the system's list takes the press, and a shrink would wait for its end
-      className={`group/glass relative inline-flex shrink-0 items-center not-data-by-hand:has-[select:focus-visible]:outline-2 not-data-by-hand:has-[select:focus-visible]:outline-offset-2 not-data-by-hand:has-[select:focus-visible]:outline-[#3291FF] has-[select:disabled]:opacity-40 ${s.text} ${corners} ${width} ${soft ? 'bg-current/10 transition-[background-color] duration-150 not-has-[select:disabled]:hover:bg-current/15' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative ${soft && onlyMost(className) ? '' : 'inline-flex'} shrink-0 items-center not-data-by-hand:has-[select:focus-visible]:outline-2 not-data-by-hand:has-[select:focus-visible]:outline-offset-2 not-data-by-hand:has-[select:focus-visible]:outline-[#3291FF] has-[select:disabled]:opacity-40 ${s.text} ${corners} ${width} ${soft ? 'bg-current/10 transition-[background-color] duration-150 not-has-[select:disabled]:hover:bg-current/15' : INPUT_GLASS.fallback.clear} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       {!soft && <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} />}

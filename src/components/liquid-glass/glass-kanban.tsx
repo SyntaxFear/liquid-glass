@@ -36,7 +36,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 
 import { GlassChip } from './glass-chip'
 import { GlassCounter } from './glass-counter'
-import { boardHeight, EASE, Glyph, INK, ownWidth, PLATE, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { boardHeight, EASE, Glyph, INK, fills, PLATE, QUIET, ROW_CORNERS, useValue } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSortableGroup, GlassSortableHandle, GlassSortableList, type GlassSortableAnnounce, type GlassSortableGroupProps, type GlassSortableItem } from './glass-sortable-list'
@@ -342,7 +342,7 @@ export function GlassKanban<T extends GlassKanbanCard = GlassKanbanCard>({
   )
   const height = boardHeight(className, 'h-[30rem]', '[contain-intrinsic-height:30rem]')
   return (
-    <div ref={root} className={`@container/kanban min-w-0 ${ownWidth(className) ? '' : 'w-full'} ${INK} ${height} ${className}`}>
+    <div ref={root} className={`@container/kanban min-w-0 ${fills(className)} ${INK} ${height} ${className}`}>
       <KanbanHand
         root={root}
         lists={lists}
