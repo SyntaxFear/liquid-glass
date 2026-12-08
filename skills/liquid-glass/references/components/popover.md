@@ -5,6 +5,8 @@
 > A small surface its button unfolds into, right where the button is: the button lets go of its label, its glass grows over it into the popover and settles, and closing folds it back.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlarmClockIcon, MoonIcon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -79,6 +81,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the top layer, positioning, focus, Escape, the outside press, ARIA) comes from UI SDK, so Popover needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -109,7 +117,7 @@ The popover settles around the button, the button in its middle (`over="edge"` g
 The motion is `GlassPopup`'s second way out, and it is not tied to a popover. For a surface of your own, `useGlassPopup({ opening: 'morph' })` turns any control into what it opens (a menu, say); the surface should lie over its control, so give its content a negative `sideOffset`, the control's height:
 
 ```tsx
-import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup({ opening: 'morph' })
 
