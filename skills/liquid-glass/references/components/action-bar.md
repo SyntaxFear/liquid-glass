@@ -5,6 +5,8 @@
 > What can be done with the things that are chosen. While there are any, a pill of glass stands at the foot of the window: how many, the actions, and a cross that lets them all go.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArchiveIcon, Delete02Icon, FolderTransferIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -85,6 +87,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-bar.json
 ```
 
+The code on this page also uses Checkbox and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json
+```
+
 > Coming and going, the count, Escape and the focus are the kit's own. The actions are Toolbar's, whose keys, menus and tooltips come from UI SDK, so Action Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -110,6 +119,8 @@ It comes up from under the edge on Sheet's spring and is gone in 150 ms; turned 
 ### Over pictures, with groups
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Copy01Icon, Delete02Icon, FavouriteIcon, FolderAddIcon, Share08Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -189,6 +200,8 @@ The actions are Toolbar's parts: buttons, menus, groups. What has no room folds 
 ### Changes that are not saved
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'
@@ -229,6 +242,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Card, Field and Switch:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/field.json https://liquidglass.onemorethink.dev/r/switch.json
 ```
 
 `selectedLabel` writes the count in your words, and its figure rolls to the next one. Without `onClear` there is no cross and Escape does nothing.
