@@ -130,6 +130,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
 
 ```tsx
 import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
 
 <form onSubmit={subscribe}>

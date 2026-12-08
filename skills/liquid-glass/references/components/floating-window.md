@@ -252,7 +252,7 @@ With `inline` a window stays inside the positioned box around it: an editor's ca
 
 - A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.
 - The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.
-- Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it.
+- Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it. A `<form method="dialog">` in the window closes it once it is valid.
 - With reduced motion it is in its new place at once. Without WebGL2 it is a plain frosted panel that moves the same.
 
 Source: https://liquidglass.onemorethink.dev/docs/floating-window

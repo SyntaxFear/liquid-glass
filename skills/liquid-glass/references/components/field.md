@@ -140,7 +140,7 @@ export default function Demo() {
         </GlassField>
         <GlassField orientation="horizontal" name="invite" className="py-4">
           <GlassFieldLabel>Who can invite</GlassFieldLabel>
-          <GlassSelect label="Who can invite" options={people} defaultValue="admins" className="w-36!" />
+          <GlassSelect label="Who can invite" options={people} defaultValue="admins" className="w-36" />
         </GlassField>
         <GlassField orientation="horizontal" name="digest" disabled className="py-4">
           <GlassFieldLabel>Digest by post</GlassFieldLabel>

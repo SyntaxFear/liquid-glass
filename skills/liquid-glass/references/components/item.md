@@ -87,6 +87,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
 ## Usage
 
 ```tsx
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 
 <GlassItemGroup aria-label="Messages">
@@ -111,7 +112,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
 
 With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.
 
-`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. One that is `red`, or `removes`, takes the row along: it goes off to the side and its place folds, and then `onSelect` runs. Take it out of your list there; a row that is still in it (you ask first, or the server said no) comes back.
+`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: chosen in the menu, the row stays as it is while you ask or a server answers, and folds when your list has lost it. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles. Where you ask first, write `removes: false`, and the row waits for the answer.
 
 Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.
 
@@ -203,7 +204,7 @@ A size on the group is that of its rows. `children` stand under the words, as th
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's. |
 | `selected` | `boolean` | — | It is the one chosen: a soft fill, and a screen reader says so of a link or a button. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. |
-| `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first, by default when it is red. |
+| `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise. |
 | `moreLabel` | `string` | `'More'` | What a screen reader says for the menu's button, before the title. |
 | `className` | `string` | — | On the row: its room (`px-*`), its ground (`bg-*`), its corners. |
 | `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
