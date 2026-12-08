@@ -45,7 +45,7 @@ import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL, ownHeight, startNow, upTo, useInputShake } from './glass-parts'
+import { AUTOFILL, TypedInput, ownHeight, startNow, upTo, useInputShake } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 /** (They stand in glass-parts.tsx, for what shakes and is no glass: GlassRating, Checkbox.) */
@@ -241,6 +241,8 @@ export function GlassInput({
   // (read back from the field, so a change your `onValueChange` cancels changes nothing here).
   const [typed, setTyped] = useState(() => (defaultValue ?? '') !== '')
   const filled = value !== undefined ? value !== '' : typed
+  // (And what was written past React: by the browser before React was there, by a form library that has the `ref`.)
+  useEffect(() => setTyped(!!field.getValue()))
   // (Off, there is nothing to press: by itself or by the Field around it.)
   const off = !!useFieldControl()?.disabled || disabled
   const out = clearable && filled && !off && !readOnly
@@ -268,6 +270,7 @@ export function GlassInput({
       <GlassLayer material={material} surface={made} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
       {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{start}</span>}
       <Input
+        render={<TypedInput />}
         controller={field}
         value={value}
         defaultValue={defaultValue}

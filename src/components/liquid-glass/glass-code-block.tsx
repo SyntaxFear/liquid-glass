@@ -98,7 +98,7 @@ export type GlassCodeBlockProps = {
   lessLabel?: string
   /** On the block: its width, its corners (`rounded-*`), a height it scrolls in (`max-h-*`). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 /** 4.5:1 on the panel, on a marked line and on one that was added or taken out. By the page, and once there is glass around it by the tone of that. (A shade deeper on light glass than TONE's words, and paler on dark: a strong colour behind the pane comes through it.) */
 const KIND: Record<GlassCodeKind, string> = {

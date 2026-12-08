@@ -179,7 +179,7 @@ export type GlassReactionBarProps = {
   size?: GlassButtonGroupSize
   className?: string
 } & Pick<Shared, 'storageKey' | 'labels'> &
-  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The emoji ───────────────────────────────────────────────────────────────
 

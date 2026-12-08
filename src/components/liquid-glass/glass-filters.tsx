@@ -205,7 +205,7 @@ export type GlassFiltersProps<Row> = {
   locale?: string
   /** On the whole: its width (that of its place by default). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── What a condition says of a row ──────────────────────────────────────────
 
