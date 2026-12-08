@@ -467,7 +467,8 @@ export function GlassMessage({
     // (Each message runs the way of its own language.)
     dir: 'auto' as const,
     'data-glass-message-body': '',
-    children,
+    // (An answer may begin with an empty line: that is no word yet, and the dots stay.)
+    children: streaming && typeof children === 'string' && !children.trim() ? '' : children,
   }
   const waits = streaming && (
     <>
@@ -487,7 +488,7 @@ export function GlassMessage({
       aria-labelledby={author ? `${id}-name` : undefined}
       aria-describedby={said ? `${id}-body` : undefined}
       aria-busy={streaming || undefined}
-      tabIndex={does ? 0 : undefined}
+      tabIndex={does ? 0 : onRetry ? -1 : undefined}
       data-glass-message={from}
       data-glass-plain={plain ? '' : undefined}
       data-glass-author={author}
@@ -586,7 +587,14 @@ export function GlassMessage({
               </>
             )}
             {status === 'failed' && onRetry && (
-              <GlassMarkerAction className="ms-1" onClick={onRetry}>
+              <GlassMarkerAction
+                className="ms-1"
+                onClick={() => {
+                  // (The button goes, and hands the focus on.)
+                  root.current?.focus({ preventScroll: true })
+                  onRetry()
+                }}
+              >
                 {words.retry}
               </GlassMarkerAction>
             )}

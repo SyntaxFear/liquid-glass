@@ -314,7 +314,7 @@ export function GlassAudioPlayer({
   ...rest
 }: GlassAudioPlayerProps) {
   const audio = useRef<HTMLAudioElement>(null)
-  useImperativeHandle(ref, () => audio.current!)
+  useImperativeHandle(ref, () => audio.current!, [])
   const media = useGlassMedia(audio)
   const clock = useGlassClock(locale)
   const words = { ...LABELS, ...ownLabels }
@@ -348,6 +348,11 @@ export function GlassAudioPlayer({
   // The sound plays on under it, and goes to where it is let go.
   const [hand, setHand] = useState<number | null>(null)
   const drag = useRef<number | null>(null)
+  // (Another song, or one that does not come: what was under the hand is gone.)
+  useEffect(() => {
+    drag.current = null
+    setHand(null)
+  }, [src, media.failed])
   const grain = useRef(0)
   grain.current = duration / 1000
   const [time, setTime] = useGlassMediaTime(audio, grain)
@@ -378,7 +383,7 @@ export function GlassAudioPlayer({
     else el?.pause()
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.target instanceof HTMLButtonElement || (event.key !== ' ' && event.key !== 'k')) return
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.target instanceof HTMLButtonElement || (event.key !== ' ' && event.key.toLowerCase() !== 'k')) return
     event.preventDefault()
     toggle()
   }

@@ -189,6 +189,7 @@ type TimelineProps = {
 function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) {
   const { duration, buffered } = media
   const held = useRef(false)
+  const finger = useRef(-1)
   const grain = useRef(0)
   // (Half a px on a line of 500.)
   grain.current = duration / 1000
@@ -229,6 +230,8 @@ function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) 
     if (to !== null && video.current) video.current.currentTime = to
     onHold(false)
   }
+  // (Another finger that comes or goes is none of its business.)
+  const letGo = (event: PointerEvent<HTMLDivElement>) => event.pointerId === finger.current && release()
   // (Taken away under the hand, it lets go.)
   const latest = useRef(release)
   latest.current = release
@@ -240,18 +243,19 @@ function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) 
         data-video-timeline=""
         className="relative mx-2 min-w-0 flex-1 *:max-w-none"
         onPointerDownCapture={(event) => {
-          if (event.button || !duration) return
+          if (event.button || !duration || held.current) return
           held.current = true
+          finger.current = event.pointerId
           onHold(true)
         }}
         onPointerMove={point}
         onPointerLeave={() => !held.current && setUnder(null)}
         onPointerUp={(event) => {
-          release()
-          if (event.pointerType !== 'mouse') setUnder(null)
+          letGo(event)
+          if (event.pointerType !== 'mouse' && !held.current) setUnder(null)
         }}
-        onPointerCancel={release}
-        onLostPointerCapture={release}
+        onPointerCancel={letGo}
+        onLostPointerCapture={letGo}
       >
         <RangeSlider
           label=""
@@ -365,13 +369,17 @@ function Captions({ track, up }: { track?: TextTrack; up: boolean }) {
 /** The languages the captions are there in, and the one that is read. */
 function useCaptions(video: RefObject<HTMLVideoElement | null>) {
   const [tracks, setTracks] = useState<TextTrack[]>([])
-  const [at, setAt] = useState(-1)
+  const [chosen, setChosen] = useState<TextTrack>()
+  const at = chosen ? tracks.indexOf(chosen) : -1
   /** The one `c` brings back. */
-  const last = useRef(0)
-  const choose = useCallback((next: number) => {
-    if (next >= 0) last.current = next
-    setAt(next)
-  }, [])
+  const last = useRef<TextTrack>(undefined)
+  /** Somebody has turned them off: no track that comes later turns them on. */
+  const off = useRef(false)
+  const choose = (next: number) => {
+    off.current = next < 0
+    setChosen(tracks[next])
+  }
+  useEffect(() => void (last.current = chosen ?? last.current), [chosen])
   useEffect(() => {
     const el = video.current
     if (!el) return
@@ -379,7 +387,8 @@ function useCaptions(video: RefObject<HTMLVideoElement | null>) {
       const found = Array.from(el.textTracks).filter(({ kind }) => kind === 'captions' || kind === 'subtitles')
       setTracks(found)
       const first = Array.from(el.querySelectorAll('track')).find((one) => one.default)?.track
-      if (first && found.includes(first)) choose(found.indexOf(first))
+      // (The next video's, in the language of this one's.)
+      setChosen((was) => (off.current || (was && found.includes(was)) ? was : (found.find(({ language }) => language === was?.language) ?? found.find((one) => one === first))))
     }
     list()
     el.textTracks.addEventListener('addtrack', list)
@@ -388,7 +397,7 @@ function useCaptions(video: RefObject<HTMLVideoElement | null>) {
       el.textTracks.removeEventListener('addtrack', list)
       el.textTracks.removeEventListener('removetrack', list)
     }
-  }, [video, choose])
+  }, [video])
   useEffect(() => {
     const el = video.current
     if (!el) return
@@ -411,7 +420,7 @@ function useCaptions(video: RefObject<HTMLVideoElement | null>) {
       el.removeEventListener('webkitendfullscreen', leave)
     }
   }, [video, tracks, at])
-  return { tracks, at, choose, toggle: () => choose(at < 0 ? Math.min(last.current, tracks.length - 1) : -1) }
+  return { tracks, at, choose, toggle: () => choose(at < 0 ? Math.max(0, tracks.indexOf(last.current!)) : -1) }
 }
 
 // ── What a browser has under other names ────────────────────────────────────
@@ -440,7 +449,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
   const root = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  useImperativeHandle(ref, () => video.current!)
+  useImperativeHandle(ref, () => video.current!, [])
   const media = useGlassMedia(video)
   const clock = useGlassClock(locale)
   const captions = useCaptions(video)
@@ -456,8 +465,10 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
       setResumes(!el.paused)
       el.pause()
     } else {
-      if (resumes) play(el)
+      // (Let go at its end it has ended: `play` would begin again.)
+      if (resumes && !el.ended) play(el)
       setResumes(null)
+      wake()
     }
   }
   const playing = media.playing || resumes === true
@@ -485,6 +496,14 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
     if (playing) wake()
     return () => clearTimeout(timer.current)
   }, [playing, wake])
+
+  // The keyboard is about to come, perhaps to here: the page scrolls to what it finds, which has to be in its place by then.
+  useEffect(() => {
+    if (shown) return
+    const come = (event: globalThis.KeyboardEvent) => event.key === 'Tab' && wake()
+    document.addEventListener('keydown', come, true)
+    return () => document.removeEventListener('keydown', come, true)
+  }, [shown, wake])
 
   // ── The glass looks at every frame of the video, and only then ──
   // (A box that scrolls with the glass in it has something else behind the glass: that is what makes it look again.)
@@ -594,7 +613,8 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
     // (What opens out of the pill is in React's tree and not in the player's box, or has keys of its own.)
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || !event.currentTarget.contains(target) || target.closest('[role=menu]')) return
     wake()
-    const { key } = event
+    // (Caps Lock makes capitals of the letters.)
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
     const onSlider = target instanceof HTMLInputElement
     const onSound = onSlider && !target.closest('[data-video-timeline]')
     const arrow = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0
@@ -605,9 +625,9 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
     else if (up) louder(up)
     else if (key === ' ' ? !(target instanceof HTMLButtonElement) : key === 'k') !event.repeat && toggle()
     else if (key === 'j' || key === 'l') skip(key === 'j' ? -STEP.letter : STEP.letter)
-    else if (key === 'm') toggleSound()
-    else if (key === 'f' && can.full) toggleFull()
-    else if (key === 'c' && captions.tracks.length) captions.toggle()
+    else if (key === 'm') !event.repeat && toggleSound()
+    else if (key === 'f' && can.full) !event.repeat && toggleFull()
+    else if (key === 'c' && captions.tracks.length) !event.repeat && captions.toggle()
     else return
     event.preventDefault()
     // (Before the slider hears of it.)
@@ -652,8 +672,12 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
       data-theme="dark"
       data-idle={shown ? undefined : ''}
       onKeyDownCapture={onKeyDown}
-      onFocus={wake}
-      onPointerDownCapture={(event) => void (pointer.current.type = event.pointerType)}
+      // (A tap on the picture gives the focus to the whole of it, and has a say of its own.)
+      onFocus={(event) => event.target !== event.currentTarget && wake()}
+      onPointerDownCapture={(event) => {
+        pointer.current.type = event.pointerType
+        if (pill.current?.contains(event.target as Node)) wake()
+      }}
       onPointerMove={(event) => {
         // (A browser tells of a pointer that has not moved, when something moves under it.)
         const at = `${event.clientX}|${event.clientY}`

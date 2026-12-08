@@ -301,6 +301,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     /** Goes to the newest. By a key, the focus goes too: the button is about to be gone. */
     jump: (byKey: boolean) => (byKey ? goTo(messages.at(-1)) : control.scrollToEnd()),
     first: () => messages[0],
+    look,
     destroy: () => {
       watch.disconnect()
       size.disconnect()
@@ -405,6 +406,11 @@ export function GlassMessageScroller({
       },
     )
   }
+
+  // (The promise may settle after they have come. One that failed is not asked again before somebody moves.)
+  useEffect(() => {
+    if (!loading && asked.current) keeper.current?.look()
+  }, [loading])
 
   useLayoutEffect(() => {
     if (!list.current) return
