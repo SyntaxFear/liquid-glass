@@ -386,7 +386,9 @@ function makeLayer() {
 function themeOf(el: HTMLElement): GlassThemeName {
   // The nearest one that says it wins, a section or the page: a data-theme, or a Tailwind/shadcn-style class.
   const near = el.closest('[data-theme]:not([data-theme=""]),.dark,.light')
-  return (near?.getAttribute('data-theme') || (near?.classList.contains('dark') ? 'dark' : 'light')) === 'dark' ? 'dark' : 'light'
+  // Nobody says it: as the page's own `dark:` has it, which asks the system unless it was told otherwise (ControlCanvas).
+  if (!near) return getComputedStyle(el).getPropertyValue('--glass-dark') ? 'dark' : 'light'
+  return (near.getAttribute('data-theme') || (near.classList.contains('dark') ? 'dark' : 'light')) === 'dark' ? 'dark' : 'light'
 }
 
 function setVec3(u: Vec3, hex: string) {
@@ -548,10 +550,12 @@ async function createRuntime() {
     attributeFilter: ['data-theme'],
     subtree: true,
   })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged)
   // A class is only watched on what a control stands in (one on the whole page would fire on every
   // re-render), and draws only the controls whose theme it turned: rows and cards change theirs all the time.
+  // On <html> every attribute is: a page's `dark:` may go by one of its own (data-mode).
   const classes = new MutationObserver((changes) => {
-    const page = changes.some(({ target }) => target === document.documentElement)
+    const page = changes.some(({ target, attributeName }) => target === document.documentElement && attributeName === 'class')
     for (const v of views) if (page || themeOf(v.canvas) !== v.theme) v.dirty = true
     wake()
   })
@@ -920,7 +924,7 @@ async function createRuntime() {
       views.add(view)
       if (gone) onGone(true)
       io.observe(canvas)
-      for (let el = canvas.parentElement; el; el = el.parentElement) classes.observe(el, { attributes: true, attributeFilter: ['class'] })
+      for (let el = canvas.parentElement; el; el = el.parentElement) classes.observe(el, { attributes: true, ...(el === document.documentElement ? null : { attributeFilter: ['class'] }) })
       resizeLayers(view, spec())
       wake()
       return {

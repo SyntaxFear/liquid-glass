@@ -157,12 +157,14 @@ function fitIn(g: { hx: number; hy: number; r: number }, ox: number, oy: number,
   return lo
 }
 
+// (Off, the popup's own ground goes by its words: dark under light ones. Whoever turned them, a class, a data-theme or the system.)
 const CSS = `
 ${TEMPO_CSS}
 ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inherits:false}`).join('\n')}
 [data-glass-popup]{isolation:isolate;overflow:visible!important;background:transparent}
 [data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}
+@supports not (color:rgb(from red r g b)){:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}}
+@supports (color:rgb(from red r g b)){[data-glass-popup][data-glass-off]{--glass-words:(.21*r + .72*g + .07*b - 128)*99;--glass-ground:clamp(23,0 - var(--glass-words),255);--glass-line:clamp(0,var(--glass-words),255);background:rgb(from currentColor var(--glass-ground) var(--glass-ground) var(--glass-ground) / .86);border-color:rgb(from currentColor var(--glass-line) var(--glass-line) var(--glass-line) / clamp(.1,var(--glass-words),.14))}}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:var(--glass-out,0)}
 [data-glass-popup]:not([data-glass-off]) :is([role=option],[role=menuitem],[data-glass-item],[data-glass-part]){--glass-in:clamp(0,calc((var(--glass-items,0) - min(var(--glass-i,0),${LAST_STAGGERED_PLACE}) * var(--glass-gap)) / var(--glass-fade)),1);opacity:calc(var(--glass-base,1) * var(--glass-in));translate:0 calc((1 - var(--glass-in)) * 6px)}
 [data-glass-popup] :is([role=option],[role=menuitem],[data-glass-item],[data-glass-part])[data-disabled]{--glass-base:.4}

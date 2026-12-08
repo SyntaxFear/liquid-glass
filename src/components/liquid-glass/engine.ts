@@ -1028,7 +1028,9 @@ const groundOf = (el: Element | null): { by: Element | null; color: string } => 
       return { by: a, color }
     }
   }
-  return { by: null, color: getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white' }
+  const scheme = getComputedStyle(document.documentElement).colorScheme
+  // (`light dark`: the system chooses.)
+  return { by: null, color: scheme.includes('dark') && (!scheme.includes('light') || matchMedia('(prefers-color-scheme: dark)').matches) ? 'black' : 'white' }
 }
 
 /** The colour an element sits on. `host`: the glass that asks for its own ground, as its view is drawn anew (`refresh`): it is asked to again when that ground becomes another. */
@@ -4105,7 +4107,7 @@ function createEngine(): GlassEngine | null {
   }
   new MutationObserver(themeTurned).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style'],
+    attributeFilter: ['class', 'data-theme', 'data-mode', 'style'],
   })
   new MutationObserver(themeTurned).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeTurned)

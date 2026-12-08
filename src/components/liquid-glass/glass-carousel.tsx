@@ -1038,14 +1038,17 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     })
     sized.observe(viewport)
     // What a slide shows is pictured for the glass: again when its text changes, when the theme
-    // does (a class on the page) and once the fonts are in, if they were not when it was first pictured.
-    const written = new MutationObserver(() => {
+    // does (a class on the page, or the system) and once the fonts are in, if they were not when it was first pictured.
+    const turned = () => {
       glass?.retake()
       touch()
-    })
+    }
+    const written = new MutationObserver(turned)
+    const dark = matchMedia('(prefers-color-scheme: dark)')
     if (glass) {
       written.observe(content, { characterData: true, subtree: true })
-      written.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
+      written.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-mode'] })
+      dark.addEventListener('change', turned)
       if (document.fonts && document.fonts.status !== 'loaded')
         document.fonts.ready.then(() => {
           glass.retake()
@@ -1074,6 +1077,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       grown.disconnect()
       sized.disconnect()
       written.disconnect()
+      dark.removeEventListener('change', turned)
       glass?.remove()
     }
   }, [controller, bent, drawn, vertical])
@@ -1119,8 +1123,8 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
           {children}
         </CarouselContent>
       </CarouselViewport>
-      {drawn && <canvas ref={startRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
-      {drawn && <canvas ref={endRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" />}
+      {drawn && <canvas ref={startRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" style={{ maxWidth: 'none' }} />}
+      {drawn && <canvas ref={endRef} aria-hidden data-glass-carousel-glass="" className="pointer-events-none absolute" style={{ maxWidth: 'none' }} />}
       {soft && <Blur ref={blurRef} side={vertical ? 'top' : 'left'} edge={edge} blur={blur} />}
       {soft && <Blur side={vertical ? 'bottom' : 'right'} edge={edge} blur={blur} />}
     </div>

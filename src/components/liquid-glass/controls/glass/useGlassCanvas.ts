@@ -10,9 +10,11 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
  * phone it could then be dragged sideways for a switch at the end of its row. Contained, what stands
  * out is painted there and counts for nothing. (GlassCanvas of glass-layer.tsx is the same for the
  * engine's glass, which not every control brings along.)
+ * `--glass-dark` is there where the page's own `dark:` holds: how the renderer learns of dark by the system (themeOf).
+ * Its width is said here: a page's own `canvas { max-width: 100% }` would squeeze it.
  */
 export function ControlCanvas(props: ComponentProps<'canvas'>) {
-  return createElement('glass-canvas', { 'aria-hidden': 'true', style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', props))
+  return createElement('glass-canvas', { 'aria-hidden': 'true', className: 'dark:[--glass-dark:1]', style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', { ...props, style: { maxWidth: 'none', ...props.style } }))
 }
 
 /**
