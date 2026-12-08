@@ -84,7 +84,7 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
   form?: string
   /** On the panel: its size (`w-64`, `h-80`), its corners (`rounded-*`). As wide as what it stands in by default. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className' | 'onChange'>
 
 /** The room beside a group's name: its rows'. */
 const NAME: Record<GlassListboxSize, string> = { sm: 'px-3!', md: '', lg: 'px-4!' }
