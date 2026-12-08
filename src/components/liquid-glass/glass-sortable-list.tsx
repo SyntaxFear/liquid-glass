@@ -440,4 +440,7 @@ export function GlassSortableList<T extends GlassSortableItem = GlassSortableIte
   return <SortableRows {...rest} shared={group} items={(group.lists[props.name] ?? []) as T[]} />
 }
 
+/** The glass that is lifted, and its room in its picture of the page (GlassEventCalendar). */
+export { GLASS as LIFTED_GLASS, SLACK as LIFTED_SLACK }
+
 export default GlassSortableList

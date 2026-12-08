@@ -90,6 +90,8 @@ export type GlassCalendarProps<Mode extends CalendarMode = 'single'> = {
   onValueChange?: Change<Mode>
   /** `glass` (default): on a pane of the glass that opens over the page. `plain`: nothing under it, for a surface of your own. */
   variant?: 'glass' | 'plain'
+  /** The title and the arrows over the days. Without them something of yours turns the months. Default `true`. */
+  header?: boolean
   className?: string
 } & GlassCalendarLook &
   Omit<CalendarOptions, 'mode' | 'value' | 'defaultValue' | 'onValueChange' | 'fixedWeeks' | 'monthFormat' | 'debug'> &
@@ -451,7 +453,7 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
 }
 
 /** One month with its head: the title between the two arrows, and under it the days, the months or the years. */
-function Month({ grid, table, offset, months, control, value, min, max, locale, disabled, mode, previousLabel, nextLabel }: { grid: CalendarGridState; table: ReactElement; offset: number; months: number; previousLabel: string; nextLabel: string } & Omit<GlassCalendarMonthsProps, 'months' | 'onChoosing'>) {
+function Month({ grid, table, offset, months, control, value, min, max, locale, disabled, mode, header, previousLabel, nextLabel }: { grid: CalendarGridState; table: ReactElement; offset: number; months: number; header: boolean; previousLabel: string; nextLabel: string } & Omit<GlassCalendarMonthsProps, 'months' | 'onChoosing'>) {
   const [twelve, setTwelve] = useState<Twelve | null>(null)
   const left = useRef<Left | null>(null)
   const title = useRef<HTMLButtonElement>(null)
@@ -492,7 +494,7 @@ function Month({ grid, table, offset, months, control, value, min, max, locale, 
   }
   return (
     <div className="w-[calc(var(--week)+var(--day)*7)]">
-      <div className="mb-1 grid h-10 grid-cols-[2.5rem_1fr_2.5rem] items-center">
+      <div className={`mb-1 ${header ? 'grid' : 'hidden'} h-10 grid-cols-[2.5rem_1fr_2.5rem] items-center`}>
         {twelve ? step(-1) : (
           offset === 0 && (
             <CalendarPrevious aria-label={previousLabel} className={`${STEP} col-start-1`}>
@@ -565,11 +567,13 @@ export type GlassCalendarMonthsProps = {
   locale: string
   /** The range as it is being chosen, on every move of the pointer or the focus, and `null` once it is over. */
   onChoosing?: (range: [string, string] | null) => void
+  /** The title and the arrows over the days. Without them something of yours turns the months. Default `true`. */
+  header?: boolean
 } & Pick<CalendarOptions, 'mode' | 'months' | 'min' | 'max' | 'disabled'> &
   GlassCalendarLook
 
 /** The months themselves, in UI SDK's Calendar or Date Picker: what the root is told of `mode`, `months`, `min`, `max` and `locale`, tell it too, and give that root `fixedWeeks`. */
-export function GlassCalendarMonths({ value, mode = 'single', months = 1, onChoosing, marks, weekNumbers = false, weekLabel = (week) => `Week ${week}`, previousLabel = 'Previous', nextLabel = 'Next', ...rest }: GlassCalendarMonthsProps) {
+export function GlassCalendarMonths({ value, mode = 'single', months = 1, onChoosing, marks, weekNumbers = false, header = true, weekLabel = (week) => `Week ${week}`, previousLabel = 'Previous', nextLabel = 'Next', ...rest }: GlassCalendarMonthsProps) {
   const dots = useMemo(() => {
     const map = new Map<string, GlassCalendarMark[]>()
     for (const mark of marks ?? []) map.set(mark.date, [...(map.get(mark.date) ?? []), mark])
@@ -578,13 +582,13 @@ export function GlassCalendarMonths({ value, mode = 'single', months = 1, onChoo
   return (
     <Choice value={value} range={mode === 'range'} onChoosing={onChoosing} className={`relative flex w-fit flex-col gap-6 sm:flex-row ${weekNumbers ? '[--week:1.75rem]' : '[--week:0rem]'} ${SIZE}`}>
       {/* The titles are buttons: this is what is read out as the months go by. */}
-      <CalendarHeading className="sr-only" />
+      {header && <CalendarHeading className="sr-only" />}
       {Array.from({ length: months }, (_, offset) => (
         <CalendarGrid
           key={offset}
           offset={offset}
           className="relative block border-collapse"
-          render={(props, grid) => <Month grid={grid} table={<table {...props} />} offset={offset} months={months} value={value} mode={mode} previousLabel={previousLabel} nextLabel={nextLabel} {...rest} />}
+          render={(props, grid) => <Month grid={grid} table={<table {...props} />} offset={offset} months={months} value={value} mode={mode} header={header} previousLabel={previousLabel} nextLabel={nextLabel} {...rest} />}
         >
           {(grid) => <Weeks grid={grid} mode={mode} locale={rest.locale} marks={dots} weekNumbers={weekNumbers} weekLabel={weekLabel} />}
         </CalendarGrid>
@@ -602,6 +606,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
   months = 1,
   marks,
   weekNumbers,
+  header,
   weekLabel,
   previousLabel,
   nextLabel,
@@ -650,6 +655,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
           control={control}
           marks={marks}
           weekNumbers={weekNumbers}
+          header={header}
           weekLabel={weekLabel}
           previousLabel={previousLabel}
           nextLabel={nextLabel}
@@ -658,5 +664,8 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
     </Calendar>
   )
 }
+
+/** A page that turns the way time goes, and how a disc travels, for what shows days in another way (GlassEventCalendar). */
+export { Page as CalendarPage, TRAVEL as CALENDAR_TRAVEL, type Left as CalendarLeft }
 
 export default GlassCalendar
