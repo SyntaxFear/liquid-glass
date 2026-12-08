@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const stages = [
   { id: 'plan', title: 'Drawn', timeLabel: 'March', body: 'Four floors, one garden' },

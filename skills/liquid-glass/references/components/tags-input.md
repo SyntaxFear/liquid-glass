@@ -5,6 +5,8 @@
 > A field that turns words into chips as they are written. A comma or Enter ends one, a pasted list becomes as many, and a press on a chip lets you write in it where it stands.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
 
@@ -56,6 +58,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tags-input.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the values, the keys of the chips and of the list, the form, positioning, ARIA) comes from UI SDK's Combobox, so Tags Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -79,6 +87,8 @@ What is still in the field when it is left becomes a chip too, so nothing that w
 ### Checked, five at most
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
 import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
@@ -112,6 +122,12 @@ export default function Demo() {
     </GlassForm>
   )
 }
+```
+
+This example also uses Form:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
 ```
 
 `validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.

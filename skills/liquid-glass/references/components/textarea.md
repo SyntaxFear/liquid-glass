@@ -5,6 +5,8 @@
 > A field of frosted glass for more than one line. Write, and the glass stretches down to make room for each new line; past the last it has room for, the text scrolls.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -73,6 +75,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
 ```
 
+The code on this page also uses Button and Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the native field, its size, the form and UI SDK's Field) comes from UI SDK's Textarea, so Textarea needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -96,6 +104,8 @@ Its glass, text and corners are Input's, so the two stand in one form as one mat
 ### A message box
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
@@ -124,6 +134,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
 ```
 
 `submitShortcut="enter"` sends with Enter and leaves Shift+Enter for a new line; `mod+enter` is the other way round.
