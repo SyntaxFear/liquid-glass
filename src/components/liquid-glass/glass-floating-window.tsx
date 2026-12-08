@@ -13,7 +13,7 @@
 // of several the one in use is in front. `storageKey` remembers where it was, how large, and whether it was
 // folded. On a narrow screen it stands at the foot as a sheet does, and is pulled down to fold it.
 // From the keyboard, on the title bar: the arrow keys move it, with Shift they size it, Enter takes it to
-// the next corner. Escape in the window closes it.
+// the next corner. Escape in the window closes it, and so does a `<form method="dialog">` in it once it is valid.
 // It takes no focus when it opens; what has to be answered is a GlassDialog. `inline` keeps it inside the
 // positioned box around it (an editor's canvas, an app preview) instead of the screen.
 //
@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, Going, useAsOpen, useHold, useOpenAlong, usePageBody, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, PANES, POP, openedOver, SLIDE, still, Going, useAsOpen, useHold, useOpenAlong, usePageBody, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -688,6 +688,15 @@ function Pane({
         if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event) || openedOver(event.currentTarget, event.target)) return
         event.preventDefault()
         if (!float.current?.cancel()) close()
+      }}
+      // A `<form method="dialog">` in it closes it once it is valid, as it does every pane that UI SDK has.
+      onSubmit={(event) => {
+        rest.onSubmit?.(event)
+        const form = event.target as HTMLFormElement
+        const { submitter } = event.nativeEvent as SubmitEvent
+        if ((submitter?.getAttribute('formmethod') ?? form.getAttribute('method'))?.toLowerCase() !== 'dialog' || form.closest(PANES) !== event.currentTarget) return
+        event.preventDefault()
+        close()
       }}
     >
       {/* Dialog's deeper shadow, under it: it stands off the page. */}

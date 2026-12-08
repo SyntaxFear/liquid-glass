@@ -35,7 +35,7 @@ import { GlassImage } from './glass-aspect-ratio'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
 import { useFullWindow } from './glass-gutter'
-import { FOCUS, Glyph, PRESS, still, useGoesAlong, useValue } from './glass-parts'
+import { FOCUS, Glyph, heedless, PRESS, still, useGoesAlong, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar } from './glass-scroll-bar'
 
@@ -1169,7 +1169,7 @@ export function GlassLightbox({
   return (
     <ShelfContext.Provider value={context}>
       <ErrorLabel.Provider value={errorLabel}>{children}</ErrorLabel.Provider>
-      <Dialog {...pane}>
+      <Dialog {...pane} onOpenChange={heedless(pane.onOpenChange)}>
         <DialogContent
           // The glass of the page behind it does not picture it.
           data-glass-skip=""

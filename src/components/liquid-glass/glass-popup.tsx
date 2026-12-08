@@ -182,11 +182,12 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 @keyframes glass-char{from{opacity:0;filter:blur(${LETTER.blur}px) brightness(0)}to{opacity:1;filter:blur(0) brightness(1)}}
 @keyframes glass-char-fade{from{opacity:0}}
 @keyframes glass-hold{to{opacity:0}}
-[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:glass-hold 60s linear forwards}
+[data-glass-popup][data-ending-style]>[data-glass-hold]{animation:glass-hold 1ms linear forwards}
+[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation-duration:60s}
 @media (prefers-reduced-motion:reduce){
 [data-glass-anchor]:not([data-glass-label=in]) :is([data-glass-char],svg){opacity:1!important;animation:none!important}
 [data-glass-anchor][data-glass-label=in] :is([data-glass-char],svg){animation:glass-char-fade .15s ease-out both!important}
-[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation:none}
+[data-glass-popup]:not([data-glass-off])[data-ending-style]>[data-glass-hold]{animation-duration:1ms}
 }
 `
 
