@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
-import { Children, createContext, useContext, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
@@ -78,12 +78,16 @@ const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, (
 
 const Card = createContext<HoverCardController | undefined>(undefined)
 
-export function GlassHoverCard({ children, delay = 400, container, controller, ...options }: GlassHoverCardProps) {
+export function GlassHoverCard({ children, delay = 400, disabled = false, container, controller, ...options }: GlassHoverCardProps) {
   const body = usePageBody()
   const [own] = useState(createHoverCardController)
   const card = controller ?? own
+  // (Turned off while it is open, it goes.)
+  useEffect(() => {
+    if (disabled) card.close()
+  }, [disabled, card])
   return (
-    <HoverCard delay={delay} container={container ?? body} controller={card} {...options}>
+    <HoverCard delay={delay} disabled={disabled} container={container ?? body} controller={card} {...options}>
       <Card.Provider value={card}>{children}</Card.Provider>
     </HoverCard>
   )
