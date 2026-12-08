@@ -33,7 +33,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { DrawerClose } from '@ui-sdk/react/drawer'
-import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Children, cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
@@ -178,25 +178,38 @@ function useShrink(inside: RefObject<HTMLElement | null>, small: boolean) {
   return amount
 }
 
-/** Whether what stands in the bar is wider than the bar, and until there is room for all of it again. */
-function useFolded(row: RefObject<HTMLElement | null>) {
+/** Whether what stands in the bar is wider than the bar. It is measured with all of it there: folded, the links say nothing about the room they need. */
+function useFolded(row: RefObject<HTMLElement | null>, children: ReactNode) {
   const [folded, setFolded] = useState(false)
-  const whole = useRef(0)
+  const measure = useCallback(() => {
+    const el = row.current
+    if (!el?.clientWidth) return
+    const was = el.hasAttribute('data-folded')
+    el.removeAttribute('data-folded')
+    // (What is pressed a little past its edge reaches 2 px past the bar's, and is no reason to fold.)
+    const wide = el.scrollWidth - 2 > el.clientWidth
+    el.toggleAttribute('data-folded', was)
+    setFolded(wide)
+  }, [row])
+  // (Out of sight, other links are no change of size.)
+  useLayoutEffect(measure, [measure, children])
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
-    const measure = () => {
-      if (!el.clientWidth) return
-      if (folded) return el.clientWidth >= whole.current && setFolded(false)
-      // (What is pressed a little past its edge reaches 2 px past the bar's, and is no reason to fold.)
-      whole.current = el.scrollWidth - 2
-      if (whole.current > el.clientWidth) setFolded(true)
+    const sizes = new ResizeObserver(measure)
+    const watch = () => {
+      sizes.disconnect()
+      for (const part of [el, ...el.children]) sizes.observe(part)
     }
-    measure()
-    const observer = new ResizeObserver(measure)
-    for (const part of [el, ...el.children]) observer.observe(part)
-    return () => observer.disconnect()
-  }, [row, folded])
+    watch()
+    // (A part may come later than the bar: an action, once somebody has signed in.)
+    const parts = new MutationObserver(watch)
+    parts.observe(el, { childList: true })
+    return () => {
+      sizes.disconnect()
+      parts.disconnect()
+    }
+  }, [row, measure])
   return folded
 }
 
@@ -204,7 +217,7 @@ function useFolded(row: RefObject<HTMLElement | null>) {
 function Body({ small, variant, surface, children }: { small: boolean; variant: 'pill' | 'bar'; surface: GlassNavbarProps['surface']; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
   const amount = useShrink(row, small)
-  const folded = useFolded(row)
+  const folded = useFolded(row, children)
   const [current, setCurrent] = useState<string | null>(null)
   const bar = useMemo(
     () => ({
@@ -295,6 +308,8 @@ function put(own: ReactElement, asChild: boolean, children: ReactNode, props: Re
       ...props,
       className: `${props.className} ${child.props.className ?? ''}`,
       onClick: !press ? onClick : (event: Parameters<typeof press>[0]) => (press(event), onClick?.(event)),
+      // (A link cannot be `disabled`: it says so, is out of reach, and goes nowhere.)
+      ...(props.disabled ? { disabled: undefined, 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : undefined),
     },
     inside(child.props.children),
   )
@@ -453,7 +468,7 @@ export function GlassNavbarAction({ children, variant = 'quiet', asChild = false
     {
       ...rest,
       'data-glass-pick': '',
-      className: `relative inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full ${/(^|\s)!?px?-/.test(className) ? '' : 'px-4'} text-sm font-semibold whitespace-nowrap select-none before:absolute before:-inset-0.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 ${variant === 'solid' ? `${PICKED} hover:brightness-95` : SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
+      className: `relative inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full ${/(^|\s)!?px?-/.test(className) ? '' : 'px-4'} text-sm font-semibold whitespace-nowrap select-none before:absolute before:-inset-0.5 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 ${variant === 'solid' ? `${PICKED} hover:brightness-95` : SOFT} ${PRESS} ${FOCUS_INSIDE} ${className}`,
     },
     plain,
   )

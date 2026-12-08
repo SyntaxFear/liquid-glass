@@ -32,7 +32,7 @@
 // opens in the bubble. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 all of it is plain and frosted.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { announce } from '@ui-sdk/core'
+import { announce, isComposing } from '@ui-sdk/core'
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Popover, PopoverContent } from '@ui-sdk/react/popover'
 import { useShortcutHint } from '@ui-sdk/react/shortcuts'
@@ -413,7 +413,7 @@ function Address({ onDone }: { onDone: () => void }) {
           setWrong(false)
         }}
         onKeyDown={(event) => {
-          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+          if (event.key !== 'Enter' || isComposing(event)) return
           // (Not the form's Enter.)
           event.preventDefault()
           apply()

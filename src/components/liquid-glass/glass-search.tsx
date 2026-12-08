@@ -38,6 +38,7 @@
 // @ui-sdk/react. Without WebGL2 it is a plain frosted field with round buttons at its end.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, createCommandController } from '@ui-sdk/react/command'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
@@ -484,6 +485,8 @@ export function GlassSearch({
   }, [])
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // (While a word is composed the keys are the keyboard's own.)
+    if (isComposing(e)) return
     const input = e.currentTarget
     const atEnd = input.selectionStart === query.length && input.selectionEnd === query.length
     if (completion && top && ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && atEnd))) {
