@@ -192,7 +192,7 @@ const layers: GlassSearchLayer[] = [
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`. |
 | `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
 | `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
-| `className` | `string` | — | Sizes the field; it is 20rem wide by default and always 48px tall at rest. |
+| `className` | `string` | — | Sizes the field; it is 20rem wide by default and always 48px tall at rest. For tinted glass, its `bg-*` too. |
 
 ## Accessibility
 

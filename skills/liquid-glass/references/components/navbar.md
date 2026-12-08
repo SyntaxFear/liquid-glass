@@ -166,7 +166,7 @@ export default function Demo() {
 }
 ```
 
-Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
+Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
 
 ### A strip that goes out of the way
 
@@ -236,7 +236,7 @@ export default function Demo() {
 | `hideOnScroll` | `boolean` | `false` | It goes out of the way while the page is scrolled down, and is back on the way up. |
 | `skipTo` | `string \| null` | `'#main'` | Where the link past the bar goes, its first stop for Tab. `null` leaves it out. |
 | `skipLabel` | `string` | `'Skip to content'` | The words of that link. Write them in the page's language. |
-| `surface` | `'frosted' \| 'hybrid' \| 'liquid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled. |
+| `surface` | `'frosted' \| 'clear' \| 'liquid' \| 'hybrid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled. |
 | `className` | `string` | — | On the whole of it: its width (66rem at most by default), its place (`fixed` over a picture, `top-14` under a banner), its layer (`z-*`, 40 by default). |
 | `GlassNavbarBrand href` | `string` | `'/'` | Where the name goes. |
 | `GlassNavbarLinks aria-label` | `string` | `'Main'` | What a screen reader calls the links. |

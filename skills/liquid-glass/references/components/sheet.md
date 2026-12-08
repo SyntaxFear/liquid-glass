@@ -97,7 +97,7 @@ import { GlassSheet, GlassSheetBody, GlassSheetClose, GlassSheetContent, GlassSh
 </GlassSheet>
 ```
 
-The pane is Dialog's: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit's press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet.
+The pane is Dialog's: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit's press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet. In a long form it goes around the fields, with the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.
 
 ## Examples
 
@@ -169,6 +169,7 @@ export default function Demo() {
 | `GlassSheetTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of a GlassButton. |
 | `GlassSheetTitle / GlassSheetDescription` | `className` | — | Name the sheet and say what it is for. A description with more words than the window has room for scrolls. |
 | `GlassSheetClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | Dialog's buttons: Cancel, the main action, an answer that destroys something. |
+| `GlassSheetClose type / value / action` | `'submit' / string / () => unknown` | — | `type="submit"` submits the form around it; a `<form method="dialog">` closes the sheet once it is valid, a GlassForm leaves that to its `onSubmit`. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the sheet open, and the button pending, until it settles. |
 
 ## Accessibility
 

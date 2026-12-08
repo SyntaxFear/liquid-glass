@@ -78,6 +78,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/resizable-panels.js
 
 ```tsx
 import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 <GlassResizablePanels storageKey="mail" className="h-96">
   <GlassResizablePanel defaultSize="240px" minSize="180px" maxSize={40} collapsible>

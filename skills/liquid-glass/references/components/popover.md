@@ -147,12 +147,12 @@ const popup = useGlassPopup({ opening: 'morph' })
 | `GlassPopoverContent sideOffset` | `number` | — | Place it yourself. Left out, the popover lies over the button as `over` says. |
 | `GlassPopoverContent className` | `string` | — | Classes for the popover: `w-72`, `rounded-[26px]`, `p-4` by default. |
 | `GlassPopoverTitle / GlassPopoverDescription` | `className` | — | Name the popover and say what it is for. |
-| `GlassPopoverClose variant` | `'quiet' \| 'solid'` | `'quiet'` | A soft button in the popover's own tone, or the main action. It closes the popover; `onClick` runs as it does. |
+| `GlassPopoverClose variant` | `'quiet' \| 'solid'` | `'quiet'` | A soft button in the popover's own tone, or the main action. It closes the popover; `onClick` runs as it does. With `type="submit"` it submits the form around it instead, and a `<form method="dialog">` closes the popover once it is valid. |
 
 ## Accessibility
 
 - A button with `aria-expanded` that opens a `dialog` named by its title.
-- Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button.
+- Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button. It stays open under a dialog or a sheet that is opened from in it.
 - An icon-only button needs an `aria-label`.
 - With reduced motion the popover opens and closes at once. Without WebGL2 it is a plain frosted panel.
 
