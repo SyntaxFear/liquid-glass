@@ -1,6 +1,7 @@
 // What the site takes from content.ts, cut to what one page needs and put into one language.
 // Runs while the site is built (scripts/docs-data.ts serves it as modules), never in the browser:
 // content.ts holds every text of every page in both languages, and no page is to load all that.
+import { namesOf, needsOf, nothing, shownDemo } from '../../scripts/shown.ts'
 import type { L, Locale } from '../site/i18n'
 import { CATALOG, FEATURED, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, SOON, VERSION, badgeOf, newsOf, pageBySlug, type Block, type Change, type DocPage, type PropRow, type Release } from './content.ts'
 import { KINDS } from './kinds.ts'
@@ -62,8 +63,8 @@ export type SiteBlock =
   | Exclude<In<Block>, { type: 'h' | 'install' | 'index' }>
   /** `id` is made from the English text, so both languages share their anchors. */
   | { type: 'h'; id: string; text: string }
-  /** `needs`: it brings packages along. */
-  | { type: 'install'; item: string; needs: boolean }
+  /** `needs`: it brings packages along. `more`: what else the code on the page uses, by name in a sentence, and what to install for it. */
+  | { type: 'install'; item: string; needs: boolean; more?: { names: string; items: string[]; packages: string[] } }
   | { type: 'index'; kinds: { id: string; title: string; tiles: Tile[] }[] }
 
 export type SiteRow = In<PropRow>
@@ -90,12 +91,14 @@ const anchor = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-function siteBlock(b: Block, locale: Locale): SiteBlock {
+function siteBlock(b: Block, locale: Locale, code: string[]): SiteBlock {
   switch (b.type) {
     case 'h':
       return { type: 'h', id: anchor(b.text.en), text: b.text[locale] }
-    case 'install':
-      return { type: 'install', item: b.item, needs: !!REGISTRY.find((i) => i.name === b.item)?.dependencies?.length }
+    case 'install': {
+      const more = needsOf(code, { items: [b.item], packages: [] })
+      return { type: 'install', item: b.item, needs: !!REGISTRY.find((i) => i.name === b.item)?.dependencies?.length, ...(nothing(more) ? {} : { more: { names: namesOf(more, locale), ...more } }) }
+    }
     case 'index':
       return {
         type: 'index',
@@ -148,6 +151,8 @@ function withoutExamples(blocks: Block[], slug: string): Block[] {
 export function sitePage(slug: string, locale: Locale): SitePage {
   const p = pageBySlug(slug)!
   const component = p.group === 'components'
+  const blocks = withoutExamples(p.blocks, slug)
+  const code = [...(p.hero ? [shownDemo(p.hero)] : []), ...blocks.flatMap((b) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' ? [b.code] : []))]
   const under = component ? KINDS.find((k) => k.pages.includes(slug))!.title : GROUPS.find((g) => g.id === p.group)!.title
   return {
     slug,
@@ -156,7 +161,7 @@ export function sitePage(slug: string, locale: Locale): SitePage {
     under: under[locale],
     hero: p.hero,
     tempo: p.tempo,
-    blocks: withoutExamples(p.blocks, slug).map((b) => siteBlock(b, locale)),
+    blocks: blocks.map((b) => siteBlock(b, locale, code)),
     news: component
       ? newsOf(slug)
           .slice(0, 6)
