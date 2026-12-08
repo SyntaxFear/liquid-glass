@@ -209,7 +209,7 @@ export function GlassAvatar({
     <Avatar
       data-glass-avatar=""
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
-      className={`isolate inline-block shrink-0 align-middle leading-none select-none [--glass-end:right] rtl:[--glass-end:left] ${place} ${box} ${corners} ${className}`}
+      className={`not-prose isolate inline-block shrink-0 align-middle leading-none select-none [--glass-end:right] rtl:[--glass-end:left] ${place} ${box} ${corners} ${className}`}
       {...rest}
     >
       {rim ? (

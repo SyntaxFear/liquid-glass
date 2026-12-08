@@ -213,7 +213,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
-    <nav ref={nav} aria-label="Breadcrumb" className={`relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
+    <nav ref={nav} aria-label="Breadcrumb" className={`not-prose relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
       {fit && isFit(className) && <FullWidth of={fit.full} />}
       {glass ? (
         <Body surface={surface} className={GROUP_BODIES[size].pad}>

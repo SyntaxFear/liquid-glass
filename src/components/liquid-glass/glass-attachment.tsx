@@ -247,7 +247,7 @@ export function GlassAttachment({
       event.preventDefault()
       onRemove()
     },
-    className: `relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
+    className: `not-prose relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
     ...rest,
   }
   // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
