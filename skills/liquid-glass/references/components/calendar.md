@@ -5,6 +5,8 @@
 > A month of days on a pane of glass. Choose one, several, or a range from one day to another: what is chosen lies under a blue disc that travels to the next day, and a range is a band that stretches between two of them.
 
 ```tsx
+'use client'
+
 import { addDays } from '@ui-sdk/react/date'
 import { useState } from 'react'
 
@@ -80,6 +82,8 @@ Press the title for the months of the year, and again for the years. It always s
 ### A range over two months
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
