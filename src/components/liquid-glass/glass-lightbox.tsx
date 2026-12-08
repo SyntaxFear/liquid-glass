@@ -33,7 +33,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, u
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
-import { FOCUS, Glyph, useValue } from './glass-parts'
+import { FOCUS, Glyph, still, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 
 /** The picture that is open, as `actions` is given it. */
@@ -65,7 +65,7 @@ export type GlassLightboxProps = {
   /** What a screen reader says for the whole of it. Write it in the page's language. Default `Pictures`. */
   label?: string
   /** Which one of them it is, shown at the top and read out. Default `2 of 6`. */
-  counterLabel?: (position: number, count: number) => string
+  countLabel?: (position: number, count: number) => string
   /** The button that closes it. Default `Close`. */
   closeLabel?: string
   /** The button for the picture before. Default `Previous`. */
@@ -251,7 +251,6 @@ function createStage(does: () => Does) {
   let landing = 0
   let zoomed = false
 
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const current = () => (front ? slides.get(front) : undefined)
   const at = (slide: Slide, key: keyof Pose) => slide.now[key].x
   const landed = (slide: Slide): Pose => ({ ...PLACE, corner: slide.rest.w > size.w - 2 ? 0 : CORNER })
@@ -877,7 +876,7 @@ function SlideView({ stage, item, at, front, landed, strip, loadingLabel, errorL
   )
 }
 
-type ViewerProps = Required<Pick<GlassLightboxProps, 'maxZoom' | 'strip' | 'counterLabel' | 'closeLabel' | 'previousLabel' | 'nextLabel' | 'loadingLabel' | 'errorLabel'>> &
+type ViewerProps = Required<Pick<GlassLightboxProps, 'maxZoom' | 'strip' | 'countLabel' | 'closeLabel' | 'previousLabel' | 'nextLabel' | 'loadingLabel' | 'errorLabel'>> &
   Pick<GlassLightboxProps, 'actions'> & {
     items: Item[]
     index: number
@@ -888,7 +887,7 @@ type ViewerProps = Required<Pick<GlassLightboxProps, 'maxZoom' | 'strip' | 'coun
     keys: { current: (event: KeyboardEvent) => void }
   }
 
-function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, actions, counterLabel, closeLabel, previousLabel, nextLabel, loadingLabel, errorLabel }: ViewerProps) {
+function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, actions, countLabel, closeLabel, previousLabel, nextLabel, loadingLabel, errorLabel }: ViewerProps) {
   const root = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const shade = useRef<HTMLDivElement>(null)
@@ -1053,7 +1052,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       </div>
       <div ref={controls}>
         <div className={`${BAR} inset-x-0 top-0 gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] ${fade}`}>
-          <span dir="auto" className="me-auto text-sm font-medium tabular-nums transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && counterLabel(index + 1, count)}</span>
+          <span dir="auto" className="me-auto text-sm font-medium tabular-nums transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
           {typeof actions === 'function' ? actions({ src: item.src, alt: item.alt, index }) : actions}
           <GlassButton size="lg" backdrop={ROOT} aria-label={closeLabel} onClick={(event) => away('close-press', event.nativeEvent)} className={DISC}>
             <Glyph name="close" strokeWidth={2.2} />
@@ -1072,7 +1071,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
                 <button
                   key={id}
                   type="button"
-                  aria-label={alt || counterLabel(i + 1, count)}
+                  aria-label={alt || countLabel(i + 1, count)}
                   aria-current={i === index || undefined}
                   tabIndex={i === index ? 0 : -1}
                   onClick={() => setIndex(i)}
@@ -1086,7 +1085,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
         )}
       </div>
       <span role="status" className="sr-only">
-        {count > 1 ? `${counterLabel(index + 1, count)}: ${item.alt}` : item.alt}
+        {count > 1 ? `${countLabel(index + 1, count)}: ${item.alt}` : item.alt}
       </span>
     </div>
   )
@@ -1105,7 +1104,7 @@ export function GlassLightbox({
   strip = true,
   actions,
   label = 'Pictures',
-  counterLabel = (position, count) => `${position} of ${count}`,
+  countLabel = (position, count) => `${position} of ${count}`,
   closeLabel = 'Close',
   previousLabel = 'Previous',
   nextLabel = 'Next',
@@ -1160,7 +1159,7 @@ export function GlassLightbox({
                   open={state.open}
                   away={(reason, event) => void control.close({ reason, event })}
                   keys={keys}
-                  {...{ maxZoom, strip, actions, counterLabel, closeLabel, previousLabel, nextLabel, loadingLabel, errorLabel }}
+                  {...{ maxZoom, strip, actions, countLabel, closeLabel, previousLabel, nextLabel, loadingLabel, errorLabel }}
                 />
               )}
             </div>

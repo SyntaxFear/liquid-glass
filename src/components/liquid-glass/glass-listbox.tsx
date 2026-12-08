@@ -30,8 +30,8 @@ import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, type ListboxProp
 import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
-import { FOCUS_INSIDE, INK, PANEL, QUIET, QUIET_ON_GLASS, SPRING } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { FOCUS_INSIDE, INK, LIST_ROWS, PANEL, QUIET, QUIET_ON_GLASS, ROW_CORNERS, SPRING } from './glass-parts'
+import { SURFACE_CARD } from './glass-surface'
 
 export type GlassListboxSize = 'sm' | 'md' | 'lg'
 
@@ -81,13 +81,8 @@ export type GlassListboxProps<V extends string = string, Multiple extends boolea
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className'>
 
-const SIZE: Record<GlassListboxSize, { row: string; one: string; two: string; second: string; name: string }> = {
-  sm: { row: 'gap-2 px-3 text-[13px] leading-[18px] [&_svg]:size-3.5', one: 'h-8', two: 'h-11', second: 'text-xs leading-4', name: 'px-3' },
-  md: { row: 'gap-2.5 px-3.5 text-[15px] leading-5 [&_svg]:size-4', one: 'h-10', two: 'h-13', second: 'text-[13px] leading-[18px]', name: 'px-3.5' },
-  lg: { row: 'gap-3 px-4 text-[17px] leading-6 [&_svg]:size-[18px]', one: 'h-12', two: 'h-15', second: 'text-sm leading-5', name: 'px-4' },
-}
-/** The panel's corners less the room around the rows. */
-const CORNERS = 'rounded-[14px]'
+/** The room beside a group's name: its rows'. */
+const NAME: Record<GlassListboxSize, string> = { sm: 'px-3', md: 'px-3.5', lg: 'px-4' }
 /**
  * A chosen row paints itself where there are several, and those next to each other are one shape. One
  * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
@@ -148,7 +143,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
   const list = useRef<HTMLDivElement>(null)
   const highlight = useRef<HTMLSpanElement>(null)
   useHighlight(list, highlight)
-  const s = SIZE[size]
+  const s = LIST_ROWS[size]
   const glass = variant === 'glass'
 
   const row = (o: GlassListboxOption<V>) => (
@@ -157,7 +152,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       value={o.value}
       label={o.label}
       disabled={o.disabled}
-      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/5 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
+      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/5 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${CHOSEN}`}
     >
       {o.icon}
       <span className="min-w-0">
@@ -182,12 +177,12 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       // (An arrow key brings a row into sight from under the name of its group.)
       className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] bg-inherit outline-none ${options.length ? 'flex-1 p-1.5' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
-      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-1.5 top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${CORNERS}`} />
+      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-1.5 top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
           <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="bg-inherit not-first-of-type:mt-1">
             <ListboxGroupLabel className={`sticky top-0 z-1 ${glass ? 'rounded-[10px] backdrop-blur-xl in-data-[glass-tone=dark]:bg-black/40 in-data-[glass-tone=light]:bg-white/50' : 'bg-inherit'}`}>
-              <span className={`block pt-2 pb-1 text-xs font-medium select-none ${s.name} ${glass ? QUIET_ON_GLASS : QUIET}`}>{run.group}</span>
+              <span className={`block pt-2 pb-1 text-xs font-medium select-none ${NAME[size]} ${glass ? QUIET_ON_GLASS : QUIET}`}>{run.group}</span>
             </ListboxGroupLabel>
             {run.options.map(row)}
           </ListboxGroup>

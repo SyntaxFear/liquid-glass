@@ -38,7 +38,7 @@ import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engi
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, MENU_SCROLLS, type GlassMenuContentProps } from './glass-menu'
-import { FOCUS_INSIDE, Glyph } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, SETTLE } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, useGlassPopup, type GlassPopup, type GlassTrip } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -87,9 +87,6 @@ export const MENUBAR_SIZES: Record<GlassMenubarSize, { pad: number; body: string
 }
 
 // ── The glass that goes along the bar ───────────────────────────────────────
-
-/** How it goes: useGrow's spring, within 2% of its place by 250 ms, and never past it. One crosses the bar many times a day. */
-const TRAVEL = { omega: Math.sqrt(545), zeta: 1 }
 
 /**
  * The one surface the menus of a bar share. UI SDK gives each menu a popup of its own; as one takes
@@ -145,7 +142,7 @@ export function createJourney() {
           const to = goals(el)
           // (It is still being placed.)
           if (to[2] < 2) return true
-          const moving = to.map((goal, i) => stepSpring(sides[i], goal, TRAVEL, Math.min(dt, 1 / 30))).some(Boolean)
+          const moving = to.map((goal, i) => stepSpring(sides[i], goal, SETTLE, Math.min(dt, 1 / 30))).some(Boolean)
           popup.setTrip(moving ? { from, at: box() } : null)
           if (!moving) stop = null
           return moving
