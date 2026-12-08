@@ -11910,7 +11910,7 @@ const [stops, setStops] = useState([
 />
 ```
 
-`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and so does the page. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.
+`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and the page until all of the list is in sight. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.
 
 ## Examples
 
@@ -21074,7 +21074,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
 
 Give it a height, and the messages, the oldest first. It looks at what is in the page and not at your data, so there is nothing to tell it: what comes after the last one is new, what comes before the first is older. Your own message (`from="me"`) always goes to the end. Under a finger, or while a text is being marked, it waits.
 
-`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in Safari too, which has no scroll anchoring of its own.
+`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.
 
 ## Examples
 

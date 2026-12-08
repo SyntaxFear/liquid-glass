@@ -35,7 +35,7 @@ import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, 
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassDialogFooter, PANE_GLASS, paneButton, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
+import { GlassDialogFooter, PANE_GLASS, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { usePageBody } from './glass-parts'
 
@@ -140,9 +140,10 @@ export function GlassSheetTrigger({ children, asChild = false, className, materi
  * The pane, at its edge of the screen, and the dim behind it. It is never a scroll box itself (the
  * glass is drawn a little past its edge): what is long goes in a GlassSheetBody.
  */
-export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, ...rest }: GlassSheetContentProps) {
+export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, ...rest }: GlassSheetContentProps) {
   const { side, steps, dimmed } = useContext(Sheet)
   const glass = usePaneGlass(optics)
+  const opener = useOpener()
   const inner = useRef<HTMLSpanElement>(null)
   const axis = isVertical(side) ? 'vertical' : 'horizontal'
   const grabs = grabber ?? axis === 'vertical'
@@ -179,6 +180,11 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
       )}
       <DrawerContent
         data-glass-skip=""
+        finalFocus={opener.finalFocus}
+        onFocus={(event) => {
+          opener.seen(event)
+          onFocus?.(event)
+        }}
         render={
           <GlassCard
             surface="liquid"

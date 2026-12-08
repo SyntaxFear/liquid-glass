@@ -34,7 +34,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { PANE_GLASS, paneButton, usePaneGlass } from './glass-dialog'
+import { PANE_GLASS, paneButton, useOpener, usePaneGlass } from './glass-dialog'
 import { FOCUS, POP, isKept, keep, useGrow, useValue } from './glass-parts'
 
 export type GlassTourSide = 'top' | 'right' | 'bottom' | 'left'
@@ -349,6 +349,7 @@ export function GlassTour({
   const here = useSyncExternalStore(never, () => true, () => false)
   const backdrop = useRef<HTMLDivElement>(null)
   const optics = usePaneGlass()
+  const opener = useOpener()
 
   const begun = useRef<string | null>(null)
   useEffect(() => {
@@ -389,6 +390,8 @@ export function GlassTour({
         aria-modal={step?.interactive ? undefined : 'true'}
         // (Not on Skip, which is the first of them.)
         initialFocus="[data-glass-tour-next]"
+        finalFocus={opener.finalFocus}
+        onFocus={opener.seen}
         render={
           <GlassCard
             surface="liquid"
