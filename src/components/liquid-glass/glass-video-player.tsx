@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime, type GlassMediaState } from './glass-media'
 import { FROST_PILL } from './glass-marker'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
-import { Glyph } from './glass-parts'
+import { Glyph, ownWidth } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -718,7 +718,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
         pointer.current.at = at
       }}
       onPointerLeave={(event) => event.pointerType === 'mouse' && resumes === null && sleep()}
-      className={`group/video @container relative isolate overflow-clip text-white outline-none select-none [-webkit-tap-highlight-color:transparent] data-idle:cursor-none [&:fullscreen]:rounded-none! ${has('rounded') ? '' : 'rounded-[32px]'} ${has('w') ? '' : 'w-full'} ${has('aspect|h') ? '' : 'aspect-video'} ${className}`}
+      className={`group/video @container relative isolate overflow-clip text-white outline-none select-none [-webkit-tap-highlight-color:transparent] data-idle:cursor-none [&:fullscreen]:rounded-none! ${has('rounded') ? '' : 'rounded-[32px]'} ${ownWidth(className) ? '' : 'w-full'} ${has('aspect|h') ? '' : 'aspect-video'} ${className}`}
     >
       {/* (The black behind the picture, a px in: on the root itself it would be a dark line round the corners of a pale one.) */}
       <span aria-hidden className="absolute inset-px rounded-[inherit] bg-black" />
