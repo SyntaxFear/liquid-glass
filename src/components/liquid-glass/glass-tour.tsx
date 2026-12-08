@@ -36,7 +36,7 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engin
 import { GlassCard } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
 import { useGrow } from './glass-grow'
-import { POP, isKept, keep, Going, useAsOpen, useGoes, useValue } from './glass-parts'
+import { POP, isKept, keep, Going, useAsOpen, useGoes, useValue, ownWidth, noWider } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -373,7 +373,7 @@ export function GlassTour({
   }, [open, storageKey])
 
   const step = steps[at]
-  const width = /(^|\s)!?w-/.test(className) ? '' : 'w-88'
+  const width = ownWidth(className) ? '' : 'w-88'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'
   return (
     <Dialog
@@ -405,7 +405,7 @@ export function GlassTour({
             blur={PANE_GLASS.blur}
             optics={optics}
             slack={SLACK}
-            className={`group/glass fixed top-0 left-0 m-0 max-w-[calc(100vw-1.5rem)] overflow-visible! text-[15px] outline-none ${width} ${corners} ${POP} ${className}`}
+            className={`group/glass fixed top-0 left-0 m-0 ${noWider(className, 'max-w-[calc(100vw-1.5rem)]')} overflow-visible! text-[15px] outline-none ${width} ${corners} ${POP} ${className}`}
           />
         }
       >

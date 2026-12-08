@@ -26,7 +26,7 @@ import { Children, useState, type ComponentProps, type ReactElement, type ReactN
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
-import { POP, useGoesAlong } from './glass-parts'
+import { giveWay, noWider, POP, useGoesAlong } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export { createTooltipController }
@@ -71,7 +71,7 @@ export function GlassTooltipContent({ children, className = '', sideOffset = 10,
       render={
         <GlassCard
           {...SURFACE_CARD}
-          className={`group/glass w-max max-w-[min(16rem,calc(100vw-1rem))] ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[16px]'} px-3 py-1.5 text-[13px] leading-5 font-medium text-pretty wrap-anywhere overflow-visible! outline-none ${POP} ${className}`}
+          className={`group/glass ${giveWay(className, 'w-max px-3 py-1.5')} ${noWider(className, 'max-w-[min(16rem,calc(100vw-1rem))]')} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[16px]'} text-[13px] leading-5 font-medium text-pretty wrap-anywhere overflow-visible! outline-none ${POP} ${className}`}
         />
       }
       {...rest}
