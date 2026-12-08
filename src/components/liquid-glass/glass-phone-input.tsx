@@ -36,7 +36,7 @@ import { tellForm } from './controls/shared'
 import { usePageLocale } from './glass-dates'
 import { GlassFieldList, GlassFieldListSearch, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
-import { Glyph, useGoesAlong, useWritten } from './glass-parts'
+import { Glyph, useAnswers, useGoesAlong, useWritten } from './glass-parts'
 import { PHONE_COUNTRIES, digitsOf, isWholePhone, phoneCountry, phoneShape, phoneValue, readPhone, tidyPhone, writePhone, type PhoneNumber } from './glass-phone-data'
 
 export type GlassPhoneDetails = {
@@ -163,10 +163,9 @@ export function GlassPhoneInput({
   const read = (text: string): Held => ({ ...tidyPhone(allowed(readPhone(text, begin))), fixed: false, value: text, fresh: !text })
   const [own, setOwn] = useState(() => read(value ?? defaultValue))
   // A value of yours that is not the one it gave: another number.
-  let held = own
-  if (value !== undefined && value !== own.value) setOwn((held = read(value)))
+  const tell = useAnswers(value, () => own.value, () => value !== undefined && setOwn(read(value)))
   // (Until something is written the country is yours, also when you learn it late.)
-  else if (own.fresh) held = { ...own, country: begin }
+  const held = own.fresh ? { ...own, country: begin } : own
 
   const input = useRef<HTMLInputElement>(null)
   useImperativeHandle(ref, () => input.current as HTMLInputElement, [])
@@ -185,8 +184,10 @@ export function GlassPhoneInput({
     setOwn({ ...next, fixed, value: now, fresh: false })
     const country = next.country.code
     if (country !== held.country.code) onCountryChange?.(country)
-    if (changed) onValueChange?.(now, { country, complete: complete(next) })
-    return changed
+    if (!changed) return false
+    tell(now)
+    onValueChange?.(now, { country, complete: complete(next) })
+    return true
   }
 
   const write = (event: FormEvent<HTMLInputElement>) => {
