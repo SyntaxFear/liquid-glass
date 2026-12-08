@@ -495,7 +495,8 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
             item.value === value ? `${ACCENT} [[data-glass-moving]_&]:text-inherit` : ''
           }`}
         >
-          <span aria-hidden className="grid size-7 shrink-0 place-items-center [&>*]:size-full">
+          {/* (In px, as the bar is: with a larger font in the browser it would push the words out of the bar.) */}
+          <span aria-hidden className="grid size-[28px] shrink-0 place-items-center [&>*]:size-full">
             {item.icon}
           </span>
           <span className="max-w-full truncate">{item.label}</span>

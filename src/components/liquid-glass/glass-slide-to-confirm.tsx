@@ -42,7 +42,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
-import { fills } from './glass-parts'
+import { fills, SHAPED } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -1101,7 +1101,7 @@ export function GlassSlideToConfirm({
       data-glass-host=""
       data-glass-value="0"
       data-state={state}
-      className={`relative isolate block ${fills(className)} cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none not-data-[touched]:has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
+      className={`relative isolate block ${SHAPED} ${fills(className)} cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none not-data-[touched]:has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
     >
       <GlassStyles />
       {/* The range input that takes the focus. It covers the track, so a finger exploring the screen
@@ -1156,7 +1156,7 @@ export function GlassSlideToConfirm({
       >
         <span
           data-glass-slide="disc"
-          className={`absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.14),0_3px_8px_rgb(0_0_0/0.12)] [[data-glass-moving]_&]:opacity-0`}
+          className={`absolute inset-0 rounded-full ${SHAPED} bg-white shadow-[0_1px_2px_rgb(0_0_0/0.14),0_3px_8px_rgb(0_0_0/0.12)] [[data-glass-moving]_&]:opacity-0`}
         />
         <span data-glass-slide="mark" className={`relative flex ${mirror ? MARK_GLOW : ''}`}>
           <span data-glass-slide="glyph" className="flex">

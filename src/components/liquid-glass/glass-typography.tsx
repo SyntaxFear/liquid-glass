@@ -293,7 +293,7 @@ export function GlassMark({ children, tone = 'yellow', className = '', ...rest }
       data-seen={seen ? '' : undefined}
       // (gradient-ok: one flat colour. A picture is the only ground whose length can be drawn, and over a
       // text of several lines it goes on from each into the next.)
-      className={`-mx-[0.1em] rounded-[0.2em] bg-transparent bg-[linear-gradient(var(--pen),var(--pen))] bg-[length:0%_82%] bg-[position:0_70%] bg-no-repeat px-[0.1em] text-inherit transition-[background-size] ease-[cubic-bezier(0.2,0.8,0.2,1)] data-seen:bg-[length:100%_82%] motion-reduce:transition-none rtl:bg-[position:100%_70%] noscript:bg-[length:100%_82%] ${PEN[tone]} ${className}`}
+      className={`-mx-[0.1em] rounded-[0.2em] bg-transparent bg-[linear-gradient(var(--pen),var(--pen))] bg-[length:0%_82%] bg-[position:0_70%] bg-no-repeat px-[0.1em] text-inherit transition-[background-size] ease-[cubic-bezier(0.2,0.8,0.2,1)] data-seen:bg-[length:100%_82%] motion-reduce:transition-none rtl:bg-[position:100%_70%] noscript:bg-[length:100%_82%] forced-colors:bg-[Mark]! ${PEN[tone]} ${className}`}
       {...rest}
     >
       {children}

@@ -211,7 +211,7 @@ function Well({ number, lit, done, error, pressed, still }: { number: number; li
     <span
       aria-hidden
       data-disabled={still ? '' : undefined}
-      className={`relative block shrink-0 rounded-full font-semibold transition-colors duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${text} ${on ? 'text-white forced-colors:forced-color-adjust-none forced-colors:text-[HighlightText]' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
+      className={`relative block shrink-0 rounded-full font-semibold transition-colors duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${text} ${on ? 'text-white [print-color-adjust:exact] forced-colors:forced-color-adjust-none forced-colors:text-[HighlightText]' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
       style={{ width: well, height: well }}
     >
       {cap}
