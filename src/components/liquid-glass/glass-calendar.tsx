@@ -638,7 +638,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
       weekdayFormat={weekdaysOf(locale)}
       {...rest}
       {...options}
-      defaultMonth={rest.defaultMonth ?? monthToOpen(day ?? '2000-01-01', months, rest.min, rest.max)}
+      defaultMonth={rest.month === undefined ? (rest.defaultMonth ?? monthToOpen(day ?? '2000-01-01', months, rest.min, rest.max)) : undefined}
       months={months}
       locale={locale}
       today={today}

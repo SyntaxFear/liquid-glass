@@ -444,6 +444,11 @@ export function GlassCompareSlider({
     const d = drag.current
     if (!d || event.pointerId !== d.id) return
     if (!d.moved && !d.by && event.type === 'pointerup' && Math.hypot(event.clientX - d.x, event.clientY - d.y) < 10) put(event)
+    // (The keys go on from here, unless it was a finger that scrolled the page. A ring round the lens is for them alone.)
+    if (event.type === 'pointerup') {
+      root.current?.setAttribute('data-by-hand', '')
+      event.currentTarget.querySelector('input')?.focus({ preventScroll: true })
+    }
     drag.current = null
     seam.current?.hold(false)
     // (Told once React has the last value: it may be yours to keep.)
@@ -498,7 +503,9 @@ export function GlassCompareSlider({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onPointerLeave={onPointerLeave}
+        onBlur={() => root.current?.removeAttribute('data-by-hand')}
         onKeyDownCapture={(event) => {
+          root.current?.removeAttribute('data-by-hand')
           // (Its first end is on top, where UI SDK's vertical slider has its last.)
           if (!vertical || off() || (event.key !== 'Home' && event.key !== 'End')) return
           event.preventDefault()
@@ -517,7 +524,7 @@ export function GlassCompareSlider({
       {/* The lens, about its middle. (It takes no press: the whole of the picture does.) */}
       <span ref={handle} aria-hidden className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-40">
         <canvas ref={canvas} className="absolute max-w-none" style={{ width: 0, height: 0 }} />
-        <span className="absolute -inset-[22px] flex scale-(--glass-swell,1) items-center justify-center rounded-full outline-offset-3 outline-[#3291FF] group-has-[:focus-visible]/compare:outline-2 group-has-[:focus-visible]/compare:outline-solid">
+        <span className="absolute -inset-[22px] flex scale-(--glass-swell,1) items-center justify-center rounded-full outline-offset-3 outline-[#3291FF] group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-2 group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-solid">
           {/* Before the glass draws, and for good without WebGL2. */}
           <span data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-white/70 bg-black/25 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md" />
           {/* (Left is left, whichever way the text runs.) */}

@@ -18,7 +18,7 @@
 import { Children, cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { GlassSwap, offProps } from './glass-layer'
-import { softButton, type SoftSize, type SoftVariant } from './glass-parts'
+import { giveWay, softButton, type SoftSize, type SoftVariant } from './glass-parts'
 
 export type GlassSoftButtonProps = {
   /** 28, 32, 40 or 48 px tall: beside a line of text, on a toast or a row, on a popover, on a dialog. Default `md`. */
@@ -41,10 +41,10 @@ export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = fal
   if (asChild) {
     const child = Children.only(children) as ReactElement<{ className?: string }>
     const { disabled, ...others } = rest
-    return cloneElement(child, { ...others, ...offProps(child, disabled), 'data-glass-pick': '', className: `${softButton(size, variant, iconOnly)} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
+    return cloneElement(child, { ...others, ...offProps(child, disabled), 'data-glass-pick': '', className: `${giveWay(`${child.props.className ?? ''} ${className}`, softButton(size, variant, iconOnly))} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
   }
   return (
-    <button data-glass-pick="" type={type} className={`${softButton(size, variant, iconOnly)} ${className}`} {...rest}>
+    <button data-glass-pick="" type={type} className={`${giveWay(className, softButton(size, variant, iconOnly))} ${className}`} {...rest}>
       <GlassSwap same={isSame}>{children}</GlassSwap>
     </button>
   )
