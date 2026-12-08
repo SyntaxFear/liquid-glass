@@ -342,7 +342,7 @@ export function GlassKanban<T extends GlassKanbanCard = GlassKanbanCard>({
   )
   const height = boardHeight(className, 'h-[30rem]', '[contain-intrinsic-height:30rem]')
   return (
-    <div ref={root} className={`@container/kanban min-w-0 ${fills(className)} ${INK} ${height} ${className}`}>
+    <div ref={root} className={`not-prose @container/kanban min-w-0 ${fills(className)} ${INK} ${height} ${className}`}>
       <KanbanHand
         root={root}
         lists={lists}

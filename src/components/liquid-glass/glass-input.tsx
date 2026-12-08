@@ -240,7 +240,7 @@ export function GlassInput({
   // Whether there is text: the value when it is yours, else what the field holds after each change
   // (read back from the field, so a change your `onValueChange` cancels changes nothing here).
   const [typed, setTyped] = useState(() => (defaultValue ?? '') !== '')
-  const filled = value !== undefined ? value !== '' : typed
+  const filled = value !== undefined ? !!value : typed
   // (And what was written past React: by the browser before React was there, by a form library that has the `ref`.)
   useEffect(() => setTyped(!!field.getValue()))
   // (Off, there is nothing to press: by itself or by the Field around it.)
@@ -324,53 +324,70 @@ export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideA
   const anchor = useRef<HTMLDivElement>(null)
   const [pills, setPills] = useState<Pill[]>([])
   const count = useRef(0)
+  const newest = [...pills].reverse().find((p) => !p.leaving)
 
-  // Every pill showing goes, and, with `content`, a new one comes in its place.
+  // The pill that shows says what the message says now; one that leaves, what it said last.
+  // (With nothing written in it, UI SDK's error says it in the browser's words.)
+  const content = children ?? carrier?.textContent
+  const last = useRef<ReactNode>(null)
+  const leave = (p: Pill): Pill => (p.leaving ? p : { ...p, content: last.current, leaving: true })
+  // Every pill showing goes, and, where there is something to say, a new one comes in its place.
   const born = useRef(-Infinity)
-  const content = useRef(children)
-  content.current = children
-  const replace = (next?: ReactNode) => {
-    if (next !== undefined) born.current = performance.now()
-    setPills((before) => [...before.map((p) => (p.leaving ? p : { ...p, leaving: true })), ...(next !== undefined ? [{ key: ++count.current, content: next, leaving: false }] : [])])
+  const replace = (says: boolean) => {
+    if (says) born.current = performance.now()
+    setPills((before) => [...before.map(leave), ...(says ? [{ key: ++count.current, content, leaving: false }] : [])])
   }
-  const replaceRef = useRef(replace)
-  replaceRef.current = replace
 
   // A failed submit (the field's `invalid`) brings the pill in at once, on the same frame as the
   // field's shake, when this message is the one for what is wrong (`match`, read off the input's
   // own validity); also when the pill showed already, or had gone.
-  const matchRef = useRef(match)
-  matchRef.current = match
-  useEffect(() => {
-    const control = anchor.current?.closest('[data-slot="field"]')?.querySelector<HTMLInputElement>('input, textarea, select')
-    if (!control) return
-    const failed = () => {
-      const m = matchRef.current
-      const mine = m === undefined ? !control.validity.valid : typeof m === 'string' ? control.validity[m] : false
-      // (One submit can send `invalid` twice: the browser's check and the Field's own.)
-      if (mine && performance.now() - born.current > 100) replaceRef.current(content.current)
-    }
-    control.addEventListener('invalid', failed)
-    return () => control.removeEventListener('invalid', failed)
-  }, [])
+  const failed = ({ target }: Event) => {
+    const { validity } = target as HTMLInputElement
+    const mine = match === undefined ? validity?.valid === false : typeof match === 'string' && !!validity?.[match]
+    // (One submit can send `invalid` twice: the browser's check and the Field's own.)
+    if (mine && children && performance.now() - born.current > 100) replace(true)
+  }
 
-  // The Field showing the error brings the pill in too (an error of your own, `invalid` on the
-  // Field), unless a submit just did; the Field letting it go (the value is right) takes it away.
-  useLayoutEffect(() => {
-    if (!carrier) return replaceRef.current()
-    if (performance.now() - born.current > 150) replaceRef.current(content.current)
+  // What the Field's error says is what is shown: its first words bring the pill in (unless a submit
+  // just did), other words another pill, and with no words, or no error, it goes. Where only a
+  // number in them is another ("3 characters left"), the pill stays and says so.
+  const said = useRef('')
+  const follow = () => {
+    const words = carrier?.textContent?.replace(/\p{Nd}+/gu, '0') ?? ''
+    const before = said.current
+    said.current = words
+    if (words ? (before ? words !== before && performance.now() - born.current > 100 : !newest) : newest && (before || carrier)) replace(!!words)
+    if (words) last.current = content
+  }
+  useLayoutEffect(follow)
+
+  const latest = useRef({ failed, follow })
+  latest.current = { failed, follow }
+  useEffect(() => {
+    const field = anchor.current?.closest('[data-slot="field"]')
+    // (Heard on the Field: which control it is, or when it is put in, does not matter.)
+    const hear = (event: Event) => latest.current.failed(event)
+    field?.addEventListener('invalid', hear, true)
+    return () => field?.removeEventListener('invalid', hear, true)
+  }, [])
+  // (Words that a component of yours in the message changes by itself.)
+  useEffect(() => {
+    if (!carrier) return
+    const watch = new MutationObserver(() => latest.current.follow())
+    watch.observe(carrier, { subtree: true, childList: true, characterData: true })
+    return () => watch.disconnect()
   }, [carrier])
 
-  // The newest pill goes `hideAfter` ms after it came.
-  const newest = [...pills].reverse().find((p) => !p.leaving)
+  // The newest pill goes `hideAfter` ms after it came. (One that the Field does not stand behind, `invalid={false}`, does not stay either.)
+  const stays = hideAfter || (carrier ? 0 : INPUT_ERROR.hideAfter)
   useEffect(() => {
-    if (!newest || !hideAfter) return
-    const id = setTimeout(() => setPills((before) => before.map((p) => (p.key === newest.key ? { ...p, leaving: true } : p))), hideAfter)
+    if (!newest || !stays) return
+    const id = setTimeout(() => setPills((before) => before.map((p) => (p.key === newest.key ? leave(p) : p))), stays)
     return () => clearTimeout(id)
-  }, [newest, hideAfter])
+  }, [newest, stays])
 
   // Whether a pill is showing (one that is not on its way out), told as it changes, before paint.
-  const shown = pills.some((p) => !p.leaving)
+  const shown = !!newest
   const tell = useRef(onShownChange)
   tell.current = onShownChange
   const told = useRef(false)
@@ -383,12 +400,13 @@ export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideA
   return (
     <div ref={anchor} className="relative h-0">
       <FieldError match={match} render={<div ref={setCarrier} className="sr-only" />}>
-        {children}
+        {/* (`match` alone shows it always: with nothing to say it is then to be silent.) */}
+        {children ?? (match === true ? null : undefined)}
       </FieldError>
       {/* One cell: a pill that leaves and the one that takes its place lie one over the other. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1 z-10 grid justify-items-center">
         {pills.map((p) => (
-          <ErrorPill key={p.key} content={p.content} leaving={p.leaving} className={className} onGone={() => setPills((before) => before.filter((q) => q.key !== p.key))} />
+          <ErrorPill key={p.key} content={p.leaving ? p.content : content} leaving={p.leaving} className={className} onGone={() => setPills((before) => before.filter((q) => q.key !== p.key))} />
         ))}
       </div>
     </div>

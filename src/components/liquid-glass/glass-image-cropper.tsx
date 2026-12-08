@@ -892,7 +892,7 @@ export function GlassImageCropper({
   )
   const width = upTo(className, 'w-96')
   return (
-    <ImageCropper {...rest} src={url} mode="frame" aspectRatio={ratio} shape={round ? 'circle' : 'rectangle'} maxZoom={maxZoom} minWidth={minWidth} disabled={disabled} controller={control} className={`${width} ${className}`}>
+    <ImageCropper {...rest} src={url} mode="frame" aspectRatio={ratio} shape={round ? 'circle' : 'rectangle'} maxZoom={maxZoom} minWidth={minWidth} disabled={disabled} controller={control} className={`not-prose ${width} ${className}`}>
       {({ crop, zoom, loading, error }) => (
         <Inside {...{ alt, maxZoom, minWidth, controls, disabled, cropLabel, positionLabel, edgeLabel, zoomLabel, rotateLabel, flipLabel, loadingLabel, errorLabel, stageClassName, ratio, round, control, crop, zoom, loading, error }} url={url} />
       )}
