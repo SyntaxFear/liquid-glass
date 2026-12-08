@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroupText } from './glass-button-group'
 import { GlassCounter } from './glass-counter'
-import { Glyph, Going, openedOver, useAsOpen } from './glass-parts'
+import { Glyph, Going, hugs, openedOver, useAsOpen } from './glass-parts'
 import { GlassToolbar, GlassToolbarButton, type GlassToolbarProps, type GlassToolbarSize } from './glass-toolbar'
 
 export type GlassActionBarProps = {
@@ -171,7 +171,7 @@ export function GlassActionBar({
           inert={!open}
           onFocus={enter}
           // (The room at the end of the page is there at once, and folds away after it: it is the glass that moves.)
-          className={`${FOLD} not-data-folded:[transition:opacity_.15s_ease-out]! ${placed} ${has('z') ? '' : 'z-40'} ${has('bottom') ? '' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'} ${has('m') || has('mt') ? '' : 'mt-4'} mx-auto w-fit ${has('max-w') ? '' : 'max-w-[calc(100%-1rem)]'} content-end items-end ${className}`}
+          className={`${FOLD} not-data-folded:[transition:opacity_.15s_ease-out]! ${placed} ${has('z') ? '' : 'z-40'} ${has('bottom') ? '' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'} ${has('m') || has('mt') ? '' : 'mt-4'} mx-auto ${hugs(className)} ${has('max-w') ? '' : 'max-w-[calc(100%-1rem)]'} content-end items-end ${className}`}
           {...rest}
         >
           <Going open={open}>
