@@ -28,11 +28,11 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
-import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { FOCUS, POP, useGrow } from './glass-parts'
+import { FOCUS, POP, useGrow, usePageBody } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 
 export { createHoverCardController }
@@ -72,13 +72,10 @@ const TRAVEL = { omega: Math.sqrt(545), zeta: 1 }
 const SLACK = { x: 160, y: 64, fixedWidth: true }
 const LINK = 'data-glass-hover-link'
 
-const never = () => () => {}
-/** (A card written inside a paragraph would be a block in a line of text, which HTML does not have.) */
-const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, () => document.body, () => undefined)
-
 const Card = createContext<HoverCardController | undefined>(undefined)
 
 export function GlassHoverCard({ children, delay = 400, disabled = false, container, controller, ...options }: GlassHoverCardProps) {
+  // (A card written inside a paragraph would be a block in a line of text, which HTML does not have.)
   const body = usePageBody()
   const [own] = useState(createHoverCardController)
   const card = controller ?? own

@@ -29,7 +29,7 @@
 // where it has no part of its own. The kit's engine draws the glass. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { createLocalStorage } from '@ui-sdk/core'
+import { createLocalStorage, isComposing } from '@ui-sdk/core'
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import {
   Children,
@@ -485,7 +485,7 @@ function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageK
     look()
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return
+    if (isComposing(event)) return
     if (event.key === 'Escape' && query) {
       // The first Escape empties the field; the pane waits for a second.
       event.preventDefault()
