@@ -382,7 +382,8 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
             <TooltipTrigger
               controller={tips}
               payload={cut ? file.name : ''}
-              render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => <GlassFileName {...(props as object)} name={file.name} title={undefined} className="text-sm leading-5 font-medium" />}
+              // (The label is for UI SDK, which finds no name in a `<span>` and would warn you.)
+              render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => <GlassFileName aria-label={file.name} {...(props as object)} name={file.name} title={undefined} className="text-sm leading-5 font-medium" />}
             />
             <div className={`flex h-5 items-center gap-2 text-[13px] leading-5 whitespace-nowrap ${QUIET}`}>
               <bdi className={`shrink-0 tabular-nums ${state === 'sending' ? 'min-w-12' : ''}`}>{size}</bdi>
@@ -408,7 +409,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 // (Whole in a tooltip, where the row has no room for it. The words are on the page: a screen reader hears them there.)
                 <GlassTooltip toggleable delay={200} onOpenChange={(open, details) => open && fits.current && fits.current.scrollWidth <= fits.current.clientWidth && details.cancel()}>
                   <GlassTooltipTrigger asChild>
-                    <span ref={fits} data-glass-in="" dir="auto" className={`truncate select-none ${TONE.red.text}`}>
+                    <span ref={fits} data-glass-in="" dir="auto" aria-label={job?.message ?? words.errorLabel} className={`truncate select-none ${TONE.red.text}`}>
                       {job?.message ?? words.errorLabel}
                     </span>
                   </GlassTooltipTrigger>

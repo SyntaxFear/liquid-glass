@@ -5,6 +5,8 @@
 > A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows on a panel of glass, each on its way by itself.
 
 ```tsx
+'use client'
+
 import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
 
 /** A flat picture where you would have a photo: the sea, a hill and the sun. */
@@ -83,7 +85,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
   maxSize={10_000_000}
   hint="Pictures and PDF, up to 10 MB"
   upload={send}
-  onUploaded={(id, file) => add(id)}
+  onUploaded={(id, file) => add({ id, name: file.name })}
 />
 ```
 
@@ -94,6 +96,8 @@ Three files are sent at a time and the rest wait. × stops one that is on its wa
 ### In a form
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
 import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
@@ -125,11 +129,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Form:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+```
+
 Without `upload` the files go with the form, as a file input's do: under `name`, or the name of the Field around it. `required`, the Field's label and its errors work as with any field. Give it one or the other: with both, each file is sent twice.
 
 ### One picture
 
 ```tsx
+'use client'
+
 import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
 
 /** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
@@ -172,6 +184,8 @@ export default function Demo() {
 ### A button alone
 
 ```tsx
+'use client'
+
 import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'
 
 const receipt = new File([''.padEnd(84_000)], 'Fish house, 8 May.pdf', { type: 'application/pdf' })

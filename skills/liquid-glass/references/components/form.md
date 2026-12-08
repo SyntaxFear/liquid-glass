@@ -5,6 +5,8 @@
 > A form that knows what is wrong with it and says so once. It takes you to the first field that fails, waits while it is sent, and puts what the server answers under the field it is about.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -116,6 +118,8 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
 ### With a summary
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
 import { GlassForm, GlassFormMessage, GlassFormReset, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -160,6 +164,12 @@ export default function Demo() {
     </GlassForm>
   )
 }
+```
+
+This example also uses Number Input:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
 ```
 
 A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.

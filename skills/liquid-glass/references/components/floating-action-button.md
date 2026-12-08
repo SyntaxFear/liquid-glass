@@ -5,6 +5,8 @@
 > The one main action of a screen, floating over it at a corner. With several, they bud off the button as droplets, one after another, and open into their words.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Camera01Icon, Location01Icon, Note01Icon, Wallet01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -74,6 +76,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-action-button.json
 ```
 
+The code on this page also uses Card and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+```
+
 > The button and the droplets are GlassButtons, so Floating Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -102,6 +111,8 @@ It stands 16 px from the end and the bottom of the screen, or further where a ph
 ### With its word
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons'
 
@@ -140,6 +151,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Dropdown Menu:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 ```
 
 `extended` shows the label. Scrolled down, whether it is the page or the box the button floats over, the word folds away and leaves a round button; scrolled up, or at the top, it is back. `className` is the button's place: `absolute` keeps it in a frame of your own, as here, and `bottom-24` lifts it over a tab bar. Its colour goes in `buttonClassName`.
