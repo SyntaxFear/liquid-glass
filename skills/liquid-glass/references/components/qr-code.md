@@ -5,7 +5,9 @@
 > A link for a phone's camera. Its squares run together like drops of ink, a mark of yours can stand in the middle, and whatever colours you give it, a camera reads it.
 
 ```tsx
-import { GlassCard } from '@/components/liquid-glass'
+'use client'
+
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassQrCode } from '@/components/liquid-glass/glass-qr-code'
 
 const COLS = 13
@@ -55,6 +57,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/qr-code.json
+```
+
+The code on this page also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 ## Usage
@@ -109,11 +117,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 With a `mark` the code takes its highest level, where three tenths of it may be missing. The mark stands in a hole that uses up two thirds of that at the most, counted for the very bytes it covers, so some is left for a thumb or a scratch. Give it an icon or a small picture: it takes the colour of the code, and what is larger than the hole is cut.
 
 ### Written and saved
 
 ```tsx
+'use client'
+
 import { useRef, useState } from 'react'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
@@ -140,6 +156,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Button Group and Input:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json https://liquidglass.onemorethink.dev/r/input.json
 ```
 
 The code follows each letter. The longer the text, the more squares there are, and the closer a phone has to come. `saveQrCode` saves what the visitor sees, with its colours and its mark: a PNG at least 1024 px wide, or an SVG that stays sharp at any size. It returns a promise, so a GlassButton is busy until the file is there.

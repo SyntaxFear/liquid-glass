@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { DropletIcon, MountainIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 // Three goals of one day on the trail, one ring in another under a single pane of glass, with an icon in

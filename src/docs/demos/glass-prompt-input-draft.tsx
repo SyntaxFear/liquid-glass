@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { GlassPromptInput } from '@/components/liquid-glass/glass-prompt-input'
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 const talks = ['Kazbek', 'Budget', 'Kofi']
 

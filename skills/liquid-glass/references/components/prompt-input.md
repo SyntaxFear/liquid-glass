@@ -5,6 +5,8 @@
 > The box one talks to an assistant from: one body of glass that grows with what is written and with the files that go with it. Its tools stand under the text, and its send button is Stop while an answer comes.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlobeIcon, Idea01Icon } from '@hugeicons/core-free-icons'
@@ -90,6 +92,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/prompt-input.json
 ```
 
+The code on this page also uses Message and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+```
+
 > The behaviour of its parts (the field, the files that are chosen, dropped and pasted, the lists at the caret, the menu) comes from UI SDK's Textarea, File Input, Trigger Menu and Menu, so Prompt Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -120,6 +129,8 @@ Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, 
 ### What one might ask
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassPromptInput } from '@/components/liquid-glass/glass-prompt-input'
@@ -148,6 +159,8 @@ export default function Demo() {
 ### Commands and mentions
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassPromptInput, type GlassPromptCommand } from '@/components/liquid-glass/glass-prompt-input'
@@ -184,10 +197,12 @@ A slash at the very start opens the `commands`, an @ after a space the `mentions
 ### A draft for each conversation
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassPromptInput } from '@/components/liquid-glass/glass-prompt-input'
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 const talks = ['Kazbek', 'Budget', 'Kofi']
 
@@ -202,6 +217,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Tabs:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
 ```
 
 With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.
@@ -230,7 +251,7 @@ With `storageKey` what is not sent yet is kept in this browser. Another key is a
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
 | `labels` | `Partial<GlassPromptInputLabels>` | — | Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (from how many a list offers, what a screen reader hears), and Voice Input's under `voice`. |
 | `className / boxClassName` | `string` | — | On the whole of it: its width, its place; and on the glass: its corners. |
-| `…` | `textarea props` | — | Every other prop goes to the native textarea: `placeholder`, `aria-label`, `autoFocus`, `maxLength`… |
+| `…` | `textarea props` | — | Every other prop goes to the native textarea: `ref`, `placeholder`, `aria-label`, `autoFocus`, `maxLength`… |
 | `GlassPromptTool icon` | `ReactNode` | — | Its mark. On a box under 30rem it stands alone, and the word is read out. |
 | `GlassPromptTool pressed / defaultPressed / onPressedChange` | `boolean / boolean / (pressed) => void` | — | Whether it is on. Without all three it is a button for your `onClick`. |
 | `GlassPromptModel models` | `{ value, label, description, disabled }[]` | — | The models to choose from. |
