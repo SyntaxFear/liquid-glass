@@ -5,6 +5,8 @@
 > One line for everybody, across the top or the foot of the page: a strip of frosted glass that the page goes by under. It takes its own room, and gives it back when it is closed.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -68,6 +70,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/banner.json
+```
+
+The code on this page also uses Button and Dropdown Menu:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 ```
 
 ## Usage
@@ -167,7 +175,7 @@ export default function Demo() {
 | `dismissible` | `boolean` | `false` | Gives it a button that closes it. |
 | `storageKey` | `string` | — | Remembers under this name, in this browser, that it was closed. A new name shows it again; where `open` is yours, it is remembered once you have closed it. |
 | `open / defaultOpen` | `boolean` | `true` | Whether it is there: yours to keep, or only what it starts with. |
-| `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when it is closed with its button. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when it is closed with its button. A sticky bar under it (a GlassNavbar with `top-14`) gives up its `top-14` here. |
 | `closeLabel / pauseLabel / playLabel` | `string` | `'Close' / 'Pause' / 'Play'` | What a screen reader says for its buttons. Write them in the page's language. |
 | `surface` | `'frosted' \| 'clear' \| 'liquid' \| 'hybrid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the line readable over any page. |
 | `className` | `string` | — | Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default). |
