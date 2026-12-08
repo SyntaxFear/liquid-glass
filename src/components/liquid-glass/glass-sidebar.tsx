@@ -66,7 +66,7 @@ export type GlassSidebarProviderProps = {
   defaultOpen?: boolean
   /** Runs when it folds and unfolds. */
   onOpenChange?: (open: boolean) => void
-  /** Remembers it in this browser under this name. `null` remembers nothing. Default `glass-sidebar`. */
+  /** Remembers it in this browser under this name. `null` remembers nothing, and where `open` is yours nothing is read. Default `glass-sidebar`. */
   storageKey?: string | null
   /** The keys that fold and unfold it. `null` for none. Default `mod+b`: ⌘B, or Ctrl+B. */
   shortcut?: string | null
@@ -201,6 +201,8 @@ export function GlassSidebarProvider({ children, open: given, defaultOpen = true
   useEffect(() => {
     if (own) keep(storageKey, open)
   }, [own, open, storageKey])
+  // (What is kept says nothing where `open` is yours: no script is to fold it by that.)
+  const yours = given !== undefined
   const sidebar = useMemo(
     () => ({
       state: open ? ('expanded' as const) : ('collapsed' as const),
@@ -210,15 +212,16 @@ export function GlassSidebarProvider({ children, open: given, defaultOpen = true
       setOpenMobile,
       isMobile,
       toggleSidebar: () => (isMobile ? setOpenMobile((was) => !was) : setOpen(!open)),
-      storageKey,
+      storageKey: yours ? null : storageKey,
     }),
-    [open, setOpen, openMobile, isMobile, storageKey],
+    [open, setOpen, openMobile, isMobile, yours, storageKey],
   )
-  // (In a text of yours ⌘B is bold.)
-  useShortcut(shortcut, sidebar.toggleSidebar, { when: () => !(document.activeElement as HTMLElement | null)?.isContentEditable, description: 'Toggle sidebar' })
+  const root = useRef<HTMLDivElement>(null)
+  // (In a text of yours ⌘B is bold. In a dialog it is that dialog's.)
+  useShortcut(shortcut, sidebar.toggleSidebar, { layer: root, when: () => !(document.activeElement as HTMLElement | null)?.isContentEditable, description: 'Toggle sidebar' })
   return (
     <SidebarContext.Provider value={sidebar}>
-      <div className={`flex w-full ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
+      <div ref={root} className={`flex w-full ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
         {children}
       </div>
     </SidebarContext.Provider>
@@ -375,7 +378,8 @@ function Folding({ id, open, folded = false, children }: { id: string; open: boo
       id={id}
       data-folded={open ? undefined : ''}
       inert={!shown}
-      onTransitionEnd={(event) => event.target === event.currentTarget && setMoves(false)}
+      // (Its words are there before all of its height is.)
+      onTransitionEnd={(event) => event.target === event.currentTarget && event.propertyName !== 'opacity' && setMoves(false)}
       className={FOLD}
     >
       <div className={`min-h-0 ${moves || !shown ? 'overflow-clip' : ''}`}>{children}</div>
@@ -383,15 +387,17 @@ function Folding({ id, open, folded = false, children }: { id: string; open: boo
   )
 }
 
-const GroupContext = createContext<Fold & { label: string }>({ id: '', label: '', collapsible: false, open: true, toggle: () => {} })
+const GroupContext = createContext<Fold & { label: string; name: (id?: string) => void }>({ id: '', label: '', name: () => {}, collapsible: false, open: true, toggle: () => {} })
 
 /** Links that belong together, under a GlassSidebarGroupLabel. */
 export function GlassSidebarGroup({ collapsible, open, defaultOpen, onOpenChange, children, className = '', ...rest }: GlassSidebarGroupProps) {
   const fold = useFolds({ collapsible, open, defaultOpen, onOpenChange }, true)
-  const group = useMemo(() => ({ ...fold, label: `${fold.id}label` }), [fold])
+  // (Not every group has a label.)
+  const [named, name] = useState<string>()
+  const group = useMemo(() => ({ ...fold, label: `${fold.id}label`, name }), [fold])
   return (
     <GroupContext.Provider value={group}>
-      <div role="group" aria-labelledby={group.label} className={`relative ${className}`} {...rest}>
+      <div role="group" aria-labelledby={named} className={`relative ${className}`} {...rest}>
         {children}
       </div>
     </GroupContext.Provider>
@@ -400,7 +406,9 @@ export function GlassSidebarGroup({ collapsible, open, defaultOpen, onOpenChange
 
 /** The name of a group; a button that folds it, where the group is `collapsible`. Folded, the sidebar has a hairline in its place, or the button's chevron. */
 export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Box) {
-  const { id, label, collapsible, open, toggle } = useContext(GroupContext)
+  const { id, label: own, name, collapsible, open, toggle } = useContext(GroupContext)
+  const label = rest.id ?? own
+  useLayoutEffect(() => (name(label), () => name(undefined)), [name, label])
   const look = `relative flex h-8 w-full items-center ps-[11px] pe-3 text-start text-xs font-medium whitespace-nowrap ${className}`
   const words = <span className={`min-w-0 truncate ${NAMES}`}>{children}</span>
   if (!collapsible)
@@ -474,7 +482,7 @@ function Mark({ on, tall }: { on: boolean; tall: string }) {
 
 /** Heights: 36 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
 const TALL = { md: 'h-9 in-data-[sidebar-sheet]:h-11', lg: 'h-12', sub: 'h-8 in-data-[sidebar-sheet]:h-11' }
-const ROW = `relative flex w-full cursor-pointer items-center overflow-clip rounded-xl text-start font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:hover:bg-current/5 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
+const ROW = `relative flex w-full cursor-pointer items-center overflow-clip rounded-xl text-start font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/5 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
 
 /** The words of a row in elements of their own, so that they can fade and be cut. */
 const parted = (children: ReactNode) =>
@@ -493,7 +501,7 @@ type RowProps = Record<string, unknown> & { asChild?: boolean; children?: ReactN
 /** One row: your element, a link, or a button. `also`: another part's props for the same element (the tooltip's), whose handlers run too. */
 function Row({ asChild, children, href, disabled, also, more, ...props }: RowProps & { also?: Record<string, unknown>; more?: ReactNode }) {
   const child = asChild ? (Children.only(children) as ReactElement<Partial<RowProps>>) : null
-  const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} aria-disabled={disabled || undefined} />)
+  const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} />)
   const refs = [child?.props.ref, props.ref, also?.ref as RowProps['ref']]
   const ref = useCallback((el: HTMLElement | null) => {
     for (const one of refs) {
@@ -507,6 +515,8 @@ function Row({ asChild, children, href, disabled, also, more, ...props }: RowPro
     const heard = [child?.props[name], props[name], also?.[name]].filter((one) => typeof one === 'function')
     if (/^on[A-Z]/.test(name) && heard.length > 1) all[name] = (event: unknown) => heard.forEach((one) => one(event))
   }
+  // (A link cannot be `disabled`: it says so, is out of reach, and goes nowhere.)
+  if (disabled && (child || href !== undefined)) Object.assign(all, { 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() })
   return cloneElement(own as ReactElement<Record<string, unknown>>, all, parted(child ? child.props.children : children), more)
 }
 
@@ -640,7 +650,11 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
       toggleSidebar()
     },
   }
-  if (asChild) return cloneElement(Children.only(children) as ReactElement<Record<string, unknown>>, { ...props, className: className || undefined })
+  if (asChild) {
+    const child = Children.only(children) as ReactElement<HTMLAttributes<HTMLButtonElement>>
+    const own = child.props
+    return cloneElement(child, { ...props, 'aria-label': own['aria-label'] ?? label, className: `${own.className ?? ''} ${className}`, onClick: (event) => (own.onClick?.(event), props.onClick(event)) })
+  }
   return (
     <button type="button" className={`relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color] duration-150 before:absolute before:-inset-1 hover:bg-current/10 [&_svg]:size-[18px] ${FOCUS_INSIDE} ${className}`} {...props}>
       {children ?? (
@@ -655,9 +669,8 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
 /** Drags the edge: the width under the hand is written on the element, and past the middle of its way it is the other state. */
 function useDrag(rail: RefObject<HTMLElement | null>) {
   const { open, setOpen } = useGlassSidebar()
-  const now = useRef(open)
-  now.current = open
-  const held = useRef<{ x: number; from: number; least: number; most: number; way: number; id: number } | null>(null)
+  /** `asked`: what it was told last. (Where `open` is yours you may say no, or later: it is not asked again on every move.) */
+  const held = useRef<{ x: number; from: number; least: number; most: number; way: number; id: number; asked: boolean } | null>(null)
   /** It has been dragged, so the click that ends the press is not a press. */
   const moved = useRef(false)
   const end = () => {
@@ -686,7 +699,7 @@ function useDrag(rail: RefObject<HTMLElement | null>) {
       // (Measured once more as it is, or it would set off from the last one.)
       void side.offsetWidth
       side.style.transition = ''
-      held.current = { x: event.clientX, from, least, most, id: event.pointerId, way: (getComputedStyle(side).direction === 'rtl' ? -1 : 1) * (side.dataset.side === 'end' ? -1 : 1) }
+      held.current = { x: event.clientX, from, least, most, id: event.pointerId, asked: open, way: (getComputedStyle(side).direction === 'rtl' ? -1 : 1) * (side.dataset.side === 'end' ? -1 : 1) }
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const hand = held.current
@@ -699,7 +712,9 @@ function useDrag(rail: RefObject<HTMLElement | null>) {
       Object.assign(side.style, { width: `${width}px`, transition: 'none' })
       followGlass(side)
       const next = width > (hand.least + hand.most) / 2
-      if (next !== now.current) setOpen(next)
+      if (next === hand.asked) return
+      hand.asked = next
+      setOpen(next)
     },
     onPointerUp: end,
     onPointerCancel: end,

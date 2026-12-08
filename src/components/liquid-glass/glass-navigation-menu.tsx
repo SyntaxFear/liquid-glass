@@ -31,7 +31,7 @@
 // panel is there at once. Without WebGL2 it is a plain frosted bar and panels.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
+import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, createNavigationMenuController, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
 import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { BUTTON_FALLBACK } from './glass-button'
@@ -151,7 +151,7 @@ function Arrival({ popup }: { popup: GlassPopup }) {
 
 const byKey = (event: unknown) => event instanceof KeyboardEvent || (event instanceof MouseEvent && event.type === 'click' && event.detail === 0)
 
-export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel, closeLabel, className = '', value, defaultValue, onValueChange, 'aria-label': label = 'Main', ...rest }: GlassNavigationMenuProps) {
+export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel, closeLabel, className = '', value, defaultValue, onValueChange, controller, 'aria-label': label = 'Main', ...rest }: GlassNavigationMenuProps) {
   const { inBar } = useNavbar()
   const taken = useRef(false)
   const last = useRef<HTMLElement>(null)
@@ -171,8 +171,21 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     if (goes && document.activeElement === document.body) queueMicrotask(() => (document.activeElement as HTMLElement | null)?.blur())
   }
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
-  const state = { value, defaultValue, onValueChange: change, 'aria-label': label }
-  const words = <NavigationMenuList className={`flex items-center ${inBar ? 'gap-1' : 'overflow-x-auto overflow-y-hidden rounded-full [scrollbar-width:none] [@media(scripting:none)]:overflow-visible'}`}>{children}</NavigationMenuList>
+  // In a GlassNavbar that has no room for the words any more, none of their panels stays behind.
+  const [own] = useState(createNavigationMenuController)
+  const menu = controller ?? own
+  const list = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    const el = list.current
+    if (!inBar || !el) return
+    const observer = new ResizeObserver(() => {
+      if (!el.offsetWidth) menu.close()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [inBar, menu])
+  const state = { value, defaultValue, onValueChange: change, controller: menu, 'aria-label': label }
+  const words = <NavigationMenuList ref={list} className={`flex items-center ${inBar ? 'gap-1' : 'overflow-x-auto overflow-y-hidden rounded-full [scrollbar-width:none] [@media(scripting:none)]:overflow-visible'}`}>{children}</NavigationMenuList>
 
   if (inBar)
     return (
@@ -237,8 +250,8 @@ export function GlassNavigationMenuTrigger({ children, className = '', ...rest }
   const { closeSheet } = useNavbar()
   const { popup } = useContext(ItemContext)
   const word = useWord()
-  // In the sheet its links are in sight, under its name.
-  if (closeSheet) return <p className={`px-4 pt-4 pb-1 text-[13px] leading-5 font-medium ${QUIET_ON_GLASS}`}>{children}</p>
+  // In the sheet its links are in sight, under its name; those of a word that is off are not there either.
+  if (closeSheet) return <p data-off={rest.disabled ? '' : undefined} className={`px-4 pt-4 pb-1 text-[13px] leading-5 font-medium ${rest.disabled ? 'opacity-40' : QUIET_ON_GLASS}`}>{children}</p>
   return (
     <NavigationMenuTrigger className={`group/open ${word} disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-40 data-[open]:bg-current/10 ${className}`} {...rest}>
       {/* The middle of it is the word's lower edge: there its panel grows out of, as Menubar's menus. */}
@@ -258,7 +271,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
   const { closeSheet } = useNavbar()
   const { popup } = useContext(ItemContext)
   const size = useContext(BarContext)
-  if (closeSheet || !popup) return <div className="flex flex-col gap-1">{children}</div>
+  if (closeSheet || !popup) return <div className="flex flex-col gap-1 [[data-off]+&]:hidden">{children}</div>
   const pad = size ? MENUBAR_SIZES[size].pad : 8
   const inside = (
     <InPanel.Provider value={true}>

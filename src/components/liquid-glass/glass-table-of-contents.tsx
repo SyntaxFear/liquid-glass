@@ -78,9 +78,19 @@ const NONE: readonly GlassTableOfContentsItem[] = []
 const textOf = (from: string | RefObject<HTMLElement | null>) => (typeof from === 'string' ? document.querySelector<HTMLElement>(from) : from.current)
 const nameOf = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'part'
 
-/** The headings of the text, found once it is in the page and again when it changes. `items` of yours are taken as they are. */
+/** What a heading says, without what is in it for the eye alone (the `#` of a link to itself). */
+function wordsOf(heading: Element) {
+  let from = heading
+  if (heading.querySelector('[aria-hidden=true]')) {
+    from = heading.cloneNode(true) as Element
+    for (const el of from.querySelectorAll('[aria-hidden=true]')) el.remove()
+  }
+  return from.textContent?.trim()
+}
+
+/** The headings of the text, found once it is in the page and again when it changes; null before anybody has looked. `items` of yours are taken as they are. */
 function useHeadings(items: readonly GlassTableOfContentsItem[] | undefined, from: string | RefObject<HTMLElement | null>, levels: readonly number[]) {
-  const [found, setFound] = useState(NONE)
+  const [found, setFound] = useState<readonly GlassTableOfContentsItem[] | null>(null)
   const own = !!items
   useEffect(() => {
     if (own) return
@@ -95,7 +105,7 @@ function useHeadings(items: readonly GlassTableOfContentsItem[] | undefined, fro
         watched = at
       }
       const next = [...(text?.querySelectorAll<HTMLElement>(levels.map((level) => `h${level}`).join()) ?? [])].flatMap((heading) => {
-        const label = heading.textContent?.trim()
+        const label = wordsOf(heading)
         if (!label) return []
         if (!heading.id) {
           const name = nameOf(label)
@@ -107,7 +117,7 @@ function useHeadings(items: readonly GlassTableOfContentsItem[] | undefined, fro
         }
         return [{ id: heading.id, label, level: +heading.localName[1] }]
       })
-      setFound((was) => (was.length === next.length && was.every((one, i) => one.id === next[i].id && one.label === next[i].label && one.level === next[i].level) ? was : next))
+      setFound((was) => (was && was.length === next.length && was.every((one, i) => one.id === next[i].id && one.label === next[i].label && one.level === next[i].level) ? was : next))
     }
     const watch = new MutationObserver(find)
     find()
@@ -136,7 +146,8 @@ function nest(items: readonly GlassTableOfContentsItem[]) {
 /** The box the text scrolls in: the page, or one of its own. */
 function scrollerOf(el: Element) {
   for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box
+    // (One that only cuts its sides, `overflow-x: hidden`, says `auto` here too.)
+    if (box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY)) return box
   }
   return document.scrollingElement as HTMLElement
 }
@@ -236,7 +247,8 @@ function useReading(root: RefObject<HTMLElement | null>, items: readonly GlassTa
       const top = clamp(Math.round(scroller.scrollTop + heading.getBoundingClientRect().top - line), 0, scroller.scrollHeight - scroller.clientHeight)
       chosen.current = { id, top, there: Math.abs(scroller.scrollTop - top) <= 2 }
       setReading((was) => ({ first: was?.first ?? 0, last: was?.last ?? 0, now: items.findIndex((item) => item.id === id) }))
-      if (hash) history.pushState(history.state, '', `#${encodeURIComponent(id)}`)
+      // (Pressed again it is no new place to go back to, as with any link.)
+      if (hash && location.hash !== `#${encodeURIComponent(id)}`) history.pushState(history.state, '', `#${encodeURIComponent(id)}`)
       scroller.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
       return heading
     },
@@ -364,20 +376,32 @@ export function GlassTableOfContents({
   ...rest
 }: GlassTableOfContentsProps) {
   const root = useRef<HTMLElement>(null)
-  const items = useHeadings(given, from, levels)
+  const found = useHeadings(given, from, levels)
+  const items = found ?? NONE
   const { reading, go } = useReading(root, items, from, { hash, progress })
   const [open, setOpen] = useState(false)
+  if (open && !items.length) setOpen(false)
   /** The heading a press in the pill's list goes to: the focus is for it, not for the pill. */
   const to = useRef<HTMLElement>(undefined)
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const placed = /(^|\s)!?(fixed|absolute|relative|static)(\s|$)/.test(className) ? '' : `sticky ${has('top') || has('bottom') ? '' : variant === 'pill' ? 'top-[max(0.75rem,env(safe-area-inset-top))]' : 'top-6'}`
-  if (!items.length) return null
+  const look =
+    variant === 'pill'
+      ? `mx-auto max-w-full ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${has('w') ? '' : 'w-64'} ${className}`
+      : `flex min-w-0 flex-col gap-2 self-start ${placed} ${className}`
+  // (Until they are found its place is kept, or the text would move as it comes.)
+  if (!items.length)
+    return found ? null : (
+      <div aria-hidden className={look} style={rest.style}>
+        {variant === 'pill' && <div className={SIZES[size].pill} />}
+      </div>
+    )
 
   if (variant === 'pill') {
     const now = items[reading?.now ?? -1]
     return (
-      <nav ref={root} aria-label={label} className={`mx-auto max-w-full ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${has('w') ? '' : 'w-64'} ${className}`} {...rest}>
+      <nav ref={root} aria-label={label} className={look} {...rest}>
         <GlassPopover open={open} onOpenChange={setOpen} surface={surface}>
           <GlassPopoverTrigger aria-label={now ? `${label}: ${now.label}` : label} className={`w-full justify-start! gap-2.5! [&>span]:min-w-0 [&>span]:flex-1 ${SIZES[size].pill}`}>
             {progress && <Ring />}
@@ -420,7 +444,7 @@ export function GlassTableOfContents({
     )
   }
   return (
-    <nav ref={root} aria-label={label} className={`flex min-w-0 flex-col gap-2 self-start ${placed} ${className}`} {...rest}>
+    <nav ref={root} aria-label={label} className={look} {...rest}>
       <p aria-hidden className={`flex items-center gap-2 font-medium ${INK} ${SIZES[size].title}`}>
         {label}
         {progress && <Ring />}
