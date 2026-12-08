@@ -367,7 +367,7 @@ export function GlassDialogFooter({ className = '', stack, children, ...rest }: 
  */
 export function GlassDialogClose({ variant = 'quiet', className = '', type, action, ...rest }: GlassDialogCloseProps) {
   const { Close: DialogClose } = useContext(Parts)
-  const look = `${paneButton(variant)} ${className}`
+  const look = `${giveWay(className, paneButton(variant))} ${className}`
   // A press lights the pane where it lands, as a choice in a menu does.
   if (type === 'submit') return <button data-glass-pick="" type="submit" className={look} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} />
   return <DialogClose data-glass-pick="" action={action} className={look} {...rest} />

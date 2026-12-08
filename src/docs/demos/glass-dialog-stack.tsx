@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, FileEditIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { createAlertDialogController, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 
 const COLS = 13

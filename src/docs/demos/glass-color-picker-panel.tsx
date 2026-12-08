@@ -13,7 +13,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 sm:flex-row sm:gap-12">
       <div className="flex h-60 w-40 flex-col items-center justify-between rounded-3xl px-5 pt-5 pb-6" style={{ backgroundColor: color, color: inkOn(color) }}>
-        <span aria-hidden className="size-6 rounded-full bg-stage" />
+        <span aria-hidden className="size-6 rounded-full bg-[#ececee] dark:bg-[#121315]" />
         <span className="flex flex-col items-center gap-1">
           <span className="text-3xl font-semibold tracking-tight">TBS</span>
           <span className="text-sm font-medium">Tbilisi</span>

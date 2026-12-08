@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // The glass takes the button's own corners: add a `rounded-*` class and the lens follows.
 // Fine ruled lines show the bend running along the straight edges and around each corner.

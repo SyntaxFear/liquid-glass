@@ -36,7 +36,7 @@ import { flushSync } from 'react-dom'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
 import { GlassPanel } from './glass-panel'
-import { Glyph, LIST_ROWS, lowerThanContent, ownWidth, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { Glyph, LIST_ROWS, lowerThanContent, placed, QUIET, ROW_CORNERS, useValue } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { SORTABLE_CSS, createSortable, type Sortable, type SortableDoes, type SortableHow, type SortableLayout, type SortablePlace } from './glass-sortable'
@@ -394,7 +394,7 @@ function SortableRows<T extends GlassSortableItem>({
   }
 
   const Ground = panel ? GlassPanel : 'div'
-  const width = ownWidth(className) ? '' : 'w-full'
+  const width = placed(className)
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)

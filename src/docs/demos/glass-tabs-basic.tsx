@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 
 const distance = { day: 8.4, week: 52.1, month: 214, year: 2480 }

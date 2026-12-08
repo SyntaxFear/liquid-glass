@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 // Two rows of colour slide behind two cards, and the rims bend them as they pass. The rows
 // move, so the cards are `live`: they repaint what is behind them every frame.

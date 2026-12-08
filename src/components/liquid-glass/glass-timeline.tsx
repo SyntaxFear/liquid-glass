@@ -417,8 +417,8 @@ export function GlassTimeline({
                   controller={tips}
                   payload={words.exact(when)}
                   render={({ type: _, children: __, ...props }) => (
-                    // (The clock of the page and the server's: the words are put right as it wakes.)
-                    <TimelineTime suppressHydrationWarning {...(props as object)} dateTime={when.iso} className={said}>
+                    // (The clock of the page and the server's: the words are put right as it wakes. The label is for UI SDK, which finds no name in a `<time>` and would warn you.)
+                    <TimelineTime suppressHydrationWarning aria-label={typeof time === 'string' ? time : undefined} {...(props as object)} dateTime={when.iso} className={said}>
                       {time}
                     </TimelineTime>
                   )}

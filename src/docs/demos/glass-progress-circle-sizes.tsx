@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 const maps = [

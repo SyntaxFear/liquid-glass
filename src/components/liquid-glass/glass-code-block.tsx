@@ -36,7 +36,7 @@ import { GlassCopyButton } from './glass-copy-button'
 import { useGlide } from './glass-grow'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EASE, Glyph, ownWidth, QUIET, TONE, TURNS, useValue } from './glass-parts'
+import { EASE, Glyph, placed, QUIET, TONE, TURNS, useValue } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTabs } from './glass-tabs'
@@ -98,7 +98,7 @@ export type GlassCodeBlockProps = {
   lessLabel?: string
   /** On the block: its width, its corners (`rounded-*`), a height it scrolls in (`max-h-*`). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 /** 4.5:1 on the panel, on a marked line and on one that was added or taken out. By the page, and once there is glass around it by the tone of that. (A shade deeper on light glass than TONE's words, and paler on dark: a strong colour behind the pane comes through it.) */
 const KIND: Record<GlassCodeKind, string> = {
@@ -282,7 +282,7 @@ export function GlassCodeBlock({
     // (`not-prose`: a GlassProse around it leaves it alone. Its corners are the panel's own, or yours.)
     <Ground
       ref={root}
-      className={`not-prose flex min-w-0 flex-col overflow-clip ${ownWidth(className) ? '' : 'w-full'} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip ${placed(className)} ${className}`}
       style={{ ...place, ...style }}
       {...rest}
     >

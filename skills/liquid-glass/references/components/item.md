@@ -5,6 +5,8 @@
 > One row of anything: a setting, a file, a person. What it is, a line about it, and what can be done with it, under a swipe or in a menu.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Archive02Icon, Delete02Icon, Mail01Icon, MailOpenIcon } from '@hugeicons/core-free-icons'
@@ -82,6 +84,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
 ```
 
+The code on this page also uses Avatar, Status Dot and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/status-dot.json
+```
+
 > The menu behind the three dots is a GlassMenu, so Item needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such row, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -112,7 +121,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
 
 With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.
 
-`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: chosen in the menu, the row stays as it is while you ask or a server answers, and folds when your list has lost it. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles. Where you ask first, write `removes: false`, and the row waits for the answer.
+`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: the row stays as it is while you ask or a server answers, and folds as your list loses it, if that is within two or three seconds, or of the Promise you returned. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles; one that fails brings the row back, and the error is still yours to catch. Where you ask first, write `removes: false`, and the row waits for the answer.
 
 Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.
 
@@ -121,10 +130,12 @@ Words wrap. For rows of one height give the text one line: `description={<span c
 ### On a card of glass
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, CreditCardIcon, LanguageCircleIcon, MapsIcon, Notification02Icon } from '@hugeicons/core-free-icons'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 
 const More = () => <HugeiconsIcon icon={ArrowRight01Icon} className="opacity-60 rtl:-scale-x-100" />
@@ -184,6 +195,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Copy Button and File Upload:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/copy-button.json https://liquidglass.onemorethink.dev/r/file-upload.json
 ```
 
 A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.

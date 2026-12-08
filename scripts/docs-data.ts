@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
+import { shownDemo } from './shown'
 import { SLUGS, demosOf, heroes, navData, sitePage, siteReleases } from '../src/docs/site-data'
 import { LOCALES, type Locale } from '../src/site/i18n'
 
@@ -37,10 +38,10 @@ function pageModule(slug: string, locale: Locale) {
   const demos = demosOf(page)
   const parts = [...new Set([...page.blocks.map((b) => b.type as string), ...(page.tempo ? ['tempo'] : [])])].filter((t) => t in PARTS)
   return [
-    ...demos.flatMap((id, i) => [`import Demo${i} from ${json(demo(id))}`, `import source${i} from ${json(`${demo(id)}?raw`)}`]),
+    ...demos.map((id, i) => `import Demo${i} from ${json(demo(id))}`),
     ...parts.map((t, i) => `import { ${PARTS[t][1]} as Part${i} } from ${json(join(ROOT, PARTS[t][0]))}`),
     `export const page = ${json(page)}`,
-    `export const demos = { ${demos.map((id, i) => `${json(id)}: { Component: Demo${i}, source: source${i}.trimEnd() }`).join(', ')} }`,
+    `export const demos = { ${demos.map((id, i) => `${json(id)}: { Component: Demo${i}, source: ${json(shownDemo(id))} }`).join(', ')} }`,
     `export const parts = { ${parts.map((t, i) => `${t}: Part${i}`).join(', ')} }`,
   ].join('\n')
 }
@@ -66,6 +67,8 @@ export function docsData(): Plugin {
         case 'nav':
           return `export default ${json(navData())}`
         case 'page':
+          // (Its code stands in the module as text: written anew, it is served anew.)
+          for (const id of demosOf(sitePage(slug, locale as Locale))) this.addWatchFile(demo(id))
           return pageModule(slug, locale as Locale)
         case 'releases':
           return `export const releases = ${json(siteReleases(locale as Locale))}`

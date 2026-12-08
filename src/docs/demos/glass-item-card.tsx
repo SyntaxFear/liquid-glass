@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, CreditCardIcon, LanguageCircleIcon, MapsIcon, Notification02Icon } from '@hugeicons/core-free-icons'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 
 const More = () => <HugeiconsIcon icon={ArrowRight01Icon} className="opacity-60 rtl:-scale-x-100" />

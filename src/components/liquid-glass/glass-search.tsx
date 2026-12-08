@@ -44,7 +44,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 
 import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
 import { GlassLayer, useGlassTempo, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { noWider, ownHeight, upTo } from './glass-parts'
+import { noContent, ownHeight, upTo } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { useSideFade } from './glass-side-fade'
@@ -553,13 +553,10 @@ export function GlassSearch({
         if (!row) return
         const selected = ++revision.current
         const result = onAction?.(row.item, row.layer)
-        // The result is found: the field empties once its action has settled (a failed one keeps the text).
-        Promise.resolve(result).then(
-          () => {
-            if (selected === revision.current) type('')
-          },
-          () => {},
-        )
+        // The result is found: the field empties once its action has settled (a failed one keeps the text, and your log hears of it).
+        void Promise.resolve(result).then(() => {
+          if (selected === revision.current) type('')
+        })
         return result
       }}
       onFocus={() => setFocused(true)}
@@ -568,7 +565,7 @@ export function GlassSearch({
       onPointerLeave={() => setHovered(false)}
       data-glass-arrive={arrive ? '' : undefined}
       style={arrive ? ({ '--glass-search-from': SEARCH.arriveScale, '--glass-search-ms': `${SEARCH.arriveMs}ms` } as CSSProperties) : undefined}
-      className={`relative h-12 ${ownHeight(className) ? '' : 'min-h-12'} ${upTo(className, 'w-80', { holds: 'min-w-[min(20rem,calc(100%-10rem))]', whole: 'w-80!' })} ${noWider(className)} min-w-0 ${open || leaving ? 'z-20' : ''} ${box}`}
+      className={`relative h-12 ${ownHeight(className) ? '' : 'min-h-12'} ${upTo(className, 'w-80', 'w-80')} ${noContent(className, '[--glass-own:20rem]')} ${open || leaving ? 'z-20' : ''} ${box}`}
     >
       {arrive && (
         <style href="liquid-glass-search" precedence="default">

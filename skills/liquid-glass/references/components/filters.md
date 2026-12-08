@@ -5,6 +5,8 @@
 > Conditions that narrow a list, built one after another into a row that reads as a sentence: “Status is Open and Total is over $50”. Press a part of it to change it.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, Coins01Icon, Flag01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { useMemo, useState } from 'react'
@@ -92,6 +94,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/filters.json
 ```
 
+The code on this page also uses Data Table and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
+```
+
 > What opens (its place, its focus, Escape and the ARIA) and the number field come from UI SDK's Popover, Menu and Number Input, so Filters needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -123,6 +132,8 @@ In a chip the operator opens a menu and the value opens the pane. A value stays 
 ### Views
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEmptyState } from '@/components/liquid-glass/glass-empty-state'
@@ -199,6 +210,8 @@ The value is plain data, so a view is only a list of conditions, and one can be 
 ### What a field can say
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -240,6 +253,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Avatar and Code Block:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/code-block.json
 ```
 
 `operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.

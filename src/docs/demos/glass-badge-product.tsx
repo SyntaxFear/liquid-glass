@@ -1,4 +1,4 @@
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 // A rose badge on the corner of a product. Half of it hangs over the yellow cover and
 // half over the page, so both show through the glass.

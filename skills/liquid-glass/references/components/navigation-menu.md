@@ -5,6 +5,8 @@
 > The links of a site, with a panel of glass behind some of them. Move along the bar and the panels do not close and open: one surface goes with you, and is as large as each of them on the way.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { BookOpen01Icon, CustomerSupportIcon, Location01Icon, NewsIcon, Route01Icon, Ticket01Icon, Train01Icon } from '@hugeicons/core-free-icons'
 
@@ -114,6 +116,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navigation-menu.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (when a panel opens and closes, the safe way of the pointer to it, the keys, the focus, touch and the ARIA) comes from UI SDK's Navigation Menu, so Navigation Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -148,6 +156,8 @@ A panel is a grid as wide as you say (20rem by default): rows of links, a card, 
 ### In a Navbar
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { BookOpen01Icon, CameraIcon, Compass01Icon, GiftIcon, Tree06Icon, UserGroupIcon } from '@hugeicons/core-free-icons'

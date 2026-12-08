@@ -5,6 +5,8 @@
 > The bar at the top of a site: its name, its links and what one comes to do, in one floating pill of glass that the page goes by under. Scrolled, it gives back 8 px and frosts more.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Compass01Icon } from '@hugeicons/core-free-icons'
@@ -78,6 +80,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navbar.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The sheet that holds the links on a phone is UI SDK's Drawer, so Navbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -104,7 +112,7 @@ import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, G
 </html>
 ```
 
-Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links.
+Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.
 
 What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.
 
@@ -113,6 +121,8 @@ What is on it are soft fills, since glass never lies on glass: `GlassNavbarActio
 ### No room for the links
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -166,11 +176,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Avatar:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
 
 ### A strip that goes out of the way
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'

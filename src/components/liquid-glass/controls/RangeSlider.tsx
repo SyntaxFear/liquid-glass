@@ -11,7 +11,7 @@ import { useEffect, useRef, type PointerEvent } from 'react'
 
 import { GlassCounter } from '../glass-counter'
 import { usePageLocale } from '../glass-dates'
-import { OFF_AROUND } from '../glass-parts'
+import { keepsTap, OFF_AROUND } from '../glass-parts'
 import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
@@ -199,6 +199,8 @@ export function RangeSlider({
     const raw = min + saturate(f) * (max - min)
     setOwn(scrubTo(raw, { min, max, step }).value)
   }
+  useEffect(() => keepsTap(areaRef.current), [areaRef])
+
   const localX = (e: PointerEvent<HTMLDivElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -232,6 +234,11 @@ export function RangeSlider({
     if (d && e.type === 'pointercancel' && !d.moved) setOwn(d.before)
     if (own.current.told) tellForm(hidden(), 'change')
     own.current.told = false
+    // (The keys go on from here, unless it was a finger that scrolled the page. A ring round it is for them alone.)
+    if (d && e.type === 'pointerup') {
+      e.currentTarget.dataset.byHand = ''
+      e.currentTarget.querySelector('input')?.focus({ preventScroll: true })
+    }
     drag.current = null
     sim.current.pressed = false
   }
@@ -268,7 +275,9 @@ export function RangeSlider({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="relative flex-1 cursor-grab data-[disabled]:cursor-not-allowed touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
+          onKeyDown={(e) => delete e.currentTarget.dataset.byHand}
+          onBlur={(e) => delete e.currentTarget.dataset.byHand}
+          className="relative flex-1 cursor-grab data-[disabled]:cursor-not-allowed touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-4 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]"
           style={{ height: areaH }}
         >
           <ControlCanvas

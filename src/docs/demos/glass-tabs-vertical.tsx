@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CropIcon, Cursor01Icon, Layers01Icon, TextIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 /** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
 const Say = ({ en, tr }: { en: string; tr: string }) => (

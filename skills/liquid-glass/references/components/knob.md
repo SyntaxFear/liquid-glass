@@ -5,6 +5,8 @@
 > A value that is turned rather than slid: a disc of clear glass in a ring that fills as it goes round. Held, the disc swells over the ring; at its ends it gives a little and comes back.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassKnob } from '@/components/liquid-glass/glass-knob'
@@ -76,6 +78,8 @@ Drag up for more and down for less: 200 px are all of the way, and with Shift te
 ### Marks, turned round
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassKnob } from '@/components/liquid-glass/glass-knob'
@@ -102,6 +106,8 @@ Near one of its `marks` the disc goes there and gives a small nudge, and it take
 ### Side by side
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassKnob } from '@/components/liquid-glass/glass-knob'
@@ -133,6 +139,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 `onValueChange` runs all the while it turns, `onValueCommit` once it is let go, a key comes up or the wheel rests: save there.

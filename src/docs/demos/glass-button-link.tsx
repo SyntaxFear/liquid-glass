@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // `asChild` puts the glass on your own element. The same works with a Next.js or
 // TanStack Router <Link>: it stays a real link with its own navigation.

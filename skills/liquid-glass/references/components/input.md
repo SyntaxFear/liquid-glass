@@ -5,6 +5,8 @@
 > A text field of frosted glass. Type in it and its clear button pinches off its end as a droplet; clear it and the droplet melts back in. A value that fails its check shakes the field, and its message rises in under it.
 
 ```tsx
+'use client'
+
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Mail01Icon } from '@hugeicons/core-free-icons'
@@ -122,6 +124,13 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
+```
+
+The code on this page also uses Button and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 > The behaviour (the native field, the form it is in, UI SDK's Field and its label and errors, and the reason each change is made) comes from UI SDK's Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

@@ -5,6 +5,8 @@
 > Toggles that belong together, in one body of glass. Any number of them stay down, or one, or none; two that are pressed side by side become one shape.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBoldIcon, TextItalicIcon, TextUnderlineIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -56,6 +58,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle-group.json
+```
+
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 > The behaviour (the value, the arrow keys, the one tab stop, ARIA) comes from UI SDK's Toggle Group, so Toggle Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

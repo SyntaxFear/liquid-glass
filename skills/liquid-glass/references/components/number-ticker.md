@@ -5,9 +5,11 @@
 > A number that moves by itself. It counts up as it comes into view, each digit on a drum of its own, or down to a day, in cells of days, hours, minutes and seconds.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 // It counts up as it comes into view: each digit rolls on a drum of its own to its place, one after the
@@ -42,6 +44,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-ticker.json
 ```
 
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 ## Usage
 
 ```tsx
@@ -61,9 +69,11 @@ It counts once, when half of it is in view. Each digit goes straight to its plac
 ### Down to a time
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 const DAY = 86_400_000
@@ -107,9 +117,11 @@ The units are named in the page's language. `units` says which cells there are, 
 ### Money, shares and units
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 const number = 'block text-[28px] leading-9 font-semibold tracking-tight text-neutral-900 dark:text-white'

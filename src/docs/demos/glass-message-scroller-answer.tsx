@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
 

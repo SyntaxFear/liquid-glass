@@ -5,6 +5,8 @@
 > A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring and settles.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassRating } from '@/components/liquid-glass/glass-rating'
@@ -93,11 +95,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+```
+
 With `readOnly` it shows any score to its last fraction. `count` writes the figure and how many have rated after it, as the language of the page writes numbers.
 
 ### Halves, hearts and a form
 
 ```tsx
+'use client'
+
 import { FavouriteIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useState } from 'react'
@@ -144,6 +154,13 @@ export default function Demo() {
     </form>
   )
 }
+```
+
+This example also uses Button, Field and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
 ```
 
 In a GlassField the label names the row and a missing score is said under it. `icon` takes any svg that is drawn in the text's colour: an outline where the row is empty, filled with the `tone` where it is full.

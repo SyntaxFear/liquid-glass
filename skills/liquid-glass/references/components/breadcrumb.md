@@ -47,6 +47,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/breadcrumb.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 ## Usage
 
 ```tsx
@@ -69,6 +75,8 @@ The trail measures itself against the box it stands in, before the first paint a
 ### Less room
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
@@ -103,11 +111,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Card and Slider:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/slider.json
+```
+
 Drag the slider and the levels fold one by one. `maxItems` is a fixed limit instead: the most levels shown, wherever the trail stands.
 
 ### In glass
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Folder01Icon } from '@hugeicons/core-free-icons'
 

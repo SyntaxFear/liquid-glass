@@ -5,6 +5,8 @@
 > A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
 
@@ -54,6 +56,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
+```
+
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
 ```
 
 > The behaviour (reading and writing numbers in the page's language, the steps, the holding, the keys, the wheel and what the form gets) comes from UI SDK's Number Input, so Number Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

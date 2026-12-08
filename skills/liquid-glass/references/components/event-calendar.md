@@ -5,6 +5,8 @@
 > Appointments over a day, a week or a month, or in a list. Take one and it comes off the page as a pane of glass, while the others make room where it would land; draw over an empty hour to make a new one.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
@@ -66,9 +68,9 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/event-calendar.json
 ## Usage
 
 ```tsx
-import { GlassEventCalendar } from '@/components/liquid-glass/glass-event-calendar'
+import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
 
-const [events, setEvents] = useState([
+const [events, setEvents] = useState<GlassEventCalendarEvent[]>([
   { value: 'dentist', label: 'Dentist', start: '2026-10-13T10:00', end: '2026-10-13T10:45', tone: 'red' },
   { value: 'porto', label: 'Mei is in Porto', start: '2026-10-14', end: '2026-10-16', tone: 'green' }, // whole days
 ])
@@ -92,6 +94,8 @@ With `onCreate` an empty place makes an event: press it for an hour, draw over i
 ### A month
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
@@ -126,6 +130,8 @@ In a month an event moves by days and keeps its hour. As many show as a day has 
 ### Your own details, and hours that end
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
@@ -200,6 +206,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Popover:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
+```
+
 `renderEvent` is what an event opens: anything, on the glass of Popover, so soft fills and no glass buttons in it. A `GlassPopoverClose` closes it. `from` and `to` are the hours that show; an event outside them makes the day longer, so none is ever out of sight. `views={['day']}` leaves the choice of views out.
 
 ## API reference
@@ -235,7 +247,7 @@ export default function Demo() {
 
 ## Accessibility
 
-- The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, Page Up and Page Down a page back and on.
+- The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, or to the first and the last of a day or a list; Page Up and Page Down a page back and on, also where nothing is on it.
 - Enter opens an event, or makes one in an empty place. Space lifts an event: then the arrow keys move it, with Shift its end, Space lets it go and Escape puts it back. Everything a hand can do has a key.
 - An event is read with its name, its day and its time, and every step of a move is read out. Its colour is never the only sign.
 - A finger lifts an event after it has rested on it for a fifth of a second; one that moves sooner scrolls.

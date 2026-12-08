@@ -5,6 +5,8 @@
 > From one day to another, in one field. Type both dates, or open two months side by side: press the first day and a band stretches from it to the pointer until the last one is pressed.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassDateRangePicker, type GlassDateRange } from '@/components/liquid-glass/glass-date-range-picker'
@@ -62,6 +64,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-range-picker.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the parts that are typed, the range and its rules, what the form gets, the popup and its focus, and the ARIA) comes from UI SDK's Date Input and Date Picker, so Date Range Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -85,6 +93,8 @@ The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range
 ### For a report
 
 ```tsx
+'use client'
+
 import { addDays, addMonths, startOfMonth } from '@ui-sdk/react/date'
 
 import { GlassDateRangePicker, type GlassDateRangePreset } from '@/components/liquid-glass/glass-date-range-picker'

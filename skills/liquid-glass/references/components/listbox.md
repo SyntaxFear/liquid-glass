@@ -44,6 +44,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/listbox.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the keys, the ranges, typing to an option, focus, the form, ARIA) comes from UI SDK's Listbox, so Listbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -73,6 +79,8 @@ It rests on one glass panel, however many rows there are. The highlight is one f
 ### Several at once
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft02Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -117,6 +125,8 @@ With `multiple` it works as a file list does: a press takes one alone, ⌘ or Ct
 ### Over a map
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassListbox } from '@/components/liquid-glass/glass-listbox'

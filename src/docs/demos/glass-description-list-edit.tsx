@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
 import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
 import { GlassItemAction } from '@/components/liquid-glass/glass-item'

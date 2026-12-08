@@ -5,6 +5,8 @@
 > An on/off toggle whose knob swells into a clear lens while it crosses the track.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'

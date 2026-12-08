@@ -82,6 +82,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/command.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the keys, the ranking, the pages, focus, ARIA) comes from UI SDK's Command and Dialog, so Command needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -116,6 +122,8 @@ The pane is Dialog's, and falls 32 px into its place on Dialog's spring, so that
 ### Over the page, under ⌘K
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Add01Icon, FileExportIcon, Search01Icon, Ticket01Icon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -160,6 +168,8 @@ The same keys open it and close it, and what you put inside `GlassCommandDialog`
 ### A page that is fetched
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Ticket01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -198,6 +208,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Avatar:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.
 
 ## From your own code
@@ -222,7 +238,7 @@ const palette = createCommandController()
 | `GlassCommandItem description / icon / keywords` | `string / ReactNode / string[]` | — | A second, quieter line; an icon or a `sm` Avatar; more words it is found by. |
 | `GlassCommandItem group` | `string` | — | The heading it stands under. |
 | `GlassCommandItem shortcut` | `string` | — | Keys that run it, like `mod+shift+l`, written at its end as a Kbd. |
-| `GlassCommandItem onSelect` | `() => unknown` | — | Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. |
+| `GlassCommandItem onSelect` | `() => unknown` | — | Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. To ask in a dialog, return none: `() => void ask()`. |
 | `GlassCommandItem items / loadItems` | `GlassCommandItem[] / (query, signal) => Promise<GlassCommandItem[]>` | — | A page of its own: its commands, or a function that fetches them. |
 | `GlassCommandItem placeholder` | `string` | — | The words in the empty field on its page. |
 | `GlassCommandItem disabled` | `boolean` | `false` | Dimmed, and passed over by the keys. |

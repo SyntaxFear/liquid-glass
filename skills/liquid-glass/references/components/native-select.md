@@ -5,6 +5,8 @@
 > The browser's own select in the kit's glass. Shut it looks as Select does; pressed, a phone brings up its wheel and a desktop its own list.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
@@ -75,6 +77,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/native-select.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The browser does all the work here. UI SDK's Field only ties the select to the label, the hint and the message around it, so Native Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -99,6 +107,8 @@ Write the choices as `<option>` and `<optgroup>` elements, or give `options` as 
 ### In a form
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -161,11 +171,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 `placeholder` is an option of its own, with an empty value. On a `required` select it is hidden from the list, and leaving it there fails the check (`valueMissing`); otherwise it is the way back to nothing. A choice made before the page has hydrated is kept, and `onValueChange` hears of it as soon as it can.
 
 ### One in every row
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -225,6 +243,12 @@ export default function Demo() {
     </GlassTable>
   )
 }
+```
+
+This example also uses Avatar and Table:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/table.json
 ```
 
 `variant="soft"` is a quiet fill for inside a table, a card or a dialog. It has no glass, so a hundred of them cost what a hundred plain selects do, and it is as wide as its longest option.

@@ -63,6 +63,8 @@ Drag the picture, zoom it with two fingers, the wheel or the slider, and turn or
 ### The frame's shape
 
 ```tsx
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -115,11 +117,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Tabs:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+```
+
 `aspect` is the frame's width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.
 
 ### An avatar, in a Dialog
 
 ```tsx
+'use client'
+
 import { useRef, useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
@@ -177,6 +187,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Dialog and File Upload:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dialog.json https://liquidglass.onemorethink.dev/r/file-upload.json
 ```
 
 File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.

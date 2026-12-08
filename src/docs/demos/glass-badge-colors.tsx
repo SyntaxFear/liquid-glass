@@ -1,4 +1,4 @@
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const apps = [
   { name: 'Notes', tile: 'bg-[#ffd60a]', badge: 'bg-neutral-900 text-white', dot: '#ffd60a', label: 'Beta' },

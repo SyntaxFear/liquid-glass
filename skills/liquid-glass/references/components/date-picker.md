@@ -5,6 +5,8 @@
 > A date in a form. Type it part by part, in the order of the page's language, or press the button at the field's end and the calendar swells out of the field.
 
 ```tsx
+'use client'
+
 import { addDays, startOfWeek } from '@ui-sdk/react/date'
 
 import { GlassDatePicker } from '@/components/liquid-glass/glass-date-picker'
@@ -66,6 +68,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-picker.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the popup and its focus, and the ARIA) comes from UI SDK's Date Input and Date Picker, so Date Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -89,6 +97,8 @@ The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withT
 ### With a time, and what is wrong
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -126,6 +136,12 @@ export default function Demo() {
     </form>
   )
 }
+```
+
+This example also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 A date that fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow` (before `min`, after `max`), and `customError` for a day in `unavailable`.

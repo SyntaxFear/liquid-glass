@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 const number = 'block text-[28px] leading-9 font-semibold tracking-tight text-neutral-900 dark:text-white'

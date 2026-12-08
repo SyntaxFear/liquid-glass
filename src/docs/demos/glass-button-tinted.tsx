@@ -1,4 +1,4 @@
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // Tinted glass takes the button's own background class, then adds light and shadow.
 // Top row: your colours. Bottom row: the four sizes.

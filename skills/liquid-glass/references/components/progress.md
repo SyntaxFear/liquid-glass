@@ -5,9 +5,11 @@
 > A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { Progress } from '@/components/liquid-glass/controls/Progress'
 
 // Press Upload: how long it will take is not known at first, so a stretch of colour runs through
@@ -40,6 +42,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress.json
+```
+
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 ## Usage
@@ -83,7 +91,7 @@ export default function Demo() {
 | `ariaLabel` | `string` | — | The bar's name for a screen reader where there is no `label`. |
 | `showValue` | `boolean` | `true` | The percentage over its end, on drums that roll to it. |
 | `locale` | `string` | — | The language of the percentage. By default the page's. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 6, 10 or 16 px. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 6, 10 or 16 px. It is as wide as its container, up to 448 px. |
 | `color` | `string` | `'#3291FF'` | The filled part: a hex, `rgb()` or named colour, not a CSS variable. |
 | `tube` | `boolean` | `true` | The glass tube around the track; `false` leaves the track alone. |
 | `fillBounce` | `number` | `0.15` | How far the fill runs past its value before it settles (0 = not at all). |

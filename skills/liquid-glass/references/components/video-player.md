@@ -5,6 +5,8 @@
 > A video with its controls in one pill of clear glass, which bends the picture as it moves by behind it. The large lens in the middle melts into the picture as it begins to play.
 
 ```tsx
+'use client'
+
 import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
 
 /** The poster: a flat picture where you would have `/boat.jpg`. */
@@ -70,6 +72,8 @@ The glass can only read a file the page may read. For a video from another addre
 ### What has no end
 
 ```tsx
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'

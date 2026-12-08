@@ -5,6 +5,8 @@
 > The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -87,6 +89,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
 ```
 
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 > The behaviour (which control the field is for, the ids, the ARIA, the browser's own checks and when a message shows) comes from UI SDK's Field, so Field needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -153,6 +161,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Card, Select and Switch:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/select.json https://liquidglass.onemorethink.dev/r/switch.json
+```
+
 `orientation="horizontal"` puts the label and the hint at the start and the control at the end, level with each other.
 
 ### A group under one name
@@ -190,6 +204,12 @@ export default function Demo() {
     </GlassFieldset>
   )
 }
+```
+
+This example also uses Radio Group and Slider:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/radio-group.json https://liquidglass.onemorethink.dev/r/slider.json
 ```
 
 A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.

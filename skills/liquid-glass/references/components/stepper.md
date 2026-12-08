@@ -5,6 +5,8 @@
 > The steps of a longer task, and where in it you are. Go on, and a check draws itself in the step you leave while a tube fills up to the next one.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassStepper, GlassStepperNext, GlassStepperPrevious } from '@/components/liquid-glass/glass-stepper'
@@ -79,6 +81,8 @@ Every step before the current one is done, and a done step can be pressed to go 
 ### Vertical, with content under each step
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -134,6 +138,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Input:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
+```
+
 With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.
 
 ### Only to read
@@ -187,7 +197,7 @@ With a `value` and no `onValueChange` nothing can be pressed: it shows how far a
 | `color` | `string` | `'#1e6ef4'` | The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable. |
 | `doneLabel` | `string` | `'Completed'` | Read out after the name of a done step. |
 | `errorLabel` | `string` | `'Needs attention'` | Read out after the name of a step with an `error`. |
-| `GlassStepperPanel value` | `string` | — | The step it belongs to: it shows while that one is current. |
+| `GlassStepperPanel value` | `string` | — | The step it belongs to: it shows while that one is current. Side by side, it begins 24 px under the steps (a `pt-*` of yours replaces it). |
 | `GlassStepperPanel keepMounted` | `boolean` | `true` | Keeps it in the page while another step is current, with what was written in it. |
 | `GlassStepperNext` | `GlassButton props` | — | On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form. Apple's blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it. |
 | `GlassStepperPrevious` | `GlassButton props` | — | Back to the step before. Says Back unless you write something else in it. |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { Progress } from '@/components/liquid-glass/controls/Progress'
 
 // Press Upload: how long it will take is not known at first, so a stretch of colour runs through

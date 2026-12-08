@@ -35,7 +35,10 @@ if (pumped) {
   w.cancelAnimationFrame = () => {}
   // A hidden tab never reports intersections either: everything observed counts as on screen.
   window.IntersectionObserver = class {
-    constructor(private cb: IntersectionObserverCallback) {}
+    private cb: IntersectionObserverCallback
+    constructor(cb: IntersectionObserverCallback) {
+      this.cb = cb
+    }
     observe(target: Element) {
       queueMicrotask(() => this.cb([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver))
     }

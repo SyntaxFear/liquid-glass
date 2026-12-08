@@ -12,10 +12,10 @@ import type { SiteBlock, SitePage, SiteRow } from '@/docs/site-data'
 import { cn } from '@/lib/utils'
 
 import { GitHubMark, Inline, Stage, column } from './chrome'
-import { CodeBlock, InstallCommand } from './code'
+import { CodeBlock, Commands, InstallCommand } from './code'
 import { markdownPath } from './doc-head'
 import { FrameworkRows, Frameworks } from './frameworks'
-import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
+import { REPO_URL, SITE_ORIGIN, localeParam, needsCommand, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
 import { pageNow, type Demo, type PageParts } from './pages'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
@@ -143,7 +143,7 @@ const quickSource = (source: string) => {
   return source.slice(0, body) + source.slice(body).replace(/<Glass[A-Za-z]+/, '$& tempo="quick"')
 }
 
-/** A live demo with a Preview / Code switch (shadcn Tabs). The code is the demo file itself. */
+/** A live demo with a Preview / Code switch (shadcn Tabs). The code is the demo file itself (scripts/shown.ts). */
 export function Preview({ id, demo, locale, title, tempo: Tempo, className }: { id: string; demo?: Demo; locale: Locale; title?: string; tempo?: PageParts['tempo']; className?: string }) {
   if (!demo) throw new Error(`Unknown demo "${id}"`)
   const frame = (quick: boolean, control?: ReactNode) => <PreviewFrame id={id} demo={demo} locale={locale} title={title} quick={quick} control={control} className={className} />
@@ -176,7 +176,7 @@ function PreviewFrame({ id, demo: { Component, source }, locale, title, quick, c
   )
 }
 
-function Install({ item, needs, locale }: { item: string; needs: boolean; locale: Locale }) {
+function Install({ item, needs, more, locale }: Omit<Extract<SiteBlock, { type: 'install' }>, 'type'> & { locale: Locale }) {
   const t = UI[locale].docs
   const manual = pageBySlug('installation')!
   return (
@@ -192,6 +192,12 @@ function Install({ item, needs, locale }: { item: string; needs: boolean; locale
           </DocLink>
         )}
       </div>
+      {more && (
+        <div className="flex flex-col gap-3 pt-2">
+          <p className="text-ui text-muted-foreground">{UI[locale].code.pageNeeds(more.names)}</p>
+          <Commands of={(pm) => needsCommand(more, pm)} locale={locale} />
+        </div>
+      )}
     </div>
   )
 }
@@ -298,7 +304,7 @@ function BlockView({ block, demos, parts, locale }: { block: SiteBlock; demos: R
           <h2 id="installation" className={h2}>
             {UI[locale].docs.install}
           </h2>
-          <Install item={block.item} needs={block.needs} locale={locale} />
+          <Install item={block.item} needs={block.needs} more={block.more} locale={locale} />
         </>
       )
     case 'when':

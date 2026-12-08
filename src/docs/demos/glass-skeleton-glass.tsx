@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
 
 const facts = [

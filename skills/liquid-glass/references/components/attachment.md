@@ -5,9 +5,11 @@
 > A file or a picture that goes with a message or a question: a tile or a row, with a ring while it is on its way. In a group a picture opens in a Lightbox.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
 
 /** A flat picture where you would have a photo. */
@@ -95,6 +97,8 @@ A group with `layout="strip"` is one line that scrolls sideways and fades where 
 ### On its way, and failed
 
 ```tsx
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassAttachment, GlassAttachmentGroup, type GlassAttachmentProps } from '@/components/liquid-glass/glass-attachment'
@@ -138,6 +142,8 @@ export default function Demo() {
 ### In a conversation
 
 ```tsx
+'use client'
+
 import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassLightbox } from '@/components/liquid-glass/glass-lightbox'
@@ -183,6 +189,12 @@ export default function Demo() {
     </GlassLightbox>
   )
 }
+```
+
+This example also uses Avatar and Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json
 ```
 
 A group goes into a message's `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile's.

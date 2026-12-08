@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassQrCode } from '@/components/liquid-glass/glass-qr-code'
 
 const COLS = 13

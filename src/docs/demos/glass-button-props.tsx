@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft02Icon, ArrowRight02Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // One row per prop, its values side by side. The buttons of a row sit 10 px apart: hold one
 // and pull it towards its neighbour, and under 6 px the two melt into one body.

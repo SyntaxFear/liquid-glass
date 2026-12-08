@@ -5,6 +5,8 @@
 > A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.
 
 ```tsx
+'use client'
+
 import {
   GlassAccordion,
   GlassAccordionClose,
@@ -131,6 +133,8 @@ The pills wear the glass of everything that opens over the page, Dialog's pane a
 ### A block of tiles that part (variant="tiles")
 
 ```tsx
+'use client'
+
 import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 
 const COLS = 13

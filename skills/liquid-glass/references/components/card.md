@@ -5,11 +5,13 @@
 > A card made of glass, frosted or clear. Your content sits on it, and the glass answers what lies behind so the text stays readable.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 // Two rows of colour slide behind two cards, and the rims bend them as they pass. The rows
 // move, so the cards are `live`: they repaint what is behind them every frame.
@@ -127,10 +129,17 @@ Try it live: https://liquidglass.onemorethink.dev/docs/card#playground
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
+The code on this page also uses Scroll Area and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
+```
+
 ## Usage
 
 ```tsx
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 <GlassCard className="w-64 p-5">
   <p className="font-semibold">Wednesday</p>
@@ -155,7 +164,7 @@ import { GlassCard } from '@/components/liquid-glass'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FlameIcon, HeadphonesIcon, SmartWatch01Icon, SmartphoneIcon } from '@hugeicons/core-free-icons'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 // A home screen of widgets over a still wallpaper: bands of colour and three hard-edged discs,
 // all plain CSS, and the rims bend them. Nothing moves behind the cards, so they need no

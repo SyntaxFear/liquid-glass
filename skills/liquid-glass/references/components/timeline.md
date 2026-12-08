@@ -43,6 +43,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/timeline.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (one tab stop, the arrow keys from event to event and the ARIA) comes from UI SDK's Timeline, so Timeline needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -59,7 +65,7 @@ import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
   ]}
 />
 
-<GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />
+<GlassTimeline reversed groupByDay items={events} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />
 ```
 
 `time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is in a tooltip under the pointer. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
@@ -73,6 +79,8 @@ The first event is the oldest. For a list with the newest on top say `reversed`:
 ### By day, and more of them
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -111,15 +119,23 @@ export default function Demo() {
 }
 ```
 
+This example also uses Avatar:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 `groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.
 
 ### Side by side
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const stages = [
   { id: 'plan', title: 'Drawn', timeLabel: 'March', body: 'Four floors, one garden' },

@@ -5,6 +5,8 @@
 > A checkbox under a cap of clear glass: the box and its mark are always seen through the lens.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'

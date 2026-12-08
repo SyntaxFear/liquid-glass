@@ -202,7 +202,11 @@ function score({ label, description, group, keywords = NONE, fetched }: Row, que
 /** Runs a command: its own `onSelect`, then yours. */
 function perform(item: GlassCommandItem, onAction?: Palette['onAction']) {
   const waits = [item.onSelect?.(), onAction?.(item)].filter((result) => result instanceof Promise)
-  return waits.length ? Promise.all(waits) : undefined
+  if (!waits.length) return undefined
+  const work = Promise.all(waits)
+  // (Whoever waits for it only stays open when it fails: your log hears of it here.)
+  void work.then()
+  return work
 }
 
 // ── The palette ─────────────────────────────────────────────────────────────
@@ -562,7 +566,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open: given, 
   // While it is closed the commands' own keys are bound here: one that has a page opens the palette on it. (Open, they are UI SDK's.)
   const byKey = (item: GlassCommandItem) => {
     if (item.items || item.loadItems) change(true, [...(find(items, item.value)?.path ?? NONE), item.value])
-    else void perform(item, onAction)?.catch(() => {})
+    else perform(item, onAction)?.catch(() => {})
   }
   const latest = useRef(byKey)
   useLayoutEffect(() => {

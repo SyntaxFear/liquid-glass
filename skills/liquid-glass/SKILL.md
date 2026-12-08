@@ -173,19 +173,21 @@ Most take their behaviour from UI SDK and need `@ui-sdk/core` and `@ui-sdk/react
 
 An item brings every file it is made of (Data Table brings Input, Menu and Pagination), and items share files. When the CLI asks whether to overwrite one of the kit's own files, say yes: they are never edited here, and all of them have to be of one version. After an update, add every item the app has again.
 
+An example may use more than its own component: another one, or an icon set. Its page then says so, with the command, under the install command ("The code on this page also uses…") or under the example itself. Run that too when you copy the example.
+
 ## Import from the component's own file
 
-The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButton`, `GlassTabs`, `GlassBadge`, `GlassSlideToConfirm`, `GlassCard`, `GlassButtonGroup` and the building blocks. Everything else is imported from its own file.
+Each comes from the file named here: `import { GlassButton } from '@/components/liquid-glass/glass-button'`. The index (`@/components/liquid-glass`) ships with the whole kit only (`liquid-glass.json`): in a project that has single components it is not there.
 
 | Component | Import from | Parts and main props |
 | --- | --- | --- |
-| `GlassButton` | index | `material` (`clear` \| `tinted`), `size`, `icon`, `iconPosition`, `tint`, `asChild` |
-| `GlassActionButton` | index | `onAction`, `pendingLabel`, `successLabel`, `resetAfter`, `size`, `sweep` (`true` or `{ change, from, colors }`: its success turns the whole page, as `sweepPage` does) |
-| `GlassTabs` | index | `options`, `value`, `onValueChange`, `aria-label`, `size` |
+| `GlassButton` | `glass-button` | `material` (`clear` \| `tinted`), `size`, `icon`, `iconPosition`, `tint`, `asChild` |
+| `GlassActionButton` | `glass-action-button` | `onAction`, `pendingLabel`, `successLabel`, `resetAfter`, `size`, `sweep` (`true` or `{ change, from, colors }`: its success turns the whole page, as `sweepPage` does) |
+| `GlassTabs` | `glass-tabs` | `options`, `value`, `onValueChange`, `aria-label`, `size` |
 | `GlassTabBar` | `glass-tab-bar` | `items` (`value`, `label`, `icon`, `disabled`), `aria-label`, `value` / `defaultValue`, `onValueChange`, and a `GlassTabBarPanel` for each value as `children` |
-| `GlassSlideToConfirm` | index | `children` (the instruction, a string), `onConfirm`, `pendingLabel`, `successLabel`, `errorLabel`, `fillClassName`, `size` |
-| `GlassCard` | index | `surface` (`frosted`, or `clear` for sharp glass), `tintAmount` (`clear` `default` `tinted`, 0–1), `tintColor` (its opacity is the strength), `adaptive`, `live` when something moves behind it, `material` |
-| `GlassButtonGroup` | index | `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText`; `orientation`, `size`, `material`, `disabled` |
+| `GlassSlideToConfirm` | `glass-slide-to-confirm` | `children` (the instruction, a string), `onConfirm`, `pendingLabel`, `successLabel`, `errorLabel`, `fillClassName`, `size` |
+| `GlassCard` | `glass-card` | `surface` (`frosted`, or `clear` for sharp glass), `tintAmount` (`clear` `default` `tinted`, 0–1), `tintColor` (its opacity is the strength), `adaptive`, `live` when something moves behind it, `material` |
+| `GlassButtonGroup` | `glass-button-group` | `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText`; `orientation`, `size`, `material`, `disabled` |
 | `RangeSlider` | `controls/RangeSlider` | `value`, `onChange`, `min`, `max`, `step`, `label`, `size` |
 | `Switch` | `controls/Switch` | `checked`, `onChange`, `label`, `size` |
 | `Checkbox` | `controls/Checkbox` | `checked`, `onChange`, `label`, `size` |
@@ -305,7 +307,9 @@ Every prop, with its default, is in `references/components/<item>.md`, a file pe
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import Link from 'next/link'
-import { GlassActionButton, GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 // Clear glass bends whatever is behind it; tinted glass takes the background class.
 <GlassButton icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>Get started</GlassButton>
@@ -481,7 +485,7 @@ Look for each of these in what you wrote.
 | --- | --- | --- |
 | A shader, a `backdrop-filter` or a canvas of your own "like" the kit's | The installed component | The look depends on the engine's exact constants |
 | An edit inside `components/liquid-glass/` | A documented prop, `className` or `--glass-tint` | The files are copied verbatim, never changed |
-| `import { GlassSelect } from '@/components/liquid-glass'` | `from '@/components/liquid-glass/glass-select'` | Only the index's own components come from the index |
+| `import { GlassSelect } from '@/components/liquid-glass'` | `from '@/components/liquid-glass/glass-select'` | The index ships with the whole kit only, and exports a few of the components |
 | `onAction={() => setTimeout(done, 1000)}` | `onAction={() => deploy()}`, returning the promise | The glass shows the real work |
 | `<GlassButton>` inside a `GlassButtonGroup` | `<GlassButtonGroupItem>` | The group is the glass; a button in it is glass on glass |
 | A `GlassButtonGroup` with no `aria-label` | Name the toolbar | It is one tab stop and needs a name |

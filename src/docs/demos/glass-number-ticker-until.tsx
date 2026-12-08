@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 const DAY = 86_400_000
