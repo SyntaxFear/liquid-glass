@@ -224,7 +224,7 @@ type Job = { state: 'waiting' | 'sending' | 'sent' | 'failed'; share: number | n
 const WAITING: Job = { state: 'waiting', share: null }
 
 /** Sends the files that are held, in order, and stops those that are not held any more. */
-function useSending<Result>(files: readonly File[], upload: GlassFileUploadProps<Result>['upload'], onUploaded: GlassFileUploadProps<Result>['onUploaded'], tell: (file: File, sent: boolean) => void) {
+export function useSending<Result>(files: readonly File[], upload: GlassFileUploadProps<Result>['upload'], onUploaded: GlassFileUploadProps<Result>['onUploaded'], tell: (file: File, sent: boolean) => void) {
   const [jobs, setJobs] = useState<ReadonlyMap<File, Job>>(new Map())
   const live = useRef(new Map<File, AbortController>())
   const latest = useRef({ upload, onUploaded, tell })
