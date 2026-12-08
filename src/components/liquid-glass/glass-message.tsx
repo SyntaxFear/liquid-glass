@@ -532,6 +532,8 @@ export function GlassMessage({
     return () => {
       const [above, below] = [el?.previousElementSibling, el?.nextElementSibling]
       queueMicrotask(() => {
+        // (In development React's StrictMode does this once to what stays.)
+        if (el?.isConnected) return
         above?.removeAttribute('data-glass-followed')
         part(below)
       })
@@ -552,6 +554,24 @@ export function GlassMessage({
   const named = near || !!reactions?.length || (plain && does)
   const tips = useRef<ReturnType<typeof createTooltipController>>(undefined)
   if (named) tips.current ??= createTooltipController()
+  // Pictures that wrap take the whole width, whatever is left beside them: it is made as wide as its widest row, for the ring and for what stands beside it.
+  const alone = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = alone.current
+    const column = el?.parentElement
+    if (!near || !el || !column) return
+    const fit = () => {
+      el.style.width = ''
+      // (By offsets: one that has just come is still growing. They leave out parts of a px, hence the one more.)
+      const all = [...el.querySelectorAll<HTMLElement>('[data-glass-attachments]>:not([inert])')]
+      const wide = Math.max(...all.map((one) => one.offsetLeft + one.offsetWidth)) - Math.min(...all.map((one) => one.offsetLeft)) + 1
+      if (wide > 0 && wide < el.offsetWidth) el.style.width = `${wide}px`
+    }
+    fit()
+    const size = new ResizeObserver(fit)
+    size.observe(column)
+    return () => size.disconnect()
+  })
   // One reaction that comes later lands; those that were there do not.
   const settled = useRef(false)
   useEffect(() => void (settled.current = true), [])
@@ -635,7 +655,7 @@ export function GlassMessage({
         )}
         <div className={`row-start-2 flex min-w-0 flex-col gap-1 ${s.main} ${s.items} ${plain ? '' : does ? 'max-w-[85%] [@media(hover:hover)]:max-w-[min(85%,max(60%,100%-7.5rem))]' : 'max-w-[85%]'} ${me ? 'justify-self-end' : ''}`}>
           {attachments && (
-            <div className={said ? 'contents' : ring}>
+            <div ref={said ? undefined : alone} className={said ? 'contents' : ring}>
               {attachments}
               {!said && tray}
             </div>
