@@ -5,6 +5,8 @@
 > The thin line along the top of the window while a page is on its way. It sets off at once, slows down as the wait grows, and runs out when the page is there, with a bead of clear glass at its head.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
@@ -67,6 +69,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/top-loading-bar.json
 ```
 
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 ## Usage
 
 ```tsx
@@ -94,9 +102,11 @@ Nobody knows how long a page takes, so on its own the line slows down towards ni
 ### Where you know how far
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
 
 const bar = createLoadingBar()

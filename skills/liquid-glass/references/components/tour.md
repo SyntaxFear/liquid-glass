@@ -5,11 +5,13 @@
 > A walk through a new screen. The page dims except for a window over the one thing being shown, and a card of glass beside it says what it is. Next, and both travel to the next thing.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CompassIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
 import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
@@ -85,6 +87,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tour.json
 ```
 
+The code on this page also uses Avatar, Chip, Item, Scroll Area and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/chip.json https://liquidglass.onemorethink.dev/r/item.json https://liquidglass.onemorethink.dev/r/scroll-area.json
+```
+
 > The card's behaviour (the top layer, the focus, Escape and the ARIA) comes from UI SDK's Dialog, so Tour needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -112,11 +121,13 @@ With `storageKey` the tour opens by itself the first time and never again in tha
 ### Going on when the thing is pressed
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CompassIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { QUIET } from '@/components/liquid-glass/glass-parts'
 import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
@@ -182,6 +193,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Toggle Group:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle-group.json
 ```
 
 With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.
