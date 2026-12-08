@@ -5,6 +5,8 @@
 > Code to read and to copy: coloured, numbered, with the lines that matter marked, a tab for each file, and a change shown line by line.
 
 ```tsx
+'use client'
+
 import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
 
 const code = `
@@ -73,6 +75,8 @@ A line that is too long scrolls and fades out at the side where there is more; `
 ### Tabs, and a terminal
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassCodeBlock, GlassInlineCode } from '@/components/liquid-glass/glass-code-block'

@@ -121,11 +121,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 `media` stands over the words, as wide as the card and cut to its corners: an `<img>`, or anything you draw. Give the pictures of a group one height. In a GlassField the label names the group.
 
 ### Any number of them
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -174,6 +182,8 @@ With `multiple` the wells are Checkbox's, each chosen card has an edge of its ow
 ### Over a picture
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'

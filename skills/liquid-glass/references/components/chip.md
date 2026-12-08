@@ -5,6 +5,8 @@
 > A short word in a capsule that marks a thing or narrows a list. Press one that filters and it fills with blue as a check draws in; take one away and the ones after it slide into its place.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
@@ -86,6 +88,8 @@ A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` mak
 ### Taken away
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -116,6 +120,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Avatar and Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 Take the chip out of your list at once; the group does the rest. The chip shrinks away in 150 ms and the ones after it slide into its place, from the next line too, whoever took it away: its own button, Delete on the keyboard or a "Clear all" of yours. Outside a GlassChipGroup it is simply gone.
@@ -159,6 +169,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 The tones are Apple's system colours as a quiet ground, with words dark enough to read. Give a tone a dot or an icon too, or a word that says it: colour alone is not seen by everyone.
