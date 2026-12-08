@@ -5,6 +5,8 @@
 > Rows put in order by hand. Take one by its handle and it rises as a pane of glass while the others make room; let go, and it settles into its place.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Building03Icon, Coffee01Icon, FerryBoatIcon, Restaurant01Icon, Sun03Icon, Train01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -44,6 +46,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sortable-list.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 ## Usage
 
 ```tsx
@@ -73,6 +81,8 @@ const [stops, setStops] = useState([
 ### A grid, taken anywhere
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'
@@ -118,6 +128,8 @@ export default function Demo() {
 ### From one list to another
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassSortableGroup, GlassSortableList } from '@/components/liquid-glass/glass-sortable-list'

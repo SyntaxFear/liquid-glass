@@ -5,6 +5,8 @@
 > A range slider with a glass thumb: a small pill at rest that opens into a wide lens while you hold it.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
@@ -80,7 +82,7 @@ export default function Demo() {
 | `disabled` | `boolean` | `false` | It cannot be moved, and is dimmed. A disabled Field or fieldset does it too. |
 | `name` | `string` | — | Submits the value under this name with the form around it. |
 | `showValue` | `boolean` | `true` | Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went. |
-| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 8, 12, 18 or 26 px; the glass scales with it. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px. |
 | `startIcon / endIcon` | `IconName \| 'none'` | `'none'` | Icons at either end of the track. |
 | `color` | `string` | `'#3291FF'` | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable. |
 | `theme` | `'light' \| 'dark'` | — | Overrides the page theme for this slider. |

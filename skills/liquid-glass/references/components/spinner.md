@@ -5,9 +5,11 @@
 > Work of unknown length, small: eight strokes that fade round in the colour of the text beside them. For the one large wait of a page, a droplet of glass that runs round a ring.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { Glyph, TONE } from '@/components/liquid-glass/glass-parts'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
@@ -61,6 +63,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/spinner.json
+```
+
+The code on this page also uses Button and Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 ## Usage

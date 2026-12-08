@@ -5,11 +5,13 @@
 > A slide-to-confirm track. Drag its glass thumb to the end to run one deliberate action; let go early and it springs back.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlarmClockIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
@@ -80,12 +82,18 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slide-to-confirm.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 The behaviour (the native range input that takes the focus, the arrow keys, a screen reader's own gestures, ARIA) comes from UI SDK's Slider, so Slide to Confirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
 
 ```tsx
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 <GlassSlideToConfirm
   pendingLabel="Sending"
@@ -112,7 +120,9 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 ### A fill, and an action that takes a moment
 
 ```tsx
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+'use client'
+
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
