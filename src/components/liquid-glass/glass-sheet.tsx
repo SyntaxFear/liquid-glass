@@ -37,7 +37,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController }
@@ -94,8 +94,10 @@ type Side = NonNullable<DrawerProps['side']>
  */
 const PLACE = {
   vertical: 'mx-auto w-[min(32rem,calc(100%-1rem))] max-h-[calc(100dvh-2.5rem)]',
-  horizontal: 'my-2 w-[min(24rem,calc(100%-3rem))]',
+  horizontal: 'my-2 w-[min(24rem,calc(100%-3rem))] max-h-[calc(100dvh-1rem)]',
 }
+/** A width or a height of yours keeps to the screen as ours do. */
+const MOST = { vertical: 'max-w-[calc(100%-1rem)]', horizontal: 'max-w-[calc(100%-3rem)]' }
 const EDGE: Record<Side, string> = {
   bottom: 'mb-[max(0.5rem,env(safe-area-inset-bottom))]',
   top: 'mt-[max(0.5rem,env(safe-area-inset-top))]',
@@ -213,7 +215,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, MOST[axis])} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}

@@ -48,7 +48,7 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useValue, ownWidth, useOpenAlong } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, noWider, useValue, ownWidth, useOpenAlong } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -522,7 +522,7 @@ const PANE = { surface: 'liquid', tint: PANE_GLASS.tint, blur: PANE_GLASS.blur }
 /** The palette standing in the page: in a panel of its own, on a start page. */
 export function GlassCommand({ className = '', ...palette }: GlassCommandProps) {
   const optics = usePaneGlass()
-  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? '' : 'max-w-xl'}`
+  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? noWider(className) : 'max-w-xl'}`
   return (
     <GlassCard {...PANE} optics={optics} className={`group/glass relative min-w-0 text-[15px] ${corners(className)} ${width} ${className}`}>
       <Inside {...palette} />
@@ -601,7 +601,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open: given, 
             optics={optics}
             slack={{ y: 48 }}
             // A third of the way down lies the line under the field; on a phone, whose keyboard takes the lower half, it stands at the top.
-            className={`group/glass fixed inset-0 mx-auto mt-4 mb-auto h-fit max-h-none sm:mt-[max(1rem,calc(33dvh-3.5rem))] ${corners(className)} ${width} overflow-visible! p-0 text-[15px] outline-none ${FALL} ${className}`}
+            className={`group/glass fixed inset-0 mx-auto mt-4 mb-auto h-fit max-h-none sm:mt-[max(1rem,calc(33dvh-3.5rem))] ${corners(className)} ${width} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! p-0 text-[15px] outline-none ${FALL} ${className}`}
           />
         }
       >

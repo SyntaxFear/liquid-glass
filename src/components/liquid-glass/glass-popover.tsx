@@ -118,6 +118,8 @@ export function GlassPopoverTrigger({ children, className = '', ...rest }: Glass
 export function GlassPopoverContent({ children, className = '', over = 'center', side = 'bottom', align = 'center', sideOffset, ...rest }: GlassPopoverContentProps) {
   const popup = useContext(GlassPopupContext)
   const hold = useHold()
+  // (With less room of yours at the sides than the scroll box takes for its focus rings, it would reach out of the pane.)
+  const thin = /(^|\s)!?px?-(0|px|[012]\.5|[12])(\s|$)/.test(className)
   return (
     <PopoverContent
       data-glass-popup=""
@@ -125,7 +127,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
       side={over === 'center' ? 'bottom' : side}
       align={align}
       sideOffset={sideOffset ?? 0}
-      className={`group/glass flex ${ownWidth(className) ? '' : 'w-72'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col rounded-[26px] p-4 text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
+      className={`group/glass flex ${ownWidth(className) ? '' : 'w-72'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col rounded-[26px] ${/(^|\s)!?p-/.test(className) ? '' : 'p-4'} text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
       {...rest}
     >
       {({ open }) => (
@@ -133,7 +135,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
           {popup && <GlassPopupSurface popup={popup} />}
           {/* A group or a menu of your own inside the popover is not this popover's anchor. */}
           <GlassPopupContext.Provider value={null}>
-            <div ref={scrollsWhenCut} data-glass-list="" onFocusCapture={hold?.onFocusCapture} className={`flex min-h-0 flex-col gap-3 *:shrink-0 data-cut:-mx-3 data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain data-cut:px-3 ${NO_BARS}`}>
+            <div ref={scrollsWhenCut} data-glass-list="" onFocusCapture={hold?.onFocusCapture} className={`flex min-h-0 flex-col gap-3 *:shrink-0 ${thin ? '' : 'data-cut:-mx-3 data-cut:px-3'} data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain ${NO_BARS}`}>
               <AsOpen open={open || !!rest.keepMounted}>{children}</AsOpen>
             </div>
             <GlassScrollBar />
@@ -161,7 +163,7 @@ export function GlassPopoverDescription({ className = '', ...rest }: { className
 export function GlassPopoverClose({ variant = 'quiet', className = '', type, ...rest }: GlassPopoverCloseProps) {
   const look =
     variant === 'solid'
-      ? 'bg-neutral-900 text-white hover:bg-neutral-800 group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 group-data-[glass-tone=dark]/glass:hover:bg-neutral-200'
+      ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 group-data-[glass-tone=light]/glass:bg-neutral-900 group-data-[glass-tone=light]/glass:text-white group-data-[glass-tone=light]/glass:hover:bg-neutral-800 group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 group-data-[glass-tone=dark]/glass:hover:bg-neutral-200'
       : 'bg-current/10 hover:bg-current/15'
   const classes = `inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 ${look} ${className}`
   // A press lights the surface where it lands, as a choice in a menu does.
