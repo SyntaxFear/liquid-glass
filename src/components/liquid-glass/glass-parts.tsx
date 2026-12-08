@@ -1,13 +1,13 @@
 'use client'
 
 // The plain parts the components share, so that a row, a label, a hairline or a mark is the same one
-// everywhere: classes, a few glyphs, two hooks, and what a browser remembers. No glass, no engine of its own.
+// everywhere: classes, a few glyphs, three hooks, and what a browser remembers. No glass, no engine of its own.
 // Everything the visitor touches is glass (glass-button.tsx, glass-input.tsx, GlassCard…); what they
 // read lies on the page or on a surface in these words and colours. (Each constant is one literal:
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 
@@ -175,6 +175,10 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
   )
   return [controlled ? value : own, set] as const
 }
+
+const never = () => () => {}
+/** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
+export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, () => document.body, () => undefined)
 
 /**
  * The glass's edge following what is inside it: critically damped, within 2% of its place by 250 ms

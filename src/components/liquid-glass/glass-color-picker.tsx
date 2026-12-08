@@ -29,6 +29,7 @@
 // Without WebGL2 the drops are plain rings and the pane is frosted.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { contrastRatio, convertColor, formatColor, parseColor, type Color } from '@ui-sdk/react/color'
 import {
   ColorPicker,
@@ -352,7 +353,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
     else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) field.current?.animate(INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })), { duration: INPUT_SHAKE.ms })
   }
   const keys = (event: KeyboardEvent) => {
-    if (typed === null || (event.key !== 'Enter' && event.key !== 'Escape')) return
+    if (typed === null || isComposing(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return
     // The first Enter takes the colour and the first Escape puts the old one back: the form and the pane wait for a second.
     event.preventDefault()
     event.stopPropagation()
