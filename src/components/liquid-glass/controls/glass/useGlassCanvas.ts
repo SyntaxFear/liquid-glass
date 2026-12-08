@@ -12,7 +12,7 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
  * engine's glass, which not every control brings along.)
  */
 export function ControlCanvas(props: ComponentProps<'canvas'>) {
-  return createElement('glass-canvas', { 'aria-hidden': true, style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', props))
+  return createElement('glass-canvas', { 'aria-hidden': 'true', style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', props))
 }
 
 /**

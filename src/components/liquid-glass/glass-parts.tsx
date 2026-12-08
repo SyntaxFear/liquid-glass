@@ -71,7 +71,7 @@ const DESTRUCTIVE_SMALL =
 /** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
 const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
-  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'destructive' && size !== 'xl' ? DESTRUCTIVE_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'destructive' && size !== 'xl' ? DESTRUCTIVE_SMALL : SOFT_LOOKS[variant]} ${variant === 'bare' ? '' : SHAPED} ${FOCUS}`
 
 /**
  * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
@@ -403,9 +403,10 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
  * in its colour for that instead, round words that stay as they are, and a bar or a dot takes the colour itself.
  */
 export const FRAMED = 'forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
-export const FILLED = 'forced-colors:bg-[Highlight]!'
-/** (And the track under a bar has a line.) */
-export const TRACED = 'forced-colors:outline-1 forced-colors:outline-solid forced-colors:-outline-offset-1'
+export const FILLED = 'forced-colors:bg-[Highlight]! [print-color-adjust:exact]'
+/** (And a soft button has a line, and the track under a bar. A fill that says something, and its track, are printed too.) */
+export const SHAPED = 'forced-colors:outline-1 forced-colors:outline-solid forced-colors:-outline-offset-1'
+export const TRACED = `${SHAPED} [print-color-adjust:exact]`
 
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */
 export const PICKED = `bg-[#1e6ef4] text-white ${FRAMED}`

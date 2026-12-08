@@ -339,7 +339,13 @@ ${TEMPO_CSS}
 /* Focus as an outline: the reset above clears box-shadow, focus rings included, and forced colors draws no shadows. Unlayered, so it beats a host's outline-none. */
 [data-glass-host]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
 /* A system with its own few colours draws no fill of ours: what is chosen or stood on has a frame in its colour (FRAMED of glass-parts.tsx). */
-@media (forced-colors:active){[data-glass-highlight],:is([data-glass-host],[data-glass-popup]) [data-highlighted],[data-glass-pick]:is([aria-pressed=true],[aria-checked=true]):not(:focus-visible){outline:2px solid Highlight!important;outline-offset:-2px!important}}
+@media (forced-colors:active){[data-glass-highlight],:is([data-glass-host],[data-glass-popup]) [data-highlighted],[data-glass-pick]:is([aria-pressed=true],[aria-checked=true]):not(:focus-visible){outline:2px solid Highlight!important;outline-offset:-2px!important}
+/* A button whose shape is its colour has a line round it. And a ring is a shadow, which is not drawn there: whatever wears one for the focus has it as an outline, and what is chosen has another colour of frame for as long as the focus is on it. */
+:is(button,a,[role=button])[data-glass-host]:not(:focus-visible){outline:1px solid;outline-offset:-1px}
+[class*="focus-visible:ring-2"]:focus-visible{outline:2px solid CanvasText!important;outline-offset:2px!important}
+[data-glass-pick]:is([aria-pressed=true],[aria-checked=true]):focus-visible{outline-color:CanvasText!important}}
+/* On paper the fill of what is pressed stays, or its white words would stand on nothing (FILLED of glass-parts.tsx has the same for a control's). */
+@media print{[data-glass-host]:is([aria-pressed=true],[aria-checked=true]),[data-glass-host] :is([aria-pressed=true],[aria-checked=true]){print-color-adjust:exact}}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
 /* Swapped labels and icons rise from a soft blur; a check draws itself in. */
@@ -598,7 +604,7 @@ export function GlassStyles() {
   )
 }
 
-/** (An element with a name of its own: nobody's `[&>span]` means it.) */
+/** (An element with a name of its own: nobody's `[&>span]` means it. React writes a bare `aria-hidden` on such a one as an empty word, which hides nothing.) */
 const Around = 'glass-canvas' as string as 'span'
 /**
  * The canvas a glass is drawn on, in its host. It is larger than the host: the shadow, a swell and
@@ -609,7 +615,7 @@ const Around = 'glass-canvas' as string as 'span'
  */
 export function GlassCanvas({ ref, z = -1, style }: { ref: Ref<HTMLCanvasElement>; z?: number; style?: CSSProperties }) {
   return (
-    <Around aria-hidden style={{ position: 'absolute', inset: 0, zIndex: z, contain: 'layout', pointerEvents: 'none' }}>
+    <Around aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: z, contain: 'layout', pointerEvents: 'none' }}>
       <canvas ref={ref} style={{ position: 'absolute', maxWidth: 'none', width: 0, height: 0, ...style }} />
     </Around>
   )

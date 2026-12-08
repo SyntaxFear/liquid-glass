@@ -156,7 +156,7 @@ const flat = (color: string) => `linear-gradient(${color}, ${color}), ${SQUARES}
 
 /** A disc of a colour. The hairline keeps a white one in sight. */
 function Disc({ color, className }: { color: string; className: string }) {
-  return <span aria-hidden className={`block shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] ${className}`} style={{ background: color.length > 7 ? flat(color) : color }} />
+  return <span aria-hidden className={`block shrink-0 rounded-full forced-color-adjust-none [print-color-adjust:exact] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] ${className}`} style={{ background: color.length > 7 ? flat(color) : color }} />
 }
 
 // ── The wells and their drops ───────────────────────────────────────────────
@@ -316,7 +316,7 @@ const Well = memo(function Well({ kind, x, y = 0.5, tint = '', locked, label, te
   return (
     // (A press on the colours is no choice of the pane's: said to be off, it does not flood the glass with light.)
     <div ref={box} data-glass-pick="" data-disabled="" className={`relative [--on:right] active:z-1 rtl:[--on:left] ${kind === 'area' ? 'h-40' : 'h-3'}`}>
-      <span aria-hidden className={`absolute inset-0 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] ${kind === 'area' ? 'rounded-[20px]' : 'rounded-full'}`} style={{ background: css[kind](tint) }} />
+      <span aria-hidden className={`absolute inset-0 forced-color-adjust-none [print-color-adjust:exact] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] ${kind === 'area' ? 'rounded-[20px]' : 'rounded-full'}`} style={{ background: css[kind](tint) }} />
       <ControlCanvas ref={canvasRef} aria-hidden className="pointer-events-none absolute max-w-none" style={{ left: -DROP.room, top: -DROP.room, width: w + 2 * DROP.room, height: h + 2 * DROP.room, visibility: failed ? 'hidden' : undefined }} />
       {/* UI SDK reads the pointer against its own box (which it makes `relative`): as wide as the colours go, and pressed as far as the well. */}
       <div className={`absolute ${kind === 'area' ? 'inset-[13px]' : 'inset-x-[13px] inset-y-0'}`}>
@@ -445,7 +445,7 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
             // (Without the second track a clear one is taken as it would be opaque.)
             const value = own && !alpha ? hexOf(given, false) : given
             return (
-              <ColorPickerSwatchItem key={i} value={value} {...(label ? { 'aria-label': label } : {})} className={`group/swatch relative size-6 cursor-pointer rounded-full after:absolute after:-inset-1 data-[disabled]:cursor-not-allowed data-[readonly]:cursor-default ${PRESS} ${FOCUS}`}>
+              <ColorPickerSwatchItem key={i} value={value} {...(label ? { 'aria-label': label } : {})} className={`group/swatch relative size-6 forced-color-adjust-none cursor-pointer rounded-full after:absolute after:-inset-1 data-[disabled]:cursor-not-allowed data-[readonly]:cursor-default ${PRESS} ${FOCUS}`}>
                 <Disc color={own ? hexOf(given, alpha) : '#ffffff'} className="size-6" />
                 {/* (White or black, whichever is read on it.) */}
                 <span className={`absolute inset-0 grid scale-50 place-items-center opacity-0 transition-[opacity,scale] duration-150 group-data-[selected]/swatch:scale-100 group-data-[selected]/swatch:opacity-100 motion-reduce:scale-100 ${own && own.alpha > 0.5 && contrastRatio(own, parseColor('#fff')!) > 2.4 ? 'text-white' : 'text-black'}`}>
