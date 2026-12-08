@@ -352,7 +352,9 @@ export function GlassSidebarContent({ className = '', 'aria-label': label = 'Mai
 
 /** The page beside it, a `<main>`: it takes the room that is left. */
 export function GlassSidebarInset({ className = '', ...rest }: Box) {
-  return <main className={`min-w-0 flex-1 ${className}`} {...rest} />
+  // (What you place in it, a bar at its foot say, stands in it and not in the window.)
+  const place = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(className) ? '' : 'relative'
+  return <main className={`${place} min-w-0 flex-1 ${className}`} {...rest} />
 }
 
 // ── What folds in it ────────────────────────────────────────────────────────

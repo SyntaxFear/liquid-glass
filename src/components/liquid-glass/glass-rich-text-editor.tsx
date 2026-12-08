@@ -584,7 +584,7 @@ function Count({ id, most, className }: { id: string; most: number; className: s
 }
 
 export function GlassRichTextEditor({
-  value,
+  value: given,
   defaultValue = '',
   onValueChange,
   variant = 'glass',
@@ -628,6 +628,8 @@ export function GlassRichTextEditor({
   useInputShake(host, true)
   useGrow(host, inside, glass)
 
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = given === null ? '' : given
   const tell = useAnswers(value, (): string => editor.source(), () => follow())
   const latest = useRef({ tell, value, onValueChange, maxLength, still: off || readOnly, defaultValue })
   latest.current = { tell, value, onValueChange, maxLength, still: off || readOnly, defaultValue }

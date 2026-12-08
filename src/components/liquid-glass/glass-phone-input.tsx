@@ -124,7 +124,7 @@ const PARTS: GlassFieldListParts = { Content: SelectContent, List: SelectList, I
 type Held = PhoneNumber & { fixed: boolean; value: string; fresh: boolean }
 
 export function GlassPhoneInput({
-  value,
+  value: given,
   defaultValue = '',
   onValueChange,
   countries,
@@ -160,6 +160,8 @@ export function GlassPhoneInput({
     const same = countries.find((code) => phoneCountry(code).dial === number.country.dial)
     return same ? { ...number, country: phoneCountry(same) } : number
   }
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = given === null ? '' : given
   const read = (text: string): Held => ({ ...tidyPhone(allowed(readPhone(text, begin))), fixed: false, value: text, fresh: !text })
   const [own, setOwn] = useState(() => read(value ?? defaultValue))
   // A value of yours that is not the one it gave: another number.

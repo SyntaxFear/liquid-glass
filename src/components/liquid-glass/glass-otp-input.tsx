@@ -137,10 +137,13 @@ export function GlassOtpInput({
   className = '',
   cellClassName = '',
   controller,
+  value: given,
   onPointerDown,
   ref,
   ...rest
 }: GlassOtpInputProps) {
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = given === null ? '' : given
   const s = CELL[size]
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const root = useRef<HTMLDivElement>(null)
@@ -192,6 +195,7 @@ export function GlassOtpInput({
       aria-invalid={invalid || undefined}
       dir="ltr"
       maxLength={length}
+      value={value}
       controller={code}
       onValueCommit={(value) => onComplete?.(value)}
       data-tone={success ? 'green' : invalid ? 'red' : undefined}

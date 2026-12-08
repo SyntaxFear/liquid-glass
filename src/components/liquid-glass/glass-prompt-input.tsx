@@ -249,7 +249,7 @@ export function GlassPromptInput<Result = unknown>({
   running: given,
   onStop,
   children,
-  value,
+  value: yours,
   defaultValue,
   onValueChange,
   controller,
@@ -288,6 +288,8 @@ export function GlassPromptInput<Result = unknown>({
 
   // ── The text ──
   // (The field keeps it. Here is only what the rest of the box has to know: whether there is any.)
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = yours === null ? '' : yours
   const [filled, setFilled] = useState((value ?? defaultValue ?? '').trim() !== '')
   const key = useRef(storageKey)
   const area = useRef<HTMLTextAreaElement>(null)
@@ -773,7 +775,7 @@ export function GlassPromptModel<V extends string>({ models, value, defaultValue
       <GlassMenuContent side="top" align="end" aria-label={label}>
         <GlassMenuRadioGroup value={model?.value} onValueChange={(next) => setChosen(next as V)}>
           {models.map((one) => (
-            <GlassMenuRadioItem key={one.value} value={one.value} disabled={one.disabled} className={`data-[disabled]:opacity-40 ${one.description ? 'h-13!' : ''}`}>
+            <GlassMenuRadioItem closeOnSelect key={one.value} value={one.value} disabled={one.disabled} className={`data-[disabled]:opacity-40 ${one.description ? 'h-13!' : ''}`}>
               <span className="min-w-0">
                 <span className="block truncate leading-5">{one.label}</span>
                 {one.description && <span className="block truncate text-[13px] leading-[18px] font-normal opacity-60">{one.description}</span>}

@@ -128,7 +128,7 @@ export function GlassMultiSelect<V extends string = string>({
   ...rest
 }: GlassMultiSelectProps<V>) {
   const list = useFieldOptions<V, true>(options, loadOptions, { max })
-  const [values, setValues] = useValue<V[]>(value, defaultValue ?? NONE, onValueChange)
+  const [values, setValues] = useValue<V[]>(value === null ? NONE : value, defaultValue ?? NONE, onValueChange)
   const s = LINES[size]
   const lines = useRef<HTMLDivElement>(null)
   useComings(lines)

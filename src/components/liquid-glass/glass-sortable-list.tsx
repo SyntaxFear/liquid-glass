@@ -398,7 +398,7 @@ function SortableRows<T extends GlassSortableItem>({
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)
-    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`flex min-w-0 flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
+    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`not-prose flex min-w-0 flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
       <ul
         ref={list}
         role="list"
