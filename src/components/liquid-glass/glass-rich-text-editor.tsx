@@ -70,6 +70,7 @@ import { SURFACE_CARD } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, createTooltipController } from './glass-tooltip'
+import { PROSE, ProseStyles } from './glass-typography'
 
 export type { GlassEditorTool } from './glass-editor'
 
@@ -171,19 +172,6 @@ export type GlassRichTextProps = {
   html: string
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'dangerouslySetInnerHTML'>
-
-// ── The look of the text ────────────────────────────────────────────────────
-
-// (In em, so that it goes with whatever size the text has. A link's colour is the glass's own tone's where it lies on glass.)
-const PROSE = [
-  '[overflow-wrap:anywhere] [&>*+*]:mt-[0.6em] [&_blockquote>p+p]:mt-[0.6em]',
-  '[&_:is(h1,h2,h3)]:font-semibold [&_:is(h1,h2,h3)]:text-balance [&>:is(h1,h2,h3)+*]:mt-[0.4em] [&>*+:is(h1,h2,h3)]:mt-[1em]',
-  '[&_h1]:text-[1.6em] [&_h1]:leading-[1.25] [&_h1]:tracking-tight [&_h2]:text-[1.3em] [&_h2]:leading-[1.3] [&_h2]:tracking-tight [&_h3]:text-[1.1em] [&_h3]:leading-[1.4]',
-  '[&_strong]:font-bold [&_:is(ul,ol)]:ps-[1.6em] [&_ul]:list-disc [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_ol_ol]:list-[lower-alpha] [&_li+li]:mt-[0.25em] [&_li>:is(ul,ol)]:mt-[0.25em]',
-  '[&_blockquote]:border-s-[3px] [&_blockquote]:border-current/25 [&_blockquote]:ps-[0.9em]',
-  '[&_code]:rounded-[0.35em] [&_code]:bg-current/10 [&_code]:box-decoration-clone [&_code]:px-[0.35em] [&_code]:py-[0.1em] [&_code]:font-mono [&_code]:text-[0.9em]',
-  '[&_a]:text-blue-700 [&_a]:py-[2px] [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-2 dark:[&_a]:text-blue-400 group-data-[glass-tone=dark]/glass:[&_a]:text-blue-400 group-data-[glass-tone=light]/glass:[&_a]:text-blue-700',
-].join(' ')
 
 /** The room above and below the text and beside it, as in GlassTextarea, and the row of tools over it. */
 const SIZE: Record<GlassInputSize, { room: string; tools: 'sm' | 'md'; item: string; inset: string }> = {
@@ -789,6 +777,7 @@ export function GlassRichTextEditor({
             {posted}
           </div>
         )}
+        <ProseStyles />
         {/* (Not a class: Tailwind takes `::highlight` for a mistake.) */}
         <style href="glass-rich-text-editor" precedence="default">
           {'::highlight(glass-editor){background-color:rgb(0 136 255/.3)}'}
@@ -802,7 +791,12 @@ export function GlassRichTextEditor({
 /** Shows what was written, on a page or on glass: no editor, no script, and only the lines and formats the editor knows. */
 export function GlassRichText({ html, className = '', ...rest }: GlassRichTextProps) {
   const clean = useMemo(() => ({ __html: cleanHtml(html) }), [html])
-  return <div {...rest} dangerouslySetInnerHTML={clean} className={`${PROSE} ${className}`} />
+  return (
+    <>
+      <ProseStyles />
+      <div {...rest} dangerouslySetInnerHTML={clean} className={`${PROSE} ${className}`} />
+    </>
+  )
 }
 
 export default GlassRichTextEditor
