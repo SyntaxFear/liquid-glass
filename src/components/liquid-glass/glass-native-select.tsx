@@ -32,7 +32,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Component
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer } from './glass-layer'
-import { AUTOFILL, Glyph } from './glass-parts'
+import { AUTOFILL, fitWidth, Glyph, noWider, upTo } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassNativeSelectOption<V extends string = string> = {
@@ -192,7 +192,7 @@ export function GlassNativeSelect<V extends string = string>({
 
   const soft = variant === 'soft'
   // Your width, or 18rem; your corners, or round ends.
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : soft ? 'w-fit max-w-full' : 'w-72 max-w-full'
+  const width = soft ? (fitWidth(className) ? '' : `w-fit ${noWider(className)}`) : upTo(className, 'w-72')
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   return (
     <span

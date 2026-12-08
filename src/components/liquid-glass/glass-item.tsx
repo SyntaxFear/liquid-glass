@@ -36,7 +36,7 @@ import { FOLD } from './glass-alert'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, type GlassTone } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -482,7 +482,7 @@ export function GlassItem({
       </div>
     </>
   )
-  const look = `relative isolate flex items-center ${corners} ${s.row} ${className}`
+  const look = `relative isolate flex min-w-0 items-center ${corners} ${s.row} ${className}`
   const Root = (group ? 'li' : 'div') as 'div'
   const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': group ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
   if (!swipes)
@@ -530,7 +530,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   const rows = useRef<HTMLUListElement>(null)
   useGround(rows)
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const width = has('w') ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
     <ul ref={rows} role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
