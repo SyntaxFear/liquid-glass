@@ -802,6 +802,20 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-event-calendar.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'qr-code',
+    title: 'GlassQrCode',
+    description: 'Scan: a QR code drawn as SVG by the kit\'s own encoder (versions 1 to 40, levels L to H): squares that run together, round eyes, a mark in the middle in a hole that is checked against what the code can repair, colours kept dark on light and apart enough for a camera, and saving as PNG or SVG. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-qr-code.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'marquee',
+    title: 'GlassMarquee',
+    description: 'Stream: a row or a column that runs without end at a speed in px a second, repeated as often as its width needs. It slows into a pause under the pointer, with the focus or by its button, can be dragged and thrown, and is a still row that scrolls under reduced motion. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-marquee.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -4649,6 +4663,194 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           t('With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.', '`until` ile bir `timer`\'dır: ulaşıldığında kalan süreyi okur, her saniyeyi duyurmaz. Ona bir `aria-label` ver ve sonunda ne olduğunu bir `role="status"` içinde söyle.'),
           t('With reduced motion the number is simply there. Without WebGL2 the card is a plain frosted panel.', 'Hareketi azalt açıksa sayı hemen oradadır. WebGL2 yoksa kart düz, buzlu bir paneldir.'),
           t('Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.', '0-9 dışındaki rakamlar (Farsça, Bengalce) tambursuz, oldukları gibi yazılır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'qr-code',
+    group: 'components',
+    title: t('QR Code', 'QR Code'),
+    name: 'GlassQrCode',
+    description: t(
+      'A link for a phone\'s camera. Its squares run together like drops of ink, a mark of yours can stand in the middle, and whatever colours you give it, a camera reads it.',
+      'Telefon kamerası için bir bağlantı. Kareleri mürekkep damlaları gibi birbirine karışır, ortasında senin bir işaretin durabilir ve hangi renkleri verirsen ver kamera onu okur.',
+    ),
+    verb: t('Scan', 'Tara'),
+    signature: t('Squares that touch are one drop, and the code comes in from its middle outwards, the eyes last.', 'Birbirine değen kareler tek bir damladır; kod ortasından dışa doğru gelir, en son gözleri.'),
+    hero: 'glass-qr-code-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Going on with a phone from another screen: an invitation, a ticket, a download.', 'Başka bir ekrandan telefonla devam etmek: bir davet, bir bilet, bir indirme.'),
+          t('A code to print: a menu, a poster, a door (`saveQrCode` gives an SVG).', 'Basılacak bir kod: bir menü, bir afiş, bir kapı (`saveQrCode` bir SVG verir).'),
+          t('A Wi-Fi network or a contact: a code can say any text.', 'Bir Wi-Fi ağı ya da bir kişi kartı: bir kod her metni söyleyebilir.'),
+        ],
+        avoid: [
+          t('The only way to a link: whoever has the page open on their phone cannot scan it. Write the link beside it, with Copy Button.', 'Bir bağlantının tek yolu olarak: sayfayı telefonunda açmış olan onu tarayamaz. Bağlantıyı yanına yaz, Copy Button ile.'),
+          t('A long text: the squares get too small. Make a short link first.', 'Uzun bir metin: kareler fazla küçülür. Önce kısa bir bağlantı oluştur.'),
+        ],
+      },
+      { type: 'install', item: 'qr-code' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassQrCode, saveQrCode } from '@/components/liquid-glass/glass-qr-code'
+
+<GlassQrCode value="https://tide.app/i/7QK2" label="QR code for the invitation" />
+<GlassQrCode value={link} mark={<Logo />} color="#1e6ef4" className="w-full" />
+
+// With a button that saves it, or from one of your own:
+<GlassQrCode value={link} download="tide.png" />
+
+const code = useRef<HTMLDivElement>(null)
+<GlassQrCode ref={code} value={link} />
+<GlassButton onClick={() => saveQrCode(code.current, 'tide.svg')}>For print</GlassButton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It is always dark on light, on a dark page too, with the four squares of quiet around it that the standard asks for. A `color` that is too pale for a camera is drawn darker, a `background` that is too dark lighter, both only as far as it takes: 4.5:1 for any pair. The code is made by the kit\'s own encoder, `encodeQr` in `glass-qr-encoder.ts`, which has no React in it and runs on a server too. The button needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds them.',
+          'Koyu sayfada da her zaman açık zemin üstünde koyudur ve çevresinde standardın istediği dört karelik boşluk vardır. Kamera için fazla soluk bir `color` daha koyu, fazla koyu bir `background` daha açık çizilir; ikisi de yalnızca gerektiği kadar: her çift için 4.5:1. Kodu kitin kendi kodlayıcısı üretir: `glass-qr-encoder.ts` içindeki `encodeQr`; içinde React yoktur, sunucuda da çalışır. Buton UI SDK\'nın paketlerini gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`); kurulum komutu ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-qr-code-mark', title: t('A mark and a colour', 'Bir işaret ve bir renk') },
+      {
+        type: 'p',
+        text: t(
+          'With a `mark` the code takes its highest level, where three tenths of it may be missing. The mark stands in a hole that uses up two thirds of that at the most, counted for the very bytes it covers, so some is left for a thumb or a scratch. Give it an icon or a small picture: it takes the colour of the code, and what is larger than the hole is cut.',
+          '`mark` ile kod en yüksek düzeyini alır: onda üçü eksik olabilir. İşaret, bunun en çok üçte ikisini kullanan bir boşlukta durur; hesap tam olarak örttüğü baytlarla yapılır, böylece bir parmağa ya da çiziğe de pay kalır. Ona bir ikon ya da küçük bir resim ver: kodun rengini alır, boşluktan büyük olan kesilir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-qr-code-save', title: t('Written and saved', 'Yazılan ve kaydedilen') },
+      {
+        type: 'p',
+        text: t(
+          'The code follows each letter. The longer the text, the more squares there are, and the closer a phone has to come. `saveQrCode` saves what the visitor sees, with its colours and its mark: a PNG at least 1024 px wide, or an SVG that stays sharp at any size. It returns a promise, so a GlassButton is busy until the file is there.',
+          'Kod her harfi izler. Metin uzadıkça kareler çoğalır ve telefonun daha çok yaklaşması gerekir. `saveQrCode` ziyaretçinin gördüğünü, renkleri ve işaretiyle kaydeder: en az 1024 px genişliğinde bir PNG ya da her boyutta keskin kalan bir SVG. Bir promise döndürür; GlassButton dosya hazır olana dek meşgul kalır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string', description: t('What the code says: a link, or any other text, up to 2953 bytes at `L`. Without one its place is kept.', 'Kodun söylediği: bir bağlantı ya da başka bir metin, `L` düzeyinde en çok 2953 bayt. Boşsa yeri korunur.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('128, 192 or 256 px wide. A `w-*` of yours replaces it.', '128, 192 ya da 256 px genişlik. Senin `w-*` sınıfın onun yerine geçer.') },
+          { name: 'level', type: '\'L\' | \'M\' | \'Q\' | \'H\'', default: '\'M\'', description: t('How much of it may be lost and it is still read: about 7, 15, 25 or 30%. It has more where that costs no squares.', 'Ne kadarı kaybolsa da okunacağı: yaklaşık %7, 15, 25 ya da 30. Fazladan kare gerektirmeyen yerde daha fazlasını alır.') },
+          { name: 'mark', type: 'ReactNode', description: t('Something in the middle: an icon or a small picture. The level is then always `H`.', 'Ortasında bir şey: bir ikon ya da küçük bir resim. Düzey o zaman her zaman `H` olur.') },
+          { name: 'color', type: 'string', default: 'black', description: t('The colour of the code, in any CSS colour. Too pale, it is drawn darker.', 'Kodun rengi, herhangi bir CSS rengi. Fazla solukse daha koyu çizilir.') },
+          { name: 'background', type: 'string', default: 'white', description: t('What it lies on. Too dark, it is drawn lighter.', 'Üstünde durduğu zemin. Fazla koyuysa daha açık çizilir.') },
+          { name: 'label', type: 'string', default: '\'QR code\'', description: t('Its accessible name. Say what it leads to, in the page\'s language.', 'Erişilebilir adı. Nereye götürdüğünü sayfanın dilinde söyle.') },
+          { name: 'download', type: 'string', description: t('The name of a file: gives it a button that saves it, as a picture, or for print where the name ends in `.svg`.', 'Bir dosya adı: onu kaydeden bir buton ekler; resim olarak ya da ad `.svg` ile bitiyorsa baskı için.') },
+          { name: 'downloadLabel', type: 'string', default: '\'Download\'', description: t('What that button says.', 'O butonun yazısı.') },
+          { name: 'errorLabel', type: 'string', default: '\'Too long for a QR code\'', description: t('What stands in its place when no code holds the text.', 'Metin hiçbir koda sığmadığında yerinde duran yazı.') },
+          { name: 'className', type: 'string', description: t('Its width and its corners. By default the corners run alongside the eyes\'.', 'Genişliği ve köşeleri. Varsayılan olarak köşeler gözlerin köşelerine eş gider.') },
+          { name: 'saveQrCode', type: '(element, file?) => Promise<void>', default: '—, \'qr-code.png\'', description: t('Saves the code drawn in this element. In the browser only.', 'Bu elemanda çizilen kodu kaydeder. Yalnızca tarayıcıda.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('To a screen reader it is an image with the name you give it (`label`). It does not read the link out: write that beside it, as a link.', 'Ekran okuyucu için, verdiğin adı (`label`) taşıyan bir resimdir. Bağlantıyı okumaz: onu yanına bir bağlantı olarak yaz.'),
+          t('It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.', 'Koyu temada, zorunlu renklerde ve kâğıtta kendi renklerini korur: değişirse kamera okuyamaz.'),
+          t('With reduced motion it fades in, and nothing in it moves. Without WebGL2 only the button changes: it is a plain frosted one.', 'Hareketi azalt açıksa belirerek gelir, içinde hiçbir şey hareket etmez. WebGL2 yoksa yalnızca buton değişir: düz, buzlu bir buton olur.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'marquee',
+    group: 'components',
+    title: t('Marquee', 'Marquee'),
+    name: 'GlassMarquee',
+    description: t(
+      'A row that runs without end: logos, quotes, the news of the day. It slows down under the pointer, can be stopped with a button, and can be taken by hand and thrown.',
+      'Sonu gelmeyen bir sıra: logolar, alıntılar, günün haberleri. İşaretçinin altında yavaşlar, bir butonla durdurulur, elle tutulup savrulabilir.',
+    ),
+    verb: t('Stream', 'Akıt'),
+    signature: t('It never stops dead: it slows into a pause, gathers speed again, and glides after a throw until it is back in its own pace.', 'Asla birden durmaz: yavaşlayarak durur, yeniden hızlanır; savrulunca süzülür ve kendi temposuna döner.'),
+    hero: 'glass-marquee-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Many small things of one kind that nobody has to see all of: partners, press, what guests say.', 'Hepsini görmenin şart olmadığı, aynı türden birçok küçük şey: iş ortakları, basın, misafirlerin söyledikleri.'),
+          t('A place on a landing page that should look alive without asking for anything.', 'Bir tanıtım sayfasında, bir şey istemeden canlı görünmesi gereken bir yer.'),
+        ],
+        avoid: [
+          t('Anything that has to be read or found: it goes away while you look. Use Scroll Area, or a plain list.', 'Okunması ya da bulunması gereken her şey: bakarken gider. Scroll Area ya da düz bir liste kullan.'),
+          t('News everybody has to see: use Banner.', 'Herkesin görmesi gereken haber: Banner kullan.'),
+          t('Words that flow inside a small pill of glass: that is Badge.', 'Küçük bir cam hapın içinde akan sözcükler: o Badge\'dir.'),
+        ],
+      },
+      { type: 'install', item: 'marquee' },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
+
+<GlassMarquee aria-label="Our partners">
+  {partners.map((partner) => <Logo key={partner.id} {...partner} />)}
+</GlassMarquee>
+
+<GlassMarquee draggable speed={24} direction="end" contentClassName="gap-4 items-stretch">
+  {quotes.map((quote) => <Quote key={quote.id} {...quote} />)}
+</GlassMarquee>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page\'s own thread; the kit\'s engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.',
+          'Her şeyi bir kez ver. Onları ölçer ve sırayı genişliğinin gerektirdiği kadar yineler; bir resim gelince ya da pencere değişince yeniden. `speed` saniyede px\'tir; uzun bir sıra da kısa bir sıra da aynı hızda akar. Onu tarayıcı, sayfanın kendi iş parçacığının dışında yürütür; kitin motoru yalnızca hız değişirken çalışır. Akan şeyi sade tut: sıradaki bir cam her karede, her yinelemede bir kez daha çizilir. Butonu ve Scroll Area için UI SDK\'nın paketlerini gerektirir (`@ui-sdk/core` ve `@ui-sdk/react`); kurulum komutu ekler.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-marquee-quotes', title: t('Two rows to take by hand', 'Elle tutulan iki sıra') },
+      {
+        type: 'p',
+        text: t(
+          'With `draggable` it follows the hand, glides on when it is thrown, either way, and falls back into its own pace. A drag is no press on what lies under it. On a touch screen a finger that goes up or down still scrolls the page. Two rows want one button: keep `paused` yourself and leave out theirs with `pauseLabel={null}`.',
+          '`draggable` ile eli izler, iki yönden hangisine savrulursa savrulsun süzülür ve kendi temposuna döner. Sürüklemek, altındaki şeye basmak sayılmaz. Dokunmatik ekranda yukarı ya da aşağı giden parmak yine sayfayı kaydırır. İki sıra tek buton ister: `paused` değerini kendin tut, onlarınkini `pauseLabel={null}` ile kaldır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-marquee-vertical', title: t('A column', 'Bir sütun') },
+      {
+        type: 'p',
+        text: t(
+          '`orientation="vertical"` runs up, or down with `direction="end"`. It needs a height: 20rem unless `className` says otherwise. What stands in it can be links: Tab goes to each of them once, the column stands still, and the one that has the focus comes clear of the fade.',
+          '`orientation="vertical"` yukarı, `direction="end"` ile aşağı akar. Bir yüksekliğe ihtiyacı vardır: `className` başka bir şey söylemedikçe 20rem. İçindekiler bağlantı olabilir: Tab her birine bir kez gider, sütun durur ve odaktaki, solan kenardan uzağa gelir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: t('What runs, each thing once.', 'Akan şeyler, her biri bir kez.') },
+          { name: 'speed', type: 'number', default: '40', description: t('How fast, in px a second.', 'Hızı, saniyede px.') },
+          { name: 'direction', type: '\'start\' | \'end\'', default: '\'start\'', description: t('Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text.', 'Nereye aktığı: satırın başına (sola ya da yukarı) ya da sonuna. Yazı yönüyle birlikte döner.') },
+          { name: 'orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: t('A row or a column.', 'Bir satır ya da bir sütun.') },
+          { name: 'draggable', type: 'boolean', default: 'false', description: t('It can be taken by hand and thrown.', 'Elle tutulup savrulabilir.') },
+          { name: 'edges', type: '\'fade\' | \'none\'', default: '\'fade\'', description: t('Its two ends: they fade, or are cut.', 'İki ucu: solar ya da kesilir.') },
+          { name: 'paused / defaultPaused', type: 'boolean', default: 'false', description: t('Whether it stands: yours to keep, or what it starts with.', 'Durup durmadığı: senin tuttuğun ya da başladığı değer.') },
+          { name: 'onPausedChange', type: '(paused: boolean) => void', description: t('Runs when its button is pressed. The pointer and the focus only hold it.', 'Butonuna basılınca çalışır. İşaretçi ve odak onu yalnızca bekletir.') },
+          { name: 'pauseLabel / playLabel', type: 'string | null / string', default: '\'Pause\' / \'Play\'', description: t('The accessible name of the button, in the page\'s language. `null` leaves it out: then bring one of your own.', 'Butonun erişilebilir adı, sayfanın dilinde. `null` butonu kaldırır: o zaman kendi butonunu getir.') },
+          { name: 'className', type: 'string', description: t('On the box: its width, and the height of a column (20rem by default).', 'Kutunun üzerinde: genişliği ve bir sütunun yüksekliği (varsayılan 20rem).') },
+          { name: 'contentClassName', type: 'string', description: t('On what runs: the gap (`gap-10` by default) and how things line up (`items-*`).', 'Akan şeyin üzerinde: aralık (varsayılan `gap-10`) ve hizalama (`items-*`).') },
+          { name: 'aria-label / aria-labelledby', type: 'string', description: t('Names it for a screen reader: it is then a region.', 'Ona ekran okuyucu için ad verir: o zaman bir bölge olur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('What moves by itself for more than five seconds needs a way to stop it (WCAG 2.2.2), and a finger cannot rest on it as a pointer does: so the button is always there.', 'Beş saniyeden uzun süre kendi kendine hareket eden bir şeyi durdurmanın bir yolu olmalıdır (WCAG 2.2.2) ve parmak, işaretçi gibi üstünde bekleyemez: buton bu yüzden hep oradadır.'),
+          t('It is read once and tabbed through once. The repeats are hidden from a screen reader and are no stops of Tab, but a press on one of them counts.', 'Bir kez okunur, Tab ile bir kez geçilir. Yinelemeler ekran okuyucudan gizlidir ve Tab onlarda durmaz; ama birine basmak sayılır.'),
+          t('With reduced motion it is a row that stands still and scrolls, once and without the button: a Scroll Area. Without WebGL2 it starts and stops at once.', 'Hareketi azalt açıksa duran ve kaydırılan bir sıradır; bir kez ve butonsuz: bir Scroll Area. WebGL2 yoksa bir anda başlar ve durur.'),
         ],
       },
     ],
@@ -13570,6 +13772,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.27.0',
+    date: '2026-12-24',
+    title: t('QR Code and Marquee.', 'QR Code ve Marquee.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'qr-code',
+        text: t(
+          'QR Code draws a link for a phone\'s camera: squares that run together like drops, a mark of yours in the middle, colours that stay readable whatever you give it. It can be saved as a PNG, or as an SVG for print.',
+          'QR Code telefon kamerası için bir bağlantı çizer: damlalar gibi birbirine karışan kareler, ortada senin işaretin, ne verirsen ver okunur kalan renkler. PNG olarak ya da baskı için SVG olarak kaydedilebilir.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'marquee',
+        text: t(
+          'Marquee is a row that runs without end, for logos and quotes. It slows into a pause under the pointer, with the keyboard or by its button, and with `draggable` it can be taken by hand and thrown.',
+          'Marquee, logolar ve alıntılar için sonu gelmeyen bir sıradır. İşaretçinin altında, klavyeyle ya da butonuyla yavaşlayarak durur; `draggable` ile elle tutulup savrulabilir.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.26.0',
     date: '2026-12-24',

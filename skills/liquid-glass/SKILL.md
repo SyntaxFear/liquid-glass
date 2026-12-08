@@ -132,6 +132,8 @@ One need, one component. They never overlap.
 | Read | An article from Markdown or a CMS, or the headings, quotes, marks and links of a page | `GlassTypography` | `typography` |
 | Quote | Code, a command or a change to show and to copy | `GlassCodeBlock` | `code-block` |
 | Plan | Appointments with a time and a length, to look at or to move by hand | `GlassEventCalendar` | `event-calendar` |
+| Scan | A link, a ticket or a Wi-Fi network for a phone's camera, on the screen or on paper | `GlassQrCode` | `qr-code` |
+| Stream | Logos, quotes or news that pass by without end | `GlassMarquee` | `marquee` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -257,6 +259,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassTypography` | `glass-typography` | `GlassProse` (`size`, `asChild` on an `<article>`, `max-w-*` in place of 65ch; `not-prose` on what it should leave alone), `GlassHeading` (`level`, `size`), `GlassText` (`size`, `tone="quiet"`, `truncate`, `lines`), `GlassBlockquote` (`by`, `cite`), `GlassMark` (`tone`), `GlassLink` (`tone`, `asChild`). HTML your visitors wrote goes through `GlassRichText` |
 | `GlassCodeBlock` | `glass-code-block` | `code`, `lang` (`tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`), `title`, `files` (`name`, `code`, `lang`; `value` / `onValueChange`), `lineNumbers`, `marks="2,5-7"`, `diff`, `wrap`, `maxLines`, `highlight` (a reader of yours, kept the same between renders), `variant="bare"` in a GlassCard; in `bash` begin a command with `$ `; `GlassInlineCode` |
 | `GlassEventCalendar` | `glass-event-calendar` | `events` (`{ value, label, start, end, tone, description, locked }`, local strings `"2026-10-14T09:00"`, or `"2026-10-14"` for whole days; no time zones), `onEventsChange`, `onEventChange(event, was)`, `onCreate(slot)` (return the event to add it), `renderEvent`, `view`, `views`, `date`, `from`, `to`, `step`, `weekStartsOn`, `hourCycle`, `now`, `readOnly`, `labels`; its height by `className` |
+| `GlassQrCode` | `glass-qr-code` | `value`, `label` (say what it leads to), `size` or a `w-*`, `mark` (an icon or a small picture; the level is then `H`), `color`, `background` (kept dark on light), `level`, `download` (a file name: a button that saves it), `errorLabel`; `saveQrCode(element, 'name.png' or 'name.svg')` from a button of your own; `encodeQr`, `drawQr` in `glass-qr-encoder`. Write the link beside it too |
+| `GlassMarquee` | `glass-marquee` | each thing once as `children`; `speed` (px a second), `direction` (`start`, `end`), `orientation`, `draggable`, `edges`, `paused` / `onPausedChange`, `pauseLabel` (`null` leaves the button out: bring your own), `playLabel`; `className` is the box (`h-96` for a column), `contentClassName` what runs (`gap-10`, `items-stretch`); name it with `aria-label`; no glass in the row |
 
 Every prop, with its default, is in `references/components.md`.
 
