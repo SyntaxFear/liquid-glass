@@ -134,6 +134,9 @@ One need, one component. They never overlap.
 | Plan | Appointments with a time and a length, to look at or to move by hand | `GlassEventCalendar` | `event-calendar` |
 | Scan | A link, a ticket or a Wi-Fi network for a phone's camera, on the screen or on paper | `GlassQrCode` | `qr-code` |
 | Stream | Logos, quotes or news that pass by without end | `GlassMarquee` | `marquee` |
+| Watch | A video to be watched, with captions and full screen; or a live picture | `GlassVideoPlayer` | `video-player` |
+| Listen | A voice message, a recording, a song | `GlassAudioPlayer` | `audio-player` |
+| Speak | A voice message, or speaking into a field | `GlassVoiceInput` | `voice-input` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
@@ -261,6 +264,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassEventCalendar` | `glass-event-calendar` | `events` (`{ value, label, start, end, tone, description, locked }`, local strings `"2026-10-14T09:00"`, or `"2026-10-14"` for whole days; no time zones), `onEventsChange`, `onEventChange(event, was)`, `onCreate(slot)` (return the event to add it), `renderEvent`, `view`, `views`, `date`, `from`, `to`, `step`, `weekStartsOn`, `hourCycle`, `now`, `readOnly`, `labels`; its height by `className` |
 | `GlassQrCode` | `glass-qr-code` | `value`, `label` (say what it leads to), `size` or a `w-*`, `mark` (an icon or a small picture; the level is then `H`), `color`, `background` (kept dark on light), `level`, `download` (a file name: a button that saves it), `errorLabel`; `saveQrCode(element, 'name.png' or 'name.svg')` from a button of your own; `encodeQr`, `drawQr` in `glass-qr-encoder`. Write the link beside it too |
 | `GlassMarquee` | `glass-marquee` | each thing once as `children`; `speed` (px a second), `direction` (`start`, `end`), `orientation`, `draggable`, `edges`, `paused` / `onPausedChange`, `pauseLabel` (`null` leaves the button out: bring your own), `playLabel`; `className` is the box (`h-96` for a column), `contentClassName` what runs (`gap-10`, `items-stretch`); name it with `aria-label`; no glass in the row |
+| `GlassVideoPlayer` | `glass-video-player` | `label` (always), `src` or `<source>` / `<track>` children, `poster`, `speeds`, `color`, `labels`, `className` (`aspect-*`, `max-w-*`), every `<video>` prop, `ref` (the `<video>`: give it a stream); a file from another address needs `crossOrigin` and CORS for the glass |
+| `GlassAudioPlayer` | `glass-audio-player` | `src`, `label`, `variant` (`compact`, `card` with `title`, `artist`, `cover`, `onPrevious`, `onNext`), `peaks` (0 to 1; else read from the file), `duration` (known before the file is), `speeds`, `tone` (`current` on a coloured bubble), `labels`, every `<audio>` prop |
+| `GlassVoiceInput` | `glass-voice-input` | `onSend({ blob, duration, text })`, `mode` (`press`, `hold`), `transcribe` / `onTranscript(text, final)` / `lang`, `maxDuration`, `onOpenChange` (make way: `{!open && <GlassInput />}`), `onCancel`, `onProblem`, `size`, `labels`, `className` (its open width) |
 
 Every prop, with its default, is in `references/components.md`.
 
