@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -152,6 +152,9 @@ function Arrival({ popup }: { popup: GlassPopup }) {
 
 const byKey = (event: unknown) => event instanceof KeyboardEvent || (event instanceof MouseEvent && event.type === 'click' && event.detail === 0)
 
+/** As wide as its words, and no wider than its place. (Said by its most: `w-max` would hold the track of a grid open.) */
+const barWidth = (className: string) => (ownWidth(className) || /(^|\s)!?flex-1/.test(className) ? noWider(className) : `w-full ${noWider(className, 'max-w-max')}`)
+
 export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel, closeLabel, className = '', value, defaultValue, onValueChange, controller, 'aria-label': label = 'Main', ...rest }: GlassNavigationMenuProps) {
   const { inBar } = useNavbar()
   const taken = useRef(false)
@@ -210,7 +213,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
         <NavigationMenu
           {...state}
           data-glass-host=""
-          className={`flex w-max max-w-full items-center rounded-full ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK} ${className}`}
+          className={`flex ${barWidth(className)} min-w-0 items-center rounded-full ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK} ${className}`}
           {...rest}
         >
           {/* The glass layer must be the host's first child. It holds still: a panel hangs from it. */}
