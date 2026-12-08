@@ -31,7 +31,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, useAsOpen, useGoes, useValue } from './glass-parts'
+import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, useAsOpen, useOpenAlong, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -114,7 +114,7 @@ export function GlassPopconfirm({
   // (It comes from the side it opens to: down out of the button, or up.)
   const popup = useGlassPopup({ opening: 'morph', from: side === 'top' ? 'bottom' : 'top', tempo, surface })
   const [asks, setOpen] = useValue(given, defaultOpen, onOpenChange)
-  const open = asks && !useGoes()
+  const open = useOpenAlong(asks, () => setOpen(false))
   // (On its way out it asks what it asked. How it went is not held: its spinner has to stop.)
   const { title, description, confirmLabel, tone } = useAsOpen(open, { title: titleNow, description: descriptionNow, confirmLabel: confirmNow, tone: toneNow })
   const [state, setState] = useState<'asked' | 'busy' | 'done' | 'failed'>('asked')

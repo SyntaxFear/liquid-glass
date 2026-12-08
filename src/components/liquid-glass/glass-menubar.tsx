@@ -276,7 +276,7 @@ function Word({ children, onOpenChange, ...options }: GlassMenubarMenuProps) {
     else if (!details.canceled) journey.clear()
   }
   return (
-    <Menu onOpenChange={change} {...useGoesAlong(options, createMenuController)}>
+    <Menu {...useGoesAlong({ onOpenChange: change, ...options }, createMenuController)}>
       <GlassPopupContext.Provider value={popup}>
         <Taken.Provider value={taken}>{children}</Taken.Provider>
       </GlassPopupContext.Provider>

@@ -36,7 +36,7 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engin
 import { GlassCard } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
 import { useGrow } from './glass-grow'
-import { POP, isKept, keep, Going, useAsOpen, useGoes, useValue } from './glass-parts'
+import { POP, isKept, keep, Going, useAsOpen, useOpenAlong, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -348,7 +348,7 @@ export function GlassTour({
 }: GlassTourProps) {
   const [open, setOpen] = useValue(given, false, onOpenChange)
   const [now, setAt] = useValue(givenStep, defaultStep, onStepChange)
-  const shown = open && !useGoes()
+  const shown = useOpenAlong(open, () => setOpen(false))
   // (On its way out it is at the step it was at, though yours may be the first again already.)
   const at = useAsOpen(shown, now)
   // (What it is about is on a page that is there: nothing on the server, nor before the first paint.)
