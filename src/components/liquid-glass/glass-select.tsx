@@ -84,7 +84,7 @@ const found = (text: string, query: string) => (query.trim() ? matchRanges(text,
  * For the `ref` of a list in a GlassPopup. UI SDK brings the row that is chosen, and the one the keys go to,
  * into sight in a list that scrolls. While ours swells out of its control it does not scroll yet
  * (`data-glass-arriving`), and under a finger UI SDK looks for no row at all: so it is done here as the list
- * opens, and until it is all in. (Its rows rise into place: with `overflow-anchor: none`, or Firefox scrolls after them.)
+ * opens, until it is all in, and as the rows become others (what is typed finds them). (Its rows rise into place: with `overflow-anchor: none`, or Firefox scrolls after them.)
  */
 export function rowInSight(list: HTMLElement | null) {
   if (!list) return
@@ -103,8 +103,11 @@ export function rowInSight(list: HTMLElement | null) {
     tall = list.clientHeight
   })
   opens.observe(list)
-  const keys = new MutationObserver(() => arriving() && show())
-  keys.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-highlighted'] })
+  const isRows = (node: Node) => node instanceof Element && (node.matches('[role=option]') || !!node.querySelector('[role=option]'))
+  // (Letters that are marked in a row, or the check of a chosen one, are no other rows.)
+  const others = ({ type, addedNodes, removedNodes }: MutationRecord) => type === 'childList' && [...addedNodes, ...removedNodes].some(isRows)
+  const keys = new MutationObserver((changes) => (arriving() || changes.some(others)) && show())
+  keys.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-highlighted'] })
   return () => {
     opens.disconnect()
     keys.disconnect()

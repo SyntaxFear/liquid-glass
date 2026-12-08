@@ -45,7 +45,7 @@ import { CheckWell, RadioWell } from './glass-choice-card'
 import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { AUTOFILL, FOCUS_INSIDE, Glyph, ownWidth, PICKED, TONE } from './glass-parts'
+import { AUTOFILL, FOCUS_INSIDE, Glyph, noWider, ownWidth, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -535,7 +535,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const onEnter = (event: KeyboardEvent<HTMLElement>) => {
     const el = event.target as HTMLElement
     if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey) return
-    if (el.matches('button:not([role]), a') || (el.matches('textarea') && event.shiftKey)) return
+    if (el.matches('button:not([role]), a, [role=button]') || (el.matches('textarea') && event.shiftKey)) return
     // (The Enter that ends a word in Japanese is the word's own.)
     if (isComposing(event)) return
     event.preventDefault()
@@ -549,7 +549,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const busy = state === 'busy'
   const done = state === 'done'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'
-  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? '' : 'max-w-[28rem]'}`
+  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? noWider(className) : 'max-w-[28rem]'}`
   const back = at.edits ? null : questions[index - 1]?.id
 
   const panel = (one: Step) => {

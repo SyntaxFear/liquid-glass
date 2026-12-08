@@ -44,6 +44,7 @@ import { getGlassEngine } from './engine'
 import { GlassButton } from './glass-button'
 import { GATHER, canGather, gatherPage } from './glass-gather'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, type GlassOptics } from './glass-layer'
+import { noWider, ownWidth } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createToaster, toast } from '@ui-sdk/react/toast'
@@ -430,11 +431,11 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         onFocus={focus}
         // A press on one of its buttons leaves the focus where it is: a popover that is open under the toast would take it for a press beside it, and shut.
         onMouseDown={(event: MouseEvent<HTMLElement>) => {
-          if ((event.target as Element).closest('button,a') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
+          if ((event.target as Element).closest('button,a,[role=button]') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
         }}
         // (`contain: layout`: what reaches past the region, a toast as it lands a little larger than its size or one swiped off to the side, is paint and no part of the page's width. iOS would otherwise let the page be dragged sideways for as long as it does.)
         // (`interpolate-size: numeric-only`: UI SDK measures a toast by setting its height to `auto` for a moment and reading it. On a page that sets `interpolate-size: allow-keywords`, the toast's height transition would run towards `auto` from the height it has, and what is read is where it starts: a toast behind the newest, which is as tall as the newest in a pile, was measured as tall as the newest, and stood cut to that height in the open list.)
-        className={`group/toaster m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] w-[min(22.5rem,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
+        className={`group/toaster m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] ${ownWidth(className) ? noWider(className, 'max-w-[calc(100vw-2rem)]') : 'w-[min(22.5rem,calc(100vw-2rem))]'} overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
         {...rest}
       >
         {children ??
