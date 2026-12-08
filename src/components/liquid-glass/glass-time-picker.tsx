@@ -502,7 +502,7 @@ export function GlassTimePicker({
     if (!value) field.clear()
     if (value !== first) setValue(first)
   })
-  const width = size === 'lg' || withSeconds ? upTo(className, 'w-52') : upTo(className, 'w-44')
+  const width = size === 'lg' || withSeconds ? upTo(className, 'w-52', { holds: 'min-w-[min(13rem,calc(100%-10rem))]' }) : upTo(className, 'w-44', { holds: 'min-w-[min(11rem,calc(100%-10rem))]' })
 
   return (
     <div

@@ -39,7 +39,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncEx
 
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
-import { FILLED, FRAMED, LINE, PLATE, TONE, ownWidth, type GlassTone } from './glass-parts'
+import { FILLED, FRAMED, LINE, PLATE, TONE, fills, type GlassTone } from './glass-parts'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 import { useSideFade } from './glass-side-fade'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -453,7 +453,7 @@ export function GlassTimeline({
     })
 
   return (
-    <div className={`@container/timeline flex min-w-0 flex-col ${ownWidth(className) ? '' : 'w-full'} ${className}`} style={{ ...place, ...style }} {...rest}>
+    <div className={`@container/timeline flex min-w-0 flex-col ${fills(className)} ${className}`} style={{ ...place, ...style }} {...rest}>
       {/* (Room for the ring round an event at the row's end, and for the halo of the active one; under the row, for the bar.) */}
       <div ref={scroller} className={across ? `-m-1.5 -mb-4 overflow-x-auto overscroll-x-contain scroll-px-8 p-1.5 pb-4 ${NO_BARS}` : 'contents'}>
         <div ref={list} className={`relative isolate ${across ? 'w-max min-w-full' : ''}`}>
