@@ -28,11 +28,11 @@
 // Without WebGL2 the glass is a plain frosted panel.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Children, cloneElement, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
 import { followGlass } from './glass-layer'
-import { FOCUS, Glyph, INK, PRESS, QUIET, QUIET_ON_GLASS, SOFT, TONE, useValue, type GlassTone, type GlyphName } from './glass-parts'
+import { FOCUS, Glyph, INK, PRESS, QUIET, QUIET_ON_GLASS, SOFT, TONE, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
 
 export type GlassAlertProps = {
   /** What kind of news it is: `neutral`, `blue` (good to know), `green` (it worked), `orange` (take care), `red` (it failed). Default `neutral`. */
@@ -114,10 +114,6 @@ export function useFold(inner: RefObject<HTMLElement | null>, open: boolean) {
   }, [open, there])
   return { there, folded }
 }
-
-const never = () => () => {}
-/** True while React takes over what the server wrote, and false in a page that the browser made. */
-export const useWritten = () => useSyncExternalStore(never, () => false, () => true)
 
 /** The button that closes it: 28 px to see, 44 to press. */
 export const CLOSE = `relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-full opacity-65 transition-[background-color,opacity] duration-150 before:absolute before:-inset-2 hover:bg-current/10 hover:opacity-100 focus-visible:opacity-100 ${FOCUS}`
