@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Compass01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+import { FOCUS_INSIDE } from '@/components/liquid-glass/glass-parts'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const sections = [
@@ -20,7 +21,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div className={`h-[26rem] overflow-y-auto ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
+      <div className={`h-[26rem] overflow-y-auto rounded-[19px] ${FOCUS_INSIDE} ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
         <GlassNavbar skipTo="#wayfare">
           <GlassNavbarBrand href="#wayfare">
             <HugeiconsIcon icon={Compass01Icon} strokeWidth={2} />

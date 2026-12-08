@@ -43,7 +43,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
@@ -149,7 +149,7 @@ export function usePaneGlass(optics?: GlassOptics) {
 export const PANE_GLASS = { tint: TINT, blur: BLUR, dim: DIM }
 /** The soft shadow under it, on an empty element behind what it holds. */
 export const PANE_SHADOW = 'pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]'
-export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']>) => `${ACTION} ${LOOK[variant]}`
+export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']>) => `${ACTION} ${SHAPED} ${LOOK[variant]}`
 
 /** The button that was pressed last, where the press gave the focus to what is around it (the page, a pane) and not to the button. Heard once for all dialogs: the page takes the same listener only once. */
 let pressed: HTMLElement | null = null
