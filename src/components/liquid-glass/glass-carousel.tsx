@@ -105,7 +105,7 @@ import { drawDom } from './dom-snapshot'
 import { BUD, SPRINGS, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButton } from './glass-button'
 import { GlassLayer, followGlass, type GlassDroplet, type GlassMaterial } from './glass-layer'
-import { ownWidth } from './glass-parts'
+import { fills } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 
 export { createCarouselController }
@@ -297,7 +297,7 @@ export function GlassCarousel({ children, className = '', orientation = 'horizon
   // (A controller of its own unless you bring one: a tap on a neighbour goes through it.)
   const [own] = useState(createCarouselController)
   const vertical = orientation === 'vertical'
-  const wide = ownWidth(className) ? '' : 'w-full'
+  const wide = fills(className)
   const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying, vertical }
   return (
     <Shared.Provider value={shared}>
