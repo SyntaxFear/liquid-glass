@@ -52,7 +52,7 @@ import { cutFileName } from './glass-file'
 import { useSending } from './glass-file-upload'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea, type GlassInputGroupButtonProps } from './glass-input-group'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
-import { Glyph, ownWidth, TONE, useValue } from './glass-parts'
+import { Glyph, fills, TONE, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
@@ -633,7 +633,7 @@ export function GlassPromptInput<Result = unknown>({
       maxFiles={maxFiles}
       maxSize={maxSize}
       disabled={disabled || accept === undefined}
-      className={`${ownWidth(className) ? '' : 'w-full'} ${className}`}
+      className={`${fills(className)} ${className}`}
     >
       <FileInputDropzone className="contents">
         {({ dragAccept }) => (

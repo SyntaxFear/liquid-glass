@@ -36,7 +36,7 @@ import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'r
 
 import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
-import { cutWords, noWider, OPENED_ROOM, ownWidth } from './glass-parts'
+import { cutWords, noWider, OPENED_ROOM, upTo } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { LABEL, OFF_AROUND, useGoesAlong, useInputShake } from './glass-parts'
 import type { GlassSurface } from './glass-surface'
@@ -187,7 +187,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       name={name}
       required={required}
     >
-      <div ref={host} className={`flex ${ownWidth(className) ? '' : 'w-64'} ${noWider(className)} min-w-0 flex-col gap-2 ${className}`}>
+      <div ref={host} className={`flex ${upTo(className, 'w-64', { holds: 'min-w-[min(16rem,calc(100%-10rem))]', whole: 'w-64' })} ${noWider(className)} min-w-0 flex-col gap-2 ${className}`}>
         <SelectLabel className={`${LABEL} ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</SelectLabel>
         <SelectTrigger
           data-glass-host=""

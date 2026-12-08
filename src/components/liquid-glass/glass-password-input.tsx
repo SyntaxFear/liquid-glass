@@ -285,7 +285,7 @@ export function GlassPasswordInput({
     return () => clearTimeout(timer)
   }, [word, strengthLabel])
 
-  const width = upTo(className, 'w-72')
+  const width = upTo(className, 'w-72', { whole: 'w-72! max-w-full' })
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : TEXTAREA_SIZES[size].corners
   return (
     <div className={`@container/password inline-grid shrink-0 grid-cols-[minmax(0,1fr)] align-top ${corners} ${width} ${className}`}>

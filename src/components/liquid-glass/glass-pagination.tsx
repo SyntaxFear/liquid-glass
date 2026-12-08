@@ -24,7 +24,7 @@ import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from
 import { GlassButton } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { fitWidth, Glyph, INK, SLIDE, SURFACE_INK } from './glass-parts'
+import { fills, Glyph, INK, SLIDE, SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { CHOSEN, CHOSEN_INK, COVERED, GROUND, GROUND_ON_GLASS, LABEL_OVER_TEXT } from './glass-tabs'
 
@@ -184,7 +184,7 @@ export function GlassPagination({
         <Glyph name={glyph} />
       </GlassButton>
     )
-  const place = `${/(^|\s)!?justify-/.test(className) ? '' : 'justify-center'} ${fitWidth(className) ? '' : 'w-full'}`
+  const place = `${/(^|\s)!?justify-/.test(className) ? '' : 'justify-center'} ${fills(className)}`
   return (
     <Pagination pageCount={pages} aria-label="Pagination" className={`group/pages @container flex min-w-0 items-center gap-2 ${place} ${className}`} {...options}>
       {(state) => {
