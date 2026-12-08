@@ -152,8 +152,16 @@ function Arrival({ popup }: { popup: GlassPopup }) {
 
 const byKey = (event: unknown) => event instanceof KeyboardEvent || (event instanceof MouseEvent && event.type === 'click' && event.detail === 0)
 
-/** As wide as its words, and no wider than its place. (Said by its most: `w-max` would hold the track of a grid open.) */
-const barWidth = (className: string) => (ownWidth(className) || /(^|\s)!?flex-1/.test(className) ? noWider(className) : `w-full ${noWider(className, 'max-w-max')}`)
+/**
+ * As wide as its words, and no wider than its place: said by its most, which also holds where it stands at `left-1/2`.
+ * With a width of yours of any kind (`max-w-md`, `sm:w-60`, `grow`) it is `fit`, round a track that may be nothing:
+ * `w-max`, or words that count as its least, would hold the track of a grid around it open.
+ */
+const barWidth = (className: string) => {
+  const has = (what: string) => new RegExp(`(^|\\s)([^\\s&*]*:)?!?(${what})`).test(className)
+  const width = !has('(max-)?w-|size-|basis-|flex-|grow') ? 'w-full max-w-max' : `${ownWidth(className) || has('flex-1') ? '' : 'w-fit'} ${noWider(className)}`
+  return `grid grid-cols-[minmax(0,max-content)] ${width}`
+}
 
 export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel, closeLabel, className = '', value, defaultValue, onValueChange, controller, 'aria-label': label = 'Main', ...rest }: GlassNavigationMenuProps) {
   const { inBar } = useNavbar()
@@ -213,7 +221,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
         <NavigationMenu
           {...state}
           data-glass-host=""
-          className={`flex ${barWidth(className)} min-w-0 items-center rounded-full ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK} ${className}`}
+          className={`${barWidth(className)} min-w-0 items-center rounded-full ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK} ${className}`}
           {...rest}
         >
           {/* The glass layer must be the host's first child. It holds still: a panel hangs from it. */}
