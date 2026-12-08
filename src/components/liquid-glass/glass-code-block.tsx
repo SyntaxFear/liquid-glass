@@ -36,7 +36,7 @@ import { GlassCopyButton } from './glass-copy-button'
 import { useGlide } from './glass-grow'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EASE, Glyph, QUIET, TONE, TURNS, useValue } from './glass-parts'
+import { EASE, Glyph, ownWidth, QUIET, TONE, TURNS, useValue } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTabs } from './glass-tabs'
@@ -275,7 +275,6 @@ export function GlassCodeBlock({
   }
 
   const Ground = panel ? GlassPanel : 'div'
-  const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const button = copy && (
     <GlassCopyButton variant="soft" size="sm" iconOnly value={text} label={copyLabel} disabled={!text} className="shrink-0" />
   )
@@ -283,7 +282,7 @@ export function GlassCodeBlock({
     // (`not-prose`: a GlassProse around it leaves it alone. Its corners are the panel's own, or yours.)
     <Ground
       ref={root}
-      className={`not-prose flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip ${ownWidth(className) ? '' : 'w-full'} ${className}`}
       style={{ ...place, ...style }}
       {...rest}
     >

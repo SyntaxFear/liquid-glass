@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, inFullYear, readDayHours, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useGoesAlong, useValue } from './glass-parts'
+import { FIELD_BOX, Glyph, SURFACE_INK, softButton, upTo, useGoesAlong, useValue, noWider } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -286,7 +286,7 @@ export function GlassDatePicker({
     setValue(first)
   })
   const now = today ?? todayDate(options.timeZone)
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-72'
+  const width = upTo(className, 'w-72')
 
   return (
     <DatePicker
@@ -307,7 +307,7 @@ export function GlassDatePicker({
       today={today}
       closeOnSelect={!withTime}
       fixedWeeks
-      className={`max-w-full ${width} ${className}`}
+      className={`min-w-0 ${noWider(className)} ${width} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a browser's own date field opens.
