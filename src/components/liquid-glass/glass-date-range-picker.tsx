@@ -34,7 +34,7 @@ import { useReset } from './controls/shared'
 import { DatePresets, DateSegments, FOOT, INSIDE, LINES, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
 import { inFullYear, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { Glyph, noWider, QUIET_ON_GLASS, upTo, useGoes, useValue } from './glass-parts'
+import { Glyph, noWider, QUIET_ON_GLASS, upTo, useValue, useOpenAlong } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -198,7 +198,7 @@ export function GlassDateRangePicker({
   const [fields] = useState(() => [createDateInputController(), createDateInputController()])
   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
   const [asked, setOpen] = useValue(givenOpen, defaultOpen, onOpenChange)
-  const open = asked && !useGoes()
+  const open = useOpenAlong(asked, () => turnOpen(false))
   // The dates as they stand in the field while they are no range: one of them, or two that do not go together.
   const [typed, setTyped] = useState<Ends>(NONE)
   const [choosing, setChoosing] = useState<GlassDateRange | null>(null)

@@ -48,7 +48,7 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useGoes, useValue, ownWidth } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useValue, ownWidth, useOpenAlong } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -548,9 +548,9 @@ function Falling({ shortcut, onClose }: { shortcut: string | null; onClose: () =
 }
 
 /** The palette over the page, under `shortcut`. It closes once the command that was run is done. */
-export function GlassCommandDialog({ children, shortcut = 'mod+k', open, defaultOpen = false, onOpenChange, dim = PANE_GLASS.dim, className = '', onAction, ...palette }: GlassCommandDialogProps) {
+export function GlassCommandDialog({ children, shortcut = 'mod+k', open: given, defaultOpen = false, onOpenChange, dim = PANE_GLASS.dim, className = '', onAction, ...palette }: GlassCommandDialogProps) {
   const { items = NONE, label = 'Commands', defaultPages = NONE } = palette
-  const [shown, setShown] = useValue(open, defaultOpen, onOpenChange)
+  const [shown, setShown] = useValue(given, defaultOpen, onOpenChange)
   // Each time it opens it begins afresh, on the page it is opened on. (Shut, it is on the first one again: `open` may come from you next time.)
   const [visit, setVisit] = useState({ at: 0, pages: defaultPages })
   const change = (next: boolean, pages = defaultPages) => {
@@ -573,12 +573,12 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
     return () => offs.forEach((off) => off())
   }, [items])
 
-  const goes = useGoes()
+  const open = useOpenAlong(shown, () => change(false))
   const optics = usePaneGlass()
   const opener = useOpener()
   const width = ownWidth(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
   return (
-    <Dialog open={shown && !goes} onOpenChange={heedless((next: boolean) => change(next))}>
+    <Dialog open={open} onOpenChange={heedless((next: boolean) => change(next))}>
       {children}
       {dim > 0 && (
         <DialogBackdrop

@@ -23,10 +23,10 @@
 // Without WebGL2 it is a plain frosted panel.
 
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, createPopoverController, type PopoverProps } from '@ui-sdk/react/popover'
-import { useContext, type ComponentProps, type ReactNode } from 'react'
+import { useContext, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { AsOpen, noWider, OPENED_ROOM, ownWidth, useGoesAlong } from './glass-parts'
+import { AsOpen, noWider, OPENED_ROOM, ownWidth, useGoesAlong, Holding, useHold, useHoldsFocus } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -88,9 +88,12 @@ function scrollsWhenCut(list: HTMLElement | null) {
 
 export function GlassPopover({ children, from = 'bottom', tempo, surface, ...options }: GlassPopoverProps) {
   const popup = useGlassPopup({ opening: 'morph', from, tempo, surface })
+  const [change, hold] = useHoldsFocus(options.onOpenChange)
   return (
-    <Popover {...useGoesAlong(options, createPopoverController)}>
-      <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
+    <Popover {...useGoesAlong(options, createPopoverController)} onOpenChange={change}>
+      <Holding value={hold}>
+        <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
+      </Holding>
     </Popover>
   )
 }
@@ -114,6 +117,7 @@ export function GlassPopoverTrigger({ children, className = '', ...rest }: Glass
 /** The popover, around its button (`over="edge"`: from its edge) and centred on it unless `align` says otherwise. Its children are yours. Pass `sideOffset` to place it yourself. */
 export function GlassPopoverContent({ children, className = '', over = 'center', side = 'bottom', align = 'center', sideOffset, ...rest }: GlassPopoverContentProps) {
   const popup = useContext(GlassPopupContext)
+  const hold = useHold()
   return (
     <PopoverContent
       data-glass-popup=""
@@ -129,7 +133,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
           {popup && <GlassPopupSurface popup={popup} />}
           {/* A group or a menu of your own inside the popover is not this popover's anchor. */}
           <GlassPopupContext.Provider value={null}>
-            <div ref={scrollsWhenCut} data-glass-list="" className={`flex min-h-0 flex-col gap-3 *:shrink-0 data-cut:-mx-3 data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain data-cut:px-3 ${NO_BARS}`}>
+            <div ref={scrollsWhenCut} data-glass-list="" onFocusCapture={hold?.onFocusCapture} className={`flex min-h-0 flex-col gap-3 *:shrink-0 data-cut:-mx-3 data-cut:overflow-x-hidden data-cut:overflow-y-auto data-cut:overscroll-contain data-cut:px-3 ${NO_BARS}`}>
               <AsOpen open={open || !!rest.keepMounted}>{children}</AsOpen>
             </div>
             <GlassScrollBar />
@@ -150,20 +154,19 @@ export function GlassPopoverDescription({ className = '', ...rest }: { className
   return <PopoverDescription className={`-mt-2 px-1 text-sm leading-relaxed opacity-70 ${className}`} {...rest} />
 }
 
-/** A button that closes the popover; `onClick` runs as it does. */
-export function GlassPopoverClose({ variant = 'quiet', className = '', ...rest }: GlassPopoverCloseProps) {
+/**
+ * A button that closes the popover; `onClick` runs as it does. With `type="submit"` it submits the form around it
+ * instead, and a `<form method="dialog">` closes the popover once it is valid.
+ */
+export function GlassPopoverClose({ variant = 'quiet', className = '', type, ...rest }: GlassPopoverCloseProps) {
   const look =
     variant === 'solid'
       ? 'bg-neutral-900 text-white hover:bg-neutral-800 group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 group-data-[glass-tone=dark]/glass:hover:bg-neutral-200'
       : 'bg-current/10 hover:bg-current/15'
-  return (
-    <PopoverClose
-      // A press lights the surface where it lands, as a choice in a menu does.
-      data-glass-pick=""
-      className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 ${look} ${className}`}
-      {...rest}
-    />
-  )
+  const classes = `inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 ${look} ${className}`
+  // A press lights the surface where it lands, as a choice in a menu does.
+  if (type === 'submit') return <button data-glass-pick="" type="submit" className={classes} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} />
+  return <PopoverClose data-glass-pick="" className={classes} {...rest} />
 }
 
 export default GlassPopover

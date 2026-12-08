@@ -33,7 +33,7 @@ import { Children, createContext, useContext, useEffect, useId, useLayoutEffect,
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody } from './glass-parts'
+import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -79,13 +79,16 @@ export function GlassHoverCard({ children, delay = 400, disabled = false, contai
   const body = usePageBody()
   const options = useGoesAlong(given, createHoverCardController)
   const card = options.controller
+  const [change, hold] = useHoldsFocus(options.onOpenChange)
   // (Turned off while it is open, it goes.)
   useEffect(() => {
     if (disabled) card.close()
   }, [disabled, card])
   return (
-    <HoverCard delay={delay} disabled={disabled} container={container ?? body} {...options}>
-      <Card.Provider value={card}>{children}</Card.Provider>
+    <HoverCard delay={delay} disabled={disabled} container={container ?? body} {...options} onOpenChange={change}>
+      <Holding value={hold}>
+        <Card.Provider value={card}>{children}</Card.Provider>
+      </Holding>
     </HoverCard>
   )
 }
@@ -191,7 +194,7 @@ function Inside({ children }: { children: ReactNode }) {
         }}
         className={`h-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] ${NO_BARS}`}
       >
-        <div ref={inside} className="p-4">
+        <div ref={inside} onFocusCapture={useHold()?.onFocusCapture} className="p-4">
           {children}
         </div>
       </div>

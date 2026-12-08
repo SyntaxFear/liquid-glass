@@ -9093,6 +9093,13 @@ const [align, setAlign] = useState<string | null>('left')
       },
       { type: 'demo', id: 'glass-dropdown-menu-group', title: t('The three dots of a toolbar', 'Bir araç çubuğunun üç noktası') },
             { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
+      {
+        type: 'p',
+        text: t(
+          'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassDropdownMenu>`.',
+          'Bir öğenin açtığı dialog, sheet ya da başka bir şey kodunda menünün içinde değil yanında durur: menü basışla kapanır ve içindekini de götürür. `open` değerini kendin tut, onu `onSelect` içinde ayarla ve `GlassDialog` öğesini `</GlassDropdownMenu>` sonrasına yaz.',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -9235,7 +9242,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'GlassPopoverContent sideOffset', type: 'number', description: t('Place it yourself. Left out, the popover lies over the button as `over` says.', 'Yerini kendin belirle. Verilmezse popover, `over` ne diyorsa butonun üstüne öyle oturur.') },
           { name: 'GlassPopoverContent className', type: 'string', description: t('Classes for the popover: `w-72`, `rounded-[26px]`, `p-4` by default.', 'Popover için sınıflar: varsayılan olarak `w-72`, `rounded-[26px]`, `p-4`.') },
           { name: 'GlassPopoverTitle / GlassPopoverDescription', type: 'className', description: t('Name the popover and say what it is for.', 'Popover\'ı adlandırır ve ne için olduğunu söyler.') },
-          { name: 'GlassPopoverClose variant', type: "'quiet' | 'solid'", default: "'quiet'", description: t('A soft button in the popover\'s own tone, or the main action. It closes the popover; `onClick` runs as it does.', 'Popover\'ın kendi tonunda yumuşak bir buton ya da ana eylem. Popover\'ı kapatır; `onClick` o sırada çalışır.') },
+          { name: 'GlassPopoverClose variant', type: "'quiet' | 'solid'", default: "'quiet'", description: t('A soft button in the popover\'s own tone, or the main action. It closes the popover; `onClick` runs as it does. With `type="submit"` it submits the form around it instead, and a `<form method="dialog">` closes the popover once it is valid.', 'Popover\'ın kendi tonunda yumuşak bir buton ya da ana eylem. Popover\'ı kapatır; `onClick` o sırada çalışır. `type="submit"` ile bunun yerine kendisini saran formu gönderir; `<form method="dialog">` geçerli olunca popover\'ı kapatır.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -9243,7 +9250,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         type: 'list',
         items: [
           t('A button with `aria-expanded` that opens a `dialog` named by its title.', 'Adını başlığından alan bir `dialog` açan, `aria-expanded` taşıyan bir buton.'),
-          t('Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button.', 'Açılırken odak popover\'a geçer. Escape, dışarı basma, odağın çıkması ve her Close parçası onu kapatır; odak butona döner.'),
+          t('Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button. It stays open under a dialog or a sheet that is opened from in it.', 'Açılırken odak popover\'a geçer. Escape, dışarı basma, odağın çıkması ve her Close parçası onu kapatır; odak butona döner. İçinden açılan bir dialog ya da sheet\'in altında açık kalır.'),
           t('An icon-only button needs an `aria-label`.', 'Yalnız ikonlu buton `aria-label` ister.'),
           t('With reduced motion the popover opens and closes at once. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa popover anında açılıp kapanır. WebGL2 yoksa düz, buzlu bir paneldir.'),
         ],
@@ -9387,6 +9394,13 @@ const popup = useGlassPopup({ opening: 'morph' })
         ),
       },
             { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
+      {
+        type: 'p',
+        text: t(
+          'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.',
+          'Bir öğenin açtığı dialog, sheet ya da başka bir şey kodunda menünün içinde değil yanında durur: menü basışla kapanır ve içindekini de götürür. `open` değerini kendin tut, onu `onSelect` içinde ayarla ve `GlassDialog` öğesini `</GlassMenu>` sonrasına yaz.',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -12080,8 +12094,8 @@ async function remove() {
       {
         type: 'p',
         text: t(
-          'The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.',
-          'Pano hiçbir zaman kendisi kaydırılan bir kutu değildir: cam kenarının biraz dışına çizilir ve kaydırma kutusu onu keserdi. Pano ekrandan uzun olmayan bir sütundur; bu yüzden kayması gereken bölüme `min-h-0 overflow-y-auto` ver, başlığı ve eylemleri onun dışında tut.',
+          'The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it. In a long form that part is a box around the fields, the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.',
+          'Pano hiçbir zaman kendisi kaydırılan bir kutu değildir: cam kenarının biraz dışına çizilir ve kaydırma kutusu onu keserdi. Pano ekrandan uzun olmayan bir sütundur; bu yüzden kayması gereken bölüme `min-h-0 overflow-y-auto` ver, başlığı ve eylemleri onun dışında tut. Uzun bir formda bu bölüm alanları saran bir kutudur, alt satır ondan sonra gelir: doğrudan panonun içindeki bir GlassForm ya da sütun olan kendi formun (`flex flex-col`) o zaman butonlarını görünür tutar.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -12400,8 +12414,8 @@ async function remove() {
       {
         type: 'p',
         text: t(
-          'The pane is Dialog\'s: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit\'s press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet.',
-          'Panel Dialog\'unkidir: camı, köşeleri, başlığı ve düğmeleri aynıdır ve ekranın kenarlarından 8 px içeride durur. Kitin basma yayıyla, yerini yaklaşık %1 geçecek kadar sönümlenmiş hareket eder. Parmağın altında sürüklendikçe gider, yerinin ötesinde direnir; kenara yakın bırakılınca ya da fırlatılınca çıkar ve karartı onunla gider. Uzun içerik kayan bir `GlassSheetBody`\'ye konur; en üstündeyken çekmeye devam etmek paneli hareket ettirir.',
+          'The pane is Dialog\'s: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit\'s press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet. In a long form it goes around the fields, with the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.',
+          'Panel Dialog\'unkidir: camı, köşeleri, başlığı ve düğmeleri aynıdır ve ekranın kenarlarından 8 px içeride durur. Kitin basma yayıyla, yerini yaklaşık %1 geçecek kadar sönümlenmiş hareket eder. Parmağın altında sürüklendikçe gider, yerinin ötesinde direnir; kenara yakın bırakılınca ya da fırlatılınca çıkar ve karartı onunla gider. Uzun içerik kayan bir `GlassSheetBody`\'ye konur; en üstündeyken çekmeye devam etmek paneli hareket ettirir. Uzun bir formda alanları o sarar, alt satır ondan sonra gelir: doğrudan panelin içindeki bir GlassForm ya da sütun olan kendi formun (`flex flex-col`) o zaman düğmelerini görünür tutar.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -12430,6 +12444,7 @@ async function remove() {
           { name: 'GlassSheetTrigger asChild', type: 'boolean', default: 'false', description: t('Puts it on your own element instead of a GlassButton.', 'Bir GlassButton yerine kendi elemanına koyar.') },
           { name: 'GlassSheetTitle / GlassSheetDescription', type: 'className', description: t('Name the sheet and say what it is for. A description with more words than the window has room for scrolls.', 'Paneli adlandırır ve ne için olduğunu söyler. Pencereye sığmayacak kadar uzun bir açıklama kayar.') },
           { name: 'GlassSheetClose variant', type: '\'quiet\' | \'solid\' | \'destructive\'', default: '\'quiet\'', description: t('Dialog\'s buttons: Cancel, the main action, an answer that destroys something.', 'Dialog\'un düğmeleri: Vazgeç, asıl eylem, bir şeyi yok eden yanıt.') },
+          { name: 'GlassSheetClose type / value / action', type: "'submit' / string / () => unknown", description: t('`type="submit"` submits the form around it; a `<form method="dialog">` closes the sheet once it is valid, a GlassForm leaves that to its `onSubmit`. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the sheet open, and the button pending, until it settles.', '`type="submit"` kendisini saran formu gönderir; `<form method="dialog">` geçerli olunca paneli kapatır, GlassForm bunu `onSubmit` işlevine bırakır. `value`, `returnValue` olarak bildirilir. Promise döndüren bir `action`, sonuçlanana kadar paneli açık, düğmeyi beklemede tutar.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),

@@ -35,7 +35,7 @@ import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, 
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
+import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -104,8 +104,8 @@ const EDGE: Record<Side, string> = {
   start: 'ms-2',
   end: 'me-2',
 }
-/** Dialog's layout, with room for the grabber on the side the pane is pulled by. */
-const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word'
+/** Dialog's layout, with room for the grabber on the side the pane is pulled by. (And a form of yours in it lets its GlassSheetBody scroll.) */
+const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word [&>form]:min-h-0'
 
 /**
  * Under reduced motion it fades where it stands, on whatever step that is: UI SDK has it at the edge again
@@ -127,7 +127,7 @@ export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true
   const dimmed = modal !== false
   const sheet = useMemo(() => ({ side, steps, dimmed }), [side, steps, dimmed])
   return (
-    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} onOpenChange={heedless(onOpenChange)} {...useGoesAlong(options, createDrawerController)}>
+    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} {...useGoesAlong({ onOpenChange: heedless(onOpenChange), ...options }, createDrawerController)}>
       <Sheet.Provider value={sheet}>{children}</Sheet.Provider>
     </Drawer>
   )
@@ -274,10 +274,14 @@ export function GlassSheetFooter({ className = '', ...rest }: ComponentProps<typ
   return <GlassDialogFooter className={`shrink-0 ${className}`} {...rest} />
 }
 
-/** A button that closes the sheet; `onClick` runs as it does. An `action` that returns a Promise keeps the sheet open until it settles. */
-export function GlassSheetClose({ variant = 'quiet', className = '', ...rest }: GlassSheetCloseProps) {
+/**
+ * A button that closes the sheet; `onClick` runs as it does. An `action` that returns a Promise keeps the sheet open until it settles.
+ * With `type="submit"` it submits the form around it instead, and a `<form method="dialog">` closes the sheet once it is valid.
+ */
+export function GlassSheetClose({ variant = 'quiet', className = '', type, action, ...rest }: GlassSheetCloseProps) {
+  if (type === 'submit') return <GlassDialogClose type="submit" variant={variant} className={className} {...(rest as Omit<GlassDialogCloseProps, 'type' | 'action'>)} />
   // A press lights the pane where it lands, as a choice in a menu does.
-  return <DrawerClose data-glass-pick="" className={`${paneButton(variant)} ${className}`} {...rest} />
+  return <DrawerClose data-glass-pick="" action={action} className={`${paneButton(variant)} ${className}`} {...rest} />
 }
 
 export default GlassSheet
