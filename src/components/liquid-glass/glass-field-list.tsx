@@ -27,15 +27,17 @@
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
-import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
+import { matched } from './glass-matched'
 import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { rowInSight } from './glass-select'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
+
+export { matched } from './glass-matched'
 
 export type GlassFieldOption<V extends string = string> = {
   value: V
@@ -199,12 +201,6 @@ export type GlassFieldListProps = {
   tempo?: GlassTempo
   /** Which glass the field is made of: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
   surface?: GlassSurface
-}
-
-/** A text while something is typed, as Select's search shows it: the letters that match stand out, the rest step back. (`fuzzy`: letters with others between them match too, as in GlassCommand.) */
-export const matched = (text: string, query: string, how: 'contains' | 'fuzzy' = 'contains') => {
-  const ranges = query.trim() ? matchRanges(text, query, how) : NONE
-  return ranges.length ? matchSegments(text, ranges).map((part, i) => (part.match ? part.text : <span key={i} className="opacity-60">{part.text}</span>)) : text
 }
 
 /** What the parts of a UI SDK list say of themselves. */

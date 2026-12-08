@@ -32,8 +32,9 @@ import { Children, createContext, useContext, useEffect, useId, useLayoutEffect,
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { FOCUS, POP, useGrow, usePageBody } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { useGrow } from './glass-grow'
+import { FOCUS, POP, SETTLE, usePageBody } from './glass-parts'
+import { SURFACE_CARD } from './glass-surface'
 
 export { createHoverCardController }
 
@@ -66,8 +67,6 @@ export type GlassHoverCardContentProps<Payload = unknown> = {
   className?: string
 } & Omit<ComponentProps<typeof HoverCardContent>, 'children' | 'side' | 'align' | 'sideOffset' | 'className' | 'render'>
 
-/** How it goes from link to link: GlassMenubar's way along its bar, there within 250 ms and never past it. */
-const TRAVEL = { omega: Math.sqrt(545), zeta: 1 }
 /** Room (px) in its picture of the page: most neighbours are nearer than this, and on the way to one no new picture is taken. */
 const SLACK = { x: 160, y: 64, fixedWidth: true }
 const LINK = 'data-glass-hover-link'
@@ -165,7 +164,7 @@ function Inside({ children }: { children: ReactNode }) {
       y.x += from.top - now.top
       write()
       release ??= engine.drive((dt) => {
-        const moving = [x, y].map((spring) => stepSpring(spring, 0, TRAVEL, Math.min(dt, 1 / 30))).some(Boolean)
+        const moving = [x, y].map((spring) => stepSpring(spring, 0, SETTLE, Math.min(dt, 1 / 30))).some(Boolean)
         if (!moving) release = null
         write()
         return moving

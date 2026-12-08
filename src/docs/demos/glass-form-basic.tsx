@@ -53,7 +53,7 @@ export default function Demo() {
         {/* The line beside its button: it comes and goes without moving anything. */}
         <div className="flex items-center gap-4">
           <GlassFormMessage sent="You are in. Look for our letter." className="ps-4" />
-          <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined" className="ms-auto">
+          <GlassFormSubmit pendingLabel="Joining" successLabel="Joined" className="ms-auto">
             Join
           </GlassFormSubmit>
         </div>
