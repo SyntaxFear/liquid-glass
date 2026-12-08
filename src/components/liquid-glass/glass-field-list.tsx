@@ -62,7 +62,7 @@ type Group<V extends string = string> = { type: 'group'; label: string; items: G
 const NONE: never[] = []
 
 /** Options as UI SDK's lists take them: those of one group, next to each other, under its name. They are found by their second line and their group's name too. */
-function toItems<V extends string>(options: GlassFieldOption<V>[]) {
+export function toItems<V extends string>(options: GlassFieldOption<V>[]) {
   const items: (GlassFieldOption<V> | Group<V>)[] = []
   for (const option of options) {
     const { group, description, keywords = NONE } = option

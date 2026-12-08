@@ -186,8 +186,8 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
   )
 }
 
-const RadioWell = ({ on, pressed }: { on: boolean; pressed: () => boolean }) => useRadioCap({ box: SIZE, on, pressed, swell: 1.18 })
-const CheckWell = ({ on, pressed }: { on: boolean; pressed: () => boolean }) => useCheckCap({ box: SIZE, on, pressed, swell: 1.18 })
+export const RadioWell = ({ on, pressed }: { on: boolean; pressed: () => boolean }) => useRadioCap({ box: SIZE, on, pressed, swell: 1.18 })
+export const CheckWell = ({ on, pressed }: { on: boolean; pressed: () => boolean }) => useCheckCap({ box: SIZE, on, pressed, swell: 1.18 })
 
 export function GlassChoiceCard({ value, title, description, trailing, media, children, disabled, className = '', onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, ...rest }: GlassChoiceCardProps) {
   const { multiple, glass } = useContext(Group)
