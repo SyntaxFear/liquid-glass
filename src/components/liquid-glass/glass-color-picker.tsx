@@ -54,7 +54,7 @@ import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, OPENED_ROOM, PRESS, SURFACE_INK, softButton, useGoesAlong, useValue, ownWidth, noWider } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, OPENED_ROOM, PRESS, SURFACE_INK, softButton, useGoesAlong, useValue, ownWidth, noWider, FITS_PLACE, givesWay, onlyMost, holding } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -492,7 +492,7 @@ function useMixer({ value: given, defaultValue, onValueChange, onValueCommit, al
 /** The pane alone, always open, in the page. */
 export function GlassColorPanel({ className = '', ...props }: GlassColorPanelProps) {
   const { rest, root, mixer } = useMixer(props)
-  const width = ownWidth(className) ? '' : 'w-68'
+  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(17rem,100%)]' : `w-68 ${holding(className, 'min-w-[min(17rem,calc(100%-10rem))]')}`
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
   return (
     // (12 px of room around it, one of which is the card's border.)
@@ -518,7 +518,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   const name = label ?? chooseLabel
   return (
-    <ColorPicker {...rest} {...root} aria-label={label} className={`inline-flex ${noWider(className)} shrink-0 ${corners} ${className}`}>
+    <ColorPicker {...rest} {...root} aria-label={label} className={`${onlyMost(className) ? FITS_PLACE : `inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
       {(state: ColorPickerState) => (
         <Popover {...pane}>
           <PopoverTrigger

@@ -325,7 +325,7 @@ export function GlassDateRangePicker({
     </>
   )
   const names = { 'aria-label': label, 'aria-labelledby': labelledBy }
-  const width = upTo(className, 'w-80')
+  const width = upTo(className, 'w-80', { holds: 'min-w-[min(20rem,calc(100%-10rem))]' })
 
   return (
     <DatePicker

@@ -40,7 +40,7 @@ import { GlassInput } from './glass-input'
 import { followGlass } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { Glyph, INK, ownWidth, POP, QUIET, SLIDE, slideHeight, useValue } from './glass-parts'
+import { Glyph, INK, fills, POP, QUIET, SLIDE, heightOf, isShown, slideHeight, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
@@ -255,10 +255,11 @@ class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>;
 
   getSnapshotBeforeUpdate({ order, filter }: { order: string[]; filter: string }) {
     const next = this.props.order
-    if (order === next) return null
+    const body = this.props.body.current
+    if (order === next || !body || !isShown(body)) return null
     const rows = this.sliding(order, next, filter)
     // (All others, or a filter that is typed: it has its new height at once, as they have their places.)
-    const tall = filter === this.props.filter && next.some((id) => order.includes(id)) ? (boxOf(this.props.body.current) as HTMLElement | null | undefined)?.offsetHeight : undefined
+    const tall = filter === this.props.filter && next.some((id) => order.includes(id)) ? heightOf(boxOf(body) as HTMLElement | null | undefined) : undefined
     return { rows, tall }
   }
 
@@ -683,7 +684,7 @@ export function GlassDataTable<Row>({
   const nothing = asked ? <GlassEmptyState size="sm" kind="search" title={labels.noMatch(asked)} actions={clearFilter} /> : (empty ?? <GlassEmptyState size="sm" title={labels.empty} />)
 
   return (
-    <div className={`@container/data flex min-w-0 flex-col ${INK} ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
+    <div className={`@container/data flex min-w-0 flex-col ${INK} ${fills(className)} ${className}`}>
       <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto]">
         {(filterable || toolbar || hideable.length > 0) && (
           <div className="col-span-full row-start-1 mb-3 flex items-center gap-2">
