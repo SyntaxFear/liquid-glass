@@ -80,6 +80,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/context-menu.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the right button, the long press, Shift+F10, the place, the keys, focus, ARIA) comes from UI SDK's Menu, so Context Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -90,10 +96,10 @@ import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/gla
 
 <GlassContextMenu>
   <GlassContextMenuTrigger asChild>
-    <button onClick={open}>Itinerary.pdf</button>
+    <button onClick={openFile}>Itinerary.pdf</button>
   </GlassContextMenuTrigger>
   <GlassContextMenuContent aria-label="Itinerary.pdf">
-    <GlassMenuItem onSelect={open}>Open</GlassMenuItem>
+    <GlassMenuItem onSelect={openFile}>Open</GlassMenuItem>
     <GlassMenuItem onSelect={rename}>Rename</GlassMenuItem>
     <GlassMenuSeparator />
     <GlassMenuItem destructive onSelect={remove}>Delete</GlassMenuItem>
@@ -108,6 +114,8 @@ It is Menu, asked for somewhere else. The glass starts as nothing at the point t
 ### A menu for every row
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
@@ -159,6 +167,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Item:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
 ```
 
 With `asChild` the trigger is your own element, here the row itself, so the keyboard finds the menu from the button in it that has the focus. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
