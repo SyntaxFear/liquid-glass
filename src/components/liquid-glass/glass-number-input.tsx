@@ -31,7 +31,7 @@ import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } 
 import { GlassCounter } from './glass-counter'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton, type GlassInputGroupProps } from './glass-input-group'
-import { AUTOFILL, Glyph, type GlyphName, upTo } from './glass-parts'
+import { AUTOFILL, Glyph, type GlyphName, keepsTap, upTo } from './glass-parts'
 
 export { createNumberInputController } from '@ui-sdk/react/number-input'
 
@@ -117,6 +117,7 @@ export function GlassNumberInput({
   // Drums that come back after a number was written are new ones, at rest on it.
   const [written, setWritten] = useState(0)
   const host = useRef<HTMLDivElement>(null)
+  useEffect(() => keepsTap(host.current), [])
   /** The press or key that is down: how many steps it has made, whether an end would stop the last one, and whether it has met one already. */
   const held = useRef(NOTHING)
   const release = () => void (held.current = { ...NOTHING })
