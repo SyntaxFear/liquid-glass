@@ -6648,6 +6648,24 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           'Alan, içindeki kontrolü kendi bulur: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider ya da düz bir `<input>`. Cam bir alanın üstünde sözcükler içindeki yazıyla aynı hizadadır; gövdesi olmayan bir kontrolün üstünde onunla aynı yerden başlar. Mesaj, hareketiyle birlikte `GlassInputError`\'ın hapıdır; ama burada değer düzelene kadar kalır ve altındakiler ona yer açar, böylece uzun bir formda her mesaj okunur.',
         ),
       },
+      {
+        type: 'p',
+        text: t(
+          'With a form library the verdict and the words are yours: hand both over, leave `match` out, and put `noValidate` on the form. Other words while the message shows come in as another message. An empty value is `\'\'` for a text, `[]` for a list and `null` for a choice; a `null` from your server empties a text or a list too, while `undefined` leaves the value to the control.',
+          'Bir form kitaplığıyla karar da sözler de senindir: ikisini de ver, `match` yazma ve forma `noValidate` koy. Mesaj görünürken değişen sözler yeni bir mesaj olarak gelir. Boş değer metinde `\'\'`, listede `[]`, seçimde `null`dır; sunucundan gelen `null` metni ve listeyi de boşaltır, `undefined` ise değeri kontrole bırakır.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'react-hook-form',
+        code: `<form noValidate onSubmit={handleSubmit(save)}>
+  <GlassField invalid={!!errors.tax}>
+    <GlassFieldLabel>Tax number</GlassFieldLabel>
+    <GlassInput {...register('tax', { required: 'This is needed.' })} className="w-full" />
+    <GlassFieldError>{errors.tax?.message}</GlassFieldError>
+  </GlassField>
+</form>`,
+      },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-field-settings', title: t('Rows of settings', 'Ayar satırları') },
       {
@@ -6674,7 +6692,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           { name: 'GlassField invalid', type: 'boolean', description: t('Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser\'s checks show once a submit has failed.', 'Senin kararın: `true` hataları hemen gösterir, `false` hiçbirini göstermez. Verilmezse tarayıcının denetimleri, bir gönderim başarısız olunca görünür.') },
           { name: 'GlassField disabled', type: 'boolean', default: 'false', description: t('Turns the control off and dims the words.', 'Kontrolü kapatır ve sözcükleri soldurur.') },
           { name: 'GlassFieldLabel optional', type: 'ReactNode', description: t('A quiet word after the label, for a field that may be left empty. Write it in the page\'s language.', 'Boş bırakılabilen alan için etiketten sonra sessiz bir sözcük. Sayfanın dilinde yaz.') },
-          { name: 'GlassFieldError match', type: 'ValidityKey | boolean', description: t('When this message shows: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, or left out for any problem.', 'Bu mesajın ne zaman göründüğü: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` ya da her sorun için boş.') },
+          { name: 'GlassFieldError match', type: 'ValidityKey | boolean', description: t('When this message shows: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, which then shows for as long as there are words in it, whatever `invalid` says, or left out for any problem.', 'Bu mesajın ne zaman göründüğü: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` (içinde söz olduğu sürece, `invalid` ne derse desin görünür) ya da her sorun için boş.') },
           { name: 'GlassFieldError hideAfter', type: 'number', default: '0', description: t('How long the message stays (ms); `0` keeps it while the value is wrong.', 'Mesajın kaldığı süre (ms); `0`, değer yanlış kaldıkça tutar.') },
           { name: 'GlassFieldError onShownChange', type: '(shown: boolean) => void', description: t('Called as the message comes in and as it starts to go.', 'Mesaj gelirken ve gitmeye başlarken çağrılır.') },
           { name: 'GlassFieldset disabled', type: 'boolean', default: 'false', description: t('Turns off every control in the group.', 'Gruptaki bütün kontrolleri kapatır.') },
@@ -9336,8 +9354,8 @@ const popup = useGlassPopup({ opening: 'morph' })
       {
         type: 'p',
         text: t(
-          '`GlassMenuCheckboxItem` is an option that stays on or off, and `GlassMenuRadioItem`s in a `GlassMenuRadioGroup` share one value. Both keep the menu open, so several can be set in one visit. `GlassMenuGroup` with a `GlassMenuLabel` names a set of items. An item with a `shortcut` shows its keys through `GlassMenuShortcut`.',
-          '`GlassMenuCheckboxItem` açık ya da kapalı kalan bir seçenektir; bir `GlassMenuRadioGroup` içindeki `GlassMenuRadioItem` öğeleri tek bir değeri paylaşır. İkisi de menüyü açık tutar; böylece tek seferde birkaçı ayarlanabilir. `GlassMenuLabel` taşıyan bir `GlassMenuGroup` bir öğe kümesine ad verir. `shortcut` verilen öğe, tuşlarını `GlassMenuShortcut` ile gösterir.',
+          '`GlassMenuCheckboxItem` is an option that stays on or off, and `GlassMenuRadioItem`s in a `GlassMenuRadioGroup` share one value. Both keep the menu open, so several can be set in one visit; where one choice is all the menu is for, `closeOnSelect` on its items closes it. `GlassMenuGroup` with a `GlassMenuLabel` names a set of items. An item with a `shortcut` shows its keys through `GlassMenuShortcut`.',
+          '`GlassMenuCheckboxItem` açık ya da kapalı kalan bir seçenektir; bir `GlassMenuRadioGroup` içindeki `GlassMenuRadioItem` öğeleri tek bir değeri paylaşır. İkisi de menüyü açık tutar; böylece tek seferde birkaçı ayarlanabilir. Menü yalnızca tek bir seçim içinse öğelerine `closeOnSelect` ver: seçince kapanır. `GlassMenuLabel` taşıyan bir `GlassMenuGroup` bir öğe kümesine ad verir. `shortcut` verilen öğe, tuşlarını `GlassMenuShortcut` ile gösterir.',
         ),
       },
       { type: 'demo', id: 'glass-menu-options', title: t('A view menu', 'Bir görünüm menüsü') },
