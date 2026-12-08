@@ -43,7 +43,7 @@ import { fuzzyScore, matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassCard } from './glass-card'
-import { PANE_GLASS, usePaneGlass } from './glass-dialog'
+import { PANE_GLASS, useOpener, usePaneGlass } from './glass-dialog'
 import { matched } from './glass-field-list'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
@@ -571,6 +571,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
   }, [items])
 
   const optics = usePaneGlass()
+  const opener = useOpener()
   const width = /(^|\s)!?w-/.test(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
   return (
     <Dialog open={shown} onOpenChange={(next) => change(next)}>
@@ -587,6 +588,8 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
         data-glass-skip=""
         aria-label={label}
         initialFocus="[role=combobox]"
+        finalFocus={opener.finalFocus}
+        onFocus={opener.seen}
         render={
           <GlassCard
             {...PANE}
