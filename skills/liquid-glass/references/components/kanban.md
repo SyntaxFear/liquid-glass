@@ -5,6 +5,8 @@
 > Cards in columns: what is to do, what is on its way, what is done. Take a card and it comes off the board as a pane of glass that leans as it goes; the column it is over makes room for it.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
@@ -82,6 +84,8 @@ A card says which column it is in, and the order of `cards` is their order in ea
 ### Cards of your own
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -144,6 +148,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Avatar:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 `renderCard` draws what is on a card. With `onAdd` every header has a button that asks for a new one, and with `defaultColumns` (or `onColumnsChange`) a column can be taken by its header and moved. A folded column is a strip with its name and count; hold a card over it for a moment and it opens. A `limit` stops nobody: the count goes along with the card in your hand and turns orange past it.
 
 ## API reference
@@ -156,7 +166,7 @@ export default function Demo() {
 | `defaultCards` | `card[]` | — | The cards at first, when the board keeps them itself. |
 | `onCardsChange` | `(cards) => void` | — | Called with the cards after a move. Leave them as they were and the card glides back. |
 | `onMove` | `(value, to, from) => void` | — | Called with the one card that moved; `to` and `from` are `{ column, index }`, counted without it. |
-| `renderCard` | `(card) => ReactNode` | — | What is on a card, in place of its icon, name and second line. |
+| `renderCard` | `(card) => ReactNode` | — | What is on a card, in place of its icon, name and second line. It brings its own room at the edges (`p-3.5`). |
 | `onAdd` | `(column) => void` | — | Gives every column a button for a new card. |
 | `collapsed / defaultCollapsed / onCollapsedChange` | `string[] / string[] / (collapsed) => void` | — | The columns that are folded: yours to control, or only at first. |
 | `empty` | `ReactNode` | `'No cards'` | Shown in a column with no cards. |
