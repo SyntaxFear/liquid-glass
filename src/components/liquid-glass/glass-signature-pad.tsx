@@ -33,7 +33,7 @@ import { tellForm } from './controls/shared'
 import { getGlassEngine } from './engine'
 import { INPUT_GLASS, useInputShake } from './glass-input'
 import { GlassLayer } from './glass-layer'
-import { AUTOFILL, Glyph, LINE, useValue } from './glass-parts'
+import { AUTOFILL, Glyph, LINE, ownHeight, upTo, useValue } from './glass-parts'
 import { SCRIPT, createPen, inkPath, signatureToPng, type GlassSignature, type GlassSignatureStroke } from './glass-signature-ink'
 import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -389,8 +389,8 @@ export function GlassSignaturePad({
 
   // (An id of its own: the Field's goes to the text area a form reads, and its label leads there.)
   const props: Record<string, unknown> = field ? field.props({ id, ...rest }) : rest
-  const width = /(^|\s)!?(w-|max-w-full|flex-1)/.test(className) ? '' : 'w-96 max-w-full'
-  const height = /(^|\s)!?h-/.test(className) ? '' : 'h-48'
+  const width = upTo(className, 'w-96')
+  const height = ownHeight(className) ? '' : `h-48 ${/(^|\s)!?max-h-/.test(className) ? '' : 'min-h-48'}`
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
   return (
     <div
@@ -407,7 +407,7 @@ export function GlassSignaturePad({
         event.preventDefault()
         undo()
       }}
-      className={`group/glass relative shrink-0 overflow-visible outline-none select-none has-[textarea:disabled]:opacity-40 ${width} ${height} ${corners} ${INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative min-w-0 overflow-visible outline-none select-none has-[textarea:disabled]:opacity-40 ${width} ${height} ${corners} ${INPUT_GLASS.fallback.clear} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the hand, as a field is. */}
       <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} restHeight={SHADE} />

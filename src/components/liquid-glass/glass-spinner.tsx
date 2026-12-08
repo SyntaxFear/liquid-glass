@@ -23,6 +23,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 import { drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 import { GlassStyles } from './glass-layer'
+import { noWider } from './glass-parts'
 
 export type GlassSpinnerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
@@ -235,7 +236,7 @@ export function GlassSpinner({ variant = 'strokes', size = 'md', label = 'Loadin
   const drop = variant === 'drop'
   const px = drop ? sizes[size].ring : sizes[size].strokes
   return (
-    <span role={label ? 'status' : undefined} aria-hidden={label ? undefined : true} className={`inline-flex max-w-full items-center justify-center align-middle ${drop ? 'flex-col gap-3' : 'gap-2'} ${className}`} style={{ minWidth: px, minHeight: px, ...style }} {...rest}>
+    <span role={label ? 'status' : undefined} aria-hidden={label ? undefined : true} className={`inline-flex ${noWider(className)} items-center justify-center align-middle ${drop ? 'flex-col gap-3' : 'gap-2'} ${className}`} style={{ minWidth: px, minHeight: px, ...style }} {...rest}>
       <GlassStyles />
       {!waiting ? (
         <>
