@@ -36,7 +36,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 
 import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
-import { GlassLayer } from './glass-layer'
+import { GlassLayer, OFF_AS_ONE } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
 import { fitWidth, FOCUS_INSIDE, Glyph, SETTLE, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, useGlassPopup, type GlassPopup, type GlassTrip } from './glass-popup'
@@ -243,7 +243,7 @@ export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabl
             loop={loop}
             controller={controller}
             data-glass-host=""
-            className={`flex w-max shrink-0 items-center rounded-full font-medium whitespace-nowrap select-none ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK}`}
+            className={`flex w-max shrink-0 ${OFF_AS_ONE} items-center rounded-full font-medium whitespace-nowrap select-none ${MENUBAR_SIZES[size].body} ${BUTTON_FALLBACK}`}
           >
             {/* The glass layer must be the host's first child. It holds still: a menu hangs from it. */}
             <GlassLayer surface={glass} swell={false} />

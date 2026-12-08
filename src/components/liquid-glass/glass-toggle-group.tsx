@@ -30,7 +30,7 @@ import { createContext, useContext, useRef, type ComponentProps, type HTMLAttrib
 
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_ITEMS, GROUP_STACKED, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
-import { GlassLayer, GlassSwap } from './glass-layer'
+import { GlassLayer, GlassSwap, OFF_AS_ONE } from './glass-layer'
 import { EASE, type GlassTone } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 import { FLOODS, TOGGLE_TONE, useFlood } from './glass-toggle'
@@ -91,6 +91,16 @@ const JOINS = {
   stack: '[[data-pressed]:is([data-pressed]+*,[data-pressed]+[role=tooltip]+*)>&]:-top-px [[data-pressed]:is([data-pressed]+*,[data-pressed]+[role=tooltip]+*)>&]:rounded-t-none [[data-pressed]:has(+[data-pressed],+[role=tooltip]+[data-pressed])>&]:rounded-b-none',
 }
 
+/**
+ * The same for two that stand by themselves in the one body of a GlassToolbar, where each is a unit of
+ * the bar with a hairline between them that is not shown. (In bodies of their own there is none, and
+ * they stay apart.)
+ */
+const UNITS = {
+  row: '[[data-toolbar-unit]:has(>[data-toolbar-part=tool]>[data-pressed])+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed]>&]:-start-px [[data-toolbar-unit]:has(>[data-toolbar-part=tool]>[data-pressed])+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed]>&]:rounded-s-none [[data-toolbar-unit]:has(+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed])>[data-toolbar-part=tool]>[data-pressed]>&]:rounded-e-none',
+  stack: '[[data-toolbar-unit]:has(>[data-toolbar-part=tool]>[data-pressed])+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed]>&]:-top-px [[data-toolbar-unit]:has(>[data-toolbar-part=tool]>[data-pressed])+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed]>&]:rounded-t-none [[data-toolbar-unit]:has(+[role=separator]+[data-toolbar-unit]>[data-toolbar-part=tool]>[data-pressed])>[data-toolbar-part=tool]>[data-pressed]>&]:rounded-b-none',
+}
+
 export function GlassToggleGroup<V extends string = string, Multiple extends boolean = false>({
   children,
   multiple,
@@ -122,7 +132,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       orientation={orientation}
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
+      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
@@ -159,7 +169,7 @@ function Fill({ on }: { on: boolean }) {
   const { size, vertical, tone } = useContext(GroupContext)
   const fill = useRef<HTMLSpanElement>(null)
   useFlood(fill, on)
-  return <span ref={fill} aria-hidden data-off={on ? undefined : ''} data-glass-skip={on ? undefined : ''} className={`${FLOODS} inset-0 transition-[border-radius] ${EASE} ${CORNERS[size]} ${vertical ? JOINS.stack : JOINS.row} ${TOGGLE_TONE[tone].fill}`} />
+  return <span ref={fill} aria-hidden data-off={on ? undefined : ''} data-glass-skip={on ? undefined : ''} className={`${FLOODS} inset-0 transition-[border-radius] ${EASE} ${CORNERS[size]} ${vertical ? `${JOINS.stack} ${UNITS.stack}` : `${JOINS.row} ${UNITS.row}`} ${TOGGLE_TONE[tone].fill}`} />
 }
 
 export default GlassToggleGroup

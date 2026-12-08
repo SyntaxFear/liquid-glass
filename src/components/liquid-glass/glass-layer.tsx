@@ -412,6 +412,21 @@ export function offProps(child: ReactElement, disabled: boolean | undefined): Re
   return child.type === 'a' ? link : typeof child.type === 'string' ? { disabled } : { disabled, ...link }
 }
 
+/**
+ * A row in one body that is off as a whole (Button Group, Toggle Group, Toolbar, Menubar) dims as one,
+ * the glass with the words, as a disabled GlassButton does; and what is off in it does not dim twice.
+ * UI SDK marks the row itself, by its `disabled` or a fieldset's: one with only some items off has no
+ * such mark. What has opened out of it is no part of it.
+ */
+export const OFF_AS_ONE =
+  'data-disabled:opacity-40 data-disabled:[&_:is(:disabled,[data-disabled],[aria-disabled=true],[data-glass-host]:has(:is(input,textarea):disabled)):not([data-glass-popup],[data-glass-popup]_*)]:opacity-100!'
+
+/**
+ * A host that is off, and holds still under the pointer. (Not any `data-disabled`: a glass can carry it
+ * only to be given no light.)
+ */
+export const OFF_HOST = ":disabled, [aria-disabled='true'], [data-disabled]:is([data-slot^='toolbar'], [data-slot='toggle-group'])"
+
 /** A component's tempo, as React state: its own `tempo`, else the page's (setGlassTempo), kept up to date. */
 export function useGlassTempo(own?: GlassTempo): GlassTempo {
   return useSyncExternalStore(onGlassTempo, () => tempoOf(own), () => own ?? 'default')
@@ -1416,7 +1431,7 @@ export function GlassLayer({
       },
     }
 
-    const isDisabled = () => host.matches(":disabled, [aria-disabled='true']")
+    const isDisabled = () => host.matches(OFF_HOST)
     const dirty = () => {
       view.dirty = true
       engine.wake()

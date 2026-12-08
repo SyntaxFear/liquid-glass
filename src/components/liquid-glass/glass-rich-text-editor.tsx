@@ -754,7 +754,7 @@ export function GlassRichTextEditor({
             ref={tools}
             // (Stuck, the words of the page go by under it: where there is no glass its CSS frost is Table of Contents', heavy enough to read on.)
             // (Off, it dims as one, as the field does: the glass with the tools, and those not twice.)
-            className={`[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[aria-disabled=true])]:opacity-100! ${glass ? '' : 'sticky top-2 z-10 [&_[data-glass-host]]:backdrop-blur-lg'}`}
+            className={`[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[data-disabled],[aria-disabled=true])]:opacity-100! ${glass ? '' : 'sticky top-2 z-10 [&_[data-glass-host]]:backdrop-blur-lg'}`}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && !event.defaultPrevented) editor.focus()
             }}

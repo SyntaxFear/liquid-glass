@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_FALLBACK, type GlassButtonSize } from './glass-button'
 import { GlassLayer, GlassSwap, followGlass } from './glass-layer'
 import { hush, useGlassClock } from './glass-media'
-import { FOCUS_INSIDE, Glyph, noWider, PICKED, TONE } from './glass-parts'
+import { FOCUS, FOCUS_INSIDE, Glyph, noWider, PICKED, TONE } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -656,7 +656,7 @@ export function GlassVoiceInput({
           </div>
         </div>
       )}
-      {/* The button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger */}
+      {/* The button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger. (At rest it is the whole pill and has its ring outside, as every button; at the end of the open one inside.) */}
       <button
         ref={main}
         type="button"
@@ -672,7 +672,7 @@ export function GlassVoiceInput({
         onBlur={(event) => delete event.currentTarget.dataset.byHand}
         onContextMenu={(event) => mode === 'hold' && event.preventDefault()}
         onClick={onClick}
-        className={`relative -m-px grid shrink-0 cursor-pointer rtl:[--way:-1] place-items-center rounded-full disabled:cursor-not-allowed ${held ? '' : 'transition-[translate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'} ${mode === 'hold' ? 'touch-none [-webkit-touch-callout:none]' : ''} ${FOCUS_INSIDE} data-by-hand:outline-none!`}
+        className={`relative -m-px grid shrink-0 cursor-pointer rtl:[--way:-1] place-items-center rounded-full disabled:cursor-not-allowed ${held ? '' : 'transition-[translate] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'} ${mode === 'hold' ? 'touch-none [-webkit-touch-callout:none]' : ''} ${open ? FOCUS_INSIDE : FOCUS} data-by-hand:outline-none!`}
         style={{ width: tall, height: tall, translate: slid ? `calc(${-slid}px * var(--way, 1))` : undefined }}
       >
         <span aria-hidden className={`absolute inset-1 rounded-full transition-[opacity,scale,background-color] ${armed ? 'bg-[#ff383c]' : soft ? PICKED : TONE.blue.solid} ${on ? 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]' : 'scale-60 opacity-0 duration-150 motion-reduce:scale-100'}`} />
