@@ -795,6 +795,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-code-block.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'event-calendar',
+    title: 'GlassEventCalendar',
+    description: 'Plan: a day, a week, a month or a list of appointments that are moved, stretched and drawn by mouse, touch or keyboard; the held one is a pane of glass and the others make room, overlaps stand side by side, whole days lie over the hours, and a press opens the details (GlassCalendar, GlassTabs and GlassButtonGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-event-calendar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
 ]
 
 const LIVE_ITEMS = ITEMS.filter((item) => !HELD.has(item.name))
@@ -12746,6 +12753,7 @@ const [day, setDay] = useState<string | null>('2026-10-16')
           { name: 'controller', type: 'CalendarController', description: t('From `createCalendarController()`: sets the value, turns the months and moves the focus from anywhere.', '`createCalendarController()` ile: değeri her yerden değiştirir, ayları çevirir ve odağı taşır.') },
           { name: 'className', type: 'string', description: t('On the pane: its place, and its corners if you bring a `rounded-*`.', 'Camın üstünde: yeri ve bir `rounded-*` verirsen köşeleri.') },
           { name: '…', type: 'UI SDK Calendar', description: t('`allowUnavailable`, `deselectable`, `pageBy`, `weekdayFormat`, `onFocusedChange`, `onAnchorChange`, and the props of a `div`.', '`allowUnavailable`, `deselectable`, `pageBy`, `weekdayFormat`, `onFocusedChange`, `onAnchorChange` ve bir `div`\'in prop\'ları.') },
+          { name: 'header', type: 'boolean', default: 'true', description: t('The title and the arrows over the days. Without them something of yours turns the months.', 'Günlerin üstündeki başlık ve oklar. Onlar olmadan ayları senin bir öğen çevirir.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -12756,6 +12764,141 @@ const [day, setDay] = useState<string | null>('2026-10-16')
           t('The months and the years behind the title are grids too, with the same keys. Escape goes back to the days.', 'Başlığın ardındaki aylar ve yıllar da aynı tuşlarla gezilen ızgaralardır. Escape günlere döner.'),
           t('A day is read with its weekday, month and year, then what its marks say; a day that cannot be chosen is said to be so and can still be reached.', 'Bir gün; haftanın günü, ayı ve yılıyla, ardından işaretlerinin dediğiyle okunur; seçilemeyen gün böyle söylenir ve ona yine ulaşılabilir.'),
           t('With reduced motion the disc jumps and the months only fade. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa disk doğrudan geçer, aylar yalnızca solar. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'event-calendar',
+    group: 'components',
+    title: t('Event Calendar', 'Event Calendar'),
+    name: 'GlassEventCalendar',
+    description: t(
+      'Appointments over a day, a week or a month, or in a list. Take one and it comes off the page as a pane of glass, while the others make room where it would land; draw over an empty hour to make a new one.',
+      'Bir güne, bir haftaya, bir aya yayılan ya da liste hâlinde randevular. Birini tut, bir cam parçası olarak sayfadan kalkar, ötekiler de ineceği yerde ona yer açar; yenisi için boş bir saatin üstüne çiz.',
+    ),
+    verb: t('Plan', 'Planla'),
+    signature: t('The held event is glass that shows the hours under it, and it always says when it would be if you let go now.', 'Tutulan etkinlik, altındaki saatleri gösteren bir camdır ve şu an bırakırsan ne zaman olacağını hep söyler.'),
+    hero: 'glass-event-calendar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Things that have a time and a length: meetings, shifts, bookings of a room, lessons.', 'Bir saati ve süresi olan şeyler: toplantılar, vardiyalar, oda rezervasyonları, dersler.'),
+          t('Where people move and stretch them by hand, and see at once what overlaps.', 'İnsanların bunları elle taşıyıp uzattığı ve neyin çakıştığını hemen gördüğü yerler.'),
+          t('A timetable that is only read (`events` alone): nothing can be moved then, and each event still opens.', 'Yalnızca okunan bir program (tek başına `events`): o zaman hiçbir şey taşınmaz, her etkinlik yine açılır.'),
+        ],
+        avoid: [
+          t('Choosing a day or a range: use Calendar, or Date Picker in a form.', 'Bir gün ya da aralık seçmek: Calendar, bir formda Date Picker kullan.'),
+          t('Things to do that have no hour: use Kanban or Sortable List.', 'Saati olmayan işler: Kanban ya da Sortable List kullan.'),
+          t('What has happened, in order: use Timeline.', 'Olup bitenler, sırasıyla: Timeline kullan.'),
+        ],
+      },
+      { type: 'install', item: 'event-calendar' },
+      {
+        type: 'note',
+        text: t(
+          'The details that open (their place, the focus, Escape, the ARIA) come from UI SDK\'s Popover, the views from its segmented control and the arithmetic of days from its date functions, so Event Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The hours, the drag and the keys are the kit\'s own. The install command adds the packages at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Açılan ayrıntılar (yerleri, odak, Escape, ARIA) UI SDK\'nın Popover\'ından, görünümler onun segmentli kontrolünden, günlerin aritmetiği de tarih fonksiyonlarından gelir; bu yüzden Event Calendar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Saatler, sürükleme ve tuşlar kitin kendisinindir. Kurulum komutu paketleri, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEventCalendar } from '@/components/liquid-glass/glass-event-calendar'
+
+const [events, setEvents] = useState([
+  { value: 'dentist', label: 'Dentist', start: '2026-10-13T10:00', end: '2026-10-13T10:45', tone: 'red' },
+  { value: 'porto', label: 'Mei is in Porto', start: '2026-10-14', end: '2026-10-16', tone: 'green' }, // whole days
+])
+
+<GlassEventCalendar
+  events={events}
+  onEventsChange={setEvents}
+  onEventChange={(event) => save(event)}
+  onCreate={(slot) => ({ value: crypto.randomUUID(), label: 'New event', ...slot })}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          '`start` and `end` are plain strings, `"2026-10-14T09:00"`: what someone reads off their own wall. There is no time zone in them, and the calendar converts nothing. An event at nine is at nine for everybody who looks, and on the night the clocks change an hour is still an hour tall. If your server keeps moments in UTC, bring them into the visitor\'s zone before you hand them over, and back when you save. Without a time an event is on whole days, and its `end` is the last of them.',
+          '`start` ve `end` düz metindir, `"2026-10-14T09:00"`: birinin kendi duvarındaki saatten okuduğu. İçlerinde saat dilimi yoktur ve takvim hiçbir şeyi dönüştürmez. Dokuzdaki bir etkinlik bakan herkes için dokuzdadır; saatlerin değiştiği gece de bir saat yine bir saat boyundadır. Sunucun anları UTC olarak tutuyorsa, vermeden önce onları ziyaretçinin dilimine çevir, kaydederken de geri çevir. Saati olmayan bir etkinlik tam günlerdedir ve `end` o günlerin sonuncusudur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Events can be moved once somebody hears of it: with `onEventsChange` (all of them) or `onEventChange` (the one). They go by quarters of an hour (`step`), from the hours up to the whole days and down again, and their lower edge makes them longer. Give the changed events back at once and send them to your server after; a change that is not taken within a tenth of a second goes back. Where events overlap they stand side by side, and one that ends after midnight goes on in the next day.',
+          'Etkinlikler, bunu duyan biri olduğunda taşınabilir: `onEventsChange` (hepsi) ya da `onEventChange` (yalnızca o) ile. Çeyrek saat adımlarla gider (`step`), saatlerden tam günlere çıkar, oradan geri iner; alt kenarları onları uzatır. Değişen etkinlikleri hemen geri ver, sunucuna sonra gönder; saniyenin onda biri içinde kabul edilmeyen bir değişiklik geri döner. Çakışan etkinlikler yan yana durur, gece yarısından sonra biten biri de ertesi günde sürer.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'With `onCreate` an empty place makes an event: press it for an hour, draw over it for as long as you like, or hold a finger on it. Return the new event and it is added and opened. Return nothing, and the slot is yours: open a form, and add the event when it is filled in.',
+          '`onCreate` ile boş bir yer bir etkinlik yapar: bir saatlik için bas, istediğin uzunluk için üstüne çiz ya da parmağını üstünde tut. Yeni etkinliği döndürürsen eklenir ve açılır. Hiçbir şey döndürmezsen o aralık senindir: bir form aç, doldurulunca etkinliği ekle.',
+        ),
+      },
+      h('Examples', 'Örnekler'),
+      { type: 'demo', id: 'glass-event-calendar-month', title: t('A month', 'Bir ay') },
+      {
+        type: 'p',
+        text: t(
+          'In a month an event moves by days and keeps its hour. As many show as a day has room for; the rest are behind `3 more`. In a place narrower than 640 px a month is Calendar with dots over the list of the chosen day, and a week is one of its days under a row of seven.',
+          'Ayda bir etkinlik gün gün taşınır ve saatini korur. Günün yeri olduğu kadarı görünür; kalanlar `3 more` ardındadır. 640 px\'den dar bir yerde ay, seçilen günün listesi üstünde noktalı Calendar\'dır; hafta da yedi günlük bir sıranın altında onun bir günü.',
+        ),
+      },
+      { type: 'demo', id: 'glass-event-calendar-details', title: t('Your own details, and hours that end', 'Kendi ayrıntıların ve biten saatler') },
+      {
+        type: 'p',
+        text: t(
+          '`renderEvent` is what an event opens: anything, on the glass of Popover, so soft fills and no glass buttons in it. A `GlassPopoverClose` closes it. `from` and `to` are the hours that show; an event outside them makes the day longer, so none is ever out of sight. `views={[\'day\']}` leaves the choice of views out.',
+          '`renderEvent` bir etkinliğin açtığı şeydir: Popover\'ın camı üstünde herhangi bir şey; bu yüzden içinde yumuşak dolgular olur, cam buton olmaz. Bir `GlassPopoverClose` onu kapatır. `from` ve `to` görünen saatlerdir; onların dışındaki bir etkinlik günü uzatır, böylece hiçbiri gözden kaçmaz. `views={[\'day\']}` görünüm seçimini kaldırır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'events', type: 'GlassEventCalendarEvent[]', description: t('The events, in any order, when they are yours to keep. Without a handler for changes they can only be read.', 'Etkinlikler, herhangi bir sırada, onları sen tutuyorsan. Değişiklikleri duyan bir fonksiyon yoksa yalnızca okunurlar.') },
+          { name: 'defaultEvents', type: 'GlassEventCalendarEvent[]', description: t('The events at first, when the calendar keeps them itself.', 'Takvim kendi tuttuğunda baştaki etkinlikler.') },
+          { name: 'onEventsChange', type: '(events) => void', description: t('Called with all the events after one was moved, stretched or made.', 'Biri taşınınca, uzatılınca ya da yapılınca bütün etkinliklerle çağrılır.') },
+          { name: 'onEventChange', type: '(event, was) => void', description: t('Called with the one that was moved or stretched, as it is now and as it was: for your server.', 'Taşınan ya da uzatılan etkinlikle, şimdiki ve önceki hâliyle çağrılır: sunucun için.') },
+          { name: 'onCreate', type: '({ start, end }) => event | void', description: t('Lets an empty place make an event. Return it to have it added and opened.', 'Boş bir yerin etkinlik yapmasını sağlar. Eklenip açılması için etkinliği döndür.') },
+          { name: 'renderEvent', type: '(event) => ReactNode', description: t('What an event opens. By default its name, when it is, and its `description`.', 'Bir etkinliğin açtığı şey. Varsayılan olarak adı, zamanı ve `description`\'ı.') },
+          { name: 'event value', type: 'string', description: t('Its own among all the events.', 'Bütün etkinlikler arasında kendine ait değeri.') },
+          { name: 'event label', type: 'string', description: t('Its name.', 'Adı.') },
+          { name: 'event start', type: 'string', description: t('`"2026-10-14T09:00"`, or `"2026-10-14"` for whole days.', '`"2026-10-14T09:00"` ya da tam günler için `"2026-10-14"`.') },
+          { name: 'event end', type: 'string', description: t('A time, or the last of its whole days. By default an hour later, or the same day. `24:00` is midnight.', 'Bir saat ya da tam günlerinin sonuncusu. Varsayılan olarak bir saat sonrası ya da aynı gün. `24:00` gece yarısıdır.') },
+          { name: 'event tone', type: '\'neutral\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'blue\'', description: t('Its colour.', 'Rengi.') },
+          { name: 'event description', type: 'ReactNode', description: t('A second line in its details: a place, who comes.', 'Ayrıntılarında ikinci bir satır: bir yer, kimin geleceği.') },
+          { name: 'event locked', type: 'boolean', default: 'false', description: t('It opens, but it cannot be moved or stretched.', 'Açılır ama taşınamaz, uzatılamaz.') },
+          { name: 'view / defaultView / onViewChange', type: '\'day\' | \'week\' | \'month\' | \'agenda\'', default: '\'week\'', description: t('How much shows.', 'Ne kadarının göründüğü.') },
+          { name: 'views', type: 'GlassEventCalendarView[]', default: 'all', description: t('The views to choose from, in order. With one there is no choice.', 'Aralarından seçilecek görünümler, sırasıyla. Tek görünümde seçim olmaz.') },
+          { name: 'date / defaultDate / onDateChange', type: 'string', description: t('The day that shows, or one of the week or month that does, `"2026-10-14"`. By default today.', 'Görünen gün ya da görünen haftanın veya ayın bir günü, `"2026-10-14"`. Varsayılan olarak bugün.') },
+          { name: 'from / to', type: 'string', default: '\'00:00\' / \'24:00\'', description: t('The first and the last hour of a day. An event outside them makes the day longer.', 'Günün ilk ve son saati. Onların dışındaki bir etkinlik günü uzatır.') },
+          { name: 'step', type: 'number', default: '15', description: t('The minutes from one step to the next, for what is moved, stretched and drawn.', 'Taşınan, uzatılan ve çizilen için bir adımdan ötekine dakika.') },
+          { name: 'weekStartsOn', type: 'number', description: t('The first day of the week, 0 for Sunday. By default the language\'s.', 'Haftanın ilk günü, pazar için 0. Varsayılan olarak dilinki.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. By default the language\'s.', '12 ya da 24 saatlik düzen. Varsayılan olarak dilinki.') },
+          { name: 'locale', type: 'string', description: t('The language of the days and the clock. By default the page\'s.', 'Günlerin ve saatin dili. Varsayılan olarak sayfanınki.') },
+          { name: 'now', type: 'string', description: t('What time it is, `"2026-10-14T10:24"`: where the red line is, and which day is today. By default the visitor\'s own clock, minute by minute.', 'Saatin kaç olduğu, `"2026-10-14T10:24"`: kırmızı çizginin yeri ve bugünün hangisi olduğu. Varsayılan olarak ziyaretçinin kendi saati, dakika dakika.') },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: t('Nothing can be moved or made. The events still open.', 'Hiçbir şey taşınamaz ya da yapılamaz. Etkinlikler yine açılır.') },
+          { name: 'labels', type: 'Partial<GlassEventCalendarLabels>', description: t('The calendar\'s own words, in your language: `today`, `previous`, `next`, `view`, `day`, `week`, `month`, `agenda`, `allDay`, `newEvent`, `more`, `empty`, and what a screen reader hears of a move (`help`, `lifted`, `moved`, `dropped`, `cancelled`).', 'Takvimin kendi sözcükleri, senin dilinde: `today`, `previous`, `next`, `view`, `day`, `week`, `month`, `agenda`, `allDay`, `newEvent`, `more`, `empty` ve bir taşımadan ekran okuyucunun duydukları (`help`, `lifted`, `moved`, `dropped`, `cancelled`).') },
+          { name: 'className', type: 'string', description: t('On the whole: its height (`h-[38rem]` by default), its width, and how tall an hour is (`[--hour:4rem]`; 3.25rem).', 'Bütünün üstünde: yüksekliği (varsayılan `h-[38rem]`), genişliği ve bir saatin boyu (`[--hour:4rem]`; 3.25rem).') },
+          { name: '…', type: 'HTMLAttributes', description: t('The props of a `div`.', 'Bir `div`\'in prop\'ları.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, Page Up and Page Down a page back and on.', 'Günler, Tab tuşunun tek durağı olan bir ızgaradır. Yukarı ve aşağı oklar bir günün içinde, etkinliklerinden boş yarım saatlerine gider; sol ve sağ oklar başka bir günde aynı saate, oradan da öteki haftaya geçer. Home ve End haftanın uçlarına, Page Up ve Page Down bir sayfa geri ve ileri gider.'),
+          t('Enter opens an event, or makes one in an empty place. Space lifts an event: then the arrow keys move it, with Shift its end, Space lets it go and Escape puts it back. Everything a hand can do has a key.', 'Enter bir etkinliği açar ya da boş bir yerde yenisini yapar. Boşluk bir etkinliği kaldırır: sonra ok tuşları onu, Shift ile sonunu taşır; Boşluk bırakır, Escape geri koyar. Elin yapabildiği her şeyin bir tuşu vardır.'),
+          t('An event is read with its name, its day and its time, and every step of a move is read out. Its colour is never the only sign.', 'Bir etkinlik adı, günü ve saatiyle okunur; taşımanın her adımı da söylenir. Rengi hiçbir zaman tek işaret değildir.'),
+          t('A finger lifts an event after it has rested on it for a fifth of a second; one that moves sooner scrolls.', 'Parmak, bir etkinliğin üstünde saniyenin beşte biri kadar durunca onu kaldırır; daha önce hareket ederse kaydırır.'),
+          t('With reduced motion nothing travels: what is let go is in its place, and the weeks only fade. Without WebGL2 the held event is a plain frosted one.', 'Hareketi azalt açıksa hiçbir şey yolculuk etmez: bırakılan yerindedir, haftalar yalnızca solar. WebGL2 yoksa tutulan etkinlik düz, buzlu bir parçadır.'),
         ],
       },
     ],
@@ -13427,6 +13570,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.26.0',
+    date: '2026-12-24',
+    title: t('Event Calendar.', 'Event Calendar.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'event-calendar',
+        text: t(
+          'Event Calendar shows appointments over a day, a week or a month, or as a list. A held event is a pane of glass that goes by quarters of an hour while the others make room, and an empty hour makes a new one.',
+          'Event Calendar randevuları bir günde, haftada ya da ayda veya liste hâlinde gösterir. Tutulan bir etkinlik, ötekiler yer açarken çeyrek saat adımlarla giden bir cam parçasıdır; boş bir saat de yenisini yapar.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.25.0',
     date: '2026-12-24',
