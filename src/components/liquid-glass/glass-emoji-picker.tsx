@@ -57,7 +57,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { glide } from './glass-listbox'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useGoes, useValue } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useOpenAlong, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -735,7 +735,7 @@ const BUTTON = { sm: 'size-8 text-[16px] [&_svg]:size-4', md: 'size-10 text-[20p
 /** The button, and the pane that swells out of it; out of a button of yours (`asChild`) it comes as a tooltip does. */
 export function GlassEmojiPicker({ children, asChild = false, size = 'md', closeOnSelect = true, open: given, defaultOpen = false, onOpenChange, side = 'bottom', finalFocus, disabled, surface, tempo, 'aria-label': label, className = '', onEmojiSelect, ...board }: GlassEmojiPickerProps) {
   const [shown, setOpen] = useValue(given, defaultOpen, onOpenChange)
-  const open = shown && !useGoes()
+  const open = useOpenAlong(shown, () => setOpen(false))
   const popup = useGlassPopup({ surface, tempo })
   const name = label ?? board.labels?.open ?? LABELS.open
   const content = {

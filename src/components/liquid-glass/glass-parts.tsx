@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -407,27 +407,98 @@ const Goes = createContext(false)
 /**
  * Around what something holds that can close, and says that it does. What is held is kept as it was (above), so a
  * dialog in it that you shut in the same moment is still told `open`: it, and all else that opens from in here,
- * however deep, goes by this instead (`useGoes`), or it would stand there whole until it is gone in one frame.
+ * however deep, goes by this instead, or it would stand there whole until it is gone in one frame.
  */
 export function Going({ open, children }: { open: boolean; children: ReactNode }) {
   const around = useContext(Goes)
   return <Goes.Provider value={around || !open}>{children}</Goes.Provider>
 }
 /** Whether what this stands in is closing. Whatever opens over the page is closed then, whatever its own `open` says. */
-export const useGoes = () => useContext(Goes)
+const useGoes = () => useContext(Goes)
 /**
- * The same for the options of a part of UI SDK that opens: one with an `open` of yours is told that it is shut, one that
- * keeps it itself is shut by its controller (yours, or one that `make` makes).
+ * That, for what keeps its `open` with `useValue`: whether it is open now. As it goes along it is shut for good (`close`
+ * is told, once), or it would stand there by itself the next time that what it is in is opened.
+ */
+export function useOpenAlong(open: boolean, close?: () => void) {
+  const goes = useGoes()
+  const latest = useRef(close)
+  latest.current = close
+  useLayoutEffect(() => {
+    if (goes && open) latest.current?.()
+  }, [goes, open])
+  return open && !goes
+}
+/**
+ * The same for the options of a part of UI SDK that opens: one with an `open` of yours is shown shut and you are told
+ * (`onOpenChange`, as UI SDK would, which has nothing left to say by then), one that keeps it itself is shut by its
+ * controller (yours, or one that `make` makes).
  */
 export function useGoesAlong<C extends object, T extends { open?: boolean; controller?: C }>(options: T, make: () => C) {
   const goes = useGoes()
   const [own] = useState(make)
   const controller = options.controller ?? own
   const yours = options.open !== undefined
+  const { onOpenChange } = options as { onOpenChange?: (open: boolean, details: object) => void }
+  const open = useOpenAlong(!!options.open, () => onOpenChange?.(false, { reason: 'imperative', source: 'programmatic', canceled: false, cancel: () => {} }))
   useLayoutEffect(() => {
     if (goes && !yours) (controller as { close?: () => unknown }).close?.()
   }, [goes, yours, controller])
-  return { ...options, controller, ...(goes && yours ? { open: false } : null) }
+  return { ...options, controller, ...(yours ? { open } : null) }
+}
+
+// ── What opens out of a pane ────────────────────────────────────────────────
+
+type Hold = {
+  /** On what the pane holds (`onFocusCapture`): React brings the focus in whatever opened out of it through here, wherever that stands in the page. */
+  onFocusCapture: (event: FocusEvent) => void
+  /** For what opened out of it and is no part of UI SDK (GlassFloatingWindow): a press in it is none outside the pane. */
+  own: (el: Element) => () => void
+}
+const Holds = createContext<Hold | null>(null)
+/** Around the pane and its trigger, with what `useHoldsFocus` gives. */
+export const Holding = Holds.Provider
+export const useHold = () => useContext(Holds)
+
+/**
+ * For a pane that shuts when the focus leaves it (a popover, a hover card) and holds what you like: a sheet that a button
+ * of yours opens in it stands in the page's `body`, where UI SDK cannot tell whose it is. It would shut the pane, and
+ * the sheet in it goes along before it is seen. React knows whose it is: while the focus is in there, it has not left.
+ */
+export function useHoldsFocus<V, D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: V, details: D) => void) {
+  const around = useHold()
+  /** Where the focus is, while it is in something that opened out of the pane; and the event that said so. */
+  const away = useRef<{ el: Element; event: Event } | null>(null)
+  const [owned] = useState(() => new Set<Element>())
+  const hold = useMemo<Hold>(
+    () => ({
+      onFocusCapture: ({ target, currentTarget, nativeEvent }) => {
+        away.current = target.closest('[popover]') === currentTarget.closest('[popover]') ? null : { el: target, event: nativeEvent }
+      },
+      own: (el) => {
+        owned.add(el)
+        const release = around?.own(el)
+        return () => {
+          owned.delete(el)
+          release?.()
+        }
+      },
+    }),
+    [owned, around],
+  )
+  const change = (open: V, details: D) => {
+    const { reason, event } = details
+    const there = away.current
+    const held =
+      reason === 'focus-out'
+        ? !!there && event === there.event
+        : reason === 'outside-press'
+          ? [...owned].some((el) => el.contains(event?.target as Node | null))
+          : // (The pointer goes from a hover card to the sheet that it opened, or the visitor to another window and back.)
+            (reason === 'trigger-hover' || reason === 'window-blur') && !!there && there.el === document.activeElement
+    if (!open && held) details.cancel()
+    else onOpenChange?.(open, details)
+  }
+  return [change, hold] as const
 }
 
 // ── Double clicks ───────────────────────────────────────────────────────────
