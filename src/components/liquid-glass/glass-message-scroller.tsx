@@ -88,10 +88,14 @@ type Tell = { onNew: (count: number) => void; onAway: (away: boolean) => void; o
 /** Everything that is done to the page itself: it listens to the box and to what comes into it, and React is told only what it has to show. */
 function createKeeper(list: HTMLElement, control: ReturnType<typeof createScrollAreaController>, tell: Tell) {
   const box = list.closest<HTMLElement>('[data-slot=scroll-area-viewport]')!
+  /** The box and its bar. */
+  const area = box.parentElement!
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const all = (what: string) => [...list.querySelectorAll<HTMLElement>(what)]
   const top = () => box.getBoundingClientRect().top + box.clientTop
   const gap = () => box.scrollHeight - box.clientHeight - box.scrollTop
+  /** Hidden (another tab is shown), it has no size: that is neither the start nor the end, and what was noted holds until it is seen again. */
+  const isUnseen = () => !box.clientHeight
   const isBusy = (one: HTMLElement) => one.ariaBusy === 'true'
   const isMine = (one: HTMLElement) => one.dataset.glassMessage === 'me'
 
@@ -184,6 +188,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
    * the end too, for what changes above.
    */
   const hold = () => {
+    if (isUnseen()) return
     const at = box.scrollTop
     // (Shorter, the browser has moved the box to its new end.)
     const isCutShort = at < was && gap() < 1
@@ -230,16 +235,22 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   let count = 0
   let away = false
   let easing = false
+  let unseen = false
   let pressed = false
   let fingers = false
   const counted = new WeakSet<Element>()
   /** Whether it keeps up with the end, or is on its way there. */
   const isWithEnd = () => control.isSticking() || easing
   const look = () => {
+    if (isUnseen()) return void (unseen = true)
+    // (What stands in it could not be told while nothing had a size.)
+    if (unseen) read()
     // (First of all, whoever asks: a scroll is heard before the new size is told, and what was pushed away would be noted where it is now.)
     // (At the end UI SDK keeps the end, at once, for what only has another size.)
     if (control.isSticking() && !easing && !pressed && !fingers) note()
     else hold()
+    // (What folds takes the box up with it. UI SDK takes that for somebody who scrolls, and lets go of the end; a real hand has ended `easing` first.)
+    if (easing && !control.isSticking()) control.scrollToEnd()
     const far = gap()
     if (far < 2) easing = false
     if ((isWithEnd() || far < 2) && count) tell.onNew((count = 0))
@@ -277,6 +288,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   }
   /** Reads again what is there. Whatever has nothing known after it has just been said. */
   const read = (first = false) => {
+    unseen = isUnseen()
     const items = all(ITEMS)
     messages = items.filter((one) => one.matches(MESSAGE))
     days = items.filter((one) => one.matches(DAY))
@@ -364,7 +376,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
 
   const stops = new AbortController()
   const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, name: K, hear: (event: HTMLElementEventMap[K]) => void, passive = true) =>
-    el.addEventListener(name, hear as EventListener, { signal: stops.signal, passive, capture: el === window })
+    el.addEventListener(name, hear as EventListener, { signal: stops.signal, passive, capture: el === window || el === area })
   // (Once more when it has come to rest: UI SDK says only a frame later that the end was let go. At rest is a frame without a scroll: on a slow machine they are far apart.)
   // (raf-ok: it only waits, and moves no glass.)
   let rest = 0
@@ -375,6 +387,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     cancelAnimationFrame(frame)
     rest = window.setTimeout(() => {
       frame = requestAnimationFrame(() => {
+        if (easing && !isUnseen() && !control.isSticking()) control.scrollToEnd()
         moving = easing = false
         going = undefined
         look()
@@ -398,12 +411,18 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     pressed = true
     stopped()
   })
+  // (The bar stands beside the box, and UI SDK keeps its presses to itself: they are heard on their way down.)
+  on(area, 'pointerdown', (event) => {
+    if (box.contains(event.target as Node)) return
+    pressed = true
+    stopped()
+  })
   for (const name of ['pointerup', 'pointercancel'] as const) on(window, name, () => void (pressed = false))
   const stopped = () => {
     easing = false
     going = undefined
   }
-  on(box, 'wheel', () => {
+  on(area, 'wheel', () => {
     stopped()
     move()
   })
