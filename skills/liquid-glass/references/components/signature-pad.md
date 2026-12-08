@@ -5,6 +5,8 @@
 > A name written by hand, on a sheet of frosted glass with a line to sign on. The ink is thick where the hand is slow and thin where it is quick.
 
 ```tsx
+'use client'
+
 import { GlassSignaturePad } from '@/components/liquid-glass/glass-signature-pad'
 
 const COLS = 13
@@ -76,6 +78,8 @@ Sign with a finger, a pen or a mouse. The width of the line follows the speed of
 ### In a form
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -115,11 +119,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Button and Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
+```
+
 In a Field it has a label and errors, as every field has, and the form gets it under the Field's name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.
 
 ### Kept, and shown again
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -149,6 +161,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.
