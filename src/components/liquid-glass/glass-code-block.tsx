@@ -193,6 +193,7 @@ export function GlassCodeBlock({
   moreLabel = (lines) => `Show all ${lines} lines`,
   lessLabel = 'Show less',
   className = '',
+  style,
   ...rest
 }: GlassCodeBlockProps) {
   const id = useId()
@@ -263,7 +264,7 @@ export function GlassCodeBlock({
     <div
       ref={root}
       className={`not-prose flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${panel ? `${INK} ${has('rounded') ? PANEL.replace('rounded-[20px] ', '') : PANEL}` : ''} ${className}`}
-      style={place}
+      style={{ ...place, ...style }}
       {...rest}
     >
       {head && (

@@ -13775,7 +13775,7 @@ const [day, setDay] = useState<string | null>('2026-10-16')
       'Bir güne, bir haftaya, bir aya yayılan ya da liste hâlinde randevular. Birini tut, bir cam parçası olarak sayfadan kalkar, ötekiler de ineceği yerde ona yer açar; yenisi için boş bir saatin üstüne çiz.',
     ),
     verb: t('Plan', 'Planla'),
-    signature: t('The held event is glass that shows the hours under it, and it always says when it would be if you let go now.', 'Tutulan etkinlik, altındaki saatleri gösteren bir camdır ve şu an bırakırsan ne zaman olacağını hep söyler.'),
+    signature: t('The held event is glass that shows the hours under it, and where it has room it says when it would be if you let go now.', 'Tutulan etkinlik, altındaki saatleri gösteren bir camdır ve yeri varsa şu an bırakırsan ne zaman olacağını söyler.'),
     hero: 'glass-event-calendar-basic',
     blocks: [
       {

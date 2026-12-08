@@ -71,7 +71,7 @@ export type GlassEventCalendarEvent = {
   end?: string
   /** Its colour. Default `blue`. */
   tone?: GlassTone
-  /** A second line, in its details and in the agenda: a place, who comes. */
+  /** A second line in its details: a place, who comes. */
   description?: ReactNode
   /** It opens, but it cannot be moved or stretched. */
   locked?: boolean
@@ -270,6 +270,12 @@ const timesIn = (clock: Words['clock'], from: number, to?: number) => [clock.tim
 /** What does not fit on the line goes to one that is out of sight, whole. (The first too: something without a width stands before it.) */
 const ONE_LINE = "flex h-4 flex-wrap content-start gap-x-1 overflow-hidden whitespace-nowrap before:-me-1 before:h-4 before:w-0 before:content-['']"
 
+/** A name on several lines. No word is broken: one that is longer than its line is cut there with an ellipsis. (Safari sets none on a clamped text: there it is as high as its lines, and only cut below them.) */
+const LINES =
+  'line-clamp-(--lines) text-ellipsis supports-[font:-apple-system-body]:block supports-[font:-apple-system-body]:max-h-[calc(var(--lines)*1lh)]'
+/** Side by side in a week there is no room for a word: one line of it. And where an ellipsis would take all there is (three and more), the first letters stand instead. */
+const CUT = '@max-[36px]/words:[--lines:1]! @max-[36px]/words:whitespace-nowrap @max-[20px]/words:text-clip'
+
 /** What is on an event: the bar and the words, on a wash of its tone. `lines` is what its name may take; without them all is on one line. `full`: both its times, on two lines where one is too short. (A finger is on the button, not on words that may change under it: a touch goes with its element.) */
 function Face({ event, time = [], lines = 0, snug = false, full = false, plain = false, cut = '' }: { event: GlassEventCalendarEvent; time?: string[]; lines?: number; snug?: boolean; full?: boolean; plain?: boolean; cut?: string }) {
   const tone = TONE[event.tone ?? 'blue']
@@ -277,8 +283,9 @@ function Face({ event, time = [], lines = 0, snug = false, full = false, plain =
     <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? INK : `${tone.wash} ${tone.text}`}`}>
       {/* (Cut off at the side it came in from, it has no beginning here.) */}
       <span className={`w-[3px] shrink-0 rounded-full ${tone.solid} ${cut.includes('rounded-s') ? 'invisible' : ''}`} />
-      <span className={`min-w-0 flex-1 overflow-hidden ${lines ? '' : `${ONE_LINE} self-center`}`}>
-        <span className={lines ? 'line-clamp-(--lines) wrap-break-word hyphens-auto' : 'max-w-full truncate'} style={{ '--lines': lines } as CSSProperties}>
+      {/* (`dir`: a name in the other script than the page's is cut at its end, too, and not at its beginning.) */}
+      <span className={`@container/words min-w-0 flex-1 overflow-hidden ${lines ? '' : `${ONE_LINE} self-center`}`}>
+        <span dir="auto" className={`w-fit max-w-full ${lines > 1 ? LINES : 'block truncate'} ${CUT}`} style={{ '--lines': lines } as CSSProperties}>
           {event.label}
         </span>
         {time.length > 0 && (
@@ -377,8 +384,10 @@ type Hand = {
   at: Box
   off: Record<(typeof SIDES)[number], Spring>
   lift: Spring
-  /** What scrolls around it. */
-  boxes: HTMLElement[]
+  /** Where the pointer took it. */
+  from: Point
+  /** What scrolls around it, and how deep in its upper and its lower edge the pointer has been all along (px): from there on they pull. */
+  boxes: { box: HTMLElement; deep: [number, number] }[]
   carry: number
   /** Until when what is under the glass moves, and when that was last pictured. */
   busy: number
@@ -466,15 +475,23 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     say('moved', it.event.label, span)
   }
 
-  /** Scrolls what the pointer is at the upper or lower edge of: the innermost box that still can. */
+  /** Scrolls what the pointer is at the upper or lower edge of: the innermost box that still can. An event that lies there can be taken and carried sideways, and nothing runs away under it. What is around the calendar only brings the rest of it into sight. */
   const scroll = (h: Hand, dt: number) => {
-    if (isLong(h.span) && !latest.current.month) return false
-    const top = latest.current.root.current?.querySelector('[data-event-top]')?.getBoundingClientRect().bottom ?? 0
-    for (const box of h.boxes) {
+    const root = latest.current.root.current
+    if (!root || (isLong(h.span) && !latest.current.month)) return false
+    const top = root.querySelector('[data-event-top]')?.getBoundingClientRect().bottom ?? 0
+    const whole = root.getBoundingClientRect()
+    const y = h.pointer.y
+    for (const { box, deep } of h.boxes) {
+      const own = root.contains(box)
       const page = box === document.scrollingElement
       const r = box.getBoundingClientRect()
-      const way = pull(h.pointer.y, page ? 0 : Math.max(0, r.top, top), page ? innerHeight : Math.min(innerHeight, r.bottom))
-      if (!way || box.scrollHeight <= box.clientHeight) continue
+      const [from, to] = page ? [0, innerHeight] : [Math.max(0, r.top, own ? top : 0), Math.min(innerHeight, r.bottom)]
+      if (to <= from) continue
+      deep[0] = Math.min(deep[0], Math.max(0, from + SCROLL.edge - Math.max(y, h.from.y)))
+      deep[1] = Math.min(deep[1], Math.max(0, Math.min(y, h.from.y) - to + SCROLL.edge))
+      const way = pull(y, from - deep[0], to + deep[1])
+      if (!way || box.scrollHeight <= box.clientHeight || (!own && (way < 0 ? whole.top >= from : whole.bottom <= to))) continue
       h.carry += way * SCROLL.speed * dt
       const by = Math.trunc(h.carry)
       const was = box.scrollTop
@@ -592,7 +609,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     onLift()
     const spring = (): Spring => ({ x: 0, v: 0 })
     const at = from ? boxOf(from) : { x: 0, y: 0, w: 0, h: 0 }
-    const h: Hand = { what, by, led: by === 'keys', span, part, press, pointer, grab: { x: pointer.x - at.x, y: pointer.y - at.y }, went: false, at, off: { x: spring(), y: spring(), w: spring(), h: spring() }, lift: spring(), boxes: [], carry: 0, busy: 0, pictured: 0, waits: 0 }
+    const h: Hand = { what, by, led: by === 'keys', span, part, press, pointer, grab: { x: pointer.x - at.x, y: pointer.y - at.y }, went: false, at, off: { x: spring(), y: spring(), w: spring(), h: spring() }, lift: spring(), from: pointer, boxes: [], carry: 0, busy: 0, pictured: 0, waits: 0 }
     hand.current = h
     // The glass and the room are there at once, or the event would be gone for a moment.
     flushSync(() => setHeld({ event, was: span, span, fresh: !from, led: h.led, phase: 'held' }))
@@ -604,7 +621,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     const el = pane.current
     if (el) raise(el, h.at)
     if (by === 'keys') el?.focus({ preventScroll: true })
-    h.boxes = scrollersOf(root.current?.querySelector<HTMLElement>('[data-event-scroll]') ?? (root.current as HTMLElement))
+    h.boxes = scrollersOf(root.current?.querySelector<HTMLElement>('[data-event-scroll]') ?? (root.current as HTMLElement)).map((box) => ({ box, deep: [Infinity, Infinity] }))
     write(h, false)
     say('lifted', event.label, span)
     run()
@@ -863,9 +880,11 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     can: !!onCreate,
     month,
     change: (event, span) => {
-      const next = { ...event, ...timesOf(span) }
+      // (As it is by now: something else about it may have changed while it was held.)
+      const was = events.find((one) => one.value === event.value) ?? event
+      const next = { ...was, ...timesOf(span) }
       setEvents(events.map((one) => (one.value === event.value ? next : one)))
-      onEventChange?.(next, event)
+      onEventChange?.(next, was)
     },
     create: (span) => create(span),
     fresh: (span) => ({ value: '', label: labels.newEvent, ...timesOf(span) }) as T,
@@ -1056,7 +1075,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     onBlur: () => void setTimeout(() => (within.current = !!root.current?.contains(document.activeElement))),
   }
 
-  // How tall the glass is, in minutes. (Carried up to the whole days it keeps the size it was taken at.)
+  // How tall the glass is, in minutes. (Carried up to the whole days it keeps the size it was taken at.) From 68 on there is room for three lines: the name and, one under the other, both times.
   const tall = !held || month || isLong(held.was) ? 0 : held.span.whole ? held.was.to - held.was.from : held.span.to - held.span.from
 
   // ── The details ──
@@ -1107,7 +1126,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
               </GlassCard>
             </div>
             <span className="relative block size-full rounded-[inherit]">
-              <Face event={held.event} lines={tall < 45 ? 0 : 1} snug={tall < 50} full={tall >= 60} time={held.span.whole ? undefined : timesIn(clock, held.span.from, held.span.to)} />
+              <Face event={held.event} lines={tall < 45 ? 0 : 1} snug={tall < 50} full={tall >= 68} time={held.span.whole ? undefined : timesIn(clock, held.span.from, held.span.to)} />
             </span>
           </div>
         )}
@@ -1149,12 +1168,13 @@ const turned = (date: string, view: GlassEventCalendarView, way: number) => (vie
 
 /**
  * Events that lie elsewhere than they did slide there from where they are seen. (Not on a new page: what
- * `page` says is what they are compared on.)
+ * `on` says is what they are compared on, and in a place that is wider or narrower now they all do.)
  */
-function useMakingRoom(root: RefObject<HTMLElement | null>, page: string) {
+function useMakingRoom(root: RefObject<HTMLElement | null>, on: string) {
   const was = useRef<{ page: string; spots: Map<string, Point> }>({ page: '', spots: new Map() })
   const moves = useRef(new WeakMap<Element, Animation>())
   useLayoutEffect(() => {
+    const page = `${on} ${root.current?.offsetWidth}`
     const spots = new Map<string, Point>()
     const slides = was.current.page === page && !still()
     for (const el of all(root.current, '[data-event-value]')) {

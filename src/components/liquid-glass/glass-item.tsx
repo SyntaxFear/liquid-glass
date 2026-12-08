@@ -162,7 +162,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
     const page = new AbortController()
     const { signal } = page
     let x = 0
-    let drag: { id: number; x: number; y: number; at: number; moves: boolean; seen: { time: number; x: number }[] } | null = null
+    let drag: { id: number; x: number; y: number; at: number; /** It began on a button. */ button: boolean; moves: boolean; seen: { time: number; x: number }[] } | null = null
     /** The click that ends a swipe, or closes the row, is no press on it. */
     let spent = false
     /** On its way out: what is still to be run. */
@@ -208,7 +208,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
           timer = window.setTimeout(() => {
             item?.removeAttribute('data-folded')
             rest(0)
-          }, 60)
+          }, 100)
         }, SETTLE)
       }
       if (still()) return fold()
@@ -237,10 +237,10 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
     }
     const up = (event: PointerEvent) => {
       if (!drag || event.pointerId !== drag.id) return
-      const { moves, at, seen } = drag
+      const { moves, at, seen, button } = drag
       drag = null
       if (event.type === 'pointercancel') return moves ? rest(at ? most() : 0) : undefined
-      if (!moves) return at ? rest(0) : undefined
+      if (!moves) return at && !button ? rest(0) : undefined
       if (under.hasAttribute('data-ready')) return run.current(0)
       const [first, last] = [seen[0], seen[seen.length - 1]]
       const speed = last && last.time > first.time && event.timeStamp - last.time < 80 ? (last.x - first.x) / (last.time - first.time) : 0
@@ -248,20 +248,22 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       rest(x + speed * 120 > most() / 2 ? most() : 0)
     }
 
-    el.addEventListener(
+    // (On the buttons too: open, they are most of the row.)
+    box.addEventListener(
       'pointerdown',
       (event) => {
         spent = false
         if (event.pointerType !== 'touch' || !event.isPrimary || leaving) return
         const at = Math.abs(parseFloat(getComputedStyle(el).translate)) || 0
-        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, moves: false, seen: [] }
-        spent = at > 0
+        const button = under.contains(event.target as Node)
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [] }
+        spent = at > 0 && !button
       },
       { signal, passive: true },
     )
-    el.addEventListener('pointermove', move, { signal, passive: true })
-    for (const end of ['pointerup', 'pointercancel'] as const) el.addEventListener(end, up, { signal, passive: true })
-    el.addEventListener(
+    box.addEventListener('pointermove', move, { signal, passive: true })
+    for (const end of ['pointerup', 'pointercancel'] as const) box.addEventListener(end, up, { signal, passive: true })
+    box.addEventListener(
       'click',
       (event) => {
         if (!spent || !event.detail) return
@@ -445,7 +447,7 @@ export function GlassItem({
   return (
     <Root {...own} className={`${FOLD} ${ends}`}>
       <div ref={inside} className="relative min-h-0 overflow-clip rounded-[inherit]">
-        <div ref={tray} inert={!open} className="group/tray absolute inset-y-0 end-0 flex w-0 flex-row-reverse gap-1.5 overflow-clip py-1.5 ps-1.5 pe-1.5 contain-strict">
+        <div ref={tray} inert={!open} className="group/tray absolute inset-y-0 end-0 flex w-0 touch-pan-y touch-pinch-zoom flex-row-reverse gap-1.5 overflow-clip py-1.5 ps-1.5 pe-1.5 contain-strict">
           {swipeActions.map((action, i) => {
             const tone = TONE[action.tone ?? 'neutral']
             return (
