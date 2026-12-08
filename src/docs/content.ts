@@ -12933,6 +12933,14 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           '`onReachStart`, en eskiler yaklaşınca çalışır. Bir promise döndür, sonuçlanana dek bir çark döner; aynıları için iki kez sorulmaz. Daha eskisi kalmayınca prop\'u verme. Üstüne ne yüklenirse yüklensin, görünen ilk mesaj pikseli pikseline yerinde kalır; kaydırmayı kendisi sabitlemeyen eski Safari\'de de.',
         ),
       },
+      {
+        type: 'list',
+        items: [
+          t('Give each message one `key` for good. A message of yours whose key changes when the server answers is a new one to it: it lands again, and takes you to the end.', 'Her mesaja hep aynı `key`\'i ver. Sunucu cevap verince `key`\'i değişen mesajın onun için yenidir: bir daha belirir ve seni sona götürür.'),
+          t('Where one box shows several conversations, give the scroller the conversation\'s own key (`key={chat.id}`), so that each opens at its end.', 'Bir kutu birden çok konuşma gösteriyorsa, kaydırıcıya konuşmanın kendi `key`\'ini ver (`key={chat.id}`); her biri sonundan açılsın.'),
+          t('To go to a message from your own code (a search result, a quote), call `scrollIntoView({ block: \'center\' })` on its element, without `behavior: \'smooth\'`: a smooth way ends early if something above it changes its height meanwhile.', 'Kendi kodundan bir mesaja gitmek için (bir arama sonucu, bir alıntı) öğesinde `scrollIntoView({ block: \'center\' })` çağır, `behavior: \'smooth\'` olmadan: o sırada yukarıda bir şeyin yüksekliği değişirse yumuşak kaydırma yarıda kalır.'),
+        ],
+      },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-message-scroller-answer', title: t('An answer that grows', 'Büyüyen bir cevap') },
       {
