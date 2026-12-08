@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
 
 /** A flat picture where you would have a photo. */

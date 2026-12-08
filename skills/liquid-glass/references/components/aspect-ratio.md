@@ -63,6 +63,8 @@ The frame is as wide as its place and `ratio` gives the height. Its one child fi
 ### While it loads
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassAspectRatio, GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'

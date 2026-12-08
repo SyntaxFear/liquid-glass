@@ -5,6 +5,8 @@
 > The people of one thing in a row, each a little under the one before. Point at one and the row spreads apart around it, with its name over it.
 
 ```tsx
+'use client'
+
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
 
@@ -79,6 +81,8 @@ The one you point at stays where it is and rises by 2 px, and the others make ro
 ### A number to press, another shape, on a colour
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'

@@ -5,6 +5,8 @@
 > A voice note or a song: a button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
@@ -92,6 +94,8 @@ Press anywhere on the bars or drag along them. The sound plays on under the hand
 ### Songs, one after another
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
