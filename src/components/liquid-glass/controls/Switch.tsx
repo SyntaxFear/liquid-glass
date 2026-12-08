@@ -164,6 +164,8 @@ export function Switch({
     const next = !d.moved ? !on : Math.abs(speed) >= FLICK.speed ? speed > 0 : (s.dragPos ?? 0) > 0.5
     s.dragPos = null
     pointerToggled.current = true
+    // (After a finger that slid no click comes: it would be the next press, on the label or by a key, that is taken for it.)
+    setTimeout(() => (pointerToggled.current = false), 300)
     setOn(next)
     if (next !== on) tellForm(e.currentTarget.parentElement?.querySelector('[data-slot="switch-input"]') ?? e.currentTarget, 'input', 'change')
   }
