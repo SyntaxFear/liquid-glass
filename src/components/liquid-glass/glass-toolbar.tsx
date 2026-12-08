@@ -203,7 +203,7 @@ type Bar = {
   tempo?: GlassTempo
   /** The menu that holds it is off, with its group or the whole bar. */
   off: boolean
-  /** What the tools keep themselves (`defaultValue`), by name: a tool that folds is another element, and goes on from there. */
+  /** What the tools keep themselves (`defaultValue`), by unit and name: a tool that folds is another element, and goes on from there. */
   kept: Map<string, unknown>
 }
 const BarContext = createContext<Bar | null>(null)
@@ -212,14 +212,17 @@ const useBar = () => {
   if (!bar) throw new Error('GlassToolbar’s parts stand in a <GlassToolbar>.')
   return bar
 }
+/** Which of the bar's units a tool is in: two of them may have a tool of the same name. */
+const InUnit = createContext('')
 /** Whether a group is around. A tool that stands in the bar by itself is a group of one. */
 const InGroup = createContext(false)
 /** The value of the toggle group around, and how a toggle changes it. */
 const Choice = createContext<{ on: (value: string) => boolean; press: (value: string) => void; radio: boolean } | null>(null)
 
 /** A value that is yours or the tool's own, which stays what it is as the tool folds and comes back. */
-function useKept<T>(name: string, value: T | undefined, initial: T, onChange?: (value: T) => void) {
+function useKept<T>(tool: string, value: T | undefined, initial: T, onChange?: (value: T) => void) {
   const { kept } = useBar()
+  const name = `${useContext(InUnit)} ${tool}`
   return useValue<T>(value, kept.has(name) ? (kept.get(name) as T) : initial, (next) => {
     kept.set(name, next)
     onChange?.(next)
@@ -319,6 +322,7 @@ export function GlassToolbar({
   slack,
   className = '',
   'aria-label': label = 'Tools',
+  'aria-labelledby': labelledBy,
   ...rest
 }: GlassToolbarProps) {
   const room = useRef<HTMLDivElement>(null)
@@ -326,11 +330,10 @@ export function GlassToolbar({
   const vertical = orientation === 'vertical'
   const glass = variant === 'glass'
   const s = SIZES[size]
-  const units = Children.toArray(children).map((child, i) => ({
-    child,
-    key: String(isValidElement(child) ? child.key : i),
-    priority: isValidElement<Unit>(child) ? (child.props.priority ?? 0) : Infinity,
-  }))
+  const units = Children.toArray(children).map((child, i) => {
+    const key = String(isValidElement(child) ? child.key : i)
+    return { child: <InUnit.Provider value={key}>{child}</InUnit.Provider>, key, priority: isValidElement<Unit>(child) ? (child.props.priority ?? 0) : Infinity }
+  })
   const fit = useFold(room, row, units, {
     vertical,
     frame: glass ? 2 * s.pad : 0,
@@ -393,6 +396,7 @@ export function GlassToolbar({
                 <Toolbar
                   ref={row}
                   aria-label={label}
+                  aria-labelledby={labelledBy}
                   orientation={orientation}
                   disabled={disabled}
                   loop={loop}

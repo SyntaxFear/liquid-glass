@@ -36,6 +36,7 @@
 // and @ui-sdk/react. Without WebGL2 the glass is a plain frosted panel.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isComposing } from '@ui-sdk/core'
 import { Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel, createTreeController, type TreeAnnouncement, type TreeController, type TreeItemState, type TreeProps } from '@ui-sdk/react/tree'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
@@ -233,7 +234,9 @@ function NameField({ label, folder, name, onDone }: { label: string; folder: boo
       spellCheck={false}
       onKeyDown={(event) => {
         own(event)
-        if (event.key === 'Enter' && !event.nativeEvent.isComposing) done(event.currentTarget.value, true)
+        // (The Enter or the Escape that ends a word being composed is the keyboard's own.)
+        if (isComposing(event)) return
+        if (event.key === 'Enter') done(event.currentTarget.value, true)
         else if (event.key === 'Escape') {
           event.preventDefault()
           done(null, true)
