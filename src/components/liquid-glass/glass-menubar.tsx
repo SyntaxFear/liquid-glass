@@ -38,7 +38,7 @@ import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engi
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassLayer, OFF_AS_ONE } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
-import { fitWidth, FOCUS_INSIDE, giveWay, Glyph, SETTLE, useGoesAlong } from './glass-parts'
+import { fitWidth, FOCUS_INSIDE, giveWay, Glyph, SETTLE, useGoesAlong, FullWidth, isFit, noWider } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, useGlassPopup, type GlassPopup, type GlassTrip } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -212,20 +212,21 @@ function useFold(room: RefObject<HTMLElement | null>, words: RefObject<HTMLEleme
     if (words.current) observer.observe(words.current)
     return () => observer.disconnect()
   }, [room, words, folded])
-  return folded
+  return [folded, width.current] as const
 }
 
 export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabled = false, loop, controller, tempo, surface, className = '', 'aria-label': label = 'Main menu', ...rest }: GlassMenubarProps) {
   const room = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
-  const folded = useFold(room, words)
+  const [folded, full] = useFold(room, words)
   const [journey] = useState(createJourney)
   const bar = useMemo(() => ({ size, folded: !!folded, tempo, journey }), [size, folded, tempo, journey])
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
-  const width = fitWidth(className) ? '' : 'w-full'
+  const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
-    <div ref={room} className={`flex min-w-0 items-start ${folded === null ? 'overflow-x-clip' : ''} ${width} ${className}`} {...rest}>
+    <div ref={room} className={`min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} items-start ${folded === null ? 'overflow-x-clip' : ''} ${width} ${className}`} {...rest}>
+      {folded && isFit(className) && <FullWidth of={full} />}
       <BarContext.Provider value={bar}>
         {folded ? (
           <GlassMenu loop={loop} tempo={tempo} surface={surface}>
