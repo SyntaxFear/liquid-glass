@@ -8,7 +8,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content'
+import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, UI_SDK, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content'
 import { KINDS } from '../src/docs/kinds'
 import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, needsCommand, type Locale } from '../src/site/i18n'
 import { UI } from '../src/site/ui'
@@ -26,6 +26,11 @@ const demoSource = (id: string) => shownDemo(id).replace(/(;base64,)[A-Za-z0-9+/
 // ── Registry ──
 
 const VERSIONS: Record<string, string> = JSON.parse(read('package.json')).dependencies
+/** An exact version is asked for as "no newer than it": the package managers write `^` before one, and a fresh install would take the next beta. A range they leave as it is. */
+const wanted = (name: string) => (VERSIONS[name] ?? 'latest').replace(/^(?=\d)/, '<=')
+
+/** Over every file of the kit as the CLI brings it, so that the linter and the compiler options of a project do not judge it. Its types still count where the project uses it. */
+const HEADER = '/* eslint-disable */\n// @ts-nocheck\n'
 
 function registryItem(item: RegistryItem) {
   const { files, packages } = closure(item.entries)
@@ -36,16 +41,18 @@ function registryItem(item: RegistryItem) {
     title: item.title,
     description: item.description,
     // What the files import, plus packages an item names itself (a peer the imports never mention).
-    dependencies: [...new Set([...packages, ...(item.dependencies ?? [])])].sort().map((p) => `${p}@${VERSIONS[p] ?? 'latest'}`),
+    dependencies: [...new Set([...packages, ...(item.dependencies ?? [])])].sort().map((p) => `${p}@${wanted(p)}`),
     ...(item.cssVars ? { cssVars: item.cssVars } : {}),
     ...(item.css ? { css: item.css } : {}),
     docs: `Docs: ${SITE_ORIGIN}/docs/${item.docs ?? item.name}.md — copy verbatim; customise through props and classes only. Examples show how to call it; their text, data and links are placeholders.`,
     categories: ['liquid-glass'],
     files: files.map((path) => ({
       path,
-      type: 'registry:component',
-      target: relative('src', path),
-      content: read(path),
+      // A plain file: the CLI rewrites any other kind to a project's style (`asChild` to `render`, comments gone).
+      type: 'registry:file',
+      // `@components`: wherever components.json says components go.
+      target: `@${relative('src', path)}`,
+      content: HEADER + read(path),
     })),
   }
 }
@@ -140,7 +147,7 @@ const RULES = `## Rules for AI agents
 1. Install with the shadcn CLI command shown on each page (\`shadcn@${SHADCN_VERSION}\`, never \`@latest\`), or copy the files from ${REPO_URL}/tree/main/src/components/liquid-glass verbatim. Never re-implement, port or "simplify" the engine or shader: the look depends on its exact constants.
 2. Customise only through the documented props and class names (\`className\`, \`bg-*\`, \`text-*\`, \`--glass-tint\`).
 3. The components, one verb each: ${CATALOG.map((p) => `${nameOf(p, 'en')} (${p.verb!.en.toLowerCase()})`).join(', ')}. Pick by the verb; they never overlap. Most take their behaviour from UI SDK and need \`@ui-sdk/core\` and \`@ui-sdk/react\`, which the install adds; no npm package at all: ${REGISTRY.filter((i) => !i.dependencies?.length).map((i) => i.title).join(', ')}. Import each from its own file (\`@/components/liquid-glass/glass-button\`, \`glass-toast\`, \`controls/Switch\`), as its page shows: the index (\`@/components/liquid-glass\`) comes with the whole kit only. Where a page's code uses further components or packages, the page says so and gives the command: run it too. They all wrap your own DOM. GlassActionButton's arrow is a gooey droplet that floats apart and melts into the body when pressed; GlassSelect's list stretches out of its button on a gooey neck, and GlassPopup (ships with it) puts that on your own menu or popover; GlassSearch's layers bud off the empty field as gooey droplets (give it \`layers\`, each with \`items\` or an async \`search\`). For your own tabs markup (Radix Tabs), GlassLens ships with GlassTabs; for a router link, use \`<GlassButton asChild>\`.
-4. Requirements: React 19, Tailwind CSS v4, an \`@/\` alias to the source folder.
+4. Requirements: React 19, Tailwind CSS 4.1 or newer with Preflight and no prefix, an \`@/\` alias to the source folder. In a JavaScript project set \`"tsx": true\` in \`components.json\` first. The project's own rules for plain elements (\`button\`, \`p\`) belong in \`@layer base\`: outside a layer they win over the kit's classes. Leave the two lines the install puts over the kit's files (\`eslint-disable\`, \`@ts-nocheck\`) as they are. In Next.js with Cache Components, GlassDatePicker, GlassDateRangePicker and GlassDateReel go in a \`<Suspense>\`.
 5. From an example, copy how a component is called (imports, props, composition). Its headings, labels, sample data and links are placeholders: write the user's own, and never carry an example's URL into their app.
 6. Building a whole screen (an editor, a dashboard), not one control: read ${SITE_ORIGIN}/docs/layout.md first. Panels are plain elements, glass is for the controls; a row of controls is 40 or 48 px and everything in it takes the \`size\` that gives that height; use icons (the kit ships none: install one, the examples use Hugeicons: \`@hugeicons/react\` with \`@hugeicons/core-free-icons\`) with an \`aria-label\` on an icon alone; keep one scale of gaps and separate glass buttons 8 px or more apart; \`GlassBadge\` holds one short word.`
 
@@ -193,7 +200,7 @@ function changelogToMarkdown(locale: Locale): string {
 
 /** README.md has the components in ten tables: the same kinds, the same components in them and the same order as everywhere else. And it says which packages the copied folder needs. */
 function checkReadme() {
-  const install = `npm install ${registryItem(REGISTRY[0]).dependencies.join(' ')}`
+  const install = `npm install --save-exact ${UI_SDK}`
   if (!read('README.md').includes(install)) throw new Error(`[ai-files] README.md does not say what the folder needs: ${install}`)
   const tables = read('README.md')
     .split(/^### /m)
