@@ -48,7 +48,7 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, noWider, useValue, ownWidth, useOpenAlong } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, noWider, useValue, ownWidth, useOpenAlong, KEEPS_FOCUS } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -582,6 +582,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open: given, 
       {children}
       {dim > 0 && (
         <DialogBackdrop
+          {...KEEPS_FOCUS}
           // The glass pictures the page as it is, not its dim.
           data-glass-skip=""
           className="fixed inset-0 m-0 size-auto border-0 bg-black/(--glass-dialog-dim) p-0 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:opacity-0"

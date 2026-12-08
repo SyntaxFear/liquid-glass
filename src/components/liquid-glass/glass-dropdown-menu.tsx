@@ -31,7 +31,7 @@
 // Without WebGL2 it is a plain frosted list.
 
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, createMenuController, type MenuProps } from '@ui-sdk/react/menu'
-import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { cutWords, noWider, OPENED_ROOM, useGoesAlong } from './glass-parts'
@@ -82,16 +82,40 @@ export function GlassDropdownMenu({ children, over, from = 'top', tempo, surface
   )
 }
 
+/**
+ * A menu that lies over its control comes up under the pointer that is still down. UI SDK runs the item a held press is
+ * let go on, and would take the one that is there for it. Until the pointer moves (4 px, UI SDK's measure) the press
+ * stays the control's, as a finger's does by itself.
+ */
+function keepPress({ button, isTrusted, pointerId: id, pointerType, clientX, clientY, currentTarget: control }: PointerEvent<HTMLElement>) {
+  // (With its glass the menu opens as the press is let go, by an event of GlassPopup's own: nothing is held by then.)
+  if (button !== 0 || !isTrusted || pointerType === 'touch') return
+  control.setPointerCapture(id)
+  const move = (event: globalThis.PointerEvent) => {
+    if (event.pointerId !== id || Math.hypot(event.clientX - clientX, event.clientY - clientY) <= 4) return
+    if (control.hasPointerCapture(id)) control.releasePointerCapture(id)
+  }
+  control.addEventListener('pointermove', move)
+  control.addEventListener('lostpointercapture', () => control.removeEventListener('pointermove', move), { once: true })
+}
+
 /** The control that opens the menu: a glass button of its own, or with `asChild` your own element inside a GlassButtonGroup. */
 export function GlassDropdownMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassDropdownMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
   const over = useContext(OverContext)
-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
+  const press = {
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      rest.onPointerDown?.(event)
+      if (over) keepPress(event)
+    },
+  }
+  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} {...press} />
   return (
     <MenuTrigger
       data-glass-host=""
       className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-5 text-sm font-semibold whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
+      {...press}
     >
       <GlassPopupAnchor popup={popup} />
       {/* One element, so the label sways with the glass when the neck pulls and snaps. With `over` the label leaves, and its text comes back letter by letter. */}
