@@ -15289,6 +15289,14 @@ const EVERY_RELEASE: Release[] = [
           'Yan yana alanlar telefonda satırı paylaşıyor; Tabs, Toggle Group, Button Group ve Chip bir sütunda yalnızca içindekiler kadar geniş.',
         ),
       },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: t(
+          'A fast answer in Message is seen as it is written: its words no longer fall behind.',
+          'Message\'da hızlı gelen bir yanıt yazıldıkça görünüyor: sözcükleri artık geride kalmıyor.',
+        ),
+      },
     ],
   },
   {
