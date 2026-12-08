@@ -33,7 +33,7 @@ import { useRadioCap } from './controls/RadioGroup'
 import { GlassCard } from './glass-card'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
+import { ownWidth, QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
@@ -172,7 +172,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
     ref: group,
     ...rest,
     'data-choice-group': '',
-    className: `relative grid ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
+    className: `relative grid ${ownWidth(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
   }
   return (
     <Group.Provider value={context}>

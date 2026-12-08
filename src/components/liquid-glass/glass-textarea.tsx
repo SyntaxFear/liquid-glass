@@ -35,7 +35,7 @@ import { useMemo, useRef, type ComponentProps } from 'react'
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL } from './glass-parts'
+import { AUTOFILL, upTo } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -104,7 +104,7 @@ export function GlassTextarea({
   useGrow(host, inside)
 
   // Your width, or 18rem; your corners, or an input's.
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
+  const width = upTo(className, 'w-72')
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : s.corners
   return (
     <InputGroup

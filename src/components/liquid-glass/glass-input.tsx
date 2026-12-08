@@ -45,7 +45,7 @@ import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL, startNow, useInputShake } from './glass-parts'
+import { AUTOFILL, startNow, upTo, useInputShake } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 /** (They stand in glass-parts.tsx, for what shakes and is no glass: GlassRating, Checkbox.) */
@@ -255,7 +255,7 @@ export function GlassInput({
   useInputShake(host, shake)
 
   // Your width, or 18rem.
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
+  const width = upTo(className, 'w-72')
   return (
     <InputGroup
       ref={host}

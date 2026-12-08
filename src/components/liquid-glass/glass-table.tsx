@@ -31,7 +31,7 @@
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
 import { GlassPanel } from './glass-panel'
-import { FROST_STUCK } from './glass-parts'
+import { FROST_STUCK, ownWidth } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassTableDensity = 'compact' | 'default' | 'relaxed'
@@ -278,7 +278,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
   // (The focus of the box is drawn over all of it, inside the rim: on the box itself its own mask and frosts would cover it.)
   const look = "relative flex min-h-0 flex-1 flex-col rounded-[inherit] has-[>*>:focus-visible]:after:pointer-events-none has-[>*>:focus-visible]:after:absolute has-[>*>:focus-visible]:after:inset-px has-[>*>:focus-visible]:after:z-8 has-[>*>:focus-visible]:after:rounded-[inherit] has-[>*>:focus-visible]:after:outline-2 has-[>*>:focus-visible]:after:-outline-offset-2 has-[>*>:focus-visible]:after:outline-solid has-[>*>:focus-visible]:after:outline-[#3291FF] has-[>*>:focus-visible]:after:content-['']"
   return (
-    <div className={`@container/table flex min-w-0 flex-col ${has('w') ? '' : 'w-full'} ${has('rounded') ? '' : variant === 'panel' ? 'rounded-[20px]' : 'rounded-[inherit]'} ${className}`}>
+    <div className={`@container/table flex min-w-0 flex-col ${ownWidth(className) ? '' : 'w-full'} ${has('rounded') ? '' : variant === 'panel' ? 'rounded-[20px]' : 'rounded-[inherit]'} ${className}`}>
       {variant === 'panel' ? <GlassPanel className={look}>{inside}{bars}</GlassPanel> : <div className={look}>{inside}{bars}</div>}
     </div>
   )

@@ -32,7 +32,7 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefO
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, FRAMED, FROST_STUCK, Glyph, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
+import { FOCUS_INSIDE, FRAMED, FROST_STUCK, Glyph, GROUP_LABEL, LIST_ROWS, ownWidth, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -238,10 +238,10 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     </Listbox>
   )
   const nothing = !options.length && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : empty)
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   if (variant === 'glass') {
     return (
-      <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
+      <GlassCard {...SURFACE_CARD} className={`flex min-w-0 flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
         {rows}
         <GlassScrollBar />
         {nothing}
@@ -249,7 +249,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     )
   }
   return (
-    <GlassPanel className={`flex flex-col ${width} ${className}`}>
+    <GlassPanel className={`flex min-w-0 flex-col ${width} ${className}`}>
       {rows}
       <GlassScrollBar />
       {nothing}

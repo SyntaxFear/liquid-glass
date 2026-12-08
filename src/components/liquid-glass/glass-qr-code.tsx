@@ -26,7 +26,7 @@ import { useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperti
 
 import { drawDom } from './dom-snapshot'
 import { GlassButton } from './glass-button'
-import { Glyph } from './glass-parts'
+import { Glyph, ownWidth } from './glass-parts'
 import { QUIET_ZONE, drawQr, encodeQr, qrDamage, type GlassQr, type GlassQrLevel } from './glass-qr-encoder'
 
 export { type GlassQrLevel } from './glass-qr-encoder'
@@ -138,7 +138,7 @@ export function GlassQrCode({
     }
   }, [])
 
-  const width = /(^|\s)!?(w-|size-|flex-1)/.test(className) ? '' : sizes[size]
+  const width = ownWidth(className) ? '' : sizes[size]
   const corners = /(^|\s)!?rounded-/.test(className)
   const ink = color ? darkened(color, background ? Y.dark : Y.darkOnWhite) : '#000'
   return (

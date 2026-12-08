@@ -33,7 +33,7 @@ import { Children, createContext, useContext, useEffect, useId, useLayoutEffect,
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { AsOpen, FOCUS, POP, SETTLE, useGoesAlong, usePageBody } from './glass-parts'
+import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -114,14 +114,14 @@ export function GlassHoverCardTrigger({ children, asChild = false, className = '
 
 /** The card, under its link unless `side` says otherwise (it flips when there is no room). It is as tall as what it holds. */
 export function GlassHoverCardContent<Payload = unknown>({ children, className = '', sideOffset = 8, ...rest }: GlassHoverCardContentProps<Payload>) {
-  const width = /(^|\s)!?w-/.test(className) ? '' : 'w-72'
+  const width = ownWidth(className) ? '' : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[26px]'
   return (
     <HoverCardContent
       // The glass around it does not picture it.
       data-glass-skip=""
       sideOffset={sideOffset}
-      render={<GlassCard {...SURFACE_CARD} slack={SLACK} className={`group/glass max-h-(--available-height) max-w-[calc(100vw-1rem)] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${width} ${corners} ${POP} ${className}`} />}
+      render={<GlassCard {...SURFACE_CARD} slack={SLACK} className={`group/glass max-h-(--available-height) ${noWider(className, 'max-w-[calc(100vw-1rem)]')} text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${width} ${corners} ${POP} ${className}`} />}
       {...rest}
     >
       {({ open, payload }: { open: boolean; payload: unknown }) => (

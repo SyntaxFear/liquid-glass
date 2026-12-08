@@ -36,7 +36,7 @@ import { flushSync } from 'react-dom'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
 import { GlassPanel } from './glass-panel'
-import { Glyph, LIST_ROWS, QUIET, ROW_CORNERS, useValue } from './glass-parts'
+import { Glyph, LIST_ROWS, lowerThanContent, ownWidth, QUIET, ROW_CORNERS, useValue } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { SORTABLE_CSS, createSortable, type Sortable, type SortableDoes, type SortableHow, type SortableLayout, type SortablePlace } from './glass-sortable'
@@ -350,7 +350,7 @@ function SortableRows<T extends GlassSortableItem>({
     if (disabled) sortable.check()
   }, [sortable, disabled])
   const panel = variant === 'panel'
-  const tall = has('h-|max-h-|size-|flex-1|grow', className)
+  const tall = lowerThanContent(className)
   // A row that comes from another list, or goes to one: the panel's edge goes along with the rows.
   const grows = panel && !!name && !tall
   useGrow(root, list, grows)
@@ -394,11 +394,11 @@ function SortableRows<T extends GlassSortableItem>({
   }
 
   const Ground = panel ? GlassPanel : 'div'
-  const width = has('w-|size-|flex-1', className) ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)
-    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`flex flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
+    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`flex min-w-0 flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
       <ul
         ref={list}
         role="list"
@@ -416,6 +416,12 @@ function SortableRows<T extends GlassSortableItem>({
         {items.map(row)}
       </ul>
       {(tall || layout === 'horizontal') && <GlassScrollBar axis={layout === 'horizontal' ? 'x' : 'y'} />}
+      {/* (What is said there lies over the list and gives it no width: with `w-fit` it was as wide as its own edges.) */}
+      {!items.length && !!empty && (
+        <div aria-hidden className={`invisible h-0 overflow-clip px-4 text-sm ${typeof empty === 'string' ? '' : 'w-40 max-w-full'}`}>
+          {typeof empty === 'string' ? empty : null}
+        </div>
+      )}
       {!items.length && !!empty && (
         // (One line, as tall as the row it waits for. GlassEmptyState would bring packages along, and this needs none.)
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center text-sm transition-opacity duration-150 peer-has-[>[data-sortable-room]]:opacity-0">

@@ -45,7 +45,7 @@ import { CheckWell, RadioWell } from './glass-choice-card'
 import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { AUTOFILL, FOCUS_INSIDE, Glyph, PICKED, TONE } from './glass-parts'
+import { AUTOFILL, FOCUS_INSIDE, Glyph, ownWidth, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -549,7 +549,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const busy = state === 'busy'
   const done = state === 'done'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'
-  const width = /(^|\s)!?(w-|max-w-)/.test(className) ? '' : 'w-full max-w-[28rem]'
+  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? '' : 'max-w-[28rem]'}`
   const back = at.edits ? null : questions[index - 1]?.id
 
   const panel = (one: Step) => {

@@ -26,7 +26,7 @@ import { createContext, useContext, type AriaRole, type HTMLAttributes, type Mou
 
 import { GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, INK, QUIET, QUIET_ON_GLASS, TONE, type GlyphName } from './glass-parts'
+import { Glyph, INK, QUIET, QUIET_ON_GLASS, TONE, type GlyphName, ownWidth } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassEmptyStateKind = 'empty' | 'search' | 'error' | 'offline' | 'done'
@@ -103,7 +103,7 @@ export function GlassEmptyState({ kind = 'empty', size = 'md', icon, art, title,
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   const disc = `grid shrink-0 place-items-center rounded-full ${s.disc}`
   return (
-    <div role={role} className={`flex w-full flex-col items-center justify-center text-center ${plain ? '' : INK} ${has('p|px') ? '' : s.sides} ${has('p|py') ? '' : s.room} ${className}`} {...rest}>
+    <div role={role} className={`flex ${ownWidth(className) ? '' : 'w-full'} min-w-0 flex-col items-center justify-center text-center ${plain ? '' : INK} ${has('p|px') ? '' : s.sides} ${has('p|py') ? '' : s.room} ${className}`} {...rest}>
       {art ??
         (plain ? (
           <span aria-hidden className={`bg-current/8 ${disc}`}>

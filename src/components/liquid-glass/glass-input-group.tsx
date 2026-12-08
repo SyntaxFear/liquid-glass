@@ -46,7 +46,7 @@ import { Children, cloneElement, createContext, useContext, useImperativeHandle,
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
-import { AUTOFILL, LINE, softButton } from './glass-parts'
+import { AUTOFILL, LINE, softButton, upTo } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -140,7 +140,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
   const out = !!droplet?.out && !off
   const drop = droplet ? (out ? 'apart' : 'merged') : 'none'
   // Your width, or 18rem; your corners, or an input's.
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-72 max-w-full'
+  const width = upTo(className, 'w-72')
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : TEXTAREA_SIZES[size].corners
   return (
     <InputGroup

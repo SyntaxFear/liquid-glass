@@ -40,7 +40,7 @@ import { GlassInput } from './glass-input'
 import { followGlass } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { Glyph, INK, POP, QUIET, SLIDE, slideHeight, useValue } from './glass-parts'
+import { Glyph, INK, ownWidth, POP, QUIET, SLIDE, slideHeight, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
@@ -666,7 +666,6 @@ export function GlassDataTable<Row>({
   const hideable = columns.filter((column) => column.hideable)
   const paged = !!pageSize && (manual ? total : all.length) > pageSize
   const waits = loading && !rows.length
-  const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
 
   // (The button goes as it is pressed: the focus is the field's then.)
   const field = useRef<HTMLInputElement>(null)
@@ -684,7 +683,7 @@ export function GlassDataTable<Row>({
   const nothing = asked ? <GlassEmptyState size="sm" kind="search" title={labels.noMatch(asked)} actions={clearFilter} /> : (empty ?? <GlassEmptyState size="sm" title={labels.empty} />)
 
   return (
-    <div className={`@container/data flex min-w-0 flex-col ${INK} ${has('w') ? '' : 'w-full'} ${className}`}>
+    <div className={`@container/data flex min-w-0 flex-col ${INK} ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
       <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto]">
         {(filterable || toolbar || hideable.length > 0) && (
           <div className="col-span-full row-start-1 mb-3 flex items-center gap-2">

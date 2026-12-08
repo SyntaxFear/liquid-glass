@@ -26,7 +26,7 @@ import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode
 
 import { GlassCopyButton } from './glass-copy-button'
 import { GlassPanel } from './glass-panel'
-import { QUIET } from './glass-parts'
+import { ownWidth, QUIET } from './glass-parts'
 
 export type GlassDescriptionListSize = 'sm' | 'md' | 'lg'
 
@@ -92,7 +92,7 @@ const List = createContext<Shape>({ columns: 1, layout: 'beside', variant: 'bare
 export function GlassDescriptionList({ children, columns = 1, layout = columns === 1 ? 'beside' : 'above', variant = 'panel', size = 'md', empty = '–', emptyLabel = 'None', className = '', ...rest }: GlassDescriptionListProps) {
   const shape = useMemo(() => ({ columns, layout, variant, size, empty, emptyLabel }), [columns, layout, variant, size, empty, emptyLabel])
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const width = has('w') ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   const list = (
     <div className="@container/list">
       <dl className={`grid grid-cols-[minmax(0,1fr)] gap-x-8 ${COLUMNS[columns].list}`} {...rest}>

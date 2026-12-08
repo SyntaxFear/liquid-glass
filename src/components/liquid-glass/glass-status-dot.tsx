@@ -21,7 +21,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { GlassCounter } from './glass-counter'
-import { TONE, type GlassTone } from './glass-parts'
+import { TONE, type GlassTone, noWider } from './glass-parts'
 
 export type GlassStatusDotSize = 'sm' | 'md' | 'lg'
 
@@ -75,7 +75,7 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
   const counts = count !== undefined && !Number.isNaN(count)
   const said = label !== undefined && label !== null && label !== '' && typeof label !== 'boolean'
   return (
-    <span aria-hidden={said || counts ? undefined : true} className={`inline-flex max-w-full items-start align-middle font-medium ${s.text} ${className}`} {...rest}>
+    <span aria-hidden={said || counts ? undefined : true} className={`inline-flex ${noWider(className)} items-start align-middle font-medium ${s.text} ${className}`} {...rest}>
       {/* As tall as a line of its words, so it stands in the middle of the first one. */}
       <span className="flex h-lh shrink-0 items-center">
         {counts ? (

@@ -50,7 +50,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
-import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, ownWidth, type SoftSize } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -672,9 +672,9 @@ export function GlassFilters<Row>({
     return field ? [{ field, filter, i }] : []
   })
   const word = match === 'all' ? labels.and : labels.or
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   return (
-    <div className={`flex items-start gap-3 ${width} ${className}`} {...rest}>
+    <div className={`flex min-w-0 items-start gap-3 ${width} ${className}`} {...rest}>
       {/* (Under a finger its rows stand further apart, or a button would take the presses of the one above it.) */}
       <div ref={row} role="toolbar" aria-label={labels.filters} className={`relative flex min-w-0 flex-1 flex-wrap gap-2 ${size === 'sm' ? 'pointer-coarse:gap-y-4' : 'pointer-coarse:gap-y-3'}`}>
         <span className="inline-flex">

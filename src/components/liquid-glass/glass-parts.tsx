@@ -110,6 +110,44 @@ export const DISC =
 /** The disc on the corner of a thing (a cross on an attachment, a pencil on a picture). Its place is yours. */
 export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-full [&_svg]:size-3 ${DISC}`
 
+// ── How a component reads the size in its `className` ───────────────────────
+
+/**
+ * Whether you say how wide a thing is: its own width goes then. What stands behind a breakpoint (`sm:w-80`) does not
+ * count: it goes over the default by itself, and the default is what holds below it. Nor does `flex-1`: in a row it
+ * goes before any width, and in a column it says how high.
+ */
+export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className)
+/** The same where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
+export const fitWidth = (className: string) => ownWidth(className) || /(^|\s)!?max-w-full/.test(className)
+/** How wide it may be at most, unless you say it: Tailwind writes `max-w-60` before `max-w-full` in its sheet, whose word would be the last. (As it does `w-60` before `w-full`, which is why a default always goes for yours.) */
+export const noWider = (className: string, most = 'max-w-full') => (/(^|\s)!?max-w-/.test(className) ? '' : most)
+/** The same for what has no width of its own and is as wide as its content where nothing stretches it. (Not with a margin of yours that pulls it out over its place, `-mx-3`: there it is meant to be wider.) */
+export const inPlace = (className: string) => (/(^|\s)!?-m[xselr]?-/.test(className) ? '' : noWider(className))
+/**
+ * The width of a field, as classes: `width`, and in a place with less room as wide as that. Say how wide it may be at
+ * most, and it is as wide as its place up to there (and gives way beside a neighbour, which a field otherwise does not).
+ */
+export const upTo = (className: string, width: string) => (fitWidth(className) ? '' : noWider(className) ? `${width} max-w-full` : 'w-full min-w-0 shrink!')
+/** And how high. */
+export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
+/** Whether anything you say, at any width of the window, can make it lower than what is in it, which then scrolls. (`[&_svg]:h-4` is not about it.) */
+export const lowerThanContent = (className: string) => /(^|\s)([^\s&*]*:)?!?(h-|max-h-|size-|flex-(auto|\d|\[)|grow)/.test(className)
+/** `classes` of ours (a pane's) without those that yours take the place of: its corners, its room at the edges, its width, how high it may be. */
+export const giveWay = (className: string, classes: string) => {
+  const own = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
+  const goes = (one: string) =>
+    one.startsWith('rounded-') ? own('rounded') : one.startsWith('w-') ? own('w|size') : one.startsWith('max-h-') ? own('max-h') : (/^p[xytb]-/.test(one) && own(`p|${/[tb]/.test(one[1]) ? 'py|' : ''}${one.slice(0, 2)}`))
+  return classes.split(' ').filter((one) => !goes(one)).join(' ')
+}
+/**
+ * The height of what has no height of its own content (a board, a week), as classes: `height` unless you say one. With
+ * `flex-1` it is only what the thing would like: in a row it stands beside its neighbours so high or as high as the row
+ * is, and in a column it takes the room there is, however little. (`max-h-*` takes from the default and does not replace it.)
+ */
+export const boardHeight = (className: string, height: string, wish: string) =>
+  ownHeight(className) ? '' : /(^|\s)!?(flex-(auto|\d+|\[\S+)|grow)!?(\s|$)/.test(className) ? `min-h-0 [contain:size] ${wish}` : height
+
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
 /** One row: 40 px, corners inside the surface's. The state of the pointer or the arrow keys is UI SDK's `data-highlighted`. */

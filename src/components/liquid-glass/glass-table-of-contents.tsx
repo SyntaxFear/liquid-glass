@@ -30,7 +30,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 
 import { clamp } from './engine'
 import { GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, INK, LINE, QUIET, TONE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, INK, inPlace, LINE, lowerThanContent, noWider, ownWidth, QUIET, TONE } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from './glass-popover'
 import { GlassScrollArea } from './glass-scroll-area'
 import type { GlassSurface } from './glass-surface'
@@ -394,8 +394,8 @@ export function GlassTableOfContents({
   const placed = /(^|\s)!?(fixed|absolute|relative|static)(\s|$)/.test(className) ? '' : `sticky ${has('top') || has('bottom') ? '' : variant === 'pill' ? 'top-[max(0.75rem,env(safe-area-inset-top))]' : 'top-6'}`
   const look =
     variant === 'pill'
-      ? `mx-auto max-w-full ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${has('w') ? '' : 'w-64'} ${className}`
-      : `flex min-w-0 flex-col gap-2 self-start ${placed} ${className}`
+      ? `mx-auto ${noWider(className)} ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${ownWidth(className) ? '' : 'w-64'} ${className}`
+      : `flex ${inPlace(className)} min-w-0 flex-col gap-2 self-start ${placed} ${className}`
   // (Until they are found its place is kept, or the text would move as it comes.)
   if (!items.length)
     return found ? null : (
@@ -467,7 +467,7 @@ export function GlassTableOfContents({
         {label}
         {progress && <Ring />}
       </p>
-      {/(^|\s)!?(max-)?h-/.test(className) ? <GlassScrollArea className="min-h-0">{list}</GlassScrollArea> : list}
+      {lowerThanContent(className) ? <GlassScrollArea className="min-h-0">{list}</GlassScrollArea> : list}
     </nav>
   )
 }

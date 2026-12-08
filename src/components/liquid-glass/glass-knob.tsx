@@ -31,7 +31,7 @@ import { glassTokens } from './controls/glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { tellForm } from './controls/shared'
 import { GlassCounter } from './glass-counter'
-import { INK } from './glass-parts'
+import { INK, noWider } from './glass-parts'
 
 export type GlassKnobSize = 'sm' | 'md' | 'lg'
 
@@ -459,9 +459,9 @@ export function GlassKnob({
   if (label === undefined) return knob
   return (
     // (In a field of yours it has none of its own, which would keep that one's name from it.)
-    <Field {...others} style={style} disabled={disabled} className={`inline-flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
+    <Field {...others} style={style} disabled={disabled} className={`inline-flex ${noWider(className)} min-w-min flex-col items-center gap-1.5 ${className}`}>
       {knob}
-      <FieldLabel className={`font-medium select-none data-[disabled]:opacity-40 ${INK} ${words}`}>{label}</FieldLabel>
+      <FieldLabel className={`text-center font-medium text-balance select-none data-[disabled]:opacity-40 ${INK} ${words}`}>{label}</FieldLabel>
     </Field>
   )
 }

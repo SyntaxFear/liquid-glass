@@ -48,7 +48,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
+import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue, ownWidth } from './glass-parts'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassSpinner } from './glass-spinner'
@@ -743,10 +743,10 @@ export function GlassTreeView<Multiple extends boolean = false>({
       {said}
     </span>
   )
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
+  const width = ownWidth(className) ? '' : 'w-full'
   if (variant === 'glass') {
     return (
-      <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
+      <GlassCard {...SURFACE_CARD} className={`flex min-w-0 flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
         {rows}
         <GlassScrollBar />
         {nothing}
@@ -755,7 +755,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
     )
   }
   return (
-    <GlassPanel className={`flex flex-col ${width} ${className}`}>
+    <GlassPanel className={`flex min-w-0 flex-col ${width} ${className}`}>
       {rows}
       <GlassScrollBar />
       {nothing}

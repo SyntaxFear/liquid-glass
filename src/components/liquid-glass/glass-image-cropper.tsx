@@ -32,7 +32,7 @@ import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { GlassEmptyState } from './glass-empty-state'
 import { useFileUrl } from './glass-file'
 import { GlassStyles } from './glass-layer'
-import { Glyph } from './glass-parts'
+import { Glyph, upTo } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
@@ -890,9 +890,9 @@ export function GlassImageCropper({
     }),
     [control, src, url, round],
   )
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-96 max-w-full'
+  const width = upTo(className, 'w-96')
   return (
-    <ImageCropper {...rest} src={url} mode="frame" aspectRatio={ratio} shape={round ? 'circle' : 'rectangle'} maxZoom={maxZoom} minWidth={minWidth} disabled={disabled} controller={control} className={`${width} ${className}`}>
+    <ImageCropper {...rest} src={url} mode="frame" aspectRatio={ratio} shape={round ? 'circle' : 'rectangle'} maxZoom={maxZoom} minWidth={minWidth} disabled={disabled} controller={control} className={`min-w-0 ${width} ${className}`}>
       {({ crop, zoom, loading, error }) => (
         <Inside {...{ alt, maxZoom, minWidth, controls, disabled, cropLabel, positionLabel, edgeLabel, zoomLabel, rotateLabel, flipLabel, loadingLabel, errorLabel, stageClassName, ratio, round, control, crop, zoom, loading, error }} url={url} />
       )}

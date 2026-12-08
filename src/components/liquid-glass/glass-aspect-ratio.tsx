@@ -27,7 +27,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type
 import { getGlassEngine } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { INK } from './glass-parts'
+import { INK, ownHeight, ownWidth } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 
 export type GlassAspectRatioProps = {
@@ -94,7 +94,7 @@ export function GlassAspectRatio({ ratio = 16 / 9, fit = 'cover', position = 'ce
   }
   return (
     <Frame
-      className={`relative isolate overflow-clip ${has('w') || has('size') ? '' : 'w-full'} ${has('rounded') ? '' : 'rounded-3xl'} ${className}`}
+      className={`relative isolate overflow-clip ${ownWidth(className) ? '' : 'w-full'} ${has('rounded') ? '' : 'rounded-3xl'} ${className}`}
       style={{ ...(has('aspect') ? undefined : { aspectRatio: shape }), '--glass-fit': fit, '--glass-position': position, '--glass-foot': words ? '54px' : undefined, ...style } as CSSProperties}
       {...rest}
     >
@@ -151,7 +151,7 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
 
   return (
     // (Where nothing gives it a height, what is said of a picture that did not come gives it one: the row is as tall as the words there, and as the frame where there is one.)
-    <span className={`relative size-full overflow-clip ${phase === 'failed' ? '@container [contain-intrinsic-inline-size:8rem] grid! grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]' : 'block'} ${className}`}>
+    <span className={`relative ${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) ? '' : 'h-full'} ${ownWidth(className) && ownHeight(className) ? 'shrink-0' : ''} overflow-clip ${phase === 'failed' ? '@container [contain-intrinsic-inline-size:8rem] grid! grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]' : 'block'} ${className}`}>
       {waits && (
         // (What waited goes late and the picture comes early, so that nothing shines through between them.)
         <span aria-hidden className={`absolute inset-0 transition-opacity duration-200 ease-in ${done ? 'opacity-0' : ''}`}>
