@@ -128,7 +128,7 @@ export type GlassTreeViewProps<Multiple extends boolean = false> = {
   controller?: TreeController
   /** On the panel: its size (`w-64`, `h-80`), its corners (`rounded-*`). As wide as what it stands in by default. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'defaultChecked' | 'children' | 'className'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'defaultChecked' | 'children' | 'className' | 'onChange'>
 
 // ── The items ───────────────────────────────────────────────────────────────
 

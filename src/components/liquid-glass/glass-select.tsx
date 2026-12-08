@@ -222,7 +222,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
         data-glass-popup=""
         data-glass-skip=""
         sideOffset={12}
-        className={`flex max-w-[calc(100vw-1rem)] data-glass-off:min-w-(--anchor-width) flex-col rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${OPENED_ROOM}`}
+        className={`flex max-w-[calc(100vw-1rem)] data-glass-off:min-w-[min(var(--anchor-width),100vw-1rem)] flex-col rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${OPENED_ROOM}`}
       >
         <GlassPopupSurface popup={popup} />
         {search ? (

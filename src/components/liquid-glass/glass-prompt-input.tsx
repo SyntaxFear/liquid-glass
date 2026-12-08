@@ -42,7 +42,7 @@ import { FileInput, FileInputDropzone, FileInputTrigger, createFileInputControll
 import { createInputController, type InputController } from '@ui-sdk/react/input'
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { TriggerMenu, TriggerMenuContent, TriggerMenuGroup, TriggerMenuGroupLabel, TriggerMenuInput, TriggerMenuItem, TriggerMenuList, TriggerMenuStatus, createTriggerMenuController, type TriggerDefinition, type TriggerMenuData } from '@ui-sdk/react/trigger-menu'
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import { FOLD, useFold } from './glass-alert'
 import { GlassAttachment, GlassAttachmentGroup } from './glass-attachment'
@@ -52,7 +52,7 @@ import { cutFileName } from './glass-file'
 import { useSending } from './glass-file-upload'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea, type GlassInputGroupButtonProps } from './glass-input-group'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
-import { Glyph, fills, TONE, useValue } from './glass-parts'
+import { Glyph, fills, TONE, useAnswers, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
@@ -185,7 +185,7 @@ export type GlassPromptInputProps<Result = unknown> = {
   className?: string
   /** On the glass: its corners (`rounded-*`; 26 px by default). */
   boxClassName?: string
-} & Omit<ComponentProps<'textarea'>, 'children' | 'className' | 'value' | 'defaultValue' | 'rows' | 'disabled' | 'onSubmit' | 'ref'>
+} & Omit<ComponentProps<'textarea'>, 'children' | 'className' | 'value' | 'defaultValue' | 'rows' | 'disabled' | 'onSubmit'>
 
 /** What is typed after an @ now, while the rows are still the answer to the letters before; null once they are not. */
 const Typed = createContext<string | null>(null)
@@ -230,9 +230,6 @@ const keepDraft = (key: string, text: string) => {
   } catch {}
 }
 
-/** How long a parent that keeps the text may take to answer before what was written is taken for refused (ms). */
-const LATE = 300
-
 /** Who of those that were chosen is in the text, in its order. (Ana is not in "@Anabel", nor in the "@Ana Maria" that was chosen too: the longest name first.) */
 const mentionedIn = (text: string, met: ReadonlyMap<string, string>) => {
   const names = [...met.keys()].sort((a, b) => b.length - a.length)
@@ -274,6 +271,7 @@ export function GlassPromptInput<Result = unknown>({
   className = '',
   boxClassName = '',
   onKeyDown,
+  ref,
   ...rest
 }: GlassPromptInputProps<Result>) {
   const labels = { ...LABELS, ...own }
@@ -293,50 +291,35 @@ export function GlassPromptInput<Result = unknown>({
   const [filled, setFilled] = useState((value ?? defaultValue ?? '').trim() !== '')
   const key = useRef(storageKey)
   const area = useRef<HTMLTextAreaElement>(null)
-  /** What has been told and has not come back as `value` yet: a parent may answer late, when more has been written. (`prompt`: this one has answered at once.) */
-  const told = useRef({ texts: [] as string[], turn: 0, value, prompt: false, puts: false })
-  const [tells, setTells] = useState(0)
+  useImperativeHandle(ref, () => area.current as HTMLTextAreaElement, [])
+  // (What was written past React, by a form library that has the `ref`, is text as well.)
+  useEffect(() => setFilled(!!field.getValue()?.trim()))
+  /** What is written now is the parent's own text: it is not told of it. */
+  const puts = useRef(false)
+  const tell = useAnswers(
+    value,
+    () => field.getValue(),
+    (waits) => {
+      if (value === undefined) return
+      // (The caret stays where it was in what is left of the parent's answer.)
+      const el = waits && document.activeElement === area.current ? area.current : null
+      const caret = el ? Math.max(0, el.selectionStart - Math.max(0, el.value.length - value.length)) : 0
+      puts.current = true
+      field.setValue(value)
+      puts.current = false
+      el?.setSelectionRange(caret, caret)
+    },
+  )
   const onText = (text: string) => {
     setFilled(text.trim() !== '')
     setNote('')
     if (key.current) keepDraft(key.current, text)
     // (What is typed while one speaks is kept: what is heard from there on comes after it.)
     if (!spoken.current.writes) Object.assign(spoken.current, { before: text, heard: spoken.current.all })
-    if (told.current.puts) return
-    if (value !== undefined) {
-      told.current.texts.push(text)
-      setTells((n) => n + 1)
-    }
+    if (puts.current) return
+    tell(text)
     onValueChange?.(text)
   }
-  useLayoutEffect(() => {
-    const t = told.current
-    const now = t.turn !== tells
-    const moved = t.value !== value
-    Object.assign(t, { turn: tells, value })
-    if (value === undefined) return
-    /** The text is what the parent says. (The caret stays where it was in what is left of the parent's answer.) */
-    const put = () => {
-      const el = t.texts.length && document.activeElement === area.current ? area.current : null
-      const caret = el ? Math.max(0, el.selectionStart - Math.max(0, el.value.length - value.length)) : 0
-      Object.assign(t, { texts: [], puts: true })
-      field.setValue(value)
-      t.puts = false
-      el?.setSelectionRange(caret, caret)
-    }
-    if (moved) {
-      const echo = t.texts.indexOf(value)
-      // (Not what was said here: it is a text of the parent's own.)
-      if (echo < 0 && value !== field.getValue()) put()
-      else t.texts.splice(0, echo < 0 ? t.texts.length : echo + 1)
-      if (now && !t.texts.length) t.prompt = true
-    }
-    if (!t.texts.length || value === field.getValue()) return
-    // One that answers at once and has not is one that refused; another is given a moment.
-    if (t.prompt && now && !moved) return put()
-    const timer = setTimeout(put, LATE)
-    return () => clearTimeout(timer)
-  }, [value, tells, field])
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const [hearing, setHearing] = useState<'on' | 'reading' | null>(null)
@@ -722,7 +705,7 @@ export type GlassPromptToolProps = {
   /** Runs with the new state. Any of these three makes it a button that stays down. */
   onPressedChange?: (pressed: boolean) => void
   className?: string
-} & Omit<GlassInputGroupButtonProps, 'children' | 'className' | 'asChild'>
+} & Omit<GlassInputGroupButtonProps, 'children' | 'className' | 'asChild' | 'onChange'>
 
 /** A tool in the row under the text: one that is on or off (search, think), or a press of your own (`onClick`). */
 export function GlassPromptTool({ children, icon, pressed, defaultPressed, onPressedChange, className = '', onClick, ...rest }: GlassPromptToolProps) {

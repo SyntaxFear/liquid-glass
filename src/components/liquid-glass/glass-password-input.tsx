@@ -36,7 +36,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 import { tellForm } from './controls/shared'
 import { GlassInputGroup, GlassInputGroupButton, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { GlassSwap } from './glass-layer'
-import { EASE, INK, noContent, ownHeight, QUIET, QUIET_ON_GLASS, TONE, upTo, type GlassTone } from './glass-parts'
+import { EASE, INK, noContent, ownHeight, QUIET, QUIET_ON_GLASS, TONE, upTo, type GlassTone, TypedInput } from './glass-parts'
 import { TEXTAREA_SIZES } from './glass-textarea'
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input'
@@ -252,8 +252,8 @@ export function GlassPasswordInput({
   // What is written, for the meter and the rules: yours, or read back from the field.
   const [typed, setTyped] = useState(defaultValue ?? '')
   const text = value ?? typed
-  // (What the browser filled in before React was there.)
-  useEffect(() => setTyped(field.getValue()), [field])
+  // (What was written past React: by the browser before React was there, by a form library that has the `ref`.)
+  useEffect(() => setTyped(field.getValue() ?? ''))
 
   const broken = text ? rules?.find((rule) => !passes(rule, text))?.label : undefined
   useLayoutEffect(() => {
@@ -329,7 +329,7 @@ export function GlassPasswordInput({
             <>
               {/* (Edge draws an eye and a cross of its own in a password: ours are there already.) One line tall, so that the letters that turn lie on its own. A press over or under it is the group's, and goes to it. */}
               <span className="relative flex h-full min-w-0 flex-1 items-center">
-                <input {...props} className={`h-[1lh] w-full placeholder-shown:text-ellipsis [&::-ms-clear]:hidden [&::-ms-reveal]:hidden ${INPUT_TEXT} ${inputClassName}`} />
+                <TypedInput {...props} className={`h-[1lh] w-full placeholder-shown:text-ellipsis [&::-ms-clear]:hidden [&::-ms-reveal]:hidden ${INPUT_TEXT} ${inputClassName}`} />
               </span>
               {/* It opens its own room at the end of the text. */}
               <span className={`-ms-2 grid shrink-0 transition-[grid-template-columns,opacity] ${EASE} ${state.capsLock ? 'grid-cols-[1fr]' : 'grid-cols-[0fr] opacity-0'}`}>

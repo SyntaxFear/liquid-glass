@@ -66,7 +66,7 @@ import { EDITOR_KEYS, cleanHtml, createEditor, readLink, type GlassEditor, type 
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, followGlass } from './glass-layer'
-import { Glyph, INK, LINE, ownWidth, POP, QUIET, QUIET_ON_GLASS, softButton } from './glass-parts'
+import { Glyph, INK, LINE, ownWidth, POP, QUIET, QUIET_ON_GLASS, softButton, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, SURFACE_CARD, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -628,8 +628,9 @@ export function GlassRichTextEditor({
   useInputShake(host, true)
   useGrow(host, inside, glass)
 
-  const latest = useRef({ value, onValueChange, maxLength, still: off || readOnly, defaultValue })
-  latest.current = { value, onValueChange, maxLength, still: off || readOnly, defaultValue }
+  const tell = useAnswers(value, (): string => editor.source(), () => follow())
+  const latest = useRef({ tell, value, onValueChange, maxLength, still: off || readOnly, defaultValue })
+  latest.current = { tell, value, onValueChange, maxLength, still: off || readOnly, defaultValue }
   const [editor] = useState(() =>
     createEditor(value ?? defaultValue, {
       // (A fieldset around it turns it off without a word to it: the form's own field knows.)
@@ -639,9 +640,9 @@ export function GlassRichTextEditor({
       onChange() {
         send()
         tellForm(sent.current, 'input')
+        // (A value of yours that does not take the change: the text is what the value says.)
+        latest.current.tell(editor.html())
         latest.current.onValueChange?.(editor.html())
-        // A value of yours that did not take the change: the text is what the value says.
-        if (latest.current.value !== undefined) setTimeout(follow)
       },
     }),
   )
@@ -655,7 +656,7 @@ export function GlassRichTextEditor({
     if (now !== undefined && now !== editor.source()) editor.load(now)
     send()
   }
-  useLayoutEffect(follow, [editor, value])
+  useLayoutEffect(follow, [editor])
   useLayoutEffect(() => (text.current ? editor.bind(text.current) : undefined), [editor])
 
   // A form that resets puts back what it began with.

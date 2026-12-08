@@ -229,6 +229,8 @@ const PLAIN = { adaptive: false }
 const BESIDE = 12
 /** The least there is between the two. */
 const CLOSE = 4
+/** As wide as this the pane may be where half of the chart is less, and one side of the lens has the room (px). */
+const PANE = 240
 /** Values on their way: Sheet's spring, which lands 1% past its place. */
 const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
@@ -610,7 +612,8 @@ function ReadingGlass({
       // (Where neither side has all the room it comes closer to the lens, by as much as its widest may.)
       const right = Math.min(x + width / 2 + BESIDE, room.width + me.spare - w)
       const left = Math.max(x - width / 2 - BESIDE - w, -me.spare)
-      if (me.side > 0 ? right < x + width / 2 + CLOSE : left + w > x - width / 2 - CLOSE) me.side = -me.side
+      // (Its width is told in whole px, so one that just fits may be said to be a px too wide.)
+      if (me.side > 0 ? right < x + width / 2 + CLOSE - 1 : left + w > x - width / 2 - CLOSE + 1) me.side = -me.side
       return { x: me.side > 0 ? right : left, y: height > width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
     const put = () => {
@@ -669,6 +672,9 @@ function ReadingGlass({
   }, [follow])
 
   const leaves = open ? undefined : ''
+  // (Half of the chart is what the pane has beside a lens in the middle, and so everywhere, for it is not to change its width under the pointer. On a phone that cuts names: there it takes what the wider side has.)
+  const half = (room.width - width) / 2
+  const most = Math.max(half, Math.min(PANE, half + Math.abs(where(at).x - room.width / 2)))
   return (
     <div ref={wrap} aria-hidden data-glass-skip="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
       <div className="relative h-full">
@@ -691,7 +697,7 @@ function ReadingGlass({
           </div>
         </div>
         {children && (
-          <div ref={card} className="absolute top-0 left-0 w-max" style={{ maxWidth: lying ? room.width : `calc(${(room.width - width) / 2 - CLOSE}px + min(${BESIDE}px, var(--glass-chart-reach)))` }}>
+          <div ref={card} className="absolute top-0 left-0 w-max" style={{ maxWidth: lying ? room.width : `calc(${most - CLOSE}px + min(${BESIDE}px, var(--glass-chart-reach)))` }}>
             <GlassCard
               {...SURFACE_CARD}
               slack={{ x: 96, y: 48 }}

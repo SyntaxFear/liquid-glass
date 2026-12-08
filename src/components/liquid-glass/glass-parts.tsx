@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -528,6 +528,87 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
   return [controlled ? value : own, set] as const
 }
 
+/** How long a parent that keeps the text may take to answer before what was written is taken for refused (ms). */
+const ANSWER = 300
+/**
+ * For a field that keeps its own text beside a `value` of yours: that may answer late (a transition, a request),
+ * when more has been written. Gives the function that is told each new text, before your handler is. `put` makes
+ * the text what `value` says: another one than was told, or one that was refused. (`waits`: some was still on its way.)
+ */
+export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: boolean) => void) {
+  // (`prompt`: this parent has answered at once.)
+  const told = useRef({ all: [] as T[], turn: 0, value, prompt: false })
+  const [turn, setTurn] = useState(0)
+  useLayoutEffect(() => {
+    const t = told.current
+    const said = t.turn !== turn
+    const moved = t.value !== value
+    Object.assign(t, { turn, value })
+    if (value === undefined) return
+    const back = () => {
+      const waits = t.all.length > 0
+      t.all = []
+      put(waits)
+    }
+    if (moved) {
+      const echo = t.all.indexOf(value)
+      // (Not what was said here: it is a text of the parent's own.)
+      if (echo < 0 && value !== now()) back()
+      else t.all.splice(0, echo < 0 ? t.all.length : echo + 1)
+      if (said && !t.all.length) t.prompt = true
+    }
+    if (!t.all.length || value === now()) return
+    // One that answers at once and has not is one that refused; another is given a moment.
+    if (t.prompt && said && !moved) return back()
+    const timer = setTimeout(back, ANSWER)
+    return () => clearTimeout(timer)
+  }, [value, turn])
+  return (text: T) => {
+    if (value === undefined) return
+    told.current.all.push(text)
+    setTurn((n) => n + 1)
+  }
+}
+
+type OnInput<E> = DOMAttributes<E>['onInput']
+/**
+ * The text of a field while a letter is on its way. UI SDK hears of a letter at the field itself, React only
+ * at the root of the page, and what one of the two is told may render the field in between: React would write
+ * the old `value` over the letter and then have no change to tell of. So from the letter until React has told
+ * of it, a render leaves the field as it is; after that the value is yours again, taken or refused.
+ */
+function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>(value: ComponentProps<'input'>['value'], onInputCapture: OnInput<E>, onInput: OnInput<E>) {
+  const typing = useRef<E | null>(null)
+  const kept = useRef(false)
+  const [, again] = useState(0)
+  const done = () => {
+    typing.current = null
+    if (!kept.current) return
+    kept.current = false
+    again((n) => n + 1)
+  }
+  if (value !== undefined && typing.current) {
+    kept.current = true
+    value = typing.current.value
+  }
+  return {
+    value,
+    onInputCapture: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      typing.current = event.currentTarget
+      // (Somebody on the way may stop the event: React never hears of it then.)
+      setTimeout(done)
+      onInputCapture?.(event)
+    },
+    onInput: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      done()
+      onInput?.(event)
+    },
+  }
+}
+/** The native input and textarea of every field whose `value` may be yours: what goes in the `render` of UI SDK's. */
+export const TypedInput = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'input'>) => <input {...rest} {...useTyped(value, onInputCapture, onInput)} />
+export const TypedTextarea = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'textarea'>) => <textarea {...rest} {...useTyped(value, onInputCapture, onInput)} />
+
 const never = () => () => {}
 /** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
 export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, () => document.body, () => undefined)
@@ -702,6 +783,48 @@ export const heedlessClick = (event: globalThis.MouseEvent | MouseEvent<HTMLElem
   event.preventDefault()
   event.stopPropagation()
 }
+
+// ── The click after a finger ────────────────────────────────────────────────
+
+const taps = new WeakMap<Element, () => void>()
+/**
+ * For what closes, goes or moves as a finger is lifted (`pointerup`). After that the browser sends a click, to whatever lies
+ * under the finger by then: the page, once a pane is gone from over it. Call what this gives as it goes, and none is sent.
+ * It cancels the `touchend`, which comes after the `pointerup` and before the click: no click and no mouse event follow one that is
+ * cancelled (the Touch Events specification, in Safari as elsewhere). It listens from the start and not once it is needed, for a browser
+ * asks as the finger comes down whether anything can cancel its touch. And it is never taken off: what goes with the finger still on it
+ * hears the `touchend` out of the page.
+ * `gone` is asked then too, for what others take away or move.
+ */
+export function ownsTap(el: HTMLElement, gone?: (touch: Touch) => boolean) {
+  const known = taps.get(el)
+  if (known) return known
+  let spent = false
+  el.addEventListener('touchstart', () => void (spent = false), { capture: true, passive: true })
+  el.addEventListener(
+    'touchend',
+    (event) => {
+      if ((spent || gone?.(event.changedTouches[0])) && event.cancelable) event.preventDefault()
+      spent = false
+    },
+    { passive: false },
+  )
+  const spend = () => void (spent = true)
+  taps.set(el, spend)
+  return spend
+}
+/**
+ * For a control that has answered by the time the finger is lifted, and has no use for the click: its page may have taken it away or
+ * moved it for that (the last one of a row's count, a switch that opens something over itself). The click is only sent where the control still is.
+ */
+export const keepsTap = (el: HTMLElement | null) =>
+  void (
+    el &&
+    ownsTap(el, ({ clientX, clientY }) => {
+      const at = el.isConnected && document.elementFromPoint(clientX, clientY)
+      return !at || !el.contains(at)
+    })
+  )
 
 /**
  * Whether `el` goes along as `box` (the page, or a box around it) is scrolled, so that nothing of it goes by

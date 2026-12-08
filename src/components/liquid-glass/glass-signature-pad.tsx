@@ -97,7 +97,7 @@ export type GlassSignaturePadProps = {
   labels?: Partial<GlassSignaturePadLabels>
   /** On the sheet: its width (24rem by default), its height (`h-*`, 12rem), its corners (`rounded-*`). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 /** The line to sign on stands this far from the foot of the sheet (px): over the buttons, and lower where there are none. On a low sheet it is no higher than this share of it. */
 const BASE = { px: 60, share: 0.4 }

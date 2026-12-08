@@ -4,13 +4,13 @@
 // Needs @ui-sdk/core and @ui-sdk/react.
 
 import { Switch as SwitchControl } from '@ui-sdk/react/switch'
-import { useId, useRef, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, type PointerEvent } from 'react'
 
 import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
-import { FILLED, INK, QUIET, TRACED, useInputShake } from '../glass-parts'
+import { FILLED, INK, keepsTap, QUIET, TRACED, useInputShake } from '../glass-parts'
 import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 
 export type SwitchProps = {
@@ -125,6 +125,8 @@ export function Switch({
       }
     },
   })
+
+  useEffect(() => keepsTap(canvasRef.current?.closest('button') ?? null), [canvasRef])
 
   const localX = (e: PointerEvent<HTMLButtonElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
