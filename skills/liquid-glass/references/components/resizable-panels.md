@@ -5,6 +5,8 @@
 > Panels side by side, or one over the other, with a line between them. Drag it by its small capsule of glass to give one more room; go past the least a panel can be, and it snaps shut.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassListbox } from '@/components/liquid-glass/glass-listbox'
@@ -70,6 +72,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/resizable-panels.json
+```
+
+The code on this page also uses Listbox and Scroll Area:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/listbox.json https://liquidglass.onemorethink.dev/r/scroll-area.json
 ```
 
 > The behaviour (the drag, over iframes and text too, the limits, the keys and the ARIA) comes from UI SDK's Resizable, so Resizable Panels needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -165,6 +173,8 @@ A panel can hold panels of its own, with `orientation="vertical"` for one over t
 ### Shut to a rail
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, InboxIcon, Invoice01Icon, SidebarLeftIcon, UserGroupIcon } from '@hugeicons/core-free-icons'
@@ -212,6 +222,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 `collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere.
