@@ -1,4 +1,4 @@
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const swatches = [
   { label: 'Open', badge: 'bg-emerald-600 text-white', dot: '#a7f3d0' },

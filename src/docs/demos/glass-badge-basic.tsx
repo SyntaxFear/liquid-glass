@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 // A plain card with one orange badge on its corner. Hover the card: the text flows faster.
 export default function Demo() {
