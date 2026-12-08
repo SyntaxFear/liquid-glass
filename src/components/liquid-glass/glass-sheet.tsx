@@ -37,7 +37,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
+import { KEEPS_FOCUS, AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController }
@@ -189,6 +189,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
     <>
       {dimmed && dim > 0 && (
         <DrawerBackdrop
+          {...KEEPS_FOCUS}
           // The glass pictures the page as it is, not its dim. (Its opacity is UI SDK's: it follows the pane.)
           data-glass-skip=""
           className="fixed inset-0 m-0 size-auto border-0 bg-black/(--glass-sheet-dim) p-0"
