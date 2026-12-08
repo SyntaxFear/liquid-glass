@@ -39,6 +39,7 @@ import { drawAround, drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 import { GlassCanvas, GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
 import { paintOptions } from './glass-lens'
+import { noWider, ownWidth } from './glass-parts'
 import { DEFAULT_SURFACE, faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TAB_BAR, createTabBarMotion, type TabBarFrame, type TabBarSize } from './glass-tab-bar-motion'
 
@@ -518,7 +519,7 @@ export function GlassTabBar<T extends string>({ items, value, defaultValue, onVa
       {({ value: chosen }) => (
         <>
           {children}
-          <div className={`max-w-full ${className}`} style={{ width: items.length * 86 + 2 * ROW_IN, ...style }}>
+          <div className={`${noWider(className)} ${className}`} style={{ width: ownWidth(className) ? undefined : items.length * 86 + 2 * ROW_IN, ...style }}>
             <Bar items={items} value={chosen} {...bar} />
           </div>
         </>
