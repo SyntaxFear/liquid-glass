@@ -170,7 +170,7 @@ export function GlassPhoneInput({
   else if (own.fresh) held = { ...own, country: begin }
 
   const input = useRef<HTMLInputElement>(null)
-  useImperativeHandle(ref, () => input.current as HTMLInputElement)
+  useImperativeHandle(ref, () => input.current as HTMLInputElement, [])
   const sent = useRef<HTMLInputElement>(null)
   const text = writePhone(held)
   const [first] = useState(text)

@@ -120,7 +120,7 @@ export function GlassImage(props: GlassImageProps) {
 
 function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className = '', onLoad, onError, ref, ...rest }: GlassImageProps) {
   const image = useRef<HTMLImageElement>(null)
-  useImperativeHandle(ref, () => image.current!)
+  useImperativeHandle(ref, () => image.current!, [])
   // `written`: as the server wrote it, or not looked at yet. The picture is then not hidden: it may be there already, or no script may ever come.
   const [phase, setPhase] = useState<'written' | 'waiting' | 'there' | 'failed'>('written')
   const known = !!src || !!rest.srcSet
