@@ -8984,7 +8984,7 @@ const [align, setAlign] = useState<string | null>('left')
         type: 'list',
         items: [
           t('A native button whose name stays `label`. What has happened is said once, politely, by a status beside it.', 'Adı hep `label` kalan yerel bir buton. Olan biten, yanındaki bir durum mesajıyla bir kez, sözü kesmeden söylenir.'),
-          t('With `text` the name is the label and the text: "Copy NX-4821".', '`text` ile ad, etiket ve metindir: "Copy NX-4821".'),
+          t('With `text` it is a `span` with the role and the keys of a button, so that a long text wraps with the sentence; its name is the label and the text: "Copy NX-4821".', '`text` ile, uzun bir metin cümleyle birlikte satır atlasın diye buton rolü ve tuşları olan bir `span`dır; adı etiket ve metindir: "Copy NX-4821".'),
           t('Give each its own label where several stand on a page: "Copy link", "Copy code".', 'Bir sayfada birkaç tane varsa her birine kendi etiketini ver: "Bağlantıyı kopyala", "Kodu kopyala".'),
           t('With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.', 'Hareketi azalt açıksa onay işareti hemen oradadır; WebGL2 yoksa sade, buzlu bir butondur.'),
         ],
@@ -12817,7 +12817,7 @@ import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glas
           { name: 'status', type: '\'sending\' | \'sent\' | \'read\' | \'failed\'', description: t('What became of yours.', 'Seninkinin akıbeti.') },
           { name: 'onRetry', type: '() => void', description: t('Sends a failed one again; with it there is a button.', 'Gönderilemeyeni yeniden gönderir; verilirse bir buton olur.') },
           { name: 'streaming', type: 'boolean', default: 'false', description: t('It is on its way: three dots while it is empty, then its words fade in as they come.', 'Yolda: boşken üç nokta, sonra sözcükleri geldikçe belirir.') },
-          { name: 'attachments', type: 'ReactNode', description: t('Files and pictures over the bubble: a `GlassAttachmentGroup`.', 'Balonun üstündeki dosyalar ve resimler: bir `GlassAttachmentGroup`.') },
+          { name: 'attachments', type: 'ReactNode', description: t('Files and pictures over the bubble: a `GlassAttachmentGroup`. Without `children` they are the message, and its actions stand beside them.', 'Balonun üstündeki dosyalar ve resimler: bir `GlassAttachmentGroup`. `children` yoksa mesaj onlardır ve eylemler onların yanında durur.') },
           { name: 'reactions', type: '{ emoji, count?, mine?, label? }[]', description: t('The emoji it was answered with, on the bubble\'s edge. `label` says who.', 'Yanıt olarak verilen emojiler, balonun kenarında. `label` kimler olduğunu söyler.') },
           { name: 'onReact', type: '(emoji: string) => void', description: t('Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar.', 'Basılan emojiyle çalışır: vermek ya da geri almak için. Verilirse çubuğu açan bir buton olur.') },
           { name: 'actions', type: 'ReactNode', description: t('What can be done with it: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`.', 'Onunla yapılabilecekler: iki üç `GlassMessageAction`; biri (`asChild`) `variant="soft" size="sm" iconOnly` ile bir `GlassCopyButton`\'ı sarabilir.') },

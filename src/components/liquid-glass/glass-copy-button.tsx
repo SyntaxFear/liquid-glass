@@ -20,7 +20,7 @@
 // there at once. Without WebGL2 it is a plain frosted button.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react'
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassStyles, GlassSwap } from './glass-layer'
@@ -145,6 +145,36 @@ function Face() {
   )
 }
 
+/**
+ * The text itself, pressed: a word of the sentence, as large as the text and wrapping with it. It is no `<button>`:
+ * a browser lays one out as a block of its own, and what follows a long text would stand beside that block and
+ * not after the last word.
+ */
+function Word({ disabled, type: _, className = '', onKeyDown, onKeyUp, onClick, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <span
+      role="button"
+      tabIndex={disabled ? undefined : 0}
+      aria-disabled={disabled || undefined}
+      data-glass-pick=""
+      onClick={disabled ? undefined : (onClick as unknown as MouseEventHandler)}
+      // (The keys of a button: Enter as it goes down, the space bar as it comes up.)
+      onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {
+        onKeyDown?.(event as unknown as KeyboardEvent<HTMLButtonElement>)
+        if (event.defaultPrevented || disabled || (event.key !== 'Enter' && event.key !== ' ')) return
+        event.preventDefault()
+        if (event.key === 'Enter' && !event.repeat) event.currentTarget.click()
+      }}
+      onKeyUp={(event: KeyboardEvent<HTMLSpanElement>) => {
+        onKeyUp?.(event as unknown as KeyboardEvent<HTMLButtonElement>)
+        if (!event.defaultPrevented && !disabled && event.key === ' ') event.currentTarget.click()
+      }}
+      className={`-mx-1 cursor-pointer rounded-[0.5em] px-1 font-medium wrap-anywhere transition-[background-color] duration-150 hover:bg-current/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent [&_svg]:size-[0.9em]! ${FOCUS_INSIDE} focus-visible:outline-offset-0! ${className}`}
+      {...(rest as HTMLAttributes<HTMLSpanElement>)}
+    />
+  )
+}
+
 export function GlassCopyButton({
   value,
   variant = 'glass',
@@ -232,13 +262,7 @@ export function GlassCopyButton({
           <Face />
         </GlassSoftButton>
       ) : (
-        // A word of the sentence that is pressed itself, as large as the text and wrapping with it: no soft button can.
-        <button
-          data-glass-pick=""
-          data-glass-tempo={tempo}
-          className={`-mx-1 inline max-w-full cursor-pointer rounded-[0.5em] px-1 text-start font-medium [font-size:inherit] wrap-anywhere text-current transition-[background-color] duration-150 hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[0.9em]! ${FOCUS_INSIDE} ${className}`}
-          {...common}
-        >
+        <Word data-glass-tempo={tempo} className={className} {...common}>
           <GlassStyles />
           <span className="sr-only">{label} </span>
           {/* (A number, a code or an address reads its own way on a page that runs the other. A long one still wraps.) */}
@@ -247,7 +271,7 @@ export function GlassCopyButton({
           <span className="ms-1.5 inline-flex align-[-0.08em] opacity-60">
             <Mark />
           </span>
-        </button>
+        </Word>
       )}
       <span role="status" className="sr-only">
         {said === 'copied' ? copiedLabel : said === 'failed' ? errorLabel : ''}
