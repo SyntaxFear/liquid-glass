@@ -35,7 +35,7 @@ import { useMemo, useRef, type ComponentProps } from 'react'
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL, upTo } from './glass-parts'
+import { AUTOFILL, ownHeight, upTo } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -110,7 +110,7 @@ export function GlassTextarea({
     <InputGroup
       ref={host}
       data-glass-host=""
-      className={`group/glass relative inline-flex shrink-0 cursor-text items-start has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-40 ${corners} ${s.text} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text items-start has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-40 ${corners} ${s.text} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       <GlassLayer material={material} surface={made} tint={ownTint ?? INPUT_GLASS.tint} blur={ownBlur ?? INPUT_GLASS.blur} swell={false} optics={glass} />
