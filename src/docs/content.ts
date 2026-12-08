@@ -15223,6 +15223,27 @@ const EVERY_RELEASE: Release[] = [
           'Silinen satır, nereden silinirse silinsin katlanarak gidiyor ve çevresindeki panel de onunla geliyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'A form in a popover or a dialog sends once and closes that pane alone, also with Enter and under reduced motion; a dialog or a sheet you make wider stays inside a phone.',
+          'Popover ya da diyalog içindeki form bir kez gönderiliyor ve yalnızca kendi panelini kapatıyor, Enter ile ve azaltılmış harekette de; genişlettiğin diyalog ya da sheet telefonun içinde kalıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Item: from the three-dot menu a row stays until your list has really lost it, after a question or a server\'s answer, and folds then.',
+          'Item: üç nokta menüsünden silinen satır, bir sorudan ya da sunucunun yanıtından sonra listenden gerçekten çıkana kadar duruyor ve ancak o zaman katlanıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'A Button Group, Toggle Group, Split Button, Toolbar or Menubar that is off dims as one, and two pressed tools side by side in a Toolbar join.',
+          'Kapalı bir Button Group, Toggle Group, Split Button, Toolbar ya da Menubar tek parça olarak soluyor ve Toolbar\'da yan yana basılı iki araç birleşiyor.',
+        ),
+      },
     ],
   },
   {
