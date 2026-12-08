@@ -32,7 +32,7 @@ import { useRadioCap } from './controls/RadioGroup'
 import { GlassCard } from './glass-card'
 import { PAST, PEAK, STEPS } from './glass-listbox'
 import { INK, PANEL, QUIET, QUIET_ON_GLASS } from './glass-parts'
-import { SURFACE_CARD } from './glass-popup'
+import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
   /** GlassChoiceCards. */
