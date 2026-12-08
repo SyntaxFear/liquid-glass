@@ -230,7 +230,7 @@ export default function Demo() {
 | `now` | `string` | — | What time it is, `"2026-10-14T10:24"`: where the red line is, and which day is today. By default the visitor's own clock, minute by minute. |
 | `readOnly` | `boolean` | `false` | Nothing can be moved or made. The events still open. |
 | `labels` | `Partial<GlassEventCalendarLabels>` | — | The calendar's own words, in your language: `today`, `previous`, `next`, `view`, `day`, `week`, `month`, `agenda`, `allDay`, `newEvent`, `more`, `empty`, and what a screen reader hears of a move (`help`, `lifted`, `moved`, `dropped`, `cancelled`). |
-| `className` | `string` | — | On the whole: its height (`h-[38rem]` by default), its width, and how tall an hour is (`[--hour:4rem]`; 3.25rem). |
+| `className` | `string` | — | On the whole: its height (`h-[38rem]` by default; with `flex-1` in a column, the room there is), its width, and how tall an hour is (`[--hour:4rem]`; 3.25rem). |
 | `…` | `HTMLAttributes` | — | The props of a `div`. |
 
 ## Accessibility

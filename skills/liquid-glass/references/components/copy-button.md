@@ -140,7 +140,7 @@ Inside something that is glass or a panel already, take `soft`: a GlassSoftButto
 ## Accessibility
 
 - A native button whose name stays `label`. What has happened is said once, politely, by a status beside it.
-- With `text` the name is the label and the text: "Copy NX-4821".
+- With `text` it is a `span` with the role and the keys of a button, so that a long text wraps with the sentence; its name is the label and the text: "Copy NX-4821".
 - Give each its own label where several stand on a page: "Copy link", "Copy code".
 - With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.
 

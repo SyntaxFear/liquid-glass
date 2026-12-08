@@ -169,7 +169,7 @@ export default function Demo() {
 | `open / defaultOpen` | `boolean` | `true` | Whether it is there: yours to keep, or only what it starts with. |
 | `onOpenChange` | `(open: boolean) => void` | — | Runs with `false` when it is closed with its button. |
 | `closeLabel / pauseLabel / playLabel` | `string` | `'Close' / 'Pause' / 'Play'` | What a screen reader says for its buttons. Write them in the page's language. |
-| `surface` | `'frosted' \| 'hybrid' \| 'liquid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the line readable over any page. |
+| `surface` | `'frosted' \| 'clear' \| 'liquid' \| 'hybrid'` | `'frosted'` | Which glass, as on Card. Frosted keeps the line readable over any page. |
 | `className` | `string` | — | Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default). |
 | `GlassBannerAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
 

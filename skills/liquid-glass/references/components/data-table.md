@@ -103,6 +103,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
 ## Usage
 
 ```tsx
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
 import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
 
 const columns: GlassDataTableColumn<Order>[] = [

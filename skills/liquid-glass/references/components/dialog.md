@@ -223,6 +223,7 @@ A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or 
 
 ```tsx
 import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 
 const [rename] = useState(() => createDialogController())
 
@@ -408,7 +409,7 @@ export default function Demo() {
 
 ## Long content
 
-The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.
+The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it. In a long form that part is a box around the fields, the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.
 
 ## API reference
 
