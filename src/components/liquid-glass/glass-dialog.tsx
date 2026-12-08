@@ -43,7 +43,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
-import { AsOpen, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
@@ -275,7 +275,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
             tint={tint}
             blur={blur}
             optics={glass}
-            className={`group/glass ${place} inset-0 m-auto flex h-fit ${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
+            className={`group/glass ${place} inset-0 m-auto flex h-fit ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
           />
         }
         {...rest}
