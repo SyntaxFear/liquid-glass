@@ -26,7 +26,7 @@
 // reduced motion it opens at once and the level is shown by light alone. Without WebGL2 it is a frosted pill.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_FALLBACK, type GlassButtonSize } from './glass-button'
@@ -98,6 +98,10 @@ export type GlassVoiceInputProps = {
   constraints?: MediaTrackConstraints
   /** The format to record in, where the browser can; otherwise its own. */
   mimeType?: string
+  /** `glass`, or `soft`: no glass of its own, for inside a surface that has it (GlassPromptInput). Default `glass`. */
+  variant?: 'glass' | 'soft'
+  /** The mark of the button that ends it, where that is not an arrow: a check, for words that go into a field. */
+  sendIcon?: ReactNode
   /** 32, 40 or 48 px, as GlassButton. Default `md`. */
   size?: GlassVoiceInputSize
   /** It cannot be used, and is dimmed. Turned off while it listens, it throws that away. Default false. */
@@ -403,6 +407,8 @@ export function GlassVoiceInput({
   onProblem,
   constraints,
   mimeType,
+  variant = 'glass',
+  sendIcon,
   size = 'md',
   disabled = false,
   labels: ownLabels,
@@ -572,6 +578,7 @@ export function GlassVoiceInput({
 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   const on = stage === 'on'
+  const soft = variant === 'soft'
   const take = seen?.take ?? null
   return (
     <div
@@ -580,7 +587,7 @@ export function GlassVoiceInput({
       aria-label={on ? words.recording : undefined}
       data-glass-voice=""
       aria-disabled={disabled || undefined}
-      data-glass-host=""
+      data-glass-host={soft ? undefined : ''}
       // (The flash of a button stays for as long as it is held, and this one is held for minutes: marked so, the engine gives it none.)
       data-disabled={disabled || mode === 'hold' ? '' : undefined}
       onKeyDown={(event) => {
@@ -590,12 +597,12 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`relative inline-flex max-w-full shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color] duration-150 ${open ? 'bg-current/8' : 'hover:bg-current/8'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >
       {/* (Held, it is slid along: its glass is not pulled after the finger as well, nor lit under it, which would take from the words.) */}
-      <GlassLayer surface={surface} pull={mode === 'press'} optics={held && stage === 'on' ? UNLIT : undefined} />
+      {!soft && <GlassLayer surface={surface} pull={mode === 'press'} optics={held && stage === 'on' ? UNLIT : undefined} />}
       {seen && (
         <div inert={!open} className="absolute -inset-px overflow-clip rounded-[inherit]">
           <div className={`flex h-full items-center gap-3 ps-1.25 transition-opacity ease-out ${open ? 'duration-200 starting:opacity-0' : 'opacity-0 duration-100'}`} style={{ paddingInlineEnd: tall + 8 }}>
@@ -647,6 +654,10 @@ export function GlassVoiceInput({
           <GlassSwap>
             {slow ? (
               <GlassSpinner key="busy" size="sm" label="" />
+            ) : on && sendIcon && !armed ? (
+              <span key="own" className="contents">
+                {sendIcon}
+              </span>
             ) : on ? (
               <Glyph key="send" name={armed ? 'trash' : 'arrow-up'} className={mark} strokeWidth={2.2} />
             ) : (
