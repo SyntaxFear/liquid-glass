@@ -26,7 +26,7 @@
 // UI SDK's Scroll Area owns the scrolling (GlassScrollArea: the browser's own, with a thumb and a fade, and
 // `stickToEnd`); holding the place, the count, the days and the keys are the kit's, on what is in the page:
 // your own elements may stand between the messages. The place is held by measuring, in every browser alike,
-// and the browser's own scroll anchoring is off. The button is a GlassButton, and all of it needs UI SDK's
+// and the browser's own scroll anchoring is off: it does nothing at the very start. The button is a GlassButton, and all of it needs UI SDK's
 // packages. Under reduced motion it goes there at once. Without WebGL2 the button is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
@@ -69,6 +69,12 @@ const AWAY = 96
 const NEAR = 240
 /** More at once than this, or several where there was nothing, is not something that is said: a conversation that was opened. They neither land nor are they counted or read out. */
 const FLOOD = 8
+/** How many of those that begin under the edge are remembered, should the first of them go too. */
+const NEXT = 12
+/** And how far into a message it is looked. */
+const DEEP = 12
+/** What folds is over once nothing has moved for this long (ms). */
+const FOLDS = 300
 /** The room between a day at the top and the one that pushes it out (px). */
 const APART = 6
 
@@ -92,13 +98,22 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   // ── The place that is held ──
   let messages: HTMLElement[] = []
   let days: HTMLElement[] = []
-  /** (`at`: from the start of all there is, so that a scroll nobody has told of yet is no change of place.) */
-  let anchor: { el: Element; at: number } | undefined
-  let tall = 0
-  const placeOf = (el: Element) => el.getBoundingClientRect().top - top() + box.scrollTop
+  /** What stands one under the other in the list: the messages, and what is yours between them. */
+  let stands: HTMLElement[] = []
+  /** (`at`: from the start of all there is, so that a scroll is no change of place.) */
+  type Mark = { el: Element; at: number; tall: number; wide: number }
+  /** What the top of the box cuts, from the message in to the line of text: at each step what is `cut`, and what begins under the edge. */
+  let marks: { cut?: Mark; next: Mark[] }[] = []
+  let was = 0
+  /** What the last correction left over: a box scrolls by whole px of the screen, and what folds takes many of them. */
+  let owed = 0
+  /** What was held as something over it began to fold: it is held until that is over, though the edge cuts something else by then. */
+  let kept: { mark: Mark; until: number } | undefined
+  /** Whether the box is on its way, by hand or by itself. */
+  let moving = false
 
   /** The first of `list` that ends under `line`: they stand one under the other. */
-  const firstUnder = (them: ArrayLike<Element>, line: number) => {
+  const firstUnder = (them: HTMLElement[], line: number) => {
     let from = 0
     let to = them.length
     while (from < to) {
@@ -108,23 +123,88 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     }
     return them[from]
   }
-  /** What stands at the top of the box: a message, or the part of a long one that does. */
+  /** Writes down what stands at the top of the box. */
   const note = () => {
     const line = top()
-    let el = firstUnder(messages, line)
-    for (let depth = 0; el && depth < 8 && el.childElementCount && el.getBoundingClientRect().top < line - 1; depth++) {
-      const inner = firstUnder([...el.children].filter((child) => child.getBoundingClientRect().height), line)
-      if (!inner) break
-      el = inner
+    was = box.scrollTop
+    marks = []
+    const mark = (el: Element, { top: at, height, width } = el.getBoundingClientRect()): Mark => ({ el, at: at - line + was, tall: height, wide: width })
+    if (kept) kept.mark = mark(kept.mark.el)
+    const first = stands.indexOf(firstUnder(stands, line))
+    let level: Element[] = first < 0 ? [] : stands.slice(first, first + NEXT)
+    while (level.length && marks.length < DEEP) {
+      const here = level.map((el) => mark(el)).filter(({ tall }) => tall > 0)
+      // (Inside a message things stand side by side too: the widest is what is read.)
+      const cut = here.filter(({ at, tall }) => at < was - 1 && at + tall > was).sort((a, b) => b.wide - a.wide)[0]
+      const next = here.filter(({ at }) => at >= was - 1).slice(0, NEXT)
+      if (cut || next.length) marks.push({ cut, next })
+      level = cut ? [...cut.el.children] : []
     }
-    anchor = el && { el, at: placeOf(el) }
-    tall = box.scrollHeight
   }
-  /** Something has another height, or is new: what stood at the top stands there again, before it is seen anywhere else. */
+  /**
+   * How far what one reads has been moved. The line at the edge tells, as long as it is there and as tall as it was, or
+   * taller: what opens or is written under it goes down. Where it has gone, or is folding away, what stands under it tells.
+   */
+  const shift = () => {
+    const isThere = ({ el }: Mark) => el.isConnected && el.getClientRects().length > 0
+    const by = ({ el, at }: Mark) => el.getBoundingClientRect().top - top() + box.scrollTop - at
+    if (kept && performance.now() < kept.until && isThere(kept.mark)) {
+      const moved = by(kept.mark)
+      if (Math.abs(moved) >= 0.5) kept.until = performance.now() + FOLDS
+      return moved
+    }
+    kept = undefined
+    let i = 0
+    for (; i < marks.length; i++) {
+      const { cut } = marks[i]
+      if (!cut || !isThere(cut)) break
+      const { height, width } = cut.el.getBoundingClientRect()
+      const isLine = i === marks.length - 1
+      // (Its lines are broken elsewhere: what is under it tells, or, in a text that fills the box, how far into it one was.)
+      if (isLine && Math.abs(width - cut.wide) > 0.5 && Math.abs(height - cut.tall) > 0.5) {
+        if (cut.at + cut.tall > was + box.clientHeight) return by(cut) + (was - cut.at) * (height / cut.tall - 1)
+        break
+      }
+      // (What holds others gets shorter with them: only one that cuts them is folding.)
+      if (height < cut.tall - 0.5 && (isLine || getComputedStyle(cut.el).overflowY !== 'visible')) break
+    }
+    const line = marks.at(-1)?.cut
+    if (line && i === marks.length) return by(line)
+    for (; i >= 0; i--) {
+      const next = marks[i]?.next.find(isThere)
+      if (!next) continue
+      if (marks[i].cut) kept = { mark: next, until: performance.now() + FOLDS }
+      return by(next)
+    }
+    const left = [...marks].reverse().find(({ cut }) => cut && isThere(cut))?.cut
+    return left ? by(left) : 0
+  }
+  /**
+   * Something has another size, is new or gone: what was read stands where it stood, before it is seen anywhere else. At
+   * the end too, for what changes above.
+   */
   const hold = () => {
-    if (box.scrollHeight === tall || control.isSticking() || !anchor?.el.isConnected) return
-    const moved = placeOf(anchor.el) - anchor.at
-    if (Math.abs(moved) > 0.5) box.scrollTop += moved
+    const at = box.scrollTop
+    // (Shorter, the browser has moved the box to its new end.)
+    const isCutShort = at < was && gap() < 1
+    const isMoved = at !== was && !isCutShort
+    if (isMoved) kept = undefined
+    // (On its way to the end it only ever goes down: somebody else has moved it.)
+    if (isMoved && easing && at < was) letGo()
+    // (Moved while it was at rest, or further than a hand goes in one frame, it was your code that did: to a message that has just come, say. That is where it is to be.)
+    if (!isMoved || easing || ((moving || fingers) && Math.abs(at - was) < box.clientHeight)) {
+      const moved = shift()
+      const goal = (isCutShort ? was : at) + moved + (at === was ? owed : 0)
+      owed = 0
+      if (Math.abs(goal - at) >= 0.5 && (isCutShort || Math.abs(moved) > 0.05)) {
+        box.scrollTop = goal
+        // (On its way to a message by a key: that ended it, and it goes on once this is heard.)
+        strayed = !!going
+      }
+      const rest = goal - box.scrollTop
+      if (Math.abs(rest) < 1) owed = rest
+    }
+    note()
   }
 
   // ── The days ──
@@ -153,23 +233,26 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   let pressed = false
   let fingers = false
   const counted = new WeakSet<Element>()
+  /** Whether it keeps up with the end, or is on its way there. */
+  const isWithEnd = () => control.isSticking() || easing
   const look = () => {
     // (First of all, whoever asks: a scroll is heard before the new size is told, and what was pushed away would be noted where it is now.)
-    hold()
+    // (At the end UI SDK keeps the end, at once, for what only has another size.)
+    if (control.isSticking() && !easing && !pressed && !fingers) note()
+    else hold()
     const far = gap()
     if (far < 2) easing = false
-    if ((control.isSticking() || far < 2) && count) tell.onNew((count = 0))
-    const now = !control.isSticking() && far > (count ? 2 : AWAY)
-    if (now !== away) tell.onAway((away = now))
-    note()
+    if ((isWithEnd() || far < 2) && count) tell.onNew((count = 0))
+    const gone = !isWithEnd() && far > (count ? 2 : AWAY)
+    if (gone !== away) tell.onAway((away = gone))
     push()
     tell.onTop(box.scrollTop)
   }
   /** What comes at the end moves the rest up smoothly. (Not under a finger, nor while a text is being marked; then, and for what only changes its size, UI SDK keeps the end in view.) */
   const follow = () => {
-    if (!control.isSticking() || easing || pressed || fingers || gap() < 2) return
-    easing = true
-    control.scrollToEnd()
+    if (!isWithEnd()) return
+    hold()
+    if (!easing && !pressed && !fingers && gap() >= 2) toEnd()
   }
 
   // ── What comes ──
@@ -181,7 +264,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     if (text.length) tell.onSay(text.join(': '))
   }
   const add = (one: HTMLElement) => {
-    if (control.isSticking() || counted.has(one) || isMine(one)) return
+    if (isWithEnd() || counted.has(one) || isMine(one)) return
     counted.add(one)
     tell.onNew(++count)
   }
@@ -197,6 +280,9 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     const items = all(ITEMS)
     messages = items.filter((one) => one.matches(MESSAGE))
     days = items.filter((one) => one.matches(DAY))
+    stands = items.filter((one) => one.matches(MESSAGE) || (one.offsetHeight && /static|relative/.test(getComputedStyle(one).position)))
+    for (const one of sized) if (!one.isConnected) (size.unobserve(one), sized.delete(one))
+    for (const one of stands) if (!sized.has(one)) (size.observe(one), sized.add(one))
     box.toggleAttribute('data-glass-days', days.length > 0)
     const fresh: HTMLElement[] = []
     for (let i = items.length - 1; i >= 0 && !seen.has(items[i]); i--) fresh.unshift(items[i])
@@ -222,10 +308,9 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   const watch = new MutationObserver((changes) => {
     // (What changes inside a message is its own.)
     if (changes.some(({ type, target }) => type === 'childList' && !(target as Element).closest(OURS))) {
+      hold()
       read()
       look()
-      // (On its way to one of them by a key: that one stands elsewhere now.)
-      if (going?.isConnected) bring(going)
     }
     for (const { type, target } of changes) {
       // It is whole now.
@@ -255,12 +340,19 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   }
   /** The message the box is on its way to, by a key. */
   let going: HTMLElement | undefined
+  let strayed = false
+  /** UI SDK lets go of the end, and of its way there, for a turn of the wheel upwards, or a key nobody has taken: there is no other word for it. */
+  const letGo = () => void box.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }))
   const bring = (one: HTMLElement) => {
+    if (isWithEnd()) letGo()
     going = one
+    move()
     one.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' })
   }
   const toEnd = () => {
     going = undefined
+    easing = gap() >= 2
+    move()
     control.scrollToEnd()
   }
   const goTo = (one: HTMLElement | undefined) => {
@@ -273,28 +365,55 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   const stops = new AbortController()
   const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, name: K, hear: (event: HTMLElementEventMap[K]) => void, passive = true) =>
     el.addEventListener(name, hear as EventListener, { signal: stops.signal, passive, capture: el === window })
-  // (Once more when it has come to rest: UI SDK says only a frame later that the end was let go.)
+  // (Once more when it has come to rest: UI SDK says only a frame later that the end was let go. At rest is a frame without a scroll: on a slow machine they are far apart.)
+  // (raf-ok: it only waits, and moves no glass.)
   let rest = 0
-  on(box, 'scroll', () => {
-    look()
+  let frame = 0
+  const move = () => {
+    moving = true
     clearTimeout(rest)
+    cancelAnimationFrame(frame)
     rest = window.setTimeout(() => {
-      going = undefined
-      look()
-    }, 100)
+      frame = requestAnimationFrame(() => {
+        moving = easing = false
+        going = undefined
+        look()
+      })
+      // (A way to a message may be slow to begin.)
+    }, going ? 400 : 100)
+  }
+  on(box, 'scroll', () => {
+    const again = strayed
+    strayed = false
+    look()
+    move()
+    if (again && !strayed && going?.isConnected) bring(going)
   })
-  on(box, 'pointerdown', (event) => void (pressed = event.pointerType !== 'touch' && event.button === 0))
+  on(box, 'keydown', (event) => {
+    if (!event.defaultPrevented) stopped()
+    move()
+  })
+  on(box, 'pointerdown', (event) => {
+    if (event.pointerType === 'touch' || event.button !== 0) return
+    pressed = true
+    stopped()
+  })
   for (const name of ['pointerup', 'pointercancel'] as const) on(window, name, () => void (pressed = false))
   const stopped = () => {
     easing = false
     going = undefined
   }
-  on(box, 'wheel', stopped)
+  on(box, 'wheel', () => {
+    stopped()
+    move()
+  })
   for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
     on(box, name, (event) => {
       fingers = event.touches.length > 0
       stopped()
+      move()
     })
+  on(box, 'touchmove', move)
   // (What is taken away while it has the focus may say it lost it first.)
   on(list, 'focusout', () => void (left = window.setTimeout(() => (held = false))))
   on(list, 'focusin', (event) => {
@@ -320,9 +439,11 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     },
     false,
   )
+  // (Each of them by itself: where one gets shorter by what another gets taller, the list stays as tall as it was.)
+  const sized = new Set<Element>()
+  const size = new ResizeObserver(() => look())
   read(true)
   watch.observe(list, { childList: true, characterData: true, subtree: true, attributeFilter: ['aria-busy'] })
-  const size = new ResizeObserver(look)
   size.observe(list)
   // (With the row of the spinner, which goes with the last of the older ones, or later.)
   size.observe(list.parentElement!)
@@ -338,6 +459,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
       stops.abort()
       clearTimeout(left)
       clearTimeout(rest)
+      cancelAnimationFrame(frame)
     },
   }
 }
