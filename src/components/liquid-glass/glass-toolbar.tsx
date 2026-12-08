@@ -42,7 +42,7 @@ import { Children, Fragment, cloneElement, createContext, isValidElement, useCon
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
-import { GlassLayer, GlassSwap, type GlassLayerProps } from './glass-layer'
+import { GlassLayer, GlassSwap, OFF_AS_ONE, type GlassLayerProps } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
 import { Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -403,7 +403,7 @@ export function GlassToolbar({
                   controller={controller}
                   data-glass-host={glass ? '' : undefined}
                   data-glass-tempo={tempo}
-                  className={`col-start-1 row-start-1 flex font-semibold whitespace-nowrap select-none ${vertical ? 'flex-col items-stretch' : 'items-center'} ${glass ? `pointer-events-auto ${vertical ? `${GROUP_BODIES[size].stacked} ${s.down}` : `w-max rounded-full ${s.across}`} ${BUTTON_FALLBACK}` : `gap-2 ${vertical ? 'h-max min-h-full w-max' : 'w-max min-w-full'}`}`}
+                  className={`col-start-1 row-start-1 flex ${OFF_AS_ONE} font-semibold whitespace-nowrap select-none ${vertical ? 'flex-col items-stretch' : 'items-center'} ${glass ? `pointer-events-auto ${vertical ? `${GROUP_BODIES[size].stacked} ${s.down}` : `w-max rounded-full ${s.across}`} ${BUTTON_FALLBACK}` : `gap-2 ${vertical ? 'h-max min-h-full w-max' : 'w-max min-w-full'}`}`}
                 >
                   {/* The glass layer must be the host's first child. It holds still: a tool answers for itself. */}
                   {glass && <GlassLayer surface={made} swell={false} slack={slack} optics={vertical ? GROUP_STACKED : undefined} />}

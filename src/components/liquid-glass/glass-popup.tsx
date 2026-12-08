@@ -65,7 +65,7 @@ import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
-import { GlassCanvas, GlassStyles, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
+import { GlassCanvas, GlassStyles, OFF_HOST, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
 import { heedlessClick, useClicks } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, OPENED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -1497,7 +1497,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       },
     }
     triggerView = view
-    const off = () => el.matches(":disabled, [aria-disabled='true']")
+    const off = () => el.matches(OFF_HOST)
     const onDown = (ev: PointerEvent) => {
       if (field || bare || off() || ev.button > 0 || HANDED_ON.has(ev)) return
       pressed = true
