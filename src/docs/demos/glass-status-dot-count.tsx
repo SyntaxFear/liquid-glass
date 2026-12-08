@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
 
 // How many are in a state, in place of the dot. Close one: it leaves the orange count and rolls into the

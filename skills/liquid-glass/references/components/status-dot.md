@@ -51,6 +51,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/status-dot.json
 ```
 
+The code on this page also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+```
+
 ## Usage
 
 ```tsx
@@ -111,9 +117,11 @@ With `shapes` green is a disc, blue a ring, orange a triangle, red a square and 
 ### How many
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
 
 // How many are in a state, in place of the dot. Close one: it leaves the orange count and rolls into the
@@ -131,6 +139,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 `count` puts a number in place of the dot, on drums that roll; past `max` it says 99+.

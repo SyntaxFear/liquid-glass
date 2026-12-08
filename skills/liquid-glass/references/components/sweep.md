@@ -5,11 +5,13 @@
 > A page that turns behind a wave of colour: when the work is done the page is drawn a little towards where the wave will leave from, the wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowUp02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 // The wave's four colours, from the back of it to its front: deep, vivid, light, pale.
 const GREEN = ['#009646', '#35ba00', '#8ceb5a', '#c4ff78']
@@ -103,12 +105,19 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sweep.json
 ```
 
+The code on this page also uses Action Button, Button, Slide to Confirm, Tabs and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/slide-to-confirm.json https://liquidglass.onemorethink.dev/r/tabs.json
+```
+
 > Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.
 
 ## Usage
 
 ```tsx
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 function open(button: Element) {
@@ -130,10 +139,13 @@ function open(button: Element) {
 ### Choose a side and four colours, then play it
 
 ```tsx
+'use client'
+
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
 
 // Sets of four to start from, each read from the back of the wave to its front.
@@ -276,7 +288,7 @@ A Slide to Confirm is pulled before it is confirmed, and the page can lean in wi
 ```tsx
 import { useEffect, useRef } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
