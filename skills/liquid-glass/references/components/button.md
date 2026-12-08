@@ -5,10 +5,12 @@
 > A button made of glass. Clear glass bends the page behind it; tinted glass takes your background colour.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlayIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const COLS = 13
 const ROWS = 7
@@ -56,12 +58,19 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
+The code on this page also uses Card and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+```
+
 > The button underneath is UI SDK's, so Button needs `@ui-sdk/core` and `@ui-sdk/react`. Return a Promise from `onClick` and the button stays pending until it settles: it ignores further presses and says so to screen readers. The install command adds both packages at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
 
 ```tsx
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 <GlassButton>Get started</GlassButton>
 <GlassButton material="tinted" className="bg-sky-500 text-white">Save</GlassButton>
@@ -79,7 +88,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft02Icon, ArrowRight02Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // One row per prop, its values side by side. The buttons of a row sit 10 px apart: hold one
 // and pull it towards its neighbour, and under 6 px the two melt into one body.
@@ -169,7 +178,7 @@ One row per prop, its values next to each other: `material` (clear glass and thr
 ### Tinted colours and sizes
 
 ```tsx
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // Tinted glass takes the button's own background class, then adds light and shadow.
 // Top row: your colours. Bottom row: the four sizes.
@@ -217,7 +226,7 @@ Colour tinted glass with a normal class such as `bg-sky-500`; the glass paints i
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // `asChild` puts the glass on your own element. The same works with a Next.js or
 // TanStack Router <Link>: it stays a real link with its own navigation.
@@ -244,7 +253,7 @@ With `asChild` the glass goes on your single child element instead of a `<button
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon, PlayIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // Clear glass over colour. The backdrop is plain DOM: flat discs of colour on a dark scene
 // and a dark scrim over them. The glass sees both, and the text, so the buttons sit in the scene.
@@ -283,7 +292,7 @@ Clear glass repaints what lies behind it: background colours, gradients and imag
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // The glass takes the button's own corners: add a `rounded-*` class and the lens follows.
 // Fine ruled lines show the bend running along the straight edges and around each corner.
@@ -314,7 +323,7 @@ The glass takes the corners of the element it sits on. Add a `rounded-*` class a
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const TICKS = 61
 

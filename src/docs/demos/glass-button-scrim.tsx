@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon, PlayIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // Clear glass over colour. The backdrop is plain DOM: flat discs of colour on a dark scene
 // and a dark scrim over them. The glass sees both, and the text, so the buttons sit in the scene.
