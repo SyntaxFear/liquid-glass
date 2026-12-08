@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FOCUS, Glyph, PICKED, PRESS, SOFT, useValue } from './glass-parts'
+import { FOCUS, Glyph, PICKED, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 
@@ -102,7 +102,8 @@ export type GlassDatePickerProps = {
 /**
  * The parts of a date or a time, as UI SDK's Date Input and Time Input hand them to their children. Each
  * is a field as wide as its digits, so nothing moves while it is typed. Empty, the parts of a date say what
- * goes in them, in the letters of the language, small enough to stand in the same room.
+ * goes in them, in the letters of the language, small enough to stand in the same room. (The field itself
+ * lies over that room and asks for none: Firefox would give it the width of its `size`, twice as much.)
  */
 export function DateSegments({ segments, locale, time = false }: { segments: DateInputSegmentData[]; locale: string; time?: boolean }) {
   const { fields, placeholder } = datePattern(locale)
@@ -112,9 +113,9 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
   const part = (segment: DateInputSegmentData) => {
     if (!segment.editable) return <Segment key={segment.key} segment={segment} className="whitespace-pre opacity-50 select-none" />
     const hint = letters[(fields as string[]).indexOf(segment.type)]
-    const cell = 'rounded-md px-0.5 text-center [grid-area:1/1]'
+    const cell = 'rounded-md px-(--glass-date-gap,2px) text-center [grid-area:1/1]'
     return (
-      <span key={segment.key} className="inline-grid shrink-0">
+      <span key={segment.key} className="relative inline-grid shrink-0">
         <span aria-hidden className={`invisible whitespace-pre ${cell}`}>
           {segment.type === 'dayPeriod' ? segment.text || '––' : segment.type === 'year' ? '0000' : '00'}
         </span>
@@ -124,7 +125,7 @@ export function DateSegments({ segments, locale, time = false }: { segments: Dat
         <Segment
           segment={segment}
           render={(props) => <input {...props} placeholder={hint ?? props.placeholder} />}
-          className={`w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[0.75em]' : ''} placeholder:text-current/60 ${cell}`}
+          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[0.75em]' : ''} placeholder:text-current/60 ${cell}`}
         />
       </span>
     )
@@ -179,7 +180,7 @@ export const PANE = {
   'data-glass-popup': '',
   'data-glass-skip': '',
   sideOffset: 12,
-  className: 'group/glass flex max-h-[max(var(--available-height),15rem)] flex-col rounded-[32px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  className: `group/glass flex max-h-[max(var(--available-height),15rem)] flex-col rounded-[32px] ${SURFACE_INK}`,
 } as const
 /** What stands on it: as wide as the calendar (more presets than fit go on a second line), and it scrolls where the window has less room than it is tall, as on a phone in a dialog. */
 export const INSIDE = 'min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3'

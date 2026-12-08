@@ -27,7 +27,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentProps, type PointerEv
 import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
-import { Glyph, useValue } from './glass-parts'
+import { Glyph, still, useValue } from './glass-parts'
 
 export type GlassCompareSliderProps = {
   /** What it was: a picture, or anything that is only looked at. It is on the side where the text starts, or on top. */
@@ -105,7 +105,6 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
   let release: (() => void) | null = null
   let ground: Rgb = [0, 0, 0]
 
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   /** Where the line is, from the left or from the top (px). */
   const at = () => {
     const { vertical } = rules()
