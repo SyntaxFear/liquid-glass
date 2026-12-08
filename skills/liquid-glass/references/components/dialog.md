@@ -5,6 +5,8 @@
 > A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PencilIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -86,6 +88,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dialog.json
 ```
 
+The code on this page also uses Checkbox, Menu and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json https://liquidglass.onemorethink.dev/r/menu.json
+```
+
 > The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -129,11 +138,13 @@ The pane is laid out as Apple lays out an alert in its Human Interface Guideline
 ### Three answers, stacked
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, FileEditIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { createAlertDialogController, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 
 const COLS = 13
@@ -208,7 +219,7 @@ Put a `<form method="dialog">` in the pane and give the main action `type="submi
 <GlassDialogContent>
   <GlassDialogTitle>Rename Board</GlassDialogTitle>
   <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
-    <input name="name" required defaultValue={name} />
+    <input name="name" required defaultValue={board.name} />
     <GlassDialogFooter>
       <GlassDialogClose>Cancel</GlassDialogClose>
       <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
@@ -246,11 +257,13 @@ const [rename] = useState(() => createDialogController())
 ### Empty the trash?
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useRef, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
 import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogIcon, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 
@@ -359,6 +372,8 @@ async function remove() {
 ### An album in its own frame
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Link02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
