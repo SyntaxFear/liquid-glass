@@ -40,7 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, ownHeight, ownWidth, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -1080,7 +1080,7 @@ export function GlassChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
   return (
-    <div ref={root} className={`relative min-w-0 ${ownWidth(className) ? '' : 'w-full'} ${className}`} {...rest}>
+    <div ref={root} className={`relative min-w-0 ${fills(className)} ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (

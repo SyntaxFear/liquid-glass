@@ -35,7 +35,7 @@ import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, ownWidth, type GlassTone, noWider } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, ownWidth, type GlassTone, noWider, onlyMost, holding } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -479,6 +479,7 @@ export function GlassAudioPlayer({
         </svg>
       </GlassSoftButton>
     )
+  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(20rem,100%)]' : `w-80 ${holding(className, 'min-w-[min(20rem,calc(100%-10rem))]')}`
   const digits = 'shrink-0 text-[13px] leading-5 font-medium tabular-nums'
   const sound = (
     <audio ref={audio} src={src || undefined} preload="metadata" {...rest}>
@@ -493,7 +494,7 @@ export function GlassAudioPlayer({
         aria-label={name}
         data-glass-audio=""
         onKeyDown={onKeyDown}
-        className={`relative flex ${noWider(className)} min-w-0 items-center gap-3 py-2 ps-2 pe-3 ${ownWidth(className) ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} ${className}`}
+        className={`relative flex ${noWider(className)} min-w-0 items-center gap-3 py-2 ps-2 pe-3 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} ${className}`}
       >
         {sound}
         {button}
@@ -515,7 +516,7 @@ export function GlassAudioPlayer({
       aria-label={name}
       data-glass-audio=""
       onKeyDown={onKeyDown}
-      className={`relative flex ${noWider(className)} min-w-0 flex-col gap-4 p-4 ${ownWidth(className) ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} ${className}`}
+      className={`relative flex ${noWider(className)} min-w-0 flex-col gap-4 p-4 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} ${className}`}
     >
       {sound}
       {(cover || title || artist) && (
