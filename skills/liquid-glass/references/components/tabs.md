@@ -5,9 +5,11 @@
 > A segmented control whose selection travels as a glass lens.
 
 ```tsx
+'use client'
+
 import { useState, useSyncExternalStore } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 
 const distance = { day: 8.4, week: 52.1, month: 214, year: 2480 }
@@ -70,7 +72,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
 ## Usage
 
 ```tsx
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 const [view, setView] = useState('week')
 
@@ -90,11 +92,13 @@ const [view, setView] = useState('week')
 ### With icons
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutGridIcon, ListIcon, Rows3Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 // What each layout looks like: how many blocks, in how many columns, how tall.
 const layouts = {
@@ -130,14 +134,22 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 ### Vertical
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CropIcon, Cursor01Icon, Layers01Icon, TextIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 /** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
 const Say = ({ en, tr }: { en: string; tr: string }) => (
@@ -181,6 +193,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 `orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.
