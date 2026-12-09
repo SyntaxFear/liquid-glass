@@ -1,0 +1,6 @@
+const fs = require('fs'), src = fs.readFileSync(__dirname + '/t-round2.cjs', 'utf8')
+const [watch, judge] = new Function(src.slice(src.indexOf('const watch'), src.indexOf('module.exports')).replace('rows.map((r) => r.style', 'getComputedStyle(list).opacity + "/" + getComputedStyle(list.closest("[data-glass-list]")).opacity, rows.map((r) => r.style') + '; return [watch, judge]')()
+module.exports = async ({ open, ok }) => {
+  const p = await open('glass-combobox-basic'), c = p.locator('input[role=combobox]'); await c.click(); await c.fill('Vien'); await p.waitForTimeout(900); await c.press('Enter'); await p.waitForTimeout(3000)
+  ok('chosen', (await c.inputValue()) === 'Vienna'); const b = await p.locator('[data-slot=combobox-trigger]').boundingBox(); const w = watch(p, 14000); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); const all = await w, from = all.findIndex((x) => x[7] < 0.05); const early = all.slice(0, from); ok('before the opening the rows are not seen', early.every((x) => x[8].split('/').some((o) => +o < 0.05)), JSON.stringify(early).slice(0, 300)); judge(ok, 'combobox by pointer, tenth', all.slice(from)); ok('Vienna in sight', await p.getByRole('option', { name: 'Vienna' }).isVisible())
+}
