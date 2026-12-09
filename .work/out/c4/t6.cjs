@@ -1,0 +1,7 @@
+process.env.BARS='1'
+// Home from the end, where the first message is under a day
+module.exports=async({open})=>{for(const v of ['total=560','total=590']){const p=await open('s-older',{theme:'dark',nogl:true,height:800,query:'n=10&delay=120&'+v})
+ await p.locator('[data-glass-message]').last().focus();await p.evaluate(()=>{const B=document.querySelector('[data-slot=scroll-area-viewport]');const d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');window.L=[];const t0=performance.now(),T=()=>Math.round(performance.now()-t0);Object.defineProperty(B,'scrollTop',{get(){return d.get.call(this)},set(v){L.push(T()+' SET '+Math.round(v)+' was '+Math.round(d.get.call(this)));d.set.call(this,v)}})
+  const s=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){L.push(T()+' INTO '+JSON.stringify(o)+this.dataset.i);s.call(this,o)};const st=Element.prototype.scrollTo;Element.prototype.scrollTo=function(o){L.push(T()+' TO '+JSON.stringify(o));st.apply(this,arguments)}
+  let last='';const f=()=>{const e=document.activeElement;const k=Math.round(d.get.call(B))+' h'+B.scrollHeight+' y'+Math.round(e.getBoundingClientRect().top-B.getBoundingClientRect().top);if(k!==last)L.push(T()+' '+(last=k));requestAnimationFrame(f)};f()})
+ await p.keyboard.press('Home');await p.waitForTimeout(1500);console.log(v+'\n'+(await p.evaluate(()=>L)).join('\n'));await p.context().close()}}
