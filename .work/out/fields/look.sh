@@ -1,0 +1,5 @@
+cd /home/user/liquid-glass; P="node .work/out/fields/pics.cjs fields .work/out/fields"
+A(){ o=$1; shift; node .work/out/fields/pics.cjs fields .work/out/fields/$o "$@"; }
+A c1.png 4 560 glass-input-basic glass-field-settings glass-field-settings:dark glass-field-settings:phone glass-input-group-basic:dark glass-input-group-textarea glass-password-input-rules:dark glass-password-input-basic:dark glass-otp-input-basic glass-otp-input-kinds:dark glass-tags-input-basic glass-tags-input-basic:dark
+A c2.png 4 560 glass-select-search:open glass-combobox-basic:open glass-phone-input-basic:open glass-multi-select-basic:open glass-select-search:open:dark glass-combobox-basic:open:dark glass-phone-input-basic:open:dark glass-tags-input-suggestions:open
+A c3.png 4 560 glass-native-select-form glass-native-select-rows glass-native-select-rows:dark glass-native-select-basic:dark glass-combobox-custom:open glass-multi-select-limits glass-multi-select-limits:dark glass-textarea-basic glass-textarea-message glass-textarea-message:dark glass-number-input-formats:dark glass-phone-input-form
