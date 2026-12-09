@@ -42,7 +42,7 @@ import {
   type CalendarValue,
 } from '@ui-sdk/react/calendar'
 import { addMonths, daysBetween, formatDate, weekday } from '@ui-sdk/react/date'
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { clamp } from './engine'
 import { GlassCard } from './glass-card'
@@ -243,15 +243,21 @@ function useChoosing(root: RefObject<HTMLElement | null>, on: boolean, tell?: (r
 }
 
 /** Holds the months, and hands what is chosen to what lies under the days. */
-function Choice({ value, range, onChoosing, className, children }: { value: CalendarValue; range: boolean; onChoosing?: (range: [string, string] | null) => void; className: string; children: ReactNode }) {
+function Choice({ value, range, min = '', max = '9999', onChoosing, className, children }: { value: CalendarValue; range: boolean; min?: string; max?: string; onChoosing?: (range: [string, string] | null) => void; className: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   const [choosing, over] = useChoosing(root, range, onChoosing)
   // (UI SDK takes the key on a day while a range is half chosen, and says nothing of it.)
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && event.defaultPrevented && (event.target as Element).closest('[data-value]')) over.current()
   }
+  // A day the range that has only begun cannot reach begins another: without a keyboard nothing else lets go of it.
+  const onPress = (event: MouseEvent) => {
+    const day = choosing && (event.target as Element).closest<HTMLElement>('[data-value][data-disabled]:not([data-unavailable])')
+    const date = day ? day.dataset.value! : ''
+    if (day && date >= min && date <= max) day.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+  }
   return (
-    <div ref={root} onKeyDown={onKeyDown} className={className}>
+    <div ref={root} onKeyDown={onKeyDown} onClickCapture={onPress} className={className}>
       <Chosen.Provider value={choosing ?? value}>{children}</Chosen.Provider>
     </div>
   )
@@ -586,7 +592,7 @@ export function GlassCalendarMonths({ value, mode = 'single', months = 1, onChoo
     return map
   }, [marks])
   return (
-    <Choice value={value} range={mode === 'range'} onChoosing={onChoosing} className={`relative flex w-fit flex-col gap-6 sm:flex-row ${weekNumbers ? '[--week:1.75rem]' : '[--week:0rem]'} ${SIZE}`}>
+    <Choice value={value} range={mode === 'range'} min={rest.min} max={rest.max} onChoosing={onChoosing} className={`relative flex w-fit flex-col gap-6 sm:flex-row ${weekNumbers ? '[--week:1.75rem]' : '[--week:0rem]'} ${SIZE}`}>
       {/* The titles are buttons: this is what is read out as the months go by. */}
       {header && <CalendarHeading className="sr-only" />}
       {Array.from({ length: months }, (_, offset) => (

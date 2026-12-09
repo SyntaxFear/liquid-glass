@@ -127,7 +127,11 @@ export function GlassMenu({ children, tempo, surface, ...options }: GlassMenuPro
  */
 export function GlassMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
-  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} />
+  if (asChild || !popup) {
+    // (A menu opens at the press, which a disabled button of yours still hears.)
+    const child = onlyChild<{ disabled?: boolean }>(children)
+    return <MenuTrigger render={child} {...rest} disabled={rest.disabled ?? child.props.disabled} />
+  }
   return (
     <MenuTrigger
       data-glass-host=""

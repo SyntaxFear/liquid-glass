@@ -14323,8 +14323,8 @@ const [day, setDay] = useState<string | null>('2026-10-16')
       {
         type: 'p',
         text: t(
-          'The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun.',
-          'Bant, işaretçinin ya da ok tuşlarının her hareketinde aralığın alacağı hâldir; `minDays`, `maxDays` ya da dolu bir gün izin vermediğinde ilk güne geri döner. Escape, yeni başlamış bir aralığı bırakır.',
+          'The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun, and a press on a day it cannot reach begins another.',
+          'Bant, işaretçinin ya da ok tuşlarının her hareketinde aralığın alacağı hâldir; `minDays`, `maxDays` ya da dolu bir gün izin vermediğinde ilk güne geri döner. Escape, yeni başlamış bir aralığı bırakır; ulaşamadığı bir güne basmak yeni bir aralık başlatır.',
         ),
       },
       { type: 'demo', id: 'glass-calendar-marks', title: t('Several days, marks and week numbers', 'Birkaç gün, işaretler ve hafta numaraları') },
@@ -15511,6 +15511,13 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'A field\'s message at the foot of a scrolling form comes into sight. In an app on the home screen, Dialog and Sheet keep clear of the phone\'s notch.',
           'Kaydırılan bir formun dibindeki alanın mesajı görünür yere geliyor. Ana ekrandaki bir uygulamada Dialog ve Sheet telefonun çentiğinden uzak duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A disabled button of yours no longer opens its Menu or Dropdown Menu, nor does a disabled Filters. In Calendar and Date Range Picker a range that has begun gives way to a later day it cannot reach: before, only the Escape key let go of it. A video in Lightbox closes at once.',
+          'Devre dışı bir düğmen artık Menu\'sünü ya da Dropdown Menu\'sünü açmıyor; devre dışı Filters da öyle. Calendar ve Date Range Picker\'da başlamış bir aralık, ulaşamadığı daha geç bir güne basınca yerini yenisine bırakıyor; önceden onu yalnız Escape bırakıyordu. Lightbox\'taki video hemen kapanıyor.',
         ),
       },
     ],

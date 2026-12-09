@@ -109,7 +109,11 @@ export function GlassDropdownMenuTrigger({ children, asChild = false, className 
       if (over) keepPress(event)
     },
   }
-  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} {...press} />
+  if (asChild || !popup) {
+    // (A menu opens at the press, which a disabled button of yours still hears.)
+    const child = onlyChild<{ disabled?: boolean }>(children)
+    return <MenuTrigger render={child} {...rest} disabled={rest.disabled ?? child.props.disabled} {...press} />
+  }
   return (
     <MenuTrigger
       data-glass-host=""

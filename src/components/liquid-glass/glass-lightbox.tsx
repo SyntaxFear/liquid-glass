@@ -889,7 +889,7 @@ function SlideView({ stage, item, at, front, landed, strip, loadingLabel, errorL
             />
             {!there && front && landed && <GlassSpinner delay={400} size="lg" label={loadingLabel} className="absolute! inset-0 m-auto w-fit drop-shadow-md" />}
             {video && front && landed && (
-              <div data-lightbox-video="" className="absolute inset-0 transition-opacity duration-200 *:size-full *:rounded-none! *:object-contain starting:opacity-0">
+              <div data-lightbox-video="" className="absolute inset-0 transition-opacity duration-200 *:size-full *:rounded-none! *:object-contain starting:opacity-0 group-data-[ending-style]/lightbox:**:animate-none!">
                 {video}
               </div>
             )}
