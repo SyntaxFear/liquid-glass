@@ -54,7 +54,7 @@ import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type
 import { GlassCard } from './glass-card'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
-import { EASE, FOCUS_INSIDE, Glyph, GROUP_LABEL, POP, PRESS, QUIET_ON_GLASS, SPRING, useValue } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, GROUP_LABEL, POP, PRESS, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import type { GlassSurface } from './glass-surface'
@@ -112,11 +112,11 @@ type Shared = {
   /** Runs with the emoji that was taken, in the chosen skin tone, and its English name. */
   onEmojiSelect?: (emoji: string, details: { name: string }) => void
   /** The skin tone, when it is yours to keep. */
-  tone?: GlassSkinTone
+  skinTone?: GlassSkinTone
   /** The skin tone at first. Default 0, or the one kept under `storageKey`. */
-  defaultTone?: GlassSkinTone
+  defaultSkinTone?: GlassSkinTone
   /** Runs with the new skin tone. */
-  onToneChange?: (tone: GlassSkinTone) => void
+  onSkinToneChange?: (skinTone: GlassSkinTone) => void
   /** Where the browser keeps what was taken and the skin tone; pickers with the same one share them. `null`: nowhere. Default `'glass-emoji'`. */
   storageKey?: string | null
   /** What stands first until enough has been taken. Default: sixteen that are used everywhere. */
@@ -378,13 +378,13 @@ const DISC = `grid shrink-0 cursor-pointer place-items-center rounded-full ${PRE
 /** The turn each part of the pane arrives in: the ones next to the button first, whichever side of it the pane is on. */
 const TURN = ['[--glass-i:0] in-data-[side=top]:[--glass-i:2]', '[--glass-i:1]', '[--glass-i:2] in-data-[side=top]:[--glass-i:0]']
 
-function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageKey = KEY, frequent = USUAL, labels: own }: Shared) {
+function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChange, storageKey = KEY, frequent = USUAL, labels: own }: Shared) {
   const labels = { ...LABELS, ...own }
   const id = useId()
   const grid = useRef<HTMLDivElement>(null)
   const tabs = useRef<HTMLDivElement>(null)
   const hand = useRef<HTMLButtonElement>(null)
-  const [ownTone, setOwnTone] = useState<GlassSkinTone>(defaultTone ?? 0)
+  const [ownTone, setOwnTone] = useState<GlassSkinTone>(defaultSkinTone ?? 0)
   const tone = given ?? ownTone
   const [toning, setToning] = useState(false)
   const [query, setQuery] = useState('')
@@ -400,7 +400,7 @@ function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageK
     const kept = recall(storageKey)
     const used = ranked(kept).map(([emoji]) => emoji)
     setFirst([...new Set([...used, ...frequent])])
-    if (defaultTone === undefined) setOwnTone(([1, 2, 3, 4, 5] as const).find((one) => one === kept.tone) ?? 0)
+    if (defaultSkinTone === undefined) setOwnTone(([1, 2, 3, 4, 5] as const).find((one) => one === kept.tone) ?? 0)
   }, [storageKey, frequent.join()])
 
   // (The server cannot know what the visitor's system draws.)
@@ -466,7 +466,7 @@ function Board({ onEmojiSelect, tone: given, defaultTone, onToneChange, storageK
   }
   const chooseTone = (next: GlassSkinTone) => {
     setOwnTone(next)
-    if (next !== tone) onToneChange?.(next)
+    if (next !== tone) onSkinToneChange?.(next)
     remember(storageKey, (kept) => ({ ...kept, tone: next }))
     setToning(false)
     // (The button comes back in the place of the hands, and has the focus again.)
@@ -694,18 +694,17 @@ function Tones({ label, names, tone, onChoose, onLeave }: { label: string; names
   )
 }
 
-const TONES = 'text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 /** Eight cells and 12 px of room on both sides; its corners are 12 px off the search's round ends. */
 const PANE = 'w-78 max-w-[calc(100vw-1rem)] rounded-[32px]'
 
 /** The pane alone, always open, in the page. */
-export function GlassEmojiPanel({ onEmojiSelect, tone, defaultTone, onToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
+export function GlassEmojiPanel({ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? PANE.replace('rounded-[32px]', '') : PANE
   const tall = /(^|\s)!?h-/.test(className) ? '' : 'h-108'
   return (
     // (12 px of room around it, one of which is the card's border.)
     <GlassCard role="group" aria-label={labels?.open ?? LABELS.open} {...rest} {...SURFACE_CARD} className={`flex flex-col p-[11px] ${corners} ${tall} ${className}`}>
-      <Board {...{ onEmojiSelect, tone, defaultTone, onToneChange, storageKey, frequent, labels }} />
+      <Board {...{ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels }} />
     </GlassCard>
   )
 }
@@ -723,7 +722,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
     side,
     sideOffset: asChild ? 8 : 12,
     finalFocus,
-    className: `group/glass flex max-h-[max(var(--available-height),11.5rem)] flex-col ${PANE} ${TONES}`,
+    className: `group/glass flex max-h-[max(var(--available-height),11.5rem)] flex-col ${PANE} ${SURFACE_INK}`,
   }
   const inside = (
     <Board
@@ -750,7 +749,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
             aria-label={name}
             disabled={disabled}
             style={{ fontFamily: FONT }}
-            className={`inline-grid shrink-0 cursor-pointer place-items-center border border-black/10 bg-white/60 leading-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${TONES} ${className}`}
+            className={`inline-grid shrink-0 cursor-pointer place-items-center border border-black/10 bg-white/60 leading-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
           >
             <GlassPopupAnchor popup={popup} />
             <span className="grid place-items-center">{children ?? <Kind name="smile" className="" />}</span>
