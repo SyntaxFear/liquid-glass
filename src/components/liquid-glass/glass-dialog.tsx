@@ -37,13 +37,13 @@
 
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, createAlertDialogController, createConfirm, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'
-import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
+import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED, onlyChild } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
@@ -224,7 +224,7 @@ export function GlassDialog(given: GlassDialogProps) {
 /** The button that opens the dialog: a GlassButton, with its props. Outside the dialog, connect it with `controller`. */
 export function GlassDialogTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassDialogTriggerProps) {
   const { Trigger: DialogTrigger } = useContext(Parts)
-  if (asChild) return <DialogTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild) return <DialogTrigger render={onlyChild(children)} {...rest} />
   return (
     <DialogTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
       {children}

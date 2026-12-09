@@ -114,6 +114,30 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
 
 The field finds the control in it by itself: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider or a plain `<input>`. Over a field of glass the words line up with the text in it; over a control with no body they begin where it does. The message is `GlassInputError`'s pill, with its motion, but here it stays until the value is right, and what is below moves down for it, so in a long form every message can be read.
 
+With a form library the verdict and the words are yours: hand both over, leave `match` out, and put `noValidate` on the form. Other words while the message shows come in as another message. An empty value is `''` for a text, `[]` for a list and `null` for a choice; a `null` from your server empties a text or a list too, while `undefined` leaves the value to the control.
+
+```tsx
+<form noValidate onSubmit={handleSubmit(save)}>
+  <GlassField invalid={!!errors.tax}>
+    <GlassFieldLabel>Tax number</GlassFieldLabel>
+    <GlassInput {...register('tax', { required: 'This is needed.' })} className="w-full" />
+    <GlassFieldError>{errors.tax?.message}</GlassFieldError>
+  </GlassField>
+</form>
+```
+
+react-hook-form takes the focus to a wrong field through its `ref`, which a Radio Group, a Select or a Date Picker has none of for it. In a long form say it yourself, with this as the second argument of `handleSubmit`. GlassForm does it by itself.
+
+```tsx
+const toFirstWrong = (_: unknown, event?: React.BaseSyntheticEvent) => {
+  const form = event?.target as HTMLFormElement | undefined
+  const control = ':is(input, textarea, select, button, [tabindex="0"]):not([type=hidden], [aria-hidden=true], [tabindex="-1"])'
+  setTimeout(() => form?.querySelector<HTMLElement>('[data-slot=field][data-invalid] ' + control)?.focus())
+}
+
+<form noValidate onSubmit={handleSubmit(save, toFirstWrong)}>{/* your fields */}</form>
+```
+
 ## Examples
 
 ### Rows of settings
@@ -223,7 +247,7 @@ A control that brings a label of its own leaves the name to the field: `label=""
 | `GlassField invalid` | `boolean` | — | Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser's checks show once a submit has failed. |
 | `GlassField disabled` | `boolean` | `false` | Turns the control off and dims the words. |
 | `GlassFieldLabel optional` | `ReactNode` | — | A quiet word after the label, for a field that may be left empty. Write it in the page's language. |
-| `GlassFieldError match` | `ValidityKey \| boolean` | — | When this message shows: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |
+| `GlassFieldError match` | `ValidityKey \| boolean` | — | When this message shows: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, which then shows for as long as there are words in it, whatever `invalid` says, or left out for any problem. |
 | `GlassFieldError hideAfter` | `number` | `0` | How long the message stays (ms); `0` keeps it while the value is wrong. |
 | `GlassFieldError onShownChange` | `(shown: boolean) => void` | — | Called as the message comes in and as it starts to go. |
 | `GlassFieldset disabled` | `boolean` | `false` | Turns off every control in the group. |

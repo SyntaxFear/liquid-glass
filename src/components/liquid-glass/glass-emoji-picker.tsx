@@ -32,7 +32,6 @@
 import { createLocalStorage, isComposing } from '@ui-sdk/core'
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import {
-  Children,
   memo,
   useCallback,
   useId,
@@ -47,7 +46,6 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
-  type ReactElement,
   type ReactNode,
 } from 'react'
 
@@ -58,7 +56,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { glide } from './glass-listbox'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -762,7 +760,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
     <Popover open={open} onOpenChange={setOpen}>
       {asChild ? (
         <>
-          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} />
+          <PopoverTrigger disabled={disabled} render={onlyChild(children)} />
           <PopoverContent {...content} className={`${content.className} p-[11px] overflow-visible! ${POP}`} render={<GlassCard {...SURFACE_CARD} />}>
             {inside}
           </PopoverContent>

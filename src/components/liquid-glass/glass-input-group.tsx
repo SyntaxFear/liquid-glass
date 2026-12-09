@@ -41,12 +41,12 @@
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'
-import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
-import { AUTOFILL, LINE, ownHeight, softButton, upTo, TypedInput, TypedTextarea } from './glass-parts'
+import { AUTOFILL, LINE, ownHeight, softButton, upTo, TypedInput, TypedTextarea, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -209,7 +209,7 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
     className: `${look} after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:-outline-offset-2! group-has-[:is(input,textarea):disabled]/glass:opacity-100! ${className}`,
   }
   if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string }>
+    const child = onlyChild<{ className?: string }>(children)
     return cloneElement(child, { ...shared, ...offProps(child, disabled || off || undefined), className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
   }
   return (

@@ -28,12 +28,12 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
-import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus } from './glass-parts'
+import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -107,7 +107,7 @@ export function GlassHoverCardTrigger({ children, asChild = false, className = '
     [id, card],
   )
   const mark = { [LINK]: id }
-  if (asChild) return <HoverCardTrigger {...mark} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
+  if (asChild) return <HoverCardTrigger {...mark} render={onlyChild(children)} className={className || undefined} {...rest} />
   return (
     <HoverCardTrigger {...mark} className={`rounded-[2px] font-medium underline decoration-current/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current ${FOCUS} ${className}`} {...rest}>
       {children}
