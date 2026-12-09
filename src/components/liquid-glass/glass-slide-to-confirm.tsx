@@ -1087,7 +1087,7 @@ export function GlassSlideToConfirm({
   const statusText = state === 'pending' ? (pendingLabel ?? '') : state === 'success' ? (successLabel ?? '') : ''
   // The last status stays written while the track opens again, so it leaves with the track's edge.
   if (statusText) lastStatus.current = statusText
-  const centered = 'absolute flex items-center justify-center overflow-hidden px-2'
+  const centered = 'absolute flex items-center justify-center overflow-hidden px-2 text-center leading-[1.2] text-balance whitespace-normal'
   const stacked = 'absolute inset-0 flex items-center justify-center opacity-0'
 
   return (

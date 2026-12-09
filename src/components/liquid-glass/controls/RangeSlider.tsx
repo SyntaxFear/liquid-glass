@@ -256,6 +256,7 @@ export function RangeSlider({
       )}
       <Slider
         ref={root}
+        dir="ltr"
         value={current}
         onValueChange={(next) => setCurrent(next as number)}
         min={min}
