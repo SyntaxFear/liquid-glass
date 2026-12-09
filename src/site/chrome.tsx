@@ -221,8 +221,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="w-full border-t border-rail">
       {/* Below lg the name runs across the top, and the short lists (Docs, Resources) share a row
           above the long one: Resources sits beside Docs, not under Components with nothing next to it.
-          On lg the four are columns, Components before Resources. */}
-      <div className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
+          On lg the three are columns, and the components a row of columns of their own under them. */}
+      <div className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[2fr_1fr_1fr]`}>
         <Rivets />
         <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
           {/* The logo is OneMoreThink's, the studio behind the kit: it goes to its site. */}
@@ -249,7 +249,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </DocLink>
           ))}
         </nav>
-        <nav aria-label={t.docs.resources} className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1">
+        <nav aria-label={t.docs.resources} className="flex flex-col gap-2">
           <p className={head}>{t.docs.resources}</p>
           <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
             {t.changelog.title}
@@ -264,13 +264,15 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             GitHub
           </a>
         </nav>
-        <nav aria-label={t.nav.components} className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1">
+        <nav aria-label={t.nav.components} className="col-span-2 lg:col-span-3">
           <p className={head}>{t.nav.components}</p>
-          {CATALOG.map((x) => (
-            <DocLink key={x.slug} page={x} locale={locale} className={link}>
-              {x.title[locale]}
-            </DocLink>
-          ))}
+          <div className="columns-2 gap-10 sm:columns-3 lg:columns-6">
+            {CATALOG.map((x) => (
+              <DocLink key={x.slug} page={x} locale={locale} className={`block break-inside-avoid pb-2 ${link}`}>
+                {x.title[locale]}
+              </DocLink>
+            ))}
+          </div>
         </nav>
       </div>
       <div className="border-t border-rail">

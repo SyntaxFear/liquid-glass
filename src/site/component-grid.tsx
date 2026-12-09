@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
@@ -98,18 +98,45 @@ function useDemoShown(index: number) {
   return [shown, stage] as const
 }
 
-function Tile({ page, locale, index, wide = false, inspector = false }: { page: DocPage; locale: Locale; index: number; wide?: boolean; inspector?: boolean }) {
+/**
+ * The keys some demos take wherever the focus is: Sidebar's ⌘B, the shortcuts of Command's rows, Escape
+ * in Action Bar. A page of tiles is not their page, so one that is off the screen does not hear them:
+ * else ⌘B would fold a sidebar nobody sees, and the browser would not do what it does with that key.
+ */
+const TAKES: Record<string, (event: KeyboardEvent, mod: boolean) => boolean> = {
+  sidebar: ({ code }, mod) => mod && code === 'KeyB',
+  command: ({ code }, mod) => mod && /^Key[LIE]$/.test(code),
+  'action-bar': ({ key }) => key === 'Escape',
+}
+function useQuietKeys() {
+  useEffect(() => {
+    const hush = (event: KeyboardEvent) => {
+      if (event.target !== document.body) return
+      for (const slug in TAKES) {
+        if (!TAKES[slug](event, event.metaKey || event.ctrlKey)) continue
+        const tile = document.querySelector(`[data-tile="${slug}"]`)
+        if (tile && !onScreen(tile)) event.stopImmediatePropagation()
+      }
+    }
+    // (On the window as the key comes down, before anything on the page.)
+    addEventListener('keydown', hush, { capture: true })
+    return () => removeEventListener('keydown', hush, { capture: true })
+  }, [])
+}
+
+function Tile({ page, locale, index, wide = false, room = false, inspector = false }: { page: DocPage; locale: Locale; index: number; wide?: boolean; room?: boolean; inspector?: boolean }) {
   const Demo = DEMOS[page.hero!].Component
   const t = UI[locale]
   const [shown, stage] = useDemoShown(index)
   return (
-    <article className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
+    <article data-tile={page.slug} className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
       <div
         ref={stage}
         // (A demo marked data-bleed runs edge to edge in any tile.)
-        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! ${
+        // (Calendar takes its size from the screen, not from its place: in a tile on a phone its days are smaller.)
+        className={`flex w-full flex-1 items-center justify-center pt-16 pb-2 sm:pt-24 sm:pb-6 has-[>[data-bleed]:not([data-bleed=y])]:px-0! max-sm:[&_[class*='--day:']]:[--day:2.4rem] ${
           // A wide tile without notes runs its demo edge to edge (the glass cards' rows of colour).
-          wide && !inspector ? 'min-h-[320px] sm:min-h-[460px]' : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
+          wide && !inspector ? `min-h-[320px] sm:min-h-[460px] ${room ? 'px-5 sm:px-6' : ''}` : wide ? 'min-h-[360px] px-5 sm:min-h-[520px] sm:px-6' : 'min-h-[280px] px-5 sm:min-h-[420px] sm:px-6'
         }`}
       >
         {shown && <Demo />}
@@ -172,21 +199,25 @@ function Inspector({ locale }: { locale: Locale }) {
 
 // Tiles that run full width wherever they come: a row of slides needs the room.
 const WIDE = new Set(['carousel'])
+// And those that are made of two parts side by side, or of columns: in half a row they show what they
+// do when there is no room, not what they are. They keep the tile's margins.
+const ROOM = new Set(['navbar', 'sidebar', 'table-of-contents', 'data-table', 'kanban', 'event-calendar'])
 
 /**
- * Press first and full width, the rest two by two, but for the ones in WIDE, which take a row
+ * Press first and full width, the rest two by two, but for the ones in WIDE and ROOM, which take a row
  * each; a tile left without a neighbour moves up beside the last one alone (`grid-flow-dense`),
  * and an odd one out at the end runs full width too.
  */
 export function ComponentGrid({ locale }: { locale: Locale }) {
   const [first, ...rest] = CATALOG
-  const narrow = rest.filter((p) => !WIDE.has(p.slug))
+  const narrow = rest.filter((p) => !WIDE.has(p.slug) && !ROOM.has(p.slug))
   const odd = narrow.length % 2 === 1 ? narrow[narrow.length - 1] : null
+  useQuietKeys()
   return (
     <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
       <Tile page={first} locale={locale} index={0} wide inspector />
       {rest.map((p, i) => (
-        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={WIDE.has(p.slug) || p === odd} />
+        <Tile key={p.slug} page={p} locale={locale} index={i + 1} wide={WIDE.has(p.slug) || ROOM.has(p.slug) || p === odd} room={ROOM.has(p.slug)} />
       ))}
     </div>
   )
