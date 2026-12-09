@@ -1,6 +1,6 @@
 ---
 name: liquid-glass
-description: Adds liquid glass UI to a React app with Liquid Glass UI (bilalgursen/liquid-glass). Copy-paste components drawn in WebGL2, one verb each, installed as the real files instead of re-implemented. Use when the user asks for liquid glass, glassmorphism with real refraction, Apple-style glass, glass buttons, cards or widgets, glass tabs, sliders, switches, toggles or checkboxes, glass selects, menus, popovers, dialogs, modals, accordions or search fields, gooey or droplet buttons, slide to confirm / slide to pay / slide to unlock, a whole screen built from glass controls, or mentions Liquid Glass UI.
+description: Adds liquid glass UI to a React app with Liquid Glass UI (bilalgursen/liquid-glass). Copy-paste components drawn in WebGL2, one verb each, installed as the real files instead of re-implemented. Use when the user asks for liquid glass, glassmorphism with real refraction or Apple-style glass, on anything a screen is made of: buttons, cards, tabs, toolbars, navbars and sidebars, menus, command palettes, dialogs, sheets, popovers, tooltips, toasts and banners, forms and every kind of field (selects, comboboxes, date and time pickers, uploads, sliders, switches), tables, charts, calendars, kanban boards, chat and assistant messages, players, galleries, tours and loading states; for gooey or droplet buttons, slide to confirm / slide to pay / slide to unlock, a whole screen built from glass controls; or mentions Liquid Glass UI.
 ---
 
 # Liquid Glass UI
@@ -31,7 +31,7 @@ One need, one component. They never overlap.
 | Flow | A one-word "New" badge with its text flowing through glass | `GlassBadge` | `badge` |
 | Drag | A deliberate action a stray tap must not trigger (Slide to send $240 → Sending… → Sent ✓) | `GlassSlideToConfirm` | `slide-to-confirm` |
 | Hold | A small card of content over colour, imagery or motion (a weather widget, a now-playing card) | `GlassCard` | `card` |
-| Share | Two to five related actions in one body of glass (a toolbar, map controls, a split button) | `GlassButtonGroup` | `button-group` |
+| Share | Two to five related actions in one body of glass (what can be done with a message, map controls) | `GlassButtonGroup` | `button-group` |
 | Slide | Picking a value on a range (volume, brightness) | `RangeSlider` | `slider` |
 | Flip | An on/off setting that takes effect at once | `Switch` | `switch` |
 | Tick | Choosing items in a list or a form | `Checkbox` | `checkbox` |
@@ -146,6 +146,21 @@ One need, one component. They never overlap.
 | Explain | An assistant's reasoning, tool calls and sources, and citations in its answer | `GlassTrace` | `trace` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
+### When two come close
+
+- **A choice.** Two to five short words that switch a view → `GlassTabs`. An answer in a form → `RadioGroup`, or `GlassChoiceCard` where each needs a line, a price or a picture. Folded away → `GlassSelect`; found by typing or fetched → `GlassCombobox`; several → `GlassMultiSelect`; words in no list → `GlassTagsInput`. A long list on phones, or a select in every row → `GlassNativeSelect`. Always in view → `GlassListbox`; things inside things → `GlassTreeView`.
+- **On or off.** A setting → `Switch`. An answer sent with a form → `Checkbox`. The state of a tool → `GlassToggle`, of several → `GlassToggleGroup`. A filter → a `GlassChip` that is `pressed`; conditions the visitor builds → `GlassFilters`.
+- **Actions.** One → `GlassButton`. A few on one thing → `GlassButtonGroup`. One with variations → `GlassSplitButton`. Many tools, at any width → `GlassToolbar`. On what is chosen → `GlassActionBar`. The one a screen is for, wherever it is scrolled → `GlassFloatingActionButton`.
+- **Places.** A site → `GlassNavbar`, with a `GlassNavigationMenu` in it where sections have pages behind them. An app → `GlassSidebar`, or `GlassTabBar` for three to five sections on a phone. What is above this page → `GlassBreadcrumb`; what is in it → `GlassTableOfContents`. Commands are not places: `GlassMenubar`, or `GlassCommand` under ⌘K. `GlassSearch` finds a thing, `GlassCommand` does one.
+- **News.** It may go by itself → `toast()`. It stays beside what it is about → `GlassAlert`. It is for everybody, across the page → `GlassBanner`. It is about one field → `GlassFieldError`. There is nothing here → `GlassEmptyState`.
+- **A wait.** On the button that was pressed → `GlassActionButton`, `GlassFormSubmit`. Its shape is known → `GlassSkeleton`. It says how far it is → `Progress`, or `GlassProgressCircle` where a bar has no room. The next page → `GlassTopLoadingBar`. None of these → `GlassSpinner`. One of them for one wait.
+- **Many things.** To read → `GlassTable`. To sort, filter, choose → `GlassDataTable`. To open or act on → `GlassItem`s in a `GlassItemGroup`. In the visitor's order → `GlassSortableList`; through stages → `GlassKanban`. What happened → `GlassTimeline`; what is planned, by the hour → `GlassEventCalendar`. The facts about one thing → `GlassDescriptionList`.
+- **A date.** In a form → `GlassDatePicker`, `GlassDateRangePicker`, `GlassTimePicker`. Always in view → `GlassCalendar`. Near and roughly known, on a phone → `GlassDateReel`.
+- **A number.** Typed or stepped → `GlassNumberInput`. Roughly, on a range → `RangeSlider`; many side by side → `GlassKnob`. Shown → `GlassStat`; over time → `GlassLineChart`; to be proud of on a landing page → `GlassNumberTicker`.
+- **Text.** One line → `GlassInput`; with something to press in it → `GlassInputGroup`. Several lines → `GlassTextarea`; with headings and links → `GlassRichTextEditor`. Read, and changed where it stands → `GlassEditableText`.
+- **Put away.** One thing → `GlassCollapsible`. A set, opened one at a time → `GlassAccordion`.
+- **A conversation.** `GlassMessageScroller` holds `GlassMessage`s, with a `GlassMarker` for a day and `GlassAttachment`s for files.
+
 ## Install
 
 ```bash
@@ -154,7 +169,9 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 
 Keep the CLI's version as written here, never `@latest`.
 
-Everything except `GlassBadge` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those two have no npm dependencies.
+Most take their behaviour from UI SDK and need `@ui-sdk/core` and `@ui-sdk/react`, which the install adds. UI SDK is in beta: keep the exact versions it adds. The rest have no npm dependencies, `badge`, `card`, `chip`, `table`, `alert`, `skeleton`, `kanban` and `typography` among them; the component's page says which.
+
+An item brings every file it is made of (Data Table brings Input, Menu and Pagination), and items share files. When the CLI asks whether to overwrite one of the kit's own files, say yes: they are never edited here, and all of them have to be of one version. After an update, add every item the app has again.
 
 ## Import from the component's own file
 
@@ -192,13 +209,13 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassPagination` | `glass-pagination` | `pages` or `total` and `pageSize`, `page`, `defaultPage`, `onPageChange`, `getHref` (real links), `siblings`, `size`, `summary`, `pageLabel` |
 | `GlassStepper` | `glass-stepper` | `steps` (`value`, `label`, `description`, `done`, `error`, `disabled`), `value`, `onValueChange`, `orientation`, `linear`, `size`, `color`; `GlassStepperPanel` (`value`, `keepMounted`), `GlassStepperNext` (`onClick` may return `false` to stay) and `GlassStepperPrevious` (GlassButtons) |
 | `GlassSpinner` | `glass-spinner` | `variant` (`strokes`, `drop`), `size` (`xs` to `xl`), `label`, `showLabel`, `delay` |
-| `GlassAvatar` | `glass-avatar` | `name`, `src`, `size` (`xs` to `2xl`), `shape` (`circle`, `rounded`), `status`, `statusLabel`, `badge`, `badgeLabel`, `color`, `glass`, `imageProps`; `aria-hidden` beside the name in print |
+| `GlassAvatar` | `glass-avatar` | `name`, `src`, `size` (`xs` to `2xl`), `shape` (`circle`, `rounded`), `status`, `statusLabel`, `badge`, `badgeLabel`, `color`, `variant` (`plain`, or `glass` for one large one), `imageProps`; `aria-hidden` beside the name in print |
 | `GlassAvatarGroup` | `glass-avatar-group` | `max`, `total`, `size`, `shape`, `spread`, `onMoreClick`, `moreLabel`; its children are `GlassAvatar`s, or links around one with an `aria-label`; give it an `aria-label` |
 | `GlassChip` | `glass-chip` | `tone`, `size`, `dot`, `icon` (or a `GlassAvatar`), `pressed` / `defaultPressed` / `onPressedChange` (filters), `onRemove`, `removeLabel`, `disabled`; `GlassChipGroup` (`size`, an `aria-label`) wraps them, moves the focus with the arrow keys and slides the rest when one goes |
 | `GlassSeparator` | `glass-separator` | `orientation`, `variant` (`plain`, `glass`), `inset`, `decorative`; its children are the word or the icon in the middle |
 | `GlassKbd` | `glass-kbd` | `keys` (`mod+shift+k`, as `useShortcut` takes them), `size` (`sm`, `md`), `listen`, `label`; children for one cap of your own |
 | `GlassField` | `glass-field` | `GlassFieldLabel` (`optional`), `GlassFieldHint`, `GlassFieldError` (`match`), `GlassFieldset` + `GlassFieldsetLegend`, `GlassFieldRow`; `name`, `orientation="horizontal"`, `invalid`, `disabled`. Inside it: `label=""` on Switch and Checkbox, `label={null}` on RadioGroup and RangeSlider |
-| `GlassForm` | `glass-form` | `onSubmit(values, event)` (a Promise keeps it pending; return or reject with `{ name: message }`), `onSubmitError`, `summary`; `GlassFormSubmit` (`pendingLabel`, `sentLabel`), `GlassFormReset`, `GlassFormMessage` (`sent`, `failed`) |
+| `GlassForm` | `glass-form` | `onSubmit(values, event)` (a Promise keeps it pending; return or reject with `{ name: message }`), `onSubmitError`, `summary`; `GlassFormSubmit` (`pendingLabel`, `successLabel`), `GlassFormReset`, `GlassFormMessage` (`sent`, `failed`) |
 | `GlassInputGroup` | `glass-input-group` | `GlassInputGroupInput`, `GlassInputGroupTextarea` (`rows`, `maxRows`), `GlassInputGroupText`, `GlassInputGroupButton` (`px-0` for an icon, `asChild`), `GlassInputGroupSeparator`; `size`, `disabled`, `shake`; inside a `GlassDropdownMenu` the list swells out of the field |
 | `GlassNumberInput` | `glass-number-input` | `value` / `defaultValue` / `onValueChange` (number or null), `min`, `max`, `step`, `format` (Intl options), `layout` (`split`, `stacked`), `size`, `decrementLabel`, `incrementLabel`, `name` |
 | `GlassSkeleton` | `glass-skeleton` | `shape` (`text`, `circle`, `block`), `lines`, `loading` with children (they take its place), `fallback` (a skeleton of your own, made of others), `label` (said once; `""` in a table that says so itself) |
@@ -230,8 +247,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassFloatingActionButton` | `glass-floating-action-button` | `label`, `icon`, `onClick`, or `actions` (`{ label, icon, onSelect?, disabled? }[]`) with `open` / `defaultOpen` / `onOpenChange`; `extended`, `foldOnScroll`, `size`, `position`, `material`; `className` is its place (`bottom-24`, `absolute`), `buttonClassName` its colour; one to a screen |
 | `GlassCopyButton` | `glass-copy-button` | `value` (a string, or a function that may return a promise), `variant` (`glass`, `soft` inside another surface, `text` in a sentence, with `children` to show it another way), `label`, `copiedLabel`, `errorLabel`, `iconOnly`, `size`, `resetAfter`, `onCopied`, `onCopyError` |
 | `GlassRichTextEditor` | `glass-rich-text-editor` | `value` / `defaultValue` / `onValueChange` (HTML, `''` when empty), `variant="plain"` for a page without glass under the text, `toolbar` (`false`, or your own row of `GlassRichTextEditorTool` in a GlassButtonGroup; `useGlassRichTextEditor()` for your own button: `insertText`, `run`), `bubble`, `maxLength` (with a count), `rows` / `maxRows`, `size`, `readOnly`, `labels`; in a GlassField or with an `aria-label`. Show saved HTML with `<GlassRichText html>`, which cleans it: never with `dangerouslySetInnerHTML` |
-| `GlassEmojiPicker` | `glass-emoji-picker` | `onEmojiSelect(emoji, { name })`, children (what the button shows) or `asChild` (your own button), `closeOnSelect`, `tone` / `defaultTone` / `onToneChange` (0 to 5), `storageKey` (`null` keeps nothing), `frequent`, `finalFocus`, `size`, `labels`; `GlassEmojiPanel` is the pane without its button; `GlassReactionBar`: `value` / `onValueChange` (`string` or `null`), `emojis`, `more={false}`, `size` |
-| `GlassPasswordInput` | `glass-password-input` | `value` / `defaultValue` / `onValueChange`, `strength` (`score`, `strengthLabels`), `rules` (`{ label, test }[]`), `visible` / `onVisibleChange`, `showLabel`, `capsLockLabel`, `autoComplete`, `size`; name it with `GlassField` or `aria-label` |
+| `GlassEmojiPicker` | `glass-emoji-picker` | `onEmojiSelect(emoji, { name })`, children (what the button shows) or `asChild` (your own button), `closeOnSelect`, `skinTone` / `defaultSkinTone` / `onSkinToneChange` (0 to 5), `storageKey` (`null` keeps nothing), `frequent`, `finalFocus`, `size`, `labels`; `GlassEmojiPanel` is the pane without its button; `GlassReactionBar`: `value` / `onValueChange` (`string` or `null`), `emojis`, `more={false}`, `size` |
+| `GlassPasswordInput` | `glass-password-input` | `value` / `defaultValue` / `onValueChange`, `strength` (`score`, `strengthLabels`), `rules` (`{ label, test }[]`), `visible` / `onVisibleChange`, `toggleLabel`, `capsLockLabel`, `autoComplete`, `size`; name it with `GlassField` or `aria-label` |
 | `GlassPhoneInput` | `glass-phone-input` | `value` / `onValueChange` (E.164 text, then `{ country, complete }`), `defaultCountry`, `countries`, `onCountryChange`, `locale`, `countryLabel`, `searchLabel`, `size`; its error is `match="customError"`; checks length only |
 | `GlassOtpInput` | `glass-otp-input` | `length` or `groups` (`[3, 3]`), `onComplete`, `value` / `onValueChange`, `invalid`, `success`, `mask`, `pattern` (`digits`, `letters`, `alphanumeric`, a RegExp), `size`; name it with `GlassField` or `aria-label` |
 | `GlassTagsInput` | `glass-tags-input` | `value` / `onValueChange` (an array of words), `validate` (returns what is wrong), `max` (`maxLabel`), `suggestions`, `placeholder`, `size`; its error is `match="customError"`; name it with `GlassField` or `aria-label` |
@@ -244,8 +261,8 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassSignaturePad` | `glass-signature-pad` | `name` (a PNG data URL in the form), `required`, `value` / `onValueChange` (`GlassSignature`: `{ width, height, strokes }` or `{ text }`, plain data), `readOnly` (to show one), `typing`, `labels`; `signatureToPng(signature, { scale, color, background })`, `signatureToSvg(signature)`; in a `GlassField` for a label and errors |
 | `GlassHoverCard` | `glass-hover-card` | `GlassHoverCardTrigger` (a link: `href`, or `asChild` on yours), `GlassHoverCardContent` (`side`, `align`, `w-*`). One card for several links: `payload` on each trigger and the content as a function `{(person: Person) => …}`. `delay`, `closeDelay`. Never the only place of anything: touch and screen readers do not get it |
 | `GlassPopconfirm` | `glass-popconfirm` | `title` (the question), `description`, `confirmLabel` (a verb), `cancelLabel`, `onConfirm` (return a promise: busy meanwhile, `errorLabel` if it fails), `tone="red"` where something is destroyed, `asChild` around your own button (in rows: nothing is drawn until it is asked), `side`, `align`, `size` |
-| `GlassTour` | `glass-tour` | `steps` (`{ target?, title, content?, side?, align?, interactive?, padding? }[]`; `target` is a selector, a ref or a function, left out: the middle of the screen; one that is not on the page is passed over), `storageKey` (by itself, once), or `open` / `onOpenChange`; `step` / `onStepChange` to go on when the target was pressed; `onFinish`; `nextLabel`, `backLabel`, `skipLabel`, `doneLabel`, `countLabel` |
-| `GlassLightbox` | `glass-lightbox` | around your own layout of `GlassLightboxImage` (`src`, `alt`, `thumbnail`, `caption`, `width`, `height`, `video`, `children`), `actions` with `GlassLightboxAction` (`label`, `asChild`), `strip`, `maxZoom`, `dim`, `index` / `onIndexChange`, `open` / `onOpenChange`, `counterLabel` |
+| `GlassTour` | `glass-tour` | `steps` (`{ target?, title, content?, side?, align?, interactive?, padding? }[]`; `target` is a selector, a ref or a function, left out: the middle of the screen; one that is not on the page is passed over), `storageKey` (by itself, once), or `open` / `onOpenChange`; `step` / `onStepChange` to go on when the target was pressed; `onFinish`; `nextLabel`, `previousLabel`, `skipLabel`, `doneLabel`, `countLabel` |
+| `GlassLightbox` | `glass-lightbox` | around your own layout of `GlassLightboxImage` (`src`, `alt`, `thumbnail`, `caption`, `width`, `height`, `video`, `children`), `actions` with `GlassLightboxAction` (`label`, `asChild`), `strip`, `maxZoom`, `dim`, `index` / `onIndexChange`, `open` / `onOpenChange`, `countLabel` |
 | `GlassFloatingWindow` | `glass-floating-window` | `title`, `icon`, `corner`, `snap`, `resizable`, `width` / `height`, `minimized` / `onMinimizedChange`, `open` / `onOpenChange` (open by default), `storageKey`, `inline` (inside the box around it), `bodyClassName` |
 | `GlassCompareSlider` | `glass-compare-slider` | `before`, `after` (nodes), `value` / `defaultValue` / `onValueChange` / `onValueCommit` (how much of `before` shows, 0–100), `orientation`, `follow`, `live` (videos), `nudge`, `beforeLabel` / `afterLabel`, `label` |
 | `GlassNavbar` | `glass-navbar` | `variant` (`pill`, `bar`), `hideOnScroll`, `skipTo` / `skipLabel`; in it `GlassNavbarBrand`, `GlassNavbarLinks` (`menuLabel`, `closeLabel`) with a `GlassNavbarLink` each (`current`), `GlassNavbarActions` with `GlassNavbarAction` (`variant`: `quiet`, `solid`); `asChild` on each for a router's link; first in the page, before `<main id="main">`; links written once, the sheet on a phone is its own; never put a GlassButton on it |
@@ -282,7 +299,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassQuestionnaire` | `glass-questionnaire` | `questions` (`id`, `title`, `description`, `required`, `type`: `single` with `options` and `other`, `multiple`, `text`, `scale` with `min`, `max`, `minLabel`, `maxLabel`), `onComplete(answers)` (a Promise keeps it busy), `defaultAnswers`, `onAnswersChange`, `autoAdvance`, `summary`, `disabled`, `labels` |
 | `GlassTrace` | `glass-trace` | `steps` (`id`, `title`, `kind`: `think`, `search`, `read`, `tool`, or `icon`, `status`: `running`, `done`, `failed`, `duration` in ms, `detail`, `sources`), `running`, `duration`, `open` / `defaultOpen` / `onOpenChange`, `labels`; around an answer `GlassCitations` (`sources`: `title`, `url`, `site`, `icon`, `excerpt`) with `GlassCitation` (`n`, from 1) in the text and `GlassTraceSources` (`sources`, `max`) under it |
 
-Every prop, with its default, is in `references/components.md`.
+Every prop, with its default, is in `references/components.md`. It is long, a page per component: find the one you need by its heading (`grep -n '^# Glass' references/components.md`; the controls are `# RangeSlider`, `# Switch`, `# Checkbox`, `# RadioGroup`, `# Progress`) and read that page only.
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -307,12 +324,35 @@ import { GlassActionButton, GlassButton, GlassTabs } from '@/components/liquid-g
   options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />
 ```
 
+## The same words everywhere
+
+- **State is yours or its own.** `value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`, and so on for `page`, `selected`, `expanded`, `pressed`. `null` is "none"; `undefined` says it is not yours. Only `RangeSlider`, `Switch`, `Checkbox` and `RadioGroup` say `onChange`. Where a value moves under the finger, save it in `onValueCommit`.
+- **`size`** is `sm`, `md` or `lg`. **`variant`** is the form: `plain` or `glass`, and `panel` or `bare` for what may lie in a card of yours. **`tone`** is a colour of the kit (`neutral`, `blue`, `green`, `orange`, `red`), **`color`** any colour.
+- **Dates and times are strings**, `2026-10-16`, `2026-10-16T09:00`, `09:00`, never a `Date`.
+- **The words a component brings itself are English props** (`closeLabel`, `nextLabel`, `labels` where there are many). In an app in another language give them all, those only a screen reader says too. Numbers and dates follow `<html lang>`, or `locale`.
+
 ## Return the real promise
 
 `GlassActionButton` (`onAction`) and `GlassSlideToConfirm` (`onConfirm`) show the work on the glass, so hand them the promise of the work itself, never a timer. A rejection springs the slide's thumb back and shows `errorLabel`. The action button stays merged after a success; `resetAfter` (ms) splits its droplet off again. For the one action that changes the whole screen (Publish, Pay, Sign in), give it `sweep={{ change }}`: the page leans in towards where the band will come from while `onAction` runs and a band of colour crosses the screen on the success, with what `change` did (a navigation, a state update) behind it. One such button in an app, not one per screen.
 
 ```tsx
 <GlassSlideToConfirm pendingLabel="Sending" successLabel="Sent" onConfirm={send}>Slide to send $240</GlassSlideToConfirm>
+```
+
+## A form is fields in a form
+
+Each control stands in a `GlassField` with its `GlassFieldLabel`, `GlassFieldHint` and `GlassFieldError`: they are tied to it by themselves, so write no `<label>`, `id` or red paragraph of your own. `GlassForm` checks, waits and answers: `onSubmit(values)` gets what the fields hold by their `name`, returns the promise of the work, and may answer `{ email: 'That address has an account.' }`, which stands under that field. Keep no state per field and disable nothing yourself.
+
+```tsx
+<GlassForm onSubmit={join}>
+  <GlassField name="email">
+    <GlassFieldLabel>Email</GlassFieldLabel>
+    <GlassInput type="email" required className="w-full" />
+    <GlassFieldError match="valueMissing">Enter your email address.</GlassFieldError>
+  </GlassField>
+  <GlassFormMessage sent="You are in." />
+  <GlassFormSubmit pendingLabel="Joining" successLabel="Joined">Join</GlassFormSubmit>
+</GlassForm>
 ```
 
 ## The group is the glass, its items are plain
@@ -391,11 +431,11 @@ General layout craft (hierarchy, responsive structure, right-to-left) is not thi
 
 ### Glass on the controls, plain panels
 
-Buttons, a toolbar, tabs, a slider and a menu are glass. A sidebar, an inspector or a timeline is a plain element with its own background and border. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
+What is touched is glass, and what opens over the page: buttons, fields, a toolbar, tabs, a slider, a menu. What is read is plain: an inspector is a plain element with its own background and border, and `GlassSidebar`, `GlassTable`, `GlassItemGroup`, `GlassTimeline`, `GlassDescriptionList` and the charts are plain as they come. Where one has a `variant="glass"` (`GlassSidebar`, `GlassListbox`, `GlassTreeView`, `GlassStat`, `GlassAlert`), it is for lying over a picture. Inside a surface that is glass, controls are soft fills: `GlassCopyButton variant="soft"`, `GlassNativeSelect variant="soft"`. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
 
 ### Give clear glass something to bend
 
-Three surfaces: `hybrid` (default), frosted in the middle with a clear rim that bends and a light that follows the pointer; `liquid`, clear all through; and `frosted`, milky to its edge, the easiest to read text on over a busy page and what `GlassCard` is made of by default (it can also be `clear`). Set one for the whole app with `<GlassSurfaceProvider surface="liquid">` from `glass-surface`, or `surface` on `GlassButton`, `GlassActionButton`, `GlassButtonGroup` (clear), `GlassTabs`, `GlassTabBar`, `GlassCard`, `GlassSelect`, `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch` and `GlassInput`. A `tint`, `blur` or `optics` of your own belongs to `liquid`, and a component that has one is `liquid` unless its `surface` or a provider says otherwise. Don't mix surfaces on one screen.
+Three surfaces: `hybrid` (default), frosted in the middle with a clear rim that bends and a light that follows the pointer; `liquid`, clear all through; and `frosted`, milky to its edge, the easiest to read text on over a busy page and what `GlassCard` is made of by default (it can also be `clear`). Set one for the whole app with `<GlassSurfaceProvider surface="liquid">` from `glass-surface`, or `surface` on `GlassButton`, `GlassActionButton`, `GlassButtonGroup` (clear), `GlassTabs`, `GlassTabBar`, `GlassCard`, `GlassSelect`, `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch`, `GlassInput` and the controls made like them (the other fields and pickers, `GlassToggle`, `GlassToolbar`, `GlassMenubar`, `GlassPagination`). A `tint`, `blur` or `optics` of your own belongs to `liquid`, and a component that has one is `liquid` unless its `surface` or a provider says otherwise. Don't mix surfaces on one screen.
 
 Clear glass over a flat, empty panel reads as a grey pill: there, use `material="tinted"` with a `bg-*` class. A mask that is one gradient (a fade at an edge) is seen too. The glass does not see shadows, `::before`/`::after`, conic gradients, other masks, rotation or CSS filters.
 
@@ -403,13 +443,15 @@ Clear glass over a flat, empty panel reads as a grey pill: there, use `material=
 
 A row of controls is `40px` or `48px` tall and everything in it takes the `size` that gives that height. Never scale a control or override its height.
 
-| Row | `GlassButton`, `GlassActionButton`, `GlassButtonGroup` | `GlassTabs` | `GlassSlideToConfirm` | `GlassSelect`, `GlassSearch` |
-| --- | --- | --- | --- | --- |
-| `32px` | `sm` | — (`sm` is `36px`) | — | — |
-| `40px` | `md` | `md` | `sm` | — |
-| `48px` | `lg` | `lg` | `md` | always (no `size`) |
+| Row | Buttons and fields | `GlassTabs` | `GlassFilters` | `GlassSlideToConfirm` | `GlassSelect`, `GlassSearch` |
+| --- | --- | --- | --- | --- | --- |
+| `32px` | `sm` | — (`sm` is `36px`) | `md` | — | — |
+| `40px` | `md` | `md` | `lg` | `sm` | — |
+| `48px` | `lg` | `lg` | — | `md` | always (no `size`) |
 
-`Switch` (`22`, `28`, `36px`), `Checkbox` and `RadioGroup` (`18`, `22`, `28px`) sit centred in the row. `GlassSelect` is `256px` wide unless `className` gives a width.
+Buttons and fields are `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and what is made like them (`GlassToggle`, `GlassToggleGroup`, `GlassSplitButton`, `GlassCopyButton`, `GlassToolbar`, `GlassMenubar`, `GlassPagination`), and `GlassInput` with every other field and picker. `GlassActionBar` and `GlassReactionBar` are `lg` unless you say otherwise. A select among `40px` fields is a `GlassNativeSelect` or a `GlassCombobox`.
+
+`Switch` (`22`, `28`, `36px`), `Checkbox` and `RadioGroup` (`18`, `22`, `28px`), `GlassChip` (`24`, `28`, `32px`) and `GlassStatusDot` sit centred in the row. `GlassSelect` is `256px` wide unless `className` gives a width.
 
 ### Icons for actions, words for choices
 
@@ -425,11 +467,11 @@ Columns stretch to the bottom and scroll inside themselves (`min-h-0`, `minmax(0
 
 ### One word in a badge
 
-`GlassBadge` is `22` by `64px` and its text flows through it: one word that fits whole ("New", "Beta", about six letters). A status with more to say is a plain element.
+`GlassBadge` is `22` by `64px` and its text flows through it: one word that fits whole ("New", "Beta", about six letters). A status is a `GlassStatusDot` with its word, or a `GlassChip` with a `tone`.
 
 ### Pick what opens by what it holds
 
-A field's value among several → `GlassSelect`. A few plain actions → `GlassDropdownMenu`. Checkbox or radio items, groups, submenus or a set side → `GlassMenu`. More about one control with the page still usable → `GlassPopover`. The whole page waits → `GlassDialog`, or `GlassSheet` from an edge of the screen when it is long or beside the page. The name of an icon → `GlassTooltip`.
+A field's value among several → `GlassSelect`, or `GlassCombobox` when there are many. A few plain actions → `GlassDropdownMenu`. Checkbox or radio items, groups, submenus or a set side → `GlassMenu`; the same under a right click → `GlassContextMenu`, beside a button that does it too. More about one control with the page still usable → `GlassPopover`. "Are you sure?" beside its button → `GlassPopconfirm`; where everything has to wait for it → `GlassDialog` with `alert`. The whole page waits → `GlassDialog`, or `GlassSheet` from an edge of the screen when it is long or beside the page. Kept at hand while the page is used → `GlassFloatingWindow`. A picture, larger → `GlassLightbox`. A look behind a link → `GlassHoverCard`. The name of an icon → `GlassTooltip`. What opens on hover holds nothing to press that is not elsewhere too: a touch screen has no pointer to rest.
 
 ## Before you finish
 
@@ -456,16 +498,27 @@ Look for each of these in what you wrote.
 | `<GlassButtonGroupItem>Undo</GlassButtonGroupItem>` | `<GlassButtonGroupItem aria-label="Undo"><HugeiconsIcon icon={Undo02Icon} /></GlassButtonGroupItem>` | Toolbar actions are icons; an icon alone needs a name |
 | `size="sm"` beside `size="lg"`, or `h-9` / `scale-90` on a glass control | One `size` for the row | A row has one height, `40px` or `48px` |
 | `gap-1` between `GlassButton`s | `gap-2`, or one `GlassButtonGroup` | Under `6px` the buttons melt into one body |
-| `<GlassBadge>draft · saved</GlassBadge>` | A plain element | The badge holds one word that fits its `64px` |
+| `<GlassBadge>draft · saved</GlassBadge>` | `<GlassStatusDot tone="green" label="Saved" />`, or a `GlassChip` | The badge holds one word that fits its `64px` |
 | `className="opacity-40"` on a button that cannot be used | `disabled` | A faded button that still answers a press reads as broken |
 | `<GlassCard>` around a sidebar, an inspector or the page | A plain panel | Glass is for the controls |
 | Clear glass over one flat colour | `material="tinted"` and a `bg-*` class | Clear glass needs something to bend |
 | A panel shorter than its column; `1fr` beside a long list | `min-h-0` on the panel, `minmax(0, 1fr)` on the track | A panel that ends with its content leaves a hole under it |
 | An empty `flex-1` spacer across the top bar | The screen's main control, or close the bar up | No empty strip |
 | `GlassSelect` and a `md` button in one row | The button takes `lg` | A row with a select is a `48px` row |
+| A `<label>`, an `id` or a red paragraph of your own at a field | `GlassField` with `GlassFieldLabel` and `GlassFieldError` | They tie themselves to the control |
+| `useState` for each field and a `disabled` while it is sent | `GlassForm`, with `onSubmit` returning the promise | The form collects, waits and shows the answer |
+| `value={new Date()}` on a picker or a calendar | `"2026-10-16"` | Days are strings: a `Date` is another day in another time zone |
+| Glass in every row of a list or a table | `GlassItem`, `GlassTable`, `variant="soft"` | Each glass is drawn; what repeats is plain |
+| `variant="glass"` on a list, a stat or an alert on a flat page | Leave it out | There is nothing behind it to bend |
+| A spinner, a skeleton and a bar for one wait | The one that says the most | One wait, one sign |
+| A dialog to confirm deleting one row | `GlassPopconfirm`, or do it with an Undo toast | The question stays with its row |
+| An action only in a `GlassContextMenu`, a `GlassCommand` or a swipe | The same action in sight, in a `GlassMenu` | Nobody sees that they are there |
+| Buttons or links in a `GlassTooltip` | `GlassPopover` | A tooltip is words, and a touch screen has no pointer to rest |
+| `GlassStatusDot` or a coloured `GlassChip` with no word | `label`, or a word in it | Colour alone is not seen by everybody |
+| "Close", "Next" and "Loading" on a page in another language | `closeLabel`, `nextLabel`, `loadingLabel`, `labels` | The words a component brings are English |
 
 ## Reference
 
 - `references/layout.md` — building a whole screen: the rules above with their recipes, a toolbar done well and done badly, and an editor shell.
-- `references/components.md` — every component page: live example source (how to call each component; its copy is placeholder), props table.
+- `references/components.md` — every component page: live example source (how to call each component; its copy is placeholder), props table. Long: read one page of it at a time, by its heading.
 - Turkish docs: https://liquidglass.onemorethink.dev/tr/docs
