@@ -15373,6 +15373,13 @@ const EVERY_RELEASE: Release[] = [
           'Bir Switch\'in üstünden sayfayı kaydıran parmak artık onu çevirmiyor ve parmakla kaydırmak sonraki dokunuşu yutmuyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'On a page with many WebGL canvases of its own the browser may switch the glass off: Select, Dropdown Menu, Popover and whatever else opens is seen there too now. Switch, Slider and Checkbox stay sharp after a zoom.',
+          'Kendi WebGL tuvalleri çok olan bir sayfada tarayıcı camı kapatabilir: Select, Dropdown Menu, Popover ve açılan her şey artık orada da görünüyor. Switch, Slider ve Checkbox yakınlaştırdıktan sonra net kalıyor.',
+        ),
+      },
     ],
   },
   {

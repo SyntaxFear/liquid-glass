@@ -551,6 +551,8 @@ async function createRuntime() {
     subtree: true,
   })
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged)
+  // A zoom: the canvases are drawn at the new pixel ratio.
+  window.addEventListener('resize', themeChanged, { passive: true })
   // A class is only watched on what a control stands in (one on the whole page would fire on every
   // re-render), and draws only the controls whose theme it turned: rows and cards change theirs all the time.
   // On <html> every attribute is: a page's `dark:` may go by one of its own (data-mode).
