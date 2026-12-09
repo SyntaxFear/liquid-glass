@@ -1,0 +1,12 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const touch = !!process.env.T, h = await open('stay', { pg: 'home', touch, theme: process.env.TH || 'light' }), { b, key, step, p } = mk(h), click = touch ? async (l) => { await l.scrollIntoViewIfNeeded().catch(() => {}); await h.wait(150); await h.tap(l) } : mk(h).click, t = touch ? 't' : 'd', day = (n) => p.getByRole('gridcell', { name: n }).last()
+  const y = () => p.evaluate(() => scrollY)
+  await step('5 Jan', () => click(day(/January 5/))); await step('8 (not free)', () => click(day(/January 8/))); await step('9: over what is taken', () => click(day(/January 9/))); await h.shot('t2-over-' + t)
+  await step('12', () => click(day(/January 12/))); await step('16', () => click(day(/January 16/))); await h.shot('t2-range-' + t)
+  await step('rules box', () => click(p.getByRole('checkbox').last())); await step('rules open', () => click(b('House rules'))); await h.shot('t2-rules-' + t)
+  await step('host', async () => { if (touch) await click(p.getByText('Ana Beridze').first()); else { await p.getByText('Ana Beridze').first().hover(); await h.wait(900) } }); await h.shot('t2-host-' + t)
+  await step('more', () => click(b('More'))); await step('write', () => click(p.getByRole('menuitem', { name: 'Write to the host' }))); await step('type+send', async () => { await click(p.getByPlaceholder('Write to Ana')); await p.keyboard.type('Is there a stove?'); if (touch) await click(b('Send')); else await key('Enter') }); await h.wait(1300); await h.shot('t2-chat-' + t); await step('esc', () => key('Escape'))
+  await step('book', () => click(b('Book it'))); await h.shot('t2-q1-' + t); await step('Two', () => click(p.getByText('Two of us'))); await h.wait(700); await step('dog', () => click(p.getByText('Room for a dog'))); await h.shot('t2-q2-' + t); await step('Next', () => click(b('Next'))); await h.wait(400); await step('5', () => click(p.getByText('4', { exact: true }).last())); await h.wait(700); await h.shot('t2-q4-' + t)
+  await step('note', async () => { await click(p.getByRole('textbox').last()); await p.keyboard.type('A cat too') }); await step('Next', () => click(b('Next'))); await h.wait(400); await h.shot('t2-sum-' + t)
+  await step('dim press', () => touch ? h.tap({ x: 195, y: 20 }) : p.mouse.click(30, 400)); await step('book again', () => click(b('Book it'))); await h.shot('t2-again-' + t); await step('esc', () => key('Escape'))
+  console.log(h.errs.join('|')); await h.close() }
