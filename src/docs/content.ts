@@ -1090,7 +1090,10 @@ export function Hero() {
       {
         type: 'code',
         title: 'app.tsx',
-        code: `const [pane, setPane] = useState<HTMLElement | null>(null)
+        code: `// Select is Radix's here.
+import { GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+
+const [pane, setPane] = useState<HTMLElement | null>(null)
 
 <GlassDialogContent ref={setPane}>
   <Select.Root>

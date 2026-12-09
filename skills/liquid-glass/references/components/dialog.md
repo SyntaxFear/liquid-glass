@@ -211,6 +211,8 @@ export default function Demo() {
 }
 ```
 
+A Select or a menu of another library in the pane needs the pane as its `container`, or it opens behind it: see "Beside another library" on the Installation page. The kit's own need nothing.
+
 ## Forms
 
 Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button's `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.
