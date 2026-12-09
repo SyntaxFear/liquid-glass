@@ -97,7 +97,7 @@ export default function Demo() {
 }
 ```
 
-The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun.
+The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun, and a press on a day it cannot reach begins another.
 
 ### Several days, marks and week numbers
 

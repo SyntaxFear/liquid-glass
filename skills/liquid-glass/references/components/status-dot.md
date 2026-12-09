@@ -132,7 +132,7 @@ export default function Demo() {
     <div className="flex flex-col items-center gap-7">
       <div role="status" className="flex gap-6 text-neutral-900 dark:text-white">
         <GlassStatusDot tone="orange" count={open} label="Open" />
-        <GlassStatusDot tone="green" count={128 - open} label="Closed" />
+        <GlassStatusDot tone="green" count={128 - open} max={999} label="Closed" />
         <GlassStatusDot tone="neutral" count={0} label="Waiting" />
       </div>
       <GlassButton onClick={() => setOpen(open ? open - 1 : 4)}>{open ? 'Close one' : 'Open them again'}</GlassButton>
