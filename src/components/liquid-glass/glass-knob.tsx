@@ -31,6 +31,7 @@ import { glassTokens } from './controls/glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { tellForm } from './controls/shared'
 import { GlassCounter } from './glass-counter'
+import { usePageLocale } from './glass-dates'
 import { INK, noWider } from './glass-parts'
 
 export type GlassKnobSize = 'sm' | 'md' | 'lg'
@@ -241,7 +242,7 @@ export function GlassKnob({
   gesture = 'vertical',
   size = 'md',
   format,
-  locale,
+  locale: ownLocale,
   showValue = true,
   label,
   color,
@@ -256,6 +257,7 @@ export function GlassKnob({
   style,
   ...others
 }: GlassKnobProps) {
+  const locale = usePageLocale(ownLocale)
   const { disc, box, text, label: words } = SIZES[size]
   const [control] = useState(() => createSliderController<number>())
   const pad = useRef<HTMLDivElement>(null)

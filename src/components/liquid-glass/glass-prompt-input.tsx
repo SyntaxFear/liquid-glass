@@ -295,7 +295,9 @@ export function GlassPromptInput<Result = unknown>({
   const area = useRef<HTMLTextAreaElement>(null)
   useImperativeHandle(ref, () => area.current as HTMLTextAreaElement, [])
   // (What was written past React, by a form library that has the `ref`, is text as well.)
-  useEffect(() => setFilled(!!field.getValue()?.trim()))
+  useEffect(() => {
+    if (!!field.getValue()?.trim() !== filled) setFilled(!filled)
+  })
   /** What is written now is the parent's own text: it is not told of it. */
   const puts = useRef(false)
   const tell = useAnswers(

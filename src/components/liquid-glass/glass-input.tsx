@@ -242,7 +242,10 @@ export function GlassInput({
   const [typed, setTyped] = useState(() => (defaultValue ?? '') !== '')
   const filled = value !== undefined ? !!value : typed
   // (And what was written past React: by the browser before React was there, by a form library that has the `ref`.)
-  useEffect(() => setTyped(!!field.getValue()))
+  // (Only when it is another: a state that is set for nothing ends the waiting of a React action, `useFormStatus`, early.)
+  useEffect(() => {
+    if (!!field.getValue() !== typed) setTyped(!typed)
+  })
   // (Off, there is nothing to press: by itself or by the Field around it.)
   const off = !!useFieldControl()?.disabled || disabled
   const out = clearable && filled && !off && !readOnly

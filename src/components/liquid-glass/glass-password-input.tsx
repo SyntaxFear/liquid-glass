@@ -255,7 +255,10 @@ export function GlassPasswordInput({
   const [typed, setTyped] = useState(defaultValue ?? '')
   const text = value ?? typed
   // (What was written past React: by the browser before React was there, by a form library that has the `ref`.)
-  useEffect(() => setTyped(field.getValue() ?? ''))
+  useEffect(() => {
+    const now = field.getValue() ?? ''
+    if (now !== typed) setTyped(now)
+  })
 
   const broken = text ? rules?.find((rule) => !passes(rule, text))?.label : undefined
   useLayoutEffect(() => {
