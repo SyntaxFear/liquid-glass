@@ -1,0 +1,36 @@
+// what a user does to each control, in each state. AT=... RESET=1
+const K=['Input','Group','Textarea','Password','Prompt','Rich']
+module.exports=async({open})=>{for(const at of process.env.AT.split(',')){
+ const only=(process.env.ONLY||'').split('-').filter(Boolean)
+ const p=await open('Vals',{at:at+(only.length?'~'+only.join('-'):''),nogl:!process.env.GL,width:1240,height:900,wait:2000});p.setDefaultTimeout(2500);const k=p.keyboard,w=n=>p.waitForTimeout(n)
+ const F={force:true}
+ const day=async(n,d)=>{const b=p.locator('[data-glass-popup] [role=gridcell]:visible',{hasText:new RegExp('^'+d+'$')});await b.nth(n).click(F)}
+ const opt=async(t)=>{await w(700);await p.locator('[data-glass-popup] [role=option]:visible',{hasText:t}).last().click(F);await w(500)}
+ const type=(sel)=>async c=>{await c.locator(sel).first().click(F);await k.press('End');await k.type('x7')}
+ const btn=(re)=>async c=>{await c.getByRole('button',{name:re}).first().click(F);await w(700)}
+ const how={Input:type('input'),Group:type('input'),Textarea:type('textarea'),Password:type('input'),Prompt:type('textarea'),Rich:type('[role=textbox]'),
+  Number:async c=>{await c.locator('button').last().click(F)},Phone:async c=>{await c.locator('input[type=tel]').click(F);await k.press('End');await k.press('Backspace')},Otp:async c=>{await c.locator('input').first().click(F);await k.press('End');await k.type('7')},
+  Tags:async c=>{await c.locator('input').first().click(F);await k.type('sky');await k.press('Enter')},Editable:async c=>{await c.locator('button,span').first().click(F);await w(300);await k.press('End');await k.type('x7');await k.press('Enter')},
+  Select:async c=>{await c.getByRole('combobox').click(F);await opt('Beta')},Native:c=>c.locator('select').selectOption('b',F),Combobox:async c=>{await c.locator('input').first().click(F);await k.press('ArrowDown');await opt('Beta')},Multi:async c=>{await c.locator('input').first().click(F);await k.press('ArrowDown');await opt('Beta');await k.press('Escape')},
+  Date:async c=>{await c.locator('button').last().click(F);await w(800);await day(0,15)},Range:async c=>{await c.locator('button').last().click(F);await w(800);await day(0,15);await day(0,18)},Time:async c=>{await c.locator('button').last().click(F);await w(800);await p.locator('[data-glass-popup] [role=option]:visible').nth(2).click(F)},
+  Reel:async c=>{const s=c.getByRole('spinbutton').first();await s.focus();await k.press('ArrowUp')},Calendar:async c=>{await c.locator('[role=gridcell]',{hasText:/^15$/}).first().click(F)},
+  Color:async c=>{await c.locator('button').first().click(F);await w(800);const s=p.locator('[data-glass-popup] input[type=range]:visible, [data-glass-popup] [role=slider]').first();await s.focus({timeout:1500});await k.press('ArrowRight');await k.press('ArrowRight')},
+  Sign:async c=>{const b=await c.locator('canvas').first().boundingBox();await p.mouse.move(b.x+40,b.y+30);await p.mouse.down();await p.mouse.move(b.x+120,b.y+45,{steps:8});await p.mouse.up()},
+  File:async c=>{await c.locator('input[type=file]').first().setInputFiles({name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('a')},F)},
+  Checkbox:c=>c.getByText('Beta').click(F),Switch:c=>c.getByText('Beta').click(F),Radio:c=>c.getByText('Beta').click(F),Cards:c=>c.getByText('Beta').click(F),CardsMany:c=>c.getByText('Beta').click(F),Listbox:c=>c.getByText('Beta').click(F),ListboxMany:c=>c.getByText('Beta').click(F),Tree:c=>c.getByText('Beta').click(F),Toggle:c=>c.locator('button').click(F),Chip:c=>c.locator('button').click(F),ToggleGroup:c=>c.getByText('Beta').first().click(F),Tabs:c=>c.getByText('Beta').first().click(F),TabBar:c=>c.getByText('Beta').first().click(F),
+  Slider:async c=>{await c.locator('input[type=range],[role=slider]').first().focus();await k.press('ArrowRight')},Knob:async c=>{await c.locator('input[type=range],[role=slider]').first().focus();await k.press('ArrowRight')},Compare:async c=>{await c.locator('input[type=range],[role=slider]').first().focus();await k.press('ArrowRight')},Rating:async c=>{const b=await c.locator('[role=radio]').nth(4).boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height/2)},
+  Pagination:async c=>{await c.locator('button').last().click(F)},Stepper:async c=>{await c.locator('button').first().click(F)},Accordion:async c=>{await c.getByRole('button',{name:'Beta'}).click(F)},Collapsible:async c=>{await c.getByRole('button',{name:'Beta'}).click(F)},Emoji:async c=>{await c.locator('button').first().click(F)},Sortable:async c=>{await c.locator('button').first().focus();await k.press('Space');await w(200);await k.press('ArrowDown');await w(200);await k.press('Space');await w(500)}}
+ const st=c=>c.evaluate(e=>{const f=e.querySelector('form');const vis=n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0};
+  const fd=[...new FormData(f)].map(([k,v])=>v instanceof File?`file:${v.name}`:v.length>60?v.length+'#'+v.slice(-14,-4):v).join('|')
+  const a=[...f.querySelectorAll('[aria-checked=true],[aria-selected=true],[aria-pressed=true],[aria-current],[aria-expanded=true]')].filter(vis).filter(n=>!n.closest('[data-glass-popup]')).map(n=>(n.getAttribute('aria-label')||n.closest('label')?.textContent||n.textContent||n.getAttribute('aria-labelledby')&&document.getElementById(n.getAttribute('aria-labelledby').split(' ')[0])?.textContent||n.id||'?').trim().slice(0,14))
+  const i=[...f.querySelectorAll('input:not([type=hidden],[type=file],[type=checkbox],[type=radio]),textarea,select,[role=slider],[role=spinbutton],[role=textbox]')].filter(n=>!n.closest('[data-glass-popup]')).map(n=>n.getAttribute('aria-valuetext')||n.value||(n.matches('[role=textbox]')&&n.tagName!='INPUT'&&n.tagName!='TEXTAREA'?n.textContent:'')||n.getAttribute('aria-valuenow')||'').map(s=>s.slice(-14))
+  const c=[...f.querySelectorAll('[data-glass-chip]:not([inert])')].map(n=>n.textContent.slice(0,8))
+  const t=[...f.querySelectorAll('[data-slot=field-error],[aria-live],[role=status],[role=alert]')].map(n=>n.textContent.trim()).filter(Boolean).join(';').slice(0,80)
+  return JSON.stringify({fd,a,i:i.join('|').slice(0,70),c:c.join(','),t})})
+ for(const c of await p.locator('[data-cell]').all()){const id=await c.getAttribute('data-cell');if(!how[id])continue;await c.scrollIntoViewIfNeeded()
+  const a=await st(c);let err='';try{await how[id](c)}catch(e){err=e.message.split('\n')[0].slice(0,70)}
+  await w(450);const open=await p.locator('[data-glass-popup]:visible').count();for(let i=0;i<2;i++)if(await p.locator('[data-glass-popup]:visible').count()){await k.press('Escape');await w(450)}
+  await c.evaluate(()=>document.activeElement?.blur?.());await w(250);const b=await st(c);const calls=await p.evaluate(i=>window.calls[i]?.slice(-3).map(s=>String(s).slice(0,40)),id)
+  let r='';if(process.env.RESET){await p.evaluate(i=>{window.calls[i]=[]},id);await c.evaluate(e=>e.querySelector('form').reset());await w(500);const z=await st(c);const n=await p.evaluate(i=>window.calls[i],id);r=`\n      reset ${z===a?'= start':'!!! '+z} calls ${JSON.stringify(n).slice(0,90)}`}
+  console.log(at.padEnd(6),id.padEnd(11),a===b?'same   ':'CHANGED',`calls ${calls?JSON.stringify(calls):'-'}`,err&&'ERR '+err,open?'open'+open:'',(process.env.V||a!==b)?`\n      ${a}\n      ${b}`:'',r)}
+ await p.context().close()}}
