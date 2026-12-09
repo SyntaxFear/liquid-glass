@@ -21,8 +21,9 @@ const onPageLang = (change: () => void) => {
 export function usePageLocale(locale?: string): string {
   return useSyncExternalStore(
     onPageLang,
-    () => locale ?? (document.documentElement.lang || navigator.language),
-    () => locale ?? 'en-US',
+    // (`en_US` is what some pages say, and no language to the browser: it throws at it.)
+    () => (locale ?? (document.documentElement.lang || navigator.language)).replaceAll('_', '-'),
+    () => (locale ?? 'en-US').replaceAll('_', '-'),
   )
 }
 

@@ -34,9 +34,9 @@
 import { useEffect, useRef } from 'react'
 
 import { drawAround, drawDom, textBehind } from './dom-snapshot'
-import { GlassStyles } from './glass-layer'
+import { GlassCanvas, GlassStyles } from './glass-layer'
 import { faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
-import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, glassHostOf, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
@@ -182,7 +182,7 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const root = canvas?.parentElement
+    const root = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     const engine = disabled ? null : getGlassEngine()
     if (!canvas || !root || !ctx || !engine) return
@@ -345,7 +345,7 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
         })
       }
       back.drawImage(page.canvas, -room.x, -room.top, w, h)
-      const glass = root.querySelector<HTMLCanvasElement>(':scope > canvas')
+      const glass = root.querySelector<HTMLCanvasElement>(':scope > glass-canvas > canvas')
       if (glass && glass !== canvas && glass.width > 1) back.drawImage(glass, parseFloat(glass.style.left), parseFloat(glass.style.top), parseFloat(glass.style.width), parseFloat(glass.style.height))
       const highlight = clearing < 1 && root.querySelector('[data-glass-highlight]')
       if (highlight) {
@@ -750,11 +750,7 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
   return (
     <>
       <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      <GlassCanvas ref={canvasRef} z={30} />
     </>
   )
 }

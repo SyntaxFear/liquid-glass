@@ -29,7 +29,7 @@ import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
-import type { GlassTempo } from './engine'
+import { glassHostOf, type GlassTempo } from './engine'
 import { matched } from './glass-matched'
 import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
@@ -259,7 +259,7 @@ export function GlassFieldList({
     () => ({
       ...popup,
       setTrigger: (canvas, ...rest) => {
-        setField(canvas?.parentElement ?? null)
+        setField(glassHostOf(canvas))
         return popup.setTrigger(canvas, ...rest)
       },
     }),
