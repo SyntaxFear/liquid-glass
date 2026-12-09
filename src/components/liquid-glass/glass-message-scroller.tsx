@@ -268,6 +268,8 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   /** What comes at the end moves the rest up smoothly. (Not under a finger, nor while a text is being marked; then, and for what only changes its size, UI SDK keeps the end in view.) */
   const follow = () => {
     if (!isWithEnd()) return
+    // (Up by more than what folded above it, and by its own height: your code went to a message.)
+    if (box.scrollTop < was && box.scrollTop - was < shift() - box.clientHeight) return letGo()
     hold()
     if ((!easing || isPushed()) && !pressed && !fingers && gap() >= 2) toEnd()
   }
