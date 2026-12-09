@@ -20,7 +20,7 @@ export const QUIET = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone
 /** The same on glass, whose tone may not be the page's. */
 export const QUIET_ON_GLASS = 'opacity-70'
 /** The name over a field or a group of controls. */
-export const LABEL = 'text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
+export const LABEL = 'min-w-0 wrap-anywhere text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
 /** The quiet heading over a group of rows in a list that has opened. */
 export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none'
 

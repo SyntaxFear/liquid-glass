@@ -213,7 +213,7 @@ export function Checkbox({
         {canvas}
       </CheckboxControl>
       {label && (
-        <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: box }}>
+        <label htmlFor={id} className="relative flex min-w-0 cursor-pointer flex-col wrap-anywhere justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: box }}>
           <span className={`text-[13px] leading-5 font-medium ${INK}`}>{label}</span>
           {description && <span className={`text-[12px] ${QUIET}`}>{description}</span>}
         </label>

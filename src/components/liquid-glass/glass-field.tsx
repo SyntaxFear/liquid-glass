@@ -133,7 +133,7 @@ export function GlassFieldLabel({ children, optional, className = '', ...rest }:
 /** What the label has no room for: short, and only when it adds something. Right in a GlassFieldset it describes the group. */
 export function GlassFieldHint({ className = '', ...rest }: GlassFieldHintProps) {
   const horizontal = useContext(Horizontal)
-  return <FieldDescription className={`text-[13px] leading-5 text-pretty data-[disabled]:opacity-40 ${QUIET} ${horizontal ? '' : INSET} ${className}`} {...rest} />
+  return <FieldDescription className={`text-[13px] leading-5 text-pretty wrap-anywhere data-[disabled]:opacity-40 ${QUIET} ${horizontal ? '' : INSET} ${className}`} {...rest} />
 }
 
 /**

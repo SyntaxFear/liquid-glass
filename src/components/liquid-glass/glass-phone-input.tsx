@@ -193,6 +193,7 @@ export function GlassPhoneInput({
   }
 
   const write = (event: FormEvent<HTMLInputElement>) => {
+    if ((event.nativeEvent as InputEvent).isComposing) return
     const el = event.currentTarget
     const caret = el.selectionStart ?? el.value.length
     let before = el.value.slice(0, caret)
@@ -315,6 +316,7 @@ export function GlassPhoneInput({
             placeholder={placeholder ?? phoneShape(held.country)}
             disabled={disabled}
             readOnly={readOnly}
+            onCompositionEnd={write}
             onInput={(event) => {
               onInput?.(event)
               write(event)
