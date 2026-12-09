@@ -235,7 +235,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       label={o.label}
       disabled={o.disabled}
       data-glass-item=""
-      className={`relative flex cursor-pointer items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 ${checks ? 'not-data-[disabled]:hover:bg-current/10' : 'not-data-[disabled]:not-data-[selected]:hover:bg-current/10'} data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${checks ? 'group/option data-[selected]:font-semibold' : CHOSEN}`}
+      className={`relative flex cursor-pointer in-aria-readonly:cursor-default! in-aria-readonly:not-data-[selected]:hover:bg-transparent! items-center font-medium whitespace-nowrap select-none transition-[background-color] duration-150 ${checks ? 'not-data-[disabled]:hover:bg-current/10' : 'not-data-[disabled]:not-data-[selected]:hover:bg-current/10'} data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0 ${ROW_CORNERS} ${s.row} ${o.description ? s.two : s.one} ${FOCUS_INSIDE} ${checks ? 'group/option data-[selected]:font-semibold' : CHOSEN}`}
     >
       {o.icon}
       <span className="min-w-0">

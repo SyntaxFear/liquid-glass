@@ -549,8 +549,8 @@ export function GlassItem({
   const content = (
     <>
       {ground && <span aria-hidden data-glass-item-ground="" className={`pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-current/10 ${selected ? '' : 'opacity-0'}`} />}
-      {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself.) */}
-      {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
+      {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself, but for a box to tick.) */}
+      {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center [&_:is(a,button,input,label,select)]:pointer-events-auto ${s.media} ${dim}`}>{media}</span>}
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. With the three dots at the end it is 3.5, or they would go down alone.) */}
@@ -659,7 +659,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   )
   if (variant === 'panel')
     return (
-      <GlassPanel slack={SLACK} style={style} className={`min-w-0 ${width} ${className}`}>
+      <GlassPanel slack={SLACK} style={style} className={`min-w-0 has-[>ul:empty]:hidden ${width} ${className}`}>
         {list('p-1.5')}
       </GlassPanel>
     )

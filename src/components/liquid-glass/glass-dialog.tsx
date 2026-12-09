@@ -357,7 +357,8 @@ export function GlassDialogFooter({ className = '', stack, children, ...rest }: 
   // then they wrap, and the first (Cancel) goes to the bottom line. One alone fills the row.
   const layout = stacked ? 'flex-col-reverse' : 'flex-wrap-reverse *:grow *:basis-[calc(50%-5px)]'
   return (
-    <div className={`-mx-2 mt-2.5 flex gap-2.5 ${layout} ${className}`} {...rest}>
+    // (Any button here is as tall as the pane's own: a form's GlassFormSubmit too.)
+    <div className={`-mx-2 mt-2.5 flex gap-2.5 [&>:is(a,button)]:min-h-12 ${layout} ${className}`} {...rest}>
       {children}
     </div>
   )

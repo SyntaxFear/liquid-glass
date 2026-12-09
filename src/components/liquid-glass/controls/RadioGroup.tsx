@@ -112,7 +112,7 @@ export function RadioGroup({
   swell = 1.18,
 }: RadioGroupProps) {
   const root = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange, root)
+  const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange, root, value !== undefined)
   useInputShake(root, true)
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   const Frame = label === null ? 'div' : Field

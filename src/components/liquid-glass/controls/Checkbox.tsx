@@ -173,7 +173,7 @@ export function useCheckCap(cap: { box: number; radius?: number; on: boolean; pr
 }
 
 export function Checkbox({
-  checked = true,
+  checked: own,
   onChange,
   label = 'Remember this device',
   description,
@@ -188,7 +188,7 @@ export function Checkbox({
 }: CheckboxProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
-  const [on, setOn] = useSyncedState(checked, onChange, root)
+  const [on, setOn] = useSyncedState(own ?? true, onChange, root, own !== undefined)
   useInputShake(root, true)
   const box = boxSizes[size]
   const pressedRef = useRef(false)

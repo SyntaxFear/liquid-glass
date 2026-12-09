@@ -235,7 +235,12 @@ export function GlassPhoneInput({
   }, [wrong])
 
   const reset = useRef(() => {})
-  reset.current = () => value === undefined && setOwn(read(defaultValue))
+  reset.current = () => {
+    if (value !== undefined) return
+    const back = read(defaultValue)
+    setOwn(back)
+    if (back.value !== own.value) onValueChange?.(back.value, { country: back.country.code, complete: complete(back) })
+  }
   useEffect(() => {
     const onReset = (event: Event) => {
       if (event.target === sent.current?.form) setTimeout(() => event.defaultPrevented || reset.current())
