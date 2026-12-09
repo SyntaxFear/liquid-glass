@@ -29,8 +29,8 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { CLOSE } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { PANE_GLASS, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, usePageBody, useValue } from './glass-parts'
+import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
+import { FOCUS_INSIDE, Glyph, POP, SLIDE, still, usePageBody, useValue } from './glass-parts'
 
 export type GlassWindowCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
 
@@ -202,7 +202,6 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
   let started = false
   let folded = rules().minimized
 
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
   /** The screen (over a keyboard that is up, inside a phone's cutouts), or the box around it, less the edge it keeps from. */
   const measureRoom = () => {
@@ -297,7 +296,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
       release = null
       land()
       write()
-      if (how && started && !still()) host.animate([{ translate, width, height, borderRadius }, {}], { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' })
+      if (how && started && !still()) host.animate([{ translate, width, height, borderRadius }, {}], SLIDE)
       started = true
       return
     }
@@ -683,7 +682,7 @@ function Pane({
       }}
     >
       {/* Dialog's deeper shadow, under it: it stands off the page. */}
-      <span ref={inner} aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+      <span ref={inner} aria-hidden className={PANE_SHADOW} />
       {/* (What it holds is cut here: the glass is drawn a little past the window's own edge.) */}
       <div className="absolute -inset-px overflow-clip rounded-[inherit]">
         <div

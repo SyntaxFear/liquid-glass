@@ -15,7 +15,7 @@
 //       <GlassFieldError match="valueMissing">Enter your email.</GlassFieldError>
 //     </GlassField>
 //     <GlassFormMessage sent="You are in." />
-//     <GlassFormSubmit pendingLabel="Joining" sentLabel="Joined">Join</GlassFormSubmit>
+//     <GlassFormSubmit pendingLabel="Joining" successLabel="Joined">Join</GlassFormSubmit>
 //   </GlassForm>
 //
 // `onSubmit` runs only once the browser finds every value right. It gets the values as a plain
@@ -70,7 +70,7 @@ export type GlassFormSubmitProps = {
   /** What it says while the form is being sent. Default `'Sending'`. */
   pendingLabel?: string
   /** What it says once the form was sent, until a value changes. Default `'Sent'`. */
-  sentLabel?: string
+  successLabel?: string
 } & Omit<GlassButtonProps, 'children' | 'type' | 'asChild' | 'icon' | 'iconPosition'>
 
 export type GlassFormResetProps = Omit<GlassButtonProps, 'type' | 'asChild'>
@@ -302,7 +302,7 @@ function Words({ idle, pending, sent }: { idle: string; pending: string; sent: s
 }
 
 /** The button that sends the form: Apple's blue, unless you bring a `bg-*` of your own or `material="clear"`. */
-export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending', sentLabel = 'Sent', material = 'tinted', className = '', onClick, ...rest }: GlassFormSubmitProps) {
+export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending', successLabel = 'Sent', material = 'tinted', className = '', onClick, ...rest }: GlassFormSubmitProps) {
   const { state } = useContext(FormContext)
   const pending = state === 'pending'
   const colour = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? TONE.blue.solid : ''
@@ -317,10 +317,10 @@ export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending',
         className={`${colour} aria-busy:cursor-default ${className}`}
         {...rest}
       >
-        <Words idle={children} pending={pendingLabel} sent={sentLabel} />
+        <Words idle={children} pending={pendingLabel} sent={successLabel} />
       </GlassButton>
       <span role="status" className="sr-only">
-        {pending ? pendingLabel : state === 'sent' ? sentLabel : ''}
+        {pending ? pendingLabel : state === 'sent' ? successLabel : ''}
       </span>
     </>
   )
