@@ -151,7 +151,7 @@ function Flood() {
 const Pressed = createContext<{ on: boolean; tone: GlassTone }>({ on: false, tone: 'blue' })
 
 /** Covered, the clear glass goes: its shadow and its rim would show round the blue. It is back at once as the blue runs out. */
-const COVERED = '[&>canvas]:transition-opacity [&>canvas]:duration-0 data-pressed:[&>canvas]:opacity-0 data-pressed:[&>canvas]:delay-150 data-pressed:[&>canvas]:duration-150'
+const COVERED = '[&>glass-canvas]:transition-opacity [&>glass-canvas]:duration-0 data-pressed:[&>glass-canvas]:opacity-0 data-pressed:[&>glass-canvas]:delay-150 data-pressed:[&>glass-canvas]:duration-150'
 
 export function GlassToggle({ children, icon, pressedIcon, iconPosition = 'start', tone = 'blue', size = 'md', surface, tint, pull, tempo, className = '', ...rest }: GlassToggleProps) {
   const alone = children === undefined || children === null

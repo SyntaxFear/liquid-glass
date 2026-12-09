@@ -41,7 +41,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
-import { GlassStyles } from './glass-layer'
+import { GlassCanvas, GlassStyles } from './glass-layer'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -1111,7 +1111,7 @@ export function GlassSlideToConfirm({
         // (`!`: the Slider writes a thumb's place on it, inline.)
         className="pointer-events-none inset-0! m-0! size-full [translate:none]!"
       />
-      <canvas ref={canvasRef} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }} />
+      <GlassCanvas ref={canvasRef} z={30} />
       {/* The track. Once confirmed its left edge retreats into the thumb, carrying the status text. */}
       <span aria-hidden data-glass-slide="track" className="absolute inset-y-0 right-0 left-0">
         <span data-glass-slide="bed" className="absolute inset-x-0 -inset-y-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1]" style={{ clipPath: REST }} />
