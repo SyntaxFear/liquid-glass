@@ -1,0 +1,1 @@
+{ "name": "axe", "private": true, "dependencies": { "pngjs": "7.0.0", "axe-core": "4.14.1" } }
