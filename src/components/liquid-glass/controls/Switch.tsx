@@ -44,7 +44,7 @@ const heights = { sm: 22, md: 28, lg: 36 }
 const FLICK = { speed: 0.11, window: 80 }
 
 export function Switch({
-  checked = false,
+  checked: own,
   onChange,
   label = 'Notifications',
   description,
@@ -61,7 +61,7 @@ export function Switch({
 }: SwitchProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
-  const [on, setOn] = useSyncedState(checked, onChange, root)
+  const [on, setOn] = useSyncedState(own ?? false, onChange, root, own !== undefined)
   useInputShake(root, true)
   const unit = heights[size] / TRACK.h
   const w = TRACK.w * unit
