@@ -1,0 +1,7 @@
+module.exports=async({open,ok})=>{const p=await open('pair',{theme:'dark',nogl:true});
+ // what each should say of itself, from the list alone
+ const look=async(n,l)=>{if(l)await p.evaluate(l=>set(l),l);await p.waitForTimeout(200);const r=await p.evaluate(()=>[...document.querySelectorAll('[data-id]')].map(e=>[+e.dataset.id,e.dataset.glassAuthor,e.hasAttribute('data-glass-followed'),e.hasAttribute('data-glass-apart'),getComputedStyle(e.querySelector('[data-glass-message-meta]')).display!=='none',e.offsetHeight]))
+  const good=r.every(([,a,f,x,t],i)=>f===(r[i+1]?.[1]===a)&&x===(i>0&&r[i-1][1]!==a)&&t===!f);ok(n,good,r.map(x=>x[0]+x[1][0]+(x[2]?'+':'.')+x[5]).join(' '))}
+ await look('as it opens');await p.locator('[data-stage]').screenshot({path:__dirname+'/R6-6.A1-'+(process.argv[2]==='main'?'before':'after')+'.png'})
+ const A='Ana',K='Kofi'
+ await look('one comes under',[[1,A],[2,A],[3,A],[4,K],[5,K],[6,K]]);await look('another comes',[[1,A],[2,A],[3,A],[4,K],[5,K],[6,K],[7,A]]);await look('one in the middle goes',[[1,A],[3,A],[4,K],[5,K],[6,K],[7,A]]);await look('the last of a run goes',[[1,A],[4,K],[5,K],[6,K],[7,A]]);await look('what parted two goes',[[1,A],[7,A]]);await look('one comes between',[[1,A],[8,K],[7,A]]);await look('its author changes',[[1,A],[8,A],[7,A]]);await look('and back',[[1,A],[8,K],[7,A]]);await look('order',[[8,K],[1,A],[7,A]]);await look('older come',[[9,A],[10,K],[8,K],[1,A],[7,A]]);await look('several go',[[9,A],[7,A]]);await look('all others',[[11,K],[12,K]])}

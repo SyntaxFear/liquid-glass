@@ -1,0 +1,8 @@
+// before / after pictures of three jumps
+const fs=require('fs'),lib=require('./lab.cjs');const T0=fs.readFileSync(__dirname+'/s.cjs','utf8').match(/const T0=`\(\$\{(function[\s\S]*?\n\})\}\)\(\)`/)[1]
+const S={photo:[()=>set(a=>a.map(m=>m.id===56?{...m,kind:'img',h:260}:m)),()=>{b().scrollTop-=130},()=>set(a=>a.filter(m=>m.id!==56&&m.id!==55))],
+ trace:[()=>set(a=>a.map(m=>m.id===31?{...m,kind:'trace',running:true}:m)),()=>at(32,170),()=>set(a=>a.map(m=>m.id===31?{...m,running:false}:m))],
+ end:[()=>{},()=>{},()=>{set(a=>a.map(m=>m.id===20?{...m,kind:'tall'}:m));return w(60)}]}
+module.exports=async({open,browser})=>{const tr=process.argv[2];for(const [k,[a,z,c]] of Object.entries(S)){const p=await open('chat',{theme:'dark',nogl:true,width:520,height:520});await p.evaluate('('+T0+')()');await p.evaluate(()=>{window.pic='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260"><path fill="#c8402f" d="M0 0h200v260H0z"/></svg>')});await p.evaluate(a);await p.waitForTimeout(1500);await p.evaluate(z);await p.waitForTimeout(500);await p.evaluate(z===S.trace[1]?z:()=>{});await p.waitForTimeout(300)
+ const y=()=>p.evaluate(()=>['32','58','59'].map(i=>Math.round(window.y(`[data-id="${i}"]`))));const y0=await y();await p.screenshot({path:`${__dirname}/R5-5.1-${k}-${tr==='main'?'before':'after'}-0.png`});await p.evaluate(c);let y1=await y();if(k==='end')await p.screenshot({path:`${__dirname}/R5-5.1-${k}-${tr==='main'?'before':'after'}-1.png`});else{await p.waitForTimeout(2300);y1=await y();await p.screenshot({path:`${__dirname}/R5-5.1-${k}-${tr==='main'?'before':'after'}-1.png`})}
+ console.log(tr,k,'32/58/59 at',y0.join('/'),'->',y1.join('/'));await p.context().close()}}

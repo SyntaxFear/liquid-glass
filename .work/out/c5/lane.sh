@@ -1,0 +1,3 @@
+#!/bin/bash
+# lane.sh <tree> <ph:slow:mode[:name]> …
+cd /home/user/liquid-glass/.work/out/c5; t=$1; shift; for x in "$@"; do IFS=: read p s m n <<< "$x"; if [ -n "$n" ]; then DEV=1 ./one.sh $t $p $s $m $n; else ./one.sh $t $p $s $m; fi; done
