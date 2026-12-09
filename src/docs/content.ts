@@ -15434,6 +15434,13 @@ const EVERY_RELEASE: Release[] = [
           'Message Scroller, yanıt bir dizeden HTML olarak gelirken de (marked ve benzerleri) okuyanın yerini koruyor ve parmağı bırakıyor. Yazılmakta olan bir Code Block kaydırıldığı yerde kalıyor; süren bir yanıt baştan belirmiyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'A GlassImage in an article has its round corners again, and a Switch with a label stands level with the words beside it.',
+          'Bir yazıdaki GlassImage yuvarlak köşelerine yeniden kavuştu; etiketli Switch yanındaki sözcüklerle aynı hizada duruyor.',
+        ),
+      },
     ],
   },
   {

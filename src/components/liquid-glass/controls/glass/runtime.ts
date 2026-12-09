@@ -842,7 +842,11 @@ async function createRuntime() {
     setVec3(u.frostCenter, lens.frostCenter ?? tokens.frostCenter)
     setVec3(u.frostEdge, lens.frostEdge ?? tokens.frostEdge)
     // What the glass sits on (a card, the page) comes from CSS so nested glass matches it.
-    if (refresh || !v.surface) v.surface = getComputedStyle(v.canvas).getPropertyValue('--glass-surface').trim() || tokens.surface
+    if (refresh || !v.surface) {
+      // (A card says what its grey is on a dark page: a light section in or around it is none of that.)
+      const css = getComputedStyle(v.canvas)
+      v.surface = v.canvas.style.getPropertyValue('--glass-surface') || (theme === 'dark' && css.getPropertyValue('--glass-surface-dark').trim()) || css.getPropertyValue('--glass-surface').trim() || tokens.surface
+    }
     setVec3(u.surface, v.surface.startsWith('#') ? v.surface : tokens.surface)
     u.lensOn = lens.visible === false ? 0 : 1
     u.hole = lens.hole ?? 0
