@@ -3,7 +3,9 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 
 import { Badge } from '@/components/ui/badge'
-import { FEATURED, VERSION, newsOf, type ChangeKind } from '@/docs/content'
+import { NEWS, VERSION } from '@/docs/nav'
+import type { News } from '@/docs/site-data'
+import type { ChangeKind } from '@/docs/versions'
 
 import { Inline } from './chrome'
 import { localeParam, type Locale } from './i18n'
@@ -40,7 +42,7 @@ export function WhatsNewCard({ locale }: { locale: Locale }) {
     <Link
       to="/{-$locale}/changelog"
       params={{ locale: localeParam(locale) }}
-      title={FEATURED.title[locale]}
+      title={NEWS[locale]}
       className="group flex min-h-9 items-center gap-2 rounded-xl border border-border bg-surface py-1.5 pr-2 pl-3 text-ui transition-colors duration-150 hover:bg-muted"
     >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kind-new" />
@@ -56,8 +58,7 @@ export function WhatsNewCard({ locale }: { locale: Locale }) {
  * the component's own history, not an announcement). With history behind it, the line
  * opens to the earlier changes (never repeating the one already shown).
  */
-export function ComponentNews({ slug, locale }: { slug: string; locale: Locale }) {
-  const news = newsOf(slug)
+export function ComponentNews({ slug, news, locale }: { slug: string; news: News[]; locale: Locale }) {
   if (!news.length) return null
   const t = UI[locale]
   const [first, ...older] = news
@@ -82,7 +83,7 @@ export function ComponentNews({ slug, locale }: { slug: string; locale: Locale }
       <KindPill kind={first.kind} locale={locale} size="xs" />
       <span className="shrink-0 font-mono text-micro text-muted-foreground">v{first.version}</span>
       <span className="min-w-0 flex-1 truncate text-muted-foreground max-sm:hidden">
-        <Inline text={first.text[locale]} />
+        <Inline text={first.text} />
       </span>
     </>
   )
@@ -101,14 +102,14 @@ export function ComponentNews({ slug, locale }: { slug: string; locale: Locale }
       </summary>
       <ol className="flex flex-col gap-2.5 border-t border-border px-3 py-3">
         {/* The newest change heads the list on phones, where the summary hides its text. */}
-        {news.slice(0, 6).map((n, i) => (
+        {news.map((n, i) => (
           <li key={i} className={`grid grid-cols-[64px_minmax(0,1fr)] items-baseline gap-3 text-ui ${i === 0 ? 'sm:hidden' : ''}`}>
             <Link to="/{-$locale}/changelog" params={p} hash={`v${n.version}`} className="font-mono text-caption text-muted-foreground transition-colors hover:text-foreground">
               v{n.version}
             </Link>
             <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-relaxed text-muted-foreground">
               <KindPill kind={n.kind} locale={locale} size="xs" />
-              <Inline text={n.text[locale]} />
+              <Inline text={n.text} />
               <time dateTime={n.date} className="text-caption text-muted-foreground">
                 {formatDate(n.date, locale, 'short')}
               </time>
