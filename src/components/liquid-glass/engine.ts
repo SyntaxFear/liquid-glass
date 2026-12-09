@@ -1002,6 +1002,15 @@ export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[
 
 const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
+/**
+ * The element whose glass a canvas draws: the one it stands in, past the `glass-canvas` that keeps
+ * what of it reaches out of that element from making the page wider (GlassCanvas in glass-layer.tsx).
+ */
+export const glassHostOf = (canvas: HTMLCanvasElement | null) => {
+  const around = canvas?.parentElement ?? null
+  return around?.localName === 'glass-canvas' ? around.parentElement : around
+}
+
 /** The colour an element sits on: the first ancestor with a painted background. */
 export function surfaceColorOf(el: Element | null): string {
   for (let a = el; a; a = a.parentElement) {
@@ -2648,7 +2657,7 @@ function createEngine(): GlassEngine | null {
   }
   const lights = new Map<GlassView, Lit>()
   let relit = false
-  const hostOf = (v: GlassView) => v.canvas.parentElement
+  const hostOf = (v: GlassView) => glassHostOf(v.canvas)
   /** The pointer is on this glass: inside its body, and on its host (not on something lying over it). */
   const onBlob = (s: Lit) => !!s.blob && Math.abs(beam.x - (s.sx - s.bodyX + s.blob.x)) <= s.blob.hx && Math.abs(beam.y - (s.sy + s.blob.y)) <= s.blob.hy
   const under = (v: GlassView, s: Lit) => {
