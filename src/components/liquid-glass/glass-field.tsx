@@ -177,7 +177,12 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
         </GlassInputError>
       </div>
       {/* The room: as tall as the message, which stands in it unseen. It closes once the pill has left, and not at all when another takes its place. */}
-      <div aria-hidden className={`grid transition-[grid-template-rows] ${EASE} ${shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] delay-150'}`}>
+      <div
+        aria-hidden
+        // (At the foot of a form that scrolls, a dialog's or a sheet's, the words would lie under its edge.)
+        onTransitionEnd={() => shown && room.current?.closest('[data-slot="field"]')?.contains(document.activeElement) && room.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
+        className={`grid transition-[grid-template-rows] ${EASE} ${shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] delay-150'}`}
+      >
         <div className="invisible flex min-h-0 justify-center overflow-clip">
           <span ref={words} className="px-3.5 pt-[18px] pb-1.5 text-center text-sm leading-5 tracking-[0.02em] text-balance">{shown ? children : last.current}</span>
         </div>
