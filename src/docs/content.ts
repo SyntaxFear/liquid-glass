@@ -3,7 +3,7 @@
 // per-page Markdown, the shadcn registry and the agent skill reference (scripts/ai-files.ts).
 // Live examples are files in ./demos — the code shown on a page IS that file.
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
-import type { L } from '../site/i18n'
+import { installCommand, SHADCN_VERSION, type L } from '../site/i18n.ts'
 import packageJson from '../../package.json' with { type: 'json' }
 import { byKind } from './kinds.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
@@ -1008,6 +1008,26 @@ const EVERY_PAGE: DocPage[] = [
           'Dosyalar buradaki halleriyle, `components.json` dosyandaki bileşen klasörüne gelir; başlarındaki iki satır ESLint, Oxlint ve TypeScript derleyicisini onlardan uzak tutar (Biome kullanıyorsan klasörü `biome.json` içinde dışarıda bırak). Kendi kodun yine onların prop\'larına göre denetlenir. Güncellemek için komutu `--overwrite` ile yeniden çalıştır; yerine `--diff` yazarsan nelerin değişeceğini gösterir.',
         ),
       },
+      {
+        type: 'p',
+        text: t(
+          'Adding a component later, end its command with `--overwrite` too: components share files, and all of the kit\'s have to be of one version.',
+          'Sonradan bir bileşen eklerken de komutunu `--overwrite` ile bitir: bileşenler dosya paylaşır ve kitin bütün dosyaları tek bir sürümden olmalıdır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'Where nobody can answer the CLI\'s questions (an agent, a script), a project without a `components.json` gets one first; then add with `--overwrite`:',
+          'CLI\'ın sorularını yanıtlayacak kimsenin olmadığı yerde (bir ajan, bir betik) `components.json` dosyası olmayan projeye önce onu ekle; sonra `--overwrite` ile kur:',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'terminal',
+        code: `npx shadcn@${SHADCN_VERSION} init -d
+${installCommand('liquid-glass')} --overwrite`,
+      },
       h('By hand', 'Elle'),
       {
         type: 'p',
@@ -1017,6 +1037,23 @@ const EVERY_PAGE: DocPage[] = [
         ),
       },
       { type: 'code', title: 'terminal', code: `npm install --save-exact ${UI_SDK}` },
+      {
+        type: 'p',
+        text: t(
+          'Copied by hand, the files come without the two lines that keep linters off them. With ESLint, leave the folder out in `eslint.config.mjs` (`src/components/…` where your project has a `src`):',
+          'Elle kopyalanan dosyalar, linter\'ları onlardan uzak tutan iki satır olmadan gelir. ESLint kullanıyorsan klasörü `eslint.config.mjs` içinde dışarıda bırak (projende `src` varsa `src/components/…`):',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'eslint.config.mjs',
+        code: `import { defineConfig, globalIgnores } from "eslint/config";
+
+export default defineConfig([
+  // …what is there already
+  globalIgnores(["components/liquid-glass/**"]),
+]);`,
+      },
       {
         type: 'code',
         title: 'app.tsx',
@@ -4785,6 +4822,13 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
         text: t(
           'The units are named in the page\'s language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.',
           'Birimler sayfanın diliyle yazılır. `units` hangi hücrelerin olduğunu söyler; fazlasını ilki alır: `days` yoksa 52 saat. `variant="glass"` hepsini tek bir GlassCard\'a koyar. `onEnd` zaman gelince, geçmiş bir zaman içinse hemen çalışır; böylece geç açılan bir sayfa da doğru olur.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'In Next.js with Cache Components, put this example in a `<Suspense>`: it reads the clock (`Date.now()`) as it renders. A fixed `until` needs none.',
+          'Cache Components açık bir Next.js projesinde bu örneği bir `<Suspense>` içine koy: çizilirken saati okur (`Date.now()`). Sabit bir `until` için gerekmez.',
         ),
       },
       { type: 'demo', id: 'glass-number-ticker-formats', title: t('Money, shares and units', 'Para, paylar ve birimler') },

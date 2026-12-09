@@ -169,13 +169,15 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 
 Keep the CLI's version as written here, never `@latest`.
 
+You have no terminal to answer it in, and unanswered it stops without adding anything. So in a project without a `components.json` run `npx shadcn@4.24.1 init -d` first, and end every `add` with `--overwrite`, also when you add a component later: items share files, and all of the kit's have to be of one version. They are never edited here, so nothing is lost.
+
 Most take their behaviour from UI SDK and need `@ui-sdk/core` and `@ui-sdk/react`, which the install adds. UI SDK is in beta: keep the exact versions it adds. The rest have no npm dependencies, `badge`, `card`, `chip`, `table`, `alert`, `skeleton`, `kanban` and `typography` among them; the component's page says which.
 
-The project needs React 19, Tailwind CSS 4.1 or newer with its reset (Preflight) and no prefix, and an `@/` alias. In a JavaScript project set `"tsx": true` in `components.json` first: the files are TypeScript. Its own rules for plain elements (`button`, `p`, `svg`) belong in `@layer base`: outside a layer they win over the kit's classes. Under a Content Security Policy it needs `style-src 'unsafe-inline'` and `img-src data: blob:`. In Next.js with Cache Components, `GlassDatePicker`, `GlassDateRangePicker` and `GlassDateReel` go in a `<Suspense>`.
+The project needs React 19, Tailwind CSS 4.1 or newer with its reset (Preflight) and no prefix, and an `@/` alias. In a JavaScript project set `"tsx": true` in `components.json` first: the files are TypeScript. Its own rules for plain elements (`button`, `p`, `svg`) belong in `@layer base`: outside a layer they win over the kit's classes. Under a Content Security Policy it needs `style-src 'unsafe-inline'` and `img-src data: blob:`. In Next.js with Cache Components, `GlassDatePicker`, `GlassDateRangePicker` and `GlassDateReel` go in a `<Suspense>`, and so does whatever of yours reads the clock as it renders (`Date.now()`, as in Number Ticker's `until` example).
 
-The files come under two lines, `/* eslint-disable */` and `// @ts-nocheck`, so that the project's linter and compiler options leave them alone: keep both. The project's own code is still checked against their props.
+The files come under two lines, `/* eslint-disable */` and `// @ts-nocheck`, so that the project's linter and compiler options leave them alone: keep both. Files copied by hand have neither: leave the folder out in the linter's configuration (ESLint: `globalIgnores(['components/liquid-glass/**'])`). The project's own code is still checked against their props.
 
-An item brings every file it is made of (Data Table brings Input, Menu and Pagination), and items share files. When the CLI asks whether to overwrite one of the kit's own files, say yes: they are never edited here, and all of them have to be of one version. After an update, add every item the app has again.
+An item brings every file it is made of (Data Table brings Input, Menu and Pagination), and items share files. After an update, add every item the app has again.
 
 An example may use more than its own component: another one, or an icon set. Its page then says so, with the command, under the install command ("The code on this page also uses…") or under the example itself. Run that too when you copy the example.
 

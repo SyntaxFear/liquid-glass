@@ -22,11 +22,11 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
-import { Children, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
-import { giveWay, noWider, ownHeight, ownWidth, POP, useGoesAlong } from './glass-parts'
+import { giveWay, noWider, onlyChild, ownHeight, ownWidth, POP, useGoesAlong } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export { createTooltipController }
@@ -52,7 +52,7 @@ export function GlassTooltip(props: GlassTooltipProps) {
 
 /** The control the words are about: a GlassButton, with its props. */
 export function GlassTooltipTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassTooltipTriggerProps) {
-  if (asChild) return <TooltipTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild) return <TooltipTrigger render={onlyChild(children)} {...rest} />
   return (
     <TooltipTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
       {children}

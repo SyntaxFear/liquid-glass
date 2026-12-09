@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, OFF_AS_ONE, type GlassLayerProps } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
-import { FullWidth, Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
+import { FullWidth, Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassToggleGroup, GlassToggleGroupItem, ToggleRow } from './glass-toggle-group'
@@ -566,7 +566,7 @@ function Keys({ shortcut, className }: { shortcut: string; className: string }) 
 /** One action. */
 export function GlassToolbarButton({ label, icon, showLabel = !icon, onSelect, shortcut, destructive = false, disabled = false, asChild = false, children, className = '', priority: _, ...rest }: GlassToolbarButtonProps) {
   const { at, off, glass } = useBar()
-  const link = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : null
+  const link = asChild ? onlyChild<{ children?: ReactNode }>(children) : null
   if (at === 'menu')
     return (
       <GlassMenuItem asChild={asChild} disabled={disabled || off} destructive={destructive} shortcut={shortcut} label={label} onSelect={() => onSelect?.()}>

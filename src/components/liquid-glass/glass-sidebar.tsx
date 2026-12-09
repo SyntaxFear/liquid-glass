@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -512,7 +512,7 @@ type RowProps = Record<string, unknown> & { asChild?: boolean; children?: ReactN
 
 /** One row: your element, a link, or a button. `also`: another part's props for the same element (the tooltip's), whose handlers run too. */
 function Row({ asChild, children, href, disabled, also, more, ...props }: RowProps & { also?: Record<string, unknown>; more?: ReactNode }) {
-  const child = asChild ? (Children.only(children) as ReactElement<Partial<RowProps>>) : null
+  const child = asChild ? onlyChild<Partial<RowProps>>(children) : null
   // A row of the list, where it goes nowhere: a row's look, and no button on it
   const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} />)
   const refs = [child?.props.ref, props.ref, also?.ref as RowProps['ref']]
@@ -666,7 +666,7 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
     },
   }
   if (asChild) {
-    const child = Children.only(children) as ReactElement<HTMLAttributes<HTMLButtonElement>>
+    const child = onlyChild<HTMLAttributes<HTMLButtonElement>>(children)
     const own = child.props
     return cloneElement(child, { ...props, 'aria-label': own['aria-label'] ?? label, className: `${own.className ?? ''} ${className}`, onClick: (event) => (own.onClick?.(event), props.onClick(event)) })
   }

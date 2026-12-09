@@ -255,7 +255,7 @@ export default function Demo() {
           <GlassToolbarMenu label="Colour" icon={<HugeiconsIcon icon={PaintBoardIcon} />}>
             <GlassMenuRadioGroup value={colour} onValueChange={(next) => setColour(next as keyof typeof COLOURS)}>
               {Object.entries(COLOURS).map(([name, hex]) => (
-                <GlassMenuRadioItem key={name} value={name}>
+                <GlassMenuRadioItem key={name} value={name} closeOnSelect>
                   <span aria-hidden className="size-4 rounded-full" style={{ background: hex }} />
                   {name}
                 </GlassMenuRadioItem>

@@ -23,9 +23,9 @@
 // on a panel and on glass. No glass and no packages: React alone. Under reduced motion the stroke and the
 // line are simply there. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
-import { FOCUS, TONE, type GlassTone } from './glass-parts'
+import { FOCUS, TONE, type GlassTone, onlyChild } from './glass-parts'
 
 export type GlassProseSize = 'sm' | 'md' | 'lg'
 
@@ -180,7 +180,7 @@ const PROSE_SIZE: Record<GlassProseSize, string> = {
 
 /** Puts the look, and what else was given, on the one element of yours. */
 function dress(children: ReactNode, className: string, rest: { style?: CSSProperties }) {
-  const child = Children.only(children) as ReactElement<{ className?: string; style?: CSSProperties }>
+  const child = onlyChild<{ className?: string; style?: CSSProperties }>(children)
   return cloneElement(child, { ...rest, style: { ...rest.style, ...child.props.style }, className: `${className} ${child.props.className ?? ''}` })
 }
 
