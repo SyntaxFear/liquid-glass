@@ -144,6 +144,7 @@ ${on('hr')}{height:1px;border:0;background:${faint(15)};margin-block:${step(2)}}
 :where(.glass-prose>hr+*){margin-top:0}
 ${on(':is(img,video,svg,canvas,iframe)')}{max-width:100%}
 ${on(':is(img,video)')}{height:auto;border-radius:14px}
+:where(.glass-prose>[data-glass-image],.glass-prose>figure>[data-glass-image]){border-radius:14px}
 ${on('figcaption', 'caption')}{font-size:.875em;line-height:1.5;opacity:.7;text-align:start}
 ${on('table')}{display:block;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 50%,transparent) transparent;border-collapse:collapse;font-size:.875em;line-height:1.5;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 ${on(':is(th,td)')}{border-bottom:1px solid ${faint(15)};padding:.6em 1.6em .6em 0;text-align:start;vertical-align:top}

@@ -758,7 +758,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
         className={`absolute inset-x-2 bottom-2 transition-opacity duration-150 group-data-idle/video:pointer-events-none group-data-idle/video:translate-y-[300%] group-data-idle/video:opacity-0 group-data-idle/video:[transition:opacity_.15s,translate_0s_.15s] ${media.failed ? 'hidden' : ''}`}
       >
         {/* (Time runs from the left in every language, and so do the controls of a player.) */}
-        <div ref={pill} dir="ltr" data-glass-host="" className="flex items-center gap-1 rounded-full border border-white/15 bg-black/45 p-[3px] text-white backdrop-blur-md [--glass-surface:#2a2c31]">
+        <div ref={pill} dir="ltr" data-glass-host="" className="flex items-center gap-1 rounded-full border border-white/15 bg-black/45 p-[3px] text-white backdrop-blur-md [--glass-surface:#2a2c31] [--glass-surface-dark:initial]">
           <GlassLayer surface="clear" look={PILL} backdrop={ROOT} disabled={!readable} swell={false} />
           <Control tips={tips} label={media.ended ? words.replay : playing ? words.pause : words.play} shortcut="k" onClick={toggle}>
             <Glyph name={icon} className={media.ended ? 'size-5!' : 'size-6!'} />

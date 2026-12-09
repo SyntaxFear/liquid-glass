@@ -218,7 +218,7 @@ export function Switch({
   if (!label) return <span ref={root} data-theme={theme} className="inline-flex align-middle">{control}</span>
 
   return (
-    <div ref={root} data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
+    <div ref={root} data-theme={theme} className={`inline-flex items-center gap-3 align-middle ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
       {control}
       <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40">
         <span className={`text-[13px] font-medium ${INK}`}>{label}</span>

@@ -300,6 +300,9 @@ function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLE
         dots = undefined
       }
     }
+    // (What stood there before it is written on, or as one comes back to it, does not come anew.)
+    length = el.textContent?.length ?? 0
+    solid = el.textContent?.trimEnd().length ?? 0
     change()
     const watch = new MutationObserver(change)
     watch.observe(el, { childList: true, characterData: true, subtree: true })
