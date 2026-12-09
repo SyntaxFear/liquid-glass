@@ -93,7 +93,7 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
           </span>
         )}
       </span>
-      {said && <span className={showLabel ? 'min-w-0 wrap-anywhere' : 'sr-only'}>{label}</span>}
+      {said && <span className={showLabel ? 'min-w-0 wrap-break-word' : 'sr-only'}>{label}</span>}
     </span>
   )
 }
