@@ -15499,6 +15499,13 @@ const EVERY_RELEASE: Release[] = [
           'Kurulum sayfası artık terminal olmadan nasıl kurulacağını, sonradan nasıl bileşen ekleneceğini ve elle kopyalarken ESLint\'e ne söyleneceğini anlatıyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Two Fields side by side in a grid of yours stay level when one shows a message. Number Input follows the page into another language. With a React action the button waits as long as the action does, and `GlassFormSubmit` says so by itself.',
+          'Kendi grid\'inde yan yana duran iki Field, biri mesaj gösterince de aynı hizada kalıyor. Number Input sayfanın dili değişince ona uyuyor. Bir React action\'ıyla düğme, action sürdüğü sürece bekliyor; `GlassFormSubmit` bunu kendiliğinden söylüyor.',
+        ),
+      },
     ],
   },
   {
