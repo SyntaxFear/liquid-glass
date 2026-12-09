@@ -116,9 +116,9 @@ export type GlassVoiceInputProps = {
 
 /** Each size in px, and what stands in it: the round controls lie 4 px inside the pill. */
 const SIZES: Record<GlassVoiceInputSize, { tall: number; row: string; round: string; text: string; mark: string }> = {
-  sm: { tall: 32, row: 'h-8', round: 'size-6', text: 'text-[13px]', mark: 'size-4' },
-  md: { tall: 40, row: 'h-10', round: 'size-8', text: 'text-[13px]', mark: 'size-[18px]' },
-  lg: { tall: 48, row: 'h-12', round: 'size-10', text: 'text-sm', mark: 'size-5' },
+  sm: { tall: 32, row: 'h-[32px]', round: 'size-[24px]', text: 'text-[13px]', mark: 'size-4' },
+  md: { tall: 40, row: 'h-[40px]', round: 'size-[32px]', text: 'text-[13px]', mark: 'size-[18px]' },
+  lg: { tall: 48, row: 'h-[48px]', round: 'size-[40px]', text: 'text-sm', mark: 'size-5' },
 }
 /** How its far edge goes out, about 1% past its place (a sheet's landing), and comes home: faster, and never past it. */
 const PACE = { out: { omega: 18, zeta: 0.82 }, home: { omega: 28, zeta: 1 } }
@@ -510,6 +510,14 @@ export function GlassVoiceInput({
   useEffect(() => {
     if (disabled) live.current()
   }, [disabled])
+  // (A fieldset around it turns it off without a word to it: the microphone goes off with it all the same.)
+  const listens = stage === 'on' || stage === 'asking'
+  useEffect(() => {
+    if (!listens) return
+    const watch = new MutationObserver(() => main.current?.matches(':disabled') && live.current())
+    for (let set = host.current?.closest('fieldset'); set; set = set.parentElement?.closest('fieldset')) watch.observe(set, { attributeFilter: ['disabled'] })
+    return () => watch.disconnect()
+  }, [listens])
   useEffect(
     () => () => {
       turn.current++

@@ -170,7 +170,7 @@ function draftOf(question: GlassQuestion, answer: GlassAnswer | undefined): Draf
   if (question.type === 'text') return { picked: [], other: false, words: given[0] ?? '', rate: null }
   const known = given.filter((one) => choices(question).some((option) => option.value === one))
   const words = given.find((one) => !known.includes(one)) ?? ''
-  return { picked: known, other: !!words, words, rate: typeof answer === 'number' ? answer : null }
+  return { picked: known, other: !!words, words, rate: question.type === 'scale' && typeof answer === 'number' && numbersOf(question).includes(answer) ? answer : null }
 }
 
 function answerOf(question: GlassQuestion, { picked, other, words, rate }: Draft): GlassAnswer {
@@ -412,15 +412,17 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const go = (next: Step, edits = false) => {
     held.current = !!inner.current?.contains(document.activeElement)
     if (next === step) return
+    // (What it said of the last try does not follow.)
+    if (state === 'failed') setState('open')
     setLeft(step)
     setAt({ step: next, index: place(next), way: place(next) > index ? 1 : -1, edits })
   }
   const settle = (worked: boolean) => {
     running.current = false
     if (!alive.current) return
-    setState(worked ? 'done' : 'failed')
     // The card stays as a record.
     if (worked) go(null)
+    setState(worked ? 'done' : 'failed')
   }
   const finish = () => {
     if (running.current) return
@@ -444,8 +446,10 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   }
   const answered = step === null || (!!question && answerOf(question, draft(question)) !== null)
   const ended = step === null || (index === count - 1 && !summary && !at.edits)
+  /** By itself, or by a fieldset around it, which tells it nothing. */
+  const isOff = () => disabled || !!inner.current?.querySelector(':scope > fieldset')?.matches(':disabled')
   const next = () => {
-    if (!answered || disabled || running.current || state === 'done') return
+    if (!answered || isOff() || running.current || state === 'done') return
     if (step === null) finish()
     else onward()
   }
@@ -493,7 +497,8 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const choose = (digit: number) => {
     if (!question || step === null || question.type === 'text') return false
     if (question.type === 'scale') {
-      const n = numbersOf(question).find((one) => one === (digit || 10)) ?? numbersOf(question).find((one) => one === digit)
+      // (0 is 10 where the scale has none of its own.)
+      const n = [digit, digit || 10].find((one) => numbersOf(question).includes(one))
       if (n === undefined) return false
       write(question, { ...draft(question), rate: n })
       goSoon()
@@ -512,7 +517,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const el = event.target as HTMLElement
-    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isComposing(event) || state === 'busy' || disabled) return
+    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isComposing(event) || state === 'busy' || isOff()) return
     if (el.matches('input, textarea, select, [contenteditable]') || !/^\d$/.test(event.key)) return
     if (choose(Number(event.key))) event.preventDefault()
   }
@@ -609,11 +614,11 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
         tabIndex={-1}
         onKeyDown={onKeyDown}
         onKeyDownCapture={onEnter}
-        className={`relative h-full overflow-clip rounded-[inherit] outline-none ${disabled ? 'opacity-40' : ''}`}
+        className="relative h-full overflow-clip rounded-[inherit] outline-none has-[>fieldset:disabled]:opacity-40"
       >
         <fieldset disabled={disabled} className="contents">
           {/* (The room under it is the buttons', which stand at the foot of the glass, wherever that is on its way.) */}
-          <div ref={inside} className={`flow-root ${done ? 'pb-4' : 'pb-[78px]'}`}>
+          <div ref={inside} className={`flow-root ${done ? 'pb-4' : 'pb-[4.875rem]'}`}>
             {count > 1 && (
               <div aria-hidden className="flex items-center gap-4 px-[22px] pt-4.5">
                 <span className="flex flex-1 gap-1">

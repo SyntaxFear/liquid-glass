@@ -37,7 +37,7 @@ import { useEffect, useRef, type ComponentProps, type CSSProperties, type ReactN
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
-import { GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
+import { GlassCanvas, GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
 import { paintOptions } from './glass-lens'
 import { DEFAULT_SURFACE, faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TAB_BAR, createTabBarMotion, type TabBarFrame, type TabBarSize } from './glass-tab-bar-motion'
@@ -284,7 +284,7 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
               back.scale(1 / bar.sx, 1 / bar.sy)
               back.translate(-w / 2, -tall / 2)
               back.drawImage(page.canvas, -bar.x - PAD.x - ROOM, -bar.y - PAD.bottom - ROOM, w + 2 * (PAD.x + ROOM), tall + 2 * (PAD.bottom + ROOM))
-              const glass = host.querySelector<HTMLCanvasElement>(':scope > canvas')
+              const glass = host.querySelector<HTMLCanvasElement>(':scope > glass-canvas > canvas')
               if (glass && glass !== canvas && glass.width > 1) back.drawImage(glass, parseFloat(glass.style.left), parseFloat(glass.style.top), parseFloat(glass.style.width), parseFloat(glass.style.height))
               back.restore()
               if (up < 1) {
@@ -495,7 +495,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
           <span className="max-w-full truncate">{item.label}</span>
         </TabsTab>
       ))}
-      <canvas ref={canvas} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0, opacity: 0 }} />
+      <GlassCanvas ref={canvas} z={30} style={{ opacity: 0 }} />
     </TabsList>
   )
 }
