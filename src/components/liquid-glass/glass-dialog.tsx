@@ -245,7 +245,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
   const opener = useOpener()
   const place = inline ? 'absolute z-50' : 'fixed'
   // (Over the keyboard of a phone, which `dvh` knows nothing of.)
-  const within = inline ? 'max-h-[calc(100%-2rem)]' : `${/(^|\s)!?(bottom|inset|inset-y)-/.test(className) ? '' : 'bottom-[var(--keyboard-inset,0px)]!'} max-h-[calc(100dvh-var(--keyboard-inset,0px)-2rem)]`
+  const within = inline ? 'max-h-[calc(100%-2rem)]' : `${/(^|\s)!?(bottom|inset|inset-y)-/.test(className) ? '' : 'bottom-[var(--keyboard-inset,0px)]'} max-h-[calc(100dvh-var(--keyboard-inset,0px)-2rem)]`
   return (
     <>
       {modal !== false && dim > 0 && (

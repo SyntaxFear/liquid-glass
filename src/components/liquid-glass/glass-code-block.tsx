@@ -225,7 +225,8 @@ export function GlassCodeBlock({
   const was = useRef(shown)
   useLayoutEffect(() => {
     if (box.current && !shown.startsWith(was.current)) box.current.scrollLeft = box.current.scrollTop = 0
-    was.current = shown
+    // (A Markdown reader ends the code with a line break, which the next token pushes on.)
+    was.current = shown.trimEnd()
   }, [shown])
   const [open, setOpen] = useState(false)
   // Another file is another height: the block goes there, and what stands under it with it.
