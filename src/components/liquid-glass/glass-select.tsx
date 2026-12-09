@@ -29,10 +29,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select'
-import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
+import { matchRanges } from '@ui-sdk/react/text-match'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
+import { matched } from './glass-matched'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 
@@ -66,12 +67,6 @@ export type GlassSelectProps = {
 
 /** Where `query` is in `text`, as UI SDK's own filter finds it: case and accents by the rules of the browser's language. */
 const found = (text: string, query: string) => (query.trim() ? matchRanges(text, query, 'contains') : [])
-
-/** An option's text while something is typed: the letters that match stand out, the rest step back. */
-const matched = (text: string, query: string) => {
-  const ranges = found(text, query)
-  return ranges.length ? matchSegments(text, ranges).map((s, i) => (s.match ? s.text : <span key={i} className="opacity-60">{s.text}</span>)) : text
-}
 
 /**
  * For the `ref` of a list in a GlassPopup. UI SDK brings the row that is chosen, and the one the keys go to,
