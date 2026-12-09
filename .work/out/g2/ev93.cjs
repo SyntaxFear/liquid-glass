@@ -1,0 +1,7 @@
+// A settings page on a phone, its switches at the end of their rows, 16 px in; pushed as far sideways as it goes.
+module.exports=async({open})=>{ for(const [dir,W] of [['ltr',390]]){ const p=await open('switch,progress',{dir,width:W,height:420,deviceScaleFactor:2,nogl:false})
+ console.log(await p.evaluate(async()=>{ const page=document.createElement('div');page.style.cssText='position:absolute;inset-inline:0;top:0;padding:20px 16px;font:15px sans-serif';
+  const hs=[document.querySelector('[role=switch]'),document.querySelector('[role=progressbar]')]
+  for(const [name,h] of [['Notifications',hs[0]],['Storage',hs[1]]]){ const r=document.createElement('div');const wide=h===hs[1];r.style.cssText=`display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #8884;${wide?'flex-direction:column;align-items:stretch':''}`;const l=document.createElement('span');l.textContent=name;r.append(l,h);page.append(r)}
+  document.body.append(page);document.querySelector('main').style.display='none';await new Promise(r=>setTimeout(r,1500));const rtl=document.documentElement.dir==='rtl';scrollTo(rtl?-999:999,0);await new Promise(r=>setTimeout(r,300));return document.documentElement.scrollWidth+' in '+document.documentElement.clientWidth+', pushed '+scrollX}))
+ await p.screenshot({path:`${__dirname}/R9.3${dir==='rtl'?'-rtl':''}-${process.env.T}.png`}); await p.context().close() } }
