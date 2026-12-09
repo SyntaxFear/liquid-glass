@@ -26,10 +26,10 @@
 // MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
-import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassStyles, followGlass } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, ownWidth, SLIDE, TURNS, still, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, ownWidth, SLIDE, TURNS, still, useValue, onlyChild } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible'
@@ -82,7 +82,7 @@ export function GlassCollapsible(props: GlassCollapsibleProps) {
 
 /** The row that shows and hides it: its children, and a chevron at the end. */
 export function GlassCollapsibleTrigger({ children, asChild = false, className = '', ...rest }: GlassCollapsibleTriggerProps) {
-  if (asChild) return <CollapsibleTrigger render={Children.only(children) as ReactElement} className={className} {...rest} />
+  if (asChild) return <CollapsibleTrigger render={onlyChild(children)} className={className} {...rest} />
   return (
     <CollapsibleTrigger
       data-glass-item=""

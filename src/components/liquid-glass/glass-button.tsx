@@ -20,11 +20,11 @@
 // and @ui-sdk/react. COPY VERBATIM. MIT.
 
 import { Button } from '@ui-sdk/react/button'
-import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { GlassLayer, GlassSwap, offProps, type GlassLayerProps, type GlassMaterial } from './glass-layer'
-import { giveWay } from './glass-parts'
+import { giveWay, onlyChild } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
@@ -94,7 +94,8 @@ export function GlassButton({
 }: GlassButtonProps) {
   // A pill unless you bring your own corners: any `rounded-*` class replaces `rounded-full`
   // (the stylesheet's order, not the class order, would otherwise decide which one wins). So do a height and a room at the sides of yours.
-  const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
+  const child = asChild ? onlyChild<{ className?: string; children?: ReactNode }>(children) : null
+  const own = child ? `${child.props.className ?? ''} ${className}` : className
   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
   const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:opacity-40 aria-busy:cursor-progress [&_svg]:shrink-0 ${giveWay(own, sizes[size])} ${fallback[material]}`
   // (A tint of yours, how much or its colour, is that of `liquid`.)
@@ -109,8 +110,7 @@ export function GlassButton({
       {icon && iconPosition === 'end' && <GlassSwap>{icon}</GlassSwap>}
     </>
   )
-  if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
+  if (child) {
     const { disabled, ...others } = rest
     return cloneElement(
       child,

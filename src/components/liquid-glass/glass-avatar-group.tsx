@@ -24,7 +24,7 @@ import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, createElement, isValidElement, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
 import { AVATAR, AVATAR_CORNER, AVATAR_EDGE, GlassAvatarContext, roundHole, type GlassAvatarProps, type GlassAvatarShape, type GlassAvatarSize } from './glass-avatar'
-import { EASE, FOCUS, INK, PLATE, PRESS, SPRING } from './glass-parts'
+import { EASE, FOCUS, INK, PLATE, PRESS, settled, SPRING } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
@@ -129,7 +129,8 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
   }, [size, shape])
   const after = ({ props }: ReactElement<GlassAvatarProps>) => {
     // (In a link of yours, what is on the edge is the avatar's in it.)
-    const { status, badge } = !props.status && props.badge == null && isValidElement<GlassAvatarProps>(props.children) ? props.children.props : props
+    const inside = settled(props.children)
+    const { status, badge } = !props.status && props.badge == null && isValidElement<GlassAvatarProps>(inside) ? inside.props : props
     return around.after[+!!status][+(badge != null)]
   }
 

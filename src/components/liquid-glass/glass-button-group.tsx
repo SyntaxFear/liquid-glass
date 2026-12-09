@@ -44,7 +44,6 @@ import {
   type FocusEvent,
   type PointerEvent,
   type HTMLAttributes,
-  type ReactElement,
   type ReactNode,
 } from 'react'
 
@@ -52,7 +51,7 @@ import type { GlassTempo } from './engine'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, OFF_AS_ONE, followGlass, type GlassMaterial } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
-import { hugs } from './glass-parts'
+import { hugs, onlyChild, settled } from './glass-parts'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
 export type GlassButtonGroupOrientation = 'horizontal' | 'vertical'
@@ -187,7 +186,8 @@ export function GlassButtonGroup({
   const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
   // A group of groups is only a row (or a stack) with space between them: each inner group
   // is its own body of glass, so some actions sit together and some apart.
-  if (Children.toArray(children).some((child) => isValidElement(child) && child.type === GlassButtonGroup)) {
+  // (`settled`: written in a server component, it has its type in a wrapper.)
+  if (Children.toArray(children).some((child) => isValidElement(child) && settled(child.type) === GlassButtonGroup)) {
     return (
       <Frame orientation={orientation} disabled={disabled} loop={loop} data-glass-tempo={tempo} className={`inline-flex shrink-0 gap-2 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : 'items-center'} ${className}`} {...rest}>
         {children}
@@ -262,14 +262,14 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   // when it was focused last. A link stays a link. (The child's own classes are merged in.)
   if (bar) {
     return (
-      <ToolbarButton render={asChild ? (Children.only(children) as ReactElement) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
+      <ToolbarButton render={asChild ? onlyChild(children) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
         {asChild ? undefined : face}
       </ToolbarButton>
     )
   }
   // On its own, outside any group: a plain button.
   if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string }>
+    const child = onlyChild<{ className?: string }>(children)
     return cloneElement(child, { ...rest, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
   }
   return (

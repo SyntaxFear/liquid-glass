@@ -15,10 +15,10 @@
 // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
 // whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassSwap, offProps } from './glass-layer'
-import { giveWay, softButton, type SoftSize, type SoftVariant } from './glass-parts'
+import { giveWay, onlyChild, softButton, type SoftSize, type SoftVariant } from './glass-parts'
 
 export type GlassSoftButtonProps = {
   /** 28, 32, 40 or 48 px tall: beside a line of text, on a toast or a row, on a popover, on a dialog. Default `md`. */
@@ -39,7 +39,7 @@ function isSame(a: ReactNode, b: ReactNode): boolean {
 
 export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = false, asChild = false, className = '', type = 'button', children, ...rest }: GlassSoftButtonProps) {
   if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string }>
+    const child = onlyChild<{ className?: string }>(children)
     const { disabled, ...others } = rest
     return cloneElement(child, { ...others, ...offProps(child, disabled), 'data-glass-pick': '', className: `${giveWay(`${child.props.className ?? ''} ${className}`, softButton(size, variant, iconOnly))} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
   }
