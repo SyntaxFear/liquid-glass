@@ -33,14 +33,14 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { Children, cloneElement, createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { cloneElement, createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { useComings } from './glass-chip'
 import { GlassCounter } from './glass-counter'
 import { GlassReactionBar } from './glass-emoji-picker'
 import { GlassStyles, GlassSwap } from './glass-layer'
 import { FROST_PILL, GlassMarkerAction } from './glass-marker'
-import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SLIDE, SPRING, TONE, still } from './glass-parts'
+import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SLIDE, SPRING, TONE, still, onlyChild } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 import { GlassProse } from './glass-typography'
@@ -335,7 +335,7 @@ export function GlassMessageAction({ label, children, asChild = false, className
   const controller = useContext(Tips)
   // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
   if (asChild) {
-    const child = Children.only(children) as ReactElement<ComponentProps<'button'>>
+    const child = onlyChild<ComponentProps<'button'>>(children)
     // (The child's own handlers go to the trigger, which runs them beside its own.)
     return <TooltipTrigger controller={controller} payload={label} aria-label={label} {...rest} {...child.props} render={({ 'aria-describedby': _, ...props }: ComponentProps<'button'>) => cloneElement(child, props)} />
   }

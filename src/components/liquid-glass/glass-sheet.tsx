@@ -31,13 +31,13 @@
 // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
-import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody, KEEPS_FOCUS } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody, KEEPS_FOCUS, onlyChild } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController }
@@ -137,7 +137,7 @@ export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true
 
 /** The button that opens the sheet: a GlassButton, with its props. Outside the sheet, connect it with `controller`. */
 export function GlassSheetTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassSheetTriggerProps) {
-  if (asChild) return <DrawerTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild) return <DrawerTrigger render={onlyChild(children)} {...rest} />
   return (
     <DrawerTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
       {children}
