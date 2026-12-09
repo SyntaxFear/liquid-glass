@@ -1,0 +1,41 @@
+Postcode in 80: 48x40 over 0
+Postcode in 96: 63x20 over 0
+Postcode in 112: 63x20 over 0
+Postcode in 128: 63x20 over 0
+Quantity in 80: 48x40 over 0
+Quantity in 96: 57x20 over 0
+Quantity in 112: 57x20 over 0
+Quantity in 128: 57x20 over 0
+Currency in 80: 48x40 over 0
+Currency in 96: 62x20 over 0
+Currency in 112: 62x20 over 0
+Currency in 128: 62x20 over 0
+Country in 80: 48x40 over 0
+Country in 96: 54x20 over 0
+Country in 112: 54x20 over 0
+Country in 128: 54x20 over 0
+Security code in 80: 48x40 over 0
+Security code in 96: 64x40 over 0
+Security code in 112: 80x40 over 0
+Security code in 128: 93x20 over 0
+Department in 80: 48x40 over 0
+Department in 96: 64x40 over 0
+Department in 112: 79x20 over 0
+Department in 128: 79x20 over 0
+Apartment in 80: 48x40 over 0
+Apartment in 96: 64x40 over 0
+Apartment in 112: 71x20 over 0
+Apartment in 128: 71x20 over 0
+light quiet: oklab(0.150034 0.000596076 -0.00203293 / 0.1) -> oklab(0.150034 0.000596076 -0.00203293 / 0.15)
+  destr: oklab(0.205 0 0 / 0.1) -> oklab(0.205 0 0 / 0.15)
+  off: oklab(0.150034 0.000596076 -0.00203293 / 0.1) -> oklab(0.150034 0.000596076 -0.00203293 / 0.1)
+  mine: oklch(0.637 0.237 25.331) -> oklab(0.150034 0.000596076 -0.00203293 / 0.15)
+  toned: oklab(0.999994 0.0000455678 0.0000200868 / 0.1) -> oklab(0.999994 0.0000455678 0.0000200868 / 0.15)
+dark quiet: oklab(0.967428 0.000417888 -0.00125271 / 0.1) -> oklab(0.967428 0.000417888 -0.00125271 / 0.15)
+  destr: oklab(0.999994 0.0000455678 0.0000200868 / 0.1) -> oklab(0.999994 0.0000455678 0.0000200868 / 0.15)
+  off: oklab(0.967428 0.000417888 -0.00125271 / 0.1) -> oklab(0.967428 0.000417888 -0.00125271 / 0.1)
+  mine: oklch(0.637 0.237 25.331) -> oklab(0.967428 0.000417888 -0.00125271 / 0.15)
+  toned: oklab(0.999994 0.0000455678 0.0000200868 / 0.1) -> oklab(0.999994 0.0000455678 0.0000200868 / 0.15)
+240 200x40:158x17 | 200x40:184x32 | 192x48:170x18 | 192x48:176x51 | 184x56:168x37 | 184x56:168x55 | 144x96:128x72 | 144x96:128x120
+320 280x40:158x17 | 280x40:264x32 | 272x48:170x18 | 272x48:256x35 | 264x56:182x19 | 264x56:248x37 | 224x96:208x48 | 224x96:208x96
+ALL PASS
