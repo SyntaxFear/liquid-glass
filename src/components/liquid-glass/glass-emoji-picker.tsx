@@ -347,6 +347,7 @@ const Line = memo(function Line({ id, index, row, tone, at, title }: { id: strin
             id={`${id}-${index}-${i}`}
             aria-label={one.name}
             aria-selected={i === at}
+            data-glass-highlight={i === at ? '' : undefined}
             data-glass-pick=""
             data-cell={`${index} ${i}`}
             className="grid size-9 cursor-pointer place-items-center rounded-[14px] select-none aria-selected:bg-current/10 [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-[0.97] motion-safe:aria-selected:not-active:[&>span]:scale-115"

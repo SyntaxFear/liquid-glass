@@ -121,7 +121,8 @@ export function GlassActionBar({
   const enter = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event)
     let el = event.relatedTarget as Element | null
-    if (!el || place.current?.contains(el)) return
+    // (Out of a question or a list that was opened from here it only comes back.)
+    if (!el || place.current?.contains(el) || el.closest('dialog,[role=dialog],[role=alertdialog],[popover]')?.contains(place.current) === false) return
     from.current = []
     for (; el; el = el.parentElement) from.current.push(el)
   }
