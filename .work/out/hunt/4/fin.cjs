@@ -1,0 +1,12 @@
+const M=()=>{const e=[...document.querySelectorAll('[data-glass-popup],[role=dialog]')].filter(e=>e.getBoundingClientRect().height>5)[0];if(!e)return null;const r=e.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),x:Math.round(r.x),side:e.dataset.side,scrollers:[e,...e.querySelectorAll('*')].filter(x=>/auto|scroll/.test(getComputedStyle(x).overflowY)&&x.scrollHeight>x.clientHeight+1).length}}
+module.exports=async({open,ok})=>{
+ // the menus' repair, tried by adding MENU_SCROLLS' classes to a plain menu
+ for(const fix of [0,1]){const p=await open('glass-menu-options',{nogl:true,width:760,height:340});await p.locator('[data-stage] [aria-haspopup]').first().click();await p.waitForTimeout(1200)
+ if(fix)await p.evaluate(()=>{const e=document.querySelector('[data-glass-popup]');const l=e.querySelector('[data-glass-list]');Object.assign(e.style,{display:'flex',flexDirection:'column',maxHeight:'max(var(--available-height),11rem)'});Object.assign(l.style,{minHeight:0,overflowY:'auto'});for(const c of l.children)c.style.flexShrink=0})
+ await p.waitForTimeout(500);console.log('menu fix',fix,JSON.stringify(await p.evaluate(M)));await p.context().close()}
+ // colour picker at a phone on its side and a laptop's low window
+ for(const [w,h] of [[844,390],[760,520]])for(const d of ['glass-color-picker-basic','glass-emoji-picker-basic','glass-date-picker-basic','glass-filters-basic']){const p=await open(d,{nogl:true,width:w,height:h});await p.locator('[data-stage] [aria-haspopup]:visible').first().click();await p.waitForTimeout(1100);console.log(d,h,JSON.stringify(await p.evaluate(M)));await p.context().close()}
+ // Toolbar plain against glass, body to menu
+ // Filter pane title, command second line, trigger
+ const p=await open('glass-filters-basic',{nogl:true});const b=p.locator('[data-stage] button',{hasText:'Due'}).first();await b.click();await p.waitForTimeout(1200);await p.screenshot({path:__dirname+'/fil.png'});console.log(await p.evaluate(()=>{const h=[...document.querySelectorAll('h2')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.textContent+getComputedStyle(e).fontSize);const r=[...document.querySelectorAll('[data-glass-popup] [role=option],[data-glass-popup] label,[data-glass-popup] [role=checkbox]')].slice(0,4).map(e=>{const c=getComputedStyle(e);const r=e.getBoundingClientRect();return e.tagName+(e.getAttribute('role')||'')+[r.width,r.height,c.borderRadius,c.paddingLeft,c.fontSize,c.fontWeight].join(' ')});return JSON.stringify([h,r])}));await p.context().close()
+}
