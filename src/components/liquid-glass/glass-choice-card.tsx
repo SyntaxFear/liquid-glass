@@ -30,6 +30,7 @@ import { createContext, useContext, useId, useImperativeHandle, useLayoutEffect,
 
 import { useCheckCap } from './controls/Checkbox'
 import { useRadioCap } from './controls/RadioGroup'
+import { tellForm } from './controls/shared'
 import { GlassCard } from './glass-card'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
@@ -172,6 +173,8 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
     ref: group,
     ...rest,
     'data-choice-group': '',
+    // (From none UI SDK tells the form nothing: it does so through the card that was chosen before.)
+    ...(!multiple && rest.value === null && { onValueChange: (next: never) => (rest.onValueChange?.(next), tellForm(group.current?.querySelector('input'), 'input', 'change')) }),
     className: `relative grid ${ownWidth(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
   }
   return (

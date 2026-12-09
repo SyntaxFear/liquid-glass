@@ -6675,6 +6675,24 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
   </GlassField>
 </form>`,
       },
+      {
+        type: 'p',
+        text: t(
+          'react-hook-form takes the focus to a wrong field through its `ref`, which a Radio Group, a Select or a Date Picker has none of for it. In a long form say it yourself, with this as the second argument of `handleSubmit`. GlassForm does it by itself.',
+          'react-hook-form odağı yanlış alana `ref` üzerinden götürür; Radio Group, Select ya da Date Picker\'da onun için böyle bir ref yoktur. Uzun bir formda bunu `handleSubmit`\'in ikinci argümanı olarak kendin yaz. GlassForm bunu kendiliğinden yapar.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'react-hook-form',
+        code: `const toFirstWrong = (_: unknown, event?: React.BaseSyntheticEvent) => {
+  const form = event?.target as HTMLFormElement | undefined
+  const control = ':is(input, textarea, select, button, [tabindex="0"]):not([type=hidden], [aria-hidden=true], [tabindex="-1"])'
+  setTimeout(() => form?.querySelector<HTMLElement>('[data-slot=field][data-invalid] ' + control)?.focus())
+}
+
+<form noValidate onSubmit={handleSubmit(save, toFirstWrong)}>{/* your fields */}</form>`,
+      },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-field-settings', title: t('Rows of settings', 'Ayar satırları') },
       {
@@ -15386,6 +15404,13 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'On a dark Card, Progress, Knob, Checkbox and Radio Group lie on the card\'s grey and no longer on black.',
           'Karanlık bir Card üzerinde Progress, Knob, Checkbox ve Radio Group artık siyahın değil, kartın grisinin üstünde duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Radio Group and Choice Card: the error goes once something is chosen, also where nothing was chosen before.',
+          'Radio Group ve Choice Card: daha önce hiçbir şey seçilmemişken de, bir şey seçilince hata kayboluyor.',
         ),
       },
     ],

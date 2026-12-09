@@ -9,7 +9,7 @@ import { useId, useRef } from 'react'
 
 import { useGlassCap } from './Checkbox'
 import { INK, LABEL, OFF_AROUND, QUIET, useInputShake } from '../glass-parts'
-import { focusRing, useSyncedState, type Theme } from './shared'
+import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 
 export type RadioOption = { value: string; label: string; description?: string; disabled?: boolean }
 
@@ -123,7 +123,12 @@ export function RadioGroup({
         ref={root}
         // (With none chosen, Tab still finds the first.)
         value={options.some((option) => option.value === selected) ? selected : null}
-        onValueChange={(next) => next !== null && setSelected(next)}
+        onValueChange={(next) => {
+          if (next === null) return
+          setSelected(next)
+          // (UI SDK tells the form through the radio that was chosen before, and from none there is none.)
+          if (!options.some((option) => option.value === selected)) tellForm(root.current?.querySelector('input'), 'input', 'change')
+        }}
         disabled={disabled}
         name={name}
         required={required}
