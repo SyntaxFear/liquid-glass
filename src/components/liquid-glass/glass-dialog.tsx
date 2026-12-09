@@ -245,7 +245,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
   const opener = useOpener()
   const place = inline ? 'absolute z-50' : 'fixed'
   // (Over the keyboard of a phone, which `dvh` knows nothing of, and clear of its notch.)
-  const free = (sides: string, ours: string) => (new RegExp(`(^|\\s)!?(${sides}|inset|inset-y)-`).test(className) ? '' : ours)
+  const free = (sides: string, ours: string) => (new RegExp(`(^|\\s)!?-?(${sides}|inset|inset-y)-`).test(className) ? '' : ours)
   const within = inline
     ? 'max-h-[calc(100%-2rem)]'
     : `${free('top', 'top-[env(safe-area-inset-top,0px)]')} ${free('bottom', 'bottom-[max(var(--keyboard-inset,0px),env(safe-area-inset-bottom,0px))]')} max-h-[calc(100dvh-env(safe-area-inset-top,0px)-max(var(--keyboard-inset,0px),env(safe-area-inset-bottom,0px))-2rem)]`

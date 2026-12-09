@@ -106,7 +106,9 @@ export function GlassDropdownMenuTrigger({ children, asChild = false, className 
   const press = {
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
       rest.onPointerDown?.(event)
-      if (over) keepPress(event)
+      // (Also one that is off by what is around it: an Input Group, a Field, a fieldset.)
+      if (event.currentTarget.matches(':disabled')) event.preventDefault()
+      else if (over) keepPress(event)
     },
   }
   if (asChild || !popup) {

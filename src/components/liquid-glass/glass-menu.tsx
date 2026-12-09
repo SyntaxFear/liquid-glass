@@ -62,7 +62,7 @@ import {
   type MenuSubProps,
 } from '@ui-sdk/react/menu'
 import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
-import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
@@ -127,16 +127,24 @@ export function GlassMenu({ children, tempo, surface, ...options }: GlassMenuPro
  */
 export function GlassMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
+  const press = {
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      rest.onPointerDown?.(event)
+      // (Also one that is off by what is around it: an Input Group, a Field, a fieldset.)
+      if (event.currentTarget.matches(':disabled')) event.preventDefault()
+    },
+  }
   if (asChild || !popup) {
     // (A menu opens at the press, which a disabled button of yours still hears.)
     const child = onlyChild<{ disabled?: boolean }>(children)
-    return <MenuTrigger render={child} {...rest} disabled={rest.disabled ?? child.props.disabled} />
+    return <MenuTrigger render={child} {...rest} disabled={rest.disabled ?? child.props.disabled} {...press} />
   }
   return (
     <MenuTrigger
       data-glass-host=""
       className={`${giveWay(className, 'h-12 px-5')} inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 text-[15px] font-medium whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
+      {...press}
     >
       {popup && <GlassPopupAnchor popup={popup} />}
       {/* One element: the label softens and goes as the glass leaves it, and is back as the glass lands. */}

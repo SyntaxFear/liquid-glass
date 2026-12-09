@@ -37,7 +37,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Comp
 
 import { GlassInputError, type GlassInputErrorProps } from './glass-input'
 import { followGlass } from './glass-layer'
-import { EASE, INK, LABEL, ownWidth, QUIET } from './glass-parts'
+import { EASE, INK, LABEL, ownWidth, QUIET, still } from './glass-parts'
 
 /** What the form around a field tells it: the messages by field name, whether it is being sent, and how a field says its message is out of date. GlassForm provides it. */
 export type GlassFieldForm = { errors: Record<string, ReactNode>; pending: boolean; clear: (name: string) => void }
@@ -74,7 +74,7 @@ export type GlassFieldRowProps = { className?: string } & Omit<HTMLAttributes<HT
 // it) and one that takes another's place takes its room too. The space between the rows is the
 // rows' own (a grid's `gap` would lie around the empty ones as well).
 const LAYOUT = {
-  vertical: 'content-start grid-cols-[minmax(0,1fr)] [&>*+*]:mt-2 [&>[data-slot=field-label]+[data-slot=field-description]]:mt-0',
+  vertical: '[:where(&)]:content-start grid-cols-[minmax(0,1fr)] [&>*+*]:mt-2 [&>[data-slot=field-label]+[data-slot=field-description]]:mt-0',
   // The control is what is neither a label, a hint nor a message. It stands beside the label, or
   // beside the label and the hint; the two words stay together at its middle.
   horizontal:
@@ -151,6 +151,10 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
   useLayoutEffect(() => {
     if (shown && words.current?.textContent) last.current = children
   })
+  // (At the foot of a form that scrolls, a dialog's or a sheet's, the words would lie under its edge.)
+  const seen = () => {
+    if (shown && room.current?.closest('[data-slot="field"]')?.contains(document.activeElement)) room.current.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' })
+  }
   const was = useRef(shown)
   // The glass below is carried along by the room that opens over it: it is told.
   useLayoutEffect(() => {
@@ -158,6 +162,8 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
     was.current = shown
     const around = room.current?.closest('form') ?? room.current?.closest('[data-slot="field"]')?.parentElement
     if (around) followGlass(around)
+    // (Without motion the room is there at once, and no transition ends.)
+    if (still()) seen()
   }, [shown])
   return (
     // (Two at once would lie one over the other: the first is seen, and the next once that is put right.)
@@ -179,8 +185,7 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
       {/* The room: as tall as the message, which stands in it unseen. It closes once the pill has left, and not at all when another takes its place. */}
       <div
         aria-hidden
-        // (At the foot of a form that scrolls, a dialog's or a sheet's, the words would lie under its edge.)
-        onTransitionEnd={() => shown && room.current?.closest('[data-slot="field"]')?.contains(document.activeElement) && room.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
+        onTransitionEnd={seen}
         className={`grid transition-[grid-template-rows] ${EASE} ${shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] delay-150'}`}
       >
         <div className="invisible flex min-h-0 justify-center overflow-clip">

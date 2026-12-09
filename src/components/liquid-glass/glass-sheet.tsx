@@ -94,8 +94,10 @@ type Side = NonNullable<DrawerProps['side']>
  */
 const PLACE = {
   vertical: 'mx-auto w-[min(32rem,calc(100%-1rem))] max-h-[calc(100dvh-var(--keyboard-inset,0px)-2rem-max(0.5rem,env(safe-area-inset-top)+env(safe-area-inset-bottom)))]',
-  horizontal: 'mt-[max(0.5rem,env(safe-area-inset-top))] mb-[max(0.5rem,env(safe-area-inset-bottom))] w-[min(24rem,calc(100%-3rem))] max-h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]',
+  horizontal: 'my-2 w-[min(24rem,calc(100%-3rem))] max-h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]',
 }
+/** Clear of a notch. A margin of yours stands in its place: these would be written after it. */
+const CLEAR = 'mt-[max(0.5rem,env(safe-area-inset-top))] mb-[max(0.5rem,env(safe-area-inset-bottom))]'
 /** A width or a height of yours keeps to the screen as ours do. */
 const MOST = { vertical: 'max-w-[calc(100%-1rem)]', horizontal: 'max-w-[calc(100%-3rem)]' }
 const EDGE: Record<Side, string> = {
@@ -216,7 +218,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, MOST[axis])} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, MOST[axis])} ${axis === 'horizontal' && !/(^|\s)!?-?m[tby]-/.test(className) ? CLEAR : ''} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}
