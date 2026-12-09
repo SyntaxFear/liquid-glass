@@ -31,7 +31,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, PICKED, POP, PRESS, SOFT, useValue } from './glass-parts'
+import { FOCUS, Glyph, PICKED, POP, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
@@ -80,7 +80,7 @@ export type GlassPopconfirmProps = {
 } & Omit<ComponentProps<'button'>, 'children' | 'title' | 'className' | 'value' | 'defaultValue' | 'onChange'>
 
 /** Its words, by the tone of the glass; and nothing of the cell or the line it is written in. */
-const WORDS = 'text-start font-normal whitespace-normal text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+const WORDS = `text-start font-normal whitespace-normal ${SURFACE_INK}`
 /** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. */
 const QUESTION = 'group/glass w-72 max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
 const ANSWER = `inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap select-none aria-disabled:cursor-default ${PRESS} ${FOCUS}`

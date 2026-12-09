@@ -66,7 +66,7 @@ export type GlassPasswordInputProps = {
   /** And after one that is not. Default `not met`. */
   unmetLabel?: string
   /** The eye's accessible name; that it is pressed says the rest. Default `Show password`. */
-  showLabel?: string
+  toggleLabel?: string
   /** What the field says while Caps Lock is on. Default `Caps Lock is on`. */
   capsLockLabel?: string
   /** On the whole: its width (`w-80`, `w-full`; 18rem by default) and the field's corners (`rounded-*`). */
@@ -218,7 +218,7 @@ export function GlassPasswordInput({
   rules,
   metLabel = 'met',
   unmetLabel = 'not met',
-  showLabel = 'Show password',
+  toggleLabel = 'Show password',
   capsLockLabel = 'Caps Lock is on',
   value,
   defaultValue,
@@ -347,7 +347,7 @@ export function GlassPasswordInput({
             </>
           )}
         />
-        <PasswordInputToggle aria-label={showLabel} render={<GlassInputGroupButton className="group/eye px-0" />}>
+        <PasswordInputToggle aria-label={toggleLabel} render={<GlassInputGroupButton className="group/eye px-0" />}>
           <Eye />
         </PasswordInputToggle>
       </PasswordInput>
