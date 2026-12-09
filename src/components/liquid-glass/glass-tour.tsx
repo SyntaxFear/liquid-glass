@@ -34,8 +34,9 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { PANE_GLASS, paneButton, useOpener, usePaneGlass } from './glass-dialog'
-import { FOCUS, POP, isKept, keep, useGrow, useValue } from './glass-parts'
+import { PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass } from './glass-dialog'
+import { useGrow } from './glass-grow'
+import { FOCUS, POP, isKept, keep, useValue } from './glass-parts'
 
 export type GlassTourSide = 'top' | 'right' | 'bottom' | 'left'
 
@@ -80,7 +81,7 @@ export type GlassTourProps = {
   /** The button that goes on. Default `Next`. */
   nextLabel?: string
   /** The button that goes back. Default `Back`. */
-  backLabel?: string
+  previousLabel?: string
   /** The button that ends it before its end. Default `Skip`. */
   skipLabel?: string
   /** What the button that goes on says on the last step. Default `Done`. */
@@ -337,7 +338,7 @@ export function GlassTour({
   onFinish,
   dim,
   nextLabel = 'Next',
-  backLabel = 'Back',
+  previousLabel = 'Back',
   skipLabel = 'Skip',
   doneLabel = 'Done',
   countLabel = (step, count) => `${step} of ${count}`,
@@ -403,17 +404,17 @@ export function GlassTour({
           />
         }
       >
-        {step && <Walk {...{ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop, seen }} onClose={() => setOpen(false)} />}
+        {step && <Walk {...{ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skipLabel, doneLabel, countLabel, backdrop, seen }} onClose={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-type WalkProps = Required<Pick<GlassTourProps, 'steps' | 'nextLabel' | 'backLabel' | 'skipLabel' | 'doneLabel' | 'countLabel'>> &
+type WalkProps = Required<Pick<GlassTourProps, 'steps' | 'nextLabel' | 'previousLabel' | 'skipLabel' | 'doneLabel' | 'countLabel'>> &
   Pick<GlassTourProps, 'onFinish'> & { step: GlassTourStep; at: number; setAt: (step: number) => void; backdrop: RefObject<HTMLDivElement | null>; seen: RefObject<boolean>; onClose: () => void }
 
 /** What the card says, and where it and the window are, for as long as the tour is open. */
-function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabel, doneLabel, countLabel, backdrop, seen, onClose }: WalkProps) {
+function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skipLabel, doneLabel, countLabel, backdrop, seen, onClose }: WalkProps) {
   const card = useRef<HTMLElement>(null)
   const inside = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
@@ -517,7 +518,7 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabe
   return (
     <>
       {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+      <span aria-hidden className={PANE_SHADOW} />
       <div
         ref={(el) => {
           card.current = el?.parentElement ?? null
@@ -553,7 +554,7 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, backLabel, skipLabe
             <span className="ms-auto flex gap-2">
               {place > 0 && (
                 <button type="button" data-glass-pick="" onClick={() => move(-1)} className={paneButton('quiet')}>
-                  {backLabel}
+                  {previousLabel}
                 </button>
               )}
               <button ref={next} type="button" data-glass-tour-next="" data-glass-pick="" onClick={() => move(1)} className={paneButton('solid')}>
