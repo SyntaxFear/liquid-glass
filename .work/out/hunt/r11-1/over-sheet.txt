@@ -1,0 +1,23 @@
+sheet date-picker-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet date-range-picker-basic  rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet time-picker-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet select-search            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet combobox-basic           rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet color-picker-basic       rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet popconfirm-basic         rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet menu-basic               rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet popover-basic            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet phone-input-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+sheet filters-basic            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom date-picker-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom date-range-picker-basic  rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom time-picker-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom select-search            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom combobox-basic           rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom color-picker-basic       rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom popconfirm-basic         rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom menu-basic               rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom popover-basic            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom phone-input-basic        rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+bottom filters-basic            rest 0/1 opened 1/1 | press 0/1 press 0/0 | esc 0/1 press 0/0 
+ALL PASS
