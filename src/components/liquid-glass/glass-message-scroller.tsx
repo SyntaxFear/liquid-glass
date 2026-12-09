@@ -109,6 +109,8 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   /** What the top of the box cuts, from the message in to the line of text: at each step what is `cut`, and what begins under the edge. */
   let marks: { cut?: Mark; next: Mark[] }[] = []
   let was = 0
+  /** When the box was last seen higher up than before. */
+  let pushed = -Infinity
   /** What the last correction left over: a box scrolls by whole px of the screen, and what folds takes many of them. */
   let owed = 0
   /** What was held as something over it began to fold: it is held until that is over, though the edge cuts something else by then. */
@@ -130,6 +132,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   /** Writes down what stands at the top of the box. */
   const note = () => {
     const line = top()
+    if (box.scrollTop < was) pushed = performance.now()
     was = box.scrollTop
     marks = []
     const mark = (el: Element, { top: at, height, width } = el.getBoundingClientRect()): Mark => ({ el, at: at - line + was, tall: height, wide: width })
@@ -235,6 +238,8 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   let count = 0
   let away = false
   let easing = false
+  /** Whether what folds has just taken the box up. */
+  const isPushed = () => performance.now() - pushed < 100
   let unseen = false
   let pressed = false
   let fingers = false
@@ -250,10 +255,10 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     if (control.isSticking() && !easing && !pressed && !fingers) note()
     else hold()
     // (What folds takes the box up with it. UI SDK takes that for somebody who scrolls, and lets go of the end; a real hand has ended `easing` first.)
-    // (One that had to be taken back has not arrived, wherever it stands: the fold goes on.)
-    const far = gap()
     if (easing && !control.isSticking()) control.scrollToEnd()
-    else if (far < 2) easing = false
+    const far = gap()
+    // (Pushed up a moment ago it has not arrived, wherever it stands: UI SDK is yet to hear of it, and the fold may go on.)
+    if (far < 2 && !isPushed()) easing = false
     if ((isWithEnd() || far < 2) && count) tell.onNew((count = 0))
     const gone = !isWithEnd() && far > (count ? 2 : AWAY)
     if (gone !== away) tell.onAway((away = gone))
@@ -264,7 +269,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   const follow = () => {
     if (!isWithEnd()) return
     hold()
-    if (!easing && !pressed && !fingers && gap() >= 2) toEnd()
+    if ((!easing || isPushed()) && !pressed && !fingers && gap() >= 2) toEnd()
   }
 
   // ── What comes ──
