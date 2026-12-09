@@ -1,0 +1,2 @@
+# all ids in batches; what a batch had no time for goes to the next
+cd /home/user/liquid-glass/.work/out/hunt/5; LEFT=$(cat $1); while [ -n "$LEFT" ]; do B=$(echo $LEFT|cut -d, -f1-14); R=$(echo $LEFT|cut -d, -f15-); O=$(IDS=$B OUT=$PWD/$2 MAX=5 timeout 600 node ../../../tools/try.cjs main $PWD/auto.cjs 2>&1); echo "$O" >> log.txt; M=$(echo "$O"|sed -n 's/^LEFT //p'); LEFT=$(echo "$M,$R"|sed 's/^,//;s/,$//'); done; echo DONE >> $2
