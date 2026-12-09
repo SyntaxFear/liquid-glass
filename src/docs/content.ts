@@ -861,7 +861,7 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'attachment',
     title: 'GlassAttachment',
-    description: 'Attach: a file or a picture that goes with a message or a question, as a tile or a row; a ring while it is on its way, Try again when it failed, a cross that takes it away; in a group pictures open in GlassLightbox, wrapped or as a strip that scrolls. Needs @ui-sdk/core and @ui-sdk/react.',
+    description: 'Attach: a file or a picture that goes with a message or a question, as a tile or a row; a ring while it is on its way, Retry when it failed, a cross that takes it away; in a group pictures open in GlassLightbox, wrapped or as a strip that scrolls. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-attachment.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
@@ -13026,7 +13026,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           { name: 'onClick', type: '(event) => void', description: t('Without `href` it is a button. A picture in a group then no longer opens by itself.', '`href` yoksa bir butondur. Gruptaki bir resim o zaman kendiliğinden açılmaz.') },
           { name: 'onRemove', type: '() => void', description: t('Takes it away: a cross on its corner; Delete and Backspace do the same.', 'Onu alır: köşesinde bir çarpı; Delete ve Backspace aynısını yapar.') },
           { name: 'onRetry', type: '() => void', description: t('Sends one that failed again.', 'Başarısız olanı yeniden gönderir.') },
-          { name: 'uploadingLabel / failedLabel / retryLabel / removeLabel', type: 'string', default: '\'Uploading\' / \'Could not be uploaded\' / \'Try again\' / \'Remove\'', description: t('The words it brings itself. Write them in the page\'s language.', 'Kendi getirdiği sözcükler. Sayfanın dilinde yaz.') },
+          { name: 'uploadingLabel / failedLabel / retryLabel / removeLabel', type: 'string', default: '\'Uploading\' / \'Could not be uploaded\' / \'Retry\' / \'Remove\'', description: t('The words it brings itself. Write them in the page\'s language.', 'Kendi getirdiği sözcükler. Sayfanın dilinde yaz.') },
           { name: 'locale', type: 'string', description: t('The language of its size and its percentage. Default: the page\'s.', 'Boyutunun ve yüzdesinin dili. Varsayılan: sayfanınki.') },
           { name: 'GlassAttachmentGroup layout', type: '\'wrap\' | \'strip\'', default: '\'wrap\'', description: t('As many lines as it takes, or one that scrolls sideways.', 'Gerektiği kadar satır ya da yana kayan tek satır.') },
           { name: 'GlassAttachmentGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of what is in it, where that gives none.', 'İçindekilerin boyutu, kendileri vermediğinde.') },
@@ -13276,7 +13276,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       {
         type: 'list',
         items: [
-          t('While the focus is in the card, 1 to 9 choose, and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.', 'Odak karttayken 1\'den 9\'a kadar olan tuşlar seçer, Enter devam eder. Bir metinde Enter devam eder, Shift+Enter yeni satır açar.'),
+          t('While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.', 'Odak karttayken 1\'den 9\'a kadar olan tuşlar seçer (ölçekte 0, varsa 0\'ı, yoksa 10\'u seçer), Enter devam eder. Bir metinde Enter devam eder, Shift+Enter yeni satır açar.'),
           t('The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.', 'Ok tuşları ve ekran okuyucudan gelen bir basış seçer ve kalır: istenmeden hiçbir şey ilerlemez.'),
           t('The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".', 'Odak sonraki soruya birlikte gider; seçenekler adını sorudan, açıklamasını nerede olunduğundan alır: "2 of 4".'),
           t('With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.', 'Hareketi azalt açıksa sorular solar, hiçbir şey kaymaz; WebGL2 yoksa düz, buzlu bir karttır.'),
@@ -15004,7 +15004,7 @@ const EVERY_RELEASE: Release[] = [
         kind: 'new',
         page: 'attachment',
         text: t(
-          'Attachment is a file or a picture that goes with a message: a tile or a row, a ring while it is on its way, Try again when it failed. In a group a press on a picture opens it in a Lightbox.',
+          'Attachment is a file or a picture that goes with a message: a tile or a row, a ring while it is on its way, Retry when it failed. In a group a press on a picture opens it in a Lightbox.',
           'Attachment bir mesajla giden dosya ya da resimdir: bir kare ya da satır, yoldayken bir halka, başarısız olunca yeniden dene. Bir grupta resme basınca Lightbox\'ta açılır.',
         ),
       },
