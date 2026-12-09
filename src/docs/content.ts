@@ -15380,6 +15380,14 @@ const EVERY_RELEASE: Release[] = [
           'Kendi WebGL tuvalleri çok olan bir sayfada tarayıcı camı kapatabilir: Select, Dropdown Menu, Popover ve açılan her şey artık orada da görünüyor. Switch, Slider ve Checkbox yakınlaştırdıktan sonra net kalıyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        page: 'card',
+        text: t(
+          'On a dark Card, Progress, Knob, Checkbox and Radio Group lie on the card\'s grey and no longer on black.',
+          'Karanlık bir Card üzerinde Progress, Knob, Checkbox ve Radio Group artık siyahın değil, kartın grisinin üstünde duruyor.',
+        ),
+      },
     ],
   },
   {

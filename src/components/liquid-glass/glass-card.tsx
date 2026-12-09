@@ -125,8 +125,10 @@ export function GlassCard({ children, material = 'clear', surface: ownSurface, t
     }),
     [optics, tint],
   )
+  // (The controls of `controls/` paint the ground they lie on: here the card's grey, not the page's black.)
+  const ground = surface === 'frosted' && material === 'clear' && !tintColor ? 'dark:[--glass-surface:#2c2d30]' : ''
   return (
-    <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
+    <div data-glass-host="" className={`${corners} ${fallback[material]} ${ground} ${className}`} style={{ ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}
       <GlassLayer material={material} surface={surface} darkSurface={surface === 'hybrid' ? 'liquid' : undefined} look={made} tint={tint ?? TINT} blur={blur} live={live} slack={slack} swell={false} optics={glass} />
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. (The `frosted` and `clear` faces cast their own; a `hybrid` card has that face on a light page only, and is the kit's own card on a dark one.) */}
