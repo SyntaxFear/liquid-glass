@@ -5,6 +5,7 @@ import { Archive02Icon, Delete02Icon, Mail01Icon, MailOpenIcon } from '@hugeicon
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
 import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
 
 const all = [
   { id: 'ana', name: 'Ana Beridze', text: 'The jeep leaves at six', at: '9:41', unread: true },
@@ -33,7 +34,7 @@ export default function Demo() {
               description={<span className="block truncate">{text}</span>}
               meta={
                 <>
-                  {unread && <span role="img" aria-label="Unread" className="size-2 rounded-full bg-[#0088ff]" />}
+                  {unread && <GlassStatusDot tone="blue" label="Unread" showLabel={false} />}
                   {at}
                 </>
               }

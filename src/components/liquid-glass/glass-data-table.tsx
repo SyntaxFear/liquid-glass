@@ -10,7 +10,7 @@
 //   ]
 //   <GlassDataTable columns={columns} data={orders} filterable selectable pageSize={10} aria-label="Orders" />
 //
-// It is as plain as a GlassTable until you ask for more, one prop each: `filterable`, `selectable`,
+// It is a GlassTable, on one pane of glass, until you ask for more, one prop each: `filterable`, `selectable`,
 // `pageSize`, `resizable`, `detail` (what a row opens on), and `sortable` and `hideable` on a column.
 // A press on a column's name sorts by it, another turns the order round, a third lets go; with Shift
 // it is added to what the rows are sorted by already. Rows slide to their new places.
@@ -18,8 +18,8 @@
 // in with its `on…Change`. With `manual` nothing is sorted, filtered or cut here: you do that on your
 // server from the same callbacks, and give it one page of rows and the `total`.
 //
-// The rows are plain and hold no glass, so a hundred of them scroll and sort without a hitch: the
-// glass is in the field, the column menu, the pages, and the bar of actions that comes while rows are
+// The rows hold no glass of their own, so a hundred of them scroll and sort without a hitch: the
+// glass is the pane they lie on, the field, the column menu, the pages, and the bar of actions that comes while rows are
 // chosen. That bar stands under the table, and floats over the rows while the end of a long one is
 // out of sight. The table itself is GlassTable, with its `density`, `stickyHeader`, `stickyColumn`
 // and `stack`; give the whole a height (`max-h-120`) and the rows scroll in it.
@@ -34,12 +34,14 @@ import { CheckboxPlain } from './controls/Checkbox'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from './glass-button-group'
 import { usePageLocale } from './glass-dates'
+import { GlassCounter } from './glass-counter'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInput } from './glass-input'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { EASE, FOCUS_INSIDE, Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
+import { EASE, Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
 
 export type GlassDataTableColumn<Row> = {
@@ -308,11 +310,11 @@ const IN_SIGHT = 'sticky start-0 w-full max-w-[100cqi] whitespace-normal'
 const JOINED = 'has-[+[data-glass-detail]]:*:border-transparent'
 const PLAIN = '[--glass-table-wash:transparent]!'
 /** A cell that is the whole row. */
-const WHOLE = 'static! h-auto! p-0!'
+const WHOLE = 'static! h-auto! p-0! after:hidden!'
 /** The same three where the rows are cards (`stack`): the two are one card, whose lines stay, and what is in the second is no title. */
 const CARD = {
-  joined: '@min-[520px]/table:has-[+[data-glass-detail]]:*:border-transparent @max-[520px]/table:has-[+[data-glass-detail]]:rounded-b-none @max-[520px]/table:has-[+[data-glass-detail]]:border-b-0',
-  detail: '@min-[520px]/table:[--glass-table-wash:transparent]! @max-[520px]/table:-mt-2 @max-[520px]/table:rounded-t-none @max-[520px]/table:border-t-0 @max-[520px]/table:p-0!',
+  joined: '@min-[520px]/table:has-[+[data-glass-detail]]:*:border-transparent @max-[520px]/table:has-[+[data-glass-detail]]:rounded-b-none',
+  detail: '@min-[520px]/table:[--glass-table-wash:transparent]! @max-[520px]/table:-mt-2 @max-[520px]/table:rounded-t-none @max-[520px]/table:p-0!',
   nothing: '@min-[520px]/table:[--glass-table-wash:transparent]!',
   whole: '@max-[520px]/table:min-h-0! @max-[520px]/table:block! @max-[520px]/table:font-normal!',
 }
@@ -366,18 +368,20 @@ function DataRow<Row>({ row, id, columns, selectable, selected, detail, open, cu
                   />
                 )}
                 {detail && (
-                  <button
-                    type="button"
+                  <GlassSoftButton
+                    size="sm"
+                    variant="bare"
+                    iconOnly
                     id={`${own}o`}
                     aria-label={labels.detail}
                     aria-labelledby={`${own}o ${own}n`}
                     aria-expanded={open}
                     aria-controls={open ? `${own}d` : undefined}
                     onClick={() => act.open(id)}
-                    className={`relative -mx-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full opacity-70 transition-[background-color,opacity] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:bg-current/10 hover:opacity-100 ${FOCUS_INSIDE}`}
+                    className="-mx-1.5 focus-visible:-outline-offset-2!"
                   >
-                    <Glyph name="chevron-down" strokeWidth={2.4} className={`size-3.5 transition-[rotate] ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
-                  </button>
+                    <Glyph name="chevron-down" strokeWidth={2.4} className={`size-3.5 transition-[rotate] duration-200 ease-out motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+                  </GlassSoftButton>
                 )}
                 <span id={`${own}n`} className={`min-w-0 flex-1 ${cut ? 'truncate' : ''} ${column.align === 'end' ? 'text-end tabular-nums' : ''}`}>
                   {content}
@@ -476,7 +480,7 @@ function Edge({ label, className, width, least, begin, move, end, reset }: { lab
       onPointerCancel={() => drop(false)}
       onDoubleClick={reset}
       onKeyDown={key}
-      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/25 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 hover:after:bg-[#3291FF] focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 active:after:bg-[#3291FF] pointer-coarse:w-6 ${className}`}
+      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 hover:after:bg-[#3291FF] focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 active:after:bg-[#3291FF] pointer-coarse:w-6 ${className}`}
     />
   )
 }
@@ -734,20 +738,21 @@ export function GlassDataTable<Row>({
                       // (What a cell is read out under is the column's name, without the controls beside it.)
                       aria-label={(!i && selectable) || resizable ? column.header : undefined}
                       data-sortable={sorts || (!i && selectable) ? '' : undefined}
-                      className={`${rest.stickyHeader ? '' : 'relative'} ${column.align === 'center' ? 'text-center' : ''} ${rest.stack ? STRIP.head : ''}`}
+                      className={`${rest.stickyHeader ? '' : 'relative'} ${column.align === 'center' ? 'text-center' : ''} ${sorts ? 'border-current/15! text-inherit!' : ''} ${rest.stack ? STRIP.head : ''}`}
                     >
                       <span className={`flex items-center gap-3 ${end ? 'justify-end' : column.align === 'center' ? 'justify-center' : ''}`}>
                         {!i && selectable && (
                           <CheckboxPlain ref={every} checked={!!order.length && here === order.length} mixed={here > 0 && here < order.length} disabled={!order.length} aria-label={labels.selectAll} onChange={() => selectAll(here < order.length)} />
                         )}
-                        {!i && detail && <span className={`-mx-1 w-6 shrink-0 ${rest.stack ? '@max-[520px]/table:hidden' : ''}`} />}
+                        {!i && detail && <span className={`-mx-1.5 w-7 shrink-0 ${rest.stack ? '@max-[520px]/table:hidden' : ''}`} />}
                         {sorts ? (
-                          // (No transition here is one the main thread draws: with none, the rows slide on the compositor alone.)
-                          <button
-                            type="button"
+                          // (A bare button changes its opacity and its scale alone, which the main thread does not draw: the rows slide on the compositor.)
+                          <GlassSoftButton
+                            size="sm"
+                            variant="bare"
                             onMouseDown={noText}
                             onClick={(event) => sortBy(id, withShift(event.nativeEvent))}
-                            className={`group/sort relative -mx-2 inline-flex h-8 min-w-0 cursor-pointer items-center gap-1 rounded-full px-2 select-none before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-current/6 hover:text-neutral-900 dark:hover:text-white ${end ? `flex-row-reverse ${rest.stack ? '@max-[520px]/table:flex-row' : ''}` : ''} ${by ? 'text-neutral-900 dark:text-white' : ''} ${FOCUS_INSIDE}`}
+                            className={`group/sort -mx-2.5 min-w-0 shrink! focus-visible:-outline-offset-2! ${end ? `flex-row-reverse ${rest.stack ? '@max-[520px]/table:flex-row' : ''}` : ''} ${by ? 'opacity-100!' : ''}`}
                           >
                             <span className="truncate">{column.header}</span>
                             <span aria-hidden className="relative flex shrink-0 items-center">
@@ -758,7 +763,7 @@ export function GlassDataTable<Row>({
                               />
                               {sort.length > 1 && by && <span className={`absolute -mx-0.5 text-[10px] leading-3.5 font-semibold tabular-nums ${end ? 'end-full' : 'start-full'}`}>{place + 1}</span>}
                             </span>
-                          </button>
+                          </GlassSoftButton>
                         ) : (
                           <span className="truncate">{column.header}</span>
                         )}
@@ -781,7 +786,8 @@ export function GlassDataTable<Row>({
               </GlassTableRow>
             </GlassTableHeader>
             <Moves body={body} order={order}>
-              <GlassTableBody ref={body} className={`transition-opacity duration-200 ${loading && rows.length ? 'opacity-50' : ''}`}>
+              {/* (Under an opacity the frost of a column that stays has nothing to blur: there the words step back by their colour.) */}
+              <GlassTableBody ref={body} className={`transition-opacity duration-150 ${loading && rows.length ? (rest.stickyColumn ? 'text-current/60' : 'opacity-60') : ''}`}>
                 {waits
                   ? Array.from({ length: Math.min(SKELETONS, pageSize ?? SKELETONS / 2) }, (_, i) => (
                       <GlassTableRow key={i} className={rest.stack ? CARD.nothing : PLAIN}>
@@ -815,7 +821,9 @@ export function GlassDataTable<Row>({
         {selectable && (
           <Bar on={chosen.length > 0} back={every}>
             <GlassButtonGroup aria-label={labels.selected(chosen.length)}>
-              <GlassButtonGroupText className="tabular-nums">{labels.selected(chosen.length)}</GlassButtonGroupText>
+              <GlassButtonGroupText className="tabular-nums">
+                <Chosen count={chosen.length} words={labels.selected(chosen.length)} />
+              </GlassButtonGroupText>
               <GlassButtonGroupSeparator />
               {selectionActions?.(chosen, () => setSelected([]))}
               <GlassButtonGroupItem aria-label={labels.clearSelection} className="w-8 px-0!" onClick={() => setSelected([])}>
@@ -849,6 +857,19 @@ export function GlassDataTable<Row>({
 
 const NONE: string[] = []
 const NONE_SORTED: GlassDataTableSort[] = []
+
+/** `3 selected`, its number on GlassCounter's drums, in whatever words of yours it stands. */
+function Chosen({ count, words }: { count: number; words: string }) {
+  const [before, figure, after] = words.split(/(\d+)/)
+  if (!figure || +figure !== count) return words
+  return (
+    <span>
+      {before}
+      <GlassCounter value={count} text={figure} follow />
+      {after}
+    </span>
+  )
+}
 
 /**
  * What can be done with the chosen rows. Its place is under the table, where the count of the rows
