@@ -1,7 +1,7 @@
 'use client'
 
-// GlassAudioPlayer — a voice note or a song: a button of glass, and the sound itself drawn as a row of
-// bars that is moved along by a drop.
+// GlassAudioPlayer — a voice note or a song: a button, and the sound itself drawn as a row of bars that is
+// moved along by a drop of glass.
 //
 //   ( ▶ )  ı|ı||●|ıı||ı||ıı   0:12  1×
 //
@@ -16,11 +16,13 @@
 // On a page one player is heard at a time, a GlassVideoPlayer among them. A new `src` goes on playing if the
 // one before it did, so a list of songs is `onNext`, `onPrevious` and `onEnded`.
 // `tone="current"` is for a bubble with a colour of its own: the bars are in the colour of its text and the
-// button is clear glass.
+// button is a soft fill of it.
+// A voice note lies on a thin white plate, as a message does: there may be a hundred, and none has glass but
+// its drop. A song lies on a GlassPanel. The buttons on both are GlassSoftButtons.
 //
 // It is a native <audio>, and every prop of one goes to it. UI SDK's Slider owns the keys and the ARIA of the
 // bars; the drop is drawn by the renderer of RangeSlider (`controls/`). Needs @ui-sdk/core and
-// @ui-sdk/react. Under reduced motion the drop is where it is put, at once. Without WebGL2 it is a plain dot.
+// @ui-sdk/react. Under reduced motion the drop is where it is put, at once. Without WebGL2 the drop is a plain dot, and the panel a frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
@@ -31,9 +33,11 @@ import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } f
 import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
-import { BUTTON_SQUARE, GlassButton } from './glass-button'
+import { GlassSwap } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
-import { FOCUS, Glyph, INK, PRESS as PRESSED, QUIET_ON_GLASS, SOFT, TONE, type GlassTone } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, type GlassTone } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
 /** The words of the player: what its buttons are called, and what it says when the file does not come. */
@@ -75,7 +79,7 @@ export type GlassAudioPlayerProps = {
   duration?: number
   /** What the button of the speed goes round; an empty list takes it out. Default 1, 1.5 and 2. */
   speeds?: number[]
-  /** Colour of what has been played, and of the button. `current`: that of the text, with clear glass, on a ground of your own colour. Default `blue`. */
+  /** Colour of what has been played, and of the button. `current`: that of the text, on a ground of your own colour. Default `blue`. */
   tone?: GlassTone | 'current'
   /** Its words, in the page's language; the ones you leave out are English. */
   labels?: Partial<GlassAudioPlayerLabels>
@@ -90,7 +94,7 @@ export type GlassAudioPlayerProps = {
 /** The bars and the space between two of them (px), and the least one is tall. */
 const BAR = { width: 3, gap: 2, least: 3 }
 /** How strong the bars are that have not been played (× the colour of the text). */
-const AHEAD = 0.3
+const AHEAD = 0.4
 /** Each kind in px: the bars' height, and the drop at rest. Held, it stands `over` them on each side and is `wide` (× its height). */
 const SIZES = { compact: { tall: 32, drop: 12 }, card: { tall: 48, drop: 14 } }
 const HELD = { over: 5, wide: 0.72 }
@@ -210,7 +214,7 @@ function Wave({ part, held, peaks, size, tone }: WaveProps) {
   const canvas = { width: width + 2 * ROOM.x, height: tall + ROOM.top + ROOM.bottom }
   const placeOf = (at: number) => drop / 2 + saturate(at) * Math.max(0, width - drop)
 
-  const { canvasRef, failed } = useGlassCanvas({
+  const { canvasRef, invalidate, failed } = useGlassCanvas({
     ...canvas,
     unit,
     cursorLight: true,
@@ -256,6 +260,15 @@ function Wave({ part, held, peaks, size, tone }: WaveProps) {
     },
   })
 
+  // The glass around it finds out only once it draws whether it is light or dark, and may change its mind: so do the bars, which take the colour of the words.
+  useEffect(() => {
+    const host = box.current?.closest('[data-glass-host]')
+    if (!host) return
+    const watch = new MutationObserver(invalidate)
+    watch.observe(host, { attributeFilter: ['data-glass-tone'] })
+    return () => watch.disconnect()
+  }, [box, invalidate])
+
   // What the lens stands on: the ground of the player, or the page's.
   useLayoutEffect(() => {
     if (held) canvasRef.current?.style.setProperty('--glass-surface', hexOf(surfaceColorOf(box.current)))
@@ -271,7 +284,7 @@ function Wave({ part, held, peaks, size, tone }: WaveProps) {
       {failed && (
         <>
           {Array.from({ length: count }, (_, i) => (
-            <span key={i} className={`absolute top-1/2 -translate-y-1/2 rounded-full ${i * pitch + BAR.width / 2 > part * width ? 'bg-current opacity-30' : solid}`} style={{ left: i * pitch, width: BAR.width, height: heightOf(i) }} />
+            <span key={i} className={`absolute top-1/2 -translate-y-1/2 rounded-full ${i * pitch + BAR.width / 2 > part * width ? 'bg-current opacity-40' : solid}`} style={{ left: i * pitch, width: BAR.width, height: heightOf(i) }} />
           ))}
           <span className={`absolute top-1/2 -translate-1/2 rounded-full ${solid}`} style={{ left: placeOf(part), width: drop, height: drop }} />
         </>
@@ -285,9 +298,10 @@ function Speed({ speeds, rate, label, dark, say, onRate }: { speeds: number[]; r
   if (!speeds.length) return null
   const next = speeds[(speeds.indexOf(rate) + 1) % speeds.length]
   return (
-    <button type="button" dir="ltr" aria-label={`${label}, ${say(rate)}`} onClick={() => onRate(next)} className={`relative h-6 min-w-9 shrink-0 cursor-pointer rounded-full px-1.5 text-xs font-semibold tabular-nums select-none after:absolute after:-inset-2 ${dark ? 'bg-black/12 hover:bg-black/20' : SOFT} ${PRESSED} ${FOCUS}`}>
+    // kit-ok: black at 12% on a blue bubble: white at 10% would leave its white words at 3.8:1
+    <GlassSoftButton size="sm" dir="ltr" aria-label={`${label}, ${say(rate)}`} onClick={() => onRate(next)} className={`min-w-10 tabular-nums ${dark ? 'bg-black/12! hover:bg-black/20!' : ''}`}>
       {say(rate)}
-    </button>
+    </GlassSoftButton>
   )
 }
 
@@ -396,16 +410,20 @@ export function GlassAudioPlayer({
   const dead = media.failed
 
   const button = (
-    <GlassButton
-      size={card ? 'xl' : 'md'}
-      material={tone === 'current' ? 'clear' : 'tinted'}
+    // (`bare` brings no colour of its own to argue with the tone's.)
+    <GlassSoftButton
+      size={card ? 'xl' : 'lg'}
+      variant={tone === 'current' ? 'quiet' : 'bare'}
+      iconOnly
       aria-label={media.playing ? words.pause : words.play}
       disabled={dead}
       onClick={toggle}
-      className={`${BUTTON_SQUARE[card ? 'xl' : 'md']} ${tone === 'current' ? '' : TONE[tone].solid} ${card ? '[&_svg]:size-8' : '[&_svg]:size-5'}`}
+      className={`${tone === 'current' ? '' : `opacity-100! hover:brightness-95 disabled:opacity-40! dark:hover:brightness-110 ${TONE[tone].solid}`} ${card ? '[&_svg]:size-6!' : '[&_svg]:size-5!'}`}
     >
-      {media.waiting ? <GlassSpinner size={card ? 'md' : 'sm'} label="" /> : <Glyph name={media.playing ? 'pause' : 'play'} className={media.playing ? '' : 'translate-x-[4%]'} />}
-    </GlassButton>
+      <GlassSwap>
+        {media.waiting ? <GlassSpinner key="waits" size={card ? 'md' : 'sm'} label="" /> : media.playing ? <Glyph key="pause" name="pause" /> : <Glyph key="play" name="play" className="translate-x-[4%]" />}
+      </GlassSwap>
+    </GlassSoftButton>
   )
   const bars = dead ? (
     <p role="alert" className="min-w-0 flex-1 truncate text-[13px] leading-5 font-medium">
@@ -443,7 +461,7 @@ export function GlassAudioPlayer({
         onLostPointerCapture={letGo}
         onKeyDown={(event) => delete event.currentTarget.dataset.byHand}
         onBlur={(event) => delete event.currentTarget.dataset.byHand}
-        className="relative w-full cursor-pointer touch-pan-y rounded-lg select-none [-webkit-tap-highlight-color:transparent] data-[disabled]:cursor-default data-[disabled]:opacity-60 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-4 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]"
+        className="relative w-full cursor-pointer touch-pan-y rounded-[8px] select-none [-webkit-tap-highlight-color:transparent] data-[disabled]:cursor-default data-[disabled]:opacity-40 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-4 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]"
         style={{ height: tall }}
       >
         <Wave part={duration ? shown / duration : 0} held={hand !== null} peaks={peaks} size={variant} tone={tone} />
@@ -456,11 +474,11 @@ export function GlassAudioPlayer({
   )
   const beside = (way: 'previous' | 'next', go?: () => void) =>
     go && (
-      <GlassButton size="lg" aria-label={words[way]} onClick={go} className={`${BUTTON_SQUARE.lg} [&_svg]:size-6`}>
+      <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={words[way]} onClick={go} className="[&_svg]:size-6!">
         <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className={way === 'previous' ? '-scale-x-100' : ''}>
           <path d={SKIP} />
         </svg>
-      </GlassButton>
+      </GlassSoftButton>
     )
   const digits = 'shrink-0 text-[13px] leading-5 font-medium tabular-nums'
   const sound = (
@@ -476,7 +494,7 @@ export function GlassAudioPlayer({
         aria-label={name}
         data-glass-audio=""
         onKeyDown={onKeyDown}
-        className={`relative flex max-w-full items-center gap-3 py-2 ps-2 pe-3 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : 'bg-white dark:bg-[#26272b]'} ${has('text') ? '' : INK} ${className}`}
+        className={`relative flex max-w-full items-center gap-3 py-2 ps-2 pe-3 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} ${className}`}
       >
         {sound}
         {button}
@@ -490,18 +508,20 @@ export function GlassAudioPlayer({
         {speed}
       </div>
     )
+  // (On a ground of yours there is no glass: it would cover it.)
+  const Body = has('bg') ? 'div' : GlassPanel
   return (
-    <div
+    <Body
       role="group"
       aria-label={name}
       data-glass-audio=""
       onKeyDown={onKeyDown}
-      className={`relative flex max-w-full flex-col gap-4 p-4 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : 'border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]'} ${has('text') ? '' : INK} ${className}`}
+      className={`relative flex max-w-full flex-col gap-4 p-4 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} ${className}`}
     >
       {sound}
       {(cover || title || artist) && (
         <div className="flex items-center gap-3.5">
-          {cover && <div className="size-16 shrink-0 overflow-hidden rounded-xl *:size-full *:object-cover">{cover}</div>}
+          {cover && <div className="size-16 shrink-0 overflow-hidden rounded-[12px] *:size-full *:object-cover">{cover}</div>}
           <div className="min-w-0 flex-1">
             {title && <p className="truncate text-[17px] leading-6 font-semibold">{title}</p>}
             {artist && <p className={`truncate text-sm leading-5 ${QUIET_ON_GLASS}`}>{artist}</p>}
@@ -526,7 +546,7 @@ export function GlassAudioPlayer({
         {button}
         {beside('next', onNext)}
       </div>
-    </div>
+    </Body>
   )
 }
 
