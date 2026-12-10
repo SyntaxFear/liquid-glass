@@ -5,6 +5,7 @@ import { nitro } from 'nitro/vite'
 import { defineConfig, type Plugin } from 'vite'
 
 import { generateAiFiles } from './scripts/ai-files'
+import { docsData, withoutLabs } from './scripts/docs-data'
 import { PAGES } from './src/docs/content'
 import { LOCALES, SITE_ORIGIN, localizedPath } from './src/site/i18n'
 
@@ -27,6 +28,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     aiFiles(),
+    docsData(),
+    withoutLabs(),
     tailwindcss(),
     nitro({ rollupConfig: { external: [/^@sentry\//] } }),
     // Static site generation: every page in `paths` renders to real HTML under
@@ -34,6 +37,7 @@ export default defineConfig({
     // components must keep `window`/`document` inside effects. `failOnError` fails the
     // build on error responses; scripts/verify-static-build.mjs catches render throws.
     tanstackStart({
+      client: { entry: './site/client.tsx' },
       pages: [
         ...paths.map((path) => ({ path })),
         { path: '/404', sitemap: { exclude: true } },

@@ -2,12 +2,14 @@
 // and the real component files, so they can never drift from the site:
 //   public/llms.txt, public/llms-full.txt, public/docs/*.md, public/tr/docs/*.md,
 //   public/r/registry.json, public/r/<item>.json      (gitignored, rebuilt on every build)
-//   skills/liquid-glass/references/components.md, layout.md   (committed; the skill ships them)
-// Runs from vite.config.ts at build and dev start. Fails loudly on a broken reference.
+//   skills/liquid-glass/references/components.md, components/*.md, layout.md   (committed; the skill ships them)
+// Runs from vite.config.ts at build and dev start. Fails loudly on a broken reference, and when
+// README.md's tables of the components do not follow src/docs/kinds.ts.
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
 
 import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content'
+import { KINDS } from '../src/docs/kinds'
 import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, type Locale } from '../src/site/i18n'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -114,10 +116,17 @@ function blockToMd(b: Block, locale: Locale, page: DocPage): string {
       return locale === 'tr' ? `Canlı dene: ${at}` : `Try it live: ${at}`
     }
     case 'index':
-      return CATALOG.map(
-        (p, i) =>
-          `${String(i + 1).padStart(2, '0')}. **${p.verb?.[locale]}** — [${nameOf(p, locale)}](${SITE_ORIGIN}${localizedPath(`/docs/${p.slug}`, locale)}): ${(p.signature ?? p.description)[locale]}`,
-      ).join('\n')
+      return KINDS.map((k) =>
+        [
+          `## ${k.title[locale]}`,
+          '',
+          ...k.pages.map((slug) => pageBySlug(slug)!).map((p) => `- **${p.verb?.[locale]}** — [${nameOf(p, locale)}](${SITE_ORIGIN}${localizedPath(`/docs/${p.slug}`, locale)}): ${(p.signature ?? p.description)[locale]}`),
+        ].join('\n'),
+      ).join('\n\n')
+    case 'all': {
+      const all = pageBySlug('components')!
+      return `[${all.title[locale]}](${SITE_ORIGIN}${localizedPath(`/docs/${all.slug}`, locale)})`
+    }
     case 'props': {
       const head = locale === 'tr' ? '| Prop | Tür | Varsayılan | Açıklama |' : '| Prop | Type | Default | Description |'
       const rows = b.rows.map((r) => `| \`${r.name}\` | \`${r.type.replace(/\|/g, '\\|')}\` | ${r.default ? `\`${r.default}\`` : '—'} | ${r.description[locale]} |`)
@@ -190,9 +199,25 @@ function changelogToMarkdown(locale: Locale): string {
   return lines.join('\n')
 }
 
+/** README.md has the components in ten tables: the same kinds, the same components in them and the same order as everywhere else. */
+function checkReadme() {
+  const tables = read('README.md')
+    .split(/^### /m)
+    .slice(1)
+    .map((part) => ({ title: part.split('\n', 1)[0].trim(), names: [...part.matchAll(/^\| [^|]+ \| `(\w+)` \|/gm)].map((m) => m[1]) }))
+    .filter((t) => t.names.length)
+  const kinds = KINDS.map((k) => ({ title: k.title.en, names: k.pages.map((slug) => pageBySlug(slug)!.name!) }))
+  const line = (t: { title: string; names: string[] } | undefined) => (t ? `${t.title}: ${t.names.join(', ')}` : 'nothing')
+  for (let i = 0; i < Math.max(tables.length, kinds.length); i++)
+    if (line(tables[i]) !== line(kinds[i])) throw new Error(`[ai-files] README.md's tables do not follow src/docs/kinds.ts.\n  README.md has  ${line(tables[i])}\n  kinds.ts has   ${line(kinds[i])}`)
+}
+
+const GENERATED = '<!-- Generated from src/docs/content.ts by scripts/ai-files.ts. Do not edit by hand. -->'
+
 export function generateAiFiles() {
+  checkReadme()
   // Start clean so a removed page or registry item never lingers in the output.
-  for (const dir of ['public/r', 'public/docs', 'public/tr/docs']) rmSync(join(ROOT, dir), { recursive: true, force: true })
+  for (const dir of ['public/r', 'public/docs', 'public/tr/docs', 'skills/liquid-glass/references/components']) rmSync(join(ROOT, dir), { recursive: true, force: true })
   for (const locale of ['en', 'tr'] as const) {
     for (const p of PAGES) write(`public${localizedPath(`/docs/${p.slug}`, locale)}.md`, pageToMarkdown(p, locale))
   }
@@ -216,15 +241,20 @@ export function generateAiFiles() {
     ) + '\n',
   )
 
-  // The skill's reference: every page of the components, in English.
+  // The skill's reference, in English: a file per component, so an agent reads the one it needs, and an index of them.
+  for (const p of CATALOG) write(`skills/liquid-glass/references/components/${p.slug}.md`, `${GENERATED}\n\n${pageToMarkdown(p, 'en')}`)
   write(
     'skills/liquid-glass/references/components.md',
     [
-      '<!-- Generated from src/docs/content.ts by scripts/ai-files.ts. Do not edit by hand. -->',
+      GENERATED,
       '',
-      ...PAGES.filter((p) => p.group !== 'start').map((p) => pageToMarkdown(p, 'en')),
+      '# The components',
+      '',
+      'One line each, and the file with its page: how it is called, every prop, accessibility. Read only the files of the components you use.',
+      ...KINDS.flatMap((k) => ['', `## ${k.title.en}`, '', ...k.pages.map((slug) => pageBySlug(slug)!).map((p) => `- [${nameOf(p, 'en')}](components/${p.slug}.md) (${p.verb!.en.toLowerCase()}): ${(p.signature ?? p.description).en}`)]),
+      '',
     ].join('\n'),
   )
   // And the page on building a whole screen, which the skill points to by name.
-  write('skills/liquid-glass/references/layout.md', ['<!-- Generated from src/docs/content.ts by scripts/ai-files.ts. Do not edit by hand. -->', '', pageToMarkdown(pageBySlug('layout')!, 'en')].join('\n'))
+  write('skills/liquid-glass/references/layout.md', `${GENERATED}\n\n${pageToMarkdown(pageBySlug('layout')!, 'en')}`)
 }
