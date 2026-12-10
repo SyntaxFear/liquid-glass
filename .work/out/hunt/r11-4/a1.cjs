@@ -1,0 +1,7 @@
+// A1: a time is typed (or stepped), then the page changes its language, as a language switch does (<html lang>).
+module.exports = async (x) => { const { T } = require('./gen.cjs').kit(x)
+  const now = (p) => p.evaluate(() => [...document.querySelectorAll('[role=spinbutton]')].map((e) => e.getAttribute('aria-label') + '=' + (e.value ?? e.textContent)).join(' ') + ' form ' + JSON.stringify([...new FormData(document.querySelector('form'))]))
+  const W = (c, p) => `(on) => ({ c: '${c}', p: ${p}, make: (K, h, p) => h('form', { className: 'w-96' }, h(K['${c}'], p)) })`
+  for (const [c, p0, i] of [['GlassTimePicker', `{ name: 'v', 'aria-label': 'Pick-up' }`, 0], ['GlassDatePicker', `{ name: 'v', 'aria-label': 'Pick-up', withTime: true, defaultValue: '2026-10-16T09:00' }`, 3], ['GlassDateReel', `{ name: 'v', 'aria-label': 'Pick-up', defaultValue: '2026-10-16T09:00' }`, 3]])
+    await T(c, W(c, p0), async (p, s) => { await p.locator('[role=spinbutton]').nth(i).focus(); await p.keyboard.type('0230p', { delay: 40 }); await p.locator('#after').click(); s('typed 2:30 PM ', await now(p)); await p.evaluate(() => (document.documentElement.lang = 'tr')); await p.waitForTimeout(800); s('page in Turkish', await now(p)); await p.screenshot({ path: `${__dirname}/a1-${c}${process.env.PATCH ? '-fixed' : ''}.png`, clip: { x: 200, y: 60, width: 500, height: 330 } }); await p.locator('[role=spinbutton]').nth(i + 1).focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(300); s('one minute more', await now(p)) })
+}

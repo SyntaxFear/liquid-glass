@@ -1,0 +1,980 @@
+
+### pagination
+same GlassPagination.pages | number | ok(glass-pagination-basic) effect 111 
+same GlassPagination.total | number | ok(glass-pagination-list) effect 111 
+same GlassPagination.pageSize | number | ok(glass-pagination-list) effect 111 
+same GlassPagination.page | number | ok(glass-pagination-basic) effect 10 
+NOEFFECT GlassPagination.defaultPage | number |  
+skip GlassPagination.onPageChange | (page, details) => void
+same GlassPagination.getHref | (page: number) => string | ok(glass-pagination-basic) effect 1 
+same GlassPagination.siblings | number | ok(glass-pagination-basic) effect 110 
+same GlassPagination.size | 'sm' | 'md' | 'lg' | ok(glass-pagination-basic) effect 110 
+same GlassPagination.disabled | boolean | ok(glass-pagination-basic) effect 10 
+same GlassPagination.surface | 'hybrid' | 'liquid' | 'frosted' | ok(glass-pagination-basic) effect 010 
+same GlassPagination.summary | (page, pages) => string | ok(glass-pagination-basic) effect 1 
+same GlassPagination.pageLabel | (page: number) => string | ok(glass-pagination-basic) effect 1 
+same GlassPagination.previousLabel | string | ok(glass-pagination-basic) effect 10 
+same GlassPagination.nextLabel | string | ok(glass-pagination-basic) effect 10 
+same GlassPagination.className | string | ok(glass-pagination-basic) effect 10 
+skip GlassPagination.… | UI SDK Pagination
+time 43s
+
+### textarea
+same GlassTextarea.rows | number | ok(glass-textarea-basic) effect 111 
+NOEFFECT GlassTextarea.maxRows | number |  
+DIFF GlassTextarea.size | 'sm' | 'md' | 'lg' | ok(glass-textarea-basic) effect 101
+   LATER "sm": +20 -20
+      now   4 form class=flex w-80 max-w-full flex-col gap-3 {290,168,320,160 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 4 form class=flex w-80 max-w-full flex-col gap-3 {290,172,320,152 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassTextarea.shake | boolean |  
+skip GlassTextarea.value | UI SDK Textarea
+skip GlassTextarea.defaultValue | UI SDK Textarea
+skip GlassTextarea.onValueChange | UI SDK Textarea
+skip GlassTextarea.controller | InputController
+NOEFFECT GlassTextarea.submitShortcut | 'enter' | 'mod+enter' |  
+skip GlassTextarea.onSubmit | (value: string, details) => void
+same GlassTextarea.material | 'clear' | 'tinted' | ok(glass-textarea-basic) effect 01 
+NOEFFECT GlassTextarea.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassTextarea.tint | number |  
+NOEFFECT GlassTextarea.blur | number |  
+skip GlassTextarea.optics | GlassOptics
+same GlassTextarea.className | string | ok(glass-textarea-basic) effect 11 
+same GlassTextarea.inputClassName | string | ok(glass-textarea-basic) effect 10 
+skip GlassTextarea.… | textarea props
+time 28s
+
+### action-bar
+same GlassActionBar.count | number | ok(glass-action-bar-basic open) effect 111 
+   ERR React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. defaultOpen defaultopen
+skip GlassActionBar.children | ReactNode
+skip GlassActionBar.onClear | () => void
+same GlassActionBar.open | boolean | ok(glass-action-bar-basic open) effect 01 
+same GlassActionBar.selectedLabel | (count: number) => string | ok(glass-action-bar-basic open) effect 1 
+same GlassActionBar.clearLabel | string | ok(glass-action-bar-basic open) effect 10 
+NOEFFECT GlassActionBar.moreLabel | string |  
+DIFF GlassActionBar.size | 'sm' | 'md' | 'lg' | ok(glass-action-bar-basic open) effect 110
+   LATER "sm": +3 -2
+      now   11 span data-glass-in= {472,384,14,14 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 svg aria-hidden=true class= shrink-0  size-3.5! opacity-60  fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {472,384,14,14 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "md": +3 -2
+      now   11 span data-glass-in= {472,379,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 svg aria-hidden=true class= shrink-0  size-4! opacity-60  fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {472,379,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "lg": +3 -2
+      now   11 span data-glass-in= {472,375,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 svg aria-hidden=true class= shrink-0  size-4! opacity-60  fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {472,375,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +3 -2
+      now   11 span data-glass-in= {472,375,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 svg aria-hidden=true class= shrink-0  size-4! opacity-60  fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {472,375,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassActionBar.disabled | boolean | ok(glass-action-bar-basic open) effect 10 
+NOEFFECT GlassActionBar.tone | 'blue' | 'neutral' | 'green' | 'orange' | 'red' |  
+same GlassActionBar.tempo | 'default' | 'quick' | ok(glass-action-bar-basic open) effect 11 
+NOEFFECT GlassActionBar.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassActionBar.className | string | ok(glass-action-bar-basic open) effect 10 
+time 77s
+
+### native-select
+same GlassNativeSelect.options | { value, label?, disabled?, group? }[] | ok(glass-native-select-basic) effect 1111111 
+skip GlassNativeSelect.children | ReactNode
+same GlassNativeSelect.value | string | null | ok(glass-native-select-basic) effect 110 
+same GlassNativeSelect.defaultValue | string | null | ok(glass-native-select-basic) effect 110 
+skip GlassNativeSelect.onValueChange | (value: string | null) => void
+same GlassNativeSelect.placeholder | string | ok(glass-native-select-basic) effect 11 
+same GlassNativeSelect.size | 'sm' | 'md' | 'lg' | ok(glass-native-select-basic) effect 110 
+same GlassNativeSelect.variant | 'glass' | 'soft' | ok(glass-native-select-basic) effect 01 
+NOEFFECT GlassNativeSelect.shake | boolean |  
+NOEFFECT GlassNativeSelect.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassNativeSelect.className | string | ok(glass-native-select-basic) effect 11 
+skip GlassNativeSelect.… | select props
+time 28s
+
+### rating
+DIFF GlassRating.value | number | null | ok(glass-rating-basic) effect 111
+   LATER 2: +2 -2
+      now   7 input aria-hidden=true data-slot=rating-input tabindex=-1 type=radio value=2 {393,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=2 chk
+      fresh 7 input aria-hidden=true checked= data-slot=rating-input tabindex=-1 type=radio value=2 {393,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=2 chk
+   LATER 3: +2 -2
+      now   7 input aria-hidden=true data-slot=rating-input tabindex=-1 type=radio value=3 {433,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=3 chk
+      fresh 7 input aria-hidden=true checked= data-slot=rating-input tabindex=-1 type=radio value=3 {433,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=3 chk
+   LATER null: +1 -1
+      now   7 input aria-hidden=true checked= data-slot=rating-input tabindex=-1 type=radio value=4 {473,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=4
+      fresh 7 input aria-hidden=true data-slot=rating-input tabindex=-1 type=radio value=4 {473,188,1,1 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=4 
+same GlassRating.defaultValue | number | null | ok(glass-rating-form) effect 111 
+skip GlassRating.onValueChange | (value: number | null) => void
+same GlassRating.max | number | ok(glass-rating-basic) effect 111 
+same GlassRating.allowHalf | boolean | ok(glass-rating-basic) effect 10 
+NOEFFECT GlassRating.clearable | boolean |  
+same GlassRating.readOnly | boolean | ok(glass-rating-basic) effect 10 
+same GlassRating.count | number | ok(glass-rating-basic) effect 111 
+same GlassRating.size | 'sm' | 'md' | 'lg' | ok(glass-rating-basic) effect 110 
+same GlassRating.icon | ReactNode | ok(glass-rating-basic) effect 10 
+same GlassRating.tone | 'yellow' | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-rating-basic) effect 011111 
+same GlassRating.disabled | boolean | ok(glass-rating-basic) effect 10 
+same GlassRating.required | boolean | ok(glass-rating-basic) effect 10 
+same GlassRating.name | string | ok(glass-rating-basic) effect 10 
+same GlassRating.form | string | ok(glass-rating-basic) effect 10 
+same GlassRating.valueLabel | (value, max) => string | ok(glass-rating-basic) effect 1 
+same GlassRating.countLabel | (count) => string | ok(glass-rating-shown) effect 1 
+same GlassRating.className | string | ok(glass-rating-basic) effect 10 
+skip GlassRating.… | div props
+time 45s
+
+### slide-to-confirm
+skip GlassSlideToConfirm.children | string
+skip GlassSlideToConfirm.onConfirm | () => unknown
+skip GlassSlideToConfirm.onConfirmError | (error) => void
+DIFF GlassSlideToConfirm.pendingLabel | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "Zebra": +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997805 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999462 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997797 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997815 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.successLabel | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "Zebra": +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999465 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997818 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997855 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991231 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997837 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.errorLabel | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "Zebra": +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999471 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991144 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999478 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999461 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.threshold | number | ok(glass-slide-to-confirm-mirror) effect 111
+   LATER 0.45: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.99782 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.99114 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1.8: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999447 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997811 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.99944 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986078 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   6  "17:09"
+      fresh 6  "17:08" 
+DIFF GlassSlideToConfirm.resetAfter | number | ok(glass-slide-to-confirm-mirror) effect 011
+   LATER 0: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995045 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999457 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991116 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999461 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.979686 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995053 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.972124 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999457 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.hint | boolean | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER true: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.979833 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997827 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991221 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999458 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.929965 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991129 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.shimmer | boolean | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER true: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997845 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999464 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991167 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999475 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997845 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.icon | ReactNode | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER {"$":"svg"}: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995037 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991137 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +2 -2
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986003 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995052 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.97967 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991161 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.size | 'sm' | 'md' | 'lg' | 'xl' | ok(glass-slide-to-confirm-mirror) effect 1111
+   LATER "sm": +2 -2
+      now   6  "17:10"
+      fresh 6  "17:09"
+   LATER "md": +2 -2
+      now   6  "17:10"
+      fresh 6  "17:09"
+   LATER "lg": +2 -2
+      now   6  "17:10"
+      fresh 6  "17:09"
+   LATER "xl": +2 -2
+      now   6  "17:10"
+      fresh 6  "17:09"
+   LATER back: +2 -2
+      now   6  "17:10"
+      fresh 6  "17:09" 
+DIFF GlassSlideToConfirm.fillClassName | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +4 -4
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986044 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997811 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986032 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999458 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.972149 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999458 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.fill | boolean | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER true: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986023 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991161 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.986023 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995051 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.979681 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997821 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.mirror | boolean | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER true: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995047 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.997814 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995047 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999466 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.995027 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999457 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.disabled | boolean | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER true: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.991108 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.972273 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.9978 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.999463 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 0.9978 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-glass-spin= fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2.5 stroke=currentColor viewBox=0 0 24 24 {530,224,32,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSlideToConfirm.className | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +2 -2
+      now   6  "17:11"
+      fresh 6  "17:10"
+   LATER {"$":"undef"}: +2 -2
+      now   6  "17:11"
+      fresh 6  "17:10"
+   LATER back: +2 -2
+      now   6  "17:11"
+      fresh 6  "17:10" 
+time 176s
+
+### dropdown-menu
+NOEFFECT GlassDropdownMenu.tempo | 'default' | 'quick' |  
+NOEFFECT GlassDropdownMenu.surface | 'hybrid' | 'liquid' | 'frosted' |  
+DIFF GlassDropdownMenu.open | boolean | ok(glass-dropdown-menu-basic open) effect 01
+   LATER back: +1 -38
+      now   4 button aria-expanded=false aria-haspopup=menu class= inline-flex shrink-0 cursor-pointer items-center justify-ce… data-closed= data-glass-host= data-slot=menu-trigger id=ui-sdk-#0-trigger type=button {385,224,131,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh 4 button aria-controls=ui-sdk-#0-content aria-expanded=true aria-haspopup=menu class= inline-flex shrink-0 cursor-pointer items-center justify-ce… data-glass-host= data-open= data-slot=menu-trigger id=ui-sdk-#0-trigger type=button {385,224,131,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v= 
+same GlassDropdownMenu.defaultOpen | boolean | ok(glass-dropdown-menu-basic open) effect 01 
+skip GlassDropdownMenu.onOpenChange | (open: boolean) => void
+same GlassDropdownMenu.over | 'center' | 'edge' | ok(glass-dropdown-menu-basic open) effect 01 
+NOEFFECT GlassDropdownMenu.from | 'top' | 'bottom' |  
+same GlassDropdownMenuTrigger.asChild | boolean | ok(glass-dropdown-menu-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassDropdownMenuContent.side | 'top' | 'bottom' | ok(glass-dropdown-menu-stretch open) effect 10 
+same GlassDropdownMenuContent.align | 'start' | 'center' | 'end' | ok(glass-dropdown-menu-basic open) effect 101 
+same GlassDropdownMenuContent.sideOffset | number | ok(glass-dropdown-menu-basic open) effect 111 
+skip GlassDropdownMenuItem.onSelect | (event) => unknown
+same GlassDropdownMenuItem.destructive | boolean | ok(glass-dropdown-menu-basic open) effect 11 
+same GlassDropdownMenuItem.disabled | boolean | ok(glass-dropdown-menu-basic open) effect 10 
+skip GlassDropdownMenu.GlassDropdownMenuSeparator | className
+time 76s
+
+### empty-state
+same GlassEmptyState.kind | 'empty' | 'search' | 'error' | 'offline' | 'done' | ok(glass-empty-state-basic) effect 01111 
+same GlassEmptyState.size | 'sm' | 'md' | 'lg' | ok(glass-empty-state-basic) effect 101 
+same GlassEmptyState.title | ReactNode | ok(glass-empty-state-basic) effect 111 
+skip GlassEmptyState.children | ReactNode
+same GlassEmptyState.actions | ReactNode | ok(glass-empty-state-basic) effect 111 
+same GlassEmptyState.icon | ReactNode | ok(glass-empty-state-basic) effect 10 
+same GlassEmptyState.art | ReactNode | ok(glass-empty-state-basic) effect 10 
+same GlassEmptyState.className | string | ok(glass-empty-state-basic) effect 10 
+same GlassEmptyStateAction.variant | 'solid' | 'quiet' | ok(glass-empty-state-basic) effect 11 
+same GlassEmptyStateAction.asChild | boolean | ok(glass-empty-state-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+time 25s
+
+### table
+same GlassTable.density | 'compact' | 'default' | 'relaxed' | ok(glass-table-basic) effect 101 
+DIFF GlassTable.variant | 'panel' | 'bare' | ok(glass-table-basic) effect 01
+   LATER "bare": +5 -5
+      now   6 div class=relative isolate min-h-0 overflow-auto overscroll-x-contain … {114,56,672,352 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-label=Bookings class=relative isolate min-h-0 overflow-auto overscroll-x-contain … role=region tabindex=0 {114,56,672,352 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +5 -5
+      now   6 div class=relative isolate min-h-0 overflow-auto overscroll-x-contain … {115,57,670,350 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-label=Bookings class=relative isolate min-h-0 overflow-auto overscroll-x-contain … role=region tabindex=0 {115,57,670,350 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTable.stickyHeader | boolean | ok(glass-table-basic) effect 01 
+DIFF GlassTable.stickyColumn | boolean | ok(glass-table-basic) effect 10
+   LATER false: +11 -11
+      now   11 td class=border-b px-3 first:ps-4 last:pe-4 border-current/15 [:last-… data-glass-skip= {115,101,183,44 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 td class=border-b px-3 first:ps-4 last:pe-4 border-current/15 [:last-… {115,101,183,44 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +11 -11
+      now   11 td class=border-b px-3 first:ps-4 last:pe-4 border-current/15 [:last-… data-glass-skip= {115,101,183,44 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 11 td class=border-b px-3 first:ps-4 last:pe-4 border-current/15 [:last-… {115,101,183,44 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTable.stack | boolean | ok(glass-table-basic) effect 10 
+DIFF GlassTable.className | string | ok(glass-table-basic) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +2 -2
+      now   5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {1107,57,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {450,56,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +4 -4
+      now   5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {725,57,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {68,56,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {115,571,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {114,56,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTableRow.selected | boolean | ok(glass-table-basic) effect 11 
+same GlassTableHead.numeric | boolean | ok(glass-table-basic) effect 11 
+same GlassTableHead.scope | 'col' | 'row' | ok(glass-table-basic) effect 01 
+same GlassTableCell.numeric | boolean | ok(glass-table-basic) effect 11 
+same GlassTableCell.label | string | ok(glass-table-basic) effect 10 
+skip GlassTable.GlassTableCaption, Header, Body, Footer | native props
+skip GlassTable.… | table props
+time 30s
+
+### chart
+nodemo GlassChart.data
+nodemo GlassChart.series
+skip GlassChart.x | keyof Row | (row) => string | number | Date
+nodemo GlassChart.stacked
+nodemo GlassChart.horizontal
+nodemo GlassChart.curve
+nodemo GlassChart.format
+nodemo GlassChart.xFormat
+nodemo GlassChart.locale
+nodemo GlassChart.min, max
+nodemo GlassChart.height
+nodemo GlassChart.legend
+nodemo GlassChart.totalLabel
+nodemo GlassChart.xLabel
+nodemo GlassChart.empty
+nodemo GlassChart.active
+nodemo GlassChart.mark
+skip GlassChart.children | (plot) => ReactNode
+DIFF GlassDonutChart.data | { label, value, tone?, color? }[] | ok(glass-chart-parts) effect 1111111
+   LATER {"$":"dropfirst"}: +9 -9
+      now   6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +11 -11
+      now   6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +11 -11
+      now   6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 6 svg aria-hidden=true class=absolute inset-0 overflow-visible transition-opacity duratio… height=200 width=200 {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) } 
+same GlassSparkline.data | (number | null)[] | ok(glass-chart-parts) effect 1111011 
+NOEFFECT GlassSparkline.tone, color | string |  
+   ERR Invalid attribute name: `%s` tone, color
+NOEFFECT GlassSparkline.area, dot | boolean |  
+   ERR Received `%s` for a non-boolean attribute `%s`.
+
+If you want to write it to the DOM, pass a string instead: %s="%s" or %s={value.toString()}. true area, dot area, dot true area, dot || Invalid attribute name: `%s` area, dot
+NOEFFECT GlassSparkline.min, max | number |  
+   ERR Invalid attribute name: `%s` min, max
+nodemo GlassChart.className
+time 22s
+
+### dialog
+DIFF GlassDialog.open | boolean | ok(glass-dialog-basic open) effect 01
+   LATER back: +2 -18
+      now   4 div aria-hidden=true class=absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -trans… {190,92,520,280 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 4 div aria-hidden=true class=absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -trans… inert= {190,92,520,280 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassDialog.defaultOpen | boolean | ok(glass-dialog-basic open) effect 01 
+skip GlassDialog.onOpenChange | (open: boolean, details) => void
+same GlassDialog.alert | boolean | ok(glass-dialog-basic open) effect 10 
+same GlassDialog.modal | boolean | 'trap-focus' | ok(glass-dialog-basic open) effect 01 
+NOEFFECT GlassDialog.dismissible | boolean |  
+skip GlassDialog.controller | DialogController
+skip GlassDialogTrigger.material | GlassButton props
+skip GlassDialogTrigger.size | GlassButton props
+skip GlassDialogTrigger.icon | GlassButton props
+skip GlassDialogTrigger.iconPosition | GlassButton props
+skip GlassDialogTrigger.tint | GlassButton props
+skip GlassDialogTrigger.pull | GlassButton props
+same GlassDialogTrigger.asChild | boolean | ok(glass-dialog-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassDialogTrigger.shortcut | string | ok(glass-dialog-basic open) effect 10 
+same GlassDialogContent.dim | number | ok(glass-dialog-basic open) effect 111 
+same GlassDialogContent.tint | number | ok(glass-dialog-basic open) effect 111 
+NOEFFECT GlassDialogContent.blur | number |  
+skip GlassDialogContent.optics | GlassOptics
+DIFF GlassDialogContent.inline | boolean | ok(glass-dialog-basic open) effect 10
+   LATER true: +12 -12
+      now   4 div class=absolute z-50 inset-0 m-0 size-auto border-0 bg-black/(--gla… data-glass-skip= data-open= data-slot=dialog-backdrop popover=manual role=presentation {0,0,900,1200 1 rgb(11, 11, 12) oklab(0 0 0 / 0.3) }
+      fresh 4 div class=absolute z-50 inset-0 m-0 size-auto border-0 bg-black/(--gla… data-glass-skip= data-open= data-slot=dialog-backdrop role=presentation {162,56,576,352 1 rgb(11, 11, 12) oklab(0 0 0 / 0.3) }
+   LATER false: +1 -1
+      now   4 div aria-describedby=ui-sdk-#0-description aria-labelledby=ui-sdk-#0-title aria-modal=true class= border border-transparent bg-white/(--glass-card-tint) text… data-glass-host= data-glass-skip= data-open= data-presentation=dialog data-slot=dialog-content id=ui-sdk-#0-content role=dialog tabindex=-1 {226,488,448,225 1 oklch(0.20
+      fresh 4 div aria-describedby=ui-sdk-#0-description aria-labelledby=ui-sdk-#0-title aria-modal=true class= border border-transparent bg-white/(--glass-card-tint) text… data-glass-host= data-glass-skip= data-open= data-presentation=dialog data-slot=dialog-content id=ui-sdk-#0-content popover=manual role=dialog tabindex=-1 {226,488,448,2
+   LATER back: +1 -1
+      now   4 div aria-describedby=ui-sdk-#0-description aria-labelledby=ui-sdk-#0-title aria-modal=true class= border border-transparent bg-white/(--glass-card-tint) text… data-glass-host= data-glass-skip= data-open= data-presentation=dialog data-slot=dialog-content id=ui-sdk-#0-content role=dialog tabindex=-1 {226,488,448,225 1 oklch(0.20
+      fresh 4 div aria-describedby=ui-sdk-#0-description aria-labelledby=ui-sdk-#0-title aria-modal=true class= border border-transparent bg-white/(--glass-card-tint) text… data-glass-host= data-glass-skip= data-open= data-presentation=dialog data-slot=dialog-content id=ui-sdk-#0-content popover=manual role=dialog tabindex=-1 {226,488,448,2 
+NOEFFECT GlassDialogContent.initialFocus | string | Element | () => Element |  
+NOEFFECT GlassDialogContent.finalFocus | string | Element | () => Element |  
+same GlassDialogContent.className | string | ok(glass-dialog-basic open) effect 10 
+skip GlassDialog.GlassDialogIcon | className
+skip GlassDialogTitle./ GlassDialogDescription | className
+same GlassDialogFooter.stack | boolean | ok(glass-dialog-basic open) effect 10 
+same GlassDialogClose.variant | 'quiet' | 'solid' | 'destructive' | ok(glass-dialog-basic open) effect 111 
+skip GlassDialogClose.type | 'submit'
+NOEFFECT GlassDialogClose.value | string |  
+skip GlassDialogClose.action | () => unknown
+time 138s
+
+### separator
+skip GlassSeparator.children | ReactNode
+same GlassSeparator.orientation | 'horizontal' | 'vertical' | ok(glass-separator-basic) effect 11 
+same GlassSeparator.variant | 'plain' | 'glass' | ok(glass-separator-basic) effect 01 
+same GlassSeparator.inset | boolean | ok(glass-separator-basic) effect 10 
+same GlassSeparator.decorative | boolean | ok(glass-separator-basic) effect 10 
+same GlassSeparator.className | string | ok(glass-separator-basic) effect 10 
+time 13s
+
+### resizable-panels
+DIFF GlassResizablePanels.orientation | 'horizontal' | 'vertical' | ok(glass-resizable-panels-basic) effect 01
+   LATER "horizontal": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "vertical": +16 -16
+      now   5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=40 data-orientation=vertical data-slot=resizable-panel id=#0 {114,56,672,128 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=40 data-orientation=vertical data-slot=resizable-panel id=#0 {114,56,672,160 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {771,57,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {114,56,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassResizablePanels.storageKey | string
+DIFF GlassResizablePanels.layout | number[] | ok(glass-resizable-panels-nested) effect 111
+   LATER 1: +2 -2
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +2 -2
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 200: +2 -2
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassResizablePanels.defaultLayout | number[] |  
+skip GlassResizablePanels.onLayoutChange | (layout: number[], details) => void
+skip GlassResizablePanels.onLayoutCommit | (layout: number[], details) => void
+skip GlassResizablePanels.… | UI SDK Resizable
+DIFF GlassResizablePanels.className | string | ok(glass-resizable-panels-basic) effect 10
+   LATER "opacity-50 w-[210px] bg-pink-500": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassResizablePanel.defaultSize | number | '240px' | '16rem' | ok(glass-resizable-panels-basic) effect 11 
+DIFF GlassResizablePanel.minSize | number | '240px' | '16rem' | ok(glass-resizable-panels-nested) effect 11
+   LATER "240px": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,240,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {114,56,240,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +49 -49
+      now   5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=34 data-orientation=horizontal data-slot=resizable-panel id=#0 {114,56,256,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=34 data-orientation=horizontal data-slot=resizable-panel id=#0 {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizablePanel.maxSize | number | '240px' | '16rem' | ok(glass-resizable-panels-basic) effect 11
+   LATER "240px": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {355,56,431,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {355,56,431,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -34
+      now   5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=40 data-orientation=horizontal data-slot=resizable-panel id=#0 {114,56,256,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div class=overflow-clip motion-safe:[[data-glass-gliding]>&]:transitio… data-glass-resizable=40 data-orientation=horizontal data-slot=resizable-panel id=#0 {114,56,268,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizablePanel.collapsible | boolean | ok(glass-resizable-panels-basic) effect 11
+   LATER true: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizablePanel.collapsedSize | number | '56px' | ok(glass-resizable-panels-basic) effect 011
+   LATER 0: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizablePanel.className | string | ok(glass-resizable-panels-basic) effect 10
+   LATER "opacity-50 w-[210px] bg-pink-500": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizableHandle.label | string | ok(glass-resizable-panels-basic) effect 11
+   LATER "Zebra": +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizableHandle.grabber | boolean | ok(glass-resizable-panels-basic) effect 01
+   LATER true: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizableHandle.disabled | boolean | ok(glass-resizable-panels-basic) effect 10
+   LATER true: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {383,56,403,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+time 34s
+
+### file-upload
+skip GlassFileUpload.upload | (file: File, { signal, onProgress }) => Promise<Result>
+skip GlassFileUpload.onUploaded | (result: Result, file: File) => void
+DIFF GlassFileUpload.accept | string | string[] | ok(glass-file-upload-basic) effect 1111111
+   LATER {"$":"dropfirst"}: +21 -47
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/42900785-f0c2-4e6f-8d29-e6e83fdffe4b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b0bb0671-2632-4a31-be74-bc2c16831d06 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"droplast"}: +61 -63
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/42900785-f0c2-4e6f-8d29-e6e83fdffe4b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0d46ec94-fd9b-46cd-889f-0ff15d2143af {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +29 -186
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/42900785-f0c2-4e6f-8d29-e6e83fdffe4b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/eaf3e39c-6bca-4523-8328-2e9ebb327083 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +29 -186
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/42900785-f0c2-4e6f-8d29-e6e83fdffe4b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/70fe85cc-d508-4c17-8ae7-1dba5c2903dc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +2 -0
+      now   0 div aria-atomic=true aria-live=polite data-ui-sdk-announcer= role=status {-1,-1,1,1 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh -
+   LATER {"$":"one"}: +10 -8
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/282e4677-6ea5-4a64-b73d-f92d3b24ec31 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/5abbee7f-0042-4ab5-a25c-de144922fef4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER []: +12 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/282e4677-6ea5-4a64-b73d-f92d3b24ec31 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/42967231-41aa-4ae3-8d28-fb0595aef557 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +24 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/282e4677-6ea5-4a64-b73d-f92d3b24ec31 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/1e054ec1-92aa-441c-b59c-3652e22a45d9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+   ERR PAGE was.map is not a function
+DIFF GlassFileUpload.multiple | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/3124b46f-efe2-46be-8788-3b7a3d29c852 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/dcf3b1c1-c057-4c2c-98a1-a5d2f018bfd7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER false: +45 -94
+      now   9 span data-glass-in= {339,141,221,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span  {339,141,221,19 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +29 -190
+      now   9 span data-glass-in= {336,141,227,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span  {336,141,227,19 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.maxFiles | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b2f343fb-380f-4696-b246-855b137cb909 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/704ce79a-0ad9-4959-8ee3-dcec88a659ed {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b2f343fb-380f-4696-b246-855b137cb909 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/090bcf8f-eb44-47db-8002-84d17c5c23d0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b2f343fb-380f-4696-b246-855b137cb909 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/cef042ff-3f4b-4c2b-8db5-17928e7f5183 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b2f343fb-380f-4696-b246-855b137cb909 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/78afb97e-41a9-455f-aa36-1a24a2e97b89 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.minSize | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b41246f-909d-4990-acbf-02f5b17d80a0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/9a4a8918-daaa-4f4e-9750-a3ba11f0f53f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +39 -89
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b41246f-909d-4990-acbf-02f5b17d80a0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/bdbd7c51-61b2-4466-8b91-c41ba81e7e0d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b41246f-909d-4990-acbf-02f5b17d80a0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/227d7aca-3992-4f0a-a739-36d04e2fd3d3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b41246f-909d-4990-acbf-02f5b17d80a0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f4440224-9ad7-4572-beb5-842f46f7683d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.maxSize | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0c2156d6-ec32-47ff-9c77-604f20c80d0c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/862484ec-44e0-4586-b4c8-2b67a6a40af4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0c2156d6-ec32-47ff-9c77-604f20c80d0c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b8a8e56b-b249-43f7-bb2c-142e50f41572 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0c2156d6-ec32-47ff-9c77-604f20c80d0c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f3392264-1439-42fe-b9ae-409ea9e4ae0e {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0c2156d6-ec32-47ff-9c77-604f20c80d0c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/e5c040c3-121f-41c6-aee9-faea8da58c30 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.validate | (file: File) => string | null | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/14d855f7-d3c4-4c1a-a0e3-f921b188e9de {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/38988beb-7883-46a4-a2f2-ed1620cd23ab {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/14d855f7-d3c4-4c1a-a0e3-f921b188e9de {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d26edf44-2660-44bc-abcd-f0629f58ec9a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+skip GlassFileUpload.value | File[]
+skip GlassFileUpload.defaultValue | File[]
+skip GlassFileUpload.onValueChange | File[]
+DIFF GlassFileUpload.name | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8493e9a7-4821-4fdd-965d-7bd15cf35487 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/232bfa1a-9eb1-433e-8378-943f328f4fde {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +38 -88
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8493e9a7-4821-4fdd-965d-7bd15cf35487 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6e6f73b5-3d00-41f0-9e72-30451c24fd3b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8493e9a7-4821-4fdd-965d-7bd15cf35487 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/4de3fcbe-3cd4-4566-87ce-1788e10f6f32 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.variant | 'well' | 'button' | 'avatar' | ok(glass-file-upload-basic) effect 111
+   LATER "well": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a044302d-c548-4491-b040-7f27baf66c26 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b652fcec-11df-4891-a79c-826cc261447a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "button": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a044302d-c548-4491-b040-7f27baf66c26 {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6c8c0feb-2a6a-43e1-8b85-8faa3567e893 {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "avatar": +4 -4
+      now   7 img alt= class=absolute rounded-[inherit] object-cover transition-opacity d… draggable=false src=blob:http://127.0.0.1:44001/8b0b608f-d792-4f36-a255-cb1d6f50f035 {408,118,86,86 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 img alt= class=absolute rounded-[inherit] object-cover transition-opacity d… draggable=false src=blob:http://127.0.0.1:44001/fd566ef0-c6fe-4da0-8a30-1a231fc3d844 {408,118,86,86 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/53adff06-c7b8-43b7-ab08-945f36f0225d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/964afc23-d69c-477f-baea-5cfa8a6bfcb0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.size | 'sm' | 'md' | 'lg' | ok(glass-file-upload-basic) effect 111
+   LATER "sm": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a9c4ece6-0dfc-4364-a4ad-b96601cca1ff {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/9dd683b2-fc13-4642-8b7d-a8727d93f64d {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "md": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a9c4ece6-0dfc-4364-a4ad-b96601cca1ff {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/09838a43-c711-4245-b8e6-4537b6685181 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "lg": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a9c4ece6-0dfc-4364-a4ad-b96601cca1ff {272,306,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/677b3e61-3e15-476a-8a43-7e8627d183af {272,306,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a9c4ece6-0dfc-4364-a4ad-b96601cca1ff {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/2d4df8f3-f781-440b-af33-65c2a32f4cec {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+skip GlassFileUpload.children | ReactNode
+DIFF GlassFileUpload.hint | ReactNode | ok(glass-file-upload-basic) effect 111
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d01947f2-55a0-47a9-bb37-989b500b5852 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d5efb31a-2c12-4d69-a4a7-815baa111c03 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"node"}: +38 -88
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d01947f2-55a0-47a9-bb37-989b500b5852 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/487043df-8f59-4b65-bdae-8cd0666e581c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d01947f2-55a0-47a9-bb37-989b500b5852 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/922e4b43-c2b7-4229-b89a-08e6442d4ac0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d01947f2-55a0-47a9-bb37-989b500b5852 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/1890643c-d9f0-4b76-84e8-31b0e183c77b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.icon | ReactNode | ok(glass-file-upload-basic) effect 11
+   LATER {"$":"svg"}: +13 -12
+      now   8 span data-glass-in= {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg data-z= height=24 viewBox=0 0 24 24 width=24 {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +26 -187
+      now   8 span data-glass-in= {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-4 shrink-0   fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +26 -187
+      now   8 span data-glass-in= {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-4 shrink-0   fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {440,99,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.src | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +31 -19
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/26b997bc-f2d9-457e-b4af-69c7a196ed19 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7afb3118-2e0d-4fac-97ac-1b0cffa2554c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/26b997bc-f2d9-457e-b4af-69c7a196ed19 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ebdd6a5e-7689-44bb-808a-fcfabb3652a8 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/26b997bc-f2d9-457e-b4af-69c7a196ed19 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d55e44b2-e70b-447b-99e1-df5c29da47c6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.list | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8e510758-65e3-4aea-862d-d0621dae02ca {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d90a55dc-fc6e-4e7e-b789-add192d3d9ed {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/fa9d3ba0-e475-447e-9d34-79d59fc00daa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c271d550-10d8-4a21-9a89-d20931da8c69 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.dropTarget | 'element' | 'document' | ok(glass-file-upload-basic) effect 11
+   LATER "element": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/562c8414-9e40-42ff-a8dd-01887dbefa59 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/958802bf-7f3a-4103-b824-5f0e37a2798c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "document": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/562c8414-9e40-42ff-a8dd-01887dbefa59 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/97835932-d0a6-44aa-96d7-7e5aa750d039 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/562c8414-9e40-42ff-a8dd-01887dbefa59 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/429c4d0a-4a54-47c7-8a37-5bd24a151310 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+skip GlassFileUpload.pasteTarget | 'document' | string | Element
+DIFF GlassFileUpload.shake | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6f0cb5ac-be91-4208-ae25-c66a44a00154 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/1457f9a0-966c-47e0-9259-0517728134cc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER false: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6f0cb5ac-be91-4208-ae25-c66a44a00154 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/93087dc2-482f-4430-b1c4-771e8b0bbeca {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6f0cb5ac-be91-4208-ae25-c66a44a00154 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f70cbed3-9211-44a8-bc63-261c0342ea16 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.surface | 'hybrid' | 'liquid' | 'frosted' | ok(glass-file-upload-basic) effect 111
+   LATER "hybrid": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c8372bb0-17fb-4b97-a215-561cc0b9ccbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/95cfda2d-b928-48c0-a66b-8684f12e73a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "liquid": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c8372bb0-17fb-4b97-a215-561cc0b9ccbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/fb30fe2b-a161-4fd1-9009-1e8e6371a584 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "frosted": +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c8372bb0-17fb-4b97-a215-561cc0b9ccbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/1ee3be1c-2b51-40a8-800a-55b7654bdfe6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c8372bb0-17fb-4b97-a215-561cc0b9ccbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d6168a80-aebc-4e37-b6c9-66d97784229a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.locale | string | ok(glass-file-upload-basic) effect 1111
+   LATER "tr": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0e4efa9e-30c7-45c9-9c05-1b11fb1bfabc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/1c32d8f4-198a-4287-b049-844863b130d1 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ka": +70 -34
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0e4efa9e-30c7-45c9-9c05-1b11fb1bfabc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/2b1198f9-a78a-4419-8dda-0bb6614ef3f7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ar-EG": +22 -64
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0e4efa9e-30c7-45c9-9c05-1b11fb1bfabc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/2e908181-e4ea-4f54-9e81-d540f11170c3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ja": +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0e4efa9e-30c7-45c9-9c05-1b11fb1bfabc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f8dd57f4-a25a-42f9-bc5d-17f0ad3decdd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0e4efa9e-30c7-45c9-9c05-1b11fb1bfabc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/2b871f74-50a1-4d94-9b17-b46d3d7cbfd9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.dropLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/428afcd9-afa6-43ca-b6b2-6058d0624063 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7e9e2efa-2353-4d2c-b3bd-59243fc6ce0f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +39 -89
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/428afcd9-afa6-43ca-b6b2-6058d0624063 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/3642ce5e-4949-42a6-8d40-abb137385cdf {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/428afcd9-afa6-43ca-b6b2-6058d0624063 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f46a3091-15fa-444b-a0c3-063f8aee4e0b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.refuseLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/e83afc2d-346b-4881-ad96-03edad11bcbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/a5093cbf-2459-480f-bf82-b5fecc268551 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/e83afc2d-346b-4881-ad96-03edad11bcbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ba17bed6-c0a8-45d2-ad29-cd68c082e9da {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/e83afc2d-346b-4881-ad96-03edad11bcbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/c0d2ce8b-6121-4bfb-b2be-aa602bfbc5e6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.rejectLabel | (file: File, reason: string) => string | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0d832dda-d4d9-4edb-a6e1-b9dc242d916d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/08be2945-a87f-4a86-85a0-975c749875ab {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +38 -89
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0d832dda-d4d9-4edb-a6e1-b9dc242d916d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/0f09e2d8-6f73-4d38-b1d5-45457db663a9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.rejectedLabel | (count: number) => string | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ae9027ad-382d-4867-b7c0-20223bf707e2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7316c4c4-892e-4849-89c6-ec3f8a693077 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ae9027ad-382d-4867-b7c0-20223bf707e2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/51c72b6d-77c5-45a0-aaa6-51d4d633daf2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.closeLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/da17c4bf-427e-4dc4-95a2-e8880e2e212b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8b61834a-9fc8-44de-acb5-aaa25f615c53 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +38 -88
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/da17c4bf-427e-4dc4-95a2-e8880e2e212b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/3cb99199-d390-40a9-b82a-5d735d04f9c3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/da17c4bf-427e-4dc4-95a2-e8880e2e212b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d67809a1-8397-436b-86b1-af57cceb26ac {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.waitingLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/5821e2f3-610a-4ded-8728-a4c31b455985 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/9814c82f-ae06-4336-826f-bdf78fc1bd08 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +54 -62
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/5821e2f3-610a-4ded-8728-a4c31b455985 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/becb3853-c276-4c38-b4d0-2e4e8ff65c96 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +55 -62
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/5821e2f3-610a-4ded-8728-a4c31b455985 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/72e5e9ce-aebd-4ab7-92fa-a19033c8b8c7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.uploadingLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8e0ff954-dcbe-4889-af4b-bfe5c1601aaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/b8db610e-6078-4e8f-bb69-64ac7d905a3b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8e0ff954-dcbe-4889-af4b-bfe5c1601aaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/91eda2f9-a4c9-4f4a-831c-79a59928e512 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8e0ff954-dcbe-4889-af4b-bfe5c1601aaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/3572eb3d-99de-4a03-9a96-224a31a12590 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.uploadedLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/323b873f-bcaf-4ded-97b8-1f0e2f8ea4ee {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/5faf75b1-06f9-41d2-bea4-0a4d4de66dc3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +39 -89
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/323b873f-bcaf-4ded-97b8-1f0e2f8ea4ee {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/09e30aac-4fbe-49ee-9208-e946b2905cff {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/323b873f-bcaf-4ded-97b8-1f0e2f8ea4ee {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/9ae985b6-b50c-4fd0-8e88-5fde51ad94cb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.errorLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/984f7b7e-a0e5-41f2-9661-a702a0b5e5eb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/271c620f-35d8-436e-b3f1-64de3de09797 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/984f7b7e-a0e5-41f2-9661-a702a0b5e5eb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/f5ca742f-ad64-408c-9d5a-369987197cf4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/984f7b7e-a0e5-41f2-9661-a702a0b5e5eb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/00ac54eb-5815-493a-8561-0ab8dd7aa601 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.retryLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b9bb564-2040-4343-96dc-59e45440272d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7c10611f-0feb-4061-af01-1166adb2fc1a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +39 -89
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b9bb564-2040-4343-96dc-59e45440272d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/e30a5f7f-c99b-4b5a-9416-64e53ef5341b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +23 -185
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7b9bb564-2040-4343-96dc-59e45440272d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/df45a7f1-94d6-4550-9a82-d462de9414a1 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.cancelLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8a75017f-1785-477d-bad1-cd80fa255fd9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/96cd9aea-3a6a-4dee-a1c9-8f9418a6539f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8a75017f-1785-477d-bad1-cd80fa255fd9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/6d9a4c44-9e92-450b-be3b-5f79b3550f57 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/8a75017f-1785-477d-bad1-cd80fa255fd9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/df67ad53-6712-4147-871f-6c881c682ec6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.removeLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +10 -10
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ccab43f2-7962-4888-8b24-cab2cba30544 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/d08bf5f2-fb8b-4ab1-b0f6-1af55325c5e2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +54 -61
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ccab43f2-7962-4888-8b24-cab2cba30544 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/7e4c5821-ac8f-4b11-9266-c4b179644948 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +22 -184
+      now   12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/ccab43f2-7962-4888-8b24-cab2cba30544 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh 12 img alt= class=absolute inset-0 size-full object-cover transition-opacity d… decoding=async draggable=false src=blob:http://127.0.0.1:44001/862cf9fb-70e1-4049-b2cb-e374219c581b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+ERR page.evaluate: Target page, context or browser has been closed
+time 350s
+
+### message
+skip GlassMessage.children | ReactNode
+DIFF GlassMessage.from | 'me' | 'them' | ok(glass-message-basic) effect 11
+   LATER "me": +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {588,414,8,8 0.799712 rgb(255, 255, 255) rgb(255, 255, 255) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {588,414,8,8 0.886573 rgb(255, 255, 255) rgb(255, 255, 255) }
+   LATER "them": +1 -1
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {304,484,8,8 0.52329 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {304,484,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.82915 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.variant | 'bubble' | 'plain' | ok(glass-message-basic) effect 11
+   LATER "bubble": +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.899649 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.899647 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.name | string | ok(glass-message-basic) effect 11
+   LATER {"$":"undef"}: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,416,8,8 0.899664 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,416,8,8 0.899653 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.895528 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.avatar | ReactNode | ok(glass-message-basic) effect 11
+   LATER {"$":"svg"}: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {272,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {272,482,8,8 0.886566 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {240,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {240,482,8,8 0.899647 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.time | ReactNode | ok(glass-message-basic) effect 111
+   LATER "Zebra": +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.899654 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.899644 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"node"}: +2 -2
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {292,482,8,8 0.432681 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {292,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,442,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,442,8,8 0.895529 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.899168 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.status | 'sending' | 'sent' | 'read' | 'failed' | ok(glass-message-basic) effect 1111
+   LATER "sending": +24 -7
+      now   7 span class=inline-block font-medium data-glass-in= {0,0,0,0 0 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {0,0,0,0 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+   LATER "sent": +62 -12
+      now   7 span class=inline-block font-medium data-glass-in= {0,0,0,0 0 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {0,0,0,0 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+   LATER "read": +62 -12
+      now   7 span class=inline-block font-medium data-glass-in= {0,0,0,0 0 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {0,0,0,0 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+   LATER "failed": +8 -8
+      now   7 span class=flex items-center gap-1 font-medium text-red-700 dark:text-r… data-glass-in= role=alert {280,134,66,20 1 oklch(0.505 0.213 27.518) rgba(0, 0, 0, 0) }
+      fresh 7 span class=flex items-center gap-1 font-medium text-red-700 dark:text-r… role=alert {280,134,66,20 1 oklch(0.505 0.213 27.518) rgba(0, 0, 0, 0) }
+   LATER back: +4 -4
+      now   7 span class=inline-block font-medium data-glass-in= {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) } 
+skip GlassMessage.onRetry | () => void
+DIFF GlassMessage.streaming | boolean | ok(glass-message-basic) effect 11
+   LATER true: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,422,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,422,8,8 0.899639 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER false: +1 -1
+      now   7 span class=inline-block font-medium data-glass-in= {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +4 -4
+      now   7 span class=inline-block font-medium data-glass-in= {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 span class=inline-block font-medium {600,324,29,20 1 oklch(0.439 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassMessage.attachments | ReactNode | ok(glass-message-basic) effect 111
+   LATER "Zebra": +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,626,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,626,8,8 0.895554 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.895608 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh 10 span class=size-2 rounded-full bg-current data-glass-typing= {280,482,8,8 0.89405 oklch(0.205 0 none) oklch(0.205 0 none) } 
+ERR page.evaluate: Target page, context or browser has been closed
+time 96s
