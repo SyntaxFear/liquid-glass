@@ -23,7 +23,7 @@ const tap = (sel, extra = {}) => ['tap', { sel, ...extra }]
 
 export const PAGES = [
   { slug: 'landing', path: '/', settle: 4200, steps: [['drag', { sel: ':is([data-glass-value],[role=slider])', page: true }, [0.12, 0.5], [1.05, 0.5], 28, 22]], after: 3500, frameSteps: [['focus', { sel: ':is([data-glass-value] input,[role=slider])', page: true }], ['key', 'End']] },
-  { slug: 'docs', path: '/docs', settle: 3500, steps: [['fling', 600]], after: 2500 },
+  { slug: 'docs', path: '/docs/components', settle: 3500, steps: [['fling', 600]], after: 2500 },
   { slug: 'button', steps: [tap('button')] },
   { slug: 'action-button', steps: [tap('button')], after: 3500 },
   { slug: 'tabs', steps: [tap('[role=radio]', { text: 'Month' }), ['wait', 900], tap('[role=radio]', { text: 'Day' })] },
