@@ -6,13 +6,15 @@ const SHARED = new Set(['glass-parts.tsx', 'glass-soft-button.tsx', 'glass-panel
 const RULES = [
   [/<button\b/, 'a raw <button>: GlassSoftButton, GlassButton, or softButton() classes with a reason'],
   [/hover:bg-current\/(?!10\b|15\b)\d+/, 'a hover grey that is not 10 or 15'],
-  [/(?<!hover:|\[)\bbg-current\/(?!5\b|10\b|15\b)\d+/, 'a fill that is not 5, 10 or 15 of current'],
+  [/(?<!hover:|\[)\bbg-current\/(?!5\b|8\b|10\b|15\b)\d+/, 'a fill that is not 5, 8 (an icon\'s disc), 10 or 15 of current'],
+  [/hover:bg-(black|white|neutral-\d+)\b/, 'a hover grey of its own: current/10 or /15'],
+  [/<GlassPanel\b[^>]*\boverflow-(x-|y-)?(auto|scroll)\b/, 'a panel that scrolls: its glass goes with it. A box in it scrolls'],
   [/\bPANEL\b(?!_)/, 'the white PANEL: GlassPanel'],
   [/\bbg-white(?![\/\w])(?!.*size-)/, 'plain white'],
   [/\bduration-(?!150\b|200\b|0\b|\[250ms\]|\[600ms\])[\w\[]+/, 'a duration that is not 150, 200, 250 or 600'],
   [/cubic-bezier\((?!0?\.2, ?0?\.8, ?0?\.2, ?1\)|0?\.23, ?1, ?0?\.32, ?1\))/, 'a curve that is not the kit\'s'],
   [/\brounded-(sm|md|lg|xl)\b/, 'a corner that is not in the rulebook'],
-  [/\bopacity-(?!0\b|40\b|70\b|100\b)\d+/, 'an opacity that is not 0, 40, 70 or 100'],
+  [/\bopacity-(?!0\b|40\b|50\b|60\b|70\b|100\b)\d+/, 'an opacity that is not 0, 40, 50 (a shortcut), 60 (an icon, a placeholder), 70 or 100'],
   [/active:scale-(?!\[0\.97\])/, 'a press that is not 0.97'],
 ]
 const GLYPHS = [...fs.readFileSync(path.join(K, 'glass-parts.tsx'), 'utf8').matchAll(/^\s+'?[\w-]+'?: '([mM][^']{8,})',$/gm)].map((m) => m[1])
