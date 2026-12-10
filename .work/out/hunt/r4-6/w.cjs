@@ -1,0 +1,1 @@
+module.exports=async({open})=>{const p=await open('c-w',{theme:'dark',nogl:true});console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-k]')].map(k=>k.dataset.k+' '+Math.round(k.firstElementChild?.getBoundingClientRect().width)).join('  ')))}
