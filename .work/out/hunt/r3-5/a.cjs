@@ -1,0 +1,3 @@
+const D=__dirname+'/'
+const T=(process.env.T||'dark').split(','), ph=!!process.env.PH
+module.exports = async ({ open }) => { for (const d of process.env.S.split(',')) for (const t of T) { const p = await open(d,{theme:t,phone:ph,nogl:!process.env.GL,width:900,height:900,dir:process.env.DIR||'ltr'}); await p.waitForTimeout(900); console.log(d,await p.evaluate(()=>[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(e).position!=='fixed').length+' over, sw '+document.documentElement.scrollWidth)); await p.screenshot({path:D+`a-${d.replace('glass-','').replace(':','_')}-${t}${ph?'-ph':''}${process.env.DIR||''}.png`,fullPage:true}); await p.context().close() } }
