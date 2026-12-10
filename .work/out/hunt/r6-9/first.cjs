@@ -1,0 +1,3 @@
+module.exports = async ({ ok, page }) => { const p = await page({ gl: !!process.env.GL }); await p.evaluate(() => mount({ n: 40 })); await p.waitForTimeout(1500)
+ console.log(await p.evaluate(() => [gap(), b().scrollHeight]))
+ const f = p.getByRole('textbox'); await f.click(); await p.keyboard.type('Which way is best?'); await p.evaluate(() => { A.text = LONG }); await p.keyboard.press('Enter'); await p.waitForTimeout(3500); await p.screenshot({ path: __dirname + '/first-1.png' }); await p.waitForTimeout(6000); await p.screenshot({ path: __dirname + '/first-2.png' }); console.log(await p.evaluate(() => [gap(), b().scrollHeight]), p.errors) }
