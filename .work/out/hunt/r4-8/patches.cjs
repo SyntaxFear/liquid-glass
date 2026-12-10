@@ -1,0 +1,25 @@
+const W="/(^|\\s)!?(w-|size-|flex-1)/.test(className) ? '' : "
+const w=(d)=>'${'+W+"'"+d+"'}"
+module.exports=[
+['glass-stat.tsx','className: `w-full ${className}`','className: `'+w('w-full')+' ${className}`'],
+['glass-stepper.tsx','`@container w-full ${className}`','`@container '+w('w-full')+' ${className}`'],
+['glass-kanban.tsx','`@container/kanban w-full ','`@container/kanban '+w('w-full')+' '],
+['glass-accordion.tsx','`flex w-full flex-col ${className}`','`flex '+w('w-full')+' flex-col ${className}`'],
+['glass-accordion.tsx','`@container relative isolate w-full ${className}`','`@container relative isolate '+w('w-full')+' ${className}`'],
+['glass-compare-slider.tsx','relative isolate grid w-full ','relative isolate grid '+w('w-full')+' '],
+['glass-prompt-input.tsx','`w-full ${className}`','`'+w('w-full')+' ${className}`'],
+['glass-trace.tsx','`w-full text-sm leading-5 ${className}`','`'+w('w-full')+' text-sm leading-5 ${className}`'],
+['glass-empty-state.tsx','`flex w-full flex-col items-center justify-center','`flex '+w('w-full')+' flex-col items-center justify-center'],
+['glass-event-calendar.tsx','`@container/events flex w-full ','`@container/events flex '+w('w-full')+' '],
+['glass-slide-to-confirm.tsx','relative isolate block w-full ','relative isolate block '+w('w-full')+' '],
+['glass-search.tsx','`relative h-12 w-80 max-w-full ','`relative h-12 rounded-[24px] '+w('w-80')+' max-w-full '],
+['glass-select.tsx','`flex w-64 flex-col gap-2 ${className}`','`flex '+w('w-64')+' flex-col gap-2 ${className}`'],
+['glass-navigation-menu.tsx','`flex w-max max-w-full items-center rounded-full ','`flex '+w('w-max')+' max-w-full items-center rounded-full '],
+['glass-dialog.tsx',"${WIDTH[parts === ALERT ? 'alert' : 'dialog']}",'${'+W+"WIDTH[parts === ALERT ? 'alert' : 'dialog']}"],
+['glass-sheet.tsx','${PLACE[axis]}','${'+W+"(axis === 'vertical' ? 'w-[min(32rem,calc(100%-1rem))]' : 'w-[min(24rem,calc(100%-3rem))]')} ${PLACE[axis].replace(/w-\\S+/, '')}"],
+['glass-chart.tsx',"const size = /(^|\\s)!?(h|w|size)-/.test(className) ? '' : 'h-8 w-24'","const size = `${/(^|\\s)!?(h|size)-/.test(className) ? '' : 'h-8'} ${/(^|\\s)!?(w|size)-/.test(className) ? '' : 'w-24'}`"],
+['glass-avatar.tsx',"/(^|\\s)!?(size|w|h)-/.test(className) ? '' : s.box","/(^|\\s)!?(size|w|h)-/.test(className) ? 'aspect-square' : s.box"],
+['glass-toolbar.tsx',"pointer-events-auto rounded-full ${vertical","pointer-events-auto ${vertical ? { sm: 'rounded-[16px]', md: 'rounded-[20px]', lg: 'rounded-[24px]' }[size] : 'rounded-full'} ${vertical"],
+['glass-button.tsx',"    return cloneElement(\n      child,\n      { ...rest, 'data-glass-host'","    const { disabled, ...others } = rest\n    const off = child.type !== 'a' ? { disabled } : disabled ? { 'aria-disabled': true, tabIndex: -1, onClick: (event: any) => event.preventDefault() } : {}\n    return cloneElement(\n      child,\n      { ...others, ...off, 'data-glass-host'"],
+['glass-scroll-area.tsx','`isolate flex min-w-0 flex-col ','`isolate flex min-w-0 max-w-full flex-col '],
+]
