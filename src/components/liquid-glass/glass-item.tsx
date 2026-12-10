@@ -23,19 +23,21 @@
 // three dots; on a touch screen those are only for a screen reader and a keyboard. One that `removes` the
 // row takes it along: it goes off to the side and its place folds, then `onSelect` runs.
 //
-// It is read, so it is plain, on a panel or (`variant="bare"`) in a GlassCard of yours. The rows have no
+// The group lies on one pane of glass (GlassPanel) or, `variant="bare"`, in a GlassCard of yours. The rows have no
 // glass of their own, and neither has a menu that is closed: a list may have hundreds. UI SDK has no such
 // part: the row and the swipe are the kit's own, and the menu is a GlassMenu, which needs UI SDK's
 // packages. Under reduced motion a row follows the finger and is then simply where it goes. Without
-// WebGL2 the menu is a plain frosted list.
+// WebGL2 the pane and the menu are plain frosted ones.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
-import { FOCUS_INSIDE, Glyph, INK, PANEL, QUIET, TONE, type GlassTone } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 
 /** A small button for `actions`: a soft pill, or any element of yours with `asChild`. */
 export { GlassAlertAction as GlassItemAction, type GlassAlertActionProps as GlassItemActionProps } from './glass-alert'
@@ -82,7 +84,7 @@ export type GlassItemProps = {
   children?: ReactNode
   /** Rows of 40, 48 or 56 px, and 8 more with a description. Default `md`; in a GlassItemGroup, the group's. */
   size?: GlassItemSize
-  /** It is the one chosen: a wash of blue, and a screen reader says so of a link or a button. */
+  /** It is the one chosen: a soft fill, and a screen reader says so of a link or a button. */
   selected?: boolean
   /** It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. Default false. */
   disabled?: boolean
@@ -97,7 +99,7 @@ export type GlassItemProps = {
 export type GlassItemGroupProps = {
   /** GlassItems. */
   children?: ReactNode
-  /** `panel`: on a plain panel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours, whose corners it takes. Default `panel`. */
+  /** `panel`: on a GlassPanel of its own. `bare`: with nothing under it, for a GlassCard or a panel of yours. Default `panel`. */
   variant?: 'panel' | 'bare'
   /** The size of the rows, where they give none. Default `md`. */
   size?: GlassItemSize
@@ -105,17 +107,18 @@ export type GlassItemGroupProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLUListElement>, 'children' | 'className'>
 
-const SIZE: Record<GlassItemSize, { row: string; body: string; second: string; media: string }> = {
-  sm: { row: 'min-h-10 gap-2.5 px-3 text-[13px] leading-[18px]', body: 'gap-2.5 py-[7px]', second: 'text-xs leading-4', media: '[&>svg]:size-4' },
-  md: { row: 'min-h-12 gap-3 px-4 text-[15px] leading-5', body: 'gap-3 py-[9px]', second: 'text-[13px] leading-[18px]', media: '[&>svg]:size-5' },
-  lg: { row: 'min-h-14 gap-3.5 px-4 text-[17px] leading-6', body: 'gap-3.5 py-2.5', second: 'text-sm leading-5', media: '[&>svg]:size-6' },
+const SIZE: Record<GlassItemSize, { row: string; body: string; line: string; second: string; media: string }> = {
+  sm: { row: 'min-h-10 gap-2.5 px-3 text-[13px] leading-[18px]', body: 'gap-2.5 py-[7px]', line: '-mt-[7px] -me-[calc(100%+--spacing(2.5))]', second: 'text-xs leading-4', media: '[&>svg]:size-4' },
+  md: { row: 'min-h-12 gap-3 px-3.5 text-[15px] leading-5', body: 'gap-3 py-[9px]', line: '-mt-[9px] -me-[calc(100%+--spacing(3))]', second: 'text-[13px] leading-[18px]', media: '[&>svg]:size-5' },
+  lg: { row: 'min-h-14 gap-3.5 px-4 text-[17px] leading-6', body: 'gap-3.5 py-2.5', line: '-mt-2.5 -me-[calc(100%+--spacing(3.5))]', second: 'text-sm leading-5', media: '[&>svg]:size-6' },
 }
 
-/** The hairline over a row, from where its words start: over the row itself, or over one that can be drawn aside. (A shadow: a border would make the first row a px lower than the rest.) */
-const HAIRLINE = {
-  row: '[li:not(:first-child)>&]:shadow-[inset_0_1px_color-mix(in_srgb,currentColor_15%,transparent)]',
-  swipes: '[li:not(:first-child)>div>div>&]:shadow-[inset_0_1px_color-mix(in_srgb,currentColor_15%,transparent)]',
-}
+/**
+ * The hairline over a row, from where its words start: an element that takes no room beside them (`line`),
+ * since a border or a shadow would run round the row's corners. It gives way on either side of a row that
+ * is filled, under the pointer or because it is chosen.
+ */
+const HAIRLINE = `pointer-events-none h-px w-full shrink-0 self-start opacity-0 ${LINE} [[data-glass-item-row]:not(:first-child)_&]:opacity-100 [[data-glass-item-row][data-selected]_&]:opacity-0! [[data-glass-item-row][data-selected]+*_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover+*_&]:opacity-0!`
 /** What is pressed: the title, spread under all of the row. */
 const PRESSED =
   'block w-full rounded-[inherit] text-start outline-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-[background-color] before:duration-150 focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-[#3291FF]'
@@ -134,10 +137,10 @@ const GAP = 6
 const SLOP = 8
 /** Drawn past this share of its width, and well past the buttons, the row runs the first action when it is let go. */
 const FULL = 0.55
-/** Let go, it goes to its place in this time (ms), or off to the side. `EASE`'s curve. */
-const SETTLE = 250
-const LEAVE = 180
-const CURVE = 'cubic-bezier(0.2,0.8,0.2,1)'
+/** Let go, it goes to its place in this time (ms), or off to the side. */
+const SETTLE = SLIDE.duration
+const LEAVE = 150
+const OUT = 'cubic-bezier(0.23,1,0.32,1)'
 
 /**
  * The row under a finger. Vertical ways are the page's (`touch-action: pan-y`); a sideways one draws the
@@ -169,14 +172,13 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
     let leaving: (() => void) | null = null
     let timer = 0
 
-    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
     const way = () => (getComputedStyle(box).direction === 'rtl' ? 1 : -1)
     const most = () => (latest.current?.length ?? 0) * (BUTTON + GAP) + GAP
-    const write = (to: number, time = 0) => {
+    const write = (to: number, time = 0, curve = SLIDE.easing) => {
       x = to
       const ms = still() ? 0 : time
-      el.style.transition = ms ? `translate ${ms}ms ${CURVE}` : 'none'
-      under.style.transition = ms ? `width ${ms}ms ${CURVE}` : 'none'
+      el.style.transition = ms ? `translate ${ms}ms ${curve}` : 'none'
+      under.style.transition = ms ? `width ${ms}ms ${curve}` : 'none'
       el.style.translate = `${way() * to}px`
       under.style.width = `${to}px`
     }
@@ -212,7 +214,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         }, SETTLE)
       }
       if (still()) return fold()
-      write(box.offsetWidth, LEAVE)
+      write(box.offsetWidth, LEAVE, OUT)
       timer = window.setTimeout(fold, LEAVE - 40)
     }
 
@@ -324,7 +326,8 @@ export function GlassItem({
   const group = useContext(Group)
   const id = useId()
   const s = SIZE[ownSize ?? group?.size ?? 'md']
-  const quiet = group?.variant === 'panel' ? QUIET : 'opacity-70'
+  // (A colour and not an opacity: words with one are painted over the press that is spread under the row, and take it. A row that is off dims as a whole.)
+  const quiet = disabled ? '' : 'text-current/70'
   const root = useRef<HTMLElement>(null)
   const inside = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
@@ -353,10 +356,10 @@ export function GlassItem({
   const pressed = {
     id: `${id}-title`,
     'data-glass-item-press': '',
-    'data-glass-pick': disabled ? undefined : '',
+    'data-glass-item': disabled ? undefined : '',
     'aria-describedby': described,
     'aria-current': goes && selected ? ('true' as const) : undefined,
-    className: `${PRESSED} ${disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:before:bg-current/5 active:before:bg-current/10'}`,
+    className: `${PRESSED} ${disabled ? 'cursor-not-allowed' : `cursor-pointer ${selected ? 'hover:before:bg-current/5 active:before:bg-current/5' : 'hover:before:bg-current/10 active:before:bg-current/10'}`}`,
   }
   // (A link that is off keeps its place for a screen reader, and leads nowhere.)
   const off = disabled ? { 'aria-disabled': true, role: 'link', tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : undefined
@@ -376,6 +379,7 @@ export function GlassItem({
     )
   } else if (onClick) {
     main = (
+      // kit-ok: it is the title itself, whose press is spread under the row; a soft button would be a second shape on it
       <button type="button" disabled={disabled} aria-pressed={selected} onClick={onClick} {...pressed}>
         {title}
       </button>
@@ -383,13 +387,15 @@ export function GlassItem({
   }
 
   const dim = disabled ? 'opacity-40' : ''
-  // Your corners, or in a group those of the panel at its two ends; alone, 16 px.
-  const ends = group ? 'first:rounded-t-[inherit] last:rounded-b-[inherit]' : 'rounded-2xl'
+  // Your corners, or those that run inside the panel's; alone and on a card, a menu row's.
+  const ends = group?.variant === 'panel' ? ROW_CORNERS : 'rounded-2xl'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : swipes ? 'rounded-[inherit]' : ends
   const content = (
     <>
-      {media && <span className={`flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
-      <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${s.body} ${group ? HAIRLINE[swipes ? 'swipes' : 'row'] : ''}`}>
+      {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself.) */}
+      {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
+      <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${s.body}`}>
+        {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         <div className={`min-w-0 flex-1 rounded-[inherit] font-medium text-pretty wrap-anywhere ${dim}`}>
           {main}
           {isWord(description) && (
@@ -409,18 +415,19 @@ export function GlassItem({
         {swipes && (
           <GlassMenu>
             <GlassMenuTrigger asChild>
-              <button
-                type="button"
+              <GlassSoftButton
+                variant="bare"
+                iconOnly
                 id={`${id}-more`}
                 data-glass-item-more=""
                 aria-label={moreLabel}
                 aria-labelledby={`${id}-more ${id}-title`}
                 disabled={disabled}
                 // (Where there is no pointer but a finger it is out of sight, for a screen reader, until a keyboard comes to it.)
-                className={`relative z-1 -my-1.5 -me-2 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full opacity-60 transition-[background-color,opacity] duration-150 before:absolute before:-inset-1 hover:bg-current/10 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-25 data-[open]:bg-current/10 data-[open]:opacity-100 not-any-pointer-fine:not-focus-visible:not-data-open:sr-only ${FOCUS_INSIDE}`}
+                className="z-1 -my-1.5 -me-2 data-[open]:opacity-100 not-any-pointer-fine:not-focus-visible:not-data-open:sr-only"
               >
                 <Glyph name="more" />
-              </button>
+              </GlassSoftButton>
             </GlassMenuTrigger>
             <GlassMenuContent align="end" behind={<Point />}>
               {swipeActions.map((action, i) => (
@@ -435,9 +442,9 @@ export function GlassItem({
       </div>
     </>
   )
-  const look = `relative flex items-center ${corners} ${s.row} ${group?.variant === 'panel' ? INK : ''} ${selected && !/(^|\s)!?bg-/.test(className) ? TONE.blue.wash : ''} ${className}`
+  const look = `relative flex items-center ${corners} ${s.row} ${selected && !/(^|\s)!?bg-/.test(className) ? 'bg-current/10' : ''} ${className}`
   const Root = (group ? 'li' : 'div') as 'div'
-  const own = { ref: root as RefObject<HTMLDivElement>, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, ...rest }
+  const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': group ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
   if (!swipes)
     return (
       <Root {...own} className={look}>
@@ -451,17 +458,20 @@ export function GlassItem({
           {swipeActions.map((action, i) => {
             const tone = TONE[action.tone ?? 'neutral']
             return (
+              // kit-ok: it grows out of the row's edge, as wide as the finger leaves it, in the colour of what it does
               <button
                 key={i}
                 type="button"
+                data-glass-pick=""
                 aria-label={action.label}
                 disabled={action.disabled}
                 onClick={() => run.current(i)}
                 // Drawn far enough, the first has all the room and its full colour: let go, it runs.
-                className={`relative grid min-w-0 flex-1 basis-0 cursor-pointer place-items-center overflow-clip rounded-full transition-[flex-grow,opacity] duration-200 active:brightness-95 disabled:opacity-40 motion-reduce:transition-none [&_svg]:relative [&_svg]:size-[18px] [&_svg]:shrink-0 ${tone.wash} ${tone.text} ${FOCUS_INSIDE} ${i ? 'group-data-ready/tray:grow-0 group-data-ready/tray:opacity-0' : ''}`}
+                className={`relative grid min-w-0 flex-1 basis-0 cursor-pointer place-items-center overflow-clip rounded-full transition-[flex-grow,opacity,scale] ${EASE} motion-safe:active:scale-[0.97] disabled:opacity-40 [&_svg]:relative [&_svg]:size-[18px] [&_svg]:shrink-0 ${(action.tone ?? 'neutral') === 'neutral' ? 'bg-current/10' : tone.wash} ${tone.text} ${FOCUS_INSIDE} ${i ? 'group-data-ready/tray:grow-0 group-data-ready/tray:opacity-0' : ''}`}
               >
-                {!i && <span aria-hidden className={`absolute inset-0 opacity-0 transition-opacity duration-150 group-data-ready/tray:opacity-100 ${tone.solid}`} />}
-                <span className={`relative grid transition-[color] duration-150 ${i ? '' : `group-data-ready/tray:text-white ${(action.tone ?? 'neutral') === 'neutral' ? 'dark:group-data-ready/tray:text-neutral-900' : ''}`}`}>{action.icon}</span>
+                {/* kit-ok: TONE.neutral's solid (white on a dark ground), by the tone of the glass and not the page's */}
+                {!i && <span aria-hidden className={`absolute inset-0 opacity-0 transition-opacity duration-150 group-data-ready/tray:opacity-100 ${tone.solid} ${(action.tone ?? 'neutral') === 'neutral' ? '[[data-glass-tone=light]_&]:bg-neutral-900 [[data-glass-tone=dark]_&]:bg-white' : ''}`} />}
+                <span className={`relative grid transition-[color] duration-150 ${i ? '' : `group-data-ready/tray:text-white ${(action.tone ?? 'neutral') === 'neutral' ? 'dark:group-data-ready/tray:text-neutral-900 [[data-glass-tone=light]_&]:group-data-ready/tray:text-white [[data-glass-tone=dark]_&]:group-data-ready/tray:text-neutral-900' : ''}`}`}>{action.icon}</span>
               </button>
             )
           })}
@@ -475,18 +485,26 @@ export function GlassItem({
 }
 
 /** Rows that belong together, a hairline between them from where their words start. Name it with an `aria-label` or by the heading over it. */
-export function GlassItemGroup({ children, variant = 'panel', size = 'md', className = '', ...rest }: GlassItemGroupProps) {
+export function GlassItemGroup({ children, variant = 'panel', size = 'md', className = '', style, ...rest }: GlassItemGroupProps) {
   const shape = useMemo(() => ({ size, variant }), [size, variant])
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const corners = has('rounded')
-  return (
-    <ul
-      role="list"
-      className={`flex min-w-0 flex-col overflow-clip ${has('w') ? '' : 'w-full'} ${variant === 'panel' ? (corners ? PANEL.replace('rounded-[20px] ', '') : PANEL) : corners ? '' : 'rounded-[inherit]'} ${className}`}
-      {...rest}
-    >
+  const width = has('w') ? '' : 'w-full'
+  // (6 px around the rows: their corners run inside the pane's.)
+  const list = (look: string) => (
+    <ul role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
       <Group.Provider value={shape}>{children}</Group.Provider>
     </ul>
+  )
+  if (variant === 'panel')
+    return (
+      <GlassPanel style={style} className={`min-w-0 ${width} ${className}`}>
+        {list('p-1.5')}
+      </GlassPanel>
+    )
+  return (
+    <div style={style} className={`min-w-0 ${width} ${className}`}>
+      {list(has('p') || has('px') ? '' : 'p-1.5')}
+    </div>
   )
 }
 

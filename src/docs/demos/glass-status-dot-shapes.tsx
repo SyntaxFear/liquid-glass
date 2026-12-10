@@ -25,7 +25,7 @@ export default function Demo() {
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-5 dark:border-white/15">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-current/15 pt-5">
         {tones.map((tone) => (
           <GlassStatusDot key={tone} size="sm" shapes tone={tone} label={word[tone]} className="text-neutral-600 dark:text-neutral-400" />
         ))}
