@@ -1,0 +1,4 @@
+const T=process.argv[2]
+module.exports=async({open})=>{for(const nogl of [true,false]){const p=await open('empty',{nogl,theme:'dark',width:900,height:760});await p.waitForTimeout(nogl?300:2500);console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-c]')].map(c=>c.dataset.c+': '+[...c.querySelectorAll('[data-glass-panel]')].map(e=>e.offsetHeight)).join(' | ')));await p.screenshot({path:__dirname+`/empty-${T}-${nogl?'n':'g'}.png`})
+ if(!nogl)continue
+ const a=await p.getByText('Tea').boundingBox(),b=await p.getByText('Drop one here').first().boundingBox();await p.mouse.move(a.x+5,a.y+5);await p.mouse.down();await p.mouse.move(a.x+20,a.y+15);await p.mouse.move(b.x+30,b.y+8,{steps:8});await p.waitForTimeout(300);await p.mouse.up();await p.waitForTimeout(900);console.log('dropped',await p.evaluate(()=>[...document.querySelectorAll('[data-c^=group] ul')].map(u=>u.textContent).join(' / ')))}}
