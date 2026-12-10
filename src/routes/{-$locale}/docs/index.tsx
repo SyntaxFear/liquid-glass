@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageBySlug } from '#/docs/content'
-import { DocArticle, docHead } from '#/site/doc-page'
-
-const page = pageBySlug('introduction')!
+import { docHead } from '#/site/doc-head'
+import { DocArticle } from '#/site/doc-page'
+import { arrive, loadPage } from '#/site/pages'
 
 export const Route = createFileRoute('/{-$locale}/docs/')({
-  head: ({ params }) => docHead(page, params.locale, '/docs'),
-  component: () => <DocArticle page={page} locale={Route.useRouteContext().locale} />,
+  loader: (to) => arrive(to, loadPage('introduction', to.context.locale)),
+  head: ({ params }) => docHead('introduction', params.locale, '/docs'),
+  component: () => <DocArticle slug="introduction" locale={Route.useRouteContext().locale} />,
 })

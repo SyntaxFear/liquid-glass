@@ -1,23 +1,22 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { pageBySlug } from '#/docs/content'
-import { DocArticle, docHead } from '#/site/doc-page'
+import { docHead } from '#/site/doc-head'
+import { DocArticle } from '#/site/doc-page'
+import { arrive, hasPage, loadPage } from '#/site/pages'
 
 export const Route = createFileRoute('/{-$locale}/docs/$slug')({
-  loader: ({ params }) => {
-    const page = pageBySlug(params.slug)
-    if (!page || page.slug === 'introduction') throw notFound()
-    return { slug: page.slug }
+  loader: async (to) => {
+    const { slug } = to.params
+    if (!hasPage(slug) || slug === 'introduction') throw notFound()
+    await arrive(to, loadPage(slug, to.context.locale))
+    return { slug }
   },
-  head: ({ params }) => {
-    const page = pageBySlug(params.slug)
-    return page ? docHead(page, params.locale, `/docs/${page.slug}`) : {}
-  },
+  head: ({ params }) => docHead(params.slug, params.locale, `/docs/${params.slug}`),
   component: DocRoute,
 })
 
 function DocRoute() {
   const { slug } = Route.useLoaderData()
   const { locale } = Route.useRouteContext()
-  return <DocArticle page={pageBySlug(slug)!} locale={locale} />
+  return <DocArticle slug={slug} locale={locale} />
 }
