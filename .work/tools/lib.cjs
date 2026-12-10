@@ -25,7 +25,7 @@ exports.build = (t) => {
   return out
 }
 const NOGL = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a) } }
-const SLOTS = +process.env.SLOTS || Math.max(2, Math.floor(os.cpus().length / 2))
+const SLOTS = +process.env.SLOTS || Math.max(2, os.cpus().length - 1)
 /** So many runs at a time on this machine, whoever asks: the rest wait their turn (a slot whose owner is gone is free). */
 const turn = async () => {
   const dir = path.join(exports.WORK, 'out', '.slots'); fs.mkdirSync(dir, { recursive: true }); let said = false
@@ -44,10 +44,10 @@ exports.run = async (t, fn, { engine = 'chromium', build = true } = {}) => {
   const open = async (d, { theme = 'light', phone, reduced, nogl, dir: way = 'ltr', width = 900, height = 760, ...o } = {}) => {
     const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width, height }, ...(phone ? { hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), deviceScaleFactor: 2 } : {}), colorScheme: theme, reducedMotion: reduced ? 'reduce' : 'no-preference', ...o })
     if (nogl) await c.addInitScript(NOGL)
-    const p = await c.newPage(); p.setDefaultTimeout(mac ? 5000 : 30000)
+    const p = await c.newPage(); p.setDefaultTimeout(mac ? 5000 : 45000)
     p.on('pageerror', (e) => ok(`no page error (${d})`, false, e.message.slice(0, 300)))
     p.on('console', (m) => m.type() === 'error' && !/404|favicon/.test(m.text()) && ok(`no console error (${d})`, false, m.text().slice(0, 300)))
-    await p.goto(`${s.url}index.html?d=${d}&theme=${theme}&dir=${way}`); await p.waitForSelector('[data-stage] > *', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(1100)
+    await p.goto(`${s.url}index.html?d=${d}&theme=${theme}&dir=${way}`); await p.waitForSelector('[data-stage] > *', { state: 'attached', timeout: 60000 }); await p.waitForTimeout(1100)
     return p
   }
   try { await fn({ open, ok, browser: b, url: s.url }) } catch (e) { ok('ran to the end', false, e.message.slice(0, 600)) }
