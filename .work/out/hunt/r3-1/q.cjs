@@ -1,0 +1,4 @@
+module.exports = async ({ open }) => {
+ const p=await open('glass-signature-pad-basic',{theme:'dark',nogl:true});p.setDefaultTimeout(4000)
+ for(const [n,t] of [['short','Hollis Mare'],['usual','Alexandra Papadopoulou-Konstantinidis'],['long','Maria Aleksandra Papadopoulou-Konstantinidis von Hohenberg']]){await p.getByRole('button',{name:/Type instead|Draw instead/}).click();if(await p.locator('[data-stage] input:visible').count()===0)await p.getByRole('button',{name:/Type instead/}).click();const i=p.locator('[data-stage] input:visible').first();await i.fill(t);await p.waitForTimeout(500);console.log(n,await i.evaluate(e=>[e.scrollWidth,e.clientWidth,getComputedStyle(e).fontSize,getComputedStyle(e).fontFamily.slice(0,60)].join(' ')));await p.keyboard.press('Tab');await p.waitForTimeout(200);await p.locator('[data-stage]').screenshot({path:__dirname+'/q-'+n+'.png'})}
+}
