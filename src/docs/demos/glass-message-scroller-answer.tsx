@@ -32,7 +32,8 @@ export default function Demo() {
   }
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-3">
-      <GlassMessageScroller aria-label="Packing" className="h-96 w-full rounded-[24px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      {/* kit-ok: a page, with a button of glass over it: flat, and no panel */}
+      <GlassMessageScroller aria-label="Packing" className="h-96 w-full rounded-[24px] border border-black/8 bg-neutral-100 dark:border-white/8 dark:bg-neutral-900">
         {Array.from({ length: asked }, (_, i) => {
           const { asked: question, answer } = questions[i % 2]
           const last = i === asked - 1
