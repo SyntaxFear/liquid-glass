@@ -1,4 +1,5 @@
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 const guests = [
@@ -19,24 +20,24 @@ const guests = [
 // while the pointer is, and grows under it.
 export default function Demo() {
   return (
-    <div className="w-full max-w-sm rounded-[20px] border border-black/10 bg-white text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassPanel className="w-full max-w-sm text-sm leading-5">
       <h3 id="arrivals" className="px-5 pt-4 pb-2 text-[17px] leading-6 font-semibold">
         Arriving today
       </h3>
-      <GlassScrollArea aria-labelledby="arrivals" className="h-72 rounded-b-[19px]" contentClassName="px-5 pb-3">
+      <GlassScrollArea aria-labelledby="arrivals" className="h-72 rounded-b-[20px]" contentClassName="px-5 pb-3">
         <ul>
           {guests.map(({ name, room, at }) => (
             <li key={name} className="flex h-14 items-center gap-3">
               <GlassAvatar name={name} aria-hidden />
               <span>
                 <span className="block font-medium">{name}</span>
-                <span className="block text-neutral-600 dark:text-neutral-400">{room}</span>
+                <span className="block opacity-70">{room}</span>
               </span>
-              <span className="ms-auto text-neutral-600 tabular-nums dark:text-neutral-400">{at}</span>
+              <span className="ms-auto tabular-nums opacity-70">{at}</span>
             </li>
           ))}
         </ul>
       </GlassScrollArea>
-    </div>
+    </GlassPanel>
   )
 }
