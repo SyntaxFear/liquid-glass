@@ -1,0 +1,2 @@
+module.exports=async({open})=>{const p=await open('sec',{width:800,height:640,deviceScaleFactor:1});const s=async n=>{await p.waitForTimeout(3500);await p.screenshot({path:`sec-${n}.png`})}
+await s('0');await p.locator('#flip').click();await p.locator('#attr').click();await s('1sections');await p.locator('#flip').click();await p.locator('#attr').click();await s('2back');await p.locator('#page').click();await s('3pagedark');await p.locator('#page').click();await s('4pagelight')}
