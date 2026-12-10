@@ -47,7 +47,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { clamp } from './engine'
 import { GlassCard } from './glass-card'
 import { usePageLocale, useToday, weekNumber, weekdaysOf } from './glass-dates'
-import { FOCUS, Glyph, PICKED, QUIET_ON_GLASS, SOFT, TONE, type GlassTone } from './glass-parts'
+import { FOCUS, Glyph, PICKED, QUIET_ON_GLASS, TONE, softButton, type GlassTone } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 
 export { createCalendarController } from '@ui-sdk/react/calendar'
@@ -299,16 +300,17 @@ function Under({ weeks, mode }: { weeks: CalendarGridState['weeks']; mode: Calen
 // ── The days ────────────────────────────────────────────────────────────────
 
 const DAY =
-  'group/day relative flex size-(--day) shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-sm font-medium tabular-nums select-none hover:bg-current/10 focus-visible:z-10 data-[outside]:opacity-55 data-[selected]:opacity-100 data-[selected]:hover:bg-transparent data-[today]:font-semibold data-[today]:text-blue-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40! data-[disabled]:hover:bg-transparent data-[unavailable]:line-through dark:data-[today]:text-blue-400'
+  'group/day relative flex size-(--day) shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-sm font-medium tabular-nums select-none transition-[background-color] duration-150 hover:bg-current/10 focus-visible:z-10 data-[outside]:opacity-60 data-[selected]:opacity-100 data-[selected]:hover:bg-transparent data-[today]:font-semibold data-[today]:text-blue-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40! data-[disabled]:hover:bg-transparent data-[unavailable]:line-through dark:data-[today]:text-blue-400 [[data-glass-tone=light]_&[data-today]]:text-blue-700 [[data-glass-tone=dark]_&[data-today]]:text-blue-400'
 /** White once the disc has come; ink again at once, with the disc still leaving. */
 const ON_DISC = {
   one: 'data-[selected]:text-white! data-[selected]:[transition:color_.1s_.1s] motion-reduce:transition-none!',
   range: 'data-[range-start]:text-white! data-[range-start]:[transition:color_.1s_.1s] data-[range-end]:text-white! data-[range-end]:[transition:color_.1s_.1s] motion-reduce:transition-none!',
 }
 const DOT = 'size-1 rounded-full'
+/** On the disc a dot is as white as the number over it. */
 const DOT_ON_DISC = {
-  one: 'group-data-[selected]/day:bg-white!',
-  range: 'group-data-[range-start]/day:bg-white! group-data-[range-end]/day:bg-white!',
+  one: 'group-data-[selected]/day:bg-current!',
+  range: 'group-data-[range-start]/day:bg-current! group-data-[range-end]/day:bg-current!',
 }
 
 function Days({ grid, table, mode, disabled }: { grid: CalendarGridState; table: ReactNode; mode: CalendarMode; disabled?: boolean }) {
@@ -397,7 +399,8 @@ type Twelve = { of: 'months' | 'years'; first: number; on: number }
 /** The page that holds `n`: a year begins with January, and twelve years where the first page of them did. */
 const pageWith = (twelve: Twelve, n: number): Twelve => ({ ...twelve, first: twelve.first + Math.floor((n - twelve.first) / 12) * 12, on: n })
 
-const STEP = `grid size-8 cursor-pointer place-items-center justify-self-center rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${FOCUS} ${SOFT} relative before:absolute before:-inset-1.5`
+/** The arrows: Toast's close, a bare button of the surface. (As classes, for UI SDK's own.) */
+const STEP = `${softButton('md', 'bare', true)} justify-self-center`
 
 function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTake, onBack }: { twelve: Twelve; name: string; chosen: number; least: number; most: number; locale: string; take: RefObject<boolean>; onMove: (n: number) => void; onTake: (n: number) => void; onBack: () => void }) {
   const box = useRef<HTMLDivElement>(null)
@@ -430,6 +433,7 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
             const n = first + row + column
             const off = n < least || n > most
             return (
+              // kit-ok: a cell of a grid that is picked, as a day is: a day's grey and blue, 40 px
               <button
                 key={n}
                 type="button"
@@ -440,7 +444,7 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
                 tabIndex={n === on ? 0 : -1}
                 data-glass-pick=""
                 onClick={() => off || onTake(n)}
-                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${FOCUS}`}
+                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none transition-[background-color] duration-150 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${FOCUS}`}
               >
                 {text(n, 'short')}
               </button>
@@ -487,9 +491,9 @@ function Month({ grid, table, offset, months, control, value, min, max, locale, 
     const label = way < 0 ? previousLabel : nextLabel
     const off = way < 0 ? twelve.first <= least : twelve.first + 11 >= most
     return (
-      <button type="button" aria-label={label} aria-disabled={off || undefined} onClick={() => off || setTwelve(pageWith(twelve, clamp(twelve.on + way * 12, least, most)))} className={`${STEP} ${way < 0 ? 'col-start-1' : 'col-start-3'}`}>
+      <GlassSoftButton variant="bare" iconOnly aria-label={label} aria-disabled={off || undefined} onClick={() => off || setTwelve(pageWith(twelve, clamp(twelve.on + way * 12, least, most)))} className={`justify-self-center ${way < 0 ? 'col-start-1' : 'col-start-3'}`}>
         <Glyph name={way < 0 ? 'chevron-left' : 'chevron-right'} />
-      </button>
+      </GlassSoftButton>
     )
   }
   return (
@@ -497,26 +501,26 @@ function Month({ grid, table, offset, months, control, value, min, max, locale, 
       <div className={`mb-1 ${header ? 'grid' : 'hidden'} h-10 grid-cols-[2.5rem_1fr_2.5rem] items-center`}>
         {twelve ? step(-1) : (
           offset === 0 && (
-            <CalendarPrevious aria-label={previousLabel} className={`${STEP} col-start-1`}>
+            <CalendarPrevious data-glass-pick="" aria-label={previousLabel} className={`${STEP} col-start-1`}>
               <Glyph name="chevron-left" />
             </CalendarPrevious>
           )
         )}
-        <button
+        <GlassSoftButton
           ref={title}
-          type="button"
+          variant="bare"
           aria-expanded={!!twelve}
           disabled={disabled}
           onClick={further}
-          className={`col-start-2 row-start-1 inline-flex h-8 cursor-pointer items-center gap-1 justify-self-center rounded-full ps-3 pe-2 text-[15px] font-semibold whitespace-nowrap tabular-nums select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+          className="group/title col-start-2 row-start-1 gap-1! justify-self-center ps-3! pe-2! text-[15px]! tabular-nums not-disabled:opacity-100!"
         >
           {name}
-          <Glyph name="chevron-down" className={`size-3.5! opacity-60 transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${twelve ? 'rotate-180' : ''}`} />
-        </button>
+          <Glyph name="chevron-down" className={`size-3.5! opacity-60 transition-[rotate,opacity] duration-[250ms] group-hover/title:opacity-100 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${twelve ? 'rotate-180' : ''}`} />
+        </GlassSoftButton>
         {twelve ? step(1) : (
           // (One under the other on a phone, the first month has both arrows; side by side the last one has its own.)
           (offset === 0 || offset === months - 1) && (
-            <CalendarNext aria-label={nextLabel} className={`${STEP} col-start-3 row-start-1 ${months > 1 ? (offset === 0 ? 'sm:hidden' : 'max-sm:hidden') : ''}`}>
+            <CalendarNext data-glass-pick="" aria-label={nextLabel} className={`${STEP} col-start-3 row-start-1 ${months > 1 ? (offset === 0 ? 'sm:hidden' : 'max-sm:hidden') : ''}`}>
               <Glyph name="chevron-right" />
             </CalendarNext>
           )
