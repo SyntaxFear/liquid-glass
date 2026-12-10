@@ -26,8 +26,8 @@
 // `alternate` lets the events change sides where there is 640 px for it, and `orientation="horizontal"`
 // sets them side by side, in a row that scrolls and fades out where there is more.
 //
-// It is read, so it is plain, in the colours of the text around it: on the page, on a panel, on a
-// GlassCard. It is an ordered list with a <time> in each event. UI SDK's Timeline owns the behaviour (one
+// It is read, so it stands in the colours of the text around it: on the page, on a GlassPanel, on a
+// GlassCard. The discs behind its icons are small plates that look like glass and draw none. It is an ordered list with a <time> in each event. UI SDK's Timeline owns the behaviour (one
 // tab stop for the list, the arrow keys from event to event, ARIA). Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the line is simply there. Without WebGL2 only the button under
 // the list looks another way.
@@ -38,7 +38,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncEx
 
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
-import { LINE, TONE, type GlassTone } from './glass-parts'
+import { LINE, PLATE, TONE, type GlassTone } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
 
 export type GlassTimelineSize = 'sm' | 'md' | 'lg'
@@ -185,6 +185,7 @@ const ASIDE = 32
  * Draws `line` from the marker at the beginning to the one that is `active`, the first time that is in
  * view; from there it goes along when another one is. It is as long as the list and only scaled. A list
  * that changes its size has the line in its place at once. A row scrolls to its active event.
+ * The box the line stands in has a hole for every disc, which is half clear and would show it.
  */
 function useDrawn(root: RefObject<HTMLElement | null>, line: RefObject<HTMLElement | null>, active: string | undefined, { across, reversed }: { across: boolean; reversed: boolean }) {
   const [seen, setSeen] = useState(false)
@@ -216,6 +217,15 @@ function useDrawn(root: RefObject<HTMLElement | null>, line: RefObject<HTMLEleme
       const start = middle(all[0])
       const far = Math.abs(middle(goal) - start)
       const box = el.getBoundingClientRect()
+      // (gradient-ok: a mask, clear where the discs are.)
+      const holes = all
+        .filter((marker) => marker.hasAttribute('data-disc'))
+        .map((marker) => {
+          const disc = marker.firstElementChild!.getBoundingClientRect()
+          return across ? [disc.left - box.left, disc.right - box.left] : [disc.top - box.top, disc.bottom - box.top]
+        })
+        .sort(([a], [b]) => a - b)
+      bar.parentElement!.style.maskImage = holes.length ? `linear-gradient(to ${across ? 'right' : 'bottom'}, ${holes.map(([a, b]) => `#000 ${a}px, #0000 ${a}px, #0000 ${b}px, #000 ${b}px`).join(', ')})` : ''
       const whole = Math.max(1, across ? box.width : box.height)
       const from = drawn.current
       const time = moves && !still ? Math.min(PACE.most, PACE.least + Math.abs(far - from) * PACE.perPx) : 0
@@ -338,12 +348,14 @@ export function GlassTimeline({
   const place = { '--at': `${middle}px`, '--room': `${room}px`, '--down': `${middle - s.line / 2}px` } as Record<string, string>
 
   /** The hairline beside an event, or beside the name of a day: from the marker before it to the one after. */
-  const hairline = (first: boolean, last: boolean) => {
+  const hairline = (first: boolean, last: boolean, disc = false) => {
     const more = last && !!onLoadMore && !across
     // (Before a button for more it goes on, and fades out. gradient-ok: a mask.)
-    const ends = across ? `${first ? 'start-[calc(var(--room)/2)]' : 'start-0'} ${last ? 'w-[calc(var(--room)/2)]' : 'end-0'}` : `${first ? 'top-(--at)' : 'top-0'} ${last && !more ? 'h-(--at)' : 'bottom-0'}`
-    if (first && last && !more) return null
-    return <span aria-hidden className={`absolute -z-1 ${LINE} ${across ? 'top-[calc(var(--at)-1px)] h-0.5' : `start-[calc(var(--room)/2-1px)] w-0.5 ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`} ${ends} ${more ? '[mask-image:linear-gradient(#000_30%,transparent)]' : ''}`} />
+    const ends = across ? (last ? 'w-[calc(var(--room)/2)]' : 'end-0') : last && !more ? 'h-(--at)' : 'bottom-0'
+    if (last && !more && (first || disc)) return null
+    // (It begins under a disc, not behind it.)
+    const starts = across ? (disc ? 'start-(--room)' : first ? 'start-[calc(var(--room)/2)]' : 'start-0') : disc ? 'top-[calc(var(--at)+var(--room)/2)]' : first ? 'top-(--at)' : 'top-0'
+    return <span aria-hidden className={`absolute -z-1 ${LINE} ${across ? 'top-[calc(var(--at)-1px)] h-0.5' : `start-[calc(var(--room)/2-1px)] w-0.5 ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`} ${starts} ${ends} ${more ? '[mask-image:linear-gradient(#000_30%,transparent)]' : ''}`} />
   }
 
   const event = (item: GlassTimelineEvent, i: number) => {
@@ -363,26 +375,27 @@ export function GlassTimeline({
         status={status}
         render={<li />}
         data-glass-timeline-event=""
-        className={`group/event relative outline-none transition-opacity duration-200 ${across ? 'w-44 shrink-0 grow pe-6' : i === items.length - 1 && !onLoadMore ? '' : 'pb-6'} ${ready ? 'starting:opacity-0' : ''}`}
+        className={`group/event relative outline-none transition-opacity duration-150 ${across ? 'w-44 shrink-0 grow pe-6' : i === items.length - 1 && !onLoadMore ? '' : 'pb-6'} ${ready ? 'starting:opacity-0' : ''}`}
       >
-        {hairline(!i, i === items.length - 1)}
+        {hairline(!i, i === items.length - 1, !!item.icon)}
         <div
-          className={`gap-x-3 rounded-lg group-focus-visible/event:outline-2 group-focus-visible/event:outline-offset-4 group-focus-visible/event:outline-[#3291FF] ${across ? 'flex flex-col gap-y-3' : `grid grid-cols-[var(--room)_minmax(0,1fr)] ${sides ? '@min-[640px]/timeline:grid-cols-[minmax(0,1fr)_var(--room)_minmax(0,1fr)] @min-[640px]/timeline:gap-x-5' : ''}`}`}
+          className={`gap-x-3 rounded-[14px] group-focus-visible/event:outline-2 group-focus-visible/event:outline-offset-4 group-focus-visible/event:outline-[#3291FF] ${across ? 'flex flex-col gap-y-3' : `grid grid-cols-[var(--room)_minmax(0,1fr)] ${sides ? '@min-[640px]/timeline:grid-cols-[minmax(0,1fr)_var(--room)_minmax(0,1fr)] @min-[640px]/timeline:gap-x-5' : ''}`}`}
         >
           <TimelineMarker
             data-glass-timeline-marker=""
+            data-disc={item.icon ? '' : undefined}
             className={`grid h-[calc(2*var(--at))] w-(--room) shrink-0 place-items-center ${sides ? '@min-[640px]/timeline:col-start-2 @min-[640px]/timeline:row-start-1' : ''}`}
           >
             {item.icon ? (
               <span
-                className={`grid place-items-center rounded-full font-semibold transition-[background-color,color,box-shadow] duration-200 [transition-delay:inherit] has-[[data-glass-avatar]]:bg-transparent! ${s.icon} ${lit && !item.tone ? 'bg-[#0088ff] text-white has-[[data-glass-avatar]]:ring-2 has-[[data-glass-avatar]]:ring-[#0088ff] dark:bg-[#0091ff] dark:has-[[data-glass-avatar]]:ring-[#0091ff]' : item.tone ? solid : `bg-white inset-ring inset-ring-black/10 has-[[data-glass-avatar]]:inset-ring-0 dark:bg-[#26272b] dark:inset-ring-white/12 ${far ? 'text-neutral-500 dark:text-neutral-400' : 'text-neutral-800 dark:text-neutral-100'}`}`}
+                className={`grid place-items-center rounded-full font-semibold transition-[background-color,color,box-shadow] duration-150 [transition-delay:inherit] has-[[data-glass-avatar]]:bg-transparent! ${s.icon} ${lit && !item.tone ? 'bg-[#0088ff] text-white has-[[data-glass-avatar]]:ring-2 has-[[data-glass-avatar]]:ring-[#0088ff] dark:bg-[#0091ff] dark:has-[[data-glass-avatar]]:ring-[#0091ff]' : item.tone ? solid : `${PLATE} has-[[data-glass-avatar]]:shadow-none! has-[[data-glass-avatar]]:ring-0! ${far ? '[&>svg]:opacity-60' : ''}`}`}
                 style={{ width: s.disc, height: s.disc }}
               >
                 {item.icon}
               </span>
             ) : (
               <span
-                className={`rounded-full transition-[background-color,box-shadow,scale] duration-200 [transition-delay:inherit] ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-300 dark:bg-neutral-600' : 'bg-neutral-500 dark:bg-neutral-400'}`}
+                className={`rounded-full transition-[background-color,box-shadow,scale] duration-150 [transition-delay:inherit] ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-300 dark:bg-neutral-600 [[data-glass-tone=light]_&]:bg-neutral-300 [[data-glass-tone=dark]_&]:bg-neutral-600' : 'bg-neutral-500 dark:bg-neutral-400 [[data-glass-tone=light]_&]:bg-neutral-500 [[data-glass-tone=dark]_&]:bg-neutral-400'}`}
                 style={{ width: s.dot, height: s.dot }}
               />
             )}
@@ -426,11 +439,12 @@ export function GlassTimeline({
       {/* (Room for the ring round an event at the row's end, and for the halo of the active one.) */}
       <div ref={scroller} className={across ? '-m-1.5 overflow-x-auto overscroll-x-contain scroll-px-8 p-1.5' : 'contents'}>
         <div ref={list} className={`relative isolate ${across ? 'w-max min-w-full' : ''}`}>
-          <span
-            ref={line}
-            aria-hidden
-            className={`absolute bg-[#0088ff] transition-[scale] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff] ${across ? 'top-[calc(var(--at)-1px)] h-0.5 w-full scale-x-0 origin-left rtl:origin-right' : `h-full w-0.5 scale-y-0 start-[calc(var(--room)/2-1px)] ${reversed ? 'origin-bottom' : 'origin-top'} ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`}`}
-          />
+          <span aria-hidden className="pointer-events-none absolute inset-0">
+            <span
+              ref={line}
+              className={`absolute bg-[#0088ff] transition-[scale] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff] ${across ? 'top-[calc(var(--at)-1px)] h-0.5 w-full scale-x-0 origin-left rtl:origin-right' : `h-full w-0.5 scale-y-0 start-[calc(var(--room)/2-1px)] ${reversed ? 'origin-bottom' : 'origin-top'} ${sides ? '@min-[640px]/timeline:start-[calc(50%-1px)]' : ''}`}`}
+            />
+          </span>
           <Timeline orientation={orientation} loop={false} aria-label={label} aria-labelledby={labelledby} render={<ol reversed={reversed || undefined} />} className={`relative ${across ? 'flex' : ''}`}>
             {groups
               ? days.map(({ day, from, events }, i) => (
