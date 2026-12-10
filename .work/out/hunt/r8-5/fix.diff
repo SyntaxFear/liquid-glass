@@ -1,0 +1,58 @@
+--- a/src/components/liquid-glass/glass-code-block.tsx	2026-12-25 09:22:33.998323650 +0000
++++ b/src/components/liquid-glass/glass-code-block.tsx	2026-12-25 09:22:33.998323650 +0000
+@@ -221,8 +221,11 @@
+   const beside = copy && !head
+   const scrolls = useSideFade(box, !wrap, beside ? BESIDE : 0)
+   // Another file begins at its beginning.
++  // (Not code that only grows: it is being written, and somebody may read on in it.)
++  const was = useRef(shown)
+   useLayoutEffect(() => {
+-    if (box.current) box.current.scrollLeft = box.current.scrollTop = 0
++    if (box.current && !shown.startsWith(was.current)) box.current.scrollLeft = box.current.scrollTop = 0
++    was.current = shown
+   }, [shown])
+   const [open, setOpen] = useState(false)
+   // Another file is another height: the block goes there, and what stands under it with it.
+--- a/src/components/liquid-glass/glass-message-scroller.tsx	2026-12-25 09:22:33.998323650 +0000
++++ b/src/components/liquid-glass/glass-message-scroller.tsx	2026-12-25 09:22:33.998323650 +0000
+@@ -179,7 +179,12 @@
+     if (line && i === marks.length) return by(line)
+     for (; i >= 0; i--) {
+       const next = marks[i]?.next.find(isThere)
+-      if (!next) continue
++      if (!next) {
++        // (All that was in it was written anew, as HTML from a string is with every token: it stands where it stood, as long as it still reaches over the edge.)
++        const around = marks[i]?.cut && isThere(marks[i].cut!) ? undefined : marks[i - 1]?.cut
++        if (around && isThere(around) && around.el.getBoundingClientRect().height > was - around.at) return by(around)
++        continue
++      }
+       if (marks[i].cut) kept = { mark: next, until: performance.now() + FOLDS }
+       return by(next)
+     }
+@@ -441,6 +446,14 @@
+       move()
+     })
+   on(box, 'touchmove', move)
++  // (What the finger was put on may be written anew under it, as HTML from a string is. A touch is told to the element it began on alone, and one that is out of the page tells nobody: it is passed on, to UI SDK too.)
++  let touch = new AbortController()
++  on(box, 'touchstart', ({ target }) => {
++    touch.abort()
++    touch = new AbortController()
++    for (const name of ['touchmove', 'touchend', 'touchcancel'] as const)
++      target!.addEventListener(name, (event) => void ((target as Element).isConnected || box.dispatchEvent(Object.assign(new Event(name), { touches: (event as TouchEvent).touches }))), { signal: touch.signal, passive: true })
++  })
+   // (What is taken away while it has the focus may say it lost it first.)
+   on(list, 'focusout', () => void (left = window.setTimeout(() => (held = false))))
+   on(list, 'focusin', (event) => {
+--- a/src/components/liquid-glass/glass-message.tsx	2026-12-25 09:22:33.998323650 +0000
++++ b/src/components/liquid-glass/glass-message.tsx	2026-12-25 09:22:33.998323650 +0000
+@@ -300,6 +300,9 @@
+         dots = undefined
+       }
+     }
++    // (What stood there before it is written on, or as one comes back to it, does not come anew.)
++    length = el.textContent?.length ?? 0
++    solid = el.textContent?.trimEnd().length ?? 0
+     change()
+     const watch = new MutationObserver(change)
+     watch.observe(el, { childList: true, characterData: true, subtree: true })
