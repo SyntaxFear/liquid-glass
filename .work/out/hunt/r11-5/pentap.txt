@@ -1,0 +1,178 @@
+same glass-button-clear 1 
+same glass-action-button-basic 2 
+same glass-button-group-basic 1 
+same glass-toggle-basic 1 
+same glass-slide-to-confirm-mirror 2 
+same glass-toggle-group-basic 1 
+same glass-split-button-basic 1 
+same glass-floating-action-button-basic 1 
+same glass-copy-button-basic 1 
+same glass-input-basic 2 
+same glass-textarea-basic 2 
+same checkbox 1 
+same radio-group 1 
+same range-slider 0 
+same switch 1 
+same glass-form-basic 3 
+same glass-field-basic 4 
+same glass-input-group-basic 2 
+same glass-number-input-basic 2 
+same glass-password-input-basic 2 
+DIFF glass-phone-input-basic 2 
+   0 combobox Country: Türkiye +90
+      finger open 2 focus DIV. combobox[aria-expanded=true,data-open=] DIV[data-open=] combobox[aria-expanded=true] option[aria-selected=false] || again: open 0 focus BUTTON.combobox combobox[aria-expanded=false] DIV[] combobox[aria-expanded=false]
+      pen    open 2 focus BUTTON.combobox combobox[aria-expanded=true,data-open=] DIV[data-open=] combobox[aria-expanded=true] option[aria-selected=false] || again: open 0 focus BUTTON.combobox combobox[aria-expanded=false] DIV[] combobox[aria-expanded=false]
+same glass-otp-input-basic 1 
+DIFF glass-select-basic 1 
+   0 combobox Choose a speed
+      finger open 2 focus DIV. combobox[aria-expanded=true,data-open=] DIV[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON.combobox combobox[aria-expanded=false] DIV[]
+      pen    open 2 focus BUTTON.combobox combobox[aria-expanded=true,data-open=] DIV[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON.combobox combobox[aria-expanded=false] DIV[]
+same glass-tags-input-basic 3 
+same glass-native-select-basic 1 
+same glass-combobox-basic 3 
+same glass-multi-select-basic 3 
+same glass-listbox-basic 1 
+same glass-search-basic 2 
+same glass-calendar-basic 1 
+DIFF glass-date-picker-basic 2 
+   1 BUTTON Choose a date
+      finger open 1 focus DIV.dialog DIV[data-open=] BUTTON[aria-expanded=true,data-open=] dialog[data-open=] BUTTON[aria-pressed=false] || again: open 0 focus BUTTON. DIV[] BUTTON[aria-expanded=false]
+      pen    open 1 focus TD.gridcell DIV[data-open=] BUTTON[aria-expanded=true,data-open=] dialog[data-open=] BUTTON[aria-pressed=false] || again: open 0 focus BUTTON. DIV[] BUTTON[aria-expanded=false]
+DIFF glass-date-range-picker-basic 2 
+   1 BUTTON Choose the dates
+      finger open 1 focus DIV.dialog DIV[data-open=] BUTTON[aria-expanded=true,data-open=] dialog[data-open=] BUTTON[aria-expanded=false] || again: open 0 focus BUTTON. DIV[] BUTTON[aria-expanded=false]
+      pen    open 1 focus TD.gridcell DIV[data-open=] BUTTON[aria-expanded=true,data-open=] dialog[data-open=] BUTTON[aria-expanded=false] || again: open 0 focus BUTTON. DIV[] BUTTON[aria-expanded=false]
+same glass-date-reel-basic 2 
+DIFF glass-time-picker-basic 2 
+   1 BUTTON Choose a time
+      finger open 2 focus DIV.dialog BUTTON[aria-expanded=true,data-open=] dialog[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 2 focus DIV.option BUTTON[aria-expanded=true,data-open=] dialog[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+same glass-choice-card-basic 1 
+DIFF glass-color-picker-basic 1 
+   0 BUTTON Choose a color, #615
+      finger open 2 focus DIV.dialog BUTTON[aria-expanded=true,data-open=] dialog[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 2 focus DIV.slider BUTTON[aria-expanded=true,data-open=] dialog[data-open=] option[aria-selected=false] option[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+same glass-knob-basic 0 
+same glass-rating-basic 1 
+same glass-editable-text-basic 1 
+DIFF glass-filters-basic 5 
+   0 BUTTON Filter
+      finger open 1 focus DIV.menu BUTTON[aria-expanded=true,data-open=] menu[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] menu[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+   1 BUTTON and, every condition
+      finger open 1 focus DIV.menu! BUTTON[aria-expanded=true,data-open=] menu[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] menu[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+same glass-file-upload-basic 3 
+same glass-signature-pad-basic 1 
+same glass-image-cropper-basic 3 
+same glass-rich-text-editor-basic 3 
+DIFF glass-emoji-picker-basic 1 
+   0 BUTTON Icon of the project
+      finger open 1 focus DIV.dialog BUTTON[aria-expanded=true,data-open=] dialog[data-open=] combobox[aria-expanded=true] gridcell[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus INPUT.combobox! BUTTON[aria-expanded=true,data-open=] dialog[data-open=] combobox[aria-expanded=true] gridcell[aria-selected=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+DIFF glass-dialog-basic 1 
+   0 BUTTON Spring launch
+      finger open 1 focus DIV.dialog BUTTON[data-open=] presentation[data-open=] dialog[data-open=] || again: open 1 focus DIV.dialog 
+      pen    open 1 focus INPUT.! BUTTON[data-open=] presentation[data-open=] dialog[data-open=] || again: open 1 focus DIV.dialog 
+DIFF glass-sheet-basic 1 
+   0 BUTTON Share
+      finger open 1 focus DIV.dialog BUTTON[data-open=] presentation[data-open=] DIV[data-open=] dialog[data-open=] || again: open 0 focus BUTTON. BUTTON[]
+      pen    open 1 focus BUTTON.switch BUTTON[data-open=] presentation[data-open=] DIV[data-open=] dialog[data-open=] || again: open 0 focus BUTTON. BUTTON[]
+same glass-tooltip-basic 1 
+DIFF glass-popover-basic 1 
+   0 BUTTON Remind meRemind me
+      finger open 1 focus DIV.dialog BUTTON[aria-expanded=true,data-open=] dialog[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] dialog[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+DIFF glass-menu-basic 1 
+   0 BUTTON More
+      finger open 1 focus DIV.menu BUTTON[aria-expanded=true,data-open=] menu[data-open=] menuitem[aria-expanded=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] menu[data-open=] menuitem[aria-expanded=false] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+DIFF glass-dropdown-menu-basic 1 
+   0 BUTTON OptionsOptions
+      finger open 1 focus DIV.menu BUTTON[aria-expanded=true,data-open=] menu[data-open=] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 0 focus BUTTON.  || again: open 0 focus BUTTON. 
+same glass-context-menu-basic 1 
+DIFF glass-menubar-basic 1 
+   0 menuitem File
+      finger open 1 focus DIV.menu menubar[data-open=] menuitem[aria-expanded=true,data-open=] menu[data-open=] menuitem[aria-expanded=false] || again: open 0 focus BUTTON.menuitem menubar[] menuitem[aria-expanded=false]
+      pen    open 1 focus BUTTON.menuitem menubar[data-open=] menuitem[aria-expanded=true,data-open=] menu[data-open=] menuitem[aria-expanded=false] || again: open 0 focus BUTTON.menuitem menubar[] menuitem[aria-expanded=false]
+DIFF glass-command-dialog 1 
+   0 BUTTON Search commands Cont
+      finger open 2 focus DIV.dialog BUTTON[data-open=] presentation[data-open=] dialog[data-open=] combobox[aria-expanded=true] || again: open 0 focus BUTTON. BUTTON[]
+      pen    open 2 focus INPUT.combobox! BUTTON[data-open=] presentation[data-open=] dialog[data-open=] combobox[aria-expanded=true] || again: open 0 focus BUTTON. BUTTON[]
+same glass-hover-card-basic 1 
+DIFF glass-popconfirm-basic 1 
+   0 BUTTON Send the letterSend 
+      finger open 1 focus DIV.dialog BUTTON[aria-expanded=true,data-open=] dialog[data-open=] || again: open 1 focus DIV.dialog 
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] dialog[data-open=] || again: open 1 focus DIV.dialog 
+same glass-lightbox-basic 1 
+same glass-floating-window-basic 1 
+same glass-tabs-basic 1 
+same glass-tour-basic 4 
+same glass-tab-bar-basic 1 
+same glass-navbar-basic 4 
+same glass-sidebar-basic 6 
+DIFF glass-navigation-menu-basic 2 
+   0 BUTTON Travel
+      finger open 1 focus DIV. LI[data-open=] BUTTON[aria-expanded=true,data-open=] DIV[data-open=] || again: open 0 focus BUTTON. LI[] BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. LI[data-open=] BUTTON[aria-expanded=true,data-open=] DIV[data-open=] || again: open 0 focus BUTTON. LI[] BUTTON[aria-expanded=false]
+same glass-breadcrumb-basic 1 
+same glass-pagination-basic 2 
+same glass-stepper-basic 2 
+same glass-action-bar-basic 1 
+same glass-toolbar-basic 3 
+same glass-table-of-contents-basic 1 
+same glass-toast-basic 1 
+same glass-alert-basic 1 
+same glass-banner-basic 2 
+same progress 1 
+same glass-progress-circle-basic 1 
+same glass-top-loading-bar-basic 1 
+same glass-spinner-basic 1 
+same glass-skeleton-basic 1 
+same glass-status-dot-basic 0 
+same glass-card-basic 0 
+same glass-empty-state-basic 1 
+same glass-accordion-basic 2 
+same glass-carousel-vertical 3 
+same glass-collapsible-basic 1 
+same glass-separator-basic 1 
+same glass-scroll-area-basic 1 
+same glass-aspect-ratio-basic 0 
+same glass-badge-basic 0 
+same glass-resizable-panels-basic 1 
+same glass-avatar-basic 0 
+same glass-chip-basic 1 
+same glass-avatar-group-basic 1 
+same glass-item-basic 1 
+same glass-table-basic 1 
+same glass-tree-view-basic 1 
+same glass-sortable-list-basic 1 
+same glass-kanban-basic 1 
+DIFF glass-data-table-basic 6 
+   2 BUTTON Columns
+      finger open 1 focus DIV.menu BUTTON[aria-expanded=true,data-open=] menu[data-open=] menuitemcheckbox[aria-checked=true] menuitemcheckbox[aria-checked=true] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+      pen    open 1 focus BUTTON. BUTTON[aria-expanded=true,data-open=] menu[data-open=] menuitemcheckbox[aria-checked=true] menuitemcheckbox[aria-checked=true] || again: open 0 focus BUTTON. BUTTON[aria-expanded=false]
+same glass-chart-basic 1 
+same glass-event-calendar-basic 2 
+same glass-stat-basic 1 
+same glass-number-ticker-basic 1 
+same glass-timeline-basic 1 
+same glass-description-list-basic 1 
+same glass-typography-basic 1 
+same glass-code-block-basic 1 
+same glass-kbd-basic 0 
+same glass-qr-code-basic 0 
+same glass-compare-slider-basic 0 
+same glass-marquee-basic 1 
+same glass-video-player-basic 1 
+same glass-audio-player-basic 1 
+same glass-message-basic 2 
+same glass-message-scroller-basic 2 
+same glass-marker-basic 1 
+same glass-attachment-basic 2 
+same glass-prompt-input-basic 3 
+same glass-voice-input-basic 3 
+same glass-questionnaire-basic 2 
+same glass-trace-basic 1 
+ALL PASS

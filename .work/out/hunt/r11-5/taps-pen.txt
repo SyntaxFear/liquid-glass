@@ -1,0 +1,61 @@
+PASS Lightbox, tap beside the picture 
+PASS Lightbox, pulled down 
+FAIL Lightbox, tap where its cross waits unseen it did what was not asked; reduced motion: it did what was not asked
+PASS Lightbox, cross 
+PASS Toast, swipe 
+PASS Toast, action 
+PASS Toast, cross 
+PASS Sheet, pulled down 
+PASS Sheet, dim 
+PASS Sheet, button 
+PASS Floating Window, pulled down 
+PASS Floating Window, minus 
+PASS Floating Window, cross 
+PASS Floating Window, pill opens it 
+PASS Floating Window, short drag to its corner 
+PASS Voice Input, held and let go 
+PASS Voice Input, sent with a press 
+PASS Slide to Confirm 
+PASS Slide to Confirm, a short way 
+FAIL Item, drawn all the way NOT TESTED: it did nothing; reduced motion: NOT TESTED: it did nothing
+FAIL Item, its action NOT TESTED: it did nothing; reduced motion: NOT TESTED: it did nothing
+PASS Tour, done 
+PASS Navbar, link in its sheet 
+PASS Chip, cross 
+PASS Floating Action Button, action 
+PASS Floating Action Button, tap on the page is the page's 
+PASS Reaction Bar, tap 
+FAIL Reaction Bar, finger slid to the next its touchend is not cancelled: Safari may send a click after it; reduced motion: its touchend is not cancelled: Safari may send a click after it
+PASS Reaction Bar, the one it was lifted from 
+PASS Tab Bar, tap 
+PASS Switch 
+PASS Switch, short drag 
+PASS Checkbox 
+PASS Radio Group 
+PASS Choice Card 
+PASS Range Slider, tap 
+PASS Number Input, plus 
+PASS Rating 
+PASS Date Reel, tap on a day 
+PASS Popover, tap beside 
+PASS Popover, button 
+PASS Dialog, dim 
+PASS Dialog, button 
+PASS Menu, item 
+PASS Dropdown Menu, item 
+FAIL Context Menu, held NOT TESTED: locator.boundingBox: Timeout 2500ms exceeded. Call log: [2m  - waiting for locator('[role=menuitem]').last()[22m ; reduced motion: NOT TESTED: locator.boundingBox: Timeout 2500ms exceeded. Call log: [2m  - waiting for locator('[role=menuitem]').last()[22m 
+PASS Select, option 
+PASS Combobox, option 
+PASS Command, dim 
+PASS Date Picker, day 
+PASS Time Picker, time 
+PASS Emoji Picker, emoji 
+PASS Popconfirm, answer 
+PASS Prompt Input, a model and then Send 
+PASS Questionnaire, option 
+PASS Sortable List, let go 
+PASS Event Calendar, event let go 
+PASS Banner, cross 
+PASS Alert, cross 
+PASS Attachment, cross 
+5 FAILED
