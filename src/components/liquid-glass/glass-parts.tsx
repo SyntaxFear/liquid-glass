@@ -43,6 +43,39 @@ export const SOFT = 'bg-current/10 hover:bg-current/15'
 /** What a soft control does under a press. */
 export const PRESS = 'transition-[background-color,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100'
 
+/**
+ * A button that lies on glass or on a panel: ONE look in four sizes, those of Search's chips (28 px),
+ * Toast's actions (32), Popover's (40) and Dialog's (48). Its element carries `data-glass-pick`, which
+ * lights the glass around a press. GlassSoftButton is the element; the classes are for a part of UI SDK
+ * that is the button itself (a close, a trigger).
+ */
+export type SoftSize = 'sm' | 'md' | 'lg' | 'xl'
+export type SoftVariant = 'quiet' | 'bare' | 'solid' | 'danger'
+const SOFT_BASE =
+  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
+// (Under a finger the two small ones answer 44 px of height: `before` is the room around them.)
+const SOFT_SIZES: Record<SoftSize, { box: string; square: string }> = {
+  sm: { box: 'h-7 gap-1 px-2.5 text-[13px] font-medium before:absolute before:inset-x-0 before:-inset-y-2 [&_svg]:size-3.5', square: 'w-7 px-0! before:-inset-x-1.5!' },
+  md: { box: 'h-8 gap-1.5 px-3.5 text-[13px] font-semibold before:absolute before:inset-x-0 before:-inset-y-1.5 [&_svg]:size-4', square: 'w-8 px-0! before:-inset-x-1!' },
+  lg: { box: 'h-10 gap-2 px-5 text-sm font-semibold [&_svg]:size-4', square: 'w-10 px-0!' },
+  xl: { box: 'h-12 gap-2 px-5 text-[15px] font-semibold [&_svg]:size-[18px]', square: 'w-12 px-0!' },
+}
+const SOFT_LOOKS: Record<SoftVariant, string> = {
+  quiet: 'bg-current/10 hover:bg-current/15',
+  bare: 'opacity-70 hover:opacity-100 focus-visible:opacity-100',
+  solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
+  danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15',
+}
+export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${SOFT_LOOKS[variant]} ${FOCUS}`
+
+/**
+ * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
+ * line. The look of the kit's glass before it draws (a white cover, its thin line, its small shadow),
+ * with no canvas and no blur, so a thousand cost nothing.
+ */
+export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-white/10 dark:ring-white/8'
+
 // ── Rows of a list that has opened (Menu's, Select's) ───────────────────────
 
 /** One row: 40 px, corners inside the surface's. The state of the pointer or the arrow keys is UI SDK's `data-highlighted`. */

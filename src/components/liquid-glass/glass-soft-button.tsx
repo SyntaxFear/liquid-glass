@@ -1,0 +1,41 @@
+'use client'
+
+// GlassSoftButton — the button that lies on glass: a soft fill in the colour of the words around it.
+// Toast's actions, Popover's and Dialog's look like this; here it is a part of its own, for a panel,
+// a card or a row of yours. On the page itself a button is glass: GlassButton.
+//
+//   <GlassSoftButton>Undo</GlassSoftButton>
+//   <GlassSoftButton variant="bare" iconOnly aria-label="Close"><Glyph name="close" /></GlassSoftButton>
+//   <GlassSoftButton asChild><a href="/trips">All trips</a></GlassSoftButton>
+//
+// It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
+// whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+
+import { Children, cloneElement, type ComponentProps, type ReactElement } from 'react'
+
+import { softButton, type SoftSize, type SoftVariant } from './glass-parts'
+
+export type GlassSoftButtonProps = {
+  /** 28, 32, 40 or 48 px tall: beside a line of text, on a toast or a row, on a popover, on a dialog. Default `md`. */
+  size?: SoftSize
+  /** `quiet`: a soft fill. `bare`: no fill, for a close or one of many. `solid`: blue, the one that is meant. `danger`: red words on the soft fill. Default `quiet`. */
+  variant?: SoftVariant
+  /** An icon alone, in a circle; give it an `aria-label`. Default false. */
+  iconOnly?: boolean
+  /** Your own element (a link) with the button's look. Default false. */
+  asChild?: boolean
+} & ComponentProps<'button'>
+
+export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = false, asChild = false, className = '', type = 'button', children, ...rest }: GlassSoftButtonProps) {
+  if (asChild) {
+    const child = Children.only(children) as ReactElement<{ className?: string }>
+    return cloneElement(child, { ...rest, 'data-glass-pick': '', className: `${softButton(size, variant, iconOnly)} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
+  }
+  return (
+    <button data-glass-pick="" type={type} className={`${softButton(size, variant, iconOnly)} ${className}`} {...rest}>
+      {children}
+    </button>
+  )
+}
+
+export default GlassSoftButton
