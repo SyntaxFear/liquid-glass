@@ -24,7 +24,7 @@ import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from
 import { GlassButton } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { Glyph, SLIDE } from './glass-parts'
+import { Glyph, INK, SLIDE } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { COVERED, LABEL_OVER_TEXT } from './glass-tabs'
 
@@ -138,13 +138,14 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
                   <span
                     aria-hidden
                     data-glass-highlight=""
+                    // kit-ok: Tabs' own highlight, white where the glass is `liquid`
                     className={`absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0 ${frosted ? 'bg-black/[0.075] dark:bg-black/[0.34]' : 'bg-white dark:bg-neutral-700'}`}
                   />
                 )}
                 <span className="relative z-20">{item}</span>
               </PaginationLink>
             ) : (
-              <PaginationEllipsis className="flex opacity-50">
+              <PaginationEllipsis className="flex opacity-60">
                 <Glyph name="more" />
               </PaginationEllipsis>
             )}
@@ -196,7 +197,7 @@ export function GlassPagination({
             <PaginationPrevious render={button(previousLabel, 'chevron-left')} />
             <Pages state={state} size={size} surface={surface} disabled={options.disabled} pageLabel={pageLabel} className={numbers} />
             {/* As wide as its longest, so the arrows stand still. (Each in the direction of its own words: "4 of 12" is English on an Arabic page too.) */}
-            <span className={`grid px-2 text-center font-medium text-neutral-900 tabular-nums group-data-[disabled]/pages:opacity-40 dark:text-white ${s.font} ${words}`}>
+            <span className={`grid px-2 text-center font-medium tabular-nums group-data-[disabled]/pages:opacity-40 ${INK} ${s.font} ${words}`}>
               <span aria-hidden dir="auto" className="invisible col-start-1 row-start-1">
                 {summary(state.pageCount, state.pageCount)}
               </span>
