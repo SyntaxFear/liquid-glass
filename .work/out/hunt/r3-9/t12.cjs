@@ -1,0 +1,4 @@
+const {samp}=require('./s.cjs'); const {run,wait}=require('./pr.cjs')
+module.exports=({open})=>run(open,[['glass-data-table-basic',{width:760},async(p,P)=>{ const T=process.env.FIX?'after':'before'; const rows=()=>[...document.querySelectorAll('tbody tr')].slice(0,8).map(e=>e.textContent.slice(0,4)+Math.round(e.getBoundingClientRect().y)+'/'+(+getComputedStyle(e).opacity).toFixed(1)).join(' ')
+ const box=p.getByRole('checkbox'); console.log('boxes',await box.count()); await box.nth(2).click({force:true}); await wait(800); await p.screenshot({path:`dt-${T}-1.png`}); const press=()=>p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Delete/.test((b.getAttribute('aria-label')||'')+b.textContent)).click())
+ console.log(T,'delete',await samp(p,rows,press,900,12)); console.log('filter',await samp(p,rows,()=>p.locator('[data-stage] input[type=text],[data-stage] input:not([type=checkbox])').first().fill('mei'),700,8)) }]])
