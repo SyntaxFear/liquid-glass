@@ -11,7 +11,7 @@ const cities = [
 ]
 
 // More columns than there is room for: scroll sideways. The table fades out where there is more, and
-// the first column (`stickyColumn`) stays, with a shadow at its edge once the others are under it.
+// the first column (`stickyColumn`) stays, with a hairline at its edge once the others are under it.
 // The keyboard reaches the box too: Tab to it, then the arrow keys.
 export default function Demo() {
   return (
