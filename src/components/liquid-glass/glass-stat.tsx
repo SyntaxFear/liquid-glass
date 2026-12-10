@@ -161,9 +161,9 @@ export function GlassStat({
       {(moved || isWords(note)) && (
         <dd className={`mt-1 flex flex-wrap items-center gap-x-1.5 ${s.note}`}>
           {moved && (
-            <span className={`inline-flex items-center font-medium transition-colors duration-200 ${glass ? 'gap-1.5' : `gap-0.5 ${tone === 'none' ? QUIET : TONE[tone].text}`}`}>
+            <span className={`inline-flex items-center font-medium transition-colors duration-150 ${glass ? 'gap-1.5' : `gap-0.5 ${tone === 'none' ? QUIET : TONE[tone].text}`}`}>
               {glass ? (
-                <span className={`grid size-4 place-items-center rounded-full transition-colors duration-200 ${DISC[tone]}`}>
+                <span className={`grid size-4 place-items-center rounded-full transition-colors duration-150 ${DISC[tone]}`}>
                   <Glyph name={arrow} strokeWidth={3} className="size-2.5" />
                 </span>
               ) : (
