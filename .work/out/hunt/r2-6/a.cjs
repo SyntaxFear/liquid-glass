@@ -1,0 +1,3 @@
+const D='/home/user/liquid-glass/.work/out/hunt/r2-6/'
+module.exports = async ({ open, ok }) => { for (const s of (process.env.S||'table,tableStack,tableEmpty,lists,empties,meters,charts,chartsBig,stats,bits').split(',')) for (const o of (process.env.O||'dark').split(',')) { const p = await open('scene:'+s, { theme: o.includes('light')?'light':'dark', phone: o.includes('phone'), nogl: !process.env.GL, width: 900, height: 900 }); await p.waitForTimeout(700)
+ const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); await p.screenshot({ path: D+`a-${s}-${o}.png`, fullPage: true }); console.log(s, o, 'overflow', over); await p.context().close() } }
