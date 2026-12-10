@@ -1,0 +1,3 @@
+module.exports=async({open})=>{const p=await open('c-chat',{theme:'dark',nogl:true,height:800});
+ const zero=()=>p.evaluate(()=>{document.querySelector('[data-slot=scroll-area-viewport]').scrollTop=0});await zero();await p.waitForTimeout(1200);await p.evaluate(()=>{window.H=[]});await zero();await p.waitForTimeout(700);console.log((await p.evaluate(()=>H)).join('\n'))
+ await p.context().close();const q=await open('glass-message-scroller-basic',{theme:'dark',nogl:true,height:800});await q.reload();await q.waitForTimeout(1500);await q.evaluate(()=>{window.H=[];document.querySelector('[data-slot=scroll-area-viewport]').scrollTop=0});await q.waitForTimeout(1000);console.log('DEMO\n'+(await q.evaluate(()=>H)).join('\n'))}
