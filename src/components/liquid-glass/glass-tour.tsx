@@ -34,9 +34,10 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass } from './glass-dialog'
+import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
 import { useGrow } from './glass-grow'
-import { FOCUS, POP, isKept, keep, useValue } from './glass-parts'
+import { POP, isKept, keep, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassTourSide = 'top' | 'right' | 'bottom' | 'left'
 
@@ -537,29 +538,29 @@ function Walk({ steps, step, at, setAt, onFinish, nextLabel, previousLabel, skip
           </div>
           <div className="-mx-2 flex flex-wrap items-center gap-2">
             {!last && (
-              <button type="button" onClick={onClose} className={`h-12 cursor-pointer rounded-full px-2 text-[15px] font-medium opacity-70 transition-opacity duration-150 hover:opacity-100 ${FOCUS}`}>
+              <GlassSoftButton size="xl" variant="bare" onClick={onClose} className="px-2!">
                 {skipLabel}
-              </button>
+              </GlassSoftButton>
             )}
             <span className="flex items-center px-2">
               <span className={count > DOTS ? 'text-[13px] tabular-nums opacity-70' : 'sr-only'}>{label}</span>
               {count <= DOTS && count > 1 && (
                 <span aria-hidden className="flex gap-1.5">
                   {there.map((i) => (
-                    <span key={i} className={`size-1.5 rounded-full bg-current transition-opacity duration-[250ms] ${i === at ? 'opacity-90' : 'opacity-25'}`} />
+                    <span key={i} className={`size-1.5 rounded-full bg-current transition-opacity duration-[250ms] ${i === at ? '' : 'opacity-40'}`} />
                   ))}
                 </span>
               )}
             </span>
             <span className="ms-auto flex gap-2">
               {place > 0 && (
-                <button type="button" data-glass-pick="" onClick={() => move(-1)} className={paneButton('quiet')}>
+                <GlassSoftButton size="xl" onClick={() => move(-1)}>
                   {previousLabel}
-                </button>
+                </GlassSoftButton>
               )}
-              <button ref={next} type="button" data-glass-tour-next="" data-glass-pick="" onClick={() => move(1)} className={paneButton('solid')}>
+              <GlassSoftButton ref={next} size="xl" variant="solid" data-glass-tour-next="" onClick={() => move(1)}>
                 {last ? doneLabel : nextLabel}
-              </button>
+              </GlassSoftButton>
             </span>
           </div>
         </div>

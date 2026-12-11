@@ -27,10 +27,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from 'react-dom'
 
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
-import { CLOSE } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
 import { FOCUS_INSIDE, Glyph, POP, SLIDE, still, usePageBody, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassWindowCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
 
@@ -518,8 +518,6 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
 
 // ── The window ──────────────────────────────────────────────────────────────
 
-const BUTTON = `${CLOSE} opacity-80`
-
 type PaneProps = Omit<GlassFloatingWindowProps, 'open' | 'defaultOpen' | 'onOpenChange'> & { leaving: boolean; close: () => void; back: { current: Element | null }; asked: { current: boolean } }
 
 function Pane({
@@ -688,11 +686,12 @@ function Pane({
         <div
           ref={pane}
           inert={minimized}
-          className={`absolute flex max-w-none flex-col transition-opacity ${minimized ? 'opacity-0 duration-100' : 'opacity-100 delay-100 duration-200'}`}
+          className={`absolute flex max-w-none flex-col transition-opacity ${minimized ? 'opacity-0 duration-150' : 'opacity-100 delay-100 duration-200'}`}
         >
           <div className={`relative flex shrink-0 items-center gap-2 pe-2.5 ${docked ? 'h-12 pt-1.5' : 'h-11'}`}>
+            {/* kit-ok: Sheet's grabber, a mark and not a fill. */}
             {docked && <span aria-hidden className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-current/25" />}
-            {/* The title bar: what is dragged, and what the keys move. */}
+            {/* The title bar: what is dragged, and what the keys move. kit-ok: a handle as wide as the window, not a button to be seen. */}
             <button
               type="button"
               aria-labelledby={`${id}-move ${id}-title`}
@@ -723,26 +722,28 @@ function Pane({
             <span id={`${id}-hint`} hidden>
               {moveHint}
             </span>
-            <button ref={fold} type="button" aria-label={minimizeLabel} aria-expanded onClick={() => turn(true)} className={BUTTON}>
-              <Glyph name="minus" strokeWidth={2.4} className="size-3.5" />
-            </button>
-            <button type="button" aria-label={closeLabel} onClick={close} className={BUTTON}>
-              <Glyph name="close" strokeWidth={2.4} className="size-3.5" />
-            </button>
+            <GlassSoftButton ref={fold} size="sm" variant="bare" iconOnly aria-label={minimizeLabel} aria-expanded onClick={() => turn(true)}>
+              <Glyph name="minus" strokeWidth={2.4} />
+            </GlassSoftButton>
+            <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={closeLabel} onClick={close}>
+              <Glyph name="close" strokeWidth={2.4} />
+            </GlassSoftButton>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {/* (Cut here too: the glass of a control reaches past the control, and there would be bars to scroll to it.) */}
             <div className={`min-h-full overflow-clip ${has('p|px|ps|pe|pl|pr', bodyClassName) ? '' : 'px-4'} ${has('p|py|pt|pb', bodyClassName) ? '' : 'pt-1 pb-4'} ${bodyClassName}`}>{children}</div>
           </div>
         </div>
+        {/* kit-ok: the window's own glass is this pill's body: a fill on it would be a second one. */}
         <button
           ref={pill}
           type="button"
+          data-glass-pick=""
           inert={!minimized}
           aria-expanded={false}
           onPointerDown={press(null)}
           onClick={() => turn(false)}
-          className={`absolute start-0 top-0 flex h-11 max-w-[260px] cursor-pointer touch-none items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap select-none transition-opacity ${FOCUS_INSIDE} ${minimized ? 'opacity-100 delay-100 duration-200' : 'opacity-0 duration-100'}`}
+          className={`absolute start-0 top-0 flex h-11 max-w-[260px] cursor-pointer touch-none items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap select-none transition-opacity ${FOCUS_INSIDE} ${minimized ? 'opacity-100 delay-100 duration-200' : 'opacity-0 duration-150'}`}
         >
           {name}
           <Glyph name="chevron-up" strokeWidth={2.2} className="size-3.5 opacity-60" />
