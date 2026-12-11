@@ -55,13 +55,13 @@ export default function Demo() {
 - Choosing a country and nothing else: use Combobox.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/phone-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/phone-input.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour of the list (the keys, the search, the focus, positioning, ARIA) comes from UI SDK's Select, so Phone Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -124,7 +124,7 @@ export default function Demo() {
 This example also uses Form:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system's emoji: Windows has none and shows the two letters of the country.
@@ -163,4 +163,4 @@ A number that is too short or too long holds the form back, and `<GlassFieldErro
 - The caret stays beside the digit it was at while the spaces move, and Backspace at a space takes the digit before it.
 - A number reads from the left in every language, also where the page reads from the right. With reduced motion the list only fades; without WebGL2 field and list are plain frosted ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/phone-input
+Source: https://liquidglasskit.vercel.app/docs/phone-input

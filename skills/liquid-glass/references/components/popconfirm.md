@@ -74,7 +74,7 @@ export default function Demo() {
 - A step that should take effort, like closing an account: use Slide to Confirm.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popconfirm.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/popconfirm.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -187,7 +187,7 @@ export default function Demo() {
 This example also uses Item:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/item.json
 ```
 
 `asChild` puts it on your own button, and the question opens beside that button on a card of its own. Nothing is drawn until it is asked, so every row of a long table can have one. `align="end"` lines it up with the end of the row, and what the row does when it is pressed is not set off by the answers.
@@ -221,4 +221,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
 - If the row goes with its question, the focus is on the button that took its place.
 - With reduced motion it fades in where it is; without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/popconfirm
+Source: https://liquidglasskit.vercel.app/docs/popconfirm

@@ -53,7 +53,7 @@ export default function Demo() {
 - Two to five views of the same thing: use Tabs.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/pagination.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/pagination.json
 ```
 
 > The behaviour (which pages show, the links, the focus that stays on its page and the ARIA) comes from UI SDK's Pagination, so Pagination needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -126,7 +126,7 @@ export default function Demo() {
 This example also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 With `getHref` the numbers and the arrows are real links: they open in a new tab and work before the script does. A router takes a press over in `onPageChange`, with `details.event.preventDefault()`.
@@ -159,4 +159,4 @@ With `getHref` the numbers and the arrows are real links: they open in a new tab
 - Each page is a stop of the Tab key. The focus stays on the page it was on while the row moves, and on an arrow that has come to its end.
 - With reduced motion the pill jumps to the new page and nothing slides. Without WebGL2 only the pill jumps.
 
-Source: https://liquidglass.onemorethink.dev/docs/pagination
+Source: https://liquidglasskit.vercel.app/docs/pagination
