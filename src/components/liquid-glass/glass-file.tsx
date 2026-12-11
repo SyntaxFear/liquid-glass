@@ -144,7 +144,7 @@ export function GlassFileThumb({ file, src, className = '', ...rest }: GlassFile
       className={`relative grid shrink-0 place-items-center overflow-hidden ${has('size|w') ? '' : 'size-10'} ${has('rounded') ? '' : 'rounded-[10px]'} ${TONE[tone].wash} ${TONE[tone].text} ${className}`}
       {...rest}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`size-1/2 transition-opacity duration-200 ${url && shown === url ? 'opacity-0' : ''}`}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`size-1/2 transition-opacity duration-150 ${url && shown === url ? 'opacity-0' : ''}`}>
         <path d={path} />
       </svg>
       {url && (
@@ -157,7 +157,7 @@ export function GlassFileThumb({ file, src, className = '', ...rest }: GlassFile
           decoding="async"
           draggable={false}
           onLoad={() => setShown(url)}
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-200 ${shown === url ? '' : 'opacity-0'}`}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-150 ${shown === url ? '' : 'opacity-0'}`}
         />
       )}
       <span className="absolute inset-0 rounded-[inherit] inset-ring inset-ring-black/8 dark:inset-ring-white/12" />
