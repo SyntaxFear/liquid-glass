@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-import { MCP } from '../src/docs/agents.ts'
+import { AGENT_NAME, MCP } from '../src/docs/agents.ts'
 import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, UI_SDK, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content.ts'
 import { KINDS } from '../src/docs/kinds.ts'
 import { langOf } from '../src/docs/lang.ts'
@@ -36,7 +36,7 @@ const wanted = (name: string) => (VERSIONS[name] ?? 'latest').replace(/^(?=\d)/,
 /** Over every file of the kit as the CLI brings it, so that the linter and the compiler options of a project do not judge it. Its types still count where the project uses it. */
 const HEADER = '/* eslint-disable */\n// @ts-nocheck\n'
 
-function registryItem(item: RegistryItem) {
+export function registryItem(item: RegistryItem) {
   const { files, packages } = closure(item.entries)
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -148,7 +148,7 @@ export function pageToMarkdown(page: DocPage, locale: Locale): string {
   return parts.join('\n\n') + '\n'
 }
 
-const RULES = `## Rules for AI agents
+export const RULES = `## Rules for AI agents
 
 1. Install with the shadcn CLI command shown on each page (\`shadcn@${SHADCN_VERSION}\`, never \`@latest\`), or copy the files from ${REPO_URL}/tree/main/src/components/liquid-glass verbatim (then leave the folder out in the project's linter). Without a terminal the CLI's questions stop it: in a project without a \`components.json\` run \`npx shadcn@${SHADCN_VERSION} init -d\` first, and end every \`add\` with \`--overwrite\`, also when adding a component later (items share files, all of one version). Never re-implement, port or "simplify" the engine or shader: the look depends on its exact constants.
 2. Customise only through the documented props and class names (\`className\`, \`bg-*\`, \`text-*\`, \`--glass-tint\`).
@@ -233,6 +233,13 @@ function checkImports() {
     for (const [, file] of cell.matchAll(/`([\w/-]+)`/g)) if (!['.tsx', '.ts'].some((ext) => existsSync(join(ROOT, `src/components/liquid-glass/${file}${ext}`)))) throw new Error(`[ai-files] references/imports.md: there is no file ${file}`)
 }
 
+/** What a skill has to be for the tools that read it: its first lines are YAML, where an unquoted text with a colon in it is an error, and the description has 1024 letters at most. The skills CLI leaves out one that is not. */
+function checkSkill() {
+  const [, head] = /^---\n([\s\S]*?)\n---\n/.exec(read('skills/liquid-glass/SKILL.md')) ?? []
+  const [, name, said] = /^name: ([a-z0-9-]+)\ndescription: ("(?:[^"\\]|\\.)*")$/.exec(head ?? '') ?? []
+  if (name !== AGENT_NAME || !said || JSON.parse(said).length > 1024) throw new Error(`[ai-files] SKILL.md begins with name: ${AGENT_NAME} and a description in double quotes of 1024 letters at most, and nothing else`)
+}
+
 /** README.md and the skill are written by hand and name the site and the repository: the ones of i18n.ts. (README.md thanks the project the kit comes from, and the shields of its first lines are that project's.) */
 function checkAddresses() {
   for (const [file, must] of [
@@ -252,6 +259,7 @@ export function generateAiFiles() {
   checkReadme()
   checkAddresses()
   checkImports()
+  checkSkill()
   // Start clean so a removed page or registry item never lingers in the output.
   for (const dir of ['public/r', 'public/docs', 'public/tr/docs', 'public/prompts', 'public/tr/prompts', 'skills/liquid-glass/references/components']) rmSync(join(ROOT, dir), { recursive: true, force: true })
   for (const locale of ['en', 'tr'] as const) {
