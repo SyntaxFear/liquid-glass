@@ -322,59 +322,62 @@ export function GlassActionButton({
   const entrance = !touched ? 0 : spelled ? LETTER.duration + LETTER.gap * Math.max(0, Array.from(label).length - 1) : RISE
   const swollen = Math.max(entrance, touched ? CHECK : 0) + SUCCESS_WAIT
   return (
-    <Button
-      type={type}
-      data-glass-host=""
-      // Always the quick tempo: the label and the check come in over 250 ms on a strong ease-out.
-      data-glass-tempo="quick"
-      data-state={state}
-      aria-disabled={state !== 'idle' || undefined}
-      // The status at the end says it, in the button's own words.
-      pendingAnnouncement=""
-      onClick={press}
-      style={{ paddingRight: s.merged }}
-      className={`inline-flex shrink-0 cursor-pointer items-center rounded-full font-semibold whitespace-nowrap outline-none select-none rtl:flex-row-reverse focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-40 ${s.host} ${fallback[material]} ${className}`}
-      {...rest}
-    >
-      <GlassLayer material={material} surface={glass} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
-      <style href="liquid-glass-letters" precedence="default">
-        {LETTERS_CSS}
-      </style>
-      {/* The label's box is 16px larger than the text on every side and fades out over its outer
-          8px: a letter's blur has room, and is never cut off at a hard edge. */}
-      <span aria-hidden className={`relative -m-4 box-content inline-flex overflow-hidden p-4 transition-[width] ${ease}`} style={{ width: labelWidth, ...LABEL_MASK, ...BEND }}>
-        <span ref={sizer} className="invisible absolute">
-          {label}
-        </span>
-        {spelled ? (
-          <span key={state}>
-            {Array.from(label, (char, i) => (
-              <span key={i} {...(touched ? { 'data-glass-letter': '' } : {})} style={{ '--glass-c': i } as CSSProperties}>
-                {char}
-              </span>
-            ))}
-          </span>
-        ) : (
-          <span key={state} {...swap}>
+    <>
+      <Button
+        type={type}
+        data-glass-host=""
+        // Always the quick tempo: the label and the check come in over 250 ms on a strong ease-out.
+        data-glass-tempo="quick"
+        data-state={state}
+        aria-disabled={state !== 'idle' || undefined}
+        // The status at the end says it, in the button's own words.
+        pendingAnnouncement=""
+        onClick={press}
+        style={{ paddingRight: s.merged }}
+        className={`inline-flex shrink-0 cursor-pointer items-center rounded-full font-semibold whitespace-nowrap outline-none select-none rtl:flex-row-reverse focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-40 ${s.host} ${fallback[material]} ${className}`}
+        {...rest}
+      >
+        <GlassLayer material={material} surface={glass} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
+        <style href="liquid-glass-letters" precedence="default">
+          {LETTERS_CSS}
+        </style>
+        {/* The label's box is 16px larger than the text on every side and fades out over its outer
+            8px: a letter's blur has room, and is never cut off at a hard edge. */}
+        <span aria-hidden className={`relative -m-4 box-content inline-flex overflow-hidden p-4 transition-[width] ${ease}`} style={{ width: labelWidth, ...LABEL_MASK, ...BEND }}>
+          <span ref={sizer} className="invisible absolute">
             {label}
           </span>
-        )}
-      </span>
-      <span aria-hidden className={`shrink-0 transition-[width] ${ease}`} style={{ width: state === 'idle' ? s.apart - s.merged : 0 }} />
-      {/* Divider for the plain CSS look; hidden once the glass draws the droplet itself. */}
-      {state === 'idle' && (
-        <span aria-hidden data-glass-fallback="" className="pointer-events-none absolute inset-y-2 w-px bg-current opacity-20" style={{ right: s.cap }} />
-      )}
-      <span aria-hidden data-glass-drop="" className={`pointer-events-none absolute top-0 right-0 flex items-center justify-center transition-[translate] [&_svg]:shrink-0 ${ease} ${s.drop}`} style={{ ...BEND, translate: state === 'idle' ? undefined : `${-MERGED_SHIFT}px` }}>
-        <span key={state} className="flex" {...swap}>
-          {state === 'pending' ? <Spinner /> : state === 'success' ? <Check /> : (icon ?? <Arrow />)}
+          {spelled ? (
+            <span key={state}>
+              {Array.from(label, (char, i) => (
+                <span key={i} {...(touched ? { 'data-glass-letter': '' } : {})} style={{ '--glass-c': i } as CSSProperties}>
+                  {char}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span key={state} {...swap}>
+              {label}
+            </span>
+          )}
         </span>
-      </span>
-      <span className="sr-only">{children}</span>
+        <span aria-hidden className={`shrink-0 transition-[width] ${ease}`} style={{ width: state === 'idle' ? s.apart - s.merged : 0 }} />
+        {/* Divider for the plain CSS look; hidden once the glass draws the droplet itself. */}
+        {state === 'idle' && (
+          <span aria-hidden data-glass-fallback="" className="pointer-events-none absolute inset-y-2 w-px bg-current opacity-20" style={{ right: s.cap }} />
+        )}
+        <span aria-hidden data-glass-drop="" className={`pointer-events-none absolute top-0 right-0 flex items-center justify-center transition-[translate] [&_svg]:shrink-0 ${ease} ${s.drop}`} style={{ ...BEND, translate: state === 'idle' ? undefined : `${-MERGED_SHIFT}px` }}>
+          <span key={state} className="flex" {...swap}>
+            {state === 'pending' ? <Spinner /> : state === 'success' ? <Check /> : (icon ?? <Arrow />)}
+          </span>
+        </span>
+        <span className="sr-only">{children}</span>
+      </Button>
+      {/* (Beside the button, not in it: behind a dialog a live region stays alive, and a button around one could still take the focus.) */}
       <span role="status" className="sr-only">
         {state === 'pending' ? (pendingLabel ?? '') : state === 'success' ? (successLabel ?? '') : failed ? (errorLabel ?? '') : ''}
       </span>
-    </Button>
+    </>
   )
 }
 

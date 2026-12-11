@@ -456,6 +456,8 @@ export function GlassDateReel({
     return () => io.disconnect()
   }, [introState, reels])
 
+  // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
+  useLayoutEffect(() => void (ctl.getValue() && ctl.setValue(ctl.getValue())), [hourCycle, names, mode])
   const thisYear = new Date().getFullYear()
   const years: [number, number] = [min ? Number(min.slice(0, 4)) || thisYear - 100 : thisYear - 100, max ? Number(max.slice(0, 4)) || thisYear + 20 : thisYear + 20]
 

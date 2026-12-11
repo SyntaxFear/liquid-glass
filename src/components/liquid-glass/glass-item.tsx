@@ -365,7 +365,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       'pointerdown',
       (event) => {
         spent = false
-        if (event.pointerType !== 'touch' || !event.isPrimary || leaving) return
+        if (event.pointerType === 'mouse' || !event.isPrimary || leaving) return
         const at = Math.abs(parseFloat(getComputedStyle(el).translate)) || 0
         const button = under.contains(event.target as Node)
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [] }

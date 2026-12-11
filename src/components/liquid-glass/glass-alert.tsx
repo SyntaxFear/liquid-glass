@@ -213,7 +213,7 @@ export function GlassAlert({
       <div ref={words} className={`flex gap-3 py-3.5 ps-4 ${dismissible ? 'pe-12' : 'pe-4'}`}>
         {mark !== null && <span className={`flex h-5 shrink-0 items-center [&_svg]:size-5 ${glass ? '' : TONE[tone].text}`}>{mark}</span>}
         <div className={`flex min-w-0 flex-1 gap-x-4 ${alone ? 'flex-wrap items-center gap-y-2.5' : 'flex-col items-start gap-y-3'}`}>
-          <div className={`min-w-0 wrap-anywhere ${alone ? 'grow basis-40' : ''}`}>
+          <div className={`min-w-0 wrap-anywhere ${alone ? 'grow basis-40' : 'w-full'}`}>
             {title && <div className="font-semibold text-pretty">{title}</div>}
             {/* (On the wash 70% of its own words, since a grey of the page is faint on a colour. On glass over a picture all of them: 70% would not be 4.5:1.) */}
             {children && <div className={`text-pretty ${title ? `mt-0.5 ${glass ? '' : QUIET_ON_GLASS}` : ''}`}>{children}</div>}
