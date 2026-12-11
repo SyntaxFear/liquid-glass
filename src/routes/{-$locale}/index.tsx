@@ -28,14 +28,11 @@ export const Route = createFileRoute('/{-$locale}/')({
   component: Home,
 })
 
-// What search engines read about the site: its name (the one shown above a result), the
-// code it documents, and OneMoreThink as the publisher, which has its own page and entry.
-const PUBLISHER = 'https://onemorethink.dev/#organization'
+// What search engines read about the site: its name (the one shown above a result) and the code it documents.
 const siteData = (description: string) => ({
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Liquid Glass UI', alternateName: ['Liquid Glass', 'LiquidGlass'], inLanguage: ['en', 'tr'], publisher: { '@id': PUBLISHER } },
-    { '@type': 'Organization', '@id': PUBLISHER, name: 'OneMoreThink', url: 'https://onemorethink.dev/' },
+    { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Liquid Glass UI', alternateName: ['Liquid Glass', 'LiquidGlass'], inLanguage: ['en', 'tr'] },
     {
       '@type': 'SoftwareSourceCode',
       name: 'Liquid Glass UI',
@@ -45,7 +42,6 @@ const siteData = (description: string) => ({
       programmingLanguage: 'TypeScript',
       runtimePlatform: 'React',
       license: 'https://opensource.org/licenses/MIT',
-      publisher: { '@id': PUBLISHER },
     },
   ],
 })
