@@ -13,7 +13,7 @@
 //   <GlassMessage from="me" time="14:03" status="read">Two minutes.</GlassMessage>
 //   <GlassMessage variant="plain" streaming={writing}><Markdown>{answer}</Markdown></GlassMessage>
 //
-// Yours stand at the end in blue, theirs at the start on a soft fill; `variant="plain"` is an answer with no
+// Yours stand at the end in blue, theirs at the start on a thin white plate; `variant="plain"` is an answer with no
 // bubble, set as GlassProse. Messages that follow one another as siblings and are by the same author join by
 // themselves: they stand closer, the corners between them are small, the name is over the first, the picture
 // and the time are at the last. (`joined` says it yourself, when an hour has passed.)
@@ -36,8 +36,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAtt
 
 import { GlassReactionBar } from './glass-emoji-picker'
 import { GlassSwap } from './glass-layer'
-import { GlassMarkerAction } from './glass-marker'
-import { EDGE, FOCUS, Glyph, INK, PICKED, POP, PRESS, QUIET, SOFT, SPRING, TONE } from './glass-parts'
+import { FROST_PILL, GlassMarkerAction } from './glass-marker'
+import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SPRING, TONE } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassProse } from './glass-typography'
 
 export type GlassMessageReaction = {
@@ -123,13 +124,14 @@ const FOLLOWED = ['[data-glass-followed]', ...['me', 'them'].map((who) => `[data
 const SHADES = 9
 /**
  * A sheet, since it is about what stands next to what: that way a run is joined in the page as the server
- * wrote it. It lies under every class of yours. The corners are Messages': 20 px, and 6 between two of a run.
+ * wrote it. It lies under every class of yours. The corners are Messages': 20 px, and 6 between two of a run. (2 px are seen between two of them, whose lines lie outside: 4 of theirs.)
  */
 const MESSAGE_CSS = `@layer properties,theme,base,components,utilities;@layer utilities.glass-message{
 :where(${ONE}){--glass-message-head:20px;--glass-message-foot:20px}
 :where(*+${ONE}){margin-top:12px}
 :where(*+${ONE}[data-glass-plain],[data-glass-plain]+${ONE}){margin-top:24px}
 :where(${NEXT}){--glass-message-head:6px;margin-top:2px}
+:where([data-glass-message=them]+[data-glass-message=them]:not([data-glass-apart])){margin-top:4px}
 :where(${FOLLOWED}){--glass-message-foot:6px}
 :where([data-glass-message-bubble]){border-radius:20px}
 :where([data-glass-message=them] [data-glass-message-bubble]){border-start-start-radius:var(--glass-message-head);border-end-start-radius:var(--glass-message-foot)}
@@ -281,9 +283,11 @@ function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLE
         const box = bubble.getBoundingClientRect()
         const wide = Math.max(0, box.width - dots.width)
         const far = getComputedStyle(bubble).borderRadius
-        const side = (bubble.closest<HTMLElement>(ONE)?.dataset.glassMessage === 'me') === (getComputedStyle(bubble).direction === 'rtl') ? `0 ${wide}px` : `0 0`
-        const from = `inset(${side} ${Math.max(0, box.height - dots.height)}px ${side === '0 0' ? wide : 0}px round ${far})`
-        if (!still) bubble.animate([{ clipPath: from }, { clipPath: `inset(0 0 0 0 round ${far})` }], { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' })
+        const toRight = (bubble.closest<HTMLElement>(ONE)?.dataset.glassMessage === 'me') === (getComputedStyle(bubble).direction === 'rtl')
+        // (A plate's thin line and its hair of shadow lie outside its box, and are not cut.)
+        const out = -3
+        const from = `inset(${out}px ${out + (toRight ? wide : 0)}px ${out + Math.max(0, box.height - dots.height)}px ${out + (toRight ? 0 : wide)}px round ${far})`
+        if (!still) bubble.animate([{ clipPath: from }, { clipPath: `inset(${out}px round ${far})` }], { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' })
         dots = undefined
       }
     }
@@ -305,18 +309,12 @@ function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLE
 
 // ── The parts ───────────────────────────────────────────────────────────────
 
-/** A small round button for `actions`: an icon and its name. */
+/** A small round button for `actions`: an icon and its name, on GlassSoftButton's `sm`. */
 export function GlassMessageAction({ label, children, className = '', ...rest }: GlassMessageActionProps) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className={`relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-full before:absolute before:-inset-x-0.5 before:-inset-y-1.5 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-3.5 ${SOFT} ${PRESS} ${FOCUS} ${className}`}
-      {...rest}
-    >
+    <GlassSoftButton size="sm" iconOnly aria-label={label} title={label} className={className} {...rest}>
       {children}
-    </button>
+    </GlassSoftButton>
   )
 }
 
@@ -347,6 +345,15 @@ function ReactButton({ label, mine, me, open: asked, setOpen, onReact }: { label
   )
 }
 
+/** What stands on the edge of a bubble, half on it: opaque, as the disc on Toast's corner is, and with its hair of shadow. */
+const ON_EDGE =
+  'shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)]'
+const FACE = {
+  // kit-ok: opaque, as Toast's disc: it lies half on the bubble and half on the page
+  theirs: 'bg-white dark:bg-neutral-800 [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=dark]_&]:bg-neutral-800',
+  mine: 'bg-[color-mix(in_srgb,#0088ff_14%,#fff)] dark:bg-[color-mix(in_srgb,#0091ff_30%,#262626)] [[data-glass-tone=light]_&]:bg-[color-mix(in_srgb,#0088ff_14%,#fff)] [[data-glass-tone=dark]_&]:bg-[color-mix(in_srgb,#0091ff_30%,#262626)]',
+}
+
 /** One emoji and how many gave it, on the edge of the bubble. One that comes later lands there. */
 function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: GlassMessageReaction & { lands: boolean; onReact?: (emoji: string) => void }) {
   const pill = useRef<HTMLElement>(null)
@@ -358,9 +365,7 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
     pill.current?.animate([{ opacity: 0 }, { opacity: 1 }], 150)
     if (!still) pill.current?.animate([{ scale: 0.6 }, { scale: 1 }], { duration: 600, easing: SPRING })
   }, [])
-  const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-1.5 text-[13px] leading-none font-medium tabular-nums ${
-    mine ? `border-[#0088ff]/40 bg-[color-mix(in_srgb,#0088ff_14%,#fff)] dark:bg-[color-mix(in_srgb,#0091ff_30%,#1c1d20)] ${TONE.blue.text}` : `bg-white dark:bg-[#2c2d31] ${EDGE} ${INK}`
-  }`
+  const look = `inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[13px] leading-none font-medium tabular-nums ${ON_EDGE} ${mine ? `${FACE.mine} ${TONE.blue.text}` : `${FACE.theirs} ${INK}`}`
   const face = (
     <>
       <span>{emoji}</span>
@@ -375,7 +380,8 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
       </span>
     )
   return (
-    <button ref={pill as RefObject<HTMLButtonElement>} type="button" title={label} aria-pressed={mine} onClick={() => onReact(emoji)} className={`relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 ${look} ${PRESS} ${FOCUS}`}>
+    // kit-ok: a count of 24 px on the bubble's edge, opaque, which no soft button is
+    <button ref={pill as RefObject<HTMLButtonElement>} type="button" data-glass-pick="" title={label} aria-pressed={mine} onClick={() => onReact(emoji)} className={`relative cursor-pointer before:absolute before:-inset-y-2 before:inset-x-0 ${look} ${PRESS} ${FOCUS}`}>
       {face}
     </button>
   )
@@ -383,15 +389,15 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
 
 /** What each side has where. */
 const SIDE = {
-  them: { row: 'grid-cols-[auto_minmax(0,1fr)]', avatar: 'col-start-1 me-2', main: 'col-start-2', items: 'items-start', tray: 'start-0 [@media(hover:hover)]:start-full [@media(hover:hover)]:ps-2', fill: `${TONE.neutral.wash} ${INK}` },
+  them: { row: 'grid-cols-[auto_minmax(0,1fr)]', avatar: 'col-start-1 me-2', main: 'col-start-2', items: 'items-start', tray: 'start-0 [@media(hover:hover)]:start-full [@media(hover:hover)]:ps-2', fill: `${PLATE} ${INK}` },
   me: { row: 'grid-cols-[minmax(0,1fr)_auto]', avatar: 'col-start-2 ms-2', main: 'col-start-1', items: 'items-end [&_[data-glass-attachments]]:justify-end', tray: 'end-0 flex-row-reverse [@media(hover:hover)]:end-full [@media(hover:hover)]:pe-2', fill: PICKED },
 }
 /**
  * Where there is a pointer the actions stand beside the bubble, which leaves them the room. Where there is
- * none they lie on a small panel over it, once it was tapped (which gives it the focus).
+ * none they lie on Marker's frosted pill over it, once it was tapped (which gives it the focus).
  */
 const TRAY =
-  'invisible absolute bottom-full z-1 mb-1 flex w-max items-center gap-1 rounded-full border border-black/10 bg-white p-1 opacity-0 shadow-lg transition-[opacity,visibility] duration-150 group-focus-within/message:visible group-focus-within/message:opacity-100 starting:opacity-0! dark:border-white/15 dark:bg-[#2c2d31] [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:mb-0 [@media(hover:hover)]:border-0 [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none group-hover/message:visible group-hover/message:opacity-100'
+  'invisible absolute bottom-full z-1 mb-1 flex w-max items-center gap-1 p-1 opacity-0 transition-[opacity,visibility] duration-150 group-focus-within/message:visible group-focus-within/message:opacity-100 starting:opacity-0! [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:mb-0 [@media(hover:hover)]:border-0! [@media(hover:hover)]:bg-transparent! [@media(hover:hover)]:p-0 [@media(hover:hover)]:shadow-none! [@media(hover:hover)]:[backdrop-filter:none]! group-hover/message:visible group-hover/message:opacity-100'
 
 export function GlassMessage({
   children,
@@ -543,7 +549,7 @@ export function GlassMessage({
               </div>
             )}
             {does && !plain && near && (
-              <div className={`${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
+              <div className={`${FROST_PILL} ${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
                 {buttons}
                 {time && (
                   <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { GlassButton } from '@/components/liquid-glass'
 import { GlassAttachment, GlassAttachmentGroup } from '@/components/liquid-glass/glass-attachment'
 
 /** A flat picture where you would have a photo. */
@@ -32,9 +33,9 @@ export default function Demo() {
           ))}
         </GlassAttachmentGroup>
       ) : (
-        <button type="button" onClick={() => setFiles(all)} className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
+        <GlassButton size="sm" onClick={() => setFiles(all)}>
           Bring them back
-        </button>
+        </GlassButton>
       )}
     </div>
   )
