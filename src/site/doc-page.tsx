@@ -19,7 +19,6 @@ import { REPO_URL, SITE_ORIGIN, localeParam, needsCommand, type Locale } from '.
 import { DocLink, exactActive } from './links'
 import { pageNow, type Demo, type PageParts } from './pages'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
-import { DocSponsors, SponsorRail } from './sponsors'
 import { UI } from './ui'
 
 const isCurrent = (pathname: string, slug: string) => {
@@ -68,10 +67,9 @@ function useRowInSight(pathname: string) {
 export function DocsSidebar({ locale }: { locale: Locale }) {
   const pathname = useLocation({ select: (l) => l.pathname })
   const onChangelog = /\/changelog\/?$/.test(pathname)
-  const onSponsors = /\/sponsors\/?$/.test(pathname)
   const list = useRowInSight(pathname)
   const link = (p: NavPage) => {
-    const active = !onChangelog && !onSponsors && isCurrent(pathname, p.slug)
+    const active = !onChangelog && isCurrent(pathname, p.slug)
     return (
       <DocLink key={p.slug} page={p} locale={locale} data-at={active || undefined} className={row(active)}>
         <span className="truncate">{p.title[locale]}</span>
@@ -104,9 +102,6 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
         <Group title={UI[locale].docs.resources}>
           <Link to="/{-$locale}/changelog" params={{ locale: localeParam(locale) }} activeOptions={exactActive} data-at={onChangelog || undefined} className={row(onChangelog)}>
             {UI[locale].changelog.title}
-          </Link>
-          <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} data-at={onSponsors || undefined} className={row(onSponsors)}>
-            {UI[locale].sponsors.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={row(false)}>
             <span className="font-mono text-caption">llms.txt</span>
@@ -361,9 +356,8 @@ function tocOf(page: SitePage, locale: Locale) {
  * is drawn before the end of it has come, and the article would move over when the list did. */
 export const besideToc = 'flex min-w-0 flex-1 gap-12 xl:grid xl:grid-cols-[minmax(0,1fr)_200px]'
 
-/** "On this page": one marker slides along the rail to the section in view. `after` stays
- * under it as the page scrolls (the sponsor panel of a docs page). */
-export function Toc({ items, locale, after }: { items: { id: string; label: string }[]; locale: Locale; after?: ReactNode }) {
+/** "On this page": one marker slides along the rail to the section in view. */
+export function Toc({ items, locale }: { items: { id: string; label: string }[]; locale: Locale }) {
   const [active, setActive] = useState<string | null>(null)
   const [mark, setMark] = useState<{ y: number; h: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -419,7 +413,6 @@ export function Toc({ items, locale, after }: { items: { id: string; label: stri
         <HugeiconsIcon icon={ArrowUp02Icon} aria-hidden className="size-3" />
         {t.backToTop}
       </a>
-      {after}
     </aside>
   )
 }
@@ -525,8 +518,7 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
         {page.blocks.map((b, k) => (
           <BlockView key={k} block={b} demos={demos} parts={parts} locale={locale} />
         ))}
-        <DocSponsors locale={locale} />
-        <nav aria-label={t.pagination} className="mt-7 grid grid-cols-2 gap-3 text-ui">
+        <nav aria-label={t.pagination} className="mt-10 grid grid-cols-2 gap-3 text-ui">
           {prev ? (
             <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
@@ -549,7 +541,7 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
           )}
         </nav>
       </article>
-      <Toc items={toc} locale={locale} after={<SponsorRail locale={locale} />} />
+      <Toc items={toc} locale={locale} />
     </div>
   )
 }
