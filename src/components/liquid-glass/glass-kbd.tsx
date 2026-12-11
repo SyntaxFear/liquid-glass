@@ -12,13 +12,15 @@
 // A server does not know whose keyboard it is writing for. It writes both, and one line of script
 // beside them shows the right one before the page is first drawn: nothing changes under the
 // reader's eyes. (Where a policy forbids inline scripts, a Mac shows Ctrl until React has started.)
-// It is read, not pressed, so it is plain: an edge, and a lip of 1 px under it that goes when the
-// cap does. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a cap that is held darkens
+// It is read, not pressed, so it is plain: the kit's small plate, with no glass drawn in it. On glass
+// it takes the glass's own words. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a cap that is held darkens
 // and does not move. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { isApple } from '@ui-sdk/core/renderer'
 import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
 import { useEffect, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
+
+import { INK, PLATE } from './glass-parts'
 
 export type GlassKbdSize = 'sm' | 'md'
 
@@ -37,12 +39,11 @@ export type GlassKbdProps = {
 } & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'>
 
 const SIZE: Record<GlassKbdSize, { cap: string; word: string }> = {
-  sm: { cap: 'h-5 min-w-5 rounded-[6px] text-[11px]', word: 'px-1' },
-  md: { cap: 'h-6 min-w-6 rounded-[7px] text-xs', word: 'px-1.5' },
+  sm: { cap: 'h-5 min-w-5 rounded-[6px] text-xs', word: 'px-1' },
+  md: { cap: 'h-6 min-w-6 rounded-[7px] text-[13px]', word: 'px-1.5' },
 }
-/** A cap: an edge, and the lip under it. Down, it has gone the lip's one pixel, at once; it comes back slower. */
-const CAP =
-  'inline-grid place-items-center border border-black/12 bg-white leading-none font-medium text-neutral-700 shadow-[0_1px_0_rgb(0_0_0/0.14)] transition-[translate,box-shadow,background-color] duration-150 ease-out dark:border-white/14 dark:bg-white/10 dark:text-neutral-200 dark:shadow-[0_1px_0_rgb(255_255_255/0.2)] data-down:bg-neutral-200 data-down:shadow-[0_0_0_transparent] data-down:duration-50 motion-safe:data-down:translate-y-px dark:data-down:bg-white/20'
+/** A cap: one small plate. Down, it is darker and a pixel lower, and its shadow is gone. */
+const CAP = `inline-grid place-items-center leading-none font-medium transition-[translate,box-shadow,background-color] duration-150 ease-out data-down:bg-current/15! data-down:shadow-none motion-safe:data-down:translate-y-px ${PLATE} ${INK}`
 
 const noChange = () => () => {}
 
