@@ -23,7 +23,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ComponentProps
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps, type GlassButtonSize } from './glass-button'
 import { GlassLayer } from './glass-layer'
-import { PICKED, type GlassTone } from './glass-parts'
+import { PICKED, SLIDE, type GlassTone } from './glass-parts'
 
 export { createToggleController } from '@ui-sdk/react/toggle'
 
@@ -57,6 +57,7 @@ export type GlassToggleProps = {
 
 /** The colour of what is pressed, and the words on it (4.5:1 on each): GlassToggleGroup's too. */
 export const TOGGLE_TONE: Record<GlassTone, { fill: string; ink: string }> = {
+  // kit-ok: neutral is the page's own black or white, solid as the other tones are.
   neutral: { fill: 'bg-neutral-900 dark:bg-white', ink: 'data-pressed:text-white! dark:data-pressed:text-neutral-900!' },
   blue: { fill: PICKED, ink: 'data-pressed:text-white!' },
   green: { fill: 'bg-[#34c759] dark:bg-[#30d158]', ink: 'data-pressed:text-neutral-950!' },
@@ -64,7 +65,8 @@ export const TOGGLE_TONE: Record<GlassTone, { fill: string; ink: string }> = {
   red: { fill: 'bg-[#df2530]', ink: 'data-pressed:text-white!' },
 }
 
-const FLOOD = { in: 320, out: 200, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+/** In as a plain part that moves (EASE), out as whatever leaves. */
+const FLOOD = { in: SLIDE, out: { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } }
 /** A change that comes this long after a press (ms) is that press's. */
 const ITS_OWN = 500
 
@@ -121,7 +123,7 @@ export function useFlood(fill: RefObject<HTMLElement | null>, on: boolean) {
         ]
       : [{ clipPath: from || circle(on ? 0 : far) }, { clipPath: circle(on ? far : 0) }]
     run.current?.cancel()
-    const next = el.animate(frames, { duration: still ? 150 : on ? FLOOD.in : FLOOD.out, easing: FLOOD.easing, fill: 'forwards' })
+    const next = el.animate(frames, { ...(on ? FLOOD.in : FLOOD.out), ...(still ? { duration: 150 } : {}), fill: 'forwards' })
     run.current = next
     next.onfinish = () => {
       el.style.display = ''
@@ -172,7 +174,7 @@ export function GlassToggle({ children, icon, pressedIcon, iconPosition = 'start
               tint={tint}
               pull={pull}
               tempo={tempo}
-              className={`transition-[color] duration-100 ${COVERED} ${TOGGLE_TONE[tone].ink} ${square} ${className}`}
+              className={`transition-[color] duration-150 ${COVERED} ${TOGGLE_TONE[tone].ink} ${square} ${className}`}
             >
               <Flood />
               {alone ? mark : children}

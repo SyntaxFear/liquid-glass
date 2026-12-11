@@ -3,7 +3,7 @@
 // GlassRating — a row of stars, given by hand or shown.
 //
 //   ★ ★ ★ ★ ☆               move along it and the stars fill up to the pointer; press, and the one
-//                           pressed swells while a light runs over the ones before it
+//                           pressed swells and settles
 //   ★ ★ ★ ★ ⯪  4.3 (128)    shown: the last star is as full as the figure says
 //
 //   <GlassRating aria-label="Your rating" value={stars} onValueChange={setStars} />
@@ -18,8 +18,8 @@
 // It is plain, since it is mostly read. The full stars are a second row over the empty ones, cut off
 // where the score ends: one edge moves along the row, whatever the fraction. UI SDK's Rating owns the
 // behaviour (a radio for each star or half star, the arrow keys, the form, ARIA). In a GlassField it
-// needs no name of its own. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing swells
-// and no light runs. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// needs no name of its own. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing swells.
+// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Rating, RatingItem, type RatingState } from '@ui-sdk/react/rating'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
@@ -83,17 +83,16 @@ const SIZE: Record<GlassRatingSize, { star: number; read: number; press: number;
  * its own is 1.5:1 (the line is 3.9:1 or more), and the fill's own on a dark one.
  */
 const FULL: Record<GlassTone | 'yellow', string> = {
-  yellow: 'text-[#a36a00] dark:text-[#ffd60a] [&_svg_*]:fill-[#ffcc00] dark:[&_svg_*]:fill-[#ffd60a]',
-  orange: 'text-[#b34d00] dark:text-[#ff9230] [&_svg_*]:fill-[#ff8d28] dark:[&_svg_*]:fill-[#ff9230]',
-  red: 'text-[#c4161c] dark:text-[#ff4245] [&_svg_*]:fill-[#ff383c] dark:[&_svg_*]:fill-[#ff4245]',
-  green: 'text-[#1d7a35] dark:text-[#30d158] [&_svg_*]:fill-[#34c759] dark:[&_svg_*]:fill-[#30d158]',
-  blue: 'text-[#0062c4] dark:text-[#0091ff] [&_svg_*]:fill-[#0088ff] dark:[&_svg_*]:fill-[#0091ff]',
+  yellow: 'text-[#a36a00] dark:text-[#ffd60a] [[data-glass-tone=light]_&]:text-[#a36a00] [[data-glass-tone=dark]_&]:text-[#ffd60a] [&_svg_*]:fill-[#ffcc00] dark:[&_svg_*]:fill-[#ffd60a]',
+  orange: 'text-[#b34d00] dark:text-[#ff9230] [[data-glass-tone=light]_&]:text-[#b34d00] [[data-glass-tone=dark]_&]:text-[#ff9230] [&_svg_*]:fill-[#ff8d28] dark:[&_svg_*]:fill-[#ff9230]',
+  red: 'text-[#c4161c] dark:text-[#ff4245] [[data-glass-tone=light]_&]:text-[#c4161c] [[data-glass-tone=dark]_&]:text-[#ff4245] [&_svg_*]:fill-[#ff383c] dark:[&_svg_*]:fill-[#ff4245]',
+  green: 'text-[#1d7a35] dark:text-[#30d158] [[data-glass-tone=light]_&]:text-[#1d7a35] [[data-glass-tone=dark]_&]:text-[#30d158] [&_svg_*]:fill-[#34c759] dark:[&_svg_*]:fill-[#30d158]',
+  blue: 'text-[#0062c4] dark:text-[#0091ff] [[data-glass-tone=light]_&]:text-[#0062c4] [[data-glass-tone=dark]_&]:text-[#0091ff] [&_svg_*]:fill-[#0088ff] dark:[&_svg_*]:fill-[#0091ff]',
   neutral: `${INK} [&_svg_*]:fill-current`,
 }
 
-/** The chosen star grows by this much and comes back on the spring; the light takes `step` from one star to the next. */
-const SWELL = { by: 1.25, up: 120, ms: 720 }
-const LIGHT = { opacity: 0.7, ms: 360, step: 45 }
+/** The chosen star grows by this much in the time of a press and comes back on the spring. */
+const SWELL = { by: 1.25, up: 150, ms: 750 }
 
 /** (As wide as its box: a fraction of the box is a fraction of the star.) */
 const STAR = (
@@ -152,9 +151,6 @@ export function GlassRating({
     for (const star of row.current.querySelectorAll<HTMLElement>(`[data-star="${last}"]`)) {
       running.current.push(star.animate([{ scale: 1, easing: 'ease-out' }, { scale: SWELL.by, offset: SWELL.up / SWELL.ms, easing: SPRING }, { scale: 1 }], SWELL.ms))
     }
-    row.current.querySelectorAll<HTMLElement>('[data-star-light]').forEach((light, i) => {
-      if (i < last) running.current.push(light.animate([{ opacity: 0 }, { opacity: LIGHT.opacity }, { opacity: 0 }], { duration: LIGHT.ms, delay: i * LIGHT.step, easing: 'ease-out' }))
-    })
   }
 
   /** Where the full stars end, `score` along the row: between two stars after a whole one, which leaves it room to swell. */
@@ -197,11 +193,6 @@ export function GlassRating({
               <span key={i} className="flex shrink-0 items-center" style={cell}>
                 <span data-star={i} className="relative">
                   {icon}
-                  {!readOnly && (
-                    <span data-star-light="" className="absolute inset-0 text-transparent opacity-0 [&_svg_*]:fill-white!">
-                      {icon}
-                    </span>
-                  )}
                 </span>
               </span>
             ))}
@@ -214,9 +205,13 @@ export function GlassRating({
     >
       <RatingItem
         style={cell}
-        className="flex shrink-0 items-center rounded-lg text-neutral-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#3291FF] has-[:focus-visible]:outline-solid dark:text-neutral-400 [&>[role=radio]]:cursor-pointer [&>[role=radio]]:outline-none [&>[role=radio]]:after:absolute [&>[role=radio]]:after:-inset-y-2.5 [&>[role=radio]]:after:inset-x-0 data-[disabled]:[&>[role=radio]]:cursor-not-allowed"
+        className="flex shrink-0 items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#3291FF] has-[:focus-visible]:outline-solid [&>[role=radio]]:cursor-pointer [&>[role=radio]]:outline-none [&>[role=radio]]:after:absolute [&>[role=radio]]:after:-inset-y-2.5 [&>[role=radio]]:after:inset-x-0 data-[disabled]:[&>[role=radio]]:cursor-not-allowed"
       >
-        {({ index }) => <span data-star={index}>{icon}</span>}
+        {({ index }) => (
+          <span data-star={index} className={QUIET}>
+            {icon}
+          </span>
+        )}
       </RatingItem>
     </Rating>
   )

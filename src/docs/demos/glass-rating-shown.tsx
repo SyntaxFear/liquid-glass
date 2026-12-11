@@ -1,3 +1,4 @@
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassRating } from '@/components/liquid-glass/glass-rating'
 
 const hotels = [
@@ -10,16 +11,18 @@ const hotels = [
 // the figure and how many have rated after the stars, in the language of the page.
 export default function Demo() {
   return (
-    <ul className="w-full max-w-md divide-y divide-black/10 rounded-[20px] border border-black/10 bg-white px-5 dark:divide-white/12 dark:border-white/12 dark:bg-[#1c1d20]">
-      {hotels.map(({ name, place, stars, count }) => (
-        <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-4">
-          <span className="flex flex-col">
-            <span className="text-[15px] font-medium text-neutral-900 dark:text-white">{name}</span>
-            <span className="text-[13px] text-neutral-600 dark:text-neutral-400">{place}</span>
-          </span>
-          <GlassRating readOnly size="sm" value={stars} count={count} />
-        </li>
-      ))}
-    </ul>
+    <GlassPanel className="w-full max-w-md px-5">
+      <ul className="divide-y divide-current/15">
+        {hotels.map(({ name, place, stars, count }) => (
+          <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-4">
+            <span className="flex flex-col">
+              <span className="text-[15px] font-medium">{name}</span>
+              <span className="text-[13px] opacity-70">{place}</span>
+            </span>
+            <GlassRating readOnly size="sm" value={stars} count={count} />
+          </li>
+        ))}
+      </ul>
+    </GlassPanel>
   )
 }
