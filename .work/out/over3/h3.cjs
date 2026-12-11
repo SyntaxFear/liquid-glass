@@ -1,0 +1,4 @@
+module.exports=async({open,ok})=>{for(let n=0;n<3;n++){const p=await open('glass-navigation-menu-basic');const t=p.locator('main nav button[aria-expanded], main nav button[aria-haspopup]');const c=await t.count();const at=[];for(let i=0;i<c;i++){const b=await t.nth(i).boundingBox();at.push([b.x+b.width/2,b.y+b.height/2])}
+ await p.mouse.click(...at[0]);await p.waitForTimeout(1500);for(let k=0;k<3;k++)for(const a of at)await p.mouse.move(...a,{steps:2});await p.waitForTimeout(2500)
+ const s=await p.evaluate(()=>[...document.querySelectorAll('[data-glass-popup]')].filter(e=>e.checkVisibility()).map(e=>[e.hasAttribute('data-open'),e.innerText.slice(0,14)]));ok(`words ${c}: one panel is left`,s.length===1&&s[0][0],JSON.stringify(s))
+ await p.mouse.move(...at[0]);await p.keyboard.press('Escape');await p.waitForTimeout(2000);const v=await p.locator('[data-glass-popup]:visible').count();ok('Escape leaves nothing',v===0,String(v));await p.context().close()}}
