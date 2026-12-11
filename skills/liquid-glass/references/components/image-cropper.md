@@ -32,7 +32,7 @@ export default function Demo() {
 - Looking at a picture closely: use Lightbox.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/image-cropper.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/image-cropper.json
 ```
 
 > The state (the crop, in the picture's own pixels), the keys and the ARIA come from UI SDK's Image Cropper, so Image Cropper needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta, this part of it is marked experimental, and its API may still change.
@@ -120,7 +120,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 `aspect` is the frame's width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.
@@ -192,7 +192,7 @@ export default function Demo() {
 This example also uses Dialog and File Upload:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dialog.json https://liquidglass.onemorethink.dev/r/file-upload.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dialog.json https://liquidglasskit.vercel.app/r/file-upload.json
 ```
 
 File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.
@@ -227,4 +227,4 @@ File Upload hands over the picture, the Dialog opens with it, and Save keeps the
 - Escape in the middle of a drag puts everything back, and leaves the dialog around it open.
 - With reduced motion everything is in its new place at once; without WebGL2 the frame is a plain pale rim.
 
-Source: https://liquidglass.onemorethink.dev/docs/image-cropper
+Source: https://liquidglasskit.vercel.app/docs/image-cropper

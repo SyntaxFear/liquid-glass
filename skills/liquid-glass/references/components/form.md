@@ -83,7 +83,7 @@ export default function Demo() {
 - Settings that apply as they are changed: use Field in rows.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 > The browser checks and collects the values; when a message shows and where the focus goes come from UI SDK's Field, so Form needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -169,7 +169,7 @@ export default function Demo() {
 This example also uses Number Input:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/number-input.json
 ```
 
 A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.
@@ -201,4 +201,4 @@ Reset puts the first value back in every field, in Switch, Checkbox, Radio Group
 - `GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.
 - With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/form
+Source: https://liquidglasskit.vercel.app/docs/form

@@ -58,7 +58,7 @@ export default function Demo() {
 - One long task with nothing to choose: use Progress.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/file-upload.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/file-upload.json
 ```
 
 > The behaviour (the picker, drops and pastes, the checks, the native input a form reads, the keys of the list and what a screen reader is told) comes from UI SDK's File Input, so File Upload needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -132,7 +132,7 @@ export default function Demo() {
 This example also uses Form:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 Without `upload` the files go with the form, as a file input's do: under `name`, or the name of the Field around it. `required`, the Field's label and its errors work as with any field. Give it one or the other: with both, each file is sent twice.
@@ -260,4 +260,4 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 - A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.
 - With reduced motion the glass stays where it is and the rows fade in; without WebGL2 it is a plain frosted well.
 
-Source: https://liquidglass.onemorethink.dev/docs/file-upload
+Source: https://liquidglasskit.vercel.app/docs/file-upload

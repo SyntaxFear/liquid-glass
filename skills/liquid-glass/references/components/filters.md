@@ -91,14 +91,14 @@ export default function Demo() {
 - A whole form of settings that are always there: use Field in a Sheet.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/filters.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/filters.json
 ```
 
 The code on this page also uses Data Table and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/data-table.json
 ```
 
 > What opens (its place, its focus, Escape and the ARIA) and the number field come from UI SDK's Popover, Menu and Number Input, so Filters needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -258,7 +258,7 @@ export default function Demo() {
 This example also uses Avatar and Code Block:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/code-block.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/code-block.json
 ```
 
 `operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.
@@ -298,4 +298,4 @@ On your server, leave `applyFilters` out and send the value. In it a text is a s
 - A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.
 - With reduced motion nothing travels: panes are there and gone at once. Without WebGL2 they are plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/filters
+Source: https://liquidglasskit.vercel.app/docs/filters

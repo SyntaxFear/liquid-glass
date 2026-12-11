@@ -75,13 +75,13 @@ export default function Demo() {
 - A little more about one control: use Popover.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-window.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/floating-window.json
 ```
 
 The code on this page also uses Slider:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/slider.json
 ```
 
 > The behaviour is written here: UI SDK has no such part. The window stands on Dialog's glass, though, so Floating Window needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -271,4 +271,4 @@ With `inline` a window stays inside the positioned box around it: an editor's ca
 - Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it. A `<form method="dialog">` in the window closes it once it is valid.
 - With reduced motion it is in its new place at once. Without WebGL2 it is a plain frosted panel that moves the same.
 
-Source: https://liquidglass.onemorethink.dev/docs/floating-window
+Source: https://liquidglasskit.vercel.app/docs/floating-window

@@ -73,14 +73,14 @@ export default function Demo() {
 - More than one on a screen.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-action-button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/floating-action-button.json
 ```
 
 The code on this page also uses Card and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 > The button and the droplets are GlassButtons, so Floating Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -156,7 +156,7 @@ export default function Demo() {
 This example also uses Dropdown Menu:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json
 ```
 
 `extended` shows the label. Scrolled down, whether it is the page or the box the button floats over, the word folds away and leaves a round button; scrolled up, or at the top, it is back. `className` is the button's place: `absolute` keeps it in a frame of your own, as here, and `bottom-24` lifts it over a tab bar. Its colour goes in `buttonClassName`.
@@ -193,4 +193,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 - The label is its name whether it shows or not.
 - With reduced motion, and without WebGL2, the actions fade in where they stand.
 
-Source: https://liquidglass.onemorethink.dev/docs/floating-action-button
+Source: https://liquidglasskit.vercel.app/docs/floating-action-button

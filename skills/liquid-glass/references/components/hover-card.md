@@ -85,13 +85,13 @@ export default function Demo() {
 - The name of an icon, or a few words about a control: use Tooltip.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/hover-card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/hover-card.json
 ```
 
 The code on this page also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 > The behaviour (the delay, the way from the link to the card, the placement, Escape) comes from UI SDK's Hover Card, so Hover Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -183,7 +183,7 @@ export default function Demo() {
 This example also uses Card and Chip:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/chip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/chip.json
 ```
 
 `asChild` puts the trigger on your own link, here a whole row, and `side="right"` opens the card beside the list, so that it never covers the next row.
@@ -258,7 +258,7 @@ export default function Demo() {
 This example also uses Skeleton:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/skeleton.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/skeleton.json
 ```
 
 What is in the card is made when it opens, so that is the moment to fetch it. The glass grows around whatever comes later.
@@ -287,4 +287,4 @@ What is in the card is made when it opens, so that is the moment to fetch it. Th
 - On a touch screen nothing opens and the link just works. A screen reader is not told of the card, so whatever is in it has to be on the page behind the link as well.
 - With reduced motion it only fades and is at the next link at once; without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/hover-card
+Source: https://liquidglasskit.vercel.app/docs/hover-card

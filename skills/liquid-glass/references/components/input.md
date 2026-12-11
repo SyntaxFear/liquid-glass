@@ -123,14 +123,14 @@ export default function Demo() {
 - Long text over several lines: use Textarea.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/input.json
 ```
 
 The code on this page also uses Button and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 > The behaviour (the native field, the form it is in, UI SDK's Field and its label and errors, and the reason each change is made) comes from UI SDK's Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -191,4 +191,4 @@ Submit a form with a value that fails its check (`required`, `type="email"`, `pa
 - With reduced motion the cross and the pill fade in and out, and the field does not shake; the droplet's own motion is the engine's, which reduced motion stills.
 - Without WebGL2 it is a plain frosted field with a clear button at its end.
 
-Source: https://liquidglass.onemorethink.dev/docs/input
+Source: https://liquidglasskit.vercel.app/docs/input
