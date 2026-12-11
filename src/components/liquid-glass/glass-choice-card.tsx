@@ -14,14 +14,15 @@
 // RadioGroup's, or Checkbox's then, and swells wherever the card is pressed: all of it is the label.
 // `media` is a picture over the words, from edge to edge; `children` stand under them (a list of what is
 // in a plan). Something to press among them goes above the label with `className="relative z-1"`.
-// The cards stand side by side, as many as fit, and are as tall as each other. They are plain panels,
-// since they are mostly read; `variant="glass"` is for cards that lie over a picture.
+// The cards stand side by side, as many as fit, and are as tall as each other. Each is a
+// GlassPanel, frosted enough to read on, and in a dialog or a card a quiet fill; `variant="glass"` is for cards
+// that lie over a picture.
 // For choices that a word names, RadioGroup is enough.
 //
 // UI SDK's Radio Group and Checkbox Group own the behaviour (the arrow keys, the form, the Field around
 // them, ARIA); the wells are drawn by the kit's `controls/` renderer. Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the edge is simply on the other card. Without WebGL2 the wells are
-// plain, and the glass a frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// plain, and the cards frosted by CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Checkbox, CheckboxGroup } from '@ui-sdk/react/checkbox'
 import { Radio, RadioGroup } from '@ui-sdk/react/radio'
@@ -31,7 +32,8 @@ import { useCheckCap } from './controls/Checkbox'
 import { useRadioCap } from './controls/RadioGroup'
 import { GlassCard } from './glass-card'
 import { PAST, PEAK, STEPS } from './glass-listbox'
-import { INK, PANEL, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
@@ -45,7 +47,7 @@ export type GlassChoiceCardGroupProps<V extends string = string, Multiple extend
   defaultValue?: Multiple extends true ? V[] : V | null
   /** Runs with the new value. */
   onValueChange?: (value: Multiple extends true ? V[] : V | null) => void
-  /** `plain` (default): panels on the page. `glass`: panes over what lies behind them. */
+  /** `plain` (default): a GlassPanel each, on the page. `glass`: panes over what lies behind them. */
   variant?: 'plain' | 'glass'
   disabled?: boolean
   /** It can be read and moved through, and not changed. Default false. */
@@ -80,7 +82,7 @@ export type GlassChoiceCardProps = {
 
 const Group = createContext({ multiple: false, glass: false })
 
-/** The kit's blue, 2 px, over the card's own hairline. */
+/** The kit's blue, 2 px, over the card's own hairline. (GlassCard's is a border, whose px lies outside what is in it; the panel's is a ring.) */
 const EDGE = 'pointer-events-none absolute border-2 border-[#0088ff] dark:border-[#0091ff]'
 const CARD = '[data-choice-card]'
 /** A card's own well, and not one of a group that stands inside the card. */
@@ -209,7 +211,7 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     ...rest,
     'data-choice-card': '',
     'data-disabled': disabled ? '' : undefined,
-    'data-glass-pick': glass ? '' : undefined,
+    'data-glass-pick': '',
     // The well swells under a press anywhere on the card, but for one on something of yours in it.
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       onPointerDown?.(event)
@@ -222,13 +224,13 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     onPointerCancel: (event: PointerEvent<HTMLDivElement>) => (onPointerCancel?.(event), release()),
   }
   const corners = /(^|\s)!?rounded-/.test(className)
-  const look = `isolate flex flex-col text-start cursor-pointer has-[>div>[data-choice-well]:focus-visible]:outline-2 has-[>div>[data-choice-well]:focus-visible]:outline-offset-3 has-[>div>[data-choice-well]:focus-visible]:outline-[#3291FF] has-[>div>[data-choice-well][data-readonly]]:cursor-default has-[>div>[data-choice-well][data-disabled]]:cursor-not-allowed has-[>div>[data-choice-well][data-disabled]]:opacity-40`
+  const look = `isolate flex flex-col text-start cursor-pointer has-[>div>[data-choice-well]:focus-visible]:outline-2 has-[>div>[data-choice-well]:focus-visible]:outline-solid has-[>div>[data-choice-well]:focus-visible]:outline-offset-3 has-[>div>[data-choice-well]:focus-visible]:outline-[#3291FF] has-[>div>[data-choice-well][data-readonly]]:cursor-default has-[>div>[data-choice-well][data-disabled]]:cursor-not-allowed has-[>div>[data-choice-well][data-disabled]]:opacity-40`
   const quiet = glass ? QUIET_ON_GLASS : QUIET
   const inside = (
     <>
       {/* The wash of the chosen one, under its words, and its edge (in a group in which one is chosen, the group's own edge stands in its place). */}
       <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-[#0088ff]/8 opacity-0 transition-opacity duration-150 [:has(>div>[data-choice-well][data-checked])>&]:opacity-100 dark:bg-[#0091ff]/14" />
-      <span aria-hidden className={`${EDGE} -inset-px z-1 rounded-[inherit] opacity-0 transition-opacity duration-150 [:has(>div>[data-choice-well][data-checked])>&]:opacity-100 ${multiple ? '' : '[[data-choice-edge]>*>&]:hidden'}`} />
+      <span aria-hidden className={`${EDGE} ${glass ? '-inset-px' : 'inset-0'} z-1 rounded-[inherit] opacity-0 transition-opacity duration-150 [:has(>div>[data-choice-well][data-checked])>&]:opacity-100 ${multiple ? '' : '[[data-choice-edge]>*>&]:hidden'}`} />
       {media && <div className="overflow-clip rounded-t-[inherit] [&>:is(img,svg,picture)]:block [&>:is(img,svg,picture)]:w-full">{media}</div>}
       <div className="flex flex-1 items-start gap-3 p-4">
         {multiple ? (
@@ -266,12 +268,9 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     )
   }
   return (
-    <div
-      {...card}
-      className={`relative transition-[border-color] duration-150 hover:border-black/25 has-[>div>[data-choice-well][data-disabled]]:hover:border-black/10 dark:hover:border-white/30 dark:has-[>div>[data-choice-well][data-disabled]]:hover:border-white/12 ${look} ${INK} ${corners ? PANEL.replace('rounded-[20px] ', '') : PANEL} ${className}`}
-    >
+    <GlassPanel {...card} className={`${look} ${className}`}>
       {inside}
-    </div>
+    </GlassPanel>
   )
 }
 
