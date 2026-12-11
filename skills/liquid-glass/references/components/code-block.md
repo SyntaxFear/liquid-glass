@@ -41,7 +41,7 @@ export default function Demo() {
 - Code to be written: use Textarea, or an editor made for it.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/code-block.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/code-block.json
 ```
 
 > The tabs are GlassTabs and the button that copies is GlassCopyButton, so Code Block needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -206,4 +206,4 @@ export default function Demo() {
 - Code runs from left to right on a page that runs the other way too.
 - With reduced motion it unfolds at once; without WebGL2 only the tabs look another way.
 
-Source: https://liquidglass.onemorethink.dev/docs/code-block
+Source: https://liquidglasskit.vercel.app/docs/code-block

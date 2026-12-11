@@ -33,7 +33,7 @@ export default function Demo() {
 - One choice out of several: use Radio Group.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/checkbox.json
 ```
 
 ## Usage
@@ -94,4 +94,4 @@ export default function Demo() {
 - With reduced motion the mark and the cap change without springs.
 - Without WebGL2 it is a plain box with its mark.
 
-Source: https://liquidglass.onemorethink.dev/docs/checkbox
+Source: https://liquidglasskit.vercel.app/docs/checkbox

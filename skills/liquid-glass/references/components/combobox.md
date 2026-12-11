@@ -68,13 +68,13 @@ export default function Demo() {
 - Finding a thing to open rather than a value to keep: use Search.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/combobox.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/combobox.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK's Combobox, so Combobox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -164,7 +164,7 @@ export default function Demo() {
 This example also uses Avatar and Switch:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/switch.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/switch.json
 ```
 
 `loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.
@@ -286,4 +286,4 @@ const list = useFieldOptions(options, loadOptions)
 - How many options are left, that nothing matches, and that fetching failed are announced; after a failure, Enter asks again.
 - With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.
 
-Source: https://liquidglass.onemorethink.dev/docs/combobox
+Source: https://liquidglasskit.vercel.app/docs/combobox
