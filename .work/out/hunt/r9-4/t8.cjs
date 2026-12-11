@@ -1,0 +1,6 @@
+const {run}=require('./h.cjs')
+const TWO=[{},{phone:true}]
+run(async({each})=>{
+ await each('glass-lightbox-video',TWO,async(h,q)=>{for(const wt of [500,4500])for(const pr of [0,1]){await h.press(h.p.locator('[data-stage] button').first(),1500);if(pr)await h.press(h.b('Pause'),500);await h.wait(wt);const f=(await h.state()).focus;await h.p.keyboard.press('Escape');const T=[];for(let i=0;i<8;i++){await h.wait(400);T.push(await h.at('dialog'))}console.log('wait',wt,'pressed',pr,f,T.join(''));if(T.at(-1)){await h.p.keyboard.press('Escape');await h.wait(1500);console.log('second esc',await h.at('dialog'));if(await h.at('dialog')){await h.press(h.p.getByRole('button',{name:/close/i}).first(),1500);console.log('close',await h.at('dialog'))}}}})
+ await each('glass-lightbox-actions',{phone:true,gl:false},async(h,q)=>{await h.press(h.p.locator('[data-stage] button').nth(2),1300);await h.p.evaluate(()=>addEventListener('click',e=>console.warn('click '+e.target.tagName+' '+e.defaultPrevented+' '+e.target.closest('a')?.download),true));const a=h.p.locator('a[download]');console.log(await a.count(),await a.first().boundingBox());h.p.on('download',d=>console.log('DL',d.suggestedFilename()));await h.press(a.first(),1500);await h.shot('lba')})
+})
