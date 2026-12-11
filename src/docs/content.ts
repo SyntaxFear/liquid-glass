@@ -81,7 +81,7 @@ export const GROUPS: { id: DocGroup; title: L }[] = [
  * registry item and release notes in this file but takes them off the site, the registry,
  * the Markdown and the llms files; the docs menu shows its name with "Soon" beside it,
  * unless it is parked (`PARKED`): then the site does not name it at all.
- * Take the slug out to bring it back (and put it into its kind in kinds.ts, and its rows into README.md and skills/liquid-glass/SKILL.md).
+ * Take the slug out to bring it back (and put it into its kind in kinds.ts, into its row of README.md and into skills/liquid-glass/SKILL.md).
  */
 const HELD = new Set<string>(['carousel'])
 /** Held components set aside with no date to come back: nothing on the site says they are coming. */
@@ -15425,6 +15425,13 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'The home page is new: a landscape whose hour you turn, a drop of glass you can carry over the page, every component live by kind, whole screens to try, and a part on working with your coding agent.',
           'Ana sayfa yeni: saatini senin çevirdiğin bir manzara, sayfanın üzerinde taşıyabildiğin bir cam damlası, türlerine göre canlı bütün bileşenler, denenecek bütün ekranlar ve kodlama ajanınla çalışmak üzerine bir bölüm.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The site has an address of its own, liquidglasskit.vercel.app, and every install command, prompt and setup names it. It counts no visitors and shows no sponsors. Liquid Glass was started by Bilal Gürsen: the versions up to 4.0.1 are the original project, and its author stays named in the licence and at the foot of the site.',
+          'Sitenin artık kendi adresi var, liquidglasskit.vercel.app; bütün kurulum komutları, istemler ve ayarlar onu söylüyor. Ziyaretçi saymıyor, sponsor göstermiyor. Liquid Glass\'ı Bilal Gürsen başlattı; 4.0.1\'e kadar olan sürümler asıl projenin; başlatanın adı lisansta ve sitenin altında duruyor.',
         ),
       },
     ],
