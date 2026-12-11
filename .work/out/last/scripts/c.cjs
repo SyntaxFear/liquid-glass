@@ -1,0 +1,11 @@
+const O='/home/user/liquid-glass/.work/out/last/'
+module.exports = async ({ open, ok }) => {
+  const shot = (p, n) => p.screenshot({ path: O + n + '.png' })
+  { const p = await open('glass-rating-basic', { width: 700 }); await shot(p, 'rating-0'); await p.context().close() }
+  { const p = await open('glass-rating-shown', { width: 700 }); ok('shown: plain figures', !(await p.locator('.t-reel').count())); await p.context().close() }
+  { const p = await open('glass-file-upload-basic', { width: 800 }); await p.locator('input[type=file]').first().setInputFiles({ name: 'Harbour.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(3000000, 1) }); let seen = 0; const said = new Set(); for (let i = 0; i < 40; i++) { const t = p.locator('[data-glass-file] .t-reel + .sr-only'); if (await t.count()) { said.add(await t.first().innerText().catch(() => '')); if (!seen++) await shot(p, 'upload') } await p.waitForTimeout(60) } ok('percentage on drums', said.size > 1, [...said].join()); await p.context().close() }
+  { const p = await open('glass-filters-basic', { width: 900 }); await p.locator('[data-stage]').screenshot({ path: O + 'filters.png' }); await p.context().close() }
+  const line = (p) => p.evaluate(() => { const i = document.querySelector('[data-glass-popup] input'), l = i.parentElement.nextElementSibling, r = l.getBoundingClientRect(), b = i.closest('[data-glass-popup]').getBoundingClientRect(); return { h: r.height, left: r.left - b.left, right: b.right - r.right, gap: r.top - i.parentElement.getBoundingClientRect().bottom, bg: getComputedStyle(l).backgroundColor } })
+  { const p = await open('glass-phone-input-basic', { width: 700 }); await p.locator('button').first().click(); await p.waitForTimeout(1000); console.log('phone', JSON.stringify(await line(p))); await shot(p, 'phone'); await p.context().close() }
+  { const p = await open(require('fs').readdirSync('/home/user/liquid-glass/.work/trees/last/src/docs/demos').find((x) => x.startsWith('glass-select-search'))?.replace('.tsx', '') ?? 'glass-select-basic', { width: 700 }); await p.locator('button').first().click(); await p.waitForTimeout(1000); console.log('select', JSON.stringify(await line(p).catch((e) => e.message.slice(0, 80)))); await shot(p, 'select'); await p.context().close() }
+}
