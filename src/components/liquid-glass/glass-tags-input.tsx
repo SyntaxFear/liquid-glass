@@ -35,7 +35,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 
 import { GlassChip, useComings } from './glass-chip'
 import { GlassFieldList, useFieldOptions, type GlassFieldListProps } from './glass-field-list'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
-import { LINES, MARKED } from './glass-multi-select'
+import { IN_FIELD, LINES, MARKED } from './glass-multi-select'
 import { SLIDE, still, useValue } from './glass-parts'
 
 export type GlassTagsInputProps = {
@@ -83,7 +83,7 @@ const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivi
 
 const NONE: never[] = []
 /** The chip that the arrow keys are at, and the one that is written in. */
-const REACHED = 'has-[>button[data-glass-chip-main]:focus]:bg-[#1e6ef4]! has-[>button[data-glass-chip-main]:focus]:text-white! *:data-[glass-chip-main]:outline-none has-[input]:outline-2 has-[input]:outline-solid has-[input]:outline-[#3291FF]'
+const REACHED = 'has-[>button[data-glass-chip-main]:focus]:bg-[#1e6ef4]! [[data-glass-tone]_&]:has-[>button[data-glass-chip-main]:focus]:text-white! has-[>button[data-glass-chip-main]:focus]:text-white! *:data-[glass-chip-main]:outline-none has-[input]:outline-2 has-[input]:outline-solid has-[input]:outline-[#3291FF]'
 
 /** Without `suggestions` there is no list to tell of: the input is a plain one. */
 const PlainInput = ({ value, role, 'aria-autocomplete': _a, 'aria-expanded': _e, 'aria-controls': _c, 'aria-haspopup': _h, ...props }: ComponentProps<'input'>) => <input {...props} defaultValue={value} />
@@ -156,7 +156,9 @@ export function GlassTagsInput({
   const nod = (tag: string) => {
     const chip = lines.current?.querySelectorAll<HTMLElement>('[data-glass-chip]:not([inert])')[values.indexOf(tag)]
     if (!chip) return
-    chip.animate({ backgroundColor: ['#1e6ef4', '#1e6ef4', ''], color: ['#fff', '#fff', ''] }, { duration: 700, easing: 'ease-out' })
+    chip.animate({ backgroundColor: ['#1e6ef4', '#1e6ef4', ''] }, { duration: 600, easing: 'ease-out' })
+    // (Its own words: the colour of the chip follows the glass by an `!important`, which no animation passes.)
+    for (const part of chip.children) part.animate({ color: ['#fff', '#fff', ''] }, { duration: 600, easing: 'ease-out' })
     if (!still()) chip.animate({ translate: ['0 0', '0 4px', '0 0'] }, SLIDE)
   }
 
@@ -244,8 +246,7 @@ export function GlassTagsInput({
           onRemove={readOnly ? undefined : () => remove(tag)}
           removeLabel={removeLabel}
           tabStop={false}
-          // (A field that is off dims as a whole.)
-          className={`opacity-100! ${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
+          className={`${IN_FIELD} ${REACHED} ${marked && i === values.length - 1 ? MARKED : ''}`}
         >
           {editing === tag ? (
             <Editing
