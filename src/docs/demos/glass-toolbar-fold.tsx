@@ -13,6 +13,7 @@ export default function Demo() {
   const [width, setWidth] = useState(100)
   return (
     <div className="flex min-h-[26rem] w-full max-w-xl flex-col items-center gap-6">
+      {/* kit-ok: a window, with bars of glass at its top */}
       <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]" style={{ width: `${width}%` }}>
         <GlassToolbar variant="plain" aria-label="Message" className="bg-sky-300 px-3 pt-3 pb-8 dark:bg-sky-900">
           <GlassToolbarGroup priority={3} label="Message">
