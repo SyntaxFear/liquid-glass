@@ -66,7 +66,7 @@ export default function Demo() {
 - Actions such as New or Share: use `GlassButtonGroup`.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tab-bar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tab-bar.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -133,4 +133,4 @@ The panels come before the bar in the page, and `className` places the bar: pinn
 - Every tab has a visible word; its icon is hidden from screen readers.
 - With reduced motion, or without WebGL2, the selection simply jumps.
 
-Source: https://liquidglass.onemorethink.dev/docs/tab-bar
+Source: https://liquidglasskit.vercel.app/docs/tab-bar

@@ -70,7 +70,7 @@ export default function Demo() {
 - Steps that are done in order: use Stepper.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/table-of-contents.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/table-of-contents.json
 ```
 
 > The list, the reading and the jump are the kit's own. The pill is Popover, so Table of Contents needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -196,7 +196,7 @@ export default function Demo() {
 This example also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 With a `max-h-*` a long list scrolls by itself, and the heading being read stays in sight.
@@ -223,4 +223,4 @@ With a `max-h-*` a long list scrolls by itself, and the heading being read stays
 - The pill says its name and the heading, and opens a dialog with the list, the focus on the heading being read. Escape closes it and puts the focus back.
 - With reduced motion the page and the bar are there at once; without WebGL2 the pill is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/table-of-contents
+Source: https://liquidglasskit.vercel.app/docs/table-of-contents

@@ -75,13 +75,13 @@ export default function Demo() {
 - Laying out a page: a table says to a screen reader that it is one.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/table.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/table.json
 ```
 
 The code on this page also uses Chip:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chip.json
 ```
 
 ## Usage
@@ -231,7 +231,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 With `stack` every row is a card in a place narrower than 520 px: the first cell is its title, and the others stand on a line each beside their `label`. It goes by the width of the place, not of the window, and works before the script does.
@@ -261,4 +261,4 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 - The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.
 - Nothing in it moves but what you scroll. Without WebGL2 the panel is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/table
+Source: https://liquidglasskit.vercel.app/docs/table

@@ -27,7 +27,7 @@ export default function Demo() {
 - More than two states: use Tabs.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/switch.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/switch.json
 ```
 
 ## Usage
@@ -89,4 +89,4 @@ export default function Demo() {
 - With reduced motion the knob simply jumps.
 - Without WebGL2 it is a plain track with a white knob.
 
-Source: https://liquidglass.onemorethink.dev/docs/switch
+Source: https://liquidglasskit.vercel.app/docs/switch
