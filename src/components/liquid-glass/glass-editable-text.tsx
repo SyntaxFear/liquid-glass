@@ -33,6 +33,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 import { ErrorPill, INPUT_ERROR, INPUT_GLASS, INPUT_SHAKE } from './glass-input'
 import { GlassLayer } from './glass-layer'
 import { Glyph, QUIET, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 
@@ -280,7 +281,7 @@ export function GlassEditableText({
           // (It takes the pointer only once the text has it: it reaches over what stands beside.)
           <span
             aria-hidden
-            className={`${GROUND} ${start} pointer-events-none bg-current/6 opacity-0 transition-opacity duration-150 group-hover/editable:pointer-events-auto group-hover/editable:opacity-100 group-has-[button:focus-visible]/editable:opacity-100 group-has-[button:focus-visible]/editable:outline-2 group-has-[button:focus-visible]/editable:outline-offset-2 group-has-[button:focus-visible]/editable:outline-[#3291FF] group-has-[button:focus-visible]/editable:outline-solid`}
+            className={`${GROUND} ${start} pointer-events-none bg-current/10 opacity-0 transition-opacity duration-150 group-hover/editable:pointer-events-auto group-hover/editable:opacity-100 group-has-[button:focus-visible]/editable:opacity-100 group-has-[button:focus-visible]/editable:outline-2 group-has-[button:focus-visible]/editable:outline-offset-2 group-has-[button:focus-visible]/editable:outline-[#3291FF] group-has-[button:focus-visible]/editable:outline-solid`}
           />
         )}
         {/* (The glass does not picture the letters that stand on it.) */}
@@ -322,10 +323,13 @@ export function GlassEditableText({
           )}
         </span>
         {!disabled && (
-          <span className={`absolute end-0 top-0 grid h-[1lh] w-7 place-items-center ${editing ? 'invisible' : ''}`}>
-            <button
+          <span className={`absolute end-0 top-0 grid h-[1lh] w-7 place-items-center transition-opacity duration-150 ${editing ? 'invisible' : ''} ${pending !== null ? '' : 'opacity-0 group-hover/editable:opacity-100 has-[:focus-visible]:opacity-100 pointer-coarse:opacity-100'}`}>
+            {/* (Its words are pressed as well, so it needs no room around it for a finger, and the ring is round both.) */}
+            <GlassSoftButton
               ref={pencil}
-              type="button"
+              size="sm"
+              variant="bare"
+              iconOnly
               id={`${id}-edit`}
               aria-label={editLabel}
               aria-labelledby={`${id}-edit ${id}-words`}
@@ -335,10 +339,10 @@ export function GlassEditableText({
                 event.preventDefault()
                 event.currentTarget.click()
               }}
-              className={`grid size-7 cursor-pointer place-items-center rounded-full transition-opacity duration-150 outline-none ${pending !== null ? '' : 'opacity-0 group-hover/editable:opacity-70 focus-visible:opacity-70 pointer-coarse:opacity-70'}`}
+              className="outline-none! aria-disabled:cursor-default! aria-disabled:opacity-100! pointer-coarse:before:hidden [&_svg]:size-4!"
             >
               {pending !== null ? <GlassSpinner size="sm" label={pendingLabel} delay={150} /> : <Glyph name="pencil" />}
-            </button>
+            </GlassSoftButton>
           </span>
         )}
         {wrong && (
