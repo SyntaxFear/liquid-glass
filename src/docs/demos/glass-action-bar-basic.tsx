@@ -28,6 +28,7 @@ export default function Demo() {
     setLetters(letters.length === chosen.length ? LETTERS : letters.filter((letter) => !chosen.includes(letter.id)))
     setChosen([])
   }
+  // kit-ok: a page, which goes by under the bar
   return (
     <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 dark:border-white/12 dark:bg-[#1c1d20]">
       <ul aria-label="Letters">

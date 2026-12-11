@@ -29,9 +29,10 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
-import { FOCUS, Glyph } from './glass-parts'
+import { FOCUS, Glyph, INK, QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBreadcrumbSize = 'sm' | 'md' | 'lg'
 
@@ -149,7 +150,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
 
   // (The dots are pressed a little past their edge too, for a finger: 42 px of 28.)
   const dots = `relative mx-1.5 before:absolute before:-inset-2 ${s.dots}`
-  const chevron = <Glyph name="chevron-right" className="mx-0.5 size-3.5! opacity-45" />
+  const chevron = <Glyph name="chevron-right" className="mx-0.5 size-3.5! opacity-60" />
   const level = (child: ReactNode, i: number, at: Place['at']) => (
     <PlaceContext.Provider key={i} value={{ at, current: i === last, size, glass }}>
       {child}
@@ -165,9 +166,9 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     <li key="more" className="flex shrink-0 items-center">
       {glass ? (
         <GlassMenuTrigger asChild>
-          <button type="button" aria-label={moreLabel} className={`inline-flex cursor-pointer items-center justify-center rounded-full ${dots} ${FOCUS}`}>
+          <GlassSoftButton size={size === 'lg' ? 'md' : 'sm'} variant="bare" iconOnly aria-label={moreLabel} className={dots}>
             <Glyph name="more" />
-          </button>
+          </GlassSoftButton>
         </GlassMenuTrigger>
       ) : (
         <GlassMenuTrigger aria-label={moreLabel} className={`px-0! ${dots}`}>
@@ -240,14 +241,14 @@ export function GlassBreadcrumbItem({ children, icon, asChild = false, className
   }
 
   const ink = glass
-    ? current ? '' : `opacity-70 ${link ? 'hover:opacity-100' : ''}`
-    : current ? 'font-medium text-neutral-900 dark:text-white' : `text-neutral-600 dark:text-neutral-400 ${link ? 'hover:text-neutral-900 dark:hover:text-white' : ''}`
+    ? current ? '' : `${QUIET_ON_GLASS} ${link ? 'hover:opacity-100' : ''}`
+    : current ? `font-medium ${INK}` : `${QUIET} ${link ? 'hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:opacity-100' : ''}`
   return cloneElement(
     link ?? <span />,
     {
       ...rest,
       'aria-current': current ? 'page' : undefined,
-      className: `inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 ${glass ? 'rounded-full px-2.5' : 'rounded-lg px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
+      className: `inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 rounded-full ${glass ? 'px-2.5' : 'px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
     } as Record<string, unknown>,
     icon,
     <span data-crumb-name="" className="truncate">
