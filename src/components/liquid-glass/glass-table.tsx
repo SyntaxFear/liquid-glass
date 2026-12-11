@@ -45,7 +45,7 @@ export type GlassTableProps = {
   stickyColumn?: boolean
   /** In a place narrower than 520 px every row is a card on the pane, each cell on a line beside its `label`, and the header is only read out. Default false. */
   stack?: boolean
-  /** On the table's box: its width (that of its place by default), its height, its corners (`rounded-*`; 20 px by default). */
+  /** On the table's box: its width (that of its place by default), its height, its corners (`rounded-*`; by default 20 px, and those of what is around it when `bare`). */
   className?: string
 } & Omit<ComponentProps<'table'>, 'className'>
 
@@ -208,9 +208,9 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
               {children}
             </table>
           </Table.Provider>
-          {/* The header's frost, one pane for the whole row: over the rows and under the header's words. */}
+          {/* The header's frost, one pane as wide as what is seen of the row: over the rows and under the header's words. */}
           {stickyHeader && (
-            <span ref={frost} aria-hidden data-glass-skip="" className={`pointer-events-none sticky top-0 z-3 self-start overflow-clip [grid-area:1/1] ${stack ? '@max-[520px]/table:hidden' : ''}`}>
+            <span ref={frost} aria-hidden data-glass-skip="" className={`pointer-events-none sticky start-0 top-0 z-3 w-[100cqi] self-start overflow-clip [grid-area:1/1] ${stack ? '@max-[520px]/table:hidden' : ''}`}>
               <span className={`absolute -inset-4 opacity-0 transition-opacity duration-150 ${FROST}`} />
             </span>
           )}
@@ -223,7 +223,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
   )
   const look = 'flex min-h-0 flex-1 flex-col rounded-[inherit] has-[>*>:focus-visible]:outline-2 has-[>*>:focus-visible]:outline-offset-2 has-[>*>:focus-visible]:outline-[#3291FF]'
   return (
-    <div className={`@container/table flex min-w-0 flex-col ${has('w') ? '' : 'w-full'} ${has('rounded') ? '' : 'rounded-[20px]'} ${className}`}>
+    <div className={`@container/table flex min-w-0 flex-col ${has('w') ? '' : 'w-full'} ${has('rounded') ? '' : variant === 'panel' ? 'rounded-[20px]' : 'rounded-[inherit]'} ${className}`}>
       {variant === 'panel' ? <GlassPanel className={look}>{inside}</GlassPanel> : <div className={look}>{inside}</div>}
     </div>
   )
