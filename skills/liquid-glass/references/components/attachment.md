@@ -62,7 +62,7 @@ export default function Demo() {
 - A gallery: use Lightbox with a layout of your own.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/attachment.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/attachment.json
 ```
 
 > The ring is GlassProgressCircle and the pictures open in a GlassLightbox, so Attachment needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such part. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -194,7 +194,7 @@ export default function Demo() {
 This example also uses Avatar and Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/message.json
 ```
 
 A group goes into a message's `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile's.
@@ -228,4 +228,4 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 - When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.
 - With reduced motion things only fade. There is no glass in it but the tooltip's with a file's name, so it looks the same without WebGL2.
 
-Source: https://liquidglass.onemorethink.dev/docs/attachment
+Source: https://liquidglasskit.vercel.app/docs/attachment

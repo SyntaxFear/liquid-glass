@@ -61,7 +61,7 @@ export default function Demo() {
 - A volume or any other value: use Slider or Knob.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/audio-player.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/audio-player.json
 ```
 
 > The keys and the ARIA of the bars come from UI SDK's Slider, so Audio Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -177,4 +177,4 @@ The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goe
 - On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
 - With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song's panel a frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/audio-player
+Source: https://liquidglasskit.vercel.app/docs/audio-player

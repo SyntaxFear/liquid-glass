@@ -66,7 +66,7 @@ export default function Demo() {
 - More than one per screen: the droplet says which action the screen is for.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/action-button.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -200,4 +200,4 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 - A `role="status"` region announces the pending, success and error labels.
 - With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.
 
-Source: https://liquidglass.onemorethink.dev/docs/action-button
+Source: https://liquidglasskit.vercel.app/docs/action-button

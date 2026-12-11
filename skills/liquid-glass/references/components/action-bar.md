@@ -84,14 +84,14 @@ export default function Demo() {
 - The one main action of a screen: use Floating Action Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-bar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/action-bar.json
 ```
 
 The code on this page also uses Checkbox and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/checkbox.json
 ```
 
 > Coming and going, the count, Escape and the focus are the kit's own. The actions are Toolbar's, whose keys, menus and tooltips come from UI SDK, so Action Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -247,7 +247,7 @@ export default function Demo() {
 This example also uses Card, Field and Switch:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/field.json https://liquidglass.onemorethink.dev/r/switch.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/field.json https://liquidglasskit.vercel.app/r/switch.json
 ```
 
 `selectedLabel` writes the count in your words, and its figure rolls to the next one. Without `onClear` there is no cross and Escape does nothing.
@@ -277,4 +277,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://l
 - When it goes with the focus in it, the focus is back where it came from, or, if that was deleted, on the first control that is left around it.
 - With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted pill.
 
-Source: https://liquidglass.onemorethink.dev/docs/action-bar
+Source: https://liquidglasskit.vercel.app/docs/action-bar
