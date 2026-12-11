@@ -92,7 +92,7 @@ function initialsOf(name: string, one: boolean) {
 
 /** Nobody in particular. */
 const FIGURE = (
-  <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-full! opacity-75">
+  <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-full! opacity-70">
     <circle cx="12" cy="9.6" r="4.1" />
     <ellipse cx="12" cy="22.4" rx="8" ry="7" />
   </svg>
@@ -140,6 +140,7 @@ export const GlassAvatarContext = createContext<{ size: GlassAvatarSize; shape: 
 const STATUS: Record<GlassAvatarStatus, { word: string; look: string; mask?: string }> = {
   online: { word: 'Online', look: 'bg-[#1f9d45] dark:bg-[#30d158]' },
   away: { word: 'Away', look: 'bg-[#d96a00] dark:bg-[#ff9230]', mask: 'radial-gradient(38% 38% at 28% 28%,#0000 calc(100% - .5px),#000)' },
+  // kit-ok: white is the bar across the red dot, a mark and no ground.
   busy: { word: 'Busy', look: 'bg-[#ff383c] after:absolute after:inset-x-[22%] after:inset-y-[40%] after:rounded-full after:bg-white dark:bg-[#ff4245]' },
   offline: { word: 'Offline', look: 'bg-[#86868b] dark:bg-[#8e8e93]', mask: 'radial-gradient(closest-side,#0000 calc(48% - .5px),#000 48%)' },
 }
