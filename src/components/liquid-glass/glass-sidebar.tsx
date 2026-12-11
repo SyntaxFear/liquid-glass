@@ -39,8 +39,8 @@
 // remembers it in this browser, and a page from a server has it right from the first paint. Under
 // 768 px it is a GlassSheet from the same side, which the trigger brings and a link puts away.
 //
-// It is plain, a panel of the page, since it is read all day; `variant="glass"` floats 12 px from the
-// edges, for an app whose picture goes on behind it. UI SDK's Drawer, Tooltip and Shortcuts are in it:
+// It is a GlassPanel along the edge of the page, since it is read all day; `variant="glass"` is a
+// GlassCard that floats 12 px from the edges, for an app whose picture goes on behind it. UI SDK's Drawer, Tooltip and Shortcuts are in it:
 // needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing slides. Without WebGL2 the glass
 // is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
@@ -49,12 +49,16 @@ import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
+import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
+import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
 import { PAST, PEAK, STEPS } from './glass-listbox'
-import { EASE, FOCUS_INSIDE, Glyph, INK, LINE, PANEL, QUIET, useValue, useWritten } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, QUIET, ROW_CORNERS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
 type Box = { children?: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
@@ -77,7 +81,7 @@ export type GlassSidebarProps = {
   label?: string
   /** The side of the page it stands on. Default `start`. */
   side?: 'start' | 'end'
-  /** `plain` (default): a panel of the page. `glass`: a pane that floats 12 px from the edges. */
+  /** `plain` (default): a panel along the edge of the page. `glass`: a card that floats 12 px from the edges. */
   variant?: 'plain' | 'glass'
   /** On the whole of it: its width open (`w-72`; 16rem by default). */
   className?: string
@@ -104,7 +108,7 @@ export type GlassSidebarMenuButtonProps = {
   href?: string
   /** It is the page one is on: the highlight lies on it. Default false. */
   current?: boolean
-  /** 36 px, or 48 for a row with an avatar and two lines. Default `md`. */
+  /** 40 px, or 48 for a row with an avatar and two lines. Default `md`. */
   size?: 'md' | 'lg'
   /** Its name beside the folded sidebar. Default: the text of the row. */
   tooltip?: string
@@ -125,7 +129,7 @@ export type GlassSidebarTriggerProps = {
   children?: ReactNode
   /** What a screen reader says for it. Default `Toggle sidebar`. */
   label?: string
-  /** Put it on the single child element (a GlassButton). Default false. */
+  /** Put it on the single child element instead of a GlassButton of its own: a GlassSoftButton, where it stands on glass (a GlassNavbar). Default false. */
   asChild?: boolean
   className?: string
 } & Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
@@ -245,9 +249,7 @@ const usePlace = () => {
  */
 const WIDTH = { plain: { open: 'w-64', folded: 'data-[sidebar-folded]:w-16' }, glass: { open: 'w-67', folded: 'data-[sidebar-folded]:w-19' } }
 /** What is not the icon of its row: it fades and is cut, and never wraps. */
-const NAMES = 'in-data-[sidebar-folded]:opacity-0 transition-opacity duration-150'
-/** Quiet words, on the panel and on glass, whose tone may not be the page's. */
-const QUIET_HERE = `${QUIET} in-data-[glass-tone=dark]:text-white/75! in-data-[glass-tone=light]:text-neutral-900/75!`
+const NAMES = 'in-data-[sidebar-folded]:opacity-0! transition-opacity duration-150'
 /** The picture its glass has of the page is wide enough for the glass at both widths. */
 const SLACK = { x: 200 }
 
@@ -285,7 +287,7 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
 
   const glass = variant === 'glass'
   const width = WIDTH[variant]
-  const inside = `sticky flex flex-col ${INK}`
+  const inside = 'sticky flex flex-col'
   return (
     <>
       <div
@@ -304,11 +306,12 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         )}
         <PlaceContext.Provider value={panel}>
           {glass ? (
-            <GlassCard slack={SLACK} className={`${inside} top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-3xl`}>
+            <GlassCard slack={SLACK} className={`${inside} top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-[26px]`}>
               {children}
             </GlassCard>
           ) : (
-            <div className={`${inside} top-0 h-svh max-h-full ${side === 'end' ? 'border-s' : 'border-e'} ${PANEL.replace('rounded-[20px] border ', '')}`}>{children}</div>
+            // (No corners: three of its sides are the page's own. The line at the fourth is the panel's.)
+            <GlassPanel className={`${inside} top-0 h-svh max-h-full rounded-none`}>{children}</GlassPanel>
           )}
         </PlaceContext.Provider>
         <GlassTooltip controller={controller} type="description" disabled={open} delay={200}>
@@ -410,21 +413,23 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
   const label = rest.id ?? own
   useLayoutEffect(() => (name(label), () => name(undefined)), [name, label])
   const look = `relative flex h-8 w-full items-center ps-[11px] pe-3 text-start text-xs font-medium whitespace-nowrap ${className}`
-  const words = <span className={`min-w-0 truncate ${NAMES}`}>{children}</span>
+  const words = <span className={`min-w-0 truncate ${QUIET} ${NAMES}`}>{children}</span>
   if (!collapsible)
     return (
-      <div id={label} className={`${look} ${QUIET_HERE}`} {...rest}>
+      <div id={label} className={look} {...rest}>
         {words}
         <span aria-hidden className={`absolute inset-x-2 top-1/2 h-px opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 ${LINE}`} />
       </div>
     )
+  // kit-ok: a row of the list that folds what is under it, with a row's look, and no button on it
   return (
     <button
       type="button"
+      data-glass-item=""
       id={label}
       aria-expanded={open}
       aria-controls={id}
-      className={`cursor-pointer rounded-xl transition-[background-color] duration-150 hover:bg-current/5 ${look} ${QUIET_HERE} ${FOCUS_INSIDE}`}
+      className={`cursor-pointer ${ROW_CORNERS} transition-[background-color] duration-150 hover:bg-current/10 ${look} ${FOCUS_INSIDE}`}
       {...(rest as HTMLAttributes<HTMLButtonElement>)}
       onClick={(event) => {
         rest.onClick?.(event as never)
@@ -432,7 +437,7 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
       }}
     >
       {words}
-      <Glyph name="chevron-down" className={`ms-auto opacity-70 transition-[rotate] ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+      <Glyph name="chevron-down" className={`ms-auto opacity-60 transition-[rotate] ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
     </button>
   )
 }
@@ -477,12 +482,12 @@ function Mark({ on, tall }: { on: boolean; tall: string }) {
   useLayoutEffect(() => {
     if (on) arrive(mark.current)
   }, [on, arrive])
-  return <span ref={mark} aria-hidden data-sidebar-mark="" className={`pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-current/10 ${tall} ${on ? '' : 'opacity-0'}`} />
+  return <span ref={mark} aria-hidden data-sidebar-mark="" className={`pointer-events-none absolute inset-x-0 top-0 ${ROW_CORNERS} bg-current/10 ${tall} ${on ? '' : 'opacity-0'}`} />
 }
 
-/** Heights: 36 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
-const TALL = { md: 'h-9 in-data-[sidebar-sheet]:h-11', lg: 'h-12', sub: 'h-8 in-data-[sidebar-sheet]:h-11' }
-const ROW = `relative flex w-full cursor-pointer items-center overflow-clip rounded-xl text-start font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/5 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
+/** Heights: 40 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
+const TALL = { md: 'h-10 in-data-[sidebar-sheet]:h-11', lg: 'h-12', sub: 'h-8 in-data-[sidebar-sheet]:h-11' }
+const ROW = `relative flex w-full cursor-pointer items-center overflow-clip ${ROW_CORNERS} text-start font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
 
 /** The words of a row in elements of their own, so that they can fade and be cut. */
 const parted = (children: ReactNode) =>
@@ -501,6 +506,7 @@ type RowProps = Record<string, unknown> & { asChild?: boolean; children?: ReactN
 /** One row: your element, a link, or a button. `also`: another part's props for the same element (the tooltip's), whose handlers run too. */
 function Row({ asChild, children, href, disabled, also, more, ...props }: RowProps & { also?: Record<string, unknown>; more?: ReactNode }) {
   const child = asChild ? (Children.only(children) as ReactElement<Partial<RowProps>>) : null
+  // kit-ok: a row of the list, where it goes nowhere: a row's look, and no button on it
   const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} />)
   const refs = [child?.props.ref, props.ref, also?.ref as RowProps['ref']]
   const ref = useCallback((el: HTMLElement | null) => {
@@ -510,7 +516,7 @@ function Row({ asChild, children, href, disabled, also, more, ...props }: RowPro
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, refs)
-  const all: Record<string, unknown> = { ...also, ...props, ref, className: `${props.className} ${child?.props.className ?? ''}` }
+  const all: Record<string, unknown> = { 'data-glass-item': '', ...also, ...props, ref, className: `${props.className} ${child?.props.className ?? ''}` }
   for (const name of new Set([...Object.keys(also ?? {}), 'onClick'])) {
     const heard = [child?.props[name], props[name], also?.[name]].filter((one) => typeof one === 'function')
     if (/^on[A-Z]/.test(name) && heard.length > 1) all[name] = (event: unknown) => heard.forEach((one) => one(event))
@@ -538,8 +544,8 @@ export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, 
     if (folded) setOpen(true)
     if (!folded || !item.open) item.toggle()
   }
-  const chevron = <Glyph name="chevron-down" className={`opacity-60 transition-[rotate] ${EASE} ${item.open ? '' : '-rotate-90 rtl:rotate-90'}`} />
-  const look = `${ROW} ${TALL[size]} ${size === 'lg' ? 'gap-3 ps-1 pe-2 text-sm' : `gap-2.5 ps-[11px] text-sm in-data-[sidebar-sheet]:text-base [&>svg]:size-[18px] ${folds ? 'pe-3' : item.collapsible ? 'pe-9 group-has-data-[sidebar-badge]/item:pe-17' : 'pe-3 group-has-data-[sidebar-badge]/item:pe-11'}`} [&>:not(:first-child)]:transition-opacity [&>:not(:first-child)]:duration-150 in-data-[sidebar-folded]:pe-0! in-data-[sidebar-folded]:[&>:not(:first-child)]:opacity-0 ${className}`
+  const chevron = <Glyph name="chevron-down" className={`${folds ? 'opacity-60' : ''} transition-[rotate] ${EASE} ${item.open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+  const look = `${ROW} ${TALL[size]} ${size === 'lg' ? 'gap-3 ps-1 pe-2 text-[15px]' : `gap-2.5 ps-[11px] text-[15px] in-data-[sidebar-sheet]:text-base [&>svg]:size-[18px] ${folds ? 'pe-3' : item.collapsible ? 'pe-9 group-has-data-[sidebar-badge]/item:pe-17' : 'pe-3 group-has-data-[sidebar-badge]/item:pe-11'}`} [&>:not(:first-child)]:transition-opacity [&>:not(:first-child)]:duration-150 in-data-[sidebar-folded]:pe-0! in-data-[sidebar-folded]:[&>:not(:first-child)]:opacity-0 ${className}`
   const props = { ...rest, id: rest.id ?? id, 'aria-current': current ? 'page' : undefined, ...(folds ? { 'aria-expanded': item.open && !folded, 'aria-controls': item.id } : undefined), onClick: press, className: look }
   const more = (
     <>
@@ -566,32 +572,34 @@ export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, 
         />
       )}
       {item.collapsible && goes && (
-        <button
-          type="button"
+        <GlassSoftButton
+          size={sheet ? 'md' : 'sm'}
+          variant="bare"
+          iconOnly
           id={`${id}more`}
           aria-label={toggleLabel}
           aria-labelledby={`${id}more ${rest.id ?? id}`}
           aria-expanded={item.open}
           aria-controls={item.id}
           onClick={item.toggle}
-          className={`absolute end-1.5 top-1 grid size-7 cursor-pointer place-items-center rounded-lg transition-[background-color,opacity,visibility] duration-150 before:absolute before:-inset-1 hover:bg-current/10 in-data-[sidebar-folded]:invisible in-data-[sidebar-folded]:opacity-0 in-data-[sidebar-sheet]:end-1 in-data-[sidebar-sheet]:top-1.5 in-data-[sidebar-sheet]:size-8 ${FOCUS_INSIDE}`}
+          className="absolute! end-1.5 top-1.5 transition-[scale,opacity,visibility]! before:absolute before:-inset-1! in-data-[sidebar-folded]:invisible in-data-[sidebar-folded]:opacity-0!"
         >
           {chevron}
-        </button>
+        </GlassSoftButton>
       )}
     </>
   )
 }
 
-/** A count at the end of the row: how much is new there. Folded, it is a dot on the icon. */
+/** A count at the end of the row: how much is new there. Given as a number, it rolls to the next one (GlassCounter). Folded, it is a dot on the icon. */
 export function GlassSidebarMenuBadge({ children, className = '', ...rest }: { children?: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'className'>) {
   const { collapsible } = useContext(ItemContext)
   return (
     <>
-      <span data-sidebar-badge="" className={`pointer-events-none absolute top-0 flex h-9 items-center text-xs font-medium tabular-nums in-data-[sidebar-sheet]:h-11 in-data-[sidebar-sheet]:text-sm ${collapsible ? 'end-9' : 'end-3'} ${QUIET_HERE} ${NAMES} ${className}`} {...rest}>
-        {children}
+      <span data-sidebar-badge="" className={`pointer-events-none absolute top-0 flex h-10 items-center text-[13px] font-medium tabular-nums in-data-[sidebar-sheet]:h-11 in-data-[sidebar-sheet]:text-sm ${collapsible ? 'end-9' : 'end-3'} ${QUIET} ${NAMES} ${className}`} {...rest}>
+        {typeof children === 'number' ? <GlassCounter value={children} follow /> : children}
       </span>
-      <span aria-hidden className="pointer-events-none absolute start-[25px] top-1.5 size-2 rounded-full bg-[#0088ff] opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 dark:bg-[#0091ff]" />
+      <span aria-hidden className="pointer-events-none absolute start-[25px] top-2 size-2 rounded-full bg-[#0088ff] opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 dark:bg-[#0091ff]" />
     </>
   )
 }
@@ -638,7 +646,7 @@ export function GlassSidebarMenuSubButton({ current = false, className = '', onC
 
 // ── What folds the whole of it ──────────────────────────────────────────────
 
-/** The button that folds and unfolds it, and brings the sheet on a phone. It stands anywhere in the provider. */
+/** The button that folds and unfolds it, and brings the sheet on a phone: a GlassButton, 40 px round. It stands anywhere in the provider. */
 export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChild = false, className = '', onClick, ...rest }: GlassSidebarTriggerProps) {
   const { open, openMobile, isMobile, toggleSidebar } = useGlassSidebar()
   const props = {
@@ -656,13 +664,13 @@ export function GlassSidebarTrigger({ children, label = 'Toggle sidebar', asChil
     return cloneElement(child, { ...props, 'aria-label': own['aria-label'] ?? label, className: `${own.className ?? ''} ${className}`, onClick: (event) => (own.onClick?.(event), props.onClick(event)) })
   }
   return (
-    <button type="button" className={`relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color] duration-150 before:absolute before:-inset-1 hover:bg-current/10 [&_svg]:size-[18px] ${FOCUS_INSIDE} ${className}`} {...props}>
+    <GlassButton {...props} onClick={(event) => props.onClick(event as MouseEvent<HTMLButtonElement>)} className={`${BUTTON_SQUARE.md} ${className}`}>
       {children ?? (
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
           <path d="M6.5 4.5h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3M9.5 4.5v15" />
         </svg>
       )}
-    </button>
+    </GlassButton>
   )
 }
 
@@ -728,6 +736,7 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
   const { sheet } = usePlace()
   const { moved, ...drag } = useDrag(rail)
   if (sheet) return null
+  // kit-ok: an edge that is dragged, and no button to see
   return (
     <button
       ref={rail}
@@ -740,7 +749,7 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
         onClick?.(event)
         if (!moved.current) toggleSidebar()
       }}
-      className={`absolute inset-y-0 z-20 w-4 cursor-ew-resize touch-none after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:transition-[background-color] after:duration-150 hover:after:bg-current/25 active:after:bg-[#3291FF] group-data-[side=end]/sidebar:-start-2 group-data-[side=start]/sidebar:-end-2 rtl:after:translate-x-1/2 pointer-coarse:w-6 ${className}`}
+      className={`absolute inset-y-0 z-20 w-4 cursor-ew-resize touch-none after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:transition-[background-color] after:duration-150 hover:after:bg-current/15 active:after:bg-[#0088ff] dark:active:after:bg-[#0091ff] group-data-[side=end]/sidebar:-start-2 group-data-[side=start]/sidebar:-end-2 rtl:after:translate-x-1/2 pointer-coarse:w-6 ${className}`}
       {...drag}
       {...rest}
     />

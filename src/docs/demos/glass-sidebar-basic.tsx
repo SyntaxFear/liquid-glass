@@ -46,10 +46,10 @@ export default function Demo() {
       <GlassSidebar className="w-60">
         <GlassSidebarHeader>
           <GlassSidebarMenuButton size="lg" href="#harbour" onClick={(event) => event.preventDefault()} tooltip="Harbour">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#1e6ef4] text-white">
+            <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#1e6ef4] text-white">
               <HugeiconsIcon icon={CargoShipIcon} size={18} />
             </span>
-            <span className="text-[15px] font-semibold">Harbour</span>
+            <span className="font-semibold">Harbour</span>
           </GlassSidebarMenuButton>
         </GlassSidebarHeader>
         <GlassSidebarContent aria-label="Harbour">

@@ -28,9 +28,9 @@ export default function Demo() {
   const [at, setAt] = useState('Trams')
   return (
     <GlassSidebarProvider storageKey={null} shortcut={null} className="relative isolate h-[30rem] max-w-2xl overflow-hidden rounded-[36px] bg-[#f7f4ec] dark:bg-[#26292e]">
-      <div aria-hidden className="absolute inset-0 -z-10 grid auto-rows-[4.5rem] grid-flow-dense grid-cols-8 gap-2.5 overflow-hidden dark:opacity-45">
+      <div aria-hidden className="absolute inset-0 -z-10 grid auto-rows-[4.5rem] grid-flow-dense grid-cols-8 gap-2.5 overflow-hidden dark:opacity-40">
         {blocks.map(([span, tall, colour], i) => (
-          <span key={i} className="rounded-md" style={{ gridColumn: `span ${span}`, gridRow: `span ${tall}`, background: colour }} />
+          <span key={i} style={{ gridColumn: `span ${span}`, gridRow: `span ${tall}`, background: colour }} />
         ))}
       </div>
       <GlassSidebar variant="glass" className="w-59">
@@ -74,7 +74,7 @@ export default function Demo() {
         <GlassSidebarRail />
       </GlassSidebar>
       <div className="min-w-0 flex-1 p-3">
-        <GlassSidebarTrigger className="bg-white text-neutral-900 hover:bg-neutral-100" />
+        <GlassSidebarTrigger />
       </div>
     </GlassSidebarProvider>
   )
