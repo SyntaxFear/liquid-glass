@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { langOf, type CodeLang } from '@/docs/lang'
 import { cn } from '@/lib/utils'
 
 import { PACKAGE_MANAGERS, PM_KEY, installCommand, type Locale, type PackageManager } from './i18n'
@@ -21,10 +22,6 @@ const TSX = new RegExp(
   'g',
 )
 const BASH = /(?<comment>#[^\n]*)|(?<string>'[^'\n]*'|"[^"\n]*")|^(?<keyword>[\w-]+)/gm
-
-export type CodeLang = 'tsx' | 'bash' | 'text'
-
-export const langOf = (title?: string): CodeLang => (title === 'terminal' ? 'bash' : title === 'prompt' ? 'text' : 'tsx')
 
 function highlight(code: string, lang: CodeLang): ReactNode[] {
   if (lang === 'text') return [code]
