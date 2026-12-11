@@ -179,7 +179,7 @@ export function FrameSection({ children, id, className = '', inner = '' }: { chi
 
 /** English · Türkçe: the same page in the other language. It sits at the foot of every page;
  * the header stays for getting around. */
-function LangSwitch({ locale }: { locale: Locale }) {
+export function LangSwitch({ locale }: { locale: Locale }) {
   const t = UI[locale].lang
   // Keeps the changelog's filters and the #section once hydrated (the prerendered links carry
   // neither, so the first client render must not either).

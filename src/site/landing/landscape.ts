@@ -115,12 +115,14 @@ vec3 land(vec2 p){
     col=mix(col,air,haze);
     // A rim of light on the side that looks at the sun.
     float dx=(ridge((p.x+.004)*wide+s*1.7,s,.45)-ridge((p.x-.004)*wide+s*1.7,s,.45))*30.;
+    float edge=exp(-(top-p.y)*60.);
     float face=clamp(dx*sign(p.x-uSun.x),-1.,1.);
-    col+=uGlow*uSun.z*max(face,0.)*mix(.16,.07,k)*(1.-depth);
-    col*=1.+min(face,0.)*.10*(1.-depth);
+    col+=uGlow*uSun.z*max(face,0.)*mix(.16,.07,k)*edge;
+    col*=1.+min(face,0.)*.08*edge;
     c=mix(c,col,in_);
   }
-  return c;
+  // The haze over the water's edge.
+  return mix(c,mix(uLow,uGlow,.3),.32*exp(-(p.y-SHORE)*90.));
 }
 
 void main(){
@@ -138,7 +140,8 @@ void main(){
     // The sun's (and the moon's) road on the water.
     float road=uSun.z*exp(-abs(p.x-uSun.x)*mix(26.,7.,d))+.55*uMoon.z*exp(-abs(p.x-uMoon.x)*mix(30.,9.,d));
     c+=uGlow*road*smoothstep(.05,.5,w+.12)*.55;
-    c=mix(mix(uLow,uGlow,.3),c,smoothstep(0.,.05,d+.02));
+    // The shore: a thread of haze where the water begins.
+    c=mix(c,mix(uLow,uGlow,.3),.32*exp(-d*70.));
   }
   // A grain finer than one step of the screen's colours, so no band shows in the sky.
   c+=(hash(gl_FragCoord.xy*.71)-.5)/160.;
