@@ -2,7 +2,7 @@
 
 // GlassFileUpload — files into the page: a well of frosted glass with a dashed line inside its edge.
 // Carry a file over it and the glass swells and leans after the pointer while the line runs; let go,
-// and the files stand under it as rows, each on its way by itself.
+// and the files stand under it as rows on a GlassPanel, each on its way by itself.
 //
 //   <GlassFileUpload multiple accept="image/*,.pdf" maxSize={10_000_000} hint="Pictures and PDF, up to 10 MB" upload={send} />
 //   <GlassFileUpload name="tickets" multiple />                      // no `upload`: the form sends them
@@ -32,13 +32,15 @@ import { memo, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffe
 
 import { Progress } from './controls/Progress'
 import { PULL, SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
-import { CLOSE, FOLD, GlassAlert, useFold } from './glass-alert'
+import { FOLD, GlassAlert, useFold } from './glass-alert'
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, formatFileSize, useFileUrl } from './glass-file'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake } from './glass-input'
 import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
-import { FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, TONE } from './glass-parts'
+import { GlassPanel } from './glass-panel'
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createFileInputController } from '@ui-sdk/react/file-input'
@@ -106,11 +108,11 @@ export type GlassFileUploadProps<Result = unknown> = {
 
 type Words = Required<Pick<GlassFileUploadProps, 'waitingLabel' | 'uploadingLabel' | 'uploadedLabel' | 'failedLabel' | 'retryLabel' | 'cancelLabel' | 'removeLabel'>> & { locale?: string }
 
-/** The well, and the same sizes as a button and as a picture (px across). The line lies `inset` from the edge, and the badge on an avatar's. */
+/** The well, and the same sizes as a button and as a picture (px across). The line lies `inset` from the edge, and the badge with its middle on an avatar's. */
 const SIZE: Record<GlassFileUploadSize, { height: string; corners: string; well: string; inset: string; disc: string; title: string; avatar: number; camera: string; badge: string }> = {
-  sm: { height: 'min-h-16', corners: 'rounded-[20px]', well: 'px-4 py-3 text-start', inset: 'inset-1.5', disc: 'size-8 [&_svg]:size-4', title: 'text-sm leading-5', avatar: 64, camera: '[&_svg]:size-5', badge: 'size-6 [&_svg]:size-3!' },
-  md: { height: 'min-h-40', corners: 'rounded-[28px]', well: 'flex-col px-8 py-6 text-center', inset: 'inset-2', disc: 'size-10 [&_svg]:size-5', title: 'text-[15px] leading-5', avatar: 96, camera: '[&_svg]:size-7', badge: 'size-7 [&_svg]:size-3.5!' },
-  lg: { height: 'min-h-56', corners: 'rounded-[32px]', well: 'flex-col px-10 py-8 text-center', inset: 'inset-2', disc: 'size-12 [&_svg]:size-6', title: 'text-[17px] leading-6', avatar: 128, camera: '[&_svg]:size-8', badge: 'size-8 [&_svg]:size-4!' },
+  sm: { height: 'min-h-16', corners: 'rounded-[20px]', well: 'px-4 py-3 text-start', inset: 'inset-1.5', disc: 'size-8 [&_svg]:size-4', title: 'text-sm leading-5', avatar: 64, camera: '[&_svg]:size-5', badge: 'end-0 bottom-0' },
+  md: { height: 'min-h-40', corners: 'rounded-[28px]', well: 'flex-col px-8 py-6 text-center', inset: 'inset-2', disc: 'size-10 [&_svg]:size-5', title: 'text-[15px] leading-5', avatar: 96, camera: '[&_svg]:size-7', badge: 'end-[3px] bottom-[3px]' },
+  lg: { height: 'min-h-56', corners: 'rounded-[28px]', well: 'flex-col px-10 py-8 text-center', inset: 'inset-2', disc: 'size-12 [&_svg]:size-6', title: 'text-[17px] leading-6', avatar: 128, camera: '[&_svg]:size-8', badge: 'end-2 bottom-2' },
 }
 
 // ── The glass follows the file ──────────────────────────────────────────────
@@ -209,6 +211,7 @@ function Dashes({ className, running }: { className: string; running: boolean })
         {RUN}
       </style>
       <svg className="size-full overflow-visible">
+        {/* kit-ok: a line that runs, for as long as a file is over it. */}
         <rect ref={line} width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.25" strokeDasharray={`${DASH / 2} ${DASH / 2}`} className={running ? 'motion-safe:animate-[glass-file-dashes_.5s_linear_infinite]' : ''} />
       </svg>
     </span>
@@ -354,9 +357,10 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
           file={file}
           data-glass-file={gone ? 'gone' : ''}
           onFocus={() => onCurrent(file)}
-          className={`relative flex items-center gap-3 rounded-[18px] p-2 focus-visible:bg-current/5 ${INK} ${FOCUS_INSIDE}`}
+          className={`relative flex items-center gap-3 p-2 focus-visible:bg-current/10 ${ROW_CORNERS} ${INK} ${FOCUS_INSIDE}`}
         >
-          <GlassFileThumb file={file} />
+          {/* (Its corners are the row's less the room between.) */}
+          <GlassFileThumb file={file} className="rounded-[6px]" />
           <div className="min-w-0 flex-1">
             <GlassFileName name={file.name} className="text-sm leading-5 font-medium" />
             <div className={`flex h-5 items-center gap-2 text-[13px] leading-5 whitespace-nowrap ${QUIET}`}>
@@ -380,18 +384,17 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 </span>
               )}
               {state === 'failed' && (
-                <span data-glass-in="" className="flex min-w-0 items-center gap-2">
-                  <span dir="auto" className={`truncate ${TONE.red.text}`} title={job?.message}>
-                    {job?.message ?? words.failedLabel}
-                  </span>
-                  <Retry file={file} words={words} off={off} tabIndex={reach} onRetry={onRetry} />
+                <span data-glass-in="" dir="auto" className={`truncate ${TONE.red.text}`} title={job?.message}>
+                  {job?.message ?? words.failedLabel}
                 </span>
               )}
             </div>
           </div>
+          {state === 'failed' && <Retry file={file} words={words} off={off} tabIndex={reach} onRetry={onRetry} />}
           {/* (UI SDK leaves it to Backspace on the row. A key nobody is told of is not enough.) */}
-          <FileInputItemRemove render={<button type="button" tabIndex={reach} />} aria-label={`${job?.state === 'sending' || job?.state === 'waiting' ? words.cancelLabel : words.removeLabel} ${file.name}`} className={`${CLOSE} disabled:cursor-not-allowed disabled:opacity-30`}>
-            <Glyph name="close" strokeWidth={2.4} className="size-3.5!" />
+          {/* kit-ok: UI SDK's part is the button. */}
+          <FileInputItemRemove data-glass-pick="" render={<button type="button" tabIndex={reach} />} aria-label={`${job?.state === 'sending' || job?.state === 'waiting' ? words.cancelLabel : words.removeLabel} ${file.name}`} className={`-ms-2 ${softButton('sm', 'bare', true)}`}>
+            <Glyph name="close" strokeWidth={2.4} />
           </FileInputItemRemove>
         </FileInputItem>
       </div>
@@ -422,30 +425,33 @@ function Rows({ files, jobOf, off, words, onRetry }: { files: readonly File[]; j
   const current = active && files.includes(active) ? active : files[0]
   return (
     <div data-folded={folded ? '' : undefined} inert={folded} className={`mt-3 ${FOLD}`}>
-      <div ref={inner} role="list" className="min-h-0">
-        {rows.held.map(({ file, gone, lands }) => (
-          <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} off={off} words={words} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
-        ))}
-      </div>
+      {/* (Its room is the list's: a panel with room of its own would not fold to nothing.) */}
+      <GlassPanel ref={inner} className="min-h-0 overflow-clip">
+        <div role="list" className="p-1.5">
+          {rows.held.map(({ file, gone, lands }) => (
+            <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} off={off} words={words} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
+          ))}
+        </div>
+      </GlassPanel>
     </div>
   )
 }
 
 // ── The whole ───────────────────────────────────────────────────────────────
 
-const ARROW = 'M12 15V4.5m0 0L7.8 8.7M12 4.5l4.2 4.2M4.5 14v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14'
+/** The kit has no such mark. */
 const CAMERA = 'M4 9a2 2 0 0 1 2-2h1.3a1.5 1.5 0 0 0 1.3-.75l.5-.9A1.7 1.7 0 0 1 10.6 4.5h2.8a1.7 1.7 0 0 1 1.5.85l.5.9a1.5 1.5 0 0 0 1.3.75H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM15.2 13a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0'
-const Mark = ({ path, pen = 1.8 }: { path: string; pen?: number }) => (
+const Camera = ({ pen = 2 }: { pen?: number }) => (
   <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={pen} strokeLinecap="round" strokeLinejoin="round">
-    <path d={path} />
+    <path d={CAMERA} />
   </svg>
 )
 
-/** Sends a file again. (20 px to see, 44 to press.) It goes as it is pressed: the focus is the row's then, or the picture's. */
+/** Sends a file again. It goes as it is pressed: the focus is the row's then, or the picture's. */
 function Retry({ file, words, off, tabIndex, onRetry }: { file: File; words: Words; off: boolean; tabIndex?: number; onRetry: (file: File) => void }) {
   return (
-    <button
-      type="button"
+    <GlassSoftButton
+      size="sm"
       disabled={off}
       tabIndex={tabIndex}
       aria-label={`${words.retryLabel} ${file.name}`}
@@ -453,10 +459,9 @@ function Retry({ file, words, off, tabIndex, onRetry }: { file: File; words: Wor
         ;(currentTarget.closest<HTMLElement>('[data-glass-file]') ?? controlOf(currentTarget))?.focus()
         onRetry(file)
       }}
-      className={`relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-40 ${TONE.blue.text} ${FOCUS}`}
     >
       {words.retryLabel}
-    </button>
+    </GlassSoftButton>
   )
 }
 
@@ -487,7 +492,7 @@ function Ring({ px, job, label }: { px: number; job: Job; label: string }) {
         strokeDasharray={1}
         strokeDashoffset={1 - Math.max(share ?? 0.25, 0.02)}
         transform={`rotate(-90 ${px / 2} ${px / 2})`}
-        className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300"
+        className={`transition-[stroke-dashoffset] ${EASE}`}
       />
     </svg>
   )
@@ -541,8 +546,13 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
         </Avatar>
         {said && (
           <p id={id} role={left ? 'alert' : undefined} className={`mt-3 text-center text-[13px] leading-5 text-balance wrap-anywhere ${left || failed ? TONE.red.text : QUIET}`}>
-            {said} {!left && file && failed && <Retry file={file} words={words} off={off} onRetry={retry} />}
+            {said}
           </p>
+        )}
+        {!left && file && failed && (
+          <div className={`mt-2 ${INK}`}>
+            <Retry file={file} words={words} off={off} onRetry={retry} />
+          </div>
         )}
       </>
     )
@@ -553,7 +563,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
     <>
       {variant === 'button' ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <FileInputTrigger aria-describedby={hint ? id : undefined} render={<GlassButton size={size} icon={icon ?? <Mark path={ARROW} pen={2} />} iconPosition="start" className={wellClassName} />}>
+          <FileInputTrigger aria-describedby={hint ? id : undefined} render={<GlassButton size={size} icon={icon ?? <Glyph name="upload" />} iconPosition="start" className={wellClassName} />}>
             {children ?? choose}
           </FileInputTrigger>
           {hint && (
@@ -569,7 +579,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
             {glass}
             {line}
             <span className={`grid shrink-0 place-items-center rounded-full transition-colors duration-150 ${s.disc} ${over ? PICKED : refused ? TONE.red.solid : 'bg-current/8'}`}>
-              <GlassSwap>{mark ?? icon ?? <Mark path={ARROW} />}</GlassSwap>
+              <GlassSwap>{mark ?? icon ?? <Glyph name="upload" />}</GlassSwap>
             </span>
             <span className="min-w-0">
               <span className={`block font-semibold text-balance ${s.title}`}>
@@ -603,7 +613,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
 
 /** The dashed line: at rest the glass's own colour, a file over it Apple's blue, or red where it does not go in. */
 const TINT = {
-  rest: 'opacity-30 group-enabled/well:group-hover/well:opacity-60',
+  rest: 'opacity-40 group-enabled/well:group-hover/well:opacity-60',
   over: 'text-[#0088ff] dark:text-[#0091ff]',
   refused: 'text-[#ff383c] dark:text-[#ff4245]',
 }
@@ -623,6 +633,10 @@ type AvatarProps = Pick<InsideProps<unknown>, 'size' | 'src' | 'words' | 'childr
   describedBy?: string
 }
 
+/** What lies on the picture's edge: the disc of a toast's cross, in the page's tone. */
+const DISC =
+  'absolute grid size-5.5 place-items-center rounded-full bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [&_svg]:size-3!'
+
 /** The round well for one picture, which stands in a rim of its glass. */
 function Avatar({ size, file, src, job, words, children, mark, plain, look, corners, glass, line, moved, describedBy }: AvatarProps) {
   const { avatar: px, camera, badge } = SIZE[size]
@@ -631,17 +645,17 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
   const picture = own ?? src
   const state = useShown(job)
   const busy = state === 'sending' || state === 'waiting'
-  const edge = `absolute end-0 bottom-0 grid place-items-center rounded-full border border-black/10 bg-white text-neutral-900 shadow-sm dark:border-white/15 dark:bg-neutral-700 dark:text-white ${badge}`
+  const edge = `${DISC} ${badge}`
   return (
     <div ref={moved} className="relative">
       <FileInputTrigger ref={well} data-glass-host="" aria-describedby={describedBy} className={`${look} ${corners}`} style={{ width: px, height: px }}>
         {/* The glass layer must be the host's first child. */}
         {glass}
         {!picture && line}
-        {picture && <img src={picture} alt="" draggable={false} className={`absolute rounded-[inherit] object-cover transition-opacity duration-150 ${plain ? '' : 'opacity-25'}`} style={{ inset: RIM, width: px - 2 * RIM, height: px - 2 * RIM }} />}
+        {picture && <img src={picture} alt="" draggable={false} className={`absolute rounded-[inherit] object-cover transition-opacity duration-150 ${plain ? '' : 'opacity-40'}`} style={{ inset: RIM, width: px - 2 * RIM, height: px - 2 * RIM }} />}
         {(!picture || !plain) && (
           <span className={`relative grid place-items-center ${camera}`}>
-            <GlassSwap>{mark ?? <Mark path={CAMERA} pen={1.6} />}</GlassSwap>
+            <GlassSwap>{mark ?? <Camera pen={1.6} />}</GlassSwap>
           </span>
         )}
         <span className="sr-only">{children}</span>
@@ -649,13 +663,14 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
       {busy && job && <Ring px={px} job={job} label={words.uploadingLabel} />}
       {file ? (
         // (Pressed, it goes: the focus is the picture's then.)
-        <FileInputItemRemove file={file} render={<button type="button" tabIndex={0} />} aria-label={`${busy ? words.cancelLabel : words.removeLabel} ${file.name}`} onClick={() => well.current?.focus()} className={`cursor-pointer before:absolute before:-inset-2 disabled:cursor-not-allowed disabled:opacity-40 ${edge} ${PRESS} ${FOCUS}`}>
+        // kit-ok: UI SDK's part is the button.
+        <FileInputItemRemove file={file} render={<button type="button" tabIndex={0} />} aria-label={`${busy ? words.cancelLabel : words.removeLabel} ${file.name}`} onClick={() => well.current?.focus()} className={`cursor-pointer before:absolute before:-inset-[11px] hover:text-neutral-900 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${edge} ${PRESS} ${FOCUS}`}>
           <Glyph name="close" strokeWidth={2.4} />
         </FileInputItemRemove>
       ) : (
         picture && (
           <span aria-hidden className={`pointer-events-none ${edge}`}>
-            <Mark path={CAMERA} />
+            <Camera />
           </span>
         )
       )}
