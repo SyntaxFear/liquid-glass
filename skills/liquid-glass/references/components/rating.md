@@ -42,7 +42,7 @@ export default function Demo() {
 - How far something has come: use Progress.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/rating.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/rating.json
 ```
 
 > The behaviour (a radio for each star or half star, the arrow keys, the form, ARIA) comes from UI SDK's Rating, so Rating needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -98,7 +98,7 @@ export default function Demo() {
 This example also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 With `readOnly` it shows any score to its last fraction. `count` writes the figure and how many have rated after it, as the language of the page writes numbers.
@@ -160,7 +160,7 @@ This example also uses Button, Field and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/field.json
 ```
 
 In a GlassField the label names the row and a missing score is said under it. `icon` takes any svg that is drawn in the text's colour: an outline where the row is empty, filled with the `tone` where it is full.
@@ -196,4 +196,4 @@ In a GlassField the label names the row and a missing score is said under it. `i
 - There is no gap between two stars to press into, and each reaches 10 px above and below itself. On a phone, take `md` or `lg`.
 - With reduced motion no star swells.
 
-Source: https://liquidglass.onemorethink.dev/docs/rating
+Source: https://liquidglasskit.vercel.app/docs/rating

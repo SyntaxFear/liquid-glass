@@ -89,14 +89,14 @@ export default function Demo() {
 - Looking for something or running a command of the app: use Search, or Command.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/prompt-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/prompt-input.json
 ```
 
 The code on this page also uses Message and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 > The behaviour of its parts (the field, the files that are chosen, dropped and pasted, the lists at the caret, the menu) comes from UI SDK's Textarea, File Input, Trigger Menu and Menu, so Prompt Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -222,7 +222,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.
@@ -268,4 +268,4 @@ With `storageKey` what is not sent yet is kept in this browser. Another key is a
 - A file that was left out and a list that did not come are said aloud, once.
 - With reduced motion the box takes its new size at once; without WebGL2 it is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/prompt-input
+Source: https://liquidglasskit.vercel.app/docs/prompt-input

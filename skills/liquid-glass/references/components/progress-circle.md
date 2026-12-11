@@ -44,13 +44,13 @@ export default function Demo() {
 - A value someone sets: use Knob.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress-circle.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/progress-circle.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 > What a screen reader hears comes from UI SDK's Progress, so Progress Circle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -203,4 +203,4 @@ export default function Demo() {
 - Colour alone does not tell rings apart: write beside them what each is.
 - With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.
 
-Source: https://liquidglass.onemorethink.dev/docs/progress-circle
+Source: https://liquidglasskit.vercel.app/docs/progress-circle

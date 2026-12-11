@@ -40,7 +40,7 @@ export default function Demo() {
 - A long list, or no room for one: use Select.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/radio-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/radio-group.json
 ```
 
 ## Usage
@@ -127,4 +127,4 @@ Short answers stand side by side with `direction="horizontal"`. `color` is the c
 - Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.
 - With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.
 
-Source: https://liquidglass.onemorethink.dev/docs/radio-group
+Source: https://liquidglasskit.vercel.app/docs/radio-group
