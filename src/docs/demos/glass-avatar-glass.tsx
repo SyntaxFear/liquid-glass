@@ -1,4 +1,5 @@
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 /** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -9,7 +10,7 @@ const portrait = `data:image/svg+xml,${encodeURIComponent(
 // behind it, and the dot is cut out of the rim too. The cover is flat colour in plain DOM.
 export default function Demo() {
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-black/10 bg-white text-center dark:border-white/15 dark:bg-white/5">
+    <GlassPanel className="w-full max-w-sm overflow-clip rounded-[28px] text-center">
       <div className="relative isolate h-32">
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#7cc6fe]">
           <span className="absolute top-4 right-12 size-16 rounded-full bg-[#ffd60a]" />
@@ -18,8 +19,8 @@ export default function Demo() {
         </div>
         <GlassAvatar size="2xl" variant="glass" name="Ana Beridze" src={portrait} status="online" className="absolute -bottom-8 left-1/2 -translate-x-1/2" />
       </div>
-      <p className="mt-11 text-[17px] leading-6 font-semibold text-neutral-900 dark:text-white">Ana Beridze</p>
-      <p className="mb-6 text-sm leading-5 text-neutral-600 dark:text-neutral-400">Guide, north coast</p>
-    </div>
+      <p className="mt-11 text-[17px] leading-6 font-semibold">Ana Beridze</p>
+      <p className="mb-6 text-sm leading-5 opacity-70">Guide, north coast</p>
+    </GlassPanel>
   )
 }
