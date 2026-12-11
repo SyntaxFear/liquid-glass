@@ -55,13 +55,13 @@ export default function Demo() {
 - A sentence: use Input or Textarea.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tags-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tags-input.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the values, the keys of the chips and of the list, the form, positioning, ARIA) comes from UI SDK's Combobox, so Tags Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -127,7 +127,7 @@ export default function Demo() {
 This example also uses Form:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 `validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.
@@ -192,4 +192,4 @@ With `suggestions` a list opens out of the field while something in it matches. 
 - In a chip, Enter or a comma keeps what is written, Escape puts back what was there, and one that is emptied goes.
 - The chip that Backspace marks, a word that is there already and one that goes are said. With reduced motion chips come and go where they stand, and one that would nod only turns blue; without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/tags-input
+Source: https://liquidglasskit.vercel.app/docs/tags-input

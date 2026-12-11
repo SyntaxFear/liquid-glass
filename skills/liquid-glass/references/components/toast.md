@@ -80,7 +80,7 @@ export default function Demo() {
 - Every row checked or every key typed: the page leaning in marks a moment, and a moment that repeats is noise. Keep such toasts rare, or give the toaster `gather={false}`.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toast.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toast.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -338,4 +338,4 @@ page?.end()
 - The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.
 - With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.
 
-Source: https://liquidglass.onemorethink.dev/docs/toast
+Source: https://liquidglasskit.vercel.app/docs/toast

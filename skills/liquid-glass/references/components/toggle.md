@@ -60,7 +60,7 @@ export default function Demo() {
 - Something that happens and is over: use Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toggle.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -168,4 +168,4 @@ The words on each tone can be read: white on blue, red and black, near black on 
 - Pressed is not said by colour alone where `pressedIcon` has another shape: an outline that fills, a line through it.
 - With reduced motion the colour fades in where it stands; without WebGL2 it is a plain frosted button that fills with the flat colour.
 
-Source: https://liquidglass.onemorethink.dev/docs/toggle
+Source: https://liquidglasskit.vercel.app/docs/toggle

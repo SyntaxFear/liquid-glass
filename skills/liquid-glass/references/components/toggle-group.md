@@ -57,7 +57,7 @@ export default function Demo() {
 - An answer in a form: use Radio Group or Checkbox, which are sent with it.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toggle-group.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -176,4 +176,4 @@ export default function Demo() {
 - On a fill the focus ring lies inside it, in the colour of the words, so it is seen on blue too.
 - With reduced motion a fill fades in where it stands; without WebGL2 the body is a plain frosted pill.
 
-Source: https://liquidglass.onemorethink.dev/docs/toggle-group
+Source: https://liquidglasskit.vercel.app/docs/toggle-group

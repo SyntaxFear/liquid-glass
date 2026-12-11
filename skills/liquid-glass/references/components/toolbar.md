@@ -102,7 +102,7 @@ export default function Demo() {
 - What can be done with chosen rows: use Action Bar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toolbar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toolbar.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -204,7 +204,7 @@ export default function Demo() {
 This example also uses Slider:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/slider.json
 ```
 
 `variant="plain"` is a row along the top of what it is for: the bar itself is nothing, and each group is a body of glass, as nested Button Groups are. It is as wide as its place, so `ms-auto` on a group sends it to the far end. A `GlassToolbarMenu` opens a menu of its own, and is a submenu where it has folded.
@@ -315,4 +315,4 @@ With `orientation="vertical"` it folds by its height, and menus and tooltips ope
 - When a tool that has the focus folds, the three dots have it; when the dots go, the last tool does. A disabled tool can still be reached.
 - With reduced motion menus are there at once and the colour of a toggle fades in; without WebGL2 it is a plain frosted bar.
 
-Source: https://liquidglass.onemorethink.dev/docs/toolbar
+Source: https://liquidglasskit.vercel.app/docs/toolbar
