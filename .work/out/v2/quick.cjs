@@ -1,0 +1,5 @@
+module.exports=async({open,ok})=>{const p=await open('quick',{nogl:true,theme:'dark'});await p.getByRole('button',{name:'Open'}).click();await p.waitForTimeout(800)
+ const hit=async n=>{const b=await p.locator(`[data-count=${n}]`).boundingBox();for(let i=0;i<5;i++){await p.mouse.click(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(60)}await p.waitForTimeout(200);return p.locator(`[data-count=${n}]`).textContent()}
+ ok('five quick presses on a button in a dialog all count',await hit('a')==='Count 5');await p.getByRole('button',{name:'Sheet'}).click();await p.waitForTimeout(900);ok('and in a sheet opened from it',await hit('b')==='Count 5')
+ await p.context().close()
+ const q=await open('glass-dialog-basic',{theme:'dark',nogl:!process.env.GL,width:800,height:560});const b=await q.locator('[data-stage] button').first().boundingBox();await q.mouse.dblclick(b.x+b.width/2,b.y+b.height/2,{delay:20});await q.waitForTimeout(process.env.GL?2500:900);await q.screenshot({path:`R4.7-${process.env.TAG}.png`})}
