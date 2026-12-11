@@ -23,6 +23,7 @@ const report = `<h1>What we heard in spring</h1>
 // glass: it is there to be read. Press a tool, or write `1. ` or `> ` at the start of a line.
 export default function Demo() {
   return (
+    // kit-ok: a page, with glass over it.
     <div className="h-[28rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[28px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20]">
       <GlassRichTextEditor variant="plain" size="lg" aria-label="Report" defaultValue={report} placeholder="Start with what you found out" />
     </div>
