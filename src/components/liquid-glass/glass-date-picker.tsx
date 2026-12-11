@@ -31,7 +31,7 @@ import { DateInput, DateInputSegment, createDateInputController, type DateInputS
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerPreset, DatePickerTrigger, createDatePickerController, type DatePickerOptions, type DatePickerValue } from '@ui-sdk/react/date-picker'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
@@ -292,6 +292,8 @@ export function GlassDatePicker({
     setValue(next)
     tellOf(root, details)
   }
+  // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
+  useLayoutEffect(() => void (value && field.setValue(value)), [hourCycle, locale])
   const first = defaultValue ?? null
   useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
     // (With no date, what was half typed goes.)
