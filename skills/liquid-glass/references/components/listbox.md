@@ -41,7 +41,7 @@ export default function Demo() {
 - Actions rather than a choice: use Menu.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/listbox.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/listbox.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -192,4 +192,4 @@ export default function Demo() {
 - What `trailing` holds is only read: put nothing to press in a row.
 - With reduced motion the highlight does not travel. Without WebGL2 the glass is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/listbox
+Source: https://liquidglasskit.vercel.app/docs/listbox

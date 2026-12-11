@@ -81,14 +81,14 @@ export default function Demo() {
 - Choosing from a list: use Listbox. Putting it in order: use Sortable List.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/item.json
 ```
 
 The code on this page also uses Avatar, Status Dot and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/status-dot.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/status-dot.json
 ```
 
 > The menu behind the three dots is a GlassMenu, so Item needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such row, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -200,7 +200,7 @@ export default function Demo() {
 This example also uses Copy Button and File Upload:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/copy-button.json https://liquidglass.onemorethink.dev/r/file-upload.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/copy-button.json https://liquidglasskit.vercel.app/r/file-upload.json
 ```
 
 A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.
@@ -237,4 +237,4 @@ A size on the group is that of its rows. `children` stand under the words, as th
 - When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.
 - With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the panel and the menu are plain frosted ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/item
+Source: https://liquidglasskit.vercel.app/docs/item

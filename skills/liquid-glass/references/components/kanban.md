@@ -51,7 +51,7 @@ export default function Demo() {
 - The steps of one task: use Stepper.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/kanban.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/kanban.json
 ```
 
 ## Usage
@@ -151,7 +151,7 @@ export default function Demo() {
 This example also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 `renderCard` draws what is on a card. With `onAdd` every header has a button that asks for a new one, and with `defaultColumns` (or `onColumnsChange`) a column can be taken by its header and moved. A folded column is a strip with its name and count; hold a card over it for a moment and it opens. A `limit` stops nobody: the count goes along with the card in your hand and turns orange past it.
@@ -185,4 +185,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
 - Not everyone can drag, and a touch screen has no arrow keys: offer the columns in a menu on the card too, by changing its `column`.
 - With reduced motion a card does not grow or lean, and the others make room at once. Without WebGL2 the lifted card is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/kanban
+Source: https://liquidglasskit.vercel.app/docs/kanban

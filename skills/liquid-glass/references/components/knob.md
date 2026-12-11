@@ -56,7 +56,7 @@ export default function Demo() {
 - How far something has come: use Progress.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/knob.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/knob.json
 ```
 
 > Knob is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. The behaviour (the keys, the label, screen-reader gestures, the input a form reads and its reset) comes from UI SDK's Slider, so Knob needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -144,7 +144,7 @@ export default function Demo() {
 This example also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 `onValueChange` runs all the while it turns, `onValueCommit` once it is let go, a key comes up or the wheel rests: save there.
@@ -178,4 +178,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 - On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.
 - With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.
 
-Source: https://liquidglass.onemorethink.dev/docs/knob
+Source: https://liquidglasskit.vercel.app/docs/knob

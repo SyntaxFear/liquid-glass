@@ -49,13 +49,13 @@ export default function Demo() {
 - Things that happened, one under the other, with their times: use Timeline.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/marker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/marker.json
 ```
 
 The code on this page also uses Avatar and Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/message.json
 ```
 
 > The lines are GlassSeparator, so Marker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -123,7 +123,7 @@ export default function Demo() {
 This example also uses Scroll Area:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/scroll-area.json
 ```
 
 With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.
@@ -146,4 +146,4 @@ With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*`
 - The words are 4.5:1 in every tone, and say what the colour means.
 - In a Message Scroller one that comes while the conversation is open is read out, like a message.
 
-Source: https://liquidglass.onemorethink.dev/docs/marker
+Source: https://liquidglasskit.vercel.app/docs/marker

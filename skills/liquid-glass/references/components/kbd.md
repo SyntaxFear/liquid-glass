@@ -47,13 +47,13 @@ export default function Demo() {
 - Something to press on the screen: use Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/kbd.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/kbd.json
 ```
 
 The code on this page also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 > The names and signs of the keys come from UI SDK's shortcuts, so Kbd needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -111,4 +111,4 @@ With `listen`, as in the list above, each cap goes down by 1 px while its key is
 - It shows a shortcut, it does not announce it: put `aria-keyshortcuts` on the control itself.
 - With reduced motion a cap that is held darkens and does not move.
 
-Source: https://liquidglass.onemorethink.dev/docs/kbd
+Source: https://liquidglasskit.vercel.app/docs/kbd
