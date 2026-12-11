@@ -59,13 +59,13 @@ export default function Demo() {
 - Many figures to compare: use Table.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/stat.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/stat.json
 ```
 
 The code on this page also uses Chart and Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chart.json https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chart.json https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 ## Usage
@@ -177,4 +177,4 @@ One that stands alone is a list of its own. `format` may be a function, a `value
 - The change is read in words, "Up 12.4% from last month", and never told by colour alone.
 - With reduced motion a new number is simply there. Without WebGL2 the card is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/stat
+Source: https://liquidglasskit.vercel.app/docs/stat

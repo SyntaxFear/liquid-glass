@@ -79,7 +79,7 @@ export default function Demo() {
 - Consequences people must read first: use a dialog.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slide-to-confirm.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/slide-to-confirm.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -170,4 +170,4 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 - Success is never colour alone: the chevron becomes a check and the label is written beside it.
 - Vertical page scroll still works over the control on touch. With reduced motion each state shows at once.
 
-Source: https://liquidglass.onemorethink.dev/docs/slide-to-confirm
+Source: https://liquidglasskit.vercel.app/docs/slide-to-confirm

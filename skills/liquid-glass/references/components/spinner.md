@@ -62,13 +62,13 @@ export default function Demo() {
 - Work that is over in a moment: show nothing, or give it a `delay`.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/spinner.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/spinner.json
 ```
 
 The code on this page also uses Button and Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/card.json
 ```
 
 ## Usage
@@ -140,4 +140,4 @@ The droplet is the kit's glass: it bends the ring and the page under it, slows d
 - With reduced motion nothing turns or runs: the strokes and the droplet stand still and breathe in opacity.
 - Without WebGL2 the droplet is a plain frosted one on the same ring.
 
-Source: https://liquidglass.onemorethink.dev/docs/spinner
+Source: https://liquidglasskit.vercel.app/docs/spinner

@@ -51,7 +51,7 @@ export default function Demo() {
 - A picture of a paper that is signed already: use File Upload.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/signature-pad.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/signature-pad.json
 ```
 
 > The Field around it (its label, its errors, whether it is off) is UI SDK's, so Signature Pad needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is its own: no drawing library is used.
@@ -122,7 +122,7 @@ export default function Demo() {
 This example also uses Button and Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/field.json
 ```
 
 In a Field it has a label and errors, as every field has, and the form gets it under the Field's name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.
@@ -166,7 +166,7 @@ export default function Demo() {
 This example also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.
@@ -196,4 +196,4 @@ The value is plain data: the strokes and the size of the pad they were drawn on,
 - A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.
 - With reduced motion, and without WebGL2, strokes are gone at once; without WebGL2 the sheet is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/signature-pad
+Source: https://liquidglasskit.vercel.app/docs/signature-pad

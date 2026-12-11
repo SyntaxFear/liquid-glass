@@ -43,7 +43,7 @@ export default function Demo() {
 - Things inside things: use Tree View.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sortable-list.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/sortable-list.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -206,4 +206,4 @@ A GlassSortableGroup holds the rows of several lists by name, and each list in i
 - Not everyone can drag, and a touch screen has no arrow keys: offer "Move up" and "Move down" in a menu too, by changing `items`. The rows slide then as well.
 - With reduced motion a lifted row does not grow, and the others change places at once. Without WebGL2 the pane is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/sortable-list
+Source: https://liquidglasskit.vercel.app/docs/sortable-list
