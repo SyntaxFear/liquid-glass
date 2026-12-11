@@ -31,9 +31,10 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProp
 
 import { glassHostOf, type GlassTempo } from './engine'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LIST_SURFACE, PRESS, ROW, SOFT } from './glass-parts'
+import { Glyph, GROUP_LABEL, LIST_SURFACE, ROW } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { rowInSight } from './glass-select'
+import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
 
@@ -277,9 +278,9 @@ export function GlassFieldList({
         {o.icon}
         <span className="min-w-0">
           <span className="block truncate leading-5">{name}</span>
-          {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-70' : ''}`}>{second}</span>}
+          {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-60' : ''}`}>{second}</span>}
         </span>
-        {o.end && <span className="ms-auto shrink-0 font-normal tabular-nums opacity-70 [&+svg]:ms-0">{o.end}</span>}
+        {o.end && <span className="ms-auto shrink-0 font-normal tabular-nums opacity-60 [&+svg]:ms-0">{o.end}</span>}
         <ListCheck />
       </Item>
     )
@@ -323,7 +324,7 @@ export function GlassFieldList({
                 {last}
               </List>
               {state.status === 'loading' && (
-                <div className="flex h-10 shrink-0 items-center gap-2.5 px-3.5 opacity-70 transition-opacity delay-150 starting:opacity-0">
+                <div className="flex h-10 shrink-0 items-center gap-2.5 px-3.5 opacity-60 transition-opacity duration-150 delay-150 starting:opacity-0">
                   <GlassSpinner size="sm" label="" />
                   {loadingLabel}
                 </div>
@@ -333,9 +334,9 @@ export function GlassFieldList({
                   <span role="alert" className="min-w-0 py-2.5 leading-5">
                     {errorLabel}
                   </span>
-                  <button type="button" tabIndex={-1} data-glass-pick="" onClick={onRetry} className={`h-8 shrink-0 cursor-pointer rounded-full px-3 text-[13px] font-medium ${SOFT} ${PRESS}`}>
+                  <GlassSoftButton tabIndex={-1} onClick={onRetry}>
                     {retryLabel}
-                  </button>
+                  </GlassSoftButton>
                 </div>
               )}
               {/* On the page at all times, empty while something matches, so that its message is announced: it takes room only with one. */}
