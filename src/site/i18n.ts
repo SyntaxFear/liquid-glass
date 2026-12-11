@@ -2,7 +2,7 @@
 // Plain TS (no React): also imported by vite.config.ts to list the pages to prerender.
 // SITE_ORIGIN and REPO are the only places that know the site's address and the repository: every command,
 // page, prompt and agent setup is made from them, and the build checks README.md and the skill against them.
-export const SITE_ORIGIN = 'https://liquidglass.onemorethink.dev'
+export const SITE_ORIGIN = 'https://liquidglasskit.vercel.app'
 /** The repository the kit and its skill are installed from. */
 export const REPO = 'SyntaxFear/liquid-glass'
 export const REPO_URL = `https://github.com/${REPO}`
@@ -60,6 +60,9 @@ export function shareMeta(path: string, locale: Locale) {
   return [
     { property: 'og:url', content: SITE_ORIGIN + localizedPath(path, locale) },
     { property: 'og:locale', content: locale === 'tr' ? 'tr_TR' : 'en_US' },
+    { property: 'og:image', content: `${SITE_ORIGIN}/share.jpg` },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
   ]
 }
 

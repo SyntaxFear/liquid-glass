@@ -7,7 +7,7 @@ description: "Adds liquid glass UI to a React app with Liquid Glass UI (SyntaxFe
 
 This skill installs the kit's components, picks the right one for a need and puts them together in a screen. Each component does one thing, named by a verb, and is drawn by an engine whose look depends on exact constants.
 
-Docs: https://liquidglass.onemorethink.dev. Every page also exists as Markdown (`/docs/<page>.md`), and `/llms-full.txt` holds all of them.
+Docs: https://liquidglasskit.vercel.app. Every page also exists as Markdown (`/docs/<page>.md`), and `/llms-full.txt` holds all of them.
 
 Writing a shader, restyling the glass or changing how a component moves is not this skill's: the files are installed as they are. Motion and visual polish of the page around the glass belong to the project's own conventions.
 
@@ -174,7 +174,7 @@ One need, one component. They never overlap.
 ## Install
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/<item>.json
 ```
 
 Keep the CLI's version as written here, never `@latest`.
@@ -422,4 +422,4 @@ Look for each of these in what you wrote.
 - `references/imports.md` — the file each component is imported from, its parts and main props.
 - `references/components.md` — the components by kind, one line each, with the file of each.
 - `references/components/<item>.md` — one component: live example source (how to call it; its copy is placeholder), props table, accessibility.
-- Turkish docs: https://liquidglass.onemorethink.dev/tr/docs
+- Turkish docs: https://liquidglasskit.vercel.app/tr/docs
