@@ -5,7 +5,7 @@
 //   public/r/registry.json, public/r/<item>.json      (gitignored, rebuilt on every build)
 //   skills/liquid-glass/references/components.md, components/*.md, layout.md   (committed; the skill ships them)
 // Runs from vite.config.ts at build and dev start. Fails loudly on a broken reference, and when
-// README.md's tables of the components do not follow src/docs/kinds.ts.
+// README.md's table of the components does not follow src/docs/kinds.ts.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
@@ -212,19 +212,15 @@ function changelogToMarkdown(locale: Locale): string {
   return lines.join('\n')
 }
 
-/** README.md has the components in ten tables: the same kinds, the same components in them and the same order as everywhere else. And it says which packages the copied folder needs. */
+/** README.md lists the components in one table, a row for each kind: the same kinds, the same components in them and the same order as everywhere else, each a link to its page. And it says which packages the copied folder needs. */
 function checkReadme() {
   const install = `npm install --save-exact ${UI_SDK}`
-  if (!read('README.md').includes(install)) throw new Error(`[ai-files] README.md does not say what the folder needs: ${install}`)
-  const tables = read('README.md')
-    .split(/^### /m)
-    .slice(1)
-    .map((part) => ({ title: part.split('\n', 1)[0].trim(), names: [...part.matchAll(/^\| [^|]+ \| `(\w+)` \|/gm)].map((m) => m[1]) }))
-    .filter((t) => t.names.length)
-  const kinds = KINDS.map((k) => ({ title: k.title.en, names: k.pages.map((slug) => pageBySlug(slug)!.name!) }))
-  const line = (t: { title: string; names: string[] } | undefined) => (t ? `${t.title}: ${t.names.join(', ')}` : 'nothing')
-  for (let i = 0; i < Math.max(tables.length, kinds.length); i++)
-    if (line(tables[i]) !== line(kinds[i])) throw new Error(`[ai-files] README.md's tables do not follow src/docs/kinds.ts.\n  README.md has  ${line(tables[i])}\n  kinds.ts has   ${line(kinds[i])}`)
+  const text = read('README.md')
+  if (!text.includes(install)) throw new Error(`[ai-files] README.md does not say what the folder needs: ${install}`)
+  for (const k of KINDS) {
+    const row = `| **${k.title.en}** | ${k.pages.map((slug) => `[${pageBySlug(slug)!.title.en}](${SITE_ORIGIN}/docs/${slug})`).join(' · ')} |`
+    if (!text.includes(row)) throw new Error(`[ai-files] README.md's table does not follow src/docs/kinds.ts. This row has to be in it:\n${row}`)
+  }
 }
 
 /** The table of imports the skill keeps by hand names files that are there. */
@@ -240,7 +236,7 @@ function checkSkill() {
   if (name !== AGENT_NAME || !said || JSON.parse(said).length > 1024) throw new Error(`[ai-files] SKILL.md begins with name: ${AGENT_NAME} and a description in double quotes of 1024 letters at most, and nothing else`)
 }
 
-/** README.md and the skill are written by hand and name the site and the repository: the ones of i18n.ts. (README.md thanks the project the kit comes from, and the shields of its first lines are that project's.) */
+/** README.md and the skill are written by hand and name the site and the repository: the ones of i18n.ts. */
 function checkAddresses() {
   for (const [file, must] of [
     ['README.md', [`npx skills add ${REPO}`, MCP.command]],

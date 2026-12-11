@@ -4,7 +4,7 @@ import type { L } from '../site/i18n'
  * The components by kind: the one place that says which kinds there are, what they are called,
  * what stands in each and in which order. The docs sidebar, the menu on a phone, the page of all
  * components, previous / next and the skill's index read it, and the build fails when README.md's
- * tables (scripts/ai-files.ts) or the pages in content.ts say something else.
+ * table (scripts/ai-files.ts) or the pages in content.ts say something else.
  * A new component goes into one of these, beside what one would look at with it.
  */
 export const KINDS: { id: string; title: L; pages: string[] }[] = [
