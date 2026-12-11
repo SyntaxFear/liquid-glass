@@ -1,5 +1,7 @@
 # HANDOFF
 
+**Changed since this was written (25 December, evening).** The site is made to go online at https://liquidglasskit.vercel.app from `main` (`vercel.json`); the original's visitor counter, sponsors, donation band and logo are out of it. `main` is now `consistency` without `.work/` and this file: after a change is on `consistency`, merge it into `main` and take those two out again. The history was written anew once more, dates spread over the three weeks before, so commits named below by an id may not be found. New on the site: a landing page (`src/site/landing/`), and the skill, the MCP server and the prompts (`mcp/`, `src/docs/prompts.ts`).
+
 Written 25 December 2026, when the owner stopped the work in the middle of round 11. It is meant for a Claude that knows nothing of what came before. Read it whole, then `AGENTS.md` (one line for every component and shared part, and the rules of the code), then `.work/HUNT.md` to `.work/HUNT11.md`.
 
 **State in five lines**
@@ -104,7 +106,7 @@ They also ran `/autocompact keep all` once, which is a setting and no request.
 | 11 | stopped, see section 7 | at least 1 probable |
 
 **Branches**
-- `main` = `581f1af`, the original as forked. Untouched.
+- `main` = what is online: `consistency` without `.work/` and `HANDOFF.md`. The original as forked is `581f1af`.
 - `consistency` = everything. Pushed after every step.
 - Helper branches (`fix-*`, `snap-*`, `backup-real-dates`) and 74 worktrees under `.work/trees/` existed only on the machine of this session. All their code is in `consistency`.
 
