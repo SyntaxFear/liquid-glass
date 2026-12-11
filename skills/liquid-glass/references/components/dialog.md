@@ -85,14 +85,14 @@ export default function Demo() {
 - Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dialog.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dialog.json
 ```
 
 The code on this page also uses Checkbox, Menu and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/checkbox.json https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 > The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -459,4 +459,4 @@ The pane is never a scroll box itself: the glass is drawn a little past its edge
 - An icon-only trigger or Close part needs an `aria-label`.
 - With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/dialog
+Source: https://liquidglasskit.vercel.app/docs/dialog

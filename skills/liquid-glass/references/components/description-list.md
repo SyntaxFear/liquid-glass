@@ -38,7 +38,7 @@ export default function Demo() {
 - Rows to press: use Item.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/description-list.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/description-list.json
 ```
 
 > The button that copies is GlassCopyButton, so Description List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -95,7 +95,7 @@ export default function Demo() {
 This example also uses Chip:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chip.json
 ```
 
 An item with `wide` has the whole row, for a note or an address. Values may be anything: a chip, a link, a row of avatars.
@@ -145,7 +145,7 @@ export default function Demo() {
 This example also uses Editable Text and Item:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/editable-text.json https://liquidglass.onemorethink.dev/r/item.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/editable-text.json https://liquidglasskit.vercel.app/r/item.json
 ```
 
 A GlassEditableText in place of the text is written where it stands, and no row grows. What changes somewhere else has a button of yours in `action`. On a card of glass the list is `bare`.
@@ -175,4 +175,4 @@ A GlassEditableText in place of the text is written where it stands, and no row 
 - Each copy button is named with its value: "Copy Booking".
 - Nothing in it moves. Without WebGL2 the panel is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/description-list
+Source: https://liquidglasskit.vercel.app/docs/description-list
