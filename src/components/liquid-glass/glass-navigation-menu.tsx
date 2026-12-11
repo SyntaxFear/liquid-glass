@@ -239,10 +239,10 @@ export function GlassNavigationMenuItem({ value, className = '', ...rest }: Glas
   )
 }
 
-/** A word in the bar: Menubar's at each size, or a link's of the GlassNavbar. */
+/** A word in the bar: Menubar's at each size, or a link's of the GlassNavbar, which has no fill under the pointer, as Tabs'. */
 const useWord = () => {
   const size = useContext(BarContext)
-  return `relative inline-flex shrink-0 cursor-pointer items-center rounded-full whitespace-nowrap select-none transition-[background-color] duration-150 hover:bg-current/6 ${size ? `font-medium ${MENUBAR_SIZES[size].word}` : 'h-10 gap-1.5 px-4 text-sm font-semibold'} ${FOCUS_INSIDE}`
+  return `relative inline-flex shrink-0 cursor-pointer items-center rounded-full whitespace-nowrap select-none transition-[background-color] duration-150 ${size ? `font-medium hover:bg-current/10 ${MENUBAR_SIZES[size].word}` : 'h-10 gap-1.5 px-4 text-sm font-semibold'} ${FOCUS_INSIDE}`
 }
 
 /** The word that opens a panel: under the pointer, with a press, or with ↓. */
@@ -289,7 +289,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
       </NavigationMenuContent>
       {/* (Read by a browser without scripts alone, and never written by React in a page.) */}
       <noscript>
-        <div className="absolute start-0 top-full z-10 hidden rounded-3xl border border-black/10 bg-white p-2 text-[15px] text-neutral-900 group-focus-within/word:block group-hover/word:block dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">{inside}</div>
+        <div className="absolute start-0 top-full z-10 hidden rounded-3xl border border-black/10 bg-white/90 p-2 text-[15px] text-neutral-900 backdrop-blur-xl group-focus-within/word:block group-hover/word:block dark:border-white/15 dark:bg-[#282828]/90 dark:text-white">{inside}</div>
       </noscript>
     </>
   )
@@ -298,10 +298,10 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
 // ── What is in a panel ──────────────────────────────────────────────────────
 
 /** Your element or an `<a>`, as UI SDK's link: pressed, it closes the panel. */
-function Anchor({ asChild, children, inside, current, className, ...rest }: Omit<GlassNavigationMenuLinkProps, 'icon' | 'description'> & { inside: (words: ReactNode) => ReactNode }) {
+function Anchor({ asChild, children, inside, current, className, row = false, ...rest }: Omit<GlassNavigationMenuLinkProps, 'icon' | 'description'> & { inside: (words: ReactNode) => ReactNode; /** A row of a panel, and no word of the bar. */ row?: boolean }) {
   const child = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : <a />
   return (
-    <NavigationMenuLink current={current} render={child} className={className} data-glass-pick="" {...rest}>
+    <NavigationMenuLink current={current} render={child} className={className} {...(row ? { 'data-glass-item': '' } : { 'data-glass-pick': '' })} {...rest}>
       {inside(asChild ? child.props.children : children)}
     </NavigationMenuLink>
   )
@@ -341,9 +341,10 @@ export function GlassNavigationMenuLink({ children, icon, description, current =
   if (!panel) return <Anchor current={current} asChild={asChild} className={`${word} aria-[current]:bg-current/10 ${className}`} inside={(words) => words} {...rest}>{children}</Anchor>
   return (
     <Anchor
+      row
       current={current}
       asChild={asChild}
-      className={`flex min-h-12 items-start gap-3 rounded-2xl p-3 text-start transition-[background-color] duration-150 hover:bg-current/8 aria-[current]:bg-current/10 [&_svg]:shrink-0 ${description ? '' : 'items-center'} ${FOCUS_INSIDE} ${className}`}
+      className={`flex min-h-12 items-start gap-3 rounded-2xl p-3 text-start transition-[background-color] duration-150 hover:bg-current/10 aria-[current]:bg-current/10 [&_svg]:shrink-0 ${description ? '' : 'items-center'} ${FOCUS_INSIDE} ${className}`}
       inside={(words) => (
         <>
           {icon && <span className={`grid shrink-0 place-items-center [&_svg]:size-5 ${description ? 'h-5' : ''}`}>{icon}</span>}
@@ -373,7 +374,7 @@ export function GlassNavigationMenuCard({ children, media, description, current 
     <Anchor
       current={current}
       asChild={asChild}
-      className={`flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/6 text-start transition-[background-color] duration-150 hover:bg-current/10 ${FOCUS_INSIDE} ${className}`}
+      className={`flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/10 text-start transition-[background-color] duration-150 hover:bg-current/15 ${FOCUS_INSIDE} ${className}`}
       inside={(words) => (
         <>
           <span className="relative block min-h-20 flex-1 overflow-clip">{media}</span>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
 
 const SETTINGS = [
@@ -21,15 +22,15 @@ export default function Demo() {
   const changed = SETTINGS.filter(({ id }) => now[id] !== saved[id]).length
   return (
     <div className="flex min-h-96 w-full max-w-md flex-col">
-      <div className="rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel>
         {SETTINGS.map(({ id, name, about }) => (
-          <GlassField key={id} orientation="horizontal" name={id} className="border-b border-black/8 px-5 py-3 last:border-0 dark:border-white/10">
+          <GlassField key={id} orientation="horizontal" name={id} className="border-b border-current/15 px-5 py-3 last:border-0">
             <GlassFieldLabel>{name}</GlassFieldLabel>
             <GlassFieldHint>{about}</GlassFieldHint>
             <Switch label="" checked={now[id]} onChange={(on) => setNow({ ...now, [id]: on })} />
           </GlassField>
         ))}
-      </div>
+      </GlassPanel>
       <GlassActionBar count={changed} selectedLabel={(n) => (n === 1 ? '1 change' : `${n} changes`)} size="md">
         <GlassToolbarButton label="Put back" onSelect={() => setNow(saved)} />
         <GlassToolbarButton priority={1} label="Save" onSelect={() => setSaved(now)} />
