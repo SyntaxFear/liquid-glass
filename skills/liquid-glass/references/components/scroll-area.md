@@ -63,13 +63,13 @@ export default function Demo() {
 - The page itself: leave its scrolling to the browser.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/scroll-area.json
 ```
 
 The code on this page also uses Avatar and Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/card.json
 ```
 
 > The behaviour (the thumb and its track, when they are seen, the tab stop, following the end of a chat) comes from UI SDK's Scroll Area, so Scroll Area needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -213,4 +213,4 @@ export default function Demo() {
 - The thumb is for the eye and the pointer: a screen reader is not told of it. A press on it never takes the focus, and neither does one on a button of the strip, which is no stop of its own.
 - With reduced motion a button goes there at once. Without WebGL2 the buttons are plain frosted ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/scroll-area
+Source: https://liquidglasskit.vercel.app/docs/scroll-area

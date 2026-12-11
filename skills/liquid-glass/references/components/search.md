@@ -111,7 +111,7 @@ export default function Demo() {
 - Filtering one list of one kind of thing: a plain input does it. The layers are the point here.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/search.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/search.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -210,4 +210,4 @@ const layers: GlassSearchLayer[] = [
 - With reduced motion the droplets and the results appear at once, with no budding or growth.
 - Without WebGL2 it is a plain frosted field with round buttons at its end.
 
-Source: https://liquidglass.onemorethink.dev/docs/search
+Source: https://liquidglasskit.vercel.app/docs/search

@@ -63,7 +63,7 @@ export default function Demo() {
 - Several of these on one screen: one stretching list is a moment, a form full of them is noise.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/select.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/select.json
 ```
 
 > The behaviour (keyboard, typeahead, focus, positioning, ARIA) comes from UI SDK, so Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -197,4 +197,4 @@ const popup = useGlassPopup()
 - With reduced motion the list opens and closes at once, with no stretch or jolt.
 - Without WebGL2 it is a plain frosted list.
 
-Source: https://liquidglass.onemorethink.dev/docs/select
+Source: https://liquidglasskit.vercel.app/docs/select

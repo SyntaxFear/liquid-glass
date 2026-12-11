@@ -71,13 +71,13 @@ export default function Demo() {
 - A phone: there is rarely room for two panels. Show one at a time.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/resizable-panels.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/resizable-panels.json
 ```
 
 The code on this page also uses Listbox and Scroll Area:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/listbox.json https://liquidglass.onemorethink.dev/r/scroll-area.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/listbox.json https://liquidglasskit.vercel.app/r/scroll-area.json
 ```
 
 > The behaviour (the drag, over iframes and text too, the limits, the keys and the ARIA) comes from UI SDK's Resizable, so Resizable Panels needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -258,4 +258,4 @@ npm install @hugeicons/core-free-icons @hugeicons/react
 - Nothing in a panel that is shut to nothing can be reached.
 - With reduced motion a panel is shut or open at once. Without WebGL2 the capsule is a plain one.
 
-Source: https://liquidglass.onemorethink.dev/docs/resizable-panels
+Source: https://liquidglasskit.vercel.app/docs/resizable-panels
