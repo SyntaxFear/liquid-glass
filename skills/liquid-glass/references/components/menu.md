@@ -98,14 +98,14 @@ export default function Demo() {
 - A short form or a note about one control: use Popover.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 The code on this page also uses Button Group and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button-group.json
 ```
 
 > The behaviour (keyboard, typeahead, focus, submenus, positioning, ARIA) comes from UI SDK, so Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -456,4 +456,4 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 - An icon-only button needs an `aria-label`.
 - With reduced motion the menu opens and closes at once. Without WebGL2 it is a plain frosted list.
 
-Source: https://liquidglass.onemorethink.dev/docs/menu
+Source: https://liquidglasskit.vercel.app/docs/menu

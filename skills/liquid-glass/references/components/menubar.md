@@ -122,7 +122,7 @@ export default function Demo() {
 - One menu, or a few actions that are always the same: use Menu or Button Group.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menubar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/menubar.json
 ```
 
 > The behaviour (the keys along the bar and through the menus, the way of the pointer, typing to an item, focus, ARIA) comes from UI SDK's Menubar and Menu, so Menubar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -216,7 +216,7 @@ export default function Demo() {
 This example also uses Slider:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/slider.json
 ```
 
 The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.
@@ -262,4 +262,4 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
 - A disabled word can be reached and read, and does not open.
 - Folded, it is a button that opens a menu, as Menu is. With reduced motion nothing travels; without WebGL2 it is a plain frosted bar and lists.
 
-Source: https://liquidglass.onemorethink.dev/docs/menubar
+Source: https://liquidglasskit.vercel.app/docs/menubar

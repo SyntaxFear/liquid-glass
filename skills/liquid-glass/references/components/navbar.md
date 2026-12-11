@@ -78,7 +78,7 @@ export default function Demo() {
 - Views of one thing on one page: use Tabs.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navbar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/navbar.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -181,7 +181,7 @@ export default function Demo() {
 This example also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
@@ -274,4 +274,4 @@ export default function Demo() {
 - The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.
 - With reduced motion it changes its size at once, the highlight jumps, and out of the way it only fades. Without WebGL2 it is a plain frosted bar.
 
-Source: https://liquidglass.onemorethink.dev/docs/navbar
+Source: https://liquidglasskit.vercel.app/docs/navbar

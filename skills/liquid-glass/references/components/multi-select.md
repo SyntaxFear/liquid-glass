@@ -55,13 +55,13 @@ export default function Demo() {
 - A few choices that fit on the page: use Checkbox or a row of Chips.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/multi-select.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/multi-select.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the values, the keys of the list and of the chips, the form, positioning, ARIA) comes from UI SDK's Combobox, so Multi Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -174,4 +174,4 @@ export default function Demo() {
 - The field is one tab stop however many chips it holds. The chip that Backspace marks is announced before it goes.
 - With reduced motion the glass has its new line at once and chips come and go where they stand; without WebGL2 it is a plain frosted field and list.
 
-Source: https://liquidglass.onemorethink.dev/docs/multi-select
+Source: https://liquidglasskit.vercel.app/docs/multi-select

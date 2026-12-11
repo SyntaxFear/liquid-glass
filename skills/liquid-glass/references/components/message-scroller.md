@@ -86,13 +86,13 @@ export default function Demo() {
 - A conversation that is the page itself, with no box: leave its scrolling to the browser.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message-scroller.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message-scroller.json
 ```
 
 The code on this page also uses Avatar, Message and Textarea:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json https://liquidglass.onemorethink.dev/r/textarea.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/message.json https://liquidglasskit.vercel.app/r/textarea.json
 ```
 
 > The scrolling is Scroll Area's and the button is a GlassButton, so Message Scroller needs `@ui-sdk/core` and `@ui-sdk/react`; holding the place, the count, the days and the keys are the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -211,4 +211,4 @@ Each new line moves the rest up smoothly while you are at the end. A turn of the
 - The button takes no focus from the field one is writing in; pressed with a key, it hands the focus to the newest message.
 - With reduced motion it is at the end at once and a new message only fades in. Without WebGL2 the button is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/message-scroller
+Source: https://liquidglasskit.vercel.app/docs/message-scroller

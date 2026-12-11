@@ -74,13 +74,13 @@ export default function Demo() {
 - Several at once: use Multi Select.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/native-select.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/native-select.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The browser does all the work here. UI SDK's Field only ties the select to the label, the hint and the message around it, so Native Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -174,7 +174,7 @@ export default function Demo() {
 This example also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 `placeholder` is an option of its own, with an empty value. On a `required` select it is hidden from the list, and leaving it there fails the check (`valueMissing`); otherwise it is the way back to nothing. A choice made before the page has hydrated is kept, and `onValueChange` hears of it as soon as it can.
@@ -248,7 +248,7 @@ export default function Demo() {
 This example also uses Avatar and Table:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/table.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/table.json
 ```
 
 `variant="soft"` is a quiet fill for inside a table, a card or a dialog. It has no glass, so a hundred of them cost what a hundred plain selects do, and it is as wide as its longest option.
@@ -276,4 +276,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https:/
 - Name it with a GlassField's label or an `aria-label`: a placeholder is not a name.
 - Without WebGL2, and until the glass draws, it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/native-select
+Source: https://liquidglasskit.vercel.app/docs/native-select
