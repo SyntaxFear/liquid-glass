@@ -356,7 +356,7 @@ function Jump({ shown, count, words, label, onJump }: { shown: boolean; count: n
             // (The field one is writing in keeps the focus.)
             onMouseDown={(event) => event.preventDefault()}
             onClick={(event) => onJump(event.detail === 0)}
-            className={`min-w-10 transition-[padding] duration-[320ms] motion-reduce:transition-none ${opens ? 'px-4!' : 'px-3!'}`}
+            className={`min-w-10 transition-[padding] duration-[250ms] motion-reduce:transition-none ${opens ? 'px-4!' : 'px-3!'}`}
           >
             <Face />
           </GlassButton>
