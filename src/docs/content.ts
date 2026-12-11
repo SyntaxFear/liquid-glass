@@ -3,9 +3,11 @@
 // per-page Markdown, the shadcn registry and the agent skill reference (scripts/ai-files.ts).
 // Live examples are files in ./demos — the code shown on a page IS that file.
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
-import { installCommand, SHADCN_VERSION, type L } from '../site/i18n.ts'
+import { installCommand, SHADCN_VERSION, SITE_ORIGIN, type L } from '../site/i18n.ts'
 import packageJson from '../../package.json' with { type: 'json' }
+import { AGENTS_MD, ANY_HARNESS, HARNESSES, MCP, MCP_PACKAGE, type Setup } from './agents.ts'
 import { byKind } from './kinds.ts'
+import { SCREENS, screenPrompt } from './screens.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
 
 export { CHANGE_KINDS, minorOf, type ChangeKind }
@@ -14,11 +16,13 @@ export type PropRow = { name: string; type: string; default?: string; descriptio
 
 export type Block =
   | { type: 'p'; text: L }
-  | { type: 'h'; text: L }
+  /** `id`: its anchor, where the one made from the English text will not do. */
+  | { type: 'h'; text: L; id?: string }
   | { type: 'list'; items: L[] }
   | { type: 'note'; text: L }
   | { type: 'demo'; id: string; title?: L }
-  | { type: 'code'; code: string; title?: string }
+  /** `title`: `terminal`, `prompt` or a file's name (src/docs/lang.ts says what is what). Code reads the same in both languages; a prompt does not have to. */
+  | { type: 'code'; code: string | L; title?: string }
   | { type: 'install'; item: string }
   | { type: 'props'; rows: PropRow[] }
   /** "Use it for / Not for": what sets this component apart from the others. */
@@ -27,6 +31,8 @@ export type Block =
   | { type: 'index' }
   /** A link to that page. */
   | { type: 'all' }
+  /** A link to another page of the docs, by slug. */
+  | { type: 'link'; page: string }
   /** The frameworks the kit is for (`FRAMEWORKS`), each with its mark: here, or coming soon. */
   | { type: 'frameworks' }
   /** The Card's glasses to try, with their props as controls (src/site/card-playground.tsx). */
@@ -921,6 +927,9 @@ const t = (en: string, tr: string): L => ({ en, tr })
 
 const h = (en: string, tr: string): Block => ({ type: 'h', text: t(en, tr) })
 
+/** A command of a harness's setup, or the file it goes into (agents.ts). */
+const setupCode = (s: Setup): Block => ({ type: 'code', title: s.file ?? (s.lang === 'json' ? 'mcp.json' : 'terminal'), code: s.code })
+
 const EVERY_PAGE: DocPage[] = [
   {
     slug: 'introduction',
@@ -1397,44 +1406,180 @@ export function Toolbar() {
     group: 'start',
     title: t('For AI agents', 'Yapay zekâ ajanları için'),
     description: t(
-      'Machine-readable docs and a skill, so assistants install the real components instead of re-inventing them.',
-      'Makinece okunur dokümanlar ve bir skill: asistanlar bileşenleri yeniden icat etmek yerine gerçeğini kursun.',
+      'Set up your coding agent once. From then on, ask for what you want in plain words.',
+      'Kodlama ajanını bir kez hazırla. Sonrasında ne istediğini sade sözlerle söyle.',
     ),
     blocks: [
       {
         type: 'p',
         text: t(
-          'Every page of these docs exists as Markdown, and the whole set is published as `llms.txt` and `llms-full.txt`. Point your assistant at them, or install the skill.',
-          'Bu dokümanın her sayfası Markdown olarak da var; tamamı `llms.txt` ve `llms-full.txt` olarak yayımlanır. Asistanını bunlara yönlendir ya da skill\'i kur.',
+          'An agent that does not know the kit writes glass of its own. Two things tell it better: a **skill**, which it reads when a task is about the interface, and an **MCP server**, which it asks while it works. The skill alone is enough to begin with; the server finds, installs and checks more surely.',
+          'Kiti tanımayan bir ajan kendi camını yazar. İki şey ona doğrusunu öğretir: iş arayüzle ilgili olduğunda okuduğu bir **skill** ve çalışırken sorduğu bir **MCP sunucusu**. Başlamak için skill tek başına yeter; sunucu daha güvenle bulur, kurar ve denetler.',
         ),
+      },
+      {
+        type: 'p',
+        text: t('Run the commands, or save the file, in the folder of your project.', 'Komutları projenin klasöründe çalıştır, dosyayı da oraya kaydet.'),
+      },
+      ...HARNESSES.flatMap((x): Block[] => [{ type: 'h', id: x.id, text: t(x.name, x.name) }, ...x.setup.map(setupCode), { type: 'p', text: x.check }]),
+      { type: 'h', id: 'any-other', text: t('Any other agent', 'Başka herhangi bir ajan') },
+      {
+        type: 'p',
+        text: t(
+          'The first command finds the agents you have and asks which of them to give the skill to. The second goes into the MCP settings of the tool; most of them read this form.',
+          'İlk komut sende olan ajanları bulur ve skill\'in hangilerine verileceğini sorar. İkincisi aracın MCP ayarlarına gider; çoğu bu biçimi okur.',
+        ),
+      },
+      ...ANY_HARNESS.setup.map(setupCode),
+      {
+        type: 'p',
+        text: t(`An agent that can only read the web needs neither: give it \`${SITE_ORIGIN}/llms.txt\`.`, `Yalnızca web'i okuyabilen bir ajanın ikisine de ihtiyacı yok: ona \`${SITE_ORIGIN}/llms.txt\` adresini ver.`),
+      },
+      h('Ask for what you want', 'Ne istediğini söyle'),
+      {
+        type: 'list',
+        items: [
+          t('Say what people do with it, not which component it is: "let people pick their delivery", and the agent finds the right one.', 'Hangi bileşen olduğunu değil, insanların onunla ne yapacağını söyle: "insanlar teslimatını seçsin" de, ajan doğrusunu bulur.'),
+          t('Name the data and the file it goes into: "the orders from `/api/orders`, on `app/orders/page.tsx`".', 'Veriyi ve gideceği dosyayı söyle: "`/api/orders`\'daki siparişler, `app/orders/page.tsx` içinde".'),
+          t('Ask for one screen, or one part of it, at a time.', 'Her seferinde tek bir ekran ya da onun tek bir parçasını iste.'),
+          t('For one component, copy the prompt on its page. For a whole screen, begin with one of those on the page Prompts.', 'Tek bir bileşen için sayfasındaki istemi kopyala. Bütün bir ekran için İstemler sayfasındakilerden biriyle başla.'),
+        ],
+      },
+      {
+        type: 'code',
+        title: 'prompt',
+        code: t(
+          `Add a delivery step to app/checkout/page.tsx with Liquid Glass UI:
+Standard (free, 3 days), Express (9 €, tomorrow) or pick-up.
+One of them is chosen, and the total below follows it.`,
+          `app/checkout/page.tsx dosyasına Liquid Glass UI ile bir teslimat adımı ekle:
+Standart (ücretsiz, 3 gün), Hızlı (9 €, yarın) ya da mağazadan teslim.
+Biri seçilsin ve alttaki toplam ona göre değişsin.`,
+        ),
+      },
+      { type: 'link', page: 'prompts' },
+      h('Look at the result', 'Sonuca bak'),
+      {
+        type: 'list',
+        items: [
+          t('The files in `components/liquid-glass/` are as they were installed. If the agent changed one, ask it to put it back and use props.', '`components/liquid-glass/` içindeki dosyalar kuruldukları gibi durmalı. Ajan birini değiştirdiyse geri almasını ve prop kullanmasını iste.'),
+          t('Glass is on the controls, and never on other glass.', 'Cam kontrollerin üstünde durur, asla başka camın üstünde değil.'),
+          t('It works with the keyboard alone, in dark mode and on a phone.', 'Yalnız klavyeyle, koyu temada ve telefonda çalışır.'),
+          t('Something looks off? Say what you see, or give a screenshot: "the list is cut off at the bottom on a phone".', 'Bir şey yanlış mı görünüyor? Gördüğünü söyle ya da ekran görüntüsü ver: "liste telefonda altta kesiliyor".'),
+        ],
+      },
+      h('What a good agent does', 'İyi bir ajan ne yapar'),
+      {
+        type: 'p',
+        text: t('These are the steps the skill and the server lead it through. Without either of them, it can follow them from here.', 'Skill ve sunucu onu bu adımlardan geçirir. İkisi de yoksa adımları buradan izleyebilir.'),
       },
       {
         type: 'list',
         items: [
-          t('`/llms.txt` — index of every page with one line each.', '`/llms.txt` — her sayfanın tek satırlık dizini.'),
-          t('`/llms-full.txt` — every page, every example, every prop in one file.', '`/llms-full.txt` — tüm sayfalar, örnekler ve prop\'lar tek dosyada.'),
-          t('`/docs/<page>.md` — one page as Markdown (also under `/tr/docs/`).', '`/docs/<sayfa>.md` — tek sayfa Markdown olarak (`/tr/docs/` altında da).'),
-          t('`/r/<item>.json` — shadcn registry items.', '`/r/<öğe>.json` — shadcn registry öğeleri.'),
+          t('**Find.** `find_component` with the need in plain words, or the one line for each component in `llms.txt`. "Not for" counts as much as "Use it for".', '**Bul.** İhtiyacı sade sözlerle `find_component` aracına ver ya da `llms.txt` içindeki birer satırlık listeye bak. "Şunun için değil" de "Şunun için" kadar önemlidir.'),
+          t('**Read.** `get_component`, or `/docs/<component>.md`, before writing a line. Props are not to be guessed.', '**Oku.** Tek satır yazmadan önce `get_component` ya da `/docs/<bileşen>.md`. Prop\'lar tahmin edilmez.'),
+          t(`**Prepare.** React 19, Tailwind CSS 4.1 or newer, an \`@/\` alias, and a \`components.json\`; where there is none, \`npx shadcn@${SHADCN_VERSION} init -d\`.`, `**Hazırla.** React 19, Tailwind CSS 4.1 ya da üstü, bir \`@/\` kısayolu ve bir \`components.json\`; yoksa \`npx shadcn@${SHADCN_VERSION} init -d\`.`),
+          t('**Install.** `get_install`, or the command on the page, with `--overwrite` at its end: without a terminal the CLI\'s question would stop it.', '**Kur.** `get_install` ya da sayfadaki komut, sonunda `--overwrite` ile: terminal olmadan CLI\'ın sorusu onu durdurur.'),
+          t('**Write.** Import from the component\'s own file. Take from an example how a component is called, never its text, data or links.', '**Yaz.** Bileşenin kendi dosyasından import et. Bir örnekten bileşenin nasıl çağrıldığını al; metnini, verisini ya da bağlantılarını asla.'),
+          t('**Check.** `check_code` on the file, then the project\'s own type check and build, then the page itself.', '**Denetle.** Dosyayı `check_code` aracına ver, sonra projenin kendi tip denetimini ve derlemesini çalıştır, sonra sayfanın kendisine bak.'),
         ],
       },
-      h('Install the skill', 'Skill\'i kur'),
-      { type: 'code', title: 'terminal', code: `npx skills add bilalgursen/liquid-glass` },
+      h('Keep it in the project', 'Projede kalsın'),
+      {
+        type: 'p',
+        text: t('A few lines in the `AGENTS.md` of your project (`CLAUDE.md` for Claude Code) are read at the start of every task, by whoever works on it.', 'Projenin `AGENTS.md` dosyasındaki (Claude Code için `CLAUDE.md`) birkaç satır her işin başında, kim çalışırsa çalışsın okunur.'),
+      },
+      { type: 'code', title: 'AGENTS.md', code: AGENTS_MD },
+      h('The docs as files', 'Dosya olarak dokümanlar'),
+      {
+        type: 'list',
+        items: [
+          t('`/llms.txt`: the rules, and one line for every page.', '`/llms.txt`: kurallar ve her sayfa için bir satır.'),
+          t('`/llms-full.txt`: every page, example and prop in one file.', '`/llms-full.txt`: tüm sayfalar, örnekler ve prop\'lar tek dosyada.'),
+          t('`/docs/<page>.md`: one page as Markdown (in Turkish under `/tr/docs/`).', '`/docs/<sayfa>.md`: Markdown olarak tek sayfa (Türkçesi `/tr/docs/` altında).'),
+          t('`/prompts/<component>.md`: the prompt of a component (in Turkish under `/tr/prompts/`).', '`/prompts/<bileşen>.md`: bir bileşenin istemi (Türkçesi `/tr/prompts/` altında).'),
+          t('`/r/<item>.json`: the shadcn registry.', '`/r/<öğe>.json`: shadcn registry.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'mcp',
+    group: 'start',
+    title: t('MCP server', 'MCP sunucusu'),
+    description: t('The docs, the install commands and a check of the code, as tools your agent calls while it works.', 'Dokümanlar, kurulum komutları ve kod denetimi: ajanının çalışırken çağırdığı araçlar olarak.'),
+    blocks: [
       {
         type: 'p',
         text: t(
-          'The skill teaches an agent which component fits which need, the install command, the props, and the rule that matters most: copy the files verbatim and customise only through props and classes. From an example it takes how a component is called; the example\'s text, data and links are placeholders it replaces with yours.',
-          'Skill, ajana hangi bileşenin hangi ihtiyaca uyduğunu, kurulum komutunu, prop\'ları ve en önemli kuralı öğretir: dosyaları birebir kopyala, yalnız prop ve sınıflarla özelleştir. Bir örnekten bileşenin nasıl çağrıldığını alır; örneğin metni, verisi ve bağlantıları yer tutucudur, onları seninkilerle değiştirir.',
+          'It runs on your computer, started by your agent, with the whole of the docs inside: no account, no key, nothing sent anywhere. It never reads your project; it sees the text your agent hands it and nothing else.',
+          'Bilgisayarında çalışır, onu ajanın başlatır ve dokümanların tamamı içindedir: hesap yok, anahtar yok, hiçbir yere bir şey gönderilmez. Projeni asla okumaz; ajanının ona verdiği metinden başka bir şey görmez.',
         ),
       },
-      h('A prompt that works', 'İşe yarayan bir istem'),
+      h('Connect it', 'Bağla'),
       {
-        type: 'code',
-        title: 'prompt',
-        code: `Add a glass "Deploy" button that shows Deploying… then Deployed ✓.
-Use Liquid Glass UI (https://liquidglass.onemorethink.dev/llms.txt):
-install it with the shadcn CLI, use its GlassActionButton as documented,
-and do not modify the files in components/liquid-glass/.`,
+        type: 'p',
+        text: t('How each agent takes it is on the page For AI agents. What all of them start is this command (Node.js 20 or newer):', 'Her ajanın onu nasıl aldığı Yapay zekâ ajanları için sayfasında. Hepsinin başlattığı komut şudur (Node.js 20 ya da üstü):'),
       },
+      { type: 'code', title: 'terminal', code: MCP.command },
+      { type: 'link', page: 'ai' },
+      h('Tools', 'Araçlar'),
+      { type: 'list', items: MCP.tools.map((x) => t(`\`${x.name}\`: ${x.what.en}`, `\`${x.name}\`: ${x.what.tr}`)) },
+      {
+        type: 'p',
+        text: t(
+          'It also brings two prompts, `add_component` and `build_screen`, which many agents show as commands, and every page of the docs as a resource, `liquid-glass://docs/<page>`.',
+          'Ayrıca birçok ajanın komut olarak gösterdiği iki istem, `add_component` ve `build_screen`, ve her doküman sayfasını bir kaynak olarak, `liquid-glass://docs/<sayfa>`, getirir.',
+        ),
+      },
+      h('Try it', 'Dene'),
+      { type: 'code', title: 'prompt', code: t('Use the liquid-glass tools: what would you take for a list of files people can put in order by hand?', 'liquid-glass araçlarını kullan: insanların elle sıralayabildiği bir dosya listesi için neyi seçerdin?') },
+      h('When it does not start', 'Başlamıyorsa'),
+      {
+        type: 'list',
+        items: [
+          t('Run the command above in a terminal. If it says it is waiting for an agent, the server is fine and the settings of the agent are not: look at the file\'s place and name.', 'Yukarıdaki komutu bir terminalde çalıştır. Bir ajan beklediğini söylüyorsa sunucu iyi, ajanın ayarları değildir: dosyanın yerine ve adına bak.'),
+          t('`npx` not found: the agent was started without Node.js in its path. Start it from a terminal, or give the full path of `npx`.', '`npx` bulunamadı: ajan, yolunda Node.js olmadan başlatılmış. Onu bir terminalden başlat ya da `npx`\'in tam yolunu ver.'),
+          t('On Windows some agents cannot start `npx` by itself: use `cmd` as the command, with `/c` and `npx` before the rest.', 'Windows\'ta bazı ajanlar `npx`\'i tek başına başlatamaz: komut olarak `cmd` kullan, geri kalanın önüne `/c` ve `npx` koy.'),
+        ],
+      },
+      h('Update it', 'Güncelle'),
+      {
+        type: 'p',
+        text: t(
+          `\`npx\` keeps what it has fetched once. For a new version, put its number behind the address, for example \`${MCP_PACKAGE}#4.31\`. \`get_guide\` says which version is running.`,
+          `\`npx\` bir kez indirdiğini saklar. Yeni bir sürüm için numarasını adresin arkasına yaz, örneğin \`${MCP_PACKAGE}#4.31\`. Hangi sürümün çalıştığını \`get_guide\` söyler.`,
+        ),
+      },
+    ],
+  },
+  {
+    slug: 'prompts',
+    group: 'start',
+    title: t('Prompts', 'İstemler'),
+    description: t('Whole screens to paste into any coding agent. Every component has a prompt of its own on its page.', 'Herhangi bir kodlama ajanına yapıştıracağın bütün ekranlar. Her bileşenin kendi istemi de kendi sayfasında.'),
+    blocks: [
+      {
+        type: 'p',
+        text: t(
+          'Copy one, change what it says about your app, and paste it. They work best once your agent is set up, and also without: each names the place where the agent can read on.',
+          'Birini kopyala, uygulaman hakkında söylediklerini değiştir ve yapıştır. En iyi, ajanın hazır olduğunda çalışırlar, ama onsuz da: her biri ajanın okumaya devam edeceği yeri söyler.',
+        ),
+      },
+      { type: 'link', page: 'ai' },
+      ...SCREENS.flatMap((x): Block[] => [{ type: 'h', id: x.id, text: x.title }, { type: 'code', title: 'prompt', code: t(screenPrompt(x, 'en'), screenPrompt(x, 'tr')) }]),
+      h('Your own', 'Kendininki'),
+      {
+        type: 'list',
+        items: [
+          t('What the screen is for, in a sentence, and who uses it.', 'Ekranın ne için olduğu, tek cümleyle, ve onu kimin kullandığı.'),
+          t('What is on it, in the order of its importance.', 'Üstünde ne olduğu, önem sırasıyla.'),
+          t('Where its data comes from, and what happens while it loads, when there is none and when it fails.', 'Verinin nereden geldiği ve yüklenirken, hiç yokken ve başarısız olunca ne olacağı.'),
+          t('What must not change.', 'Neyin değişmemesi gerektiği.'),
+        ],
+      },
+      h('All components', 'Tüm bileşenler'),
+      { type: 'all' },
     ],
   },
 

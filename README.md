@@ -202,22 +202,29 @@ One verb each. Nothing overlaps, so picking one takes a second.
 
 No npm dependencies, except the components marked "Needs …". Every component has its own docs page with live examples, the exact demo source, "use it for / not for", props and an install command.
 
-## AI assistants
+## AI agents
 
-Point your assistant at `llms.txt`, or install the skill:
+Made to be used by coding agents: Claude Code, Codex, OpenCode, Grok Build (Cursor), GitHub Copilot, Antigravity and any other that takes a skill or an MCP server.
 
 ```sh
-npx skills add bilalgursen/liquid-glass
+npx skills add SyntaxFear/liquid-glass                      # the skill, for the agents you have
+npx -y https://liquidglass.onemorethink.dev/mcp.tgz         # the MCP server: what your agent starts
 ```
 
-The skill (`skills/liquid-glass/`) tells agents which component to use, how to install it, and to copy the component files verbatim instead of re-implementing the glass. The examples show how to call them; their text, data and links are samples to replace.
+- [For AI agents](https://liquidglass.onemorethink.dev/docs/ai): the setup of each, how to ask, how an agent works with the kit.
+- [MCP server](https://liquidglass.onemorethink.dev/docs/mcp): finds a component, reads its page, gives the install command, checks the code.
+- [Prompts](https://liquidglass.onemorethink.dev/docs/prompts): whole screens to paste. Every component has one of its own on its page.
+- [`llms.txt`](https://liquidglass.onemorethink.dev/llms.txt), and every page as Markdown.
+
+The skill (`skills/liquid-glass/`) and the server (`mcp/`) tell an agent which component to use, how to install it, and to leave the installed files as they are instead of writing glass of its own.
 
 ## Develop
 
 ```sh
 pnpm install
 pnpm dev     # Vite dev server
-pnpm build   # prerenders every page in English and Turkish, generates llms.txt, Markdown and the registry
+pnpm build   # prerenders every page in English and Turkish, generates llms.txt, Markdown, the registry and the MCP server
+pnpm mcp     # the MCP server alone, into mcp/dist
 ```
 
 See `AGENTS.md` for the repo layout and rules. Deploys to Cloudflare Pages (`.output/public`).
