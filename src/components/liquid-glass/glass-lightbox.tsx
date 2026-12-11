@@ -33,7 +33,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, u
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
-import { FOCUS, Glyph, still, useValue } from './glass-parts'
+import { FOCUS, Glyph, PRESS, still, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 
 /** The picture that is open, as `actions` is given it. */
@@ -841,7 +841,7 @@ function SlideView({ stage, item, at, front, landed, strip, loadingLabel, errorL
       {/* (Not to be seen until it is where it sets off from.) */}
       <div ref={picture} style={{ opacity: 0 }} className="relative shrink-0 select-none [-webkit-user-drag:none]">
         {failed === src ? (
-          <div className="grid size-full place-items-center rounded-xl bg-white/8">
+          <div className="grid size-full place-items-center bg-current/10">
             <GlassEmptyState kind="error" size="sm" title={errorLabel} />
           </div>
         ) : (
@@ -1015,7 +1015,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
     event.preventDefault()
   }
 
-  const fade = `transition-opacity duration-300 group-data-[pulled]/stage:opacity-0 group-data-[starting-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:duration-150 ${quiet ? 'pointer-events-none opacity-0 *:pointer-events-none!' : ''}`
+  const fade = `transition-opacity duration-200 group-data-[pulled]/stage:opacity-0 group-data-[starting-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[ending-style]/lightbox:duration-150 ${quiet ? 'pointer-events-none opacity-0 *:pointer-events-none!' : ''}`
   const disc = (label: string, by: 1 | -1) => (
     <GlassButton
       size="lg"
@@ -1043,7 +1043,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       // (All but clear, and there for the glass: about what the page is under the dark. It takes its tone from the colour it stands on.)
       className={`group/stage absolute inset-0 overflow-hidden bg-neutral-700/1 text-white dark:bg-neutral-950/1 ${quiet ? 'cursor-none' : ''}`}
     >
-      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) */}
+      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. */}
       <div ref={shade} data-glass-skip="" className="absolute inset-0 bg-[rgb(0_0_0/calc(var(--glass-lightbox-dim)*var(--glass-lightbox-left,1)))] backdrop-blur-xl transition-opacity duration-300 ease-out group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0" />
       <div ref={track} className={`absolute inset-0 touch-none motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:group-data-[ending-style]/lightbox:opacity-0 motion-reduce:group-data-[starting-style]/lightbox:opacity-0 ${near && !quiet ? 'cursor-grab in-data-[held]:cursor-grabbing' : ''}`}>
         {[...shown].map(([at, one]) => (
@@ -1067,6 +1067,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
         {strip && count > 1 && (
           <div className={`${BAR} inset-x-0 bottom-0 justify-center pb-[max(1rem,env(safe-area-inset-bottom))] group-data-[near]/stage:opacity-0 [@media(max-height:30rem)]:hidden ${fade}`}>
             <div ref={row} data-lightbox-strip="" className="relative flex max-w-full gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none]">
+              {/* kit-ok: each button is a picture, with nothing of a button's to be seen. */}
               {items.map(({ id, src, thumbnail = src, alt }, i) => (
                 <button
                   key={id}
@@ -1075,7 +1076,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
                   aria-current={i === index || undefined}
                   tabIndex={i === index ? 0 : -1}
                   onClick={() => setIndex(i)}
-                  className={`size-11 shrink-0 cursor-pointer overflow-hidden rounded-[10px] opacity-55 transition-opacity duration-150 hover:opacity-100 aria-current:opacity-100 aria-current:not-focus-visible:outline-2 aria-current:not-focus-visible:outline-offset-2 aria-current:not-focus-visible:outline-white aria-current:not-focus-visible:outline-solid ${FOCUS}`}
+                  className={`size-11 shrink-0 cursor-pointer overflow-hidden rounded-[10px] opacity-60 hover:opacity-100 ${PRESS} transition-[opacity,scale]! aria-current:opacity-100 aria-current:not-focus-visible:outline-2 aria-current:not-focus-visible:outline-offset-2 aria-current:not-focus-visible:outline-white aria-current:not-focus-visible:outline-solid ${FOCUS}`}
                 >
                   <img src={thumbnail} alt="" loading="lazy" draggable={false} className="size-full object-cover" />
                 </button>
@@ -1183,11 +1184,12 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
   useLayoutEffect(() => () => shelf.take(id), [shelf, id])
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-2xl'
   return (
+    // kit-ok: the button is the picture itself, with its own corners.
     <button
       ref={button}
       type="button"
       aria-haspopup="dialog"
-      className={`relative block cursor-zoom-in overflow-hidden transition-[scale] duration-150 select-none active:scale-[0.97] disabled:cursor-default disabled:opacity-40 motion-reduce:active:scale-100 ${FOCUS} ${corners} ${className}`}
+      className={`relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) open(id, event.nativeEvent)
@@ -1196,7 +1198,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
     >
       {children ?? <img src={thumbnail ?? src} alt={alt} draggable={false} className="block size-full rounded-[inherit] object-cover" />}
       {video && (
-        <span aria-hidden className="absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-black/55 text-white">
+        <span aria-hidden className="absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md">
           <Glyph name="play" className="size-5 translate-x-px" />
         </span>
       )}

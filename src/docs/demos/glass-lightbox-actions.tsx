@@ -49,7 +49,7 @@ export default function Demo() {
         <GlassLightboxImage {...views[1]} />
         <GlassLightboxImage {...views[2]}>
           <img src={views[2].src} alt={views[2].alt} className="size-full object-cover" />
-          <span className="absolute inset-0 grid place-items-center bg-black/55 text-lg font-semibold text-white">+{views.length - 3}</span>
+          <span className="absolute inset-0 grid place-items-center bg-black/55 text-lg backdrop-blur-md font-semibold text-white">+{views.length - 3}</span>
         </GlassLightboxImage>
         {views.slice(3).map((view) => (
           <GlassLightboxImage key={view.alt} {...view} className="hidden" />
