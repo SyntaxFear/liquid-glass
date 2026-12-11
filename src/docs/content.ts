@@ -15416,6 +15416,20 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.4',
+    date: '2026-12-25',
+    title: t('A new home page, made of the components it shows.', 'Gösterdiği bileşenlerden yapılmış yeni bir ana sayfa.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The home page is new: a landscape whose hour you turn, a drop of glass you can carry over the page, every component live by kind, whole screens to try, and a part on working with your coding agent.',
+          'Ana sayfa yeni: saatini senin çevirdiğin bir manzara, sayfanın üzerinde taşıyabildiğin bir cam damlası, türlerine göre canlı bütün bileşenler, denenecek bütün ekranlar ve kodlama ajanınla çalışmak üzerine bir bölüm.',
+        ),
+      },
+    ],
+  },
+  {
     version: '4.30.3',
     date: '2026-12-25',
     title: t('Made for your coding agent: a prompt for every component, an MCP server, and a skill that reads faster.', 'Kodlama ajanın için: her bileşene bir istem, bir MCP sunucusu ve daha hızlı okunan bir skill.'),

@@ -75,13 +75,14 @@ vec3 sky(vec2 p){
   vec3 c=mix(uLow,uMiddle,smoothstep(0.,.42,y));
   c=mix(c,uTop,smoothstep(.3,1.05,y));
   // The light round the sun: a wide breath of it along the horizon, and a close one.
-  float d=distance(p,uSun.xy);
+  vec2 round_=vec2(1./uScale,1.); // (the land is squeezed where the page is narrow, a disc is not)
+  float d=length((p-uSun.xy)*round_);
   c=mix(c,uGlow,uSun.z*(.55*exp(-d*3.2)+.35*exp(-d*9.)));
   c+=uGlow*uSun.z*.10*exp(-abs(p.y-SHORE-.05)*7.)*exp(-abs(p.x-uSun.x)*1.2);
-  float m=distance(p,uMoon.xy);
+  float m=length((p-uMoon.xy)*round_);
   c+=uGlow*uMoon.z*(.20*exp(-m*7.)+.08*exp(-m*2.2));
   // Stars, fewer towards the ground.
-  vec2 g=p*46.;vec2 id=floor(g);float r=hash(id);
+  vec2 g=p*round_*46.;vec2 id=floor(g);float r=hash(id);
   vec2 at=vec2(hash(id+3.7),hash(id+9.1))*.7+.15;
   float s=smoothstep(.075,.0,length(fract(g)-at))*step(.86,r)*(.35+.65*hash(id+1.3));
   c+=vec3(.86,.91,1.)*s*uNight*smoothstep(.15,.7,y);
