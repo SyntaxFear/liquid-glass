@@ -58,7 +58,7 @@ export default function Demo() {
 - A near day and a time, roughly known: use Date Reel.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/calendar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/calendar.json
 ```
 
 > The behaviour (what a press and a key do, the focus that moves from day to day and month to month, ranges and their rules, the days that cannot be chosen and the ARIA) comes from UI SDK's Calendar, so Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -157,4 +157,4 @@ Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glas
 - A day is read with its weekday, month and year, then what its marks say; a day that cannot be chosen is said to be so and can still be reached.
 - With reduced motion the disc jumps and the months only fade. Without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/calendar
+Source: https://liquidglasskit.vercel.app/docs/calendar

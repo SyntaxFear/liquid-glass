@@ -44,7 +44,7 @@ export default function Demo() {
 - The steps of a task, done in order: use Stepper.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/breadcrumb.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/breadcrumb.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -114,7 +114,7 @@ export default function Demo() {
 This example also uses Card and Slider:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/slider.json
 ```
 
 Drag the slider and the levels fold one by one. `maxItems` is a fixed limit instead: the most levels shown, wherever the trail stands.
@@ -195,4 +195,4 @@ export default function Demo() {
 - Folded levels are the same links in the menu: arrow keys move, Enter follows one, Escape closes it and gives the focus back to the dots.
 - Right to left the trail and its chevrons turn round. Without WebGL2 the glass is a plain frosted pill.
 
-Source: https://liquidglass.onemorethink.dev/docs/breadcrumb
+Source: https://liquidglasskit.vercel.app/docs/breadcrumb

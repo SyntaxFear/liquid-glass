@@ -112,7 +112,7 @@ export default function Demo() {
 
 ## Playground
 
-Try it live: https://liquidglass.onemorethink.dev/docs/card#playground
+Try it live: https://liquidglasskit.vercel.app/docs/card#playground
 
 **Use it for**
 
@@ -126,14 +126,14 @@ Try it live: https://liquidglass.onemorethink.dev/docs/card#playground
 - One clickable action: use GlassButton.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 The code on this page also uses Scroll Area and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/scroll-area.json
 ```
 
 ## Usage
@@ -313,4 +313,4 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 - The glass canvas is `aria-hidden`; only your content is read.
 - Content that moves behind it should respect reduced motion: the rows above stop.
 
-Source: https://liquidglass.onemorethink.dev/docs/card
+Source: https://liquidglasskit.vercel.app/docs/card

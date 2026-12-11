@@ -53,7 +53,7 @@ export default function Demo() {
 - Names that must be read: write them in a list. Here they come one at a time.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar-group.json
 ```
 
 > The names are shown by Tooltip, on UI SDK's Tooltip, so Avatar Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -143,4 +143,4 @@ export default function Demo() {
 - On a touch screen a tap shows the name, and the row stays as it is.
 - With reduced motion nothing moves; the names still come.
 
-Source: https://liquidglass.onemorethink.dev/docs/avatar-group
+Source: https://liquidglasskit.vercel.app/docs/avatar-group

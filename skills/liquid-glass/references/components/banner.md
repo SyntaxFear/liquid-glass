@@ -70,13 +70,13 @@ export default function Demo() {
 - More than one banner at a time: give one its `messages`.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/banner.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/banner.json
 ```
 
 The code on this page also uses Button and Dropdown Menu:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/dropdown-menu.json
 ```
 
 ## Usage
@@ -189,4 +189,4 @@ export default function Demo() {
 - They can be stopped with a button, not only with the pointer.
 - With reduced motion the banner and its messages only fade; without WebGL2 it is a plain frosted strip.
 
-Source: https://liquidglass.onemorethink.dev/docs/banner
+Source: https://liquidglasskit.vercel.app/docs/banner
