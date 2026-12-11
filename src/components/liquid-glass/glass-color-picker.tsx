@@ -54,8 +54,9 @@ import type { GlassTempo } from './engine'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassSwap } from './glass-layer'
-import { FOCUS, FOCUS_INSIDE, Glyph, PRESS, SOFT, SURFACE_INK, useValue } from './glass-parts'
+import { FOCUS, Glyph, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
+import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
 /** How the field writes the colour. */
@@ -379,20 +380,19 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
         dir="ltr"
         className="h-full min-w-0 flex-1 bg-transparent ps-2 text-[16px] font-medium tracking-tight tabular-nums outline-none disabled:cursor-not-allowed sm:text-[13px] rtl:ps-0 rtl:pe-2 rtl:text-end"
       />
-      <button
-        type="button"
-        data-glass-pick=""
+      <GlassSoftButton
         aria-label={`${formatLabel}, ${format.toUpperCase()}`}
         disabled={disabled}
         onClick={() => {
           take()
           setFormat(FORMATS[(FORMATS.indexOf(format) + 1) % FORMATS.length])
         }}
-        className={`flex h-8 w-[66px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full text-[13px] font-medium select-none disabled:cursor-not-allowed ${SOFT} ${PRESS} ${FOCUS_INSIDE}`}
+        // (One width for all three names.)
+        className="w-[68px] gap-1! px-0! disabled:opacity-100!"
       >
         <GlassSwap>{format.toUpperCase()}</GlassSwap>
-        <Glyph name="chevrons-up-down" className="size-3.5 opacity-60" />
-      </button>
+        <Glyph name="chevrons-up-down" className="size-3.5! opacity-60" />
+      </GlassSoftButton>
     </div>
   )
 }
@@ -422,8 +422,8 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
       </div>
       <div data-glass-item="" className={`flex min-h-10 items-center gap-3 ${TURN[1]}`}>
         {pipette && (
-          <ColorPickerEyeDropper data-glass-pick="" aria-label={pickLabel} className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-full disabled:cursor-not-allowed ${SOFT} ${PRESS} ${FOCUS}`}>
-            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
+          <ColorPickerEyeDropper data-glass-pick="" aria-label={pickLabel} className={`${softButton('lg', 'quiet', true)} disabled:opacity-100! [&_svg]:size-[18px]!`}>
+            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m11.5 6.5 6 6M14 9l1.8 1.8M15 7.5l2.3-2.3a2.1 2.1 0 0 1 3 3L18 10.500M12.700 7.900 5 15.600V19h3.400l7.700-7.700M5 19l-1.500 1.500" />
             </svg>
           </ColorPickerEyeDropper>
