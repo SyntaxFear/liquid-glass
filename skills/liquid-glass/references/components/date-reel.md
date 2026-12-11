@@ -82,13 +82,13 @@ export default function Demo() {
 - Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not. Use Calendar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-reel.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/date-reel.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 > The behaviour (the segments in the locale's order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK's Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -129,4 +129,4 @@ The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the 
 - On a phone a press turns the wheel and brings up no keyboard.
 - With reduced motion the wheels go to their entry at once and only fade in.
 
-Source: https://liquidglass.onemorethink.dev/docs/date-reel
+Source: https://liquidglasskit.vercel.app/docs/date-reel

@@ -61,13 +61,13 @@ export default function Demo() {
 - A range that is always in view: use Calendar with `mode="range"`.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-range-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/date-range-picker.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the parts that are typed, the range and its rules, what the form gets, the popup and its focus, and the ARIA) comes from UI SDK's Date Input and Date Picker, so Date Range Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -155,4 +155,4 @@ The form gets both days: under `startName` and `endName`, or one after the other
 - The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.
 - With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/date-range-picker
+Source: https://liquidglasskit.vercel.app/docs/date-range-picker

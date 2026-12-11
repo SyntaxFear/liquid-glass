@@ -79,7 +79,7 @@ export default function Demo() {
 - The only way to an action. What the palette does must be somewhere on the page too.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/command.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/command.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -211,7 +211,7 @@ export default function Demo() {
 This example also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.
@@ -272,4 +272,4 @@ const palette = createCommandController()
 - In the dialog the page behind is inert, focus starts in the field and goes back to where it was.
 - With reduced motion the pane only fades, a page does not slide and the height changes at once. Without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/command
+Source: https://liquidglasskit.vercel.app/docs/command

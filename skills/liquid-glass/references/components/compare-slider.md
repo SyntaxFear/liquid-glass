@@ -46,7 +46,7 @@ export default function Demo() {
 - A number: use Slider.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/compare-slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/compare-slider.json
 ```
 
 > The keys and the ARIA come from UI SDK's Slider, so Compare Slider needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -173,7 +173,7 @@ export default function Demo() {
 This example also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 `value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.
@@ -202,4 +202,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 - On a touch screen the page still scrolls under a finger that goes the other way.
 - With reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens is a frosted disc.
 
-Source: https://liquidglass.onemorethink.dev/docs/compare-slider
+Source: https://liquidglasskit.vercel.app/docs/compare-slider

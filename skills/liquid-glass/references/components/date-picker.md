@@ -65,13 +65,13 @@ export default function Demo() {
 - A month that is always in view: use Calendar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/date-picker.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the popup and its focus, and the ARIA) comes from UI SDK's Date Input and Date Picker, so Date Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -143,7 +143,7 @@ export default function Demo() {
 This example also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 A date that fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow` (before `min`, after `max`), and `customError` for a day in `unavailable`.
@@ -182,4 +182,4 @@ A date that fails its check shakes the field, as in Input, and a `GlassFieldErro
 - A whole written date can be pasted, in the page's language too ("16 October 2026").
 - With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/date-picker
+Source: https://liquidglasskit.vercel.app/docs/date-picker

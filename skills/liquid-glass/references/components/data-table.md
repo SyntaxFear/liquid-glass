@@ -97,14 +97,14 @@ export default function Demo() {
 - Conditions built up piece by piece: put Filters over it.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/data-table.json
 ```
 
 The code on this page also uses Chip and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chip.json
 ```
 
 > The filter field, the column menu and the pages are Input, Menu and Pagination, built on UI SDK, so Data Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No table library is used.
@@ -368,4 +368,4 @@ The whole has a height here, and the rows scroll in it under the header and besi
 - A column's edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.
 - With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/data-table
+Source: https://liquidglasskit.vercel.app/docs/data-table
