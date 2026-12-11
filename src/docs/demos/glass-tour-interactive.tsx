@@ -3,6 +3,9 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CompassIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { QUIET } from '@/components/liquid-glass/glass-parts'
+import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
 import { GlassTour, type GlassTourStep } from '@/components/liquid-glass/glass-tour'
 
 const steps: GlassTourStep[] = [
@@ -26,30 +29,30 @@ export default function Demo() {
   const seats = days.find(({ id }) => id === day)?.seats
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-8 pb-20">
-      <section className="flex h-44 w-full flex-col gap-3 rounded-[24px] border border-black/10 bg-white p-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+      <GlassPanel className="flex h-44 w-full flex-col items-start gap-4 p-4">
         <h3 className="ps-1 text-lg font-semibold tracking-tight">Wine in Kakheti</h3>
-        <div id="tour-day" role="group" aria-label="Day" className="flex gap-2 rounded-2xl">
+        <GlassToggleGroup
+          id="tour-day"
+          aria-label="Day"
+          deselectable={false}
+          value={day}
+          onValueChange={(next) => {
+            setDay(next)
+            if (touring && step === 0) setStep(1)
+          }}
+        >
           {days.map(({ id, name, date }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={day === id}
-              onClick={() => {
-                setDay(id)
-                if (touring && step === 0) setStep(1)
-              }}
-              className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-black/5 text-sm outline-none hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-[#3291FF] aria-pressed:bg-[#1e6ef4] aria-pressed:text-white dark:bg-white/8 dark:hover:bg-white/12 dark:aria-pressed:bg-[#1e6ef4]"
-            >
-              {name} <b className="tabular-nums">{date}</b>
-            </button>
+            <GlassToggleGroupItem key={id} value={id}>
+              {`${name} ${date}`}
+            </GlassToggleGroupItem>
           ))}
-        </div>
+        </GlassToggleGroup>
         {seats && (
-          <p id="tour-seats" className="w-fit rounded-lg px-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p id="tour-seats" className={`rounded-full px-1 text-sm ${QUIET}`}>
             {seats} seats left, $140 each
           </p>
         )}
-      </section>
+      </GlassPanel>
       <GlassButton
         size="lg"
         icon={<HugeiconsIcon icon={CompassIcon} />}
