@@ -18,10 +18,10 @@ export default function Demo() {
       <div aria-hidden className="absolute inset-0 -z-10">
         <span className="absolute -top-10 -left-10 h-64 w-72 rounded-[64px] bg-lime-100 dark:bg-emerald-950" />
         <span className="absolute top-1/2 left-10 h-72 w-80 rounded-[72px] bg-lime-100 dark:bg-emerald-950" />
-        <span className="absolute top-0 left-[58%] h-full w-3 bg-white dark:bg-sky-900" />
-        <span className="absolute top-[42%] left-0 h-3 w-full bg-white dark:bg-sky-900" />
+        <span className="absolute top-0 left-[58%] h-full w-3 bg-neutral-50 dark:bg-sky-900" />
+        <span className="absolute top-[42%] left-0 h-3 w-full bg-neutral-50 dark:bg-sky-900" />
         <span className="absolute top-16 left-20 size-24 rounded-full bg-orange-300 dark:bg-orange-800" />
-        <span className="absolute top-72 left-32 h-10 w-40 rounded-xl bg-rose-300 dark:bg-rose-900" />
+        <span className="absolute top-72 left-32 h-10 w-40 rounded-2xl bg-rose-300 dark:bg-rose-900" />
         {stops.map(({ value, at }) => (
           <span key={value} className={`absolute size-5 -translate-1/2 rounded-full border-4 border-white transition-colors duration-150 ${at} ${value === stop ? 'bg-[#1e6ef4]' : 'bg-neutral-500'}`} />
         ))}
