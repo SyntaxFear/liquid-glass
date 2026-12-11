@@ -66,13 +66,13 @@ export default function Demo() {
 - Work someone has started and waits for: use Progress, or Action Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/top-loading-bar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/top-loading-bar.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 ## Usage
@@ -170,4 +170,4 @@ export default function Demo() {
 - It does not say that the new page is there. Move the focus to its heading, or change the document's title, as your router does.
 - With reduced motion nothing travels: the line is there from side to side, breathes in opacity and fades. Without WebGL2 the bead is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/top-loading-bar
+Source: https://liquidglasskit.vercel.app/docs/top-loading-bar

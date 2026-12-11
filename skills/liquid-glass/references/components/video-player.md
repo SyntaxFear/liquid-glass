@@ -46,7 +46,7 @@ const boat = 'data:video/webm;base64,…'
 - Pictures and videos to go through one after another: use Lightbox, with this in it.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/video-player.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/video-player.json
 ```
 
 > The timeline, the menu and the tooltips are Slider, Menu and Tooltip, whose behaviour comes from UI SDK, so Video Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -149,4 +149,4 @@ A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to th
 - A finger brings the controls with a tap and goes ten seconds with a double tap on either side. Time runs from the left in every language.
 - With reduced motion the lens and the controls only fade. Without WebGL2 the pill and the lens are frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/video-player
+Source: https://liquidglasskit.vercel.app/docs/video-player
