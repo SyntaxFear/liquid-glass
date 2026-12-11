@@ -28,8 +28,9 @@
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
-import { followGlass } from './glass-layer'
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, TONE, useValue } from './glass-parts'
+import { GlassStyles, GlassSwap, followGlass } from './glass-layer'
+import { FOCUS_INSIDE, Glyph, SLIDE, still, useValue } from './glass-parts'
+import { GlassSoftButton } from './glass-soft-button'
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible'
 
@@ -71,7 +72,7 @@ export type GlassReadMoreProps = {
  * faded before it is shut. (UI SDK writes the height, and lets go of it once it is open: it is cut
  * only on the way, so that nothing in it loses its shadow or its focus ring.)
  */
-const PANEL =
+const MOTION =
   'h-(--collapsible-panel-height) overflow-clip [transition:height_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition:height_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-[starting-style]:h-0 motion-safe:data-[ending-style]:h-0 motion-reduce:[transition:opacity_.15s_ease-out]! data-open:[&[style*="height:_auto"]]:overflow-visible'
 
 export function GlassCollapsible(props: GlassCollapsibleProps) {
@@ -83,12 +84,13 @@ export function GlassCollapsibleTrigger({ children, asChild = false, className =
   if (asChild) return <CollapsibleTrigger render={Children.only(children) as ReactElement} className={className} {...rest} />
   return (
     <CollapsibleTrigger
-      className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm leading-5 font-medium select-none transition-[background-color] duration-150 hover:bg-current/5 data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:opacity-40 sm:min-h-10 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}`}
+      data-glass-item=""
+      className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[14px] px-3.5 py-2 text-start text-sm leading-5 font-medium select-none transition-[background-color] duration-150 hover:bg-current/10 data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:opacity-40 sm:min-h-10 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}`}
       {...rest}
     >
       {children}
-      {/* Shut, it points to the side. */}
-      <Glyph name="chevron-down" className={`ms-auto opacity-70 transition-[rotate] ${EASE} -rotate-90 rtl:rotate-90 [[data-open]>&]:rotate-0`} />
+      {/* (Accordion's: it turns over in 200 ms.) */}
+      <Glyph name="chevron-down" className="ms-auto opacity-60 transition-[rotate] duration-200 motion-reduce:transition-none [[data-open]>&]:rotate-180" />
     </CollapsibleTrigger>
   )
 }
@@ -98,7 +100,7 @@ export function GlassCollapsibleContent({ children, className = '', hiddenUntilF
   return (
     <CollapsiblePanel
       hiddenUntilFound={hiddenUntilFound}
-      className={PANEL}
+      className={MOTION}
       onTransitionRun={(event) => {
         onTransitionRun?.(event)
         // Glass that this moves, on the page and in it, is drawn where it is.
@@ -106,7 +108,7 @@ export function GlassCollapsibleContent({ children, className = '', hiddenUntilF
       }}
       {...rest}
     >
-      <div className={`${/(^|\s)!?p[xytrbse]?-/.test(className) ? '' : 'px-3 pt-1 pb-3'} ${className}`}>{children}</div>
+      <div className={`${/(^|\s)!?p[xytrbse]?-/.test(className) ? '' : 'px-3.5 pt-1 pb-3'} ${className}`}>{children}</div>
     </CollapsiblePanel>
   )
 }
@@ -169,14 +171,14 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
       root.current!.scrollIntoView({ block: 'nearest', behavior: 'instant' })
       if (top() !== before) return
     }
-    if (was === now || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (was === now || still()) return
     const cut = { overflow: 'clip', maskImage: FADE, WebkitMaskImage: FADE }
     move.current = el.animate(
       [
         { ...cut, height: `${was}px`, maxHeight: 'none', '--glass-read-end': end },
         { ...cut, height: `${now}px`, maxHeight: 'none', '--glass-read-end': whole ? 1 : 0 },
       ],
-      { duration: whole ? 250 : 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      { ...SLIDE, duration: whole ? SLIDE.duration : 200 },
     )
   }, [whole])
 
@@ -186,6 +188,7 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
       <style href="glass-read-more" precedence="default">
         {CSS}
       </style>
+      <GlassStyles />
       <div
         ref={box}
         id={id}
@@ -203,15 +206,9 @@ export function GlassReadMore({ children, lines = 3, open: given, defaultOpen = 
         </div>
       </div>
       {long && (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-          className={`relative mt-1 cursor-pointer rounded-md text-start font-semibold before:absolute before:-inset-x-2 before:-inset-y-2.5 hover:underline ${TONE.blue.text} ${FOCUS}`}
-        >
-          {open ? lessLabel : moreLabel}
-        </button>
+        <GlassSoftButton size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-2">
+          <GlassSwap>{open ? lessLabel : moreLabel}</GlassSwap>
+        </GlassSoftButton>
       )}
     </div>
   )

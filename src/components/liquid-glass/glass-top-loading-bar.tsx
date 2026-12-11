@@ -27,7 +27,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react'
 
 import { GlassLayer, GlassStyles, followGlass, type GlassOptics } from './glass-layer'
-import { TONE } from './glass-parts'
+import { SLIDE, TONE, still } from './glass-parts'
 
 export type GlassLoadingBarController = {
   /** Something has begun. Every `start` has a `done` of its own. */
@@ -99,6 +99,7 @@ export type GlassTopLoadingBarProps = {
 
 // ── The numbers ─────────────────────────────────────────────────────────────
 
+// kit-ok: the creep is this component's own motion.
 /** On its own it goes towards `most`, by this share of what is left each second; after `time` ms it is as good as there. */
 const CREEP = { most: 0.9, rate: 1.3, time: 8000 }
 /** The same as a CSS timing function: its points lie closer where it is fast. */
@@ -107,9 +108,7 @@ const CREEP_CSS = `linear(${Array.from({ length: 25 }, (_, i) => {
   return `${i === 24 ? 1 : (1 - Math.exp((-CREEP.rate * CREEP.time * t) / 1000)).toFixed(4)} ${(t * 100).toFixed(2)}%`
 }).join(',')})`
 /** The way out: the line runs to the end, then fades (ms). To a place that is known it goes as a plain part of the kit moves. */
-const OUT = { run: 220, fade: 150 }
-const STEP = 400
-const EASE_OUT = 'cubic-bezier(0.2,0.8,0.2,1)'
+const OUT = { run: SLIDE.duration, fade: 150 }
 
 /** The bead: a dome from edge to edge, lit along its rim, with a little of the line's colour in it. As small as it is, that is what it is seen by. */
 const BEAD: GlassOptics = { bendMode: 'bezel', bendDepth: 1, rimShine: 1, zoom: 1.25, tintColor: '#0088ff', dark: { tintColor: '#0091ff' } }
@@ -172,15 +171,15 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
 
   useLayoutEffect(() => {
     if (phase === 'none' || phase === 'fade') return
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = still()
     if (phase === 'end') {
-      const out = go(1, still ? 0 : OUT.run, EASE_OUT)
+      const out = go(1, calm ? 0 : OUT.run, SLIDE.easing)
       // (Cancelled, it has been sent somewhere else.)
       out?.finished.then(() => setPhase((now) => (now === 'end' && motion.current === out ? 'fade' : now)), () => {})
     }
     // (It may have crept further than it is told now: it waits there.)
-    else if (progress !== null) go(Math.max(progress, still ? 0 : head()), still ? 0 : STEP, EASE_OUT)
-    else if (still) go(1, 0, 'linear')
+    else if (progress !== null) go(Math.max(progress, calm ? 0 : head()), calm ? 0 : SLIDE.duration, SLIDE.easing)
+    else if (calm) go(1, 0, 'linear')
     else go(CREEP.most, CREEP.time, CREEP_CSS)
   }, [phase, progress])
   useEffect(() => {
@@ -207,7 +206,7 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
       <GlassStyles />
       <div ref={line} className="relative h-full">
         <span className={`absolute inset-0 rounded-e-full ${progress === null && phase === 'run' ? 'motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : ''} ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
-        <span data-glass-host="" className="absolute! -end-2 -top-1 size-3.5 rounded-full border border-black/10 bg-white/60 shadow-sm backdrop-blur-md motion-reduce:hidden dark:border-white/20 dark:bg-white/20">
+        <span data-glass-host="" className="absolute! -end-2 -top-1 size-3.5 rounded-full border border-black/10 bg-white/60 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md motion-reduce:hidden dark:border-white/20 dark:bg-white/20">
           <GlassLayer surface="liquid" tint={0.3} swell={false} slack={SLACK} optics={bead} />
         </span>
       </div>
