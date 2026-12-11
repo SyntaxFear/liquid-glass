@@ -97,7 +97,8 @@ export function CodeBlock({
       )}
       <div className="relative">
         {!title && <CopyButton text={code} locale={locale} className="absolute top-2 right-2" />}
-        <pre className="thin-bar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground">
+        {/* Text is read, not run: its lines wrap. */}
+        <pre className={cn('thin-bar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground', langOf(title) === 'text' && 'whitespace-pre-wrap [overflow-wrap:anywhere]')}>
           <code>{highlight(code, langOf(title))}</code>
         </pre>
       </div>

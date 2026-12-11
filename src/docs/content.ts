@@ -1406,8 +1406,8 @@ export function Toolbar() {
     group: 'start',
     title: t('For AI agents', 'Yapay zekâ ajanları için'),
     description: t(
-      'Set up your coding agent once. From then on, ask for what you want in plain words.',
-      'Kodlama ajanını bir kez hazırla. Sonrasında ne istediğini sade sözlerle söyle.',
+      'Set your coding agent up once, then ask for what you want.',
+      'Kodlama ajanını bir kez hazırla, sonra ne istediğini söyle.',
     ),
     blocks: [
       {
@@ -1507,7 +1507,7 @@ Biri seçilsin ve alttaki toplam ona göre değişsin.`,
     slug: 'mcp',
     group: 'start',
     title: t('MCP server', 'MCP sunucusu'),
-    description: t('The docs, the install commands and a check of the code, as tools your agent calls while it works.', 'Dokümanlar, kurulum komutları ve kod denetimi: ajanının çalışırken çağırdığı araçlar olarak.'),
+    description: t('The docs, the installs and a check of the code, as tools for your agent.', 'Dokümanlar, kurulumlar ve kod denetimi: ajanın için araçlar olarak.'),
     blocks: [
       {
         type: 'p',
@@ -1557,13 +1557,13 @@ Biri seçilsin ve alttaki toplam ona göre değişsin.`,
     slug: 'prompts',
     group: 'start',
     title: t('Prompts', 'İstemler'),
-    description: t('Whole screens to paste into any coding agent. Every component has a prompt of its own on its page.', 'Herhangi bir kodlama ajanına yapıştıracağın bütün ekranlar. Her bileşenin kendi istemi de kendi sayfasında.'),
+    description: t('Whole screens, ready to paste into any coding agent.', 'Bütün ekranlar, herhangi bir kodlama ajanına yapıştırmaya hazır.'),
     blocks: [
       {
         type: 'p',
         text: t(
-          'Copy one, change what it says about your app, and paste it. They work best once your agent is set up, and also without: each names the place where the agent can read on.',
-          'Birini kopyala, uygulaman hakkında söylediklerini değiştir ve yapıştır. En iyi, ajanın hazır olduğunda çalışırlar, ama onsuz da: her biri ajanın okumaya devam edeceği yeri söyler.',
+          'Copy one, change what it says about your app, and paste it. They work best once your agent is set up, and also without: each names the place where the agent can read on. For a single component, take the prompt on its page.',
+          'Birini kopyala, uygulaman hakkında söylediklerini değiştir ve yapıştır. En iyi, ajanın hazır olduğunda çalışırlar, ama onsuz da: her biri ajanın okumaya devam edeceği yeri söyler. Tek bir bileşen için kendi sayfasındaki istemi al.',
         ),
       },
       { type: 'link', page: 'ai' },
@@ -15415,6 +15415,45 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.3',
+    date: '2026-12-25',
+    title: t('Made for your coding agent: a prompt for every component, an MCP server, and a skill that reads faster.', 'Kodlama ajanın için: her bileşene bir istem, bir MCP sunucusu ve daha hızlı okunan bir skill.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'mcp',
+        text: t(
+          'An MCP server: your agent finds the component for a need, reads its page, gets the install command and has its code checked, without leaving its work. It runs on your computer with the docs inside.',
+          'Bir MCP sunucusu: ajanın bir ihtiyaca uyan bileşeni bulur, sayfasını okur, kurulum komutunu alır ve kodunu denetletir; işinden ayrılmadan. Bilgisayarında, dokümanlar içinde olarak çalışır.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'prompts',
+        text: t(
+          'Prompts: every component has one on its page, written for the agent you choose, and there are nine for whole screens and for work on what you have.',
+          'İstemler: her bileşenin sayfasında, seçtiğin ajana göre yazılmış bir istem var; bütün ekranlar ve elindekiler üzerinde çalışmak için de dokuz tane.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'ai',
+        text: t(
+          'The setup for Claude Code, Codex, OpenCode, Grok Build (Cursor), GitHub Copilot, Antigravity and any other agent, how to ask for what you want, and how an agent works with the kit.',
+          'Claude Code, Codex, OpenCode, Grok Build (Cursor), GitHub Copilot, Antigravity ve başka her ajan için kurulum, istediğini nasıl söyleyeceğin ve bir ajanın kitle nasıl çalıştığı.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: t(
+          'The skill installs again: a colon in its first lines had the installer leave it out. It is also little more than half as long.',
+          'Skill yeniden kuruluyor: ilk satırlarındaki bir iki nokta yüzünden kurucu onu atlıyordu. Uzunluğu da yarısından biraz fazlasına indi.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.30.2',
     date: '2026-12-24',

@@ -60,7 +60,9 @@ export type Harness = {
 const skill = (agent: string): Setup => ({ title: t('Add the skill', 'Skill\'i ekle'), lang: 'bash', code: `npx skills add ${REPO} --skill ${AGENT_NAME} --agent ${agent} --yes` })
 const MCP_TITLE = t('Connect the MCP server', 'MCP sunucusunu bağla')
 const command = (code: string): Setup => ({ title: MCP_TITLE, lang: 'bash', code })
-const file = (path: string, content: object): Setup => ({ title: MCP_TITLE, lang: 'json', file: path, code: JSON.stringify(content, null, 2) })
+/** JSON as one writes it by hand: a list of words stays on its line. */
+const pretty = (content: object) => JSON.stringify(content, null, 2).replace(/\[[^\[\]{}]*\]/g, (list) => list.replace(/\s*\n\s*/g, ' ').replace('[ ', '[').replace(' ]', ']'))
+const file = (path: string, content: object): Setup => ({ title: MCP_TITLE, lang: 'json', file: path, code: pretty(content) })
 
 /** The form most tools read. */
 const MCP_SERVERS = { mcpServers: { [AGENT_NAME]: { command: RUN[0], args: RUN.slice(1) } } }
@@ -122,7 +124,7 @@ export const HARNESSES: Harness[] = [
 export const ANY_HARNESS: { setup: [skill: Setup, mcp: Setup] } = {
   setup: [
     { title: t('Add the skill', 'Skill\'i ekle'), lang: 'bash', code: `npx skills add ${REPO} --skill ${AGENT_NAME}` },
-    { title: MCP_TITLE, lang: 'json', code: JSON.stringify(MCP_SERVERS, null, 2) },
+    { title: MCP_TITLE, lang: 'json', code: pretty(MCP_SERVERS) },
   ],
 }
 
