@@ -51,7 +51,7 @@ export default function Demo() {
         <span aria-live="polite" className="text-[13px] text-neutral-600 dark:text-neutral-400">
           {sent}
         </span>
-        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton type="submit" material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           Continue
         </GlassButton>
       </div>
