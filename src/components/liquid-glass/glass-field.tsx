@@ -122,8 +122,8 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
 export function GlassFieldLabel({ children, optional, className = '', ...rest }: GlassFieldLabelProps) {
   const horizontal = useContext(Horizontal)
   return (
-    <FieldLabel className={`flex w-fit max-w-full flex-wrap items-baseline gap-x-1.5 ${LABEL} data-[disabled]:opacity-40 ${horizontal ? '' : INSET} ${className}`} {...rest}>
-      <span>{children}</span>
+    <FieldLabel className={`flex w-fit max-w-full flex-wrap items-baseline gap-x-1.5 ${LABEL} data-[disabled]:opacity-40 ${horizontal ? '' : `${INSET} pe-0!`} ${className}`} {...rest}>
+      <span className="min-w-0">{children}</span>
       {/* (The space is for whoever hears it as one name.) */}
       {optional && <span className={`text-[13px] font-normal ${QUIET}`}> {optional}</span>}
     </FieldLabel>
@@ -133,7 +133,7 @@ export function GlassFieldLabel({ children, optional, className = '', ...rest }:
 /** What the label has no room for: short, and only when it adds something. Right in a GlassFieldset it describes the group. */
 export function GlassFieldHint({ className = '', ...rest }: GlassFieldHintProps) {
   const horizontal = useContext(Horizontal)
-  return <FieldDescription className={`text-[13px] leading-5 text-pretty wrap-anywhere data-[disabled]:opacity-40 ${QUIET} ${horizontal ? '' : INSET} ${className}`} {...rest} />
+  return <FieldDescription className={`text-[13px] leading-5 text-pretty wrap-break-word data-[disabled]:opacity-40 ${QUIET} ${horizontal ? '' : INSET} ${className}`} {...rest} />
 }
 
 /**

@@ -20,7 +20,7 @@ export const QUIET = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone
 /** The same on glass, whose tone may not be the page's. */
 export const QUIET_ON_GLASS = 'opacity-70'
 /** The name over a field or a group of controls. */
-export const LABEL = 'min-w-0 wrap-anywhere text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
+export const LABEL = 'min-w-0 wrap-break-word text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
 /** The quiet heading over a group of rows in a list that has opened. */
 export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none'
 
@@ -61,10 +61,10 @@ const SOFT_SIZES: Record<SoftSize, { box: string; square: string }> = {
 }
 // (Dark or light by the page, and once there is glass around it by the tone of that: a light page has dark glass over a strong colour.)
 const SOFT_LOOKS: Record<SoftVariant, string> = {
-  quiet: 'bg-current/10 not-disabled:not-aria-disabled:hover:bg-current/15',
+  quiet: 'bg-current/10 [@media(hover:hover)]:[&:where(:hover:not(:disabled,[aria-disabled=true]))]:bg-current/15',
   bare: 'opacity-70 hover:opacity-100 focus-visible:opacity-100',
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
-  destructive: 'bg-neutral-900/10 text-[#ff383c] not-disabled:not-aria-disabled:hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:not-disabled:not-aria-disabled:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:not-disabled:not-aria-disabled:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:not-disabled:not-aria-disabled:hover:bg-white/15',
+  destructive: 'bg-neutral-900/10 text-[#ff383c] [@media(hover:hover)]:[&:where(:hover:not(:disabled,[aria-disabled=true]))]:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:[@media(hover:hover)]:[&:where(:hover:not(:disabled,[aria-disabled=true]))]:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:[@media(hover:hover)]:[&:where(:hover:not(:disabled,[aria-disabled=true]))]:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:[@media(hover:hover)]:[&:where(:hover:not(:disabled,[aria-disabled=true]))]:bg-white/15',
 }
 /** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
 const DESTRUCTIVE_SMALL =

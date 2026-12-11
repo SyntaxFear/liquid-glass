@@ -84,7 +84,7 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
       >
         {canvas}
       </Radio>
-      <label htmlFor={id} className="relative flex min-w-0 cursor-pointer flex-col wrap-anywhere justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: well }}>
+      <label htmlFor={id} className="relative flex min-w-0 cursor-pointer flex-col wrap-break-word justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: well }}>
         <span className={`text-[13px] leading-5 font-medium ${INK}`}>{option.label}</span>
         {option.description && (
           <span id={`${id}-description`} className={`text-xs ${QUIET}`}>
