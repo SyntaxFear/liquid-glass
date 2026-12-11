@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { langOf, type CodeLang } from '@/docs/lang'
 import { cn } from '@/lib/utils'
 
 import { PACKAGE_MANAGERS, PM_KEY, installCommand, type Locale, type PackageManager } from './i18n'
@@ -21,10 +22,6 @@ const TSX = new RegExp(
   'g',
 )
 const BASH = /(?<comment>#[^\n]*)|(?<string>'[^'\n]*'|"[^"\n]*")|^(?<keyword>[\w-]+)/gm
-
-export type CodeLang = 'tsx' | 'bash' | 'text'
-
-export const langOf = (title?: string): CodeLang => (title === 'terminal' ? 'bash' : title === 'prompt' ? 'text' : 'tsx')
 
 function highlight(code: string, lang: CodeLang): ReactNode[] {
   if (lang === 'text') return [code]
@@ -100,7 +97,8 @@ export function CodeBlock({
       )}
       <div className="relative">
         {!title && <CopyButton text={code} locale={locale} className="absolute top-2 right-2" />}
-        <pre className="thin-bar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground">
+        {/* Text is read, not run: its lines wrap. */}
+        <pre className={cn('thin-bar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] text-foreground', langOf(title) === 'text' && 'whitespace-pre-wrap [overflow-wrap:anywhere]')}>
           <code>{highlight(code, langOf(title))}</code>
         </pre>
       </div>

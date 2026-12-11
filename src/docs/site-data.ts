@@ -5,6 +5,7 @@ import { namesOf, needsOf, nothing, shownDemo } from '../../scripts/shown.ts'
 import type { L, Locale } from '../site/i18n'
 import { CATALOG, FEATURED, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, SOON, VERSION, badgeOf, newsOf, pageBySlug, type Block, type Change, type DocPage, type PropRow, type Release } from './content.ts'
 import { KINDS } from './kinds.ts'
+import { promptFor, taskFor } from './prompts.ts'
 import type { ChangeKind } from './versions.ts'
 
 /** The same thing with every text in one language. */
@@ -65,6 +66,8 @@ export type SiteBlock =
   | { type: 'h'; id: string; text: string }
   /** `needs`: it brings packages along. `more`: what else the code on the page uses, by name in a sentence, and what to install for it. */
   | { type: 'install'; item: string; needs: boolean; more?: { names: string; items: string[]; packages: string[] } }
+  /** The component's own prompt for a coding agent (prompts.ts). */
+  | { type: 'prompt'; code: string }
   | { type: 'index'; kinds: { id: string; title: string; tiles: Tile[] }[] }
 
 export type SiteRow = In<PropRow>
@@ -94,7 +97,7 @@ const anchor = (text: string) =>
 function siteBlock(b: Block, locale: Locale, code: string[]): SiteBlock {
   switch (b.type) {
     case 'h':
-      return { type: 'h', id: anchor(b.text.en), text: b.text[locale] }
+      return { type: 'h', id: b.id ?? anchor(b.text.en), text: b.text[locale] }
     case 'install': {
       const more = needsOf(code, { items: [b.item], packages: [] })
       return { type: 'install', item: b.item, needs: !!REGISTRY.find((i) => i.name === b.item)?.dependencies?.length, ...(nothing(more) ? {} : { more: { names: namesOf(more, locale), ...more } }) }
@@ -148,11 +151,17 @@ function withoutExamples(blocks: Block[], slug: string): Block[] {
   return out
 }
 
+/** The prompt stands where the install command and what is said of it end: the other way to begin. */
+function withPrompt(blocks: SiteBlock[], slug: string, locale: Locale): SiteBlock[] {
+  const at = blocks.findIndex((b, i) => b.type === 'h' && i > blocks.findIndex((x) => x.type === 'install'))
+  return [...blocks.slice(0, at), { type: 'prompt', code: promptFor(slug, locale) }, ...blocks.slice(at)]
+}
+
 export function sitePage(slug: string, locale: Locale): SitePage {
   const p = pageBySlug(slug)!
   const component = p.group === 'components'
   const blocks = withoutExamples(p.blocks, slug)
-  const code = [...(p.hero ? [shownDemo(p.hero)] : []), ...blocks.flatMap((b) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' ? [b.code] : []))]
+  const code = [...(p.hero ? [shownDemo(p.hero)] : []), ...blocks.flatMap((b) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' && typeof b.code === 'string' ? [b.code] : []))]
   const under = component ? KINDS.find((k) => k.pages.includes(slug))!.title : GROUPS.find((g) => g.id === p.group)!.title
   return {
     slug,
@@ -161,7 +170,7 @@ export function sitePage(slug: string, locale: Locale): SitePage {
     under: under[locale],
     hero: p.hero,
     tempo: p.tempo,
-    blocks: blocks.map((b) => siteBlock(b, locale, code)),
+    blocks: component ? withPrompt(blocks.map((b) => siteBlock(b, locale, code)), slug, locale) : blocks.map((b) => siteBlock(b, locale, code)),
     news: component
       ? newsOf(slug)
           .slice(0, 6)
@@ -170,6 +179,9 @@ export function sitePage(slug: string, locale: Locale): SitePage {
     source: component ? (REGISTRY.find((r) => r.name === slug)?.entries[0] ?? `src/components/liquid-glass/${slug}.tsx`) : undefined,
   }
 }
+
+/** The prompt of a component, and the sentence it begins with. */
+export const sitePrompt = (slug: string, locale: Locale) => ({ prompt: promptFor(slug, locale), task: taskFor(slug, locale) })
 
 /** The demos a page shows, the hero first. */
 export const demosOf = (page: SitePage) => [...new Set([...(page.hero ? [page.hero] : []), ...page.blocks.flatMap((b) => (b.type === 'demo' ? [b.id] : []))])]

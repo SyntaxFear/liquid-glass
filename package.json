@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/verify-static-build.mjs",
+    "build": "vite build && node scripts/build-mcp.ts && node scripts/verify-static-build.mjs",
+    "mcp": "node scripts/build-mcp.ts",
+    "mcp:test": "node scripts/build-mcp.ts && node scripts/test-mcp.ts",
     "preview": "vite preview",
     "perf:sweep": "node perf/sweep/check.mjs",
     "perf:tiles": "node perf/tiles/after.mjs",
@@ -39,6 +41,8 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
@@ -46,6 +50,7 @@
     "@vitejs/plugin-react": "^6.0.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite": "^8.2.1"
+    "vite": "^8.2.1",
+    "zod": "^4.6.7"
   }
 }

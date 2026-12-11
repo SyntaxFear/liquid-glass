@@ -14,6 +14,13 @@ declare module 'virtual:docs/entries' {
   export const files: Record<string, string[]>
 }
 
+declare module 'virtual:docs/prompt/*' {
+  /** The whole prompt, as Markdown. A harness's own `call` (agents.ts) and a space go before it. */
+  export const prompt: string
+  /** What it asks for, in a sentence. */
+  export const task: string
+}
+
 declare module 'virtual:docs/tiles' {
   type Module = { default: import('react').ComponentType }
   /** The demo of each component by slug: a lazy import in the browser, the module itself on the server. */
