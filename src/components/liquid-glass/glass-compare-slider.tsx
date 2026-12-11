@@ -12,7 +12,7 @@
 // Drag anywhere on it, or, with `follow`, only point. `before` and `after` are pictures or anything else
 // that is only looked at (two versions of a page, two maps): they get the same box, and are cut at the
 // line, never laid out again. Bring a ratio (`aspect-*`), or leave its height to what is in it.
-// Before and After stand in their corners, and go as the line comes near them. The first time it is seen
+// Before and After stand in their corners, each on a small frosted strip, and go as the line comes near them. The first time it is seen
 // the lens gives one small swing, to say that it can be moved.
 // `live` is for what moves by itself under the lens: two videos.
 //
@@ -27,7 +27,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentProps, type PointerEv
 import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
-import { Glyph, still, useValue } from './glass-parts'
+import { EDGE, Glyph, still, useValue } from './glass-parts'
 
 export type GlassCompareSliderProps = {
   /** What it was: a picture, or anything that is only looked at. It is on the side where the text starts, or on top. */
@@ -330,7 +330,12 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
 /** A picture fills its side; anything else has the whole of it as its box. */
 const SIDE = 'pointer-events-none col-start-1 row-start-1 grid min-w-0'
 const FILL = 'min-w-0 [&>img]:block [&>img]:size-full [&>img]:object-cover [&>picture>img]:block [&>picture>img]:size-full [&>picture>img]:object-cover [&>video]:block [&>video]:size-full [&>video]:object-cover'
-const WORD = 'pointer-events-none absolute z-20 rounded-full bg-black/60 px-2.5 py-1 text-[13px] leading-4 font-medium text-white select-none'
+/**
+ * The words lie over a picture, so they have a frost of their own: GlassMarker's pill, 4.5:1 over a white
+ * picture and over a black one. (By CSS and not a glass host: the cut goes by under it, and the glass's
+ * picture of the page would be a frame behind.)
+ */
+const WORD = `pointer-events-none absolute z-20 rounded-full border bg-white/75 px-3 text-[13px] leading-[26px] font-medium text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md backdrop-saturate-150 select-none dark:bg-[#2c2d31]/75 dark:text-white ${EDGE}`
 
 type Drag = { id: number; by: number; before: number; x: number; y: number; moved: boolean }
 
@@ -483,6 +488,7 @@ export function GlassCompareSlider({
           {afterLabel}
         </span>
       )}
+      {/* kit-ok: the line lies on two pictures and not on the page, and is white in the lens too. */}
       <span ref={line} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-10 bg-white shadow-[0_0_4px_rgb(0_0_0/0.25)] ${vertical ? '-mt-px h-0.5 w-full' : '-ml-px h-full w-0.5'}`} />
       <div
         onPointerDown={onPointerDown}
@@ -507,11 +513,11 @@ export function GlassCompareSlider({
         </SliderTrack>
       </div>
       {/* The lens, about its middle. (It takes no press: the whole of the picture does.) */}
-      <span ref={handle} aria-hidden className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-60">
+      <span ref={handle} aria-hidden className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-40">
         <canvas ref={canvas} className="absolute max-w-none" style={{ width: 0, height: 0 }} />
         <span className="absolute -inset-[22px] flex scale-(--glass-swell,1) items-center justify-center rounded-full outline-offset-3 outline-[#3291FF] group-has-[:focus-visible]/compare:outline-2 group-has-[:focus-visible]/compare:outline-solid">
           {/* Before the glass draws, and for good without WebGL2. */}
-          <span data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-white/70 bg-black/25 shadow-md backdrop-blur-md" />
+          <span data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-white/70 bg-black/25 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md" />
           {/* (Left is left, whichever way the text runs.) */}
           <span dir="ltr" className={`flex items-center justify-between text-white [filter:drop-shadow(0_0_0.75px_rgb(0_0_0/0.8))_drop-shadow(0_0_1.5px_rgb(0_0_0/0.5))] ${vertical ? 'h-[34px] flex-col' : 'w-[34px]'}`}>
             <Glyph name={vertical ? 'chevron-up' : 'chevron-left'} strokeWidth={3} className="size-3 rtl:scale-x-100!" />
