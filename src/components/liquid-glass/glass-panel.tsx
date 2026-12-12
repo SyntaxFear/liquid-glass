@@ -74,7 +74,7 @@ export function GlassPanel({ live = false, slack, className = '', children, ref,
     const el = own.current
     if (!el) return
     // (The page says it, not the context alone: a card or a dialog around it is a host, and what a panel shows in a portal does not lie on it.)
-    if (el.parentElement?.closest('[data-glass-host],[data-glass-panel]')) return setPane('nested')
+    if (el.parentElement?.closest('[data-glass-host],[data-glass-panel],[data-glass-popup]')) return setPane('nested')
     const measure = () =>
       setPane((was) => {
         const k = was === 'large' ? BACK : 1
