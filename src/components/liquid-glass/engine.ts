@@ -368,6 +368,8 @@ export type GlassEngine = {
    * that rests is let go of; the function returned lets go of it sooner.
    */
   drive: (step: (dt: number) => boolean) => () => void
+  /** The press of this pointer has become a drag: its light goes, as if it had let go. (What it took up has gone from under it.) */
+  dim: (pointerId: number) => void
   /**
    * Lights a glass at its centre with no press behind it, for one that answers what has ended by
    * itself (see the rule above GLOW). A button takes the light of a press (GLOW: it comes up,
@@ -3908,7 +3910,7 @@ function createEngine(): GlassEngine | null {
     },
     { passive: true, capture: true },
   )
-  const lift = (e: PointerEvent) => {
+  const lift = (e: Pick<PointerEvent, 'pointerId'>) => {
     if (e.pointerId !== beam.id) return
     beam.id = -1
     for (const s of lights.values()) s.press = false
@@ -3941,7 +3943,7 @@ function createEngine(): GlassEngine | null {
     },
     { passive: true, capture: true },
   )
-  const unflash = (e: PointerEvent) => {
+  const unflash = (e: Pick<PointerEvent, 'pointerId'>) => {
     for (const f of flashes.values()) {
       if (f.by !== e.pointerId) continue
       f.by = -1
@@ -4096,6 +4098,10 @@ function createEngine(): GlassEngine | null {
       else flash(v, undefined, undefined, how?.on ?? hostOf(v) ?? undefined, undefined, false, how?.brief)
     },
     lit: (v) => (flashes.get(v)?.glow.x ?? 0) > 0.004 || (lights.get(v)?.glow.x ?? 0) > 0.004,
+    dim: (pointerId) => {
+      lift({ pointerId })
+      unflash({ pointerId })
+    },
     drive: (step) => {
       drivers.add(step)
       if (dead) startCoast()
