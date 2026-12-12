@@ -1,4 +1,0 @@
-// node lab.cjs <tree> <script.cjs>
-const L = require('/home/user/liquid-glass/.work/tools/lib.cjs'), fs = require('fs'), path = require('path'), wf = fs.writeFileSync, t = process.argv[2]
-fs.writeFileSync = (f, s, ...r) => { if (String(f).includes('/.lab/')) { const rel = path.relative(path.dirname(String(f)), '/home/user/liquid-glass/.work/out/d2/scenes.tsx'); if (String(f).endsWith('/main.tsx')) s = s.replace('const q =', `const scenes = import.meta.glob<any>('${rel}')\nconst q =`).replace('demos[`', `d.startsWith('scene:') ? scenes['${rel}']().then((m: any) => ({ default: m[d.slice(6)] })) : demos[\``); if (String(f).endsWith('lab.css')) s += `@source '${rel}';\n@source '${path.dirname(rel)}/../hunt/r2-6/scenes.tsx';\n` } return wf(f, s, ...r) }
-const fn = require(path.resolve(process.argv[3])); L.run(t, (x) => fn({ ...x, tree: t, D: '/home/user/liquid-glass/.work/out/d2/', w: t === 'main' ? 'before' : 'after' }))
