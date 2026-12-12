@@ -1,2 +1,0 @@
-const S=require('./site.cjs'),fs=require('fs');const [,,mode,per=6]=process.argv
-S.run(async({montage})=>{const n=mode==='phone'?2:4;const list=S.slugs.filter(s=>fs.existsSync(`tour/${mode}/${s}-0.jpg`));for(let i=0;i<list.length;i+=+per){const f=[];for(const s of list.slice(i,i+ +per))for(const k of mode==='phone'?[0,2]:[0,1,2,3]){const x=`tour/${mode}/${s}-${k}.jpg`;f.push([s+' '+k,fs.existsSync(x)?x:`tour/${mode}/${s}-0.jpg`])}await montage(`tour/s-${mode}-${String(i/per).padStart(2,0)}.png`,mode==='phone'?8:4,mode==='phone'?250:470,f)}})

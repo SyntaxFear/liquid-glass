@@ -1,1 +1,0 @@
-const lib=require('/home/user/liquid-glass/.work/tools/lib.cjs');(async()=>{const b=await lib.launch();const [out,cols,w,...f]=process.argv.slice(2);await lib.montage(b,out,+cols,+w,f.map(x=>[x,x]));await b.close()})()
