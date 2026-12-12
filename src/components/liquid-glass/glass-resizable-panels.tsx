@@ -24,6 +24,7 @@
 import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
+import { getGlassEngine } from './engine'
 import { GlassLayer, followGlass } from './glass-layer'
 import { FOCUS, SPRING, useWritten } from './glass-parts'
 
@@ -226,10 +227,15 @@ const GRABBER =
   'pointer-events-none absolute! top-1/2 left-1/2 rounded-full bg-[#8e8e93] [--long:36px] [--thick:5px] group-data-disabled/handle:hidden group-data-dragging/handle:[--long:42px] group-data-dragging/handle:[--thick:8px] group-data-hovering/handle:[--long:42px] group-data-hovering/handle:[--thick:8px] group-data-[orientation=horizontal]/handle:h-(--long) group-data-[orientation=horizontal]/handle:w-(--thick) group-data-[orientation=vertical]/handle:h-(--thick) group-data-[orientation=vertical]/handle:w-(--long) [translate:calc(-50%+var(--in,0px)*var(--across,0))_calc(-50%+var(--in,0px)*var(--down,0))] group-data-[orientation=horizontal]/handle:[--across:1] group-data-[orientation=horizontal]/handle:rtl:[--across:-1] group-data-[orientation=vertical]/handle:[--down:1] [[inert]+*>&]:[--in:6px] [*:has(+[inert])>&]:[--in:-6px] group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-offset-2 group-focus-visible/handle:outline-[#3291FF] [transition:width_.15s_cubic-bezier(0.23,1,0.32,1),height_.15s_cubic-bezier(0.23,1,0.32,1),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-dragging/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] group-data-hovering/handle:[transition:width_.6s_var(--spring),height_.6s_var(--spring),translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:[transition:none]!'
 
 /** The line between two panels. Its reach (10 px for a mouse, 24 for a finger) is UI SDK's, and here also what a double press takes. */
-export function GlassResizableHandle({ label = 'Resize', grabber = true, className = '', ...rest }: GlassResizableHandleProps) {
+export function GlassResizableHandle({ label = 'Resize', grabber = true, className = '', onPointerDown, ...rest }: GlassResizableHandleProps) {
   return (
     <ResizableHandle
       aria-label={label}
+      // (A line is taken hold of and not pressed: no light stays on the panel where the drag began.)
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        getGlassEngine()?.dim(event.pointerId)
+      }}
       // kit-ok: with `grabber={false}` the line is all there is to say that it is held, and 15% to 30% is how it says so.
       // (The line is drawn over the handle, not as its ground: the capsule would read its light from that. Beside a panel that is shut it is the edge of the whole, which has one of its own.)
       className={`group/handle relative z-1 after:absolute after:inset-0 after:-z-1 after:bg-current/15 after:transition-[opacity,background-color] after:duration-150 before:absolute data-dragging:after:bg-current/30 data-hovering:after:bg-current/30 has-[+[inert]]:after:opacity-0 [[inert]+&]:after:opacity-0 data-[orientation=horizontal]:w-px data-[orientation=horizontal]:before:-inset-x-[4.5px] data-[orientation=horizontal]:before:inset-y-0 data-[orientation=vertical]:h-px data-[orientation=vertical]:before:inset-x-0 data-[orientation=vertical]:before:-inset-y-[4.5px] pointer-coarse:data-[orientation=horizontal]:before:-inset-x-[11.5px] pointer-coarse:data-[orientation=vertical]:before:-inset-y-[11.5px] ${grabber ? 'outline-none' : FOCUS} ${className}`}
