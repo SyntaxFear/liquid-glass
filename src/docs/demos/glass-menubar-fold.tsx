@@ -18,7 +18,7 @@ export default function Demo() {
   return (
     <div className="flex h-[22rem] w-full max-w-md flex-col items-center gap-6">
       {/* kit-ok: a page: the bar is glass over it. */}
-      <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/15 dark:bg-neutral-900" style={{ width: `${width}%` }}>
+      <div className="flex-1 self-start overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]" style={{ width: `${width}%` }}>
         <GlassMenubar size="sm" aria-label="Window" className="bg-sky-300 px-3 pt-3 pb-8 dark:bg-sky-900">
           {menus.map(({ word, items }) => (
             <GlassMenubarMenu key={word}>
