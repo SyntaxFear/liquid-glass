@@ -1,3 +1,0 @@
-// node sheet.cjs out.png cols width files…
-const lib = require('/home/user/liquid-glass/.work/tools/lib.cjs'); const [o, c, w, ...f] = process.argv.slice(2)
-lib.launch().then(async (b) => { await lib.montage(b, o, +c, +w, f.map((x) => [x.replace('.png', ''), x])); await b.close() })
