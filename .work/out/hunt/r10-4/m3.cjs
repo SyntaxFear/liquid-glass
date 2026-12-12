@@ -1,9 +1,0 @@
-// focus by keyboard on each control: its ring. Then hover and press on the first thing one can press: fill, scale, cursor.
-module.exports=async({open})=>{for(const at of (process.env.AT||'plain').split(',')){const p=await open('Vals',{at,nogl:true,width:1240,height:900,wait:2000,theme:process.env.THEME||'light'});p.setDefaultTimeout(2500);const k=p.keyboard
- const ring=()=>p.evaluate(()=>{const a=document.activeElement,cell=a?.closest('[data-cell]');if(!cell)return null;const o=[];for(const q of cell.querySelectorAll('form *'))for(const ps of [null,'::before','::after']){const c=getComputedStyle(q,ps);if(ps&&(c.content=='none'||c.content=='normal'))continue;const r=q.getBoundingClientRect();if(!r.width||c.visibility=='hidden')continue;let op=1;for(let n=q;n&&n!==cell;n=n.parentElement)op*=+getComputedStyle(n).opacity;if(op<.1)continue
-  if(c.outlineStyle!='none'&&parseFloat(c.outlineWidth)>0&&!/, 0\)$/.test(c.outlineColor))o.push(`outline ${c.outlineWidth} ${c.outlineColor} off ${c.outlineOffset} on ${q.tagName.toLowerCase()}${ps||''} ${Math.round(r.width)}x${Math.round(r.height)}`)
-  const b=c.boxShadow.match(/(rgba?\([^)]*\)|[a-z]+\([^)]*\)) 0px 0px 0px ([\d.]+)px( inset)?/g)?.filter(z=>!/ 0px( inset)?$/.test(z)&&!/, 0\)/.test(z)&&/50, 145|0, 136|0, 145|3291/.test(z));if(b?.length)o.push('shadow '+b.join(';')+` on ${q.tagName.toLowerCase()}${ps||''} ${Math.round(r.width)}x${Math.round(r.height)}`)}
-  return {id:cell.dataset.cell,on:(a.getAttribute('role')||a.tagName.toLowerCase())+' '+(a.getAttribute('aria-label')||a.textContent||'').trim().slice(0,16),o:[...new Set(o)]}})
- await p.mouse.click(4,4);const seen={};let last='';for(let i=0;i<170;i++){await k.press('Tab');await p.waitForTimeout(230);const r=await ring();if(!r){if(i>20)break;continue}(seen[r.id]??=[]).push(r.on+' => '+(r.o.join(' & ')||'NO RING'))}
- for(const [n,v] of Object.entries(seen))console.log(at,n.padEnd(11),v.join('\n                 '))
- await p.context().close()}}
