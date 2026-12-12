@@ -1,2 +1,0 @@
-module.exports = async ({ open }) => { const p = await open('closing', { theme: 'dark', width: 640, height: 480 }); await p.evaluate(() => document.getElementById('dialog').click()); await p.waitForTimeout(2500)
- await p.addStyleTag({ content: '[role=dialog]{transition-duration:30s!important}' }); await p.evaluate(() => document.getElementById('dialog').click()); await p.waitForTimeout(600); await p.screenshot({ path: `${__dirname}/8.1b-dialog-${process.argv[2] === 'main' ? 'before' : 'after'}.png` }) }
