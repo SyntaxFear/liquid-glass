@@ -1,5 +1,0 @@
-const L=require('./lib.cjs')
-;(async()=>{for(const e of ['chromium','firefox','webkit']){let b;try{b=await L.launch(e)}catch(x){console.log(e,'none',x.message.slice(0,80));continue}
- const p=await b.newPage({viewport:{width:260,height:300}});await p.setContent(`<style>body{font:16px sans-serif}button{all:unset;display:contents;cursor:pointer}button span{border-radius:8px;overflow-wrap:anywhere}button:hover span{background:#ccc}button:focus-visible span{outline:2px solid blue}</style><p>Send it to <button id=b onclick="window.n=(window.n||0)+1"><span>https://example.com/a/long/address/that/goes/on/and/on<i>#</i></span></button>, please. <a href=#>x</a></p>`)
- await p.keyboard.press('Tab');const f=await p.evaluate(()=>document.activeElement.tagName);await p.keyboard.press('Enter');await p.keyboard.press('Space');await p.click('#b span',{position:{x:40,y:30}}).catch(x=>console.log(x.message.slice(0,100)))
- console.log(e,f,await p.evaluate(()=>[window.n,document.activeElement.tagName,getComputedStyle(document.querySelector('span')).outlineStyle]),await b.version());await p.screenshot({path:`dc-${e}.png`});await b.close()}})()
