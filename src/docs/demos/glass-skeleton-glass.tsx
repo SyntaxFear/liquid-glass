@@ -23,10 +23,10 @@ export default function Demo() {
       <div aria-hidden className="absolute inset-0">
         <span className="absolute -top-8 -left-8 size-44 rounded-full bg-[#ffd60a]" />
         <span className="absolute -right-6 bottom-6 size-52 rounded-full bg-[#0a84ff]" />
-        <span className="absolute bottom-0 left-16 h-14 w-40 rounded-t-full bg-white" />
+        <span className="absolute bottom-0 left-16 h-14 w-40 rounded-t-full bg-[#f2f0e6]" />
       </div>
       <GlassCard className="w-full max-w-72 p-4">
-        <GlassSkeleton shape="block" label="Loading the map" className="h-28 rounded-xl" />
+        <GlassSkeleton shape="block" label="Loading the map" className="h-28 rounded-[12px]" />
         <dl className="mt-4 flex flex-col gap-1.5 text-sm">
           {facts.map(({ name, value, after }) => (
             <div key={name} className="flex justify-between gap-4">
