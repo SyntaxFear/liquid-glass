@@ -232,10 +232,10 @@ export function RangeSlider({
   return (
     <Frame data-theme={theme} className={`flex w-full max-w-md flex-col gap-2 ${label === null ? 'group-data-[orientation=horizontal]/field:w-48' : ''}`}>
       {(label || showValue) && (
-        // (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
+        // (On glass the words take the glass's own colour.) (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
         <div className={`flex items-center justify-between px-1 text-[13px] font-medium ${label === null ? 'group-data-[orientation=vertical]/field:-mt-7' : ''}`}>
-          {label !== null && <FieldLabel className={`text-neutral-900 dark:text-white ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
-          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'} ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
+          {label !== null && <FieldLabel className={`text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit! ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
+          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'} in-data-[glass-tone]:text-current/70! ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
         </div>
       )}
       <Slider
