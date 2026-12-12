@@ -10,7 +10,7 @@ const portrait = `data:image/svg+xml,${encodeURIComponent(
 // behind it, and the dot is cut out of the rim too. The cover is flat colour in plain DOM.
 export default function Demo() {
   return (
-    <GlassPanel className="w-full max-w-sm overflow-clip rounded-[28px] text-center">
+    <GlassPanel className="w-full max-w-sm overflow-clip text-center">
       <div className="relative isolate h-32">
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#7cc6fe]">
           <span className="absolute top-4 right-12 size-16 rounded-full bg-[#ffd60a]" />
