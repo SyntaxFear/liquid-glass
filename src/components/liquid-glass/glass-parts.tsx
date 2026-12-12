@@ -143,6 +143,8 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
 
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */
 export const PICKED = 'bg-[#1e6ef4] text-white'
+/** The red that carries them, for the same: a tone that is on, a banner, a fall. */
+export const PICKED_RED = 'bg-[#df2530] text-white'
 
 // ── Glyphs ──────────────────────────────────────────────────────────────────
 
