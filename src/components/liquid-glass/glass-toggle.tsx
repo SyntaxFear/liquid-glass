@@ -23,7 +23,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ComponentProps
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps, type GlassButtonSize } from './glass-button'
 import { GlassLayer } from './glass-layer'
-import { PICKED, SLIDE, type GlassTone } from './glass-parts'
+import { PICKED, PICKED_RED, SLIDE, type GlassTone } from './glass-parts'
 
 export { createToggleController } from '@ui-sdk/react/toggle'
 
@@ -62,7 +62,7 @@ export const TOGGLE_TONE: Record<GlassTone, { fill: string; ink: string }> = {
   blue: { fill: PICKED, ink: 'data-pressed:text-white!' },
   green: { fill: 'bg-[#34c759] dark:bg-[#30d158]', ink: 'data-pressed:text-neutral-950!' },
   orange: { fill: 'bg-[#ff8d28] dark:bg-[#ff9230]', ink: 'data-pressed:text-neutral-950!' },
-  red: { fill: 'bg-[#df2530]', ink: 'data-pressed:text-white!' },
+  red: { fill: PICKED_RED, ink: 'data-pressed:text-white!' },
 }
 
 /** In as a plain part that moves (EASE), out as whatever leaves. */
