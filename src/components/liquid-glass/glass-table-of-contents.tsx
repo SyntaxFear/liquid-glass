@@ -320,9 +320,10 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
     event.preventDefault()
     onGo(id)
   }
+  // (In the pill the blue is on the words alone: the row's wash is of its own colour, and would be blue too.)
   const inks = glass
-    ? { now: 'text-blue-700 dark:text-blue-400 group-data-[glass-tone=dark]/glass:text-blue-400 group-data-[glass-tone=light]/glass:text-blue-700', in: '', out: 'opacity-70 hover:opacity-100' }
-    : { now: TONE.blue.text, in: INK, out: `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:opacity-100` }
+    ? { now: '', words: 'transition-[color] duration-150 text-blue-700 dark:text-blue-400 group-data-[glass-tone=dark]/glass:text-blue-400 group-data-[glass-tone=light]/glass:text-blue-700', in: '', out: 'opacity-70 hover:opacity-100' }
+    : { now: TONE.blue.text, words: undefined, in: INK, out: `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:opacity-100` }
   const branch = (branches: Branch[], depth: number) => (
     <ol>
       {branches.map(({ item, index, under }) => (
@@ -335,7 +336,7 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
             className={`block wrap-break-word transition-[color,opacity,background-color] duration-150 ${glass ? 'ms-1.5 rounded-2xl py-2.5 pe-3.5 text-[15px] leading-5 font-medium hover:bg-current/10' : `rounded-[14px] pe-1 ${SIZES[size].row}`} ${index === now ? inks.now : index >= first && index <= last ? inks.in : inks.out} ${FOCUS_INSIDE}`}
             style={{ paddingInlineStart: (glass ? 10 : 14) + depth * 14 }}
           >
-            {item.label}
+            {glass ? <span className={index === now ? inks.words : undefined}>{item.label}</span> : item.label}
           </a>
           {under.length > 0 && branch(under, depth + 1)}
         </li>
