@@ -23,13 +23,14 @@
 // `orientation="vertical"` stands the steps under each other and opens each GlassStepperPanel, a
 // direct child of the stepper, under its own step. The horizontal one shows only the current step's
 // name in a container under 480 px.
-// The wells are plates (`PLATE`), with no canvas of their own, that fill with colour; the tube is
-// Progress', on its own renderer. There is no such part in UI SDK: the list, its buttons and the ARIA are the
-// kit's own; Next and Back are GlassButtons, which need UI SDK's packages. Without WebGL2 the
-// tube is plain CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// The wells are RadioGroup's (Checkbox's cap of glass, `useGlassCap`) and the tube is Progress', on
+// their own renderer. There is no such part in UI SDK: the list, its buttons and the ARIA are the
+// kit's own; Next and Back are GlassButtons, which need UI SDK's packages. Without WebGL2 the wells
+// and the tube are plain CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
+import { useGlassCap } from './controls/Checkbox'
 import { roundRect } from './controls/glass/draw'
 import { pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
 import { glassTokens } from './controls/glass/tokens'
@@ -37,7 +38,7 @@ import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { followGlass } from './glass-layer'
-import { EASE, INK, PLATE, QUIET, SPRING, useValue } from './glass-parts'
+import { EASE, INK, QUIET, useValue } from './glass-parts'
 
 export type GlassStep<T extends string = string> = {
   value: T
@@ -91,7 +92,7 @@ const sizes = {
   md: { well: 28, tube: 6, number: 'text-[13px]', label: 'text-sm leading-5', description: 'text-[13px] leading-[18px]', level: 'py-1' },
   lg: { well: 36, tube: 8, number: 'text-[15px]', label: 'text-[15px] leading-6', description: 'text-sm leading-5', level: 'py-1.5' },
 }
-/** From a well to the tube (px): clear of the tube's own glass. */
+/** From a well to the tube (px): clear of the cap, which is a little larger than its well, and of the tube's own glass. */
 const GAP = 10
 /** The least a vertical tube is long (px), and with it the least a step is tall. */
 const SHORTEST = 20
@@ -199,18 +200,20 @@ function Tube({ full, vertical, thickness, color, style }: { full: boolean; vert
 }
 
 /** A step's well: its number, a check that draws itself once it is done, or a mark that says to look again. */
-function Well({ number, lit, done, error }: { number: number; lit: boolean; done: boolean; error: boolean }) {
+function Well({ number, lit, done, error, pressed, still }: { number: number; lit: boolean; done: boolean; error: boolean; pressed: () => boolean; still: boolean }) {
   const { size, color } = useStepper()
   const { well, number: text } = sizes[size]
   const on = lit || error
+  const cap = useGlassCap({ box: well, radius: 50, on, pressed, swell: 1.18, color: error ? ERROR : (color ?? BLUE), drawMark: () => {}, mark: null })
   const shown = 'absolute inset-0 grid place-items-center transition-opacity duration-150'
   return (
     <span
       aria-hidden
-      className={`relative block shrink-0 rounded-full font-semibold transition-[color,scale] duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${PLATE} ${text} ${on ? 'text-white' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
+      data-disabled={still ? '' : undefined}
+      className={`relative block shrink-0 rounded-full font-semibold transition-colors duration-150 group-focus-visible/step:outline-2 group-focus-visible/step:outline-offset-2 group-focus-visible/step:outline-[#3291FF] ${text} ${on ? 'text-white' : 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'}`}
       style={{ width: well, height: well }}
     >
-      <span className={`absolute inset-0 rounded-full motion-reduce:scale-100! ${on ? '' : 'scale-60 opacity-0'}`} style={{ background: error ? ERROR : (color ?? BLUE), transition: `opacity .15s ease-out, background-color .15s ease-out, scale .6s ${on ? SPRING : 'cubic-bezier(0.23,1,0.32,1)'}` }} />
+      {cap}
       <span className={`${shown} tabular-nums ${done || error ? 'opacity-0' : ''}`}>{number}</span>
       <span className={`${shown} ${done && !error ? '' : 'opacity-0'}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="size-[58%]">
@@ -245,6 +248,7 @@ export function GlassStepper<T extends string>({
 }: GlassStepperProps<T>) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
+  const pressed = useRef(-1)
   const [current, setCurrent] = useValue<T | undefined>(value, defaultValue, (next) => next !== undefined && onValueChange?.(next))
   const index = steps.findIndex((step, i) => (current === undefined ? i === 0 : step.value === current))
   const reached = useReached(index)
@@ -321,9 +325,13 @@ export function GlassStepper<T extends string>({
                   {...(live && { type: 'button' as const, 'aria-disabled': open ? undefined : true, tabIndex: open ? undefined : -1 })}
                   onClick={open ? () => setCurrent(step.value) : undefined}
                   data-glass-pick={open ? '' : undefined}
+                  onPointerDown={() => (pressed.current = open ? i : -1)}
+                  onPointerUp={() => (pressed.current = -1)}
+                  onPointerLeave={() => (pressed.current = -1)}
+                  onPointerCancel={() => (pressed.current = -1)}
                   className={`group/step relative flex max-w-full outline-none select-none before:absolute before:-inset-2 transition-[scale] duration-150 ${open ? 'cursor-pointer motion-safe:active:scale-[0.97]' : 'cursor-default'} ${vertical ? 'items-start gap-3' : 'flex-col items-center gap-2'} ${step.disabled ? 'opacity-40' : ''}`}
                 >
-                  <Well number={i + 1} lit={done || i <= Math.min(index, reached)} done={done} error={!!step.error} />
+                  <Well number={i + 1} lit={done || i <= Math.min(index, reached)} done={done} error={!!step.error} pressed={() => pressed.current === i} still={!open} />
                   {words}
                 </Step>
                 {vertical && all.filter((child) => stepOf(child) === i)}
