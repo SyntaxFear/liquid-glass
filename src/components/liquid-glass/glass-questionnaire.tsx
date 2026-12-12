@@ -624,10 +624,13 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
               <div aria-hidden className="flex items-center gap-4 px-[22px] pt-4.5">
                 <span className="flex flex-1 gap-1">
                   {questions.map((one, i) => (
-                    <span key={one.id} className={`h-1 min-w-0 flex-1 rounded-full transition-[background-color] duration-[250ms] ${i <= index ? 'bg-[#0088ff] dark:bg-[#0091ff]' : 'bg-current/15'}`} />
+                    // kit-ok: one segment for each question, which Progress has not: it is one tube
+                    <span key={one.id} className={`h-1 min-w-0 flex-1 rounded-full transition-[background-color] duration-150 ${i <= index ? 'bg-[#0088ff] dark:bg-[#0091ff]' : 'bg-current/15'}`} />
                   ))}
                 </span>
-                <span className="text-[13px] leading-5 font-medium tabular-nums opacity-70">{labels.progress(Math.min(index + 1, count), count)}</span>
+                <span className="text-[13px] leading-5 font-medium tabular-nums opacity-70">
+                  <GlassSwap>{labels.progress(Math.min(index + 1, count), count)}</GlassSwap>
+                </span>
               </div>
             )}
             <div ref={view} className={`relative ${count > 1 ? 'mt-4' : 'mt-[23px]'}`}>
