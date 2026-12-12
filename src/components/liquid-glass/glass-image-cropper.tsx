@@ -643,13 +643,10 @@ const EDGE_NAME: Record<Edge, string> = { top: 'Top edge', right: 'Right edge', 
 /** How far a key moves an edge (px); with Shift ten times that. */
 const KEY_STEP: Record<string, [axis: keyof Sides, by: number]> = { ArrowLeft: ['across', -1], ArrowRight: ['across', 1], ArrowUp: ['down', -1], ArrowDown: ['down', 1] }
 
-const ICON = {
-  rotate: 'M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5',
-  flip: 'M12 3.5v17M8.5 7.5 3.5 17h5zM15.5 7.5l5 9.5h-5z',
-}
-const Mark = ({ path }: { path: string }) => (
+/** The kit has no such mark: a picture and its mirror image. */
+const Flip = () => (
   <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d={path} />
+    <path d="M12 3.5v17M8.5 7.5 3.5 17h5zM15.5 7.5l5 9.5h-5z" />
   </svg>
 )
 
@@ -725,7 +722,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
           view.current?.down(event.nativeEvent)
           selection.current?.focus({ preventScroll: true })
         }}
-        className={`w-full touch-none rounded-[inherit] px-6 pt-6 ${controls ? 'pb-[76px]' : 'pb-6'} ${has('h|aspect') ? 'h-full' : 'aspect-square'} ${disabled ? 'opacity-40' : ''}`}
+        className={`w-full touch-none rounded-[inherit] px-6 pt-6 ${controls ? 'pb-[68px]' : 'pb-6'} ${has('h|aspect') ? 'h-full' : 'aspect-square'} ${disabled ? 'opacity-40' : ''}`}
       >
         {/* What is outside the frame: out of focus, and dark. */}
         <div aria-hidden className={`absolute inset-0 blur-[6px] transition-opacity duration-200 ${there ? '' : 'opacity-0'}`}>
@@ -733,7 +730,8 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
             {url && <img src={url} alt="" crossOrigin="anonymous" draggable={false} className="pointer-events-none size-full max-w-none" />}
           </div>
         </div>
-        <div aria-hidden className="absolute inset-0 bg-black/50" />
+        {/* (With a thin line, or the stage has no edge on a dark page.) */}
+        <div aria-hidden className="absolute inset-0 rounded-[inherit] bg-black/50 inset-ring inset-ring-white/8" />
         <div ref={frame} className={`group/frame absolute top-0 left-0 ${there ? '' : 'invisible'}`}>
           <GlassStyles />
           {/* The rim, before the glass draws and for good without WebGL2. */}
@@ -767,7 +765,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
         )}
       </ImageCropperViewport>
       {controls && (
-        <div ref={tools} className={`absolute inset-x-3 bottom-3 flex items-center gap-4 transition-opacity duration-200 ${there ? '' : 'invisible opacity-0'}`}>
+        <div ref={tools} className={`absolute inset-x-2 bottom-2 flex items-center gap-4 transition-opacity duration-200 ${there ? '' : 'invisible opacity-0'}`}>
           <div className="flex min-w-0 flex-1 items-center gap-3 ps-2 *:last:shrink-0">
             <Glyph name="minus" className={disabled ? 'opacity-40' : 'opacity-60'} />
             <RangeSlider label="" ariaLabel={zoomLabel} disabled={disabled} theme="dark" min={1} max={most} step={0.01} value={zoom} onChange={(value) => void control.setZoom(value)} showValue={false} />
@@ -776,10 +774,10 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
           {/* (It pictures the stage it lies on, and that alone: in a dialog the page's own picture leaves the dialog out.) */}
           <GlassButtonGroup aria-label={`${rotateLabel}, ${flipLabel}`} disabled={disabled} backdrop="[data-glass-stage]">
             <GlassButtonGroupItem aria-label={rotateLabel} className="px-0" onClick={() => void control.rotate(1)}>
-              <Mark path={ICON.rotate} />
+              <Glyph name="rotate" />
             </GlassButtonGroupItem>
             <GlassButtonGroupItem aria-label={flipLabel} className="px-0" onClick={() => void control.flip()}>
-              <Mark path={ICON.flip} />
+              <Flip />
             </GlassButtonGroupItem>
           </GlassButtonGroup>
         </div>
