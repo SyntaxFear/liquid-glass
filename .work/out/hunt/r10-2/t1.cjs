@@ -1,6 +1,0 @@
-// next-themes: the theme turned while things are open; the same page turned and fresh, side by side
-module.exports = async ({ open }) => { const shots = []
- for (const at of (process.env.AT ?? ',cut').split(',')) { const p = await open('Next', { width: 900, height: 620, wait: 2500, at }); const w = (n) => p.waitForTimeout(n); await p.evaluate(() => localStorage.removeItem('theme'))
- for (const [n, act] of [['select', () => p.getByRole('combobox', { name: /Kind/ }).click()], ['date', () => p.getByRole('button', { name: /choose/i }).click()], ['pop', () => p.getByRole('button', { name: 'pop', exact: true }).click()], ['settings', () => p.getByRole('button', { name: 'settings' }).click()]]) {
-  await act(); await w(1800); await p.evaluate(() => window.turn('dark')); await w(2500); await p.screenshot({ path: `t1${at}-${n}-turned.png` }); await p.keyboard.press('Escape'); await w(1200); await act(); await w(2200); await p.screenshot({ path: `t1${at}-${n}-anew.png` }); await p.keyboard.press('Escape'); await w(900); await p.evaluate(() => window.turn('light')); await w(1500) }
- await p.getByRole('button', { name: 'Theme' }).click(); await w(700); await p.getByRole('menuitem', { name: 'dark' }).click(); await w(2500); await p.screenshot({ path: `t1${at}-menu.png` }); await p.context().close() } }
