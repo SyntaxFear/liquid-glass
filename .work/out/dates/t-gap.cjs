@@ -1,3 +1,0 @@
-module.exports = async ({ open, ok }) => { for (const phone of [false, true]) { const p = await open('glass-date-picker-time', { phone }); await p.locator('input[placeholder="MM"]').first().click(); await p.keyboard.type('10152026'); await p.waitForTimeout(400)
-  const g = await p.evaluate(() => { const r = [...document.querySelectorAll('input')].filter((i) => /^(10|15|2026)$/.test(i.value)).slice(0, 3).map((i) => i.getBoundingClientRect()); return [r[1].left - r[0].right, r[2].left - r[1].right, r[1].width - r[0].width] })
-  ok('typed: even gaps, one width', Math.abs(g[0] - g[1]) < 0.6 && Math.abs(g[2]) < 0.6, g.join()); await p.screenshot({ path: __dirname + `/r-typed${phone ? '-phone' : ''}.png` }); await p.context().close() } }
