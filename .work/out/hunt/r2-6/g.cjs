@@ -1,4 +1,0 @@
-const D='/home/user/liquid-glass/.work/out/hunt/r2-6/'
-module.exports = async ({ open }) => {
- for (const [d,f] of [['glass-tree-view-move',async p=>{await p.getByRole('treeitem').nth(2).click(); await p.keyboard.press('Alt+Shift+ArrowDown'); await p.waitForTimeout(400); await p.keyboard.press('F2')}],['glass-tree-view-basic',async p=>{}],['glass-item-basic',async p=>{await p.getByRole('button',{name:/^More/}).nth(1).click()}],['glass-item-sizes',async p=>{}],['glass-scroll-area-strip',async p=>{await p.locator('main>section').hover()}],['glass-resizable-panels-rail',async p=>{}]]) { const p = await open(d, { theme:'dark', width: 760, height: 640, nogl:true }); await f(p); await p.waitForTimeout(700); await p.locator('main > section').screenshot({ path:D+`e-${d}.png` }); await p.context().close() }
-}
