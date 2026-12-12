@@ -4,6 +4,8 @@ You did not build these. The owner said: some components do not use the kit's ow
 
 Read `.work/STYLE.md`. The original is `.work/trees/old` (commit 581f1af). Your tree is the one your task names; edit nothing in it.
 
+On a machine of your own run `.work/remote.sh` first (never install browsers), your tree is `main` there. The machine has 4 cores: at most three runs at a time, each under two minutes, several demos in one run.
+
 For every component take pictures yourself: every demo in light and dark, the main one on a phone, and its states (open, hovered, pressed, focused, chosen) with a test through `.work/tools/try.cjs`, beside the original's nearest component (its demo from `old`: `eye.cjs old …`). For what moves, sample position, size or opacity over time in the test and compare with the rulebook's motion; once with `reduced`. Then read the component's file for parts drawn by hand that the kit has, and for every `kit-ok`: is the reason true?
 
 Score out of 100, points off by what a visitor would notice:

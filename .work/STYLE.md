@@ -78,4 +78,4 @@ Names of props, exports, keyboard, ARIA, forms, SSR, what `AGENTS.md` says to le
 
 - The one meant button in a surface is blue everywhere of ours (Dialog's). Popover's own black one stays as the original has it.
 - Kanban's columns are quiet wells (`bg-current/5`, corners 20) on the page and its cards `PLATE`: no pane for each column.
-- A message, an audio bubble, Timeline's and Stepper's marks: `PLATE`. One's own message stays blue (`PICKED`).
+- A message, an audio bubble, Timeline's marks: `PLATE`. Stepper's wells are Radio Group's glass caps. One's own message stays blue (`PICKED`).
