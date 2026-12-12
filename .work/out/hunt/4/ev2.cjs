@@ -1,4 +1,0 @@
-module.exports=async({open})=>{for(const w of [768,834,900]){const p=await open('glass-event-calendar-basic',{nogl:true,width:w,height:700})
- const n=await p.locator('[data-stage] [aria-haspopup=dialog]').count();let out=[]
- for(let i=0;i<Math.min(n,9);i++){try{const e=p.locator('[data-stage] [aria-haspopup=dialog]').nth(i);await e.click({timeout:2500});await p.waitForTimeout(450);out.push(await p.evaluate(()=>{const e=[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getBoundingClientRect().height>5)[0];if(!e)return '-';const r=e.getBoundingClientRect();return e.dataset.side[0]+Math.round(r.x)+'/'+Math.round(innerWidth-r.right)}));i||await p.screenshot({path:__dirname+'/ev-'+w+'.png'});await p.keyboard.press('Escape');await p.waitForTimeout(250)}catch{out.push('x')}}
- console.log(w,n,out.join(' '));await p.context().close()}}
