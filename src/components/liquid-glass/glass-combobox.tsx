@@ -77,7 +77,7 @@ const Clear = (props: ButtonHTMLAttributes<HTMLButtonElement>) => <ComboboxClear
 
 /** The mark of a list, at the field's end. A press on it opens and shuts the list; the keyboard has the arrow keys. */
 export const FieldChevron = () => (
-  <ComboboxTrigger aria-hidden className="-my-px -me-2 grid h-[calc(100%+2px)] w-8 shrink-0 cursor-pointer place-items-center opacity-60 disabled:cursor-not-allowed">
+  <ComboboxTrigger aria-hidden data-glass-pick="" className="-my-px -me-2 grid h-[calc(100%+2px)] w-8 shrink-0 cursor-pointer place-items-center opacity-60 disabled:cursor-not-allowed">
     <Glyph name="chevron-down" />
   </ComboboxTrigger>
 )
@@ -142,6 +142,7 @@ export function GlassCombobox<V extends string = string>({
     >
       <GlassFieldList
         query={list.query}
+        chosen={current}
         empty={allowCustom && list.query ? null : empty}
         loadingLabel={loadingLabel}
         errorLabel={errorLabel}
