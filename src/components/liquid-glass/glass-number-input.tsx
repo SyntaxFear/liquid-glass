@@ -57,7 +57,7 @@ const widths: Record<GlassInputSize, string> = { sm: 'w-32', md: 'w-40', lg: 'w-
 // them. Each can be pressed over half the field's whole height: small enough as it is.
 const stacks: Record<GlassInputSize, string> = { sm: 'w-6 [&_svg]:size-3', md: 'w-7 [&_svg]:size-3.5', lg: 'w-8 [&_svg]:size-4' }
 const HALF =
-  'relative grid min-h-0 flex-1 cursor-pointer place-items-center select-none before:absolute before:inset-x-0 before:bg-current/10 hover:before:bg-current/15 before:transition-colors before:duration-150 [&_svg]:relative aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
+  'relative grid min-h-0 flex-1 cursor-pointer place-items-center select-none before:absolute before:inset-x-0 before:bg-current/10 hover:before:bg-current/15 before:transition-colors before:duration-150 [&_svg]:relative aria-disabled:cursor-not-allowed aria-disabled:opacity-40 group-has-[input:disabled]/glass:opacity-100!'
 const halves = {
   up: `${HALF} pt-1 before:top-1 before:bottom-[0.5px] before:rounded-t-full`,
   down: `${HALF} pb-1 before:top-[0.5px] before:bottom-1 before:rounded-b-full`,
