@@ -35,7 +35,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, fileEnding, fileKind, formatFileSize, useFileUrl, type GlassFileLike } from './glass-file'
 import { GlassLightbox, GlassLightboxImage, ShelfContext } from './glass-lightbox'
 import { GlassMarkerAction } from './glass-marker'
-import { FOCUS, Glyph, PLATE, PRESS, TONE } from './glass-parts'
+import { DISC, FOCUS, Glyph, PLATE, PRESS, TONE } from './glass-parts'
 import { GlassProgressCircle } from './glass-progress-circle'
 import { useRoving } from './glass-roving'
 import { useSideFade } from './glass-side-fade'
@@ -114,10 +114,6 @@ const ROW: Record<GlassAttachmentSize, typeof ROW_MD> = {
 }
 /** Over a picture whose ring turns, or that did not get there: light or dark by the page, and by the glass around it where there is any. */
 const VEIL = 'bg-white/75 dark:bg-[#1c1d20]/75 [[data-glass-tone=light]_&]:bg-white/75 [[data-glass-tone=dark]_&]:bg-[#1c1d20]/75'
-/** The cross on the corner is Toast's: an opaque disc, since it lies on pictures, with a hair of shadow. */
-const DISC =
-  // kit-ok: Toast's white disc, by its classes
-  'bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] dark:hover:text-white [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=light]_&]:text-neutral-600 [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=light]_&]:hover:text-neutral-900 [[data-glass-tone=dark]_&]:bg-neutral-800 [[data-glass-tone=dark]_&]:text-neutral-300 [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=dark]_&]:hover:text-white'
 /** A row on the page, and a tile that has no picture, is a plate, as the message beside it is. On glass, where a plate would be a second pane, it is a soft fill. */
 const ON_PAGE = `${PLATE} in-data-[glass-tone]:bg-current/10! in-data-[glass-tone]:shadow-none! in-data-[glass-tone]:ring-0!`
 /** The mark in a tile lies on that plate, and brings no ground and no line of its own. */
