@@ -7,6 +7,7 @@ import { Progress as ProgressControl, ProgressLabel, ProgressTrack } from '@ui-s
 import { useRef } from 'react'
 
 import { GlassCounter } from '../glass-counter'
+import { INK, QUIET } from '../glass-parts'
 import { drawTrack } from './glass/draw'
 import { pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
@@ -115,10 +116,10 @@ export function Progress({
     <ProgressControl value={indeterminate ? null : fraction * 100} aria-label={label ? undefined : ariaLabel} data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
       {(label || (showValue && !indeterminate)) && (
         <div className="flex items-center justify-between px-1 text-[13px] font-medium">
-          {label ? <ProgressLabel className="text-neutral-900 dark:text-white">{label}</ProgressLabel> : <span />}
+          {label ? <ProgressLabel className={INK}>{label}</ProgressLabel> : <span />}
           {/* (The bar itself is what a screen reader reads.) */}
           {showValue && !indeterminate && (
-            <span aria-hidden className="inline-flex text-neutral-500">
+            <span aria-hidden className={`inline-flex ${QUIET}`}>
               <GlassCounter value={fraction} format={{ style: 'percent', maximumFractionDigits: 0 }} follow />
             </span>
           )}
@@ -135,7 +136,7 @@ export function Progress({
         {failed && (
           <span aria-hidden="true" className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: T }}>
             <span
-              className={`absolute inset-y-0 rounded-full ${indeterminate ? 'motion-safe:animate-pulse' : 'motion-safe:transition-[width] motion-safe:duration-300'}`}
+              className={`absolute inset-y-0 rounded-full ${indeterminate ? 'motion-safe:animate-pulse' : 'motion-safe:transition-[width] motion-safe:duration-[250ms]'}`}
               style={{ left: indeterminate ? `${50 - RUN.length * 50}%` : 0, width: `${(indeterminate ? RUN.length : fraction) * 100}%`, background: color ?? glassTokens.light.accent }}
             />
           </span>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const legs = [
   { from: 'Tbilisi', to: 'Kutaisi', at: 'Fri 8:40' },
@@ -22,16 +23,18 @@ export default function Demo() {
           Snow on the Rikoti pass. The next train leaves an hour and a quarter later.
         </GlassAlert>
       )}
-      <ul className="rounded-[20px] border border-black/10 bg-white px-4 text-sm dark:border-white/12 dark:bg-[#1c1d20]">
+      <GlassPanel className="px-4 text-sm">
+        <ul>
         {legs.map(({ from, to, at }) => (
-          <li key={to} className="flex h-12 items-center justify-between gap-4 border-b border-black/10 last:border-0 dark:border-white/15">
+          <li key={to} className="flex h-12 items-center justify-between gap-4 border-b border-current/15 last:border-0">
             <span className="font-medium">
               {from} to {to}
             </span>
-            <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{at === 'Fri 8:40' && moved ? 'Fri 9:55' : at}</span>
+            <span className="tabular-nums opacity-70">{at === 'Fri 8:40' && moved ? 'Fri 9:55' : at}</span>
           </li>
         ))}
-      </ul>
+        </ul>
+      </GlassPanel>
     </div>
   )
 }
