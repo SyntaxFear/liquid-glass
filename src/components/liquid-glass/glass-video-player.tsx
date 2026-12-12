@@ -35,6 +35,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime, type GlassMediaState } from './glass-media'
+import { FROST_PILL } from './glass-marker'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
 import { Glyph } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -153,8 +154,6 @@ const Mark = ({ name }: { name: keyof typeof ICONS }) => (
 const CONTROL = 'after:absolute after:-inset-x-0.5 after:-inset-y-1 aria-pressed:bg-current/15 aria-pressed:opacity-100 data-[open]:bg-current/15 data-[open]:opacity-100'
 /** The speed is a word and not a mark: it never steps back (4.5:1), so the pointer is answered by a fill, as in a row. */
 const WORD = 'w-auto! min-w-10 px-1! opacity-100! tabular-nums hover:bg-current/10'
-/** What is said over the picture, on GlassMarker's frost as it is on a dark page. */
-const FROST = 'rounded-full border border-white/15 bg-[#2c2d31]/75 text-white backdrop-blur-md backdrop-saturate-150'
 
 /** A control, with its name and its key in a tooltip. */
 function Control({ label, shortcut, className = '', ...rest }: { label: string; shortcut?: string } & ComponentProps<'button'>) {
@@ -284,7 +283,7 @@ function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) 
           <span
             aria-hidden
             data-video-preview=""
-            className={`pointer-events-none absolute bottom-full left-0 mb-4 flex h-7 items-center px-2.5 text-[13px] font-medium tabular-nums transition-opacity duration-150 starting:opacity-0 ${FROST}`}
+            className={`pointer-events-none absolute bottom-full left-0 mb-4 flex h-7 items-center px-2.5 text-[13px] font-medium tabular-nums transition-opacity duration-150 starting:opacity-0 ${FROST_PILL}`}
             style={{ translate: `calc(${under.x}px - 50%)` }}
           >
             {clock.show(under.time)}
@@ -716,7 +715,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
 
       <Captions track={captions.tracks[captions.at]} up={shown} />
       <div className={`pointer-events-none absolute inset-y-0 grid w-1/3 place-items-center ${said.side === 'left' ? 'left-0' : said.side === 'right' ? 'right-0' : 'left-1/3'}`}>
-        <span role="status" className={`px-3.5 text-[15px] leading-9 font-semibold tabular-nums transition-opacity duration-150 ${FROST} ${said.shown ? '' : 'opacity-0'}`}>
+        <span role="status" className={`px-3.5 text-[15px] leading-9 font-semibold tabular-nums transition-opacity duration-150 ${FROST_PILL} ${said.shown ? '' : 'opacity-0'}`}>
           {said.shown || said.text ? said.text : ''}
         </span>
       </div>
