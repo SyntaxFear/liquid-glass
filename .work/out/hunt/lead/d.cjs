@@ -1,1 +1,0 @@
-module.exports = async ({ open, ok }) => { for (const theme of ['light', 'dark']) { const p = await open('n-drop', { theme, width: 640, height: 300 }); await p.waitForTimeout(9000); await p.screenshot({ path: `${__dirname}/${process.argv[2]}-${theme}.png` }); await p.context().close() } }
