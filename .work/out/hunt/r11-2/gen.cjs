@@ -1,9 +1,0 @@
-// src/*.tsx + the imports they need -> scenes/*.tsx
-const fs=require('fs'),path=require('path'),L='/home/user/liquid-glass/src/components/liquid-glass'
-const map={};for(const d of ['','controls'])for(const f of fs.readdirSync(path.join(L,d)))if(/\.tsx?$/.test(f)&&f!=='index.ts'){const s=fs.readFileSync(path.join(L,d,f),'utf8');for(const m of s.matchAll(/^export (?:const|function|class) (\w+)/gm))map[m[1]]??=[d,f.replace(/\.tsx?$/,'')].filter(Boolean).join('/');for(const m of s.matchAll(/^export \{([^}]+)\}/gm))for(const n of m[1].split(','))if(!/type /.test(n)){const k=n.trim().split(' as ').pop();if(k)map[k]??=[d,f.replace(/\.tsx?$/,'')].filter(Boolean).join('/')}}
-const own=['createLoadingBar','Switch','Checkbox','RadioGroup','RangeSlider','Progress','toast','createConfirm','createInputController','applyFilters','ownsTap']
-const icons=fs.readFileSync(path.join('/home/user/liquid-glass/node_modules/@hugeicons/core-free-icons/dist/types/index.d.ts'),'utf8')
-for(const f of fs.readdirSync(__dirname+'/src')){const s=fs.readFileSync(__dirname+'/src/'+f,'utf8');const by={},ic=new Set()
- for(const m of s.matchAll(/\b([A-Za-z]\w+)\b/g)){const w=m[1];if(/Icon$/.test(w)&&w!=='HugeiconsIcon'){ic.add(w);continue}if((/^Glass[A-Z]/.test(w)||own.includes(w))&&map[w])(by[map[w]]??=new Set()).add(w);else if(/^Glass[A-Z]/.test(w)&&new RegExp('<'+w+'\\b').test(s))console.log(f,'no such part',w)}
- for(const i of ic)if(!new RegExp('\\b'+i+'\\b').test(icons))console.log(f,'no icon',i)
- fs.writeFileSync(__dirname+'/scenes/'+f,`import * as React from 'react'\nimport { useEffect, useMemo, useRef, useState } from 'react'\nimport { I, log, pic, wait } from './shared'\n${ic.size?`import { ${[...ic].join(', ')} } from '@hugeicons/core-free-icons'\n`:''}${Object.entries(by).map(([k,v])=>`import { ${[...v].join(', ')} } from '@/components/liquid-glass/${k}'`).join('\n')}\n${s}`)}
