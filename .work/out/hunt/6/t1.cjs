@@ -1,9 +1,0 @@
-module.exports = async ({ open }) => {
-  const FAKE = () => { navigator.mediaDevices.getUserMedia = async () => { const a = new AudioContext(); const o = a.createOscillator(); const g = a.createGain(); g.gain.value = .2; const d = a.createMediaStreamDestination(); o.connect(g).connect(d); o.start(); return d.stream } }
-  const jobs = [
-    async () => { const p = await open('glass-prompt-input-basic', { theme: 'light' }); await p.evaluate(FAKE); await p.locator('textarea').fill('Which ferry goes on Sunday?'); await p.waitForTimeout(500); await p.screenshot({ path: __dirname + '/t-prompt-a.png' }); await p.locator('textarea').fill(''); await p.locator('[data-stage] button[aria-label*="ecord" i],[data-stage] button[aria-label*="oice" i],[data-stage] button[aria-label*="ictat" i]').first().click(); await p.waitForTimeout(1500)
-      console.log('voice blues', await p.evaluate(() => JSON.stringify([...document.querySelectorAll('[data-stage] button, [data-stage] button span')].map((e) => [e.getAttribute('aria-label')||'span', getComputedStyle(e).backgroundColor, getComputedStyle(e).opacity]).filter((x) => /rgb\((0|30), 1/.test(x[1]))))); await p.screenshot({ path: __dirname + '/t-prompt-b.png' }); await p.context().close() },
-    async () => { const p = await open('glass-sheet-basic', { theme: 'light' }); await p.addStyleTag({ content: 'body,[data-stage]{background:#2a1650!important}' }); await p.waitForTimeout(600); await p.locator('[data-stage] button').first().click(); await p.waitForTimeout(2500); console.log('sheet', await p.evaluate(() => JSON.stringify([...document.querySelectorAll('[role=dialog],[role=dialog] [data-glass-host]')].map((e) => e.dataset.glassTone)))); await p.screenshot({ path: __dirname + '/t-sheet.png' }); await p.context().close() },
-  ]
-  for (const j of jobs) try { await j() } catch (e) { console.log(e.message.slice(0, 300)) }
-}
