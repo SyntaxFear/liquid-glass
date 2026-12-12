@@ -306,12 +306,13 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         )}
         <PlaceContext.Provider value={panel}>
           {glass ? (
-            <GlassCard slack={SLACK} className={`${inside} top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-[26px]`}>
+            // (Its frostier end: the quiet words read over any colour, on dark glass too.)
+            <GlassCard slack={SLACK} tintAmount="tinted" className={`${inside} top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-[26px]`}>
               {children}
             </GlassCard>
           ) : (
             // (No corners: three of its sides are the page's own. The line at the fourth is the panel's.)
-            <GlassPanel className={`${inside} top-0 h-svh max-h-full rounded-none`}>{children}</GlassPanel>
+            <GlassPanel slack={SLACK} className={`${inside} top-0 h-svh max-h-full rounded-none`}>{children}</GlassPanel>
           )}
         </PlaceContext.Provider>
         <GlassTooltip controller={controller} type="description" disabled={open} delay={200}>
@@ -407,18 +408,19 @@ export function GlassSidebarGroup({ collapsible, open, defaultOpen, onOpenChange
   )
 }
 
-/** The name of a group; a button that folds it, where the group is `collapsible`. Folded, the sidebar has a hairline in its place, or the button's chevron. */
+/** The name of a group; a button that folds it, where the group is `collapsible`. Folded, the sidebar has a hairline in its place, which is still that button. */
 export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Box) {
   const { id, label: own, name, collapsible, open, toggle } = useContext(GroupContext)
   const label = rest.id ?? own
   useLayoutEffect(() => (name(label), () => name(undefined)), [name, label])
   const look = `relative flex h-8 w-full items-center ps-[11px] pe-3 text-start text-xs font-medium whitespace-nowrap ${className}`
   const words = <span className={`min-w-0 truncate ${QUIET} ${NAMES}`}>{children}</span>
+  const line = <span aria-hidden className={`absolute inset-x-2 top-1/2 h-px opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 ${LINE}`} />
   if (!collapsible)
     return (
       <div id={label} className={look} {...rest}>
         {words}
-        <span aria-hidden className={`absolute inset-x-2 top-1/2 h-px opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 ${LINE}`} />
+        {line}
       </div>
     )
   // kit-ok: a row of the list that folds what is under it, with a row's look, and no button on it
@@ -437,7 +439,8 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
       }}
     >
       {words}
-      <Glyph name="chevron-down" className={`ms-auto opacity-60 transition-[rotate] ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+      <Glyph name="chevron-down" className={`ms-auto opacity-60 transition-[rotate,opacity] in-data-[sidebar-folded]:opacity-0 ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+      {line}
     </button>
   )
 }
