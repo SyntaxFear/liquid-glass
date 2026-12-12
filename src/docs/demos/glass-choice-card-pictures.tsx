@@ -1,8 +1,8 @@
 import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
-const line = 'rounded-full bg-neutral-300 dark:bg-neutral-600'
-const block = 'rounded-md bg-[#8ec5ff] dark:bg-[#1d4f86]'
+const line = 'rounded-full bg-current/15'
+const block = 'rounded-[8px] bg-[#8ec5ff] dark:bg-[#1d4f86]'
 
 const layouts = [
   {
@@ -55,7 +55,7 @@ export default function Demo() {
       <GlassFieldLabel>Start your journal with</GlassFieldLabel>
       <GlassChoiceCardGroup defaultValue="cover">
         {layouts.map(({ picture, ...layout }) => (
-          <GlassChoiceCard key={layout.value} {...layout} media={<div className="flex h-28 flex-col gap-2 border-b border-black/10 bg-neutral-100 p-4 dark:border-white/12 dark:bg-neutral-800">{picture}</div>} />
+          <GlassChoiceCard key={layout.value} {...layout} media={<div className="flex h-28 flex-col gap-2 border-b border-current/15 bg-current/5 p-4">{picture}</div>} />
         ))}
       </GlassChoiceCardGroup>
     </GlassField>

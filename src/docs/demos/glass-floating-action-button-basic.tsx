@@ -3,6 +3,7 @@ import { Camera01Icon, Location01Icon, Note01Icon, Wallet01Icon } from '@hugeico
 import { useState } from 'react'
 
 import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const plan = [
   { time: '07:40', what: 'Ferry to Naxos', where: 'Pier 7, seats 14 and 15' },
@@ -18,18 +19,18 @@ export default function Demo() {
   const [added, setAdded] = useState('')
   const add = (what: string) => () => setAdded(what)
   return (
-    <div className="relative isolate h-[26rem] w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassPanel className="h-[26rem] w-full max-w-sm overflow-clip rounded-[28px]">
       <div className="px-5 pt-5 pb-3">
         <h3 className="text-lg font-semibold">Saturday</h3>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">{added ? `${added} added` : 'Four things planned'}</p>
+        <p className="text-sm opacity-70">{added ? `${added} added` : 'Four things planned'}</p>
       </div>
       <ul>
         {plan.map((item) => (
           <li key={item.time} className="flex gap-4 px-5 py-3">
-            <span className="w-11 shrink-0 text-sm leading-6 text-neutral-600 tabular-nums dark:text-neutral-400">{item.time}</span>
+            <span className="w-11 shrink-0 text-sm leading-6 tabular-nums opacity-70">{item.time}</span>
             <span>
               <span className="block leading-6 font-medium">{item.what}</span>
-              <span className="block text-sm text-neutral-600 dark:text-neutral-400">{item.where}</span>
+              <span className="block text-sm opacity-70">{item.where}</span>
             </span>
           </li>
         ))}
@@ -46,6 +47,6 @@ export default function Demo() {
           { label: 'Expense', icon: <HugeiconsIcon icon={Wallet01Icon} />, onSelect: add('Expense') },
         ]}
       />
-    </div>
+    </GlassPanel>
   )
 }

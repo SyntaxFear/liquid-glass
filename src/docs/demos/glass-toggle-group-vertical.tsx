@@ -11,9 +11,9 @@ export default function Demo() {
     <div className="flex w-full max-w-xl flex-wrap items-center justify-center gap-10">
       <div className="relative isolate h-64 w-72 overflow-hidden rounded-[28px] bg-[#dfe8d5] dark:bg-[#26301f]">
         <span aria-hidden className="absolute inset-y-0 left-[38%] -z-10 w-9 bg-[#f7d774] dark:bg-[#8a6d1d]" />
-        <span aria-hidden className="absolute inset-x-0 top-[58%] -z-10 h-6 bg-white dark:bg-[#454a4d]" />
+        <span aria-hidden className="absolute inset-x-0 top-[58%] -z-10 h-6 bg-[#f6f3ea] dark:bg-[#454a4d]" />
         <span aria-hidden className="absolute top-0 right-0 -z-10 h-[48%] w-[44%] rounded-bl-[64px] bg-[#8fc7e8] dark:bg-[#1d4a66]" />
-        <span aria-hidden className="absolute bottom-6 left-6 -z-10 size-14 rounded-lg bg-[#c9d8b8] dark:bg-[#35452b]" />
+        <span aria-hidden className="absolute bottom-6 left-6 -z-10 size-14 rounded-full bg-[#c9d8b8] dark:bg-[#35452b]" />
         <GlassToggleGroup multiple orientation="vertical" size="lg" aria-label="Layers" defaultValue={['transit', 'traffic']} className="absolute top-4 right-4">
           <GlassToggleGroupItem value="terrain" aria-label="Terrain" icon={<HugeiconsIcon icon={Layers01Icon} />} />
           <GlassToggleGroupItem value="transit" aria-label="Transit" icon={<HugeiconsIcon icon={Train01Icon} />} />
