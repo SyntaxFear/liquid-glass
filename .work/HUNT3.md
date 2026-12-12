@@ -1,7 +1,0 @@
-# Hunt, round 3
-Read `.work/HUNT.md` and `.work/HUNT2.md` first: both hold here too, with these changes.
-- Rounds 1 and 2 found about 170 differences, all repaired and merged but those marked NOT. Lists: `.work/out/hunt/round1.md`, `round2.md`. Do not report them again unless a repair did not hold.
-- **First duty: what the repairs of round 2 broke.** They went into shared code: `engine.ts` (order of drawing, a glass asks again when its ground changes), `glass-popup.tsx`, `glass-menu.tsx` (submenus hang under their row on a narrow screen), `glass-scroll-bar.tsx`, `glass-field-list.tsx` (what the browser writes, a whole name typed), `glass-parts.tsx` (`useAsOpen`, `openedOver`), `glass-dialog.tsx` (double click, long text scrolls), `glass-grow.ts` (`useGlide`), `controls/glass/runtime.ts`. See `git log 34e0c8b..` style history: `git -C /home/user/liquid-glass log --oneline c4682d8..HEAD` and read the diffs that touch your subject.
-- Second duty: what is still not alike.
-- The bar for a finding is now HIGHER: only what a normal visitor or developer would meet in normal use and call wrong, or a real fault that loses something (a value, a press, the focus, words out of sight). Give each a class: **A** (must be repaired: wrong, broken, or plainly unlike its siblings), **B** (small, would be nice). Rare constructions (a 230 px window, three things at once at half speed) are B at most. "No A finding" is the answer we hope for and is worth as much as a finding: say it if it is so.
-- Pictures and numbers: `.work/out/hunt/r3-<your number>/`.
