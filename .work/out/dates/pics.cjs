@@ -1,2 +1,0 @@
-// one after the other: D="demo:dark:phone …" → p-<demo>-….png
-module.exports = async ({ open }) => { for (const x of process.env.D.split(' ')) { const [d, ...o] = x.split(':'); const p = await open(d, { theme: o.includes('dark') ? 'dark' : 'light', phone: o.includes('phone'), width: 800, height: 820 }); await p.waitForTimeout(600); await p.screenshot({ path: __dirname + '/p-' + x.replace(/:/g, '-').replace('glass-', '') + '.png' }); await p.context().close() } }
