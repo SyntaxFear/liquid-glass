@@ -1,8 +1,7 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Tick02Icon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
+import { Glyph, TONE } from '@/components/liquid-glass/glass-parts'
 import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
 
 const files = ['Contract, signed.pdf', 'Kazbegi, day 3.jpg', 'Budget 2027.numbers']
@@ -20,9 +19,16 @@ export default function Demo() {
     <div className="flex w-full max-w-xs flex-col items-center gap-7">
       <ul className="w-full text-sm font-medium text-neutral-900 dark:text-white">
         {files.map((name, i) => (
-          <li key={name} className="flex h-11 items-center justify-between gap-4 border-b border-black/10 px-1 last:border-0 dark:border-white/15">
+          <li key={name} className="flex h-11 items-center justify-between gap-4 border-b border-current/15 px-1 last:border-0">
             <span className="truncate">{name}</span>
-            {i < sent ? <HugeiconsIcon icon={Tick02Icon} aria-label="Sent" className="size-5 text-green-700 dark:text-green-400" /> : <GlassSpinner label={`Sending ${name}`} className="text-neutral-600 dark:text-neutral-400" />}
+            {i < sent ? (
+              <span className={TONE.green.text}>
+                <Glyph name="check" className="size-5" />
+                <span className="sr-only">Sent</span>
+              </span>
+            ) : (
+              <GlassSpinner label={`Sending ${name}`} className="text-neutral-600 dark:text-neutral-400" />
+            )}
           </li>
         ))}
       </ul>
