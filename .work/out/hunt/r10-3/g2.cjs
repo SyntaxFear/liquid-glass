@@ -1,4 +1,0 @@
-const { mk } = require('./u.cjs')
-module.exports = async ({ open }) => { for (const theme of ['dark', 'light']) { const t = theme[0]
-  { const h = await open('mail', { gl: true, theme }), { click, b, p } = mk(h); p.setDefaultTimeout(20000); await click(b('Compose')); await h.wait(2500); await click(b('Options')); await h.wait(2500); await click(p.getByRole('button', { name: 'Choose a date' }).last()); await h.wait(14000); await h.shot(`G-${t}-mail`); await h.close() }
-  { const h = await open('back', { gl: true, theme }), { click, b, p } = mk(h); p.setDefaultTimeout(20000); await click(p.getByRole('table').getByRole('checkbox').nth(1)); await h.wait(1500); await click(b('Edit')); await h.wait(3000); await click(p.getByRole('dialog').getByRole('combobox', { name: 'Coach' })); await h.wait(14000); await h.shot(`G-${t}-back`); await h.close() } } }
