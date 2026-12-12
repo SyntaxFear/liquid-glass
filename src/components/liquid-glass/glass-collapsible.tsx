@@ -70,10 +70,11 @@ export type GlassReadMoreProps = {
 /**
  * How it opens and folds: Alert's and Tree View's curve, between their two times. What it holds has
  * faded before it is shut. (UI SDK writes the height, and lets go of it once it is open: it is cut
- * only on the way, so that nothing in it loses its shadow or its focus ring.)
+ * only on the way, so that nothing in it loses its shadow or its focus ring. `min-h-0`: in a flex column
+ * it would otherwise stay as tall as its content, and go all at once at the end.)
  */
 const MOTION =
-  'h-(--collapsible-panel-height) overflow-clip [transition:height_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition:height_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-[starting-style]:h-0 motion-safe:data-[ending-style]:h-0 motion-reduce:[transition:opacity_.15s_ease-out]! data-open:[&[style*="height:_auto"]]:overflow-visible'
+  'h-(--collapsible-panel-height) min-h-0 overflow-clip [transition:height_.25s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition:height_.2s_cubic-bezier(0.2,0.8,0.2,1),opacity_.15s_ease-out] motion-safe:data-[starting-style]:h-0 motion-safe:data-[ending-style]:h-0 motion-reduce:[transition:opacity_.15s_ease-out]! data-open:[&[style*="height:_auto"]]:overflow-visible'
 
 export function GlassCollapsible(props: GlassCollapsibleProps) {
   return <Collapsible {...props} />
