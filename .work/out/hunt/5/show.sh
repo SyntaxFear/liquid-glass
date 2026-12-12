@@ -1,1 +1,0 @@
-cut -c1-135 /home/user/liquid-glass/.work/out/hunt/5/b.txt | grep -vE "t-reel|menu-item|menu-content|popover-content|select-item|glassHighlight|JUMP w|TEXT|VANISHES.*listbox-item|slider-track|glassIn>|glassLetter" | awk '/^###/{h=$0;next} /^  \[/{a=$0;next} {if(h){print h;h=""} if(a){print a;a=""} print}'

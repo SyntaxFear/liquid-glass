@@ -1,1 +1,0 @@
-const l=require('../../../tools/lib.cjs');(async()=>{const b=await l.launch();await l.montage(b,'sheet.png',3,560,['alert0','alert1','chart0','chart1','chart2','item-a','item-b'].map(n=>[n,n+'.png']));await b.close()})()
