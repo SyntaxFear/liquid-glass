@@ -67,10 +67,13 @@ const SOFT_LOOKS: Record<SoftVariant, string> = {
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
   danger: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
 }
+/** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
+const DANGER_SMALL =
+  'bg-current/10 text-red-700 hover:bg-current/15 dark:text-red-300 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-300!'
 /** White words of 13 px need a darker blue (PICKED's, 4.5:1) than Dialog's 15 px. */
 const SOLID_SMALL = 'bg-[#1e6ef4] text-white hover:brightness-95 dark:hover:brightness-110'
 export const softButton = (size: SoftSize = 'md', variant: SoftVariant = 'quiet', iconOnly = false) =>
-  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
+  `${SOFT_BASE} ${SOFT_SIZES[size].box} ${iconOnly ? SOFT_SIZES[size].square : ''} ${variant === 'solid' && (size === 'sm' || size === 'md') ? SOLID_SMALL : variant === 'danger' && size !== 'xl' ? DANGER_SMALL : SOFT_LOOKS[variant]} ${FOCUS}`
 
 /**
  * A small thing there are many of, on the page or on a panel: a card on a board, a message, a mark on a
