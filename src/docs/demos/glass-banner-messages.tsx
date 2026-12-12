@@ -11,6 +11,7 @@ const messages = [
 // belongs to comes forward.
 export default function Demo() {
   return (
+    // kit-ok: a page
     <div className="flex h-72 w-full max-w-xl flex-col overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
       <GlassBanner messages={messages} dismissible />
       <div aria-hidden className="grid flex-1 grid-cols-3 gap-3 p-5">
