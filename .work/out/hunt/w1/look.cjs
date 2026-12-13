@@ -1,3 +1,0 @@
-process.env.BARS='1'
-module.exports=async({open,browser})=>{const F=[];for(const [d,b] of [['zz-w1','right'],['zz-w1','first']])for(const theme of ['light','dark']){const p=await open(d,{width:620,height:460,theme});await p.addStyleTag({content:'body{min-height:2000px}'});await p.getByRole('button',{name:b,exact:true}).click();await p.waitForTimeout(2500);const f=__dirname+`/look-${b}-${theme}.png`;await p.screenshot({path:f,timeout:40000});F.push([b+theme,f]);await p.context().close()}
-await require('/home/user/liquid-glass/.work/tools/lib.cjs').montage(browser,__dirname+'/look.png',2,620,F)}

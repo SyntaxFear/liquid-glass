@@ -1,2 +1,0 @@
-const fs=require('fs');const T=process.env.TAG
-module.exports=async({open})=>{fs.mkdirSync(__dirname+'/px-'+T,{recursive:true});const q=[];for(const th of ['light','dark'])for(const d of process.env.D.split(','))q.push([d,th]);const w=async()=>{for(let x;x=q.shift();){const[d,th]=x;const p=await open(d,{width:560,height:620,theme:th,reduced:true,nogl:!process.env.GL});await p.waitForTimeout(500);await p.screenshot({path:`${__dirname}/px-${T}/${d}-${th}.png`,animations:'disabled',caret:'hide'});await p.context().close()}};await Promise.all([w(),w(),w(),w()])}
