@@ -1,7 +1,0 @@
-// what of each page lies over the site's header while it goes by under it
-const S=require('./site.cjs');const [,,phone]=process.argv
-S.run(async({ctx,url})=>{const c=await ctx({nogl:true,phone:!!phone});const list=['components',...S.slugs.filter(s=>s!=='components')];const t0=Date.now()
-await Promise.all([0,1,2].map(async()=>{for(let s;Date.now()-t0<140000&&(s=list.shift());){const p=await c.newPage();try{await p.goto(url+'/docs/'+s,{waitUntil:'load'});await p.waitForTimeout(500)
-const r=await p.evaluate(async()=>{const out={};const H=document.querySelector('header.sticky');const max=document.documentElement.scrollHeight;const first=document.querySelector('main .bg-stage');let y=0;const W=document.documentElement.clientWidth;const big=location.pathname.endsWith('components');
-for(;y<max-innerHeight;y+=big?22:26){scrollTo({top:y,behavior:'instant'});if(big&&y%440===0)await new Promise(r=>setTimeout(r,30));for(const x of [W*.1,W*.25,W*.35,W*.45,W*.5,W*.55,W*.65,W*.75,W*.9])for(const yy of [16,40]){const e=document.elementFromPoint(x,yy);if(e&&!H.contains(e)){const k=(e.closest('[data-glass-host],[class*="z-"]')??e);const n=k.tagName+'.'+String(k.className).slice(0,70);out[n]??=[y,Math.round(x),yy,(e.textContent??'').slice(0,20)]}}}return out})
-if(Object.keys(r).length)console.log(s,JSON.stringify(r))}catch(e){console.log(s,'ERR',e.message.slice(0,150))}await p.close()}}));console.log('left',list.join())})
