@@ -1,2 +1,0 @@
-module.exports = async ({ page }) => { const p = await page(); await p.evaluate(() => mount({ n: 30 })); await p.waitForTimeout(700)
- console.log(await p.evaluate(async () => { A.send('Which way?'); await w(300); A.answer(); let last = true; window.LG = []; for (let i = 0; i < 400; i++) { await w(10); if (away()) break } A.stop(); const k = LG.findIndex((x) => x.startsWith('letGo')); const j = LG.findLastIndex((x) => x.includes('"stick":true')); return { letGo: k, lines: LG.slice(Math.max(0, (k < 0 ? j : k) - 10), (k < 0 ? j : k) + 6) } })) }
