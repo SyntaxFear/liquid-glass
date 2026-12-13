@@ -1,3 +1,0 @@
-const { page } = require('./util.cjs')
-module.exports = async ({ browser, url }) => { const p = await page(browser, url, 'offg'); const f = () => p.evaluate(() => [...document.querySelectorAll('[data-stage] button')].map((b) => { let o = 1; for (let e = b; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; let k = b.closest('[data-k],fieldset')?.dataset.k ?? 'toolbar'; return `${k}/${b.innerText}:${o.toFixed(2)}${b.matches(':disabled,[aria-disabled=true]') ? 'off' : ''}` }).join('  '))
-  await p.waitForTimeout(400); console.log('off:', await f()); await p.evaluate(() => window.set(false)); await p.waitForTimeout(500); console.log('on:', await f(), p.errs) }
