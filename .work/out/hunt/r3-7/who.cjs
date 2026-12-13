@@ -1,4 +1,0 @@
-const { go } = require('./lab.cjs'); const [t, ids] = process.argv.slice(2)
-go(t, async ({ fresh }) => { for (const id of ids.split(',')) { const p = await fresh('none'); await p.evaluate((id) => mount([id]), id); await p.waitForTimeout(9000)
- const r = await p.evaluate(async () => { const m = {}, a = __counts(); const o = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { const s = new Error().stack.split('\n').slice(2, 6).map((x) => x.trim().replace(/^at /, '').replace(/ \(.*/, '')).join(' < '); m[s] = (m[s] ?? 0) + 1; return o(f) }; await new Promise((r) => setTimeout(r, 3000)); const b = __counts(); return [['raf', 'gl', 'drawDom', 'timers'].map((k) => k + ' ' + (b[k] - a[k])).join(' '), JSON.stringify(m), 'running: ' + document.getAnimations().filter((x) => x.playState === 'running').map((x) => x.animationName ?? x.transitionProperty ?? 'web').slice(0, 5)] })
- console.log(t, id, r.join('\n   ')); await p.context().close() } })
