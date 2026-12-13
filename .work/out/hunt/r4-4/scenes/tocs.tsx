@@ -1,4 +1,0 @@
-import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
-const P='The night train leaves Tbilisi at nine and is by the sea before breakfast. '.repeat(6)
-const n = +(new URLSearchParams(location.search).get('n') ?? 30)
-export default function T() { return <div className="bg-white p-4 text-neutral-900 dark:bg-[#1c1d20] dark:text-white"><GlassTableOfContents from="#t" hash={false} variant="pill" className="top-4" /><div className="mt-6 flex h-80 gap-4"><GlassTableOfContents from="#t" hash={false} className="max-h-60 w-48 shrink-0" /><article id="t" className="min-w-0 flex-1 overflow-y-auto">{Array.from({length:n},(_,i)=><section key={i}><h2 className="font-semibold">{i%3===2?'A very long heading about where to sleep and what to eat in the rain':'Part '+(i+1)}</h2><p>{P}</p></section>)}</article></div></div> }
