@@ -1,2 +1,0 @@
-process.env.BARS='1'
-module.exports=async({open})=>{let p=await open('glass-split-button-remember',{theme:'dark'});await p.waitForTimeout(900);await p.locator('[aria-haspopup]').first().click();for(let i=0;i<7;i++){await p.screenshot({path:`${__dirname}/sp-${process.env.T}-${i}.png`,clip:{x:200,y:0,width:500,height:420}});await p.waitForTimeout(250)}await p.waitForTimeout(1500);await p.screenshot({path:`${__dirname}/sp-${process.env.T}-7.png`,clip:{x:200,y:0,width:500,height:420}});await p.context().close()}
