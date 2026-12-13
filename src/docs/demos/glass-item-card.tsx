@@ -12,7 +12,7 @@ const More = () => <HugeiconsIcon icon={ArrowRight01Icon} className="opacity-60 
 export default function Demo() {
   return (
     <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center overflow-clip rounded-[28px] bg-[#cfe6f5] px-4 dark:bg-[#12324a]">
-      <span aria-hidden className="absolute -bottom-24 -left-10 -z-10 size-72 rounded-full bg-[#3f8f7a] dark:bg-[#1d5a4b]" />
+      <span aria-hidden className="absolute -bottom-24 -left-10 -z-10 size-72 rounded-full bg-[#3f8f7a] dark:bg-[#184b3f]" />
       <span aria-hidden className="absolute -right-16 -bottom-28 -z-10 size-96 rounded-full bg-[#2f7468] dark:bg-[#174438]" />
       <span aria-hidden className="absolute top-10 right-20 -z-10 size-16 rounded-full bg-[#ffb03a]" />
       <GlassCard className="w-full max-w-sm">
