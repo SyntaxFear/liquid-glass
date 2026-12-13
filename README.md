@@ -28,7 +28,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 
 | Verb | Component | What it does |
 | --- | --- | --- |
-| Press | `GlassButton` | Clear or tinted glass button that swells under the pointer. `asChild` puts it on your own `<Link>`. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
+| Press | `GlassButton` | Clear or tinted glass button that swells under the pointer. `asChild` puts it on your own `<Link>`. `GlassSoftButton` comes along, the button for on glass. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Merge | `GlassActionButton` | Async action button: its arrow is a separate droplet that melts into the body when pressed and stays merged through Deploying… → Deployed ✓. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Drag | `GlassSlideToConfirm` | Slide-to-confirm track: drag the glass thumb to the end to run one deliberate action (Sending… → Sent ✓); let go early and it springs back. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Share | `GlassButtonGroup` | Related actions in one body of glass, side by side or stacked, with separators and text. The whole body swells under the pointer. A toolbar: one tab stop, arrow keys between its items. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
@@ -161,7 +161,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 
 | Verb | Component | What it does |
 | --- | --- | --- |
-| Hold | `GlassCard` | A glass card, frosted or clear, that holds your content and adapts to what is behind it. `live` for moving backdrops. |
+| Hold | `GlassCard` | A glass card, frosted or clear, that holds your content and adapts to what is behind it. `live` for moving backdrops. `GlassPanel` comes along, the quiet glass a table, a list or a whole part of a page rests on. |
 | Meet | `GlassAvatar` | A person or a team as a round picture, 20 to 80 px: initials on a colour of their own until it is there, a status dot or a badge in a notch cut out of the edge, and a rim of glass for one large one. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Gather | `GlassAvatarGroup` | Several avatars in one row, each in a notch cut out of the next. Point at one and the row spreads apart around it, with its name in a tooltip; past `max` they are a number. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Tag | `GlassChip` | A short word in a capsule that marks, filters or can be taken away. A filter fills with blue as its check draws in and keeps its width; in a `GlassChipGroup` the others slide into the place of one that goes. |
@@ -175,7 +175,7 @@ One verb each. Nothing overlaps, so picking one takes a second.
 | Fold | `GlassCollapsible` | One part of a page that is shown or put away: a plain row whose chevron turns, content that opens to its own height and is still found by the browser. `GlassReadMore` cuts a long text after a few lines. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Scroll | `GlassScrollArea` | A box that scrolls and looks the same in every browser: a slim thumb that grows under the pointer, edges that fade, blur or draw a line only where there is more; a strip can snap and have a glass button at each end. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Divide | `GlassResizablePanels` | Panels side by side or one over the other, with a line between them to drag by a small capsule of glass; they snap shut, hold other panels, and are remembered with `storageKey`. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
-| Frame | `GlassAspectRatio` | A frame that keeps its shape for a picture, a video or a map before that is there, with a caption on a strip of frosted glass; `GlassImage` waits behind a skeleton, a colour or a tiny copy, and says when the picture does not come. |
+| Frame | `GlassAspectRatio` | A frame that keeps its shape for a picture, a video or a map before that is there, with a caption on a strip of frosted glass; `GlassImage` waits behind a skeleton, a colour or a tiny copy, and says when the picture does not come. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Reveal | `GlassCompareSlider` | Two versions of a picture under one another, parted by a line that a round lens of clear glass moves; drag anywhere or only point. Needs `@ui-sdk/core` and `@ui-sdk/react`. |
 | Turn | `sweepPage` | A whole page that turns behind a wave of colour: when the work is done the page is drawn a little towards where the wave will leave from, the wave crosses the screen, and the next page is there behind it. You choose where the band comes from and its four colours. A function, not a component; no packages. |
 
