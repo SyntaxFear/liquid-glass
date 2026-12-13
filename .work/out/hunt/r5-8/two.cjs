@@ -1,7 +1,0 @@
-// is a GlassPanel two-toned? samples along the middle-top line of each empty list, over time
-const zlib=require('zlib');const {PNG}=(()=>{try{return require('/home/user/liquid-glass/node_modules/pngjs')}catch{return {}}})()
-module.exports=async({open,browser})=>{for(const resize of [0,1]){const p=await open('busy',{theme:process.env.THEME||'light',width:1240,height:900});await p.addStyleTag({content:'#root{max-width:none!important}'})
- const q=await browser.newPage();for(const t of [3,3,6,12]){await p.waitForTimeout(t*1000);if(resize&&t==6)await p.setViewportSize({width:1240,height:1000});const b=(await p.screenshot()).toString('base64')
-  const cells=await p.evaluate(()=>[...document.querySelectorAll('[data-cell]')].filter(c=>/empty/.test(c.dataset.cell)).map(c=>{const r=c.querySelector('[data-glass-host]').getBoundingClientRect();return [c.dataset.cell,r.x,r.y,r.width,r.height]}))
-  console.log(resize,t,JSON.stringify(await q.evaluate(async([b,cells])=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);return cells.map(([n,x,y,w,h])=>[n,[.08,.25,.4,.6,.75,.92].map(f=>g.getImageData(Math.round(x+w*f),Math.round(y+14),1,1).data[0])+''])},[b,cells])))}
- await p.screenshot({path:`${__dirname}/two-${process.env.THEME||'light'}-${resize}.png`,clip:{x:0,y:240,width:1240,height:320}});await p.context().close()}}
