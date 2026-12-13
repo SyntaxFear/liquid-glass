@@ -168,7 +168,7 @@ function useWords(locale: string) {
 
 const EVENT = '[data-glass-timeline-event]'
 /** How long it takes to a dot that is this far (ms and px), and at most. */
-const PACE = { least: 400, perPx: 1.5, most: 1000 }
+const PACE = { least: 250, perPx: 1.5, most: 600 }
 /** When a move on `EASE`'s curve has come this far, as a share of its time: a dot turns blue as the line gets there. */
 function timeAt(share: number) {
   for (let t = 0; t < 1; t += 0.02) {
@@ -395,7 +395,7 @@ export function GlassTimeline({
               </span>
             ) : (
               <span
-                className={`rounded-full transition-[background-color,box-shadow,scale] duration-150 [transition-delay:inherit] ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-300 dark:bg-neutral-600 [[data-glass-tone=light]_&]:bg-neutral-300 [[data-glass-tone=dark]_&]:bg-neutral-600' : 'bg-neutral-500 dark:bg-neutral-400 [[data-glass-tone=light]_&]:bg-neutral-500 [[data-glass-tone=dark]_&]:bg-neutral-400'}`}
+                className={`rounded-full transition-[background-color,box-shadow,scale] duration-150 [transition-delay:inherit] ${lit ? `scale-125 ring-4 motion-reduce:transition-none ${item.tone ? 'ring-current/15' : 'ring-[#0088ff]/20 dark:ring-[#0091ff]/30'}` : ''} ${item.tone ? solid : blue || lit ? 'bg-[#0088ff] dark:bg-[#0091ff]' : status ? 'bg-neutral-500' : 'bg-neutral-500 dark:bg-neutral-400 [[data-glass-tone=light]_&]:bg-neutral-500 [[data-glass-tone=dark]_&]:bg-neutral-400'}`}
                 style={{ width: s.dot, height: s.dot }}
               />
             )}
