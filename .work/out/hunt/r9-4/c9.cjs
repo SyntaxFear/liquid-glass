@@ -1,2 +1,0 @@
-const {run}=require('./h.cjs')
-run(async({each})=>{for(const n of ['misc-rangecal'])await each(n,[{},{phone:true}],async h=>{const D=x=>h.p.getByRole('gridcell',{name:new RegExp(x+', 20\\d\\d')}).first();await h.press(h.p.getByRole('button',{name:/choose/i}).first(),1000);for(const d of ['May 3','May 20','May 22'])await h.press(D(d),500);await h.wait(600);console.log('picker 3,20,22 ->',await h.p.evaluate(()=>window.log),'open',await h.at('dialog'))})})
