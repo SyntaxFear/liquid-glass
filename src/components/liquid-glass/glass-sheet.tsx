@@ -106,6 +106,12 @@ const EDGE: Record<Side, string> = {
 /** Dialog's layout, with room for the grabber on the side the pane is pulled by. */
 const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
 
+/**
+ * Under reduced motion it fades where it stands, on whatever step that is: UI SDK has it at the edge again
+ * at once, and it is seen until it is gone. (No `!` on the opacity, or it would not fade.)
+ */
+const HELD = 'motion-reduce:data-[closed]:[translate:var(--glass-sheet-held,none)]! motion-reduce:data-[closed]:opacity-0'
+
 const isVertical = (side: Side) => side === 'bottom' || side === 'top'
 
 const Sheet = createContext<{ side: Side; steps: boolean; dimmed: boolean }>({ side: 'bottom', steps: false, dimmed: true })
@@ -136,24 +142,20 @@ export function GlassSheetTrigger({ children, asChild = false, className, materi
   )
 }
 
-/**
- * The pane, at its edge of the screen, and the dim behind it. It is never a scroll box itself (the
- * glass is drawn a little past its edge): what is long goes in a GlassSheetBody.
- */
-export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, ...rest }: GlassSheetContentProps) {
-  const { side, steps, dimmed } = useContext(Sheet)
-  const glass = usePaneGlass(optics)
-  const opener = useOpener()
+/** In the pane while it is open (closed there is none to follow), and its shadow. */
+function Moving() {
   const inner = useRef<HTMLSpanElement>(null)
-  const axis = isVertical(side) ? 'vertical' : 'horizontal'
-  const grabs = grabber ?? axis === 'vertical'
-
   // Whatever moves the pane (UI SDK writes its `translate` as it opens, as it is dragged and as it
   // is let go of, and scrolls the box around it with `driver="scroll-snap"`) has its glass follow.
   useLayoutEffect(() => {
     const host = inner.current?.parentElement
     if (!host) return
-    const follow = () => followGlass(host)
+    const follow = () => {
+      // (Where it stands, for `HELD`: as it closes, UI SDK writes the edge at once.)
+      const { translate } = host.style
+      if (translate && host.hasAttribute('data-open') && host.style.getPropertyValue('--glass-sheet-held') !== translate) host.style.setProperty('--glass-sheet-held', translate)
+      followGlass(host)
+    }
     follow()
     const watch = new MutationObserver(follow)
     watch.observe(host, { attributes: true, attributeFilter: ['style'] })
@@ -164,6 +166,19 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
       around?.removeEventListener('scroll', follow)
     }
   }, [])
+  return <span ref={inner} aria-hidden className={PANE_SHADOW} />
+}
+
+/**
+ * The pane, at its edge of the screen, and the dim behind it. It is never a scroll box itself (the
+ * glass is drawn a little past its edge): what is long goes in a GlassSheetBody.
+ */
+export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, ...rest }: GlassSheetContentProps) {
+  const { side, steps, dimmed } = useContext(Sheet)
+  const glass = usePaneGlass(optics)
+  const opener = useOpener()
+  const axis = isVertical(side) ? 'vertical' : 'horizontal'
+  const grabs = grabber ?? axis === 'vertical'
 
   // kit-ok: a mark and not a fill: at 15% nobody would find what to pull by.
   const bar = 'block h-[5px] w-9 rounded-full bg-current/25'
@@ -193,14 +208,13 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            // (Under reduced motion it fades where it stands: UI SDK has it at the edge again at once, and it is seen until it is gone. No `!` on the opacity, or it would not fade.)
-            className={`group/glass relative motion-reduce:data-[closed]:translate-none! motion-reduce:data-[closed]:opacity-0 ${PLACE[axis]} ${EDGE[side]} ${PANE_LAYOUT} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            className={`group/glass relative ${HELD} ${PLACE[axis]} ${EDGE[side]} ${PANE_LAYOUT} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}
       >
         {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span ref={inner} aria-hidden className={PANE_SHADOW} />
+        <Moving />
         {grabs &&
           (steps ? (
             <DrawerHandle

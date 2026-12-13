@@ -99,9 +99,10 @@ export function createJourney() {
   /** The menu that is out; what stops its glass on the way. */
   let out: HTMLElement | null = null
   let stop: (() => void) | null = null
-  /** A menu has just been left for another one: until that one has its glass, this one keeps its own. */
+  /** A menu has just been left for another one. */
   let left = false
-  let leaving: GlassPopup | null = null
+  /** Those that were left: each keeps its glass until the next one has its own. (More than one where the pointer runs along the bar faster than a menu gets there.) */
+  const leaving = new Set<GlassPopup>()
   const box = (): GlassTrip['at'] => ({ L: sides[0].x, T: sides[1].x, W: sides[2].x, H: sides[3].x })
   const goals = (el: HTMLElement) => {
     const r = el.getBoundingClientRect()
@@ -115,20 +116,20 @@ export function createJourney() {
       stop?.()
       stop = null
       left = true
-      leaving = popup
+      leaving.add(popup)
       // (The other one opens in the same breath, or, refused, not at all.)
       queueMicrotask(() => (left = false))
     },
     /** This one opens: does it take over? */
     enter: (popup: GlassPopup) => {
       if (left) popup.atOnce()
-      if (leaving === popup) leaving = null
+      leaving.delete(popup)
       return left
     },
-    /** Its glass is there: the one before it goes, on the same frame. */
+    /** Its glass is there: those before it go, on the same frame. */
     ready: () => {
-      leaving?.atOnce()
-      leaving = null
+      for (const popup of leaving) popup.atOnce()
+      leaving.clear()
     },
     /** Its surface is on the page. (`fades`: what is on it fades up as it takes over; GlassNavigationMenu's does more.) */
     arrive: (el: HTMLElement, popup: GlassPopup, taken: boolean, fades = true) => {
