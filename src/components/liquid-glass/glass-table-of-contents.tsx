@@ -32,6 +32,7 @@ import { clamp } from './engine'
 import { GlassSwap } from './glass-layer'
 import { FOCUS_INSIDE, Glyph, INK, LINE, QUIET, TONE } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from './glass-popover'
+import { GlassScrollArea } from './glass-scroll-area'
 import type { GlassSurface } from './glass-surface'
 
 export type GlassTableOfContentsItem = {
@@ -306,8 +307,9 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
   const shown = useRef(false)
   useLayoutEffect(() => {
     const link = list.current?.querySelectorAll<HTMLElement>('a')[now]
-    const box = list.current?.parentElement
-    if (!link || !box || box.scrollHeight <= box.clientHeight) return
+    // (No further than its own `nav`: a scroll area around the whole page is not its.)
+    const box = list.current?.closest('[data-slot=scroll-area-viewport],nav')
+    if (!link || !box || box.matches('nav') || box.scrollHeight <= box.clientHeight) return
     const a = link.getBoundingClientRect()
     const b = box.getBoundingClientRect()
     const over = a.bottom + a.height > b.bottom ? a.bottom + a.height - b.bottom : a.top - a.height < b.top ? a.top - a.height - b.top : 0
@@ -354,6 +356,7 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
 }
 
 /** How much of the text has been read. */
+// kit-ok: no GlassProgressCircle: at 16 px it is smaller than the smallest of those, and a CSS variable moves it on every scroll without a render
 function Ring() {
   const circle = { cx: 8, cy: 8, r: 6.5, fill: 'none', strokeWidth: 2.5 }
   return (
@@ -427,7 +430,7 @@ export function GlassTableOfContents({
               }}
               className="w-[max(var(--anchor-width),min(20rem,calc(100vw-1rem)))]! p-3!"
             >
-              <div className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain rounded-2xl">
+              <GlassScrollArea className="max-h-[min(24rem,60dvh)] rounded-2xl *:overscroll-contain">
                 <List
                   glass
                   size={size}
@@ -438,30 +441,31 @@ export function GlassTableOfContents({
                     setOpen(false)
                   }}
                 />
-              </div>
+              </GlassScrollArea>
             </GlassPopoverContent>
           </div>
         </GlassPopover>
       </nav>
     )
   }
+  const list = (
+    <List
+      size={size}
+      items={items}
+      reading={reading}
+      onGo={(id) => {
+        const heading = go(id)
+        if (heading) focusOn(heading)
+      }}
+    />
+  )
   return (
     <nav ref={root} aria-label={label} className={look} {...rest}>
       <p aria-hidden className={`flex items-center gap-2 font-medium ${INK} ${SIZES[size].title}`}>
         {label}
         {progress && <Ring />}
       </p>
-      <div className={/(^|\s)!?(max-)?h-/.test(className) ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}>
-        <List
-          size={size}
-          items={items}
-          reading={reading}
-          onGo={(id) => {
-            const heading = go(id)
-            if (heading) focusOn(heading)
-          }}
-        />
-      </div>
+      {/(^|\s)!?(max-)?h-/.test(className) ? <GlassScrollArea className="min-h-0 *:overscroll-contain">{list}</GlassScrollArea> : list}
     </nav>
   )
 }

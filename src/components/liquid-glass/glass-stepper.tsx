@@ -221,6 +221,7 @@ function Well({ number, lit, done, error, pressed, still }: { number: number; li
           <path pathLength={1} strokeDasharray={1} strokeDashoffset={done ? 0 : 1} d="m5 12.5 4.5 4.5L19 7.5" className={done ? 'motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[420ms] motion-safe:ease-[cubic-bezier(0.65,0,0.35,1)]' : ''} />
         </svg>
       </span>
+      {/* kit-ok: Glyph has this mark only in a circle of its own, and the well is one */}
       <span className={`${shown} ${error ? '' : 'opacity-0'}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" className="size-[58%]">
           <path d="M12 5v8.5M12 18.5h.01" />
@@ -379,7 +380,7 @@ export function GlassStepperPanel({ value, keepMounted = true, className = '', c
   const inside = (keepMounted || held) && children
   if (!vertical) {
     return (
-      <div {...group} hidden={!current} className={`outline-none transition-opacity duration-200 starting:opacity-0 ${className}`} {...rest}>
+      <div {...group} hidden={!current} className={`outline-none transition-opacity duration-150 starting:opacity-0 ${className}`} {...rest}>
         {inside}
       </div>
     )
