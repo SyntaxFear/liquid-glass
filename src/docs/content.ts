@@ -15015,6 +15015,43 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.2',
+    date: '2026-12-24',
+    title: t('One hand: every component is made of the kit\'s own parts, on the same glass, with the same light and motion.', 'Tek el: her bileşen kitin kendi parçalarından, aynı camın üstünde, aynı ışık ve hareketle.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'What is read rests on glass now, and no longer on a white box: tables, lists, trees, code, a sidebar and the calendar of events lie on GlassPanel, the Accordion\'s glass standing still. One pane for each, however many rows are on it. It is there for content of your own too.',
+          'Okunan şeyler artık beyaz bir kutuda değil, camın üstünde duruyor: tablolar, listeler, ağaçlar, kod, kenar çubuğu ve etkinlik takvimi GlassPanel\'in, yani yerinde duran Accordion camının üstünde. Kaç satır olursa olsun her birine tek bir levha. Kendi içeriğin için de hazır.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'A button that lies on glass has one look, in four sizes, wherever it stands: a close, a retry, a tool, an answer. Some forty hand-made ones gave way to it, and a press lights the glass around every one of them. It is GlassSoftButton, for your own surfaces as well.',
+          'Camın üstündeki bir butonun, nerede durursa dursun, dört boyda tek bir görünüşü var: kapatma, yeniden deneme, araç, yanıt. Elle yapılmış kırk kadarı ona yer verdi ve her birine basınca çevresindeki cam aydınlanıyor. Adı GlassSoftButton; kendi yüzeylerin için de var.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Hover greys, corners, type sizes and timings are the same few everywhere, those the kit began with. Words on glass follow what is behind the glass and not the theme of the page, so they read over any colour.',
+          'Üzerine gelince beliren griler, köşeler, yazı boyları ve süreler her yerde aynı birkaç değer: kitin başladığı değerler. Camın üstündeki yazılar sayfanın temasını değil camın arkasını izliyor; böylece her rengin üstünde okunuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Sheet under reduced motion fades where it stands instead of jumping down. Collapsible folds smoothly in a column. The list of Phone Input no longer opens empty, and Filters no longer puts glass on glass.',
+          'Azaltılmış harekette Sheet aşağı atlamak yerine durduğu yerde soluyor. Collapsible bir sütunun içinde de akıcı kapanıyor. Phone Input\'un listesi artık boş açılmıyor, Filters da camın üstüne cam koymuyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '4.30.1',
     date: '2026-12-24',
     title: t('All components have a page of their own, the menus go by kind, and a page loads only what it shows.', 'Tüm bileşenlerin kendi sayfası var, menüler türlere göre ve bir sayfa yalnız gösterdiğini yüklüyor.'),
