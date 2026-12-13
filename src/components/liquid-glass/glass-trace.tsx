@@ -209,7 +209,7 @@ function Shimmer({ children }: { children: ReactNode }) {
       <style href="glass-trace" precedence="default">
         {CSS}
       </style>
-      <span className="motion-safe:opacity-60">{children}</span>
+      <span className="motion-safe:opacity-70">{children}</span>
       <span aria-hidden className={`absolute inset-0 overflow-clip motion-reduce:hidden ${RUNS}`} style={{ mask: BAND, WebkitMask: BAND }}>
         <span className={`absolute inset-0 ${STAYS}`}>{children}</span>
       </span>
@@ -476,7 +476,7 @@ export function GlassCitation({ n, label = 'Source', className = '', ...rest }: 
         rel="noreferrer"
         aria-label={`${label} ${n}: ${source.title}`}
         data-glass-pick=""
-        className={`${look} transition-[background-color,color] duration-150 after:absolute after:-inset-0.5 data-[open]:bg-[#1e6ef4]! data-[open]:text-white! ${SOFT} ${FOCUS}`}
+        className={`${look} transition-[background-color,color,scale] duration-150 motion-safe:active:scale-[0.97] after:absolute after:-inset-0.5 data-[open]:bg-[#1e6ef4]! data-[open]:text-white! ${SOFT} ${FOCUS}`}
         {...rest}
       >
         {n}
