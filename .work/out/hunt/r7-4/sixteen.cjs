@@ -1,9 +1,0 @@
-// A page with a Select and 15 scenes of the user's own (maps, 3D cards); and: open, lost, shut, open again.
-module.exports = async ({ open, dir, tree }) => {
-  const see = (p) => p.evaluate(() => { const o = document.querySelector('[role=option]'); let op = o ? 1 : -1; for (let e = o; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; return { open: document.querySelector('[data-stage] button').getAttribute('aria-expanded'), rowOpacity: +op.toFixed(2) } })
-  const press = async (p) => { const r = await p.locator('[data-stage] button:visible').first().boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(8000) }
-  let p = await open('glass-select-basic', { viewport: { width: 640, height: 640 } }); await p.waitForTimeout(1500); if (!process.env.NEVER) await press(p); console.log(tree, 'first', JSON.stringify(await see(p))); await p.keyboard.press('Escape'); await p.waitForTimeout(1000)
-  if (!process.env.OPEN) await p.evaluate(async () => { window.mine = []; const b = document.createElement('div'); document.body.append(b); for (let i = 0; i < 16; i++) { const c = document.createElement('canvas'); c.width = c.height = 30; b.append(c); const g = c.getContext('webgl2'); mine.push(g); g.clearColor(0, 0.7, 1, 1); g.clear(g.COLOR_BUFFER_BIT); await new Promise((r) => setTimeout(r, 40)) } })
-  else { await press(p); await p.evaluate(() => gls.map((g) => g.deref()).filter(Boolean).forEach((g) => g.getExtension('WEBGL_lose_context')?.loseContext())); await p.waitForTimeout(1000); console.log(tree, 'lost while open', JSON.stringify(await see(p))); await p.keyboard.press('Escape') }
-  await p.waitForTimeout(1500); await press(p); console.log(tree, 'then opened', JSON.stringify(await see(p))); await p.screenshot({ path: `${dir}/sixteen-${tree}${process.env.OPEN ? '-open' : ''}.png` })
-}
