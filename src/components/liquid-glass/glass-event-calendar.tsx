@@ -53,7 +53,7 @@ import { dayOf, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, TONE, softButton, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, TONE, softButton, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
@@ -203,9 +203,7 @@ const MAKE_ROOM = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 const REFUSED = 100
 
 /** Under an event, light or dark as the pane is: the lines of the hours and the days do not run through its words. */
-const GROUND = 'bg-white/85 dark:bg-black/80 [[data-glass-tone=light]_&]:bg-white/85 [[data-glass-tone=dark]_&]:bg-black/80'
-/** Under the names of the days, which stand over the hours: the pane's own frost once more (Table's header has the same). */
-const FROST = 'bg-white/60 backdrop-blur-[10.25px] backdrop-saturate-150 dark:bg-black/60 [[data-glass-tone=light]_&]:bg-white/60 [[data-glass-tone=dark]_&]:bg-black/60'
+const GROUND = 'bg-[#f7f7f9]/85 dark:bg-[#08090a]/80 [[data-glass-tone=light]_&]:bg-[#f7f7f9]/85 [[data-glass-tone=dark]_&]:bg-[#08090a]/80'
 const RULE = 'border-current/15'
 const GUTTER = 'w-13'
 /** Half of a lane's bar, which so has the round ends of every control of the kit; an event among the hours has the same corners. */
@@ -1349,7 +1347,10 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
   return (
     // (A box that scrolls is a tab stop of its own in Firefox.)
     <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className="absolute inset-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none] [scrollbar-width:none]" style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
-      <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE} ${FROST}`}>
+      <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE}`}>
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
+          <span className={`absolute -inset-4 ${FROST_STUCK}`} />
+        </span>
         <div role="row" className="flex h-[62px]">
           <span className={`${GUTTER} shrink-0`} />
           <div className="relative min-w-0 flex-1">

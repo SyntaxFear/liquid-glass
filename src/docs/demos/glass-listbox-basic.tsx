@@ -18,5 +18,5 @@ const folders = [
 // Press another folder: the highlight slides over to it. From the keyboard, the arrow keys choose as
 // they go, and typing "tr" goes to Trash. Scroll, and the name of the group stays in sight.
 export default function Demo() {
-  return <GlassListbox aria-label="Folders" options={folders} defaultValue="inbox" className="h-72 w-64" />
+  return <GlassListbox aria-label="Folders" options={folders} defaultValue="inbox" className="h-[306px] w-64" />
 }

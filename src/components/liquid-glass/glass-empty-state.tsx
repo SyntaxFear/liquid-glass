@@ -68,7 +68,7 @@ const OWN = {
 const KIND: Record<GlassEmptyStateKind, { mark: GlyphName | keyof typeof OWN; role?: AriaRole }> = {
   empty: { mark: 'empty' },
   search: { mark: 'search', role: 'status' },
-  error: { mark: 'warning', role: 'alert' },
+  error: { mark: 'error', role: 'alert' },
   offline: { mark: 'offline', role: 'status' },
   done: { mark: 'check', role: 'status' },
 }
