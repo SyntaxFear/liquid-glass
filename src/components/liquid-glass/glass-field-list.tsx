@@ -27,6 +27,7 @@
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
+import { SelectInput } from '@ui-sdk/react/select'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import { glassHostOf, type GlassTempo } from './engine'
@@ -219,6 +220,25 @@ export const LIST_ROW = `group/option ${ROW} data-[selected]:font-semibold`
 
 /** The check of a row that is chosen. It keeps its room, so nothing in the row moves for it. */
 export const ListCheck = () => <Glyph name="check" className="ms-auto opacity-0 transition-opacity duration-150 group-data-[checked]/option:opacity-100 group-data-[selected]/option:opacity-100" />
+
+/** The search over a list of Select's (`parts`), as GlassSelect has it: its `header`. `label` is its placeholder and its name. */
+export const GlassFieldListSearch = ({ label }: { label: string }) => (
+  <div data-glass-item="" style={placed(0)}>
+    <div className="flex h-10 items-center gap-2.5 px-3.5">
+      <Glyph name="search" className="opacity-60" />
+      <SelectInput
+        aria-label={label}
+        placeholder={label}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-[15px]"
+      />
+    </div>
+    {/* (Select's own hairline: 10%, and not LINE's 15.) */}
+    <div aria-hidden className="mx-3.5 mb-1.5 h-px bg-current/10" />
+  </div>
+)
 
 type Side = 'top' | 'bottom'
 

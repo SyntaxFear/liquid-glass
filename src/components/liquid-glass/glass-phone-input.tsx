@@ -28,13 +28,13 @@
 // frosted field and list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Field, useFieldControl } from '@ui-sdk/react/field'
-import { Select, SelectContent, SelectEmpty, SelectGroup, SelectGroupLabel, SelectInput, SelectItem, SelectList, SelectTrigger, type SelectProps } from '@ui-sdk/react/select'
+import { Select, SelectContent, SelectEmpty, SelectGroup, SelectGroupLabel, SelectItem, SelectList, SelectTrigger, type SelectProps } from '@ui-sdk/react/select'
 import { matchRanges } from '@ui-sdk/react/text-match'
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
 
 import { tellForm } from './controls/shared'
 import { usePageLocale } from './glass-dates'
-import { GlassFieldList, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
+import { GlassFieldList, GlassFieldListSearch, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
 import { Glyph, useWritten } from './glass-parts'
 import { PHONE_COUNTRIES, digitsOf, isWholePhone, phoneCountry, phoneShape, phoneValue, readPhone, tidyPhone, writePhone, type PhoneNumber } from './glass-phone-data'
@@ -280,15 +280,7 @@ export function GlassPhoneInput({
         empty={empty}
         tempo={tempo}
         surface={surface}
-        header={
-          <div data-glass-item="" style={{ '--glass-i': 0 } as CSSProperties}>
-            <div className="flex h-10 items-center gap-2.5 px-3.5">
-              <Glyph name="search" className="opacity-60" />
-              <SelectInput aria-label={searchLabel} placeholder={searchLabel} autoCorrect="off" className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-[15px]" />
-            </div>
-            <div aria-hidden className="mx-3.5 mb-1.5 h-px bg-current/10" />
-          </div>
-        }
+        header={<GlassFieldListSearch label={searchLabel} />}
       >
         <GlassInputGroup size={size} disabled={disabled} shake={shake} className={className}>
           {/* (A Field of its own: the one around it is about the number.) */}

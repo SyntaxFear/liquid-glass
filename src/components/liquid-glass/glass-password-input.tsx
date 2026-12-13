@@ -121,6 +121,7 @@ const passes = ({ test }: GlassPasswordRule, password: string) => (typeof test =
 // ── Dots into letters ───────────────────────────────────────────────────────
 
 /** How long they all take, how long one of them (ms), and past how many letters they are simply there. */
+// kit-ok: the turn of the dots is the component's own motion
 const TURN = { all: 200, one: 90, most: 64 }
 type Turn = { back: () => void; stop: () => void }
 
