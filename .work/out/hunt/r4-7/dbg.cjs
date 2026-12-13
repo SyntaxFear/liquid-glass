@@ -1,1 +1,0 @@
-module.exports = async ({ browser, url }) => { const p = await browser.newPage(); p.on('console', (m) => console.log(m.text().slice(0,400))); p.on('pageerror', (e) => console.log('E', e.stack.slice(0,400))); await p.goto(url + 'index.html?d=u-popover'); await p.waitForTimeout(2500); console.log(await p.evaluate(() => document.getElementById('root').outerHTML.slice(0, 500))) }
