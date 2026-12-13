@@ -1,5 +1,0 @@
-const fs=require('fs'),T=process.argv[2]
-const K=['',...fs.readFileSync(__dirname+'/pclasses.txt','utf8').trim().split('\n')],IDS=['Tooltip','HoverCard','Popover','DropdownMenu','Menu','Dialog','Alert','Sheet','SheetLeftC','SheetRightC']
-module.exports=async({open})=>{for(const [n,o] of [['wide',{}],['phone',{phone:true}]]){const res={},q=IDS.flatMap(i=>K.map(k=>[i,k]));const work=async()=>{const p=await open('mx',{nogl:true,reduced:true,...o});for(let j;(j=q.shift());){await p.evaluate(([i,k])=>window.show({pop:i,k,ids:[]}),j);await p.waitForTimeout(450)
-res[j.join('|')]=await p.evaluate(()=>{const e=document.querySelector('.zz');if(!e)return document.querySelector('[data-xerr]')?.textContent??null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [Math.round(r.width),Math.round(r.height),Math.round(r.x),Math.round(r.y),s.padding,s.borderTopLeftRadius]})}
-await p.context().close()};await Promise.all([work(),work()]);fs.writeFileSync(`${__dirname}/pop-${T}-${n}.json`,JSON.stringify(res))}}
