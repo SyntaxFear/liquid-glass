@@ -1,4 +1,0 @@
-module.exports = async ({ browser, url }) => { for (const id of ['cw-0', 'noauto', 'auto', 'crumbs', 'pairs', 'items', 'glass-table-of-contents-pill', 'glass-filters-basic'].filter(Boolean)) {
-  const c = await browser.newContext(); const p = await c.newPage(); await p.route(/\.(mp4|mp3|wav|webm)$/, (r) => r.abort())
-  await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a) }; window.errs = []; console.error = (...a) => window.errs.push(a.map(String).join(' ').split('\n').filter((l) => /^[+-] /.test(l)).join('\n') || String(a[0]).slice(0, 200)) })
-  await p.goto(`${url}index.html?ssr=1&d=${id}`); await p.waitForTimeout(2500); console.log('##', id, await p.evaluate(() => document.querySelectorAll('[data-stage]').length), JSON.stringify(await p.evaluate(() => [...window.errs, ...window.bad]))); await c.close() } }
