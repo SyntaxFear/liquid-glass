@@ -199,7 +199,6 @@ const MARKS: Partial<Record<GlassEditorTool | 'open', string>> = {
   indent: 'M4 6h16M11 12h9M11 18h9M4 9.5l3 2.5-3 2.5',
   outdent: 'M4 6h16M11 12h9M11 18h9M7 9.5 4 12l3 2.5',
   link: 'M10.2 13.8a3.9 3.9 0 0 0 5.5 0l3.2-3.2a3.9 3.9 0 0 0-5.5-5.5l-1.4 1.4M13.8 10.2a3.9 3.9 0 0 0-5.5 0l-3.2 3.2a3.9 3.9 0 0 0 5.5 5.5l1.4-1.4',
-  undo: 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5',
   redo: 'm15.5 5 4 4-4 4M19.5 9H10a5 5 0 0 0 0 10h3.5',
   open: 'M9 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2M13 5h6v6M19 5l-8 8',
 }
@@ -207,11 +206,12 @@ const PEN: Partial<Record<GlassEditorTool, { d: string; width: number }>> = {
   bullets: { d: 'M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01', width: 3 },
   numbers: { d: 'M4.2 5.2 5.7 4.5v4.2M4 14.9c.2-1.5 2.7-1.5 2.7 0 0 1.2-2.7 1.9-2.7 3.6h2.8', width: 1.5 },
 }
-const TURNS = /^(bullets|numbers|quote|indent|outdent|undo|redo|open)$/
+const TURNS = /^(bullets|numbers|quote|indent|outdent|redo|open)$/
 
 function Mark({ name }: { name: GlassEditorTool | 'open' }) {
   // (A heading is best said by its name.)
   if (/^h\d$/.test(name)) return <span aria-hidden className="text-[13px] font-semibold tracking-tight">{name.toUpperCase()}</span>
+  if (name === 'undo') return <Glyph name="undo" />
   const pen = PEN[name as GlassEditorTool]
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${TURNS.test(name) ? 'rtl:-scale-x-100' : ''}`}>
@@ -419,7 +419,7 @@ function Address({ onDone }: { onDone: () => void }) {
           event.preventDefault()
           apply()
         }}
-        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] outline-none placeholder:text-current/50 sm:w-60 sm:text-sm"
+        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] outline-none placeholder:text-current/60 sm:w-60 sm:text-sm"
       />
       <GlassSoftButton variant="bare" iconOnly aria-label={labels.apply} onClick={apply}>
         <Glyph name="check" />
