@@ -157,11 +157,8 @@ function Loading({ src, alt, placeholder, errorLabel = 'Not loaded', className =
           {placeholder === undefined ? (
             <GlassSkeleton shape="block" label="" className="size-full rounded-none" />
           ) : /^(data:|blob:|https?:|\.*\/)/.test(placeholder) ? (
-            // (A frost over it, not a blur of its own: that would be half clear at the edges.)
-            <>
-              <img src={placeholder} alt="" className={`size-full ${FITS}`} />
-              <span className="absolute inset-0 backdrop-blur-[20px]" />
-            </>
+            // (40 px larger all round than its frame, which cuts it: a blur is half clear at its own edges. A frost over it would leave its last px sharp.)
+            <img src={placeholder} alt="" className={`absolute -inset-10 size-[calc(100%+5rem)] max-w-none blur-[20px] ${FITS}`} />
           ) : (
             <span className="block size-full" style={{ background: placeholder }} />
           )}
