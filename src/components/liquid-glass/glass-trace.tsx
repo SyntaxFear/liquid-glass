@@ -37,7 +37,8 @@
 // things is the kit's own. Under reduced motion nothing runs or slides. Without WebGL2 the card is a plain frosted
 // panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
+import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from './glass-collapsible'
 import { usePageLocale } from './glass-dates'
@@ -47,6 +48,7 @@ import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, softButton, useValue } from './gl
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
+import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
 export type GlassSource = {
   /** What the page is called. */
@@ -383,11 +385,22 @@ export type GlassTraceSourcesProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLUListElement>, 'children' | 'className'>
 
+/** What the page of a chip is called: one tooltip for a list. Its pane is in the page once one of them was reached. */
+function Tip({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
+  const [words, setWords] = useState<unknown>()
+  return (
+    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+      {words ? <GlassTooltipContent className="wrap-anywhere">{words as string}</GlassTooltipContent> : null}
+    </GlassTooltip>
+  )
+}
+
 /** The pages behind a step or an answer, as chips: an icon and whose page it is. Each is a link. */
 export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) => `${count} more`, label = 'Sources', className = '', ...rest }: GlassTraceSourcesProps) {
   const cited = useContext(Cited)
   const sources = own ?? cited ?? []
   const [all, setAll] = useState(false)
+  const [tips] = useState(createTooltipController)
   const list = useRef<HTMLUListElement>(null)
   // (One more than there is room for is simply shown.)
   const cut = !all && sources.length > max + 1
@@ -397,11 +410,11 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
     if (all) list.current?.querySelectorAll('a')[max]?.focus()
   }, [all, max])
   if (!sources.length) return null
-  return (
+  const chips = (
     <ul ref={list} aria-label={label} className={`flex flex-wrap gap-1.5 pointer-coarse:gap-y-4 ${className}`} {...rest}>
       {(cut ? sources.slice(0, max) : sources).map((source, i) => {
         const link = (
-          <a href={source.url} target="_blank" rel="noreferrer" title={own ? source.title : undefined} data-glass-pick="" className={chip}>
+          <a href={source.url} target="_blank" rel="noreferrer" data-glass-pick="" className={chip}>
             {!own && <span className="tabular-nums opacity-70">{i + 1}</span>}
             {iconOf(source)}
             <span className="min-w-0 truncate">{siteOf(source)}</span>
@@ -411,7 +424,8 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
         return (
           <li key={`${source.url} ${i}`} className="flex max-w-full min-w-0">
             {own ? (
-              link
+              // (The title is among the link's own words: a screen reader is not told it twice.)
+              <TooltipTrigger controller={tips} payload={source.title} render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => cloneElement(link, props as object)} />
             ) : (
               <GlassHoverCardTrigger asChild payload={source}>
                 {link}
@@ -428,6 +442,14 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
         </li>
       )}
     </ul>
+  )
+  // (With numbers, the card of the GlassCitations around them says it.)
+  if (!own) return chips
+  return (
+    <>
+      {chips}
+      <Tip controller={tips} />
+    </>
   )
 }
 
