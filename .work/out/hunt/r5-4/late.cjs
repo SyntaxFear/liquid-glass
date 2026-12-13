@@ -1,2 +1,0 @@
-module.exports=async({open})=>{const p=await open('s:6:late',{nogl:true,theme:'dark',width:600,height:500});await p.locator('[data-glass-item-more]').nth(1).click();await p.waitForTimeout(500)
- const t=p.evaluate(()=>new Promise(r=>{const o=[],t=performance.now();const f=()=>{o.push(Math.round(performance.now()-t)+':'+Math.round(document.querySelector('[data-under]').getBoundingClientRect().top));performance.now()-t<1900?requestAnimationFrame(f):r(o.filter((_,i)=>i%4==0).join(' '))};f()}));await p.getByRole('menuitem',{name:'Delete'}).click();console.log(await t)}
