@@ -1,8 +1,0 @@
-module.exports=async({open})=>{const p=await open('use',{theme:'dark',width:900,height:1300,deviceScaleFactor:1});await p.waitForTimeout(3000);const T=process.env.TREE;
-const log=async n=>{await p.waitForTimeout(2500);console.log(n,await p.evaluate(()=>{const l=(window.log??[]);window.log=[];const u=[];for(const x of l)if(x!==u.at(-1))u.push(x);return (u.length>4?[u[0],'…',u.length>30?'many':'some',u.at(-1)]:u).join(' ')+' | '+document.activeElement.tagName+(document.activeElement.closest('[data-k]')?.dataset.k??'')}))}
-const drag=async(a,b,n=6)=>{await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+b[0])/2,(a[1]+b[1])/2,{steps:n});await p.waitForTimeout(300);await p.mouse.move(...b,{steps:n});await p.waitForTimeout(300);await p.mouse.up()}
-const mid=async(k,t)=>{const b=await p.locator(`[data-k=${k}]`).getByText(t,{exact:true}).first().boundingBox();return [b.x+b.width/2,b.y+b.height/2]}
-await drag(await mid('tabs','Day'),await mid('tabs','Year'));await log('tabs drag');await drag(await mid('vtabs','Day'),await mid('vtabs','Month'));await log('vtabs drag')
-for(const k of ['slider','slideru']){const b=await p.locator(`[data-k=${k}] canvas`).first().boundingBox();const x=v=>[b.x+b.width*v,b.y+b.height*.5];await drag(x(.42),x(.8));await log(k+' drag')}
-for(const k of ['switch']){const b=await p.locator(`[data-k=${k}] button`).first().boundingBox();await drag([b.x+14,b.y+14],[b.x+b.width-8,b.y+14]);await log(k+' on');await drag([b.x+b.width-14,b.y+14],[b.x+6,b.y+14]);await log(k+' off')}
-await drag(await mid('bar','Home'),await mid('bar','Me'));await log('bar drag');await p.mouse.move(5,5);await p.waitForTimeout(2500);await p.screenshot({path:`drag-${T}.png`})}
