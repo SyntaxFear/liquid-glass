@@ -1,4 +1,0 @@
-const fs=require('fs');const F=/^glass-(table|data-table|tree-view|listbox|item|sortable-list|kanban|event-calendar|calendar|date-reel|timeline|description-list|chart|stat|filters|chip|avatar-group|pagination)-/
-module.exports=async({open,ok})=>{const ids=fs.readdirSync('/home/user/liquid-glass/src/docs/demos').map(f=>f.slice(0,-4)).filter(f=>F.test(f)&&!/table-of/.test(f));console.log(ids.length)
- for(const id of ids){const p=await open(id,{nogl:true,theme:'dark'});p.setDefaultTimeout(1500);const n=Math.min(6,await p.locator('[data-stage] button:visible').count());for(let i=0;i<n;i++){try{await p.locator('[data-stage] button:visible').nth(i).click({timeout:700});await p.waitForTimeout(120);await p.keyboard.press('Escape');await p.waitForTimeout(80)}catch{}}
-  const w=await p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,window.bad?.length]);if(w[0]>0||w[1])console.log(id,w);await p.context().close()}}
