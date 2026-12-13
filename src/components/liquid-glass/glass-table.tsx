@@ -83,23 +83,24 @@ const LAST = '[:last-child>:last-child>&]:border-b-0 [:last-child>:last-child>&]
 const FADE = 32
 
 /**
- * The ground of what stays while something goes by under it: GlassPanel's own frost, light or dark as the
- * glass around it is. Where there is no glass yet, the panel's CSS frost hides from it what lies behind, and
+ * The ground of what stays while something goes by under it: GlassPanel's own frost in the colour the panel has
+ * on a quiet page, light or dark as the glass around it is, so that no second box shows on it. (Blur alone: the pane has given its
+ * colours their strength already, and a frost is not cut by the round corners of what is around it.) Where there is no glass yet, the panel's CSS frost hides from it what lies behind, and
  * it covers more. `--glass-table-ground` is a colour of yours for a `bare` table.
  */
 const FROST =
-  '[--ground:#fff] dark:[--ground:#000] [[data-glass-tone=light]_&]:[--ground:#fff] [[data-glass-tone=dark]_&]:[--ground:#000] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px] backdrop-saturate-150'
+  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px]'
 
 /**
  * The first cell of a row while it stays. Its frost lies under its words and is there only once others are
- * under it, with a hairline at its edge. (One for each cell and not one for the column: a row that slides or
+ * under it, with a hairline at its edge, drawn in it too (a border would break the rows' lines at rest). (One for each cell and not one for the column: a row that slides or
  * folds takes its own along.) It covers the row's hairline (`--glass-table-line`, 0 in the last row) and all
  * but 40% of its wash, so both lie on it again: gradient-ok, flat colours. It reaches 16 px past the cell and
  * is cut back to it, because a frost is thin at its own edges and what is under it shows there; not down from the last
  * row (`--glass-table-past`), which would make the box scroll.
  */
 const PINNED =
-  'first:sticky first:start-0 first:z-2 first:border-e first:border-e-transparent first:in-data-[glass-table-side]:border-e-current/15 first:after:pointer-events-none first:after:absolute first:after:-inset-4 first:after:bottom-[calc(-1*var(--glass-table-past,16px)-var(--glass-table-line,1px))] first:after:[clip-path:inset(16px_16px_var(--glass-table-past,16px))] first:after:-z-1 first:after:invisible first:in-data-[glass-table-side]:after:visible first:after:opacity-0 first:in-data-[glass-table-side]:after:opacity-100 first:after:transition-[opacity,visibility] first:after:duration-150 first:after:[background-image:linear-gradient(0deg,color-mix(in_srgb,currentColor_var(--glass-table-edge,15%),transparent)_0_100%),linear-gradient(0deg,color-mix(in_srgb,var(--glass-table-wash)_60%,transparent)_0_100%)] first:after:[background-size:100%_var(--glass-table-line,1px),auto] first:after:[background-position:0_calc(100%-var(--glass-table-past,16px)),0_0] first:after:bg-no-repeat first:after:[--ground:#fff] dark:first:after:[--ground:#000] [[data-glass-tone=light]_&]:first:after:[--ground:#fff] [[data-glass-tone=dark]_&]:first:after:[--ground:#000] first:after:[--cover:90%] first:in-data-[glass-ready]:after:[--cover:60%] first:after:bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] first:after:backdrop-blur-[10.25px] first:after:backdrop-saturate-150'
+  'first:sticky first:start-0 first:z-2 first:after:pointer-events-none first:after:absolute first:after:-inset-4 first:after:bottom-[calc(-1*var(--glass-table-past,16px)-var(--glass-table-line,1px))] first:after:[clip-path:inset(16px_16px_var(--glass-table-past,16px))] first:after:-z-1 first:after:invisible first:in-data-[glass-table-side]:after:visible first:after:opacity-0 first:in-data-[glass-table-side]:after:opacity-100 first:after:transition-[opacity,visibility] first:after:duration-150 first:after:[background-image:linear-gradient(0deg,color-mix(in_srgb,currentColor_var(--glass-table-edge,15%),transparent)_0_100%),linear-gradient(0deg,color-mix(in_srgb,currentColor_var(--glass-table-edge,15%),transparent)_0_100%),linear-gradient(0deg,color-mix(in_srgb,var(--glass-table-wash)_60%,transparent)_0_100%)] first:after:[background-size:1px_100%,100%_var(--glass-table-line,1px),auto] first:after:[background-position:calc(100%-16px)_0,0_calc(100%-var(--glass-table-past,16px)),0_0] rtl:first:after:[background-position:16px_0,0_calc(100%-var(--glass-table-past,16px)),0_0] first:after:bg-no-repeat first:after:[--ground:#f7f7f9] dark:first:after:[--ground:#08090a] [[data-glass-tone=light]_&]:first:after:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:first:after:[--ground:#08090a] first:after:[--cover:90%] first:in-data-[glass-ready]:after:[--cover:60%] first:after:bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] first:after:backdrop-blur-[10.25px]'
 
 /** (Glass near the table does not picture that cell: its picture would show it past the table's edge too, once it has scrolled out there.) */
 const unseen = (cell: HTMLTableCellElement | null) => {
@@ -114,7 +115,7 @@ const STACK = {
   room: '@max-[520px]/table:w-full @max-[520px]/table:grid-cols-[minmax(0,1fr)] @max-[520px]/table:p-2',
   block: '@max-[520px]/table:block',
   header: '@max-[520px]/table:sr-only',
-  section: '@max-[520px]/table:flex @max-[520px]/table:flex-col @max-[520px]/table:gap-2 @max-[520px]/table:not-first:mt-2',
+  section: '@max-[520px]/table:flex @max-[520px]/table:flex-col @max-[520px]/table:gap-2 @max-[520px]/table:[:is(tbody,tfoot)+&]:mt-2',
   row: '@max-[520px]/table:block @max-[520px]/table:rounded-[12px] @max-[520px]/table:px-3 @max-[520px]/table:py-1.5 @max-[520px]/table:not-data-selected:[--glass-table-wash:color-mix(in_srgb,currentColor_5%,transparent)]',
   cell: '@max-[520px]/table:after:hidden! @max-[520px]/table:static! @max-[520px]/table:flex @max-[520px]/table:h-auto @max-[520px]/table:min-h-9 @max-[520px]/table:items-center @max-[520px]/table:gap-4 @max-[520px]/table:px-0! @max-[520px]/table:py-1.5! @max-[520px]/table:whitespace-normal @max-[520px]/table:wrap-anywhere @max-[520px]/table:first:font-semibold @max-[520px]/table:last:border-b-0 @max-[520px]/table:not-last:border-b!',
   // (The label is drawn by CSS: beside the value for the eye, and before it for a screen reader.)
@@ -198,8 +199,9 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const name = rest['aria-labelledby'] ?? (named || undefined)
   const region = scrolls ? { tabIndex: 0, ...(name || rest['aria-label'] ? { role: 'region', 'aria-label': rest['aria-label'], 'aria-labelledby': name } : {}) } : {}
+  // (A px of room on the pane, or what stays and what is chosen would cover its rim.)
   const inside = (
-    <div ref={fade} className="relative flex min-h-0 flex-col overflow-clip rounded-[inherit]">
+    <div ref={fade} className={`relative flex min-h-0 flex-col overflow-clip rounded-[inherit] ${variant === 'panel' ? 'border border-transparent' : ''}`}>
       <div ref={box} {...region} className="relative isolate min-h-0 overflow-auto overscroll-x-contain outline-none">
         {/* (As wide as the table when that is wider than its place, so what stays has the whole of it to stay in.) */}
         <div className={`grid w-fit min-w-full ${stack ? STACK.room : ''}`}>
