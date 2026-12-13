@@ -98,6 +98,7 @@ const GroupContext = createContext<Group>({ size: 'md', disabled: false })
 // What lies in the glass at each size: a button 8 px less tall than the field (GlassSoftButton's of 32 and 40 px,
 // and in the smallest field its 28 px one, 4 px lower), and a hairline half as tall as that.
 const buttons: Record<GlassInputSize, string> = {
+  // kit-ok: 24 px, which the kit's own four sizes do not have: 4 px in on every side, its round end runs along the field's of 32
   sm: `${softButton('sm')} h-6! min-w-6`,
   md: `${softButton('md')} min-w-8`,
   lg: `${softButton('lg')} min-w-10`,
@@ -167,7 +168,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
 /** The input: UI SDK's, with every native prop. It takes the room that is left. */
 export function GlassInputGroupInput({ disabled, className = '', ...rest }: GlassInputGroupInputProps) {
   const group = useContext(GroupContext)
-  return <Input disabled={disabled || group.disabled} className={`h-full flex-1 ${INPUT_TEXT} ${className}`} {...rest} />
+  return <Input disabled={disabled || group.disabled} className={`h-full flex-1 text-ellipsis ${INPUT_TEXT} ${className}`} {...rest} />
 }
 
 /** A text of more than one line, as GlassTextarea's. The controls after it stand in a bar under it. */

@@ -27,7 +27,8 @@ import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useS
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, lightGlass } from './glass-layer'
-import { EASE, INK, SPRING } from './glass-parts'
+import { PAST, PEAK, STEPS } from './glass-listbox'
+import { INK, SPRING } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createOTPInputController } from '@ui-sdk/react/otp-input'
@@ -77,32 +78,42 @@ const CARET = '@keyframes glass-otp-caret{50%{opacity:0}}'
 /** The cells the caret is at: one, or all that are selected. */
 const activeOf = (state: OTPInputState) => state.slots.filter((slot) => slot.active).length
 
-/** The lit rim: a ring round the cell that is next, which travels from cell to cell. (Where several are selected each lights its own.) */
-function Rim({ root, state }: { root: RefObject<HTMLElement | null>; state: OTPInputState }) {
+/** The lit rim: a ring round the cell that is next, which travels from cell to cell as Listbox's highlight does. (Where several are selected each lights its own; once the code is right, `done`, none is next.) */
+function Rim({ root, state, done }: { root: RefObject<HTMLElement | null>; state: OTPInputState; done: boolean }) {
   const ring = useRef<HTMLSpanElement>(null)
   const at = state.slots.findIndex((slot) => slot.active)
-  const on = state.focused && activeOf(state) === 1 && !state.disabled
-  const was = useRef(false)
+  const on = !done && state.focused && activeOf(state) === 1 && !state.disabled
+  /** Where it was last lit; null while it is out. */
+  const was = useRef<{ x: number; y: number } | null>(null)
   useLayoutEffect(() => {
     const el = ring.current
     const cell = root.current?.querySelectorAll<HTMLElement>('[data-glass-host]')[at]
-    if (!on || !el || !cell) return void (was.current = false)
+    if (!on || !el || !cell) return void (was.current = null)
     // (Its place is within the row: the groups are not positioned.)
     const place = () => void Object.assign(el.style, { translate: `${cell.offsetLeft}px ${cell.offsetTop}px`, width: `${cell.offsetWidth}px`, height: `${cell.offsetHeight}px`, borderRadius: getComputedStyle(cell).borderRadius })
     // It lights where it is, and travels from there on.
-    if (!was.current) el.style.transition = 'none'
-    place()
-    if (!was.current) el.getBoundingClientRect()
-    el.style.transition = ''
-    was.current = true
+    const next = { x: cell.offsetLeft, y: cell.offsetTop }
+    if (was.current) {
+      // (Sent on while it is on its way, as somebody types, it hurries after the caret. Over a long way the spring goes past its place by px, not by a share of it.)
+      const late = el.getAnimations().some((move) => (move as CSSTransition).transitionProperty === 'translate')
+      const most = Math.min(1, PAST / Math.max(Math.hypot(next.x - was.current.x, next.y - was.current.y) * PEAK, 1e-3))
+      el.style.transition = `translate ${late ? '.15s cubic-bezier(0.23,1,0.32,1)' : `.6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`}, opacity .15s ease-out`
+      place()
+    } else {
+      el.style.transition = 'none'
+      place()
+      el.getBoundingClientRect()
+      el.style.transition = 'opacity .15s ease-out'
+    }
+    was.current = next
     const size = new ResizeObserver(place)
     size.observe(cell)
     return () => size.disconnect()
   }, [root, on, at])
   return (
     // (The glass pictures the page without it.)
-    <span aria-hidden data-glass-skip="" ref={ring} className={`pointer-events-none absolute top-0 left-0 transition-[translate,opacity] ${EASE} ${on ? '' : 'opacity-0'}`}>
-      <span className={`absolute -inset-px rounded-[inherit] border-2 border-[#3291FF] transition-colors ${EASE} ${TONES}`} />
+    <span aria-hidden data-glass-skip="" ref={ring} className={`pointer-events-none absolute top-0 left-0 motion-reduce:[transition:opacity_.15s_ease-out]! ${on ? '' : 'opacity-0'}`}>
+      <span className={`absolute -inset-px rounded-[inherit] border-2 border-[#3291FF] transition-colors duration-150 ${TONES}`} />
     </span>
   )
 }
@@ -214,13 +225,13 @@ export function GlassOtpInput({
                         <span
                           data-glass-skip=""
                           style={{ transitionDelay: success ? `${i * WAVE}ms` : undefined }}
-                          className={`pointer-events-none absolute -inset-px rounded-[inherit] border-[1.5px] transition-colors ${EASE} ${active && activeOf(state) > 1 ? 'border-[#3291FF]' : 'border-transparent'} ${TONES}`}
+                          className={`pointer-events-none absolute -inset-px rounded-[inherit] border-[1.5px] transition-colors duration-150 ${active && activeOf(state) > 1 ? 'border-[#3291FF]' : 'border-transparent'} ${TONES}`}
                         />
                         {char !== null && (
                           <span
                             data-otp-char=""
                             style={{ transitionDelay: success ? `${i * WAVE}ms` : undefined }}
-                            className={`relative grid place-items-center transition-colors ${EASE} ${INKS}`}
+                            className={`relative grid place-items-center transition-colors duration-150 ${INKS}`}
                           >
                             {mask ? <span className={`rounded-full bg-current ${s.dot}`} /> : char}
                           </span>
@@ -233,7 +244,7 @@ export function GlassOtpInput({
               </OTPInputGroup>
             </Fragment>
           ))}
-          <Rim root={root} state={state} />
+          <Rim root={root} state={state} done={success} />
         </>
       )}
     </OTPInput>
