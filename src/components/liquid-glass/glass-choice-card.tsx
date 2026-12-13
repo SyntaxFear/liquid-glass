@@ -31,7 +31,7 @@ import { createContext, useContext, useId, useImperativeHandle, useLayoutEffect,
 import { useCheckCap } from './controls/Checkbox'
 import { useRadioCap } from './controls/RadioGroup'
 import { GlassCard } from './glass-card'
-import { PAST, PEAK, STEPS } from './glass-listbox'
+import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
@@ -125,8 +125,7 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
         if (moves || on !== card || !same(next, at)) {
           // (Chosen again while it is on its way, as by a held arrow key, it hurries after the choice. Over a long way the spring goes past its place by px, not by a share of it.)
           const late = moves && mark.getAnimations().length > 0
-          const most = Math.min(1, PAST / Math.max(far * PEAK, 1e-3))
-          const timing = late ? '.15s cubic-bezier(0.23,1,0.32,1)' : `.6s linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})`
+          const timing = late ? '.15s cubic-bezier(0.23,1,0.32,1)' : `.6s ${glide(far)}`
           mark.style.transition = moves ? ['translate', 'width', 'height'].map((what) => `${what} ${timing}`).join() : 'opacity .15s ease-out'
         }
         at = next

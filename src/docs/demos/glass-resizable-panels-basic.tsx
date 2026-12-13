@@ -13,6 +13,7 @@ const mail = [
   { from: 'Nino Beridze', about: 'The key', at: 'Monday', text: ['I found the key of room 1 in my coat. It is in the post.', 'Sorry, Nino'] },
 ]
 
+// (On a phone the list has no room for the time beside the name.)
 // Drag the line, or press Tab until it has the focus and use the arrow keys. The list stops at 160 px;
 // go on past half of that and it snaps shut, and opens again on the way back. A double press puts the
 // line back where it began. The whole lies on one GlassPanel; the list in it is a quiet fill on that.
@@ -25,7 +26,7 @@ export default function Demo() {
         <GlassResizablePanel defaultSize={40} minSize="160px" maxSize={60} collapsible>
           <GlassListbox
             aria-label="Mail"
-            options={mail.map(({ from, about, at }) => ({ value: about, label: from, description: about, trailing: at }))}
+            options={mail.map(({ from, about, at }) => ({ value: about, label: from, description: about, trailing: <span className="max-sm:hidden">{at}</span> }))}
             value={about}
             onValueChange={setAbout}
             className="h-full rounded-s-[20px]"
