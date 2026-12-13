@@ -134,8 +134,8 @@ function Face() {
           <GlassSwap>{labels[said]}</GlassSwap>
         </span>
       </span>
-      {/* (Unseen: the width of whatever it may say.) */}
-      {[labels.idle, labels.copied, labels.failed].map((words, i) => (
+      {/* (Unseen: the width of what it says before and after. When a copy fails, which is rare, it may grow: room for that at all times would leave `Copy` lost in its button.) */}
+      {[labels.idle, labels.copied].map((words, i) => (
         <span key={i} aria-hidden className="invisible flex h-0 items-center gap-[inherit]">
           <Glyph name="copy" />
           {words}
