@@ -1,1 +1,0 @@
-module.exports = async ({ open, rest }) => { for (const d of process.env.D.split(',')) { const p = await open(d); for (const w of [4000, 6000, 8000]) { await p.waitForTimeout(w); console.log(d, w, JSON.stringify(await rest(p, 2000))) } await p.context().close() } }
