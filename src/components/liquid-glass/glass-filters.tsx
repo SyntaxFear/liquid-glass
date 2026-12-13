@@ -48,7 +48,7 @@ import { GlassContextMenuContent } from './glass-context-menu'
 import { usePageLocale } from './glass-dates'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { Glyph, INK, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, Glyph, INK, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -292,15 +292,15 @@ function wordsOf(field: GlassFilterField, value: GlassFilterValue, locale: strin
 
 // ── The pane ────────────────────────────────────────────────────────────────
 
-/** A field in the pane: a soft capsule, since the pane is the glass. */
-const FIELD = 'h-10 w-full min-w-0 rounded-full bg-current/5 px-4 text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
+/** A field in the pane. (Its element is a `label`: a press beside the input, on the icon too, leads into it.) */
+const FIELD = `${FIELD_BOX} cursor-text`
 /** Past this many options there is a search field over them. */
 const MANY = 8
 
 type EditorProps = { value: GlassFilterValue; onValue: (value: GlassFilterValue) => void; onDone: () => void; labels: GlassFiltersLabels }
 
 /** GlassListbox without its panel: the pane is its ground, 12 px round the rows. */
-const LIST = '-mx-1.5 -mb-1.5 w-auto max-h-66 rounded-none border-0! bg-transparent! text-current! before:hidden'
+const LIST = '-m-1.5 w-auto max-h-66 rounded-none border-0! bg-transparent! text-current! before:hidden'
 
 function Options({ field, value, onValue, labels }: EditorProps & { field: GlassFilterField & { type: 'options' } }) {
   const [query, setQuery] = useState('')
@@ -316,12 +316,12 @@ function Options({ field, value, onValue, labels }: EditorProps & { field: Glass
     if (first) onValue(chosen.includes(first) ? chosen.filter((one) => one !== first) : [...chosen, first])
   }
   return (
-    <div ref={pane} className="flex flex-col gap-0.5">
+    <div ref={pane} className="flex flex-col gap-2">
       {field.options.length > MANY && (
-        <div className="relative">
-          <Glyph name="search" className="pointer-events-none absolute inset-y-0 start-3.5 my-auto opacity-60" />
-          <input type="text" aria-label={labels.search} placeholder={labels.search} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={keys} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" className={`${FIELD} ps-10!`} />
-        </div>
+        <label className={`${FIELD} ps-3.5`}>
+          <Glyph name="search" className="size-3.5 opacity-60" />
+          <input type="text" aria-label={labels.search} placeholder={labels.search} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={keys} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" className={FIELD_TEXT} />
+        </label>
       )}
       <GlassListbox multiple activation="manual" aria-label={field.label} options={found} value={chosen} onValueChange={onValue} empty={labels.none} className={LIST} />
     </div>
@@ -375,12 +375,18 @@ function Editor({ field, operator, locale, ...props }: EditorProps & { field: Gl
         locale={locale}
         className="min-w-0 flex-1"
       >
-        <NumberInputControl aria-label={`${field.label}, ${label}`} placeholder={label} onFocus={(event) => event.currentTarget.select()} enterKeyHint="done" autoComplete="off" className={`${FIELD} tabular-nums`} />
+        <label className={FIELD}>
+          <NumberInputControl aria-label={`${field.label}, ${label}`} placeholder={label} onFocus={(event) => event.currentTarget.select()} enterKeyHint="done" autoComplete="off" className={`${FIELD_TEXT} tabular-nums`} />
+        </label>
       </NumberInput>
     )
     return <div className="flex gap-2">{between ? [input(0, labels.from), input(1, labels.to)] : input(0, labels.value)}</div>
   }
-  return <input type="text" aria-label={`${field.label}, ${labels.value}`} placeholder={labels.value} value={typeof value === 'string' ? value : ''} onChange={(event) => onValue(event.target.value)} onFocus={(event) => event.target.select()} enterKeyHint="done" autoComplete="off" className={FIELD} />
+  return (
+    <label className={FIELD}>
+      <input type="text" aria-label={`${field.label}, ${labels.value}`} placeholder={labels.value} value={typeof value === 'string' ? value : ''} onChange={(event) => onValue(event.target.value)} onFocus={(event) => event.target.select()} enterKeyHint="done" autoComplete="off" className={FIELD_TEXT} />
+    </label>
+  )
 }
 
 /** The ways to compare, in a menu that grows out of the word that names the one there is. */
@@ -639,7 +645,8 @@ export function GlassFilters<Row>({
   const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
   return (
     <div className={`flex items-start gap-3 ${width} ${className}`} {...rest}>
-      <div ref={row} role="toolbar" aria-label={labels.filters} className="relative flex min-w-0 flex-1 flex-wrap gap-2">
+      {/* (Under a finger its rows stand further apart, or a button would take the presses of the one above it.) */}
+      <div ref={row} role="toolbar" aria-label={labels.filters} className={`relative flex min-w-0 flex-1 flex-wrap gap-2 ${size === 'sm' ? 'pointer-coarse:gap-y-4' : 'pointer-coarse:gap-y-3'}`}>
         <span className="inline-flex">
           <GlassMenu>
             <GlassMenuTrigger ref={add} data-glass-filter="" disabled={disabled} className={`${s.add} pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5`}>

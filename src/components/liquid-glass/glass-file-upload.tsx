@@ -39,7 +39,7 @@ import { GlassFileName, GlassFileThumb, cutFileName, formatFileSize, useFileUrl 
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake } from './glass-input'
 import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
+import { CORNER_DISC, EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -633,10 +633,6 @@ type AvatarProps = Pick<InsideProps<unknown>, 'size' | 'src' | 'words' | 'childr
   describedBy?: string
 }
 
-/** What lies on the picture's edge: the disc of a toast's cross, in the page's tone. */
-const DISC =
-  'absolute grid size-5.5 place-items-center rounded-full bg-white text-neutral-600 shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [&_svg]:size-3!'
-
 /** The round well for one picture, which stands in a rim of its glass. */
 function Avatar({ size, file, src, job, words, children, mark, plain, look, corners, glass, line, moved, describedBy }: AvatarProps) {
   const { avatar: px, camera, badge } = SIZE[size]
@@ -645,7 +641,7 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
   const picture = own ?? src
   const state = useShown(job)
   const busy = state === 'sending' || state === 'waiting'
-  const edge = `${DISC} ${badge}`
+  const edge = `${CORNER_DISC} ${badge}`
   return (
     <div ref={moved} className="relative">
       <FileInputTrigger ref={well} data-glass-host="" aria-describedby={describedBy} className={`${look} ${corners}`} style={{ width: px, height: px }}>
