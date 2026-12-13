@@ -1,2 +1,0 @@
-module.exports = async ({ open }) => { const q = await open('shop', { nogl: true, width: 1280, height: 900, at: 'coupons', lang: 'tr' }); q.setDefaultTimeout(4000)
-  const b = q.getByRole('button', { name: /YAZ20/ }).first(); await b.click().catch((e) => console.log(e.message.slice(700, 2600))); const r = await b.boundingBox(); await q.mouse.click(r.x + 20, r.y + 10); await q.waitForTimeout(500); console.log(await b.getAttribute('data-state')); await q.screenshot({ path: __dirname + '/u2-copy.png' }) }
