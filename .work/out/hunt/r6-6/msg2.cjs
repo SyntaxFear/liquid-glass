@@ -1,1 +1,0 @@
-module.exports=async(x)=>{const M=()=>[...document.querySelectorAll('[data-glass-message]')].map(e=>Math.round(e.getBoundingClientRect().height));for(const d of ['glass-message-basic','glass-marker-basic','glass-message-scroller-basic']){const p=await x.page(d,{theme:'dark',height:1000});console.log(d,JSON.stringify(await p.evaluate(M)));await p.context().close()}}
