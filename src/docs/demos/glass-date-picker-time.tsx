@@ -28,7 +28,7 @@ export default function Demo() {
         <GlassFieldError match="customError">We are shut on Sundays.</GlassFieldError>
       </GlassField>
       <div className="flex justify-end">
-        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton type="submit" material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           {booked ? 'Booked' : 'Book'}
         </GlassButton>
       </div>
