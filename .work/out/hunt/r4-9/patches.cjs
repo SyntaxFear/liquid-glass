@@ -1,2 +1,0 @@
-module.exports=[['glass-chip.tsx','const out = () => parseFloat(getComputedStyle(el).marginLeft) || 0','const out = () => Math.min(0, parseFloat(getComputedStyle(el).marginLeft)) || 0']]
-module.exports.push(['glass-chip.tsx','const from = { x: was.x + moved + x - chip.offsetLeft,',"const from = { x: was.x + moved + x - chip.offsetLeft + (getComputedStyle(el).direction === 'rtl' ? was.w - chip.offsetWidth : 0),"])
