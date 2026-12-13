@@ -253,7 +253,8 @@ function createStage({ stage, around, inside, frame, canvas, tools }: Parts, rul
     drawn: () => void (frame.dataset.glassReady = ''),
     lost: () => void delete frame.dataset.glassReady,
   }
-  const inSight = new IntersectionObserver(([entry]) => {
+  const inSight = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1]
     if (!view) return
     view.visible = entry.isIntersecting
     engine?.wake()
