@@ -429,7 +429,7 @@ One control is the easy case. For an editor, a dashboard or a settings page the 
 
 General layout craft (hierarchy, responsive structure, right-to-left) is not this skill's: follow the project's conventions.
 
-### Glass on the controls, plain panels
+### Glass on the controls, one quiet panel under the content
 
 What is touched is glass, and what opens over the page: buttons, fields, a toolbar, tabs, a slider, a menu. What is read is plain: an inspector is a plain element with its own background and border, and `GlassSidebar`, `GlassTable`, `GlassItemGroup`, `GlassTimeline`, `GlassDescriptionList` and the charts are plain as they come. Where one has a `variant="glass"` (`GlassSidebar`, `GlassListbox`, `GlassTreeView`, `GlassStat`, `GlassAlert`), it is for lying over a picture. Inside a surface that is glass, controls are soft fills: `GlassCopyButton variant="soft"`, `GlassNativeSelect variant="soft"`. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
 
@@ -500,7 +500,7 @@ Look for each of these in what you wrote.
 | `gap-1` between `GlassButton`s | `gap-2`, or one `GlassButtonGroup` | Under `6px` the buttons melt into one body |
 | `<GlassBadge>draft · saved</GlassBadge>` | `<GlassStatusDot tone="green" label="Saved" />`, or a `GlassChip` | The badge holds one word that fits its `64px` |
 | `className="opacity-40"` on a button that cannot be used | `disabled` | A faded button that still answers a press reads as broken |
-| `<GlassCard>` around a sidebar, an inspector or the page | A plain panel | Glass is for the controls |
+| `<GlassCard>` around a sidebar, an inspector or the page | One `GlassPanel`, or a plain panel of your own | A card floats; content that is read rests on something quiet |
 | Clear glass over one flat colour | `material="tinted"` and a `bg-*` class | Clear glass needs something to bend |
 | A panel shorter than its column; `1fr` beside a long list | `min-h-0` on the panel, `minmax(0, 1fr)` on the track | A panel that ends with its content leaves a hole under it |
 | An empty `flex-1` spacer across the top bar | The screen's main control, or close the bar up | No empty strip |

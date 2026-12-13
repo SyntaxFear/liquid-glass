@@ -15,6 +15,9 @@ export { GlassTabs, type GlassTabsProps, type GlassTabOption } from './glass-tab
 export { GlassBadge, type GlassBadgeProps } from './glass-badge'
 export { GlassSlideToConfirm, type GlassSlideToConfirmProps, type GlassSlideState, type GlassSlideSize } from './glass-slide-to-confirm'
 export { GlassCard, type GlassCardProps } from './glass-card'
+// GlassPanel is the quiet glass content of the page rests on (a table, a list), GlassSoftButton the button that lies on glass.
+export { GlassPanel, type GlassPanelProps } from './glass-panel'
+export { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 export {
   GlassButtonGroup,
   GlassButtonGroupItem,
