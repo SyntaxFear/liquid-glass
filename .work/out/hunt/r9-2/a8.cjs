@@ -1,4 +1,0 @@
-module.exports = async ({ open }) => { 
- const see = async (p, n) => { await p.waitForTimeout(1300); const l = await p.evaluate(() => window.log); const a = l.find((x) => x[1]), b = a && l.slice(l.indexOf(a)).find((x) => !x[1]); console.log(n, 'pending', a && b ? b[2] - a[2] : '-', 'ms of 900') }
- let p = await open('Kept', { nogl: true, wait: 900 }); await p.evaluate(() => { window.log = [] }); await p.getByRole('button', { name: 'Save' }).click(); await see(p, 'Kept'); await p.context().close()
- for (const at of ['none', 'input', 'inputc', 'select', 'switch', 'num', 'date', 'combo', 'multi', 'radio', 'tags', 'rate', 'color', 'field', 'area', 'otp', 'pass', 'phone', 'time', 'list', 'gf']) { p = await open('One', { nogl: true, wait: 500, at }); await p.evaluate(() => { window.log = [] }); await p.locator('form > button').first().click(); await see(p, at); await p.context().close() } }
