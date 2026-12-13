@@ -1,9 +1,0 @@
-const screens = [['shop','orders'],['shop','product'],['shop','stock'],['shop','coupons'],['shop','settings'],['learn',''],['learn','today'],['learn','plan'],['learn','learn'],['learn','me'],['assist','ferry'],['assist','new'],['assist','compare']]
-module.exports = async ({ open }) => { const S = __dirname + '/b-', only = process.env.ONLY?.split(',')
-  for (const w of (process.env.W ?? '360').split(',').map(Number)) for (const [app, at] of screens) { if (only && !only.includes(app)) continue
-    const p = await open(app, { at: at || undefined, nogl: !process.env.GL, lang: process.env.L ?? 'tr', theme: process.env.T ?? 'dark', touch: w < 700, width: w, height: w < 700 ? 780 : 900, wait: 2200 })
-    const r = await p.evaluate(() => { const vw = innerWidth, out = []; const clip = (e) => { for (let x = e.parentElement; x; x = x.parentElement) { const c = getComputedStyle(x); if (/hidden|clip|auto|scroll/.test(c.overflowX)) return true } return false }
-      for (const e of document.querySelectorAll('#root *')) { const b = e.getBoundingClientRect(); if (b.width && (b.right > vw + 1 || b.left < -1) && !clip(e) && !e.closest('[aria-hidden=true],canvas') && getComputedStyle(e).position !== 'fixed') out.push(`${e.tagName}.${String(e.className).slice(0, 50)} ${Math.round(b.left)}..${Math.round(b.right)} ${e.textContent.slice(0, 20)}`) }
-      const cut = [...document.querySelectorAll('button,h1,h2,p,span,label,td,th,a')].filter((e) => e.scrollWidth > e.clientWidth + 2 && e.clientWidth && /hidden|clip/.test(getComputedStyle(e).overflowX) && e.innerText?.trim()).slice(0, 8).map((e) => e.innerText.slice(0, 30))
-      return { sw: document.documentElement.scrollWidth, vw: innerWidth, out: out.slice(0, 5), cut } })
-    if (r.sw > w || r.out.length || r.cut.length) console.log(w, app, at, JSON.stringify(r)); if (process.env.SHOT !== '0') await p.screenshot({ path: `${S}${w}-${app}-${at}.png`, fullPage: true }); await p.context().close() } }
