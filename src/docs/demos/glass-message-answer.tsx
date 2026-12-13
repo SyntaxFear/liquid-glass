@@ -20,11 +20,12 @@ function Markdown({ children }: { children: string }) {
   return children.split('\n\n').map((block, i) =>
     block.startsWith('## ') ? (
       <h2 key={i}>{block.slice(3)}</h2>
-    ) : block.startsWith('- ') ? (
+    ) : block.startsWith('-') ? (
       <ul key={i}>
-        {block.split('\n').map((line, n) => (
-          <li key={n}>{line.replace(/^- ?/, '')}</li>
-        ))}
+        {block
+          .split('\n')
+          .map((line) => line.replace(/^- ?/, ''))
+          .map((line, n) => line && <li key={n}>{line}</li>)}
       </ul>
     ) : (
       block && <p key={i}>{block}</p>
