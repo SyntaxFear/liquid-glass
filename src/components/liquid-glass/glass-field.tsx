@@ -107,7 +107,7 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
         if (told && name !== undefined) form?.clear(name)
       }}
       // (A GlassSelect's own label is for screen readers here: the field's stands in its place.)
-      className={`group/field grid ${fieldWidth(className)} transition-opacity inert:opacity-60 [&_[data-slot=select-label]]:sr-only ${EASE} ${LAYOUT[orientation]} ${className}`}
+      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 inert:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
       {...rest}
     >
       <Horizontal.Provider value={orientation === 'horizontal'}>
