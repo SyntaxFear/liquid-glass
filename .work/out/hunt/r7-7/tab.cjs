@@ -1,3 +1,0 @@
-const S=require('./site.cjs')
-S.run(async({ctx,url})=>{for(const [a,b] of [['data-table','toast'],['kanban','chart'],['color-picker','select'],['color-picker','rating'],['button','action-button']]){const c=await ctx({theme:'dark',nogl:true}),p=await c.newPage();await p.goto(url+'/docs/'+a);await p.waitForTimeout(1200);await p.locator('main').getByRole('tab',{name:'Code'}).first().click();await p.waitForTimeout(300)
- await p.evaluate(b=>document.querySelector(`aside a[href$="/docs/${b}"]`).click(),b);await p.waitForURL(new RegExp(b+'$'));await p.waitForTimeout(900);console.log(a,'->',b,await p.evaluate(()=>[...document.querySelectorAll('main [role=tab][aria-selected=true]')].map(e=>e.textContent).slice(0,1).join()));await c.close()}})
