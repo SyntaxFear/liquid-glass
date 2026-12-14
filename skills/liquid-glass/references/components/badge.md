@@ -13,10 +13,10 @@ import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 // A plain card with one orange badge on its corner. Hover the card: the text flows faster.
 export default function Demo() {
-  // The month we are in, in Turkish. Set after mount: a prerendered page may be months old.
-  const [month, setMonth] = useState('Kasım')
+  // The month we are in. Set after mount: a prerendered page may be months old.
+  const [month, setMonth] = useState('November')
   useEffect(() => {
-    setMonth(new Intl.DateTimeFormat('tr-TR', { month: 'long' }).format(new Date()))
+    setMonth(new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date()))
   }, [])
 
   return (

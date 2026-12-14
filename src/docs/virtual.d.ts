@@ -7,10 +7,10 @@ declare module 'virtual:docs/nav' {
 
 declare module 'virtual:docs/entries' {
   type Module = import('../site/pages').PageModule | import('../site/pages').ReleasesModule
-  /** Where the pages of a language are, by slug, and `changelog`: lazy imports in the browser, the modules themselves on the server. */
+  /** Where the pages are, by slug, and `changelog`: lazy imports in the browser, the modules themselves on the server. */
   type Table = { entries: Record<string, Module | (() => Promise<Module>)> }
-  export const table: Record<import('../site/i18n').Locale, Table | (() => Promise<Table>)>
-  /** On the server: the files each of them is in the browser, by `<locale>/<slug>`, and those of a route's component, by `route/<its file>`. */
+  export const table: Table | (() => Promise<Table>)
+  /** On the server: the files each of them is in the browser, by slug, and those of a route's component, by `route/<its file>`. */
   export const files: Record<string, string[]>
 }
 

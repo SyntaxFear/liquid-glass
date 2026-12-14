@@ -3,7 +3,7 @@
 // frames.mjs). Written for the docs made ahead while the page leans in (local branch
 // claude/sweep-turn-ahead-wip, src/site/turn-ahead.ts there), which must show what the turn showed.
 //
-//   node perf/sweep/hold.mjs --url <a> [--vs <b>] [--page /tr]
+//   node perf/sweep/hold.mjs --url <a> [--vs <b>] [--page /docs]
 //
 // The turn: the address, whether the history entry is masked, the title, the band, what #content
 // holds (and whether it is hidden) before, every 300 ms after the slide ends, once the docs are
@@ -22,7 +22,7 @@ const opt = (name, fallback) => {
 const url = opt('url', null)?.replace(/\/$/, '')
 const vs = opt('vs', null)?.replace(/\/$/, '')
 const page = opt('page', '/')
-if (!url) throw new Error('usage: hold.mjs --url <a> [--vs <b>] [--page /tr]')
+if (!url) throw new Error('usage: hold.mjs --url <a> [--vs <b>] [--page /docs]')
 const home = page === '/' ? '' : page.replace(/\/$/, '')
 
 const STATE = `(() => {

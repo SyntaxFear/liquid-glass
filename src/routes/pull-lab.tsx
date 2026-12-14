@@ -16,7 +16,7 @@ const MIRROR_DEFAULTS = { ...MIRROR }
 // in engine.ts). Hold a button and drag away from it. Pulled, a clear button comes nearer to its
 // neighbours and its rim mirrors them: that reflection (MIRROR) is on sliders here too, the same
 // values /mirror-lab tunes.
-export const Route = createFileRoute('/{-$locale}/pull-lab')({
+export const Route = createFileRoute('/pull-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -57,79 +57,62 @@ if (import.meta.env.DEV && typeof window !== 'undefined' && window.location.sear
   }
 }
 
-type Locale = 'en' | 'tr'
-type Knob<K extends string> = { key: K; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
+type Knob<K extends string> = { key: K; min: number; max: number; step: number; label: string; hint: string; }
 
-// Each knob: its range and what it does, in both languages.
+// Each knob: its range and what it does.
 const KNOBS: Knob<Exclude<keyof typeof PULL, 'on'>>[] = [
-  { key: 'smallUntil', min: 0, max: 240, step: 1, en: 'Small up to (px)', tr: 'Küçük sayılan boy (px)', hintEn: 'Glass up to this size follows from the point it was pressed at; larger, once the pointer is past its edge', hintTr: 'Bu boya kadar cam basıldığı noktadan izler; daha büyüğü, imleç kenarını geçince' },
-  { key: 'smallReach', min: 0, max: 24, step: 0.5, en: 'Small: reach (px)', tr: 'Küçük: menzil (px)', hintEn: 'The furthest small glass is pulled, before its size is added', hintTr: 'Küçük camın en çok çekildiği mesafe, boyu eklenmeden önce' },
-  { key: 'smallReachPerPx', min: 0, max: 0.6, step: 0.01, en: 'Small: reach per px', tr: 'Küçük: px başına menzil', hintEn: 'More reach for each px of its longer side', hintTr: 'Uzun kenarının her px\'i için eklenen menzil' },
-  { key: 'reach', min: 0, max: 24, step: 0.5, en: 'Large: reach (px)', tr: 'Büyük: menzil (px)', hintEn: 'The furthest larger glass is pulled, before its size is added', hintTr: 'Büyük camın en çok çekildiği mesafe, boyu eklenmeden önce' },
-  { key: 'reachPerPx', min: 0, max: 0.3, step: 0.005, en: 'Large: reach per px', tr: 'Büyük: px başına menzil', hintEn: 'More reach for each px of its longer side', hintTr: 'Uzun kenarının her px\'i için eklenen menzil' },
-  { key: 'reachMax', min: 0, max: 60, step: 1, en: 'Large: reach at most (px)', tr: 'Büyük: en çok menzil (px)', hintEn: 'Larger glass is never pulled further than this', hintTr: 'Büyük cam bundan uzağa çekilmez' },
-  { key: 'resistance', min: 0.05, max: 2, step: 0.05, en: 'Band stiffness', tr: 'Lastik sertliği', hintEn: 'Higher: the glass reaches its limit sooner', hintTr: 'Yükseldikçe cam sınırına daha çabuk varır' },
-  { key: 'follow', min: 0.03, max: 0.8, step: 0.01, en: 'Follow (s)', tr: 'İzleme (sn)', hintEn: 'How long the glass takes to catch up with the pointer', hintTr: 'Camın imlece yetişme süresi' },
-  { key: 'followPerPx', min: 0, max: 0.003, step: 0.0001, en: 'Follow per px (s)', tr: 'px başına izleme (sn)', hintEn: 'Larger glass is slower by this much per px', hintTr: 'Büyük cam px başına bu kadar yavaşlar' },
-  { key: 'release', min: 0.1, max: 1.5, step: 0.01, en: 'Release (s)', tr: 'Bırakma (sn)', hintEn: 'How long it takes to swing back', hintTr: 'Yerine yaylanma süresi' },
-  { key: 'releaseBounce', min: 0, max: 0.9, step: 0.01, en: 'Release bounce', tr: 'Bırakma esnemesi', hintEn: '0: settles without overshoot. Higher: wobbles more', hintTr: '0: taşmadan oturur. Yükseldikçe daha çok sallanır' },
-  { key: 'stretch', min: 0, max: 3, step: 0.05, en: 'Stretch per pull', tr: 'Çekişe göre uzama', hintEn: 'How much the glass stretches for the distance it is pulled', hintTr: 'Camın çekildiği mesafeye göre ne kadar uzadığı' },
-  { key: 'stretchPerSpeed', min: 0, max: 0.0006, step: 0.00001, en: 'Stretch per speed', tr: 'Hıza göre uzama', hintEn: 'More stretch while the pull itself moves fast', hintTr: 'Çekiş hızlı hareket ederken eklenen uzama' },
-  { key: 'stretchPerDrift', min: 0, max: 0.0006, step: 0.00001, en: 'Stretch per drift', tr: 'Kaymaya göre uzama', hintEn: 'More stretch while the glass\'s own place on the page moves', hintTr: 'Camın sayfadaki yeri hareket ederken eklenen uzama' },
-  { key: 'smallStretchMax', min: 0, max: 0.6, step: 0.01, en: 'Small: stretch at most', tr: 'Küçük: en çok uzama', hintEn: 'Small glass never stretches more than this', hintTr: 'Küçük cam bundan fazla uzamaz' },
-  { key: 'stretchMax', min: 0, max: 0.6, step: 0.01, en: 'Large: stretch at most', tr: 'Büyük: en çok uzama', hintEn: 'Larger glass never stretches more than this', hintTr: 'Büyük cam bundan fazla uzamaz' },
+  { key: 'smallUntil', min: 0, max: 240, step: 1, label: 'Small up to (px)', hint: 'Glass up to this size follows from the point it was pressed at; larger, once the pointer is past its edge' },
+  { key: 'smallReach', min: 0, max: 24, step: 0.5, label: 'Small: reach (px)', hint: 'The furthest small glass is pulled, before its size is added' },
+  { key: 'smallReachPerPx', min: 0, max: 0.6, step: 0.01, label: 'Small: reach per px', hint: 'More reach for each px of its longer side' },
+  { key: 'reach', min: 0, max: 24, step: 0.5, label: 'Large: reach (px)', hint: 'The furthest larger glass is pulled, before its size is added' },
+  { key: 'reachPerPx', min: 0, max: 0.3, step: 0.005, label: 'Large: reach per px', hint: 'More reach for each px of its longer side' },
+  { key: 'reachMax', min: 0, max: 60, step: 1, label: 'Large: reach at most (px)', hint: 'Larger glass is never pulled further than this' },
+  { key: 'resistance', min: 0.05, max: 2, step: 0.05, label: 'Band stiffness', hint: 'Higher: the glass reaches its limit sooner' },
+  { key: 'follow', min: 0.03, max: 0.8, step: 0.01, label: 'Follow (s)', hint: 'How long the glass takes to catch up with the pointer' },
+  { key: 'followPerPx', min: 0, max: 0.003, step: 0.0001, label: 'Follow per px (s)', hint: 'Larger glass is slower by this much per px' },
+  { key: 'release', min: 0.1, max: 1.5, step: 0.01, label: 'Release (s)', hint: 'How long it takes to swing back' },
+  { key: 'releaseBounce', min: 0, max: 0.9, step: 0.01, label: 'Release bounce', hint: '0: settles without overshoot. Higher: wobbles more' },
+  { key: 'stretch', min: 0, max: 3, step: 0.05, label: 'Stretch per pull', hint: 'How much the glass stretches for the distance it is pulled' },
+  { key: 'stretchPerSpeed', min: 0, max: 0.0006, step: 0.00001, label: 'Stretch per speed', hint: 'More stretch while the pull itself moves fast' },
+  { key: 'stretchPerDrift', min: 0, max: 0.0006, step: 0.00001, label: 'Stretch per drift', hint: 'More stretch while the glass\'s own place on the page moves' },
+  { key: 'smallStretchMax', min: 0, max: 0.6, step: 0.01, label: 'Small: stretch at most', hint: 'Small glass never stretches more than this' },
+  { key: 'stretchMax', min: 0, max: 0.6, step: 0.01, label: 'Large: stretch at most', hint: 'Larger glass never stretches more than this' },
 ]
 
 const COPY = {
-  en: {
-    title: 'Pull',
-    note: 'Hold a button and drag away from it, then let go. Changes apply at once.',
-    mirror: 'Reflection',
-    mirrorNote: 'What the rim of clear glass mirrors of its neighbours: pull a clear button towards the white one or the blue one and watch the rim that faces it. The picture of the surroundings is taken again a few times a second at most. The same values as in /mirror-lab.',
-    copy: 'Copy all values',
-    copied: 'Copied',
-    reset: 'Reset',
-    add: 'Add',
-    record: 'Record',
-    wide: 'Hold and drag',
-    tinted: 'Continue',
-    square: 'New project',
-  },
-  tr: {
-    title: 'Çekiş',
-    note: 'Bir butonu basılı tutup uzağa sürükle, sonra bırak. Değişiklikler anında uygulanır.',
-    mirror: 'Yansıma',
-    mirrorNote: 'Şeffaf camın kenarının komşularından yansıttığı: şeffaf bir butonu beyaz ya da mavi olana doğru çek, ona bakan kenarı izle. Çevrenin resmi saniyede en fazla birkaç kez yeniden çekilir. /mirror-lab ile aynı değerler.',
-    copy: 'Tüm değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    add: 'Ekle',
-    record: 'Kaydet',
-    wide: 'Basılı tut, çek',
-    tinted: 'Devam et',
-    square: 'Yeni proje',
-  },
+  title: 'Pull',
+  note: 'Hold a button and drag away from it, then let go. Changes apply at once.',
+  mirror: 'Reflection',
+  mirrorNote: 'What the rim of clear glass mirrors of its neighbours: pull a clear button towards the white one or the blue one and watch the rim that faces it. The picture of the surroundings is taken again a few times a second at most. The same values as in /mirror-lab.',
+  copy: 'Copy all values',
+  copied: 'Copied',
+  reset: 'Reset',
+  add: 'Add',
+  record: 'Record',
+  wide: 'Hold and drag',
+  tinted: 'Continue',
+  square: 'New project',
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-pull-tuning-1'
 
 /** One group of sliders over one set of values. */
-function Knobs<K extends string>({ knobs, values, onChange, locale }: { knobs: Knob<K>[]; values: Record<K, number>; onChange: (key: K, value: number) => void; locale: Locale }) {
+function Knobs<K extends string>({ knobs, values, onChange }: { knobs: Knob<K>[]; values: Record<K, number>; onChange: (key: K, value: number) => void }) {
   return knobs.map((k) => (
-    <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+    <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
       <span className="flex items-baseline justify-between">
-        <span>{locale === 'tr' ? k.tr : k.en}</span>
+        <span>{k.label}</span>
         <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[k.key]}</span>
       </span>
       <input type="range" min={k.min} max={k.max} step={k.step} value={values[k.key]} onChange={(e) => onChange(k.key, Number(e.target.value))} className="w-full" />
-      <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+      <span className="text-micro text-muted-foreground">{k.hint}</span>
     </label>
   ))
 }
 
-function Tuner({ locale }: { locale: Locale }) {
-  const t = COPY[locale]
+function Tuner() {
+  const t = COPY
   const [values, setValues] = useState({ ...PULL_DEFAULTS })
   const [mirror, setMirror] = useState({ ...MIRROR_DEFAULTS })
   const [copied, setCopied] = useState(false)
@@ -205,7 +188,7 @@ function Tuner({ locale }: { locale: Locale }) {
         </div>
         <p className="text-caption text-muted-foreground">{t.mirrorNote}</p>
         {copyButton}
-        <Knobs knobs={MIRROR_KNOBS} values={mirror} onChange={(key, value) => setMirror((v) => ({ ...v, [key]: value }))} locale={locale} />
+        <Knobs knobs={MIRROR_KNOBS} values={mirror} onChange={(key, value) => setMirror((v) => ({ ...v, [key]: value }))} />
       </aside>
       {/* The pull itself, on the right. */}
       <aside data-glass-skip="" className={`${panel} right-4`}>
@@ -217,7 +200,7 @@ function Tuner({ locale }: { locale: Locale }) {
         </div>
         <p className="text-caption text-muted-foreground">{t.note}</p>
         {copyButton}
-        <Knobs knobs={KNOBS} values={values} onChange={(key, value) => setValues((v) => ({ ...v, [key]: value }))} locale={locale} />
+        <Knobs knobs={KNOBS} values={values} onChange={(key, value) => setValues((v) => ({ ...v, [key]: value }))} />
         <textarea readOnly value={text} rows={8} onFocus={(e) => e.currentTarget.select()} className="rounded-md border border-border bg-background p-2 font-mono text-micro" />
       </aside>
     </>
@@ -227,8 +210,7 @@ function Tuner({ locale }: { locale: Locale }) {
 const TICKS = 61
 
 function PullLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
 
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center overflow-hidden bg-stage pt-44 max-md:pb-6">
@@ -263,7 +245,7 @@ function PullLab() {
           {t.square}
         </GlassButton>
       </div>
-      <Tuner locale={locale} />
+      <Tuner />
     </main>
   )
 }

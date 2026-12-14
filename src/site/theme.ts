@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { BAR } from './head-script'
-import { THEME_KEY } from './i18n'
+import { THEME_KEY } from './config'
 
 export type Theme = 'light' | 'dark'
 

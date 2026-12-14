@@ -5,7 +5,6 @@ import { HARNESSES } from '@/docs/agents'
 import { pageBySlug } from '@/docs/nav'
 
 import { CopyButton } from './code'
-import type { Locale } from './i18n'
 import { DocLink } from './links'
 import { UI } from './ui'
 
@@ -31,8 +30,8 @@ const listen = (l: () => void) => {
 }
 
 /** A component's prompt, written for the harness that is chosen: only its first words change, the call of the skill. */
-export function AgentPrompt({ code, locale }: { code: string; locale: Locale }) {
-  const t = UI[locale].docs
+export function AgentPrompt({ code }: { code: string }) {
+  const t = UI.docs
   const agent = useSyncExternalStore(listen, readAgent, () => '')
   const harness = HARNESSES.find((h) => h.id === agent)
   const text = harness?.call ? `${harness.call} ${code}` : code
@@ -49,7 +48,7 @@ export function AgentPrompt({ code, locale }: { code: string; locale: Locale }) 
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          <CopyButton text={text} locale={locale} />
+          <CopyButton text={text} />
         </div>
         {/* A prompt is read, not run: its lines wrap. */}
         <pre tabIndex={0} aria-label={t.prompt} className="thin-bar max-h-[320px] overflow-auto px-4 py-3.5 font-mono text-ui leading-[1.7] whitespace-pre-wrap text-foreground [overflow-wrap:anywhere] focus-visible:outline-offset-[-2px]">
@@ -57,7 +56,7 @@ export function AgentPrompt({ code, locale }: { code: string; locale: Locale }) 
         </pre>
       </div>
       <p className="text-ui text-muted-foreground">
-        <DocLink page={pageBySlug('ai')!} locale={locale} hash={harness?.id} className="underline-offset-4 hover:text-foreground hover:underline">
+        <DocLink page={pageBySlug('ai')!} hash={harness?.id} className="underline-offset-4 hover:text-foreground hover:underline">
           {t.promptSetup} →
         </DocLink>
       </p>

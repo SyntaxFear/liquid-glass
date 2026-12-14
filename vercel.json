@@ -8,10 +8,12 @@
   "trailingSlash": false,
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(r|docs|tr/docs|prompts)/(.*)\\.(json|md)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
+    { "source": "/(r|docs|prompts)/(.*)\\.(json|md)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
   ],
   "redirects": [
     { "source": "/docs/introduction", "destination": "/docs", "permanent": true },
-    { "source": "/tr/docs/introduction", "destination": "/tr/docs", "permanent": true }
+    { "source": "/tr/docs/introduction", "destination": "/docs", "permanent": true },
+    { "source": "/tr", "destination": "/", "permanent": true },
+    { "source": "/tr/:path*", "destination": "/:path*", "permanent": true }
   ]
 }

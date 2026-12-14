@@ -12,7 +12,7 @@ import { MCP_PACKAGE } from '../src/docs/agents.ts'
 import { CATALOG, PAGES, REGISTRY, RELEASES, pageBySlug } from '../src/docs/content.ts'
 import { KINDS } from '../src/docs/kinds.ts'
 import { promptFor } from '../src/docs/prompts.ts'
-import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN } from '../src/site/i18n.ts'
+import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN } from '../src/site/config.ts'
 import { RULES, pageToMarkdown, registryItem } from './ai-files.ts'
 import { ROOT, read } from './shown.ts'
 
@@ -64,13 +64,13 @@ export function mcpData(): Data {
     return {
       slug: p.slug,
       name: exports[nameOf(home)].includes(p.name!) ? p.name! : exports[nameOf(home)].find((n) => n.startsWith('Glass'))!,
-      title: p.title.en,
-      kind: KINDS.find((k) => k.pages.includes(p.slug))!.title.en,
-      verb: p.verb!.en,
-      signature: p.signature?.en ?? '',
-      description: p.description.en,
-      use: when.flatMap((w) => w.use.map((u) => u.en)),
-      avoid: when.flatMap((w) => w.avoid.map((u) => u.en)),
+      title: p.title,
+      kind: KINDS.find((k) => k.pages.includes(p.slug))!.title,
+      verb: p.verb!,
+      signature: p.signature ?? '',
+      description: p.description,
+      use: when.flatMap((w) => w.use.map((u) => u)),
+      avoid: when.flatMap((w) => w.avoid.map((u) => u)),
       file: nameOf(home),
       item,
       ...(!field && props.some((n) => /\bonValueChange\b/.test(n)) && !props.some((n) => /\bonChange\b/.test(n)) ? { valueChange: true } : {}),
@@ -84,13 +84,13 @@ export function mcpData(): Data {
     items,
     files,
     exports,
-    pages: Object.fromEntries(PAGES.map((p) => [p.slug, pageToMarkdown(p, 'en')])),
-    prompts: Object.fromEntries(CATALOG.map((p) => [p.slug, promptFor(p.slug, 'en')])),
+    pages: Object.fromEntries(PAGES.map((p) => [p.slug, pageToMarkdown(p)])),
+    prompts: Object.fromEntries(CATALOG.map((p) => [p.slug, promptFor(p.slug)])),
     guides: {
       start: [`# Liquid Glass UI ${VERSION}`, skillSection('## The way to work', 'If the `liquid-glass` MCP server is connected'), 'With this server: `find_component` for 1, `get_component` for 2, `get_install` for 3, `check_code` for 5.', RULES].join('\n\n'),
       choosing: skillSection('### When two come close', '## Install'),
-      setup: pageToMarkdown(pageBySlug('installation')!, 'en'),
-      layout: pageToMarkdown(pageBySlug('layout')!, 'en'),
+      setup: pageToMarkdown(pageBySlug('installation')!),
+      layout: pageToMarkdown(pageBySlug('layout')!),
     },
   }
 }

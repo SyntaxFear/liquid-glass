@@ -21,7 +21,7 @@ const LIGHT_DEFAULTS = { ...LIGHT }
 // Development only (a 404 in production): the light under the pointer (LIGHT in engine.ts) on
 // every component that does not open a surface, each in its own docs demo. Press a
 // glass, hold and drag away. Select, Dropdown Menu and Popover keep their own light.
-export const Route = createFileRoute('/{-$locale}/light-lab')({
+export const Route = createFileRoute('/light-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -29,68 +29,45 @@ export const Route = createFileRoute('/{-$locale}/light-lab')({
   component: LightLab,
 })
 
-type Locale = 'en' | 'tr'
 type Key = Exclude<keyof typeof LIGHT, 'on'>
-type Knob = { key: Key; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
+type Knob = { key: Key; min: number; max: number; step: number; label: string; hint: string; }
 
-// Each knob: its range and what it does, in both languages.
+// Each knob: its range and what it does.
 const KNOBS: Knob[] = [
-  { key: 'strength', min: 0, max: 1, step: 0.01, en: 'Strength, light page', tr: 'Güç, açık sayfa', hintEn: 'How white the glass is under the pointer at full light', hintTr: 'Tam ışıkta camın imleç altında ne kadar beyazladığı' },
-  { key: 'strengthDark', min: 0, max: 1, step: 0.01, en: 'Strength, dark page', tr: 'Güç, koyu sayfa', hintEn: 'The same on a dark page, where white shows sooner', hintTr: 'Aynısı koyu sayfada; beyaz orada daha çabuk görünür' },
-  { key: 'press', min: 0, max: 1, step: 0.01, en: 'Press', tr: 'Basış', hintEn: 'How much of the full light a press brings', hintTr: 'Basınca tam ışığın ne kadarı yanar' },
-  { key: 'size', min: 0.1, max: 3, step: 0.05, en: 'Radius × longer side', tr: 'Yarıçap × uzun kenar', hintEn: 'The light reaches this far, as a share of the glass\'s longer side', hintTr: 'Işığın uzandığı mesafe, camın uzun kenarına oranla' },
-  { key: 'sizeMin', min: 0, max: 200, step: 1, en: 'Radius at least (px)', tr: 'En az yarıçap (px)', hintEn: 'Small glass still gets a light this wide', hintTr: 'Küçük camda ışık en az bu kadar geniştir' },
-  { key: 'sizeMax', min: 20, max: 600, step: 5, en: 'Radius at most (px)', tr: 'En çok yarıçap (px)', hintEn: 'Large glass (a card) never gets a wider light', hintTr: 'Büyük camda (kart) ışık bundan geniş olmaz' },
-  { key: 'rise', min: 0.05, max: 1, step: 0.01, en: 'Press comes up (s)', tr: 'Basışta yanma (sn)', hintEn: 'How long a press takes to light up', hintTr: 'Basınca ışığın yanma süresi' },
-  { key: 'riseBounce', min: 0, max: 0.9, step: 0.01, en: 'Press overshoot', tr: 'Basışta taşma', hintEn: '0: comes up evenly. Higher: flashes past and settles', hintTr: '0: düzgün yanar. Yükseldikçe önce taşar, sonra oturur' },
-  { key: 'fade', min: 0.05, max: 2, step: 0.01, en: 'Fade (s)', tr: 'Sönme (sn)', hintEn: 'How long the light takes to sink back', hintTr: 'Işığın sönme süresi' },
+  { key: 'strength', min: 0, max: 1, step: 0.01, label: 'Strength, light page', hint: 'How white the glass is under the pointer at full light' },
+  { key: 'strengthDark', min: 0, max: 1, step: 0.01, label: 'Strength, dark page', hint: 'The same on a dark page, where white shows sooner' },
+  { key: 'press', min: 0, max: 1, step: 0.01, label: 'Press', hint: 'How much of the full light a press brings' },
+  { key: 'size', min: 0.1, max: 3, step: 0.05, label: 'Radius × longer side', hint: 'The light reaches this far, as a share of the glass\'s longer side' },
+  { key: 'sizeMin', min: 0, max: 200, step: 1, label: 'Radius at least (px)', hint: 'Small glass still gets a light this wide' },
+  { key: 'sizeMax', min: 20, max: 600, step: 5, label: 'Radius at most (px)', hint: 'Large glass (a card) never gets a wider light' },
+  { key: 'rise', min: 0.05, max: 1, step: 0.01, label: 'Press comes up (s)', hint: 'How long a press takes to light up' },
+  { key: 'riseBounce', min: 0, max: 0.9, step: 0.01, label: 'Press overshoot', hint: '0: comes up evenly. Higher: flashes past and settles' },
+  { key: 'fade', min: 0.05, max: 2, step: 0.01, label: 'Fade (s)', hint: 'How long the light takes to sink back' },
 ]
 
 const COPY = {
-  en: {
-    title: 'Pointer light',
-    note: 'Press any glass: it lights up where the press landed and stays lit there for as long as you hold. Changes apply at once.',
-    on: 'Light on',
-    copy: 'Copy values',
-    copied: 'Copied',
-    reset: 'Reset',
-    button: 'Button',
-    tinted: 'Button, tinted',
-    action: 'Action Button',
-    group: 'Button Group',
-    tabs: 'Tabs',
-    tabsIcons: 'Tabs, icons',
-    badge: 'Badge',
-    slide: 'Slide to Confirm',
-    card: 'Card',
-    slider: 'Slider',
-    switch: 'Switch',
-    checkbox: 'Checkbox',
-  },
-  tr: {
-    title: 'İmleç ışığı',
-    note: 'Herhangi bir cama bas: bastığın yerde ışıklanır ve basılı tuttuğun sürece orada yanar. Değişiklikler anında uygulanır.',
-    on: 'Işık açık',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    button: 'Button',
-    tinted: 'Button, renkli',
-    action: 'Action Button',
-    group: 'Button Group',
-    tabs: 'Tabs',
-    tabsIcons: 'Tabs, ikonlu',
-    badge: 'Badge',
-    slide: 'Slide to Confirm',
-    card: 'Card',
-    slider: 'Slider',
-    switch: 'Switch',
-    checkbox: 'Checkbox',
-  },
+  title: 'Pointer light',
+  note: 'Press any glass: it lights up where the press landed and stays lit there for as long as you hold. Changes apply at once.',
+  on: 'Light on',
+  copy: 'Copy values',
+  copied: 'Copied',
+  reset: 'Reset',
+  button: 'Button',
+  tinted: 'Button, tinted',
+  action: 'Action Button',
+  group: 'Button Group',
+  tabs: 'Tabs',
+  tabsIcons: 'Tabs, icons',
+  badge: 'Badge',
+  slide: 'Slide to Confirm',
+  card: 'Card',
+  slider: 'Slider',
+  switch: 'Switch',
+  checkbox: 'Checkbox',
 }
 
 // Each component once, in the demo its docs page shows. The opening ones are left out on purpose.
-const TILES: { name: keyof (typeof COPY)['en']; Demo: ComponentType; wide?: boolean }[] = [
+const TILES: { name: keyof (typeof COPY); Demo: ComponentType; wide?: boolean }[] = [
   { name: 'button', Demo: ButtonClearDemo },
   { name: 'tinted', Demo: ButtonTintedDemo },
   { name: 'action', Demo: ActionButtonDemo },
@@ -108,8 +85,8 @@ const TILES: { name: keyof (typeof COPY)['en']; Demo: ComponentType; wide?: bool
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-light-tuning-2'
 
-function Tuner({ locale }: { locale: Locale }) {
-  const t = COPY[locale]
+function Tuner() {
+  const t = COPY
   const [values, setValues] = useState({ ...LIGHT_DEFAULTS })
   const [copied, setCopied] = useState(false)
 
@@ -172,13 +149,13 @@ function Tuner({ locale }: { locale: Locale }) {
         {copied ? t.copied : t.copy}
       </button>
       {KNOBS.map((k) => (
-        <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+        <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
           <span className="flex items-baseline justify-between">
-            <span>{locale === 'tr' ? k.tr : k.en}</span>
+            <span>{k.label}</span>
             <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[k.key]}</span>
           </span>
           <input type="range" min={k.min} max={k.max} step={k.step} value={values[k.key]} onChange={(e) => setValues((v) => ({ ...v, [k.key]: Number(e.target.value) }))} className="w-full" />
-          <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+          <span className="text-micro text-muted-foreground">{k.hint}</span>
         </label>
       ))}
       <textarea readOnly value={text} rows={8} onFocus={(e) => e.currentTarget.select()} className="rounded-md border border-border bg-background p-2 font-mono text-micro" />
@@ -187,8 +164,7 @@ function Tuner({ locale }: { locale: Locale }) {
 }
 
 function LightLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
 
   return (
     <main className="min-h-dvh bg-background pt-24 pb-10 lg:pr-72 xl:pr-80">
@@ -202,7 +178,7 @@ function LightLab() {
           </section>
         ))}
       </div>
-      <Tuner locale={locale} />
+      <Tuner />
     </main>
   )
 }

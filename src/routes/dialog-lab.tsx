@@ -9,7 +9,7 @@ import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescripti
 // `opening: 'morph'`, as Popover and the Dropdown Menu's Options) on a Dialog. The motion is
 // theirs and is tuned in /popover-lab; here only where the button stands, and so how far the
 // glass has to travel, and which way it comes in, is.
-export const Route = createFileRoute('/{-$locale}/dialog-lab')({
+export const Route = createFileRoute('/dialog-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -67,45 +67,25 @@ const SPOT: Record<Place, string> = {
 }
 
 const COPY = {
-  en: {
-    trigger: 'Delete project',
-    title: 'Delete this project?',
-    description: 'Its files, its history and every link shared from it go with it. This cannot be undone.',
-    cancel: 'Cancel',
-    confirm: 'Delete',
-    play: 'Playback',
-    speed: 'Speed',
-    loop: 'Open and close by itself',
-    place: 'Where the button stands',
-    places: { middle: 'Middle', below: 'Below', corner: 'Corner' },
-    dim: 'Dim the page',
-    from: 'Comes from',
-    froms: { top: 'Above', bottom: 'Below' },
-    note: 'The motion and the glass are Popover\'s own (`opening: morph`): tune it in /popover-lab.',
-    words: ['Projects', 'Atlas', 'Harbour', 'Field notes'],
-  },
-  tr: {
-    trigger: 'Projeyi sil',
-    title: 'Bu proje silinsin mi?',
-    description: 'Dosyaları, geçmişi ve paylaşılan bütün bağlantıları da onunla birlikte gider. Bu işlem geri alınamaz.',
-    cancel: 'Vazgeç',
-    confirm: 'Sil',
-    play: 'Oynatma',
-    speed: 'Hız',
-    loop: 'Kendi kendine aç kapa',
-    place: 'Butonun durduğu yer',
-    places: { middle: 'Ortada', below: 'Altta', corner: 'Köşede' },
-    dim: 'Sayfayı karart',
-    from: 'Geliş yönü',
-    froms: { top: 'Yukarıdan', bottom: 'Aşağıdan' },
-    note: 'Hareket ve cam Popover\'ın kendisidir (`opening: morph`): onu /popover-lab\'de ayarla.',
-    words: ['Projeler', 'Atlas', 'Liman', 'Saha notları'],
-  },
+  trigger: 'Delete project',
+  title: 'Delete this project?',
+  description: 'Its files, its history and every link shared from it go with it. This cannot be undone.',
+  cancel: 'Cancel',
+  confirm: 'Delete',
+  play: 'Playback',
+  speed: 'Speed',
+  loop: 'Open and close by itself',
+  place: 'Where the button stands',
+  places: { middle: 'Middle', below: 'Below', corner: 'Corner' },
+  dim: 'Dim the page',
+  from: 'Comes from',
+  froms: { top: 'Above', bottom: 'Below' },
+  note: 'The motion and the glass are Popover\'s own (`opening: morph`): tune it in /popover-lab.',
+  words: ['Projects', 'Atlas', 'Harbour', 'Field notes'],
 }
 
 function DialogLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [open, setOpen] = useState(false)
   const [rate, setRate] = useState(1)
   const [loop, setLoop] = useState(false)

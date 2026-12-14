@@ -151,19 +151,11 @@ import { useState } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
-/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
-const Say = ({ en, tr }: { en: string; tr: string }) => (
-  <>
-    <span className="[&:lang(tr)]:hidden">{en}</span>
-    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
-  </>
-)
-
 const tools = {
-  select: { title: <Say en="Select" tr="Seç" />, hint: <Say en="Move, align and resize layers" tr="Katmanları taşı, hizala, boyutlandır" /> },
-  crop: { title: <Say en="Crop" tr="Kırp" />, hint: <Say en="Trim frame to 16:9 or 4:5" tr="Kareyi 16:9 ya da 4:5 olarak kırp" /> },
-  text: { title: <Say en="Type" tr="Yazı" />, hint: <Say en="Add heading or caption text" tr="Başlık ya da alt yazı ekle" /> },
-  layers: { title: <Say en="Layers" tr="Katmanlar" />, hint: <Say en="Group, mask and reorder" tr="Grupla, maskele, yeniden sırala" /> },
+  select: { title: 'Select', hint: 'Move, align and resize layers' },
+  crop: { title: 'Crop', hint: 'Trim frame to 16:9 or 4:5' },
+  text: { title: 'Type', hint: 'Add heading or caption text' },
+  layers: { title: 'Layers', hint: 'Group, mask and reorder' },
 }
 
 // `orientation="vertical"` stacks the options and drags the lens up and down. The labels and the

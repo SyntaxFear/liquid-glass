@@ -15,7 +15,7 @@ import * as LabSelect from '@/lab/popup-motion/glass-select'
 // Development only (a 404 in production): the popups as the kit has them (before) and as the
 // lab's copy in src/lab/popup-motion has them (after), side by side, on the same demos. The kit's
 // files are untouched; the lab's copy differs by its glass-popup.tsx and the values in tune.ts.
-export const Route = createFileRoute('/{-$locale}/popup-lab')({
+export const Route = createFileRoute('/popup-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -28,64 +28,46 @@ const KIT: Kit = { Group: KitGroup, Menu: KitMenu, Popover: KitPopover, Select: 
 const LAB: Kit = { Group: LabGroup, Menu: LabMenu, Popover: LabPopover, Select: LabSelect }
 
 const COPY = {
-  en: {
-    title: 'Popup lab',
-    lead: 'The same demos twice: on the left the kit as it is, on the right the lab’s copy (src/lab/popup-motion). Open and close each one on both sides. The kit’s files are untouched; every change below can be taken on its own.',
-    before: 'Before (kit)',
-    after: 'After (lab)',
-    changes: 'What the lab changes',
-    where: 'Where',
-  },
-  tr: {
-    title: 'Popup lab',
-    lead: 'Aynı demolar iki kez: solda kit olduğu gibi, sağda lab kopyası (src/lab/popup-motion). Her birini iki tarafta da açıp kapatın. Kitin dosyalarına dokunulmadı; aşağıdaki her değişiklik tek başına alınabilir.',
-    before: 'Önce (kit)',
-    after: 'Sonra (lab)',
-    changes: 'Lab neyi değiştiriyor',
-    where: 'Nerede',
-  },
+  title: 'Popup lab',
+  lead: 'The same demos twice: on the left the kit as it is, on the right the lab’s copy (src/lab/popup-motion). Open and close each one on both sides. The kit’s files are untouched; every change below can be taken on its own.',
+  before: 'Before (kit)',
+  after: 'After (lab)',
+  changes: 'What the lab changes',
+  where: 'Where',
 }
 
 // Each change, what it fixes, and where it lives in the lab's copy: one can be taken without the others.
-const CHANGES: { en: string; tr: string; where: string }[] = [
+const CHANGES: { label: string; where: string }[] = [
   {
-    en: 'Over (morph), opening: the control keeps its glass at the press. Its press light comes up softly and stays fainter instead of flooding it white in one frame.',
-    tr: 'Over (morph), açılış: kontrol basışta camını koruyor. Basış ışığı tek karede beyaza boğmak yerine yavaşça geliyor ve daha hafif kalıyor.',
+    label: 'Over (morph), opening: the control keeps its glass at the press. Its press light comes up softly and stays fainter instead of flooding it white in one frame.',
     where: 'tune.ts MORPH_GLOW (amount 1.4, riseSpeed 9)',
   },
   {
-    en: 'Over, opening: the label and its icons no longer vanish at the press: a copy on the surface fades out with a blur as it grows (the popup sits in the top layer, over the control). Icons keep their size and place.',
-    tr: 'Over, açılış: yazı ve ikonları basışta bir anda kaybolmuyor; yüzey büyürken üstündeki kopya bulanıklaşarak soluyor (popup top layer’da, kontrolün üstünde). İkonlar boyutunu ve yerini koruyor.',
+    label: 'Over, opening: the label and its icons no longer vanish at the press: a copy on the surface fades out with a blur as it grows (the popup sits in the top layer, over the control). Icons keep their size and place.',
     where: 'glass-popup.tsx showGhost / placeGhost, tune.ts MORPH.labelOut, labelBlur',
   },
   {
-    en: 'Over: the surface and the control read as one body. The card follows how far the surface sticks out of the control, the surface wears the same blend, and the two melt where they meet, so the control’s own shading never shows inside it as a second layer.',
-    tr: 'Over: yüzey ve kontrol tek gövde gibi görünüyor. Kart, yüzeyin kontrolden ne kadar taştığını izliyor, yüzey de aynı karışımı giyiyor, ikisi buluştukları yerde eriyor; kontrolün kendi gölgesi içeride ikinci bir katman gibi görünmüyor.',
+    label: 'Over: the surface and the control read as one body. The card follows how far the surface sticks out of the control, the surface wears the same blend, and the two melt where they meet, so the control’s own shading never shows inside it as a second layer.',
     where: 'glass-popup.tsx card, blob.material, blob.k; tune.ts MORPH.melt',
   },
   {
-    en: 'Over: while the surface is still round, the list shrinks until it fits inside it, so its corners are not cut.',
-    tr: 'Over: yüzey henüz yuvarlakken liste ona sığana dek küçülüyor, köşeleri kesilmiyor.',
+    label: 'Over: while the surface is still round, the list shrinks until it fits inside it, so its corners are not cut.',
     where: 'glass-popup.tsx fitIn',
   },
   {
-    en: 'Over, closing: one cross-fade. The list fades out as the label and icons fade in, both following the glass on its way in, with no empty white surface between and no letter replay at the end.',
-    tr: 'Over, kapanış: tek bir çapraz geçiş. Liste sönerken yazı ve ikonlar beliriyor, ikisi de camın içeri girişini izliyor; arada boş beyaz yüzey yok, sonda harf harf tekrar yok.',
+    label: 'Over, closing: one cross-fade. The list fades out as the label and icons fade in, both following the glass on its way in, with no empty white surface between and no letter replay at the end.',
     where: 'glass-popup.tsx stepItems, carry (back); tune.ts MORPH.closeLabel, closeLabelEnd',
   },
   {
-    en: 'Over: the surface opens on a calmer spring, so it does not balloon in a few frames.',
-    tr: 'Over: yüzey daha sakin bir yayla açılıyor, birkaç karede şişmiyor.',
+    label: 'Over: the surface opens on a calmer spring, so it does not balloon in a few frames.',
     where: 'tune.ts MORPH.openSpeed 30 → 18',
   },
   {
-    en: 'Stretch (Select, Dropdown Menu without over): the list is cut to the glass and comes in while the panel grows, so no empty white panel shows. Closing starts at once and the list fades as one with the glass, instead of replaying its queue first.',
-    tr: 'Stretch (Select, over’sız Dropdown Menu): liste cama kırpılıyor ve panel büyürken geliyor, boş beyaz panel görünmüyor. Kapanış hemen başlıyor, liste önce sırasını geri oynatmak yerine camla birlikte tek parça soluyor.',
+    label: 'Stretch (Select, Dropdown Menu without over): the list is cut to the glass and comes in while the panel grows, so no empty white panel shows. Closing starts at once and the list fades as one with the glass, instead of replaying its queue first.',
     where: 'glass-popup.tsx carry (stretch clip), rewind; tune.ts GOOEY.itemsAt, closeFade, closeNeckPace',
   },
   {
-    en: 'All popups: the opening light spills a little further past the surface’s edge.',
-    tr: 'Bütün popup’lar: açılış ışığı yüzeyin kenarından biraz daha fazla taşıyor.',
+    label: 'All popups: the opening light spills a little further past the surface’s edge.',
     where: 'tune.ts GLOW.halo 0.35 → 0.5',
   },
 ]
@@ -250,8 +232,7 @@ const DEMOS: { name: string; Demo: ComponentType<{ kit: Kit }> }[] = [
 ]
 
 function PopupLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[1320px] flex-col gap-12 px-6 py-16">
       <header className="flex max-w-2xl flex-col gap-3">
@@ -278,7 +259,7 @@ function PopupLab() {
         <ol className="flex list-decimal flex-col gap-3 pl-5 text-body-sm">
           {CHANGES.map((c) => (
             <li key={c.where}>
-              <p>{locale === 'tr' ? c.tr : c.en}</p>
+              <p>{c.label}</p>
               <p className="text-caption text-muted-foreground">
                 {t.where}: <code>{c.where}</code>
               </p>
