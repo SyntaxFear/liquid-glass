@@ -113,7 +113,7 @@ export default function Demo() {
   const [plan, setPlan] = useState('Solo')
   return (
     <div className="relative isolate flex h-[20rem] w-full max-w-xl items-center justify-center overflow-clip rounded-[28px] bg-[#f3d9c4] px-4 dark:bg-[#3a2a20]">
-      <span aria-hidden className="absolute -top-16 -left-12 -z-10 size-64 rounded-full bg-[#e8836b] dark:bg-[#7d3f31]" />
+      <span aria-hidden className="absolute -top-16 -left-12 -z-10 size-64 rounded-full bg-[#e8836b] dark:bg-[#6a3529]" />
       <span aria-hidden className="absolute -right-10 -bottom-24 -z-10 size-72 rounded-full bg-[#6a8fd0] dark:bg-[#2f4677]" />
       <GlassCard className="w-full max-w-md px-5 py-1.5">
         <GlassDescriptionList variant="bare">
@@ -142,7 +142,7 @@ A GlassEditableText in place of the text is written where it stands, and no row 
 | --- | --- | --- | --- |
 | `columns` | `1 \| 2 \| 3` | `1` | The most columns there are: two from 480 px of room, three from 720. |
 | `layout` | `'beside' \| 'above'` | — | Where the names stand. Default: beside in one column, above in more. |
-| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 36, 44 or 52 px where the names stand beside; the text goes along. |
 | `empty` | `ReactNode` | `'—'` | What stands for a value that is not there. |
 | `emptyLabel` | `string` | `'None'` | What a screen reader says for it. |
@@ -159,6 +159,6 @@ A GlassEditableText in place of the text is written where it stands, and no row 
 - A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.
 - The dash is not read as a dash: a screen reader says `emptyLabel`.
 - Each copy button is named with its value: "Copy Booking".
-- Nothing in it moves, and it needs no WebGL2.
+- Nothing in it moves. Without WebGL2 the panel is a plain frosted one.
 
 Source: https://liquidglass.onemorethink.dev/docs/description-list

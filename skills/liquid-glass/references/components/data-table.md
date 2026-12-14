@@ -164,7 +164,7 @@ export default function Demo() {
         data={trips}
         resizable
         detail={({ about, meet }) => (
-          <div className="flex max-w-md flex-col gap-1 ps-7 text-neutral-600 dark:text-neutral-400">
+          <div className="flex max-w-md flex-col gap-1 ps-7 text-current/70">
             <p className="text-pretty">{about}</p>
             <p>Meet at {meet}</p>
           </div>
