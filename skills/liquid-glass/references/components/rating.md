@@ -2,7 +2,7 @@
 
 # GlassRating
 
-> A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring while a soft light runs over the ones before it.
+> A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring and settles.
 
 ```tsx
 import { useState } from 'react'
@@ -63,6 +63,7 @@ The value is a number, or `null` while there is none. The same star pressed agai
 ### Shown in a list
 
 ```tsx
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassRating } from '@/components/liquid-glass/glass-rating'
 
 const hotels = [
@@ -75,17 +76,19 @@ const hotels = [
 // the figure and how many have rated after the stars, in the language of the page.
 export default function Demo() {
   return (
-    <ul className="w-full max-w-md divide-y divide-black/10 rounded-[20px] border border-black/10 bg-white px-5 dark:divide-white/12 dark:border-white/12 dark:bg-[#1c1d20]">
-      {hotels.map(({ name, place, stars, count }) => (
-        <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-4">
-          <span className="flex flex-col">
-            <span className="text-[15px] font-medium text-neutral-900 dark:text-white">{name}</span>
-            <span className="text-[13px] text-neutral-600 dark:text-neutral-400">{place}</span>
-          </span>
-          <GlassRating readOnly size="sm" value={stars} count={count} />
-        </li>
-      ))}
-    </ul>
+    <GlassPanel className="w-full max-w-md px-5">
+      <ul className="divide-y divide-current/15">
+        {hotels.map(({ name, place, stars, count }) => (
+          <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-4">
+            <span className="flex flex-col">
+              <span className="text-[15px] font-medium">{name}</span>
+              <span className="text-[13px] opacity-70">{place}</span>
+            </span>
+            <GlassRating readOnly size="sm" value={stars} count={count} />
+          </li>
+        ))}
+      </ul>
+    </GlassPanel>
   )
 }
 ```
@@ -134,7 +137,7 @@ export default function Demo() {
         <span aria-live="polite" className="text-[13px] text-neutral-600 dark:text-neutral-400">
           {sent}
         </span>
-        <GlassButton type="submit" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton type="submit" material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           Send
         </GlassButton>
       </div>
@@ -174,6 +177,6 @@ In a GlassField the label names the row and a missing score is said under it. `i
 - To give a score it is a radio group: one tab stop, the arrow keys give a star (or half of one) more or less, and Space on the score you have takes it away. Name it with an `aria-label` or a GlassField's label.
 - Shown, it is one image with the score as its name; an `aria-label` of yours is read before it.
 - There is no gap between two stars to press into, and each reaches 10 px above and below itself. On a phone, take `md` or `lg`.
-- With reduced motion no star swells and no light runs.
+- With reduced motion no star swells.
 
 Source: https://liquidglass.onemorethink.dev/docs/rating
