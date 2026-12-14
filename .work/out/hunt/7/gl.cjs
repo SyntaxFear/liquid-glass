@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path');
+const ids=(process.env.D?process.env.D.split(','):fs.readFileSync('/home/user/liquid-glass/.work/ids.txt','utf8').split('\n').filter(Boolean)),th=process.env.TH||'light',nogl=!!process.env.NOGL,dpr=+process.env.DPR||1
+module.exports=async({open})=>{const T=Date.now();const out=path.join(__dirname,'gl');fs.mkdirSync(out,{recursive:true});const nm=d=>path.join(out,d.replace('glass-','')+'-'+th+(nogl?'-nogl':'')+(dpr>1?'@'+dpr:'')+'.png')
+const q=ids.filter(d=>!fs.existsSync(nm(d)));await Promise.all([0,1,2,3].map(async()=>{while(q.length&&Date.now()-T<82000){const d=q.shift();try{const p=await open(d,{theme:th,nogl,deviceScaleFactor:dpr,width:760});await p.waitForTimeout(nogl?200:900);await p.locator('[data-stage]').first().screenshot({path:nm(d)});await p.context().close()}catch(e){console.log(d,e.message.slice(0,150))}}}));console.log('left',q.length)}
