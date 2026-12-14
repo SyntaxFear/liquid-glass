@@ -1,0 +1,2 @@
+const r=require('./props.json');const m={};for(const[c,v]of Object.entries(r))for(const[k,p]of Object.entries(v.props)){const key=p.type.replace(/\s+/g,' ').slice(0,60)+(v.defaults[k]!==undefined?' = '+v.defaults[k].replace(/\s+/g,' ').slice(0,50):'');((m[k]??={})[key]??=[]).push(c.replace('Glass',''))}
+for(const k of Object.keys(m).sort()){if(['children','className'].includes(k))continue;console.log('# '+k);for(const[t,c]of Object.entries(m[k]))console.log('   '+t+'  ← '+(c.length>9?c.slice(0,9).join(',')+`…(${c.length})`:c.join(',')))}
