@@ -399,7 +399,8 @@ function useReading(root: RefObject<HTMLElement | null>, { active: given, defaul
   }
 
   const read = (x: number, y: number) => {
-    const box = area.current?.getBoundingClientRect()
+    // (The drawing's own box: what is pressed may reach a little past it, with room for the ring of the focus.)
+    const box = area.current?.parentElement?.getBoundingClientRect()
     if (!box) return
     keyed.current = false
     set(find(x - box.left, y - box.top))
@@ -1101,7 +1102,7 @@ export function GlassChart<Row extends object>({
                 ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}

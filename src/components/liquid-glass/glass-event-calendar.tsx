@@ -283,7 +283,7 @@ const ONE_LINE = "flex h-4 flex-wrap content-start gap-x-1 overflow-hidden white
 const LINES =
   'line-clamp-(--lines) text-ellipsis supports-[font:-apple-system-body]:block supports-[font:-apple-system-body]:max-h-[calc(var(--lines)*1lh)]'
 /** Side by side in a week there is no room for a word: one line of it. And where an ellipsis would take all there is (three and more), the first letters stand instead. */
-const CUT = '@max-[36px]/words:[--lines:1]! @max-[36px]/words:whitespace-nowrap @max-[20px]/words:text-clip'
+const CUT = '@max-[36px]/words:[--lines:1]! @max-[36px]/words:whitespace-nowrap @max-[36px]/words:text-clip'
 
 /** The colours of an event on the pane. (Neutral is the pane's own words, whose tone may not be the page's.) */
 const washOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current/10' : `${TONE[tone].wash} ${TONE[tone].text}`)
@@ -345,7 +345,7 @@ const HourEvent = memo(function HourEvent({ event, id, from, to, start, top, hei
   // (52 px to an hour: 16 to a line, and 10 round them.)
   const lines = height < 45 ? 0 : Math.max(1, Math.floor((height * 52) / 60 / 16 - 0.6) - 1)
   return (
-    <EventPress event={event} id={id} span={span} tab={tab} hidden={hidden} style={boxed({ from: top, to: top + height }, start, { column, columns, reach })} className={`${EVENT} ${GROUND}`}>
+    <EventPress data-glass-pick={lines ? undefined : ''} event={event} id={id} span={span} tab={tab} hidden={hidden} style={boxed({ from: top, to: top + height }, start, { column, columns, reach })} className={`${EVENT} ${GROUND}`}>
       <Face event={event} lines={lines} snug={height < 50} time={timesIn(clock, from, lines ? to : undefined)} />
       {/* Its lower edge: what is pulled to make it longer. */}
       {end && <span data-event-end="" className="absolute inset-x-0 bottom-0 z-10 h-2 cursor-ns-resize" />}
