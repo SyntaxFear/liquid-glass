@@ -2,7 +2,7 @@
 
 # GlassAudioPlayer
 
-> A voice note or a song: a glass button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
+> A voice note or a song: a button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -40,8 +40,8 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <p className="ps-4 text-[13px] leading-5 text-neutral-600 dark:text-neutral-400">Amara, 9:12</p>
-      <GlassAudioPlayer src={notes.hers} label="Voice note from Amara" className="rounded-[28px] rounded-es-lg" />
-      <GlassAudioPlayer src={notes.yours} label="Your answer" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-lg bg-[#1e6ef4] text-white" />
+      <GlassAudioPlayer src={notes.hers} label="Voice note from Amara" className="rounded-[28px] rounded-es-[6px]" />
+      <GlassAudioPlayer src={notes.yours} label="Your answer" tone="current" className="w-72 self-end rounded-[28px] rounded-ee-[6px] bg-[#1e6ef4] text-white" />
     </div>
   )
 }
@@ -85,7 +85,7 @@ import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
 
 Press anywhere on the bars or drag along them. The sound plays on under the hand and goes to where it is let go. The bars are read from the file once it is in sight, which fetches all of it; for a long file (over twenty minutes none are read), or one from an address that does not allow it (CORS), give them yourself with `peaks`. On a page one player is heard at a time.
 
-`tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is clear glass.
+`tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is a soft fill of it.
 
 ## Examples
 
@@ -171,6 +171,6 @@ The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goe
 - The space bar and k play and pause from the bars. Every button has a name, and the one of the speed says the speed.
 - A file that does not come says so in words. For a recording of speech, give its text beside it.
 - On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
-- With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot.
+- With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song's panel a frosted one.
 
 Source: https://liquidglass.onemorethink.dev/docs/audio-player

@@ -73,6 +73,7 @@ import { useState } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
 import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const levels = ['Home', 'Clients', 'Studio Amara', 'Photos']
 
@@ -82,7 +83,7 @@ export default function Demo() {
   const [width, setWidth] = useState(92)
   return (
     <div className="flex w-full min-h-[13rem] max-w-lg flex-col items-center justify-center gap-8">
-      <div className="flex flex-col gap-1 rounded-[20px] border border-black/10 bg-white p-4 dark:border-white/15 dark:bg-neutral-900" style={{ width: `${width}%` }}>
+      <GlassPanel className="flex flex-col gap-1 p-4" style={{ width: `${width}%` }}>
         {[undefined, 3].map((most) => (
           <GlassBreadcrumb key={most ?? 'all'} aria-label={most ? 'At most three' : 'As many as fit'} maxItems={most}>
             {levels.map((name) => (
@@ -93,7 +94,7 @@ export default function Demo() {
             <GlassBreadcrumbItem>Cover</GlassBreadcrumbItem>
           </GlassBreadcrumb>
         ))}
-      </div>
+      </GlassPanel>
       <div className="w-full max-w-64">
         <RangeSlider label="Width" showValue={false} min={45} max={100} value={width} onChange={setWidth} />
       </div>
@@ -122,7 +123,7 @@ const fade = (col: number, row: number) => {
 }
 
 // The whole trail in one clear body, for a page whose content runs on behind it. With levels folded
-// the three dots grow all of that glass into the menu. Behind it, only the Press demo's fine grid on
+// the menu grows out of the three dots, and the trail stays. Behind it, only the Press demo's fine grid on
 // the page's own colour: plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   return (
@@ -156,7 +157,7 @@ export default function Demo() {
 }
 ```
 
-`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, all of that glass grows into the menu and comes back.
+`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, the menu grows out of the three dots and the trail stays.
 
 ## API reference
 
