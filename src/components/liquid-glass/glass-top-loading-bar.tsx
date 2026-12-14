@@ -207,8 +207,10 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
       <div ref={line} className="relative h-full">
         <span className={`absolute inset-0 rounded-e-full ${progress === null && phase === 'run' ? 'motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : ''} ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
         {/* (It hangs from the edge the line runs along: centred on the line, the page's edge would cut its top off.) */}
-        <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full border border-black/10 bg-white/60 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md motion-reduce:hidden dark:border-white/20 dark:bg-white/20">
-          <GlassLayer surface="liquid" tint={0.3} swell={false} slack={SLACK} optics={bead} />
+        <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full motion-reduce:hidden">
+          <GlassLayer surface="liquid" tint={0.6} swell={false} slack={SLACK} optics={bead} />
+          {/* Before the glass draws, and for good without WebGL2: a drop of the line. */}
+          <span data-glass-fallback="" className={`absolute inset-0 -z-1 rounded-full border border-black/10 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:border-white/20 ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
         </span>
       </div>
     </div>
