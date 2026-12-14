@@ -51,6 +51,8 @@ export type GlassScrollAreaProps = {
 /** How wide a fade is at a side that has more to show (px): Table's. It opens with the first px of the scroll. Under a button it is wider. */
 const FADE = 32
 const FADE_ARROWS = 56
+/** What reaches past the box and has not moved for this long (ms) is not on its way in. */
+const STILL = 400
 
 type Axis = 'x' | 'y'
 /** UI SDK writes how much there is before and after (px) on the root. (A mask, so it needs no colour of the page behind it. gradient-ok.) */
@@ -90,7 +92,7 @@ function Bar({ axis, inset }: { axis: Axis; inset: string }) {
   return (
     <ScrollAreaScrollbar
       orientation={upright ? 'vertical' : 'horizontal'}
-      className={`group/bar z-2 opacity-0 transition-opacity duration-150 data-visible:opacity-100 ${upright ? `w-3.5 ${inset}` : `h-3.5 ${inset}`}`}
+      className={`group/bar z-2 opacity-0 transition-opacity duration-150 data-visible:opacity-100 [[data-arriving]>&]:pointer-events-none [[data-arriving]>&]:opacity-0 ${upright ? `w-3.5 ${inset}` : `h-3.5 ${inset}`}`}
     >
       {/* (The bar is 14 px to take hold of; what is seen of it is drawn at its outer side.) */}
       <ScrollAreaThumb
@@ -136,6 +138,45 @@ export function GlassScrollArea({
     el.style.scrollPaddingBlock = orientation === 'horizontal' ? '' : `${least(paddingTop)} ${least(paddingBottom)}`
     el.style.scrollPaddingInline = orientation === 'vertical' ? '' : `${least(paddingLeft)} ${least(paddingRight)}`
   }, [orientation, fades, fade, contentClassName])
+
+  // What rises into its place (the rows of a popup) reaches past the box for a moment: the browser counts that as more to scroll,
+  // and no size changes when it is over, which is what UI SDK listens for. Until it has arrived there is no bar, and then UI SDK
+  // is told to measure again. (What is still past the box once it stands still is really more.)
+  // (raf-ok: it only reads, for as long as something is on its way in, and moves no glass.)
+  useLayoutEffect(() => {
+    const el = viewport.current
+    const root = el?.parentElement
+    const content = el?.firstElementChild as HTMLElement | null
+    if (!el || !root || !content) return
+    const upright = orientation !== 'horizontal'
+    const excess = () => (upright ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth)
+    const fits = () => (upright ? content.offsetHeight <= el.clientHeight : content.offsetWidth <= el.clientWidth)
+    let frame = 0
+    let last = 0
+    let since = 0
+    const look = (now: number) => {
+      const past = excess()
+      if (past !== last) [last, since] = [past, now]
+      if (fits() && past >= 1 && now - since < STILL) return void (frame = requestAnimationFrame(look))
+      frame = 0
+      root.removeAttribute('data-arriving')
+      el.dispatchEvent(new Event('scroll'))
+    }
+    const observer = new ResizeObserver(() => {
+      if (frame || !fits() || excess() < 1) return
+      root.setAttribute('data-arriving', '')
+      last = excess()
+      since = performance.now()
+      frame = requestAnimationFrame(look)
+    })
+    observer.observe(el)
+    observer.observe(content)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      root.removeAttribute('data-arriving')
+    }
+  }, [orientation])
 
   // ── The buttons ──
   // Where the last press goes: the next one, before it is there, goes on from it.

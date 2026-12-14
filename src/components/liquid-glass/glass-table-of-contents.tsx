@@ -325,7 +325,7 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
   // (In the pill the blue is on the words alone: the row's wash is of its own colour, and would be blue too.)
   const inks = glass
     ? { now: '', words: 'transition-[color] duration-150 text-blue-700 dark:text-blue-400 group-data-[glass-tone=dark]/glass:text-blue-400 group-data-[glass-tone=light]/glass:text-blue-700', in: '', out: 'opacity-70 hover:opacity-100' }
-    : { now: TONE.blue.text, words: undefined, in: INK, out: `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:opacity-100` }
+    : { now: TONE.blue.text, words: undefined, in: INK, out: `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!` }
   const branch = (branches: Branch[], depth: number) => (
     <ol>
       {branches.map(({ item, index, under }) => (

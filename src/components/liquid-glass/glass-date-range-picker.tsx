@@ -237,8 +237,8 @@ export function GlassDateRangePicker({
           <DatePresets presets={presets.map((preset) => ({ label: preset.label, value: typeof preset.value === 'function' ? preset.value(now) : preset.value }))} />
         </div>
       )}
-      <div {...turn(1)}>{inside}</div>
-      <div {...turn(2)} className="flex items-center justify-between gap-2 pt-2 text-sm font-medium">
+      <div {...turn(presets ? 1 : 0)}>{inside}</div>
+      <div {...turn(presets ? 2 : 1)} className="flex items-center justify-between gap-2 pt-2 text-sm font-medium">
         <span aria-live="polite" className="ps-2 tabular-nums">
           {shown && formatDateRange(shown[0], shown[1], locale, { month: 'short', day: 'numeric' })}
           {/* (The first day alone has none to count yet.) */}

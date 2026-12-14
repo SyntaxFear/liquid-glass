@@ -247,7 +247,7 @@ export function GlassBreadcrumbItem({ children, icon, asChild = false, className
 
   const ink = glass
     ? current ? '' : `${QUIET_ON_GLASS} ${link ? 'hover:opacity-100' : ''}`
-    : current ? `font-medium ${INK}` : `${QUIET} ${link ? 'hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:opacity-100' : ''}`
+    : current ? `font-medium ${INK}` : `${QUIET} ${link ? 'hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!' : ''}`
   return cloneElement(
     link ?? <span />,
     {
