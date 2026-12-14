@@ -179,7 +179,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
       aria-labelledby={id}
       data-sortable-zone=""
       data-kanban-folded={folded ? column.value : undefined}
-      className={`relative h-full snap-center overflow-clip rounded-[inherit] transition-[width] ${EASE} ${folded ? 'w-12' : WIDTH}`}
+      className={`relative h-full snap-center overflow-clip rounded-[inherit] transition-[width] ${folded ? 'w-12 duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none' : `${EASE} ${WIDTH}`}`}
     >
       <div inert={folded} className={`${face} ${WIDTH} ${folded ? 'opacity-0' : ''}`}>
         <header {...taken} className={`relative flex h-12 shrink-0 items-center gap-2 rounded-t-[inherit] ps-4 pe-2 ${taken.className}`}>
