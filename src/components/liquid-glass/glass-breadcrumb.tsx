@@ -120,8 +120,8 @@ function Body({ surface, className, children }: { surface?: GlassSurface; classN
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
   return (
     <div data-glass-host="" className={`inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
-      {/* The glass layer must be the host's first child. */}
-      <GlassLayer surface={glass} />
+      {/* The glass layer must be the host's first child. It is a surface that holds choices: a press lights the glass around what is pressed, and not the whole trail. */}
+      <GlassLayer surface={glass} swell={false} />
       {children}
     </div>
   )
