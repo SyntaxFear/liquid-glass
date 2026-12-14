@@ -148,11 +148,11 @@ import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
 
 const boats = [
-  { at: '09:10', to: 'Büyükada' },
-  { at: '10:40', to: 'Heybeliada' },
-  { at: '12:05', to: 'Büyükada' },
-  { at: '14:30', to: 'Burgazada' },
-  { at: '17:15', to: 'Kınalıada' },
+  { at: '09:10', to: 'Capri' },
+  { at: '10:40', to: 'Ischia' },
+  { at: '12:05', to: 'Capri' },
+  { at: '14:30', to: 'Procida' },
+  { at: '17:15', to: 'Sorrento' },
 ]
 
 const Boat = ({ at, to }: { at: string; to: string }) => (

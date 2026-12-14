@@ -49,7 +49,7 @@ const items: GlassCommandItem[] = [
     items: [
       { value: 'en', label: 'English' },
       { value: 'ka', label: 'Georgian', description: 'ქართული' },
-      { value: 'tr', label: 'Turkish', description: 'Türkçe' },
+      { value: 'es', label: 'Spanish', description: 'Español' },
     ],
   },
 ]
