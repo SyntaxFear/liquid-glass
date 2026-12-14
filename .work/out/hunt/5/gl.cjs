@@ -1,0 +1,9 @@
+// real glass: rapid open / close / open, and what is left; reduced motion of the surfaces
+module.exports=async({open})=>{ const T0=Date.now()
+ const L=[['glass-menu-basic'],['glass-select-basic'],['glass-popover-basic'],['glass-popconfirm-basic'],['glass-dialog-basic'],['glass-emoji-picker-basic'],['glass-date-picker-basic'],['glass-floating-action-button-basic'],['glass-phone-input-basic']]
+ for(const [id] of L){ if(Date.now()-T0>85000){console.log('left',id);continue} let p; try{ p=await open(id,{}); const b=p.locator('[data-stage] button:not([disabled])').first(); const B=await b.boundingBox(); const x=B.x+B.width/2,y=B.y+B.height/2; await p.mouse.move(x,y)
+  await p.evaluate(()=>{window.__e=[];addEventListener('error',e=>__e.push(e.message))})
+  const state=()=>p.evaluate(()=>[...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[data-glass-popup]')].filter(e=>e.checkVisibility({visibilityProperty:true})).map(e=>(e.dataset.slot||e.getAttribute('role'))+' op'+(+getComputedStyle(e).opacity).toFixed(2)+' '+e.getBoundingClientRect().width.toFixed(0)+'x'+e.getBoundingClientRect().height.toFixed(0)).join(' | ')+' || trigger op '+[...document.querySelectorAll('[data-stage] button')].slice(0,1).map(e=>getComputedStyle(e).opacity+' '+getComputedStyle(e).visibility+' expanded='+e.getAttribute('aria-expanded')))
+  await p.mouse.click(x,y); await p.waitForTimeout(1500); const s1=await state(); await p.keyboard.press('Escape'); await p.waitForTimeout(120); await p.mouse.click(x,y).catch(()=>{}); await p.waitForTimeout(90); await p.keyboard.press('Escape'); await p.waitForTimeout(60); await p.mouse.click(x,y); await p.waitForTimeout(1800); const s2=await state(); await p.keyboard.press('Escape'); await p.waitForTimeout(1500); const s3=await state()
+  console.log(`${id}\n  open   ${s1}\n  rapid  ${s2}\n  closed ${s3}`) }catch(e){console.log(id,'ERR',e.message.slice(0,150))} await p?.context().close() }
+}
