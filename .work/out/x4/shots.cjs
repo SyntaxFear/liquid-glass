@@ -1,5 +1,0 @@
-const T=process.argv[2]
-const M=()=>[...document.querySelectorAll('[data-w]')].map(c=>c.dataset.w+': '+[...c.querySelectorAll('[data-date-field],[role=toolbar],[data-glass-host]')].filter(e=>e.querySelector('input[data-type]')).map(e=>{const b=[...e.querySelectorAll('button')].at(-1).getBoundingClientRect();const s=[...e.querySelectorAll('input[data-type]')].at(-1).getBoundingClientRect();const f=e.querySelector('input[data-type]').getBoundingClientRect();return Math.round(b.left-s.right)+'/'+Math.round(e.clientHeight)}).join(' '))
-module.exports=async({open})=>{for(const [d,x] of (process.env.D?JSON.parse(process.env.D):[['x4-dates',{}],['x4-dates&size=lg',{}],['x4-dates',{phone:true}],['x4-filters',{}],['x4-filters',{phone:true}]])){
- const theme=process.env.THEME||'dark';const p=await open(d,{nogl:!process.env.GL,theme,width:1100,height:900,...x});await p.waitForTimeout(process.env.GL?4000:300)
- console.log(d,JSON.stringify(x),await p.evaluate(M));await p.screenshot({path:`${__dirname}/s-${T}-${d.replace(/\W/g,'')}${x.phone?'-ph':''}${process.env.GL?'-gl':''}${theme=='light'?'-l':''}.png`,fullPage:true});await p.context().close()}}
