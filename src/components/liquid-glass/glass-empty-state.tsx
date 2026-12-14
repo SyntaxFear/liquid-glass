@@ -26,7 +26,7 @@ import { createContext, useContext, type AriaRole, type HTMLAttributes, type Mou
 
 import { GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, INK, PICKED, QUIET, QUIET_ON_GLASS, TONE, type GlyphName } from './glass-parts'
+import { Glyph, INK, QUIET, QUIET_ON_GLASS, TONE, type GlyphName } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassEmptyStateKind = 'empty' | 'search' | 'error' | 'offline' | 'done'
@@ -134,7 +134,7 @@ export function GlassEmptyStateAction({ variant = 'solid', className = '', ...re
   const solid = variant === 'solid'
   if (size === 'sm') return <GlassSoftButton variant={variant} className={className} {...rest} />
   // (White words of 14 px need the darker blue; those of 15 are on the kit's own.)
-  return <GlassButton size={size} material={solid ? 'tinted' : 'clear'} className={`${solid ? (size === 'lg' ? TONE.blue.solid : PICKED) : ''} ${className}`} {...rest} />
+  return <GlassButton size={size} material={solid ? 'tinted' : 'clear'} className={`${solid ? (TONE.blue.solid) : ''} ${className}`} {...rest} />
 }
 
 export default GlassEmptyState
