@@ -480,8 +480,8 @@ function Edge({ label, className, width, least, begin, move, end, reset }: { lab
       onPointerCancel={() => drop(false)}
       onDoubleClick={reset}
       onKeyDown={key}
-      // kit-ok: under the hand it is Resizable Panels' line, 30%; blue is the focus alone
-      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 hover:after:bg-current/30 focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 active:after:bg-current/30 pointer-coarse:w-6 ${className}`}
+      // (Under the hand it is only thicker: blue is the focus alone.)
+      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 pointer-coarse:w-6 ${className}`}
     />
   )
 }
