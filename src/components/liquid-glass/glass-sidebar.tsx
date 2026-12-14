@@ -48,7 +48,7 @@ import { useShortcut } from '@ui-sdk/react/shortcuts'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 
-import { FOLD } from './glass-alert'
+import { FOLD_QUICK } from './glass-alert'
 import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
@@ -134,7 +134,7 @@ export type GlassSidebarTriggerProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
 
-export type GlassSidebarRailProps = { /** What it says when the pointer rests on it. Default `Toggle sidebar`. */ label?: string; className?: string } & Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
+export type GlassSidebarRailProps = { /** Its name in the page, for a test or a script: it is for the pointer alone, and a screen reader has the trigger. Default `Toggle sidebar`. */ label?: string; className?: string } & Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
 
 // ── What it remembers ───────────────────────────────────────────────────────
 
@@ -362,7 +362,7 @@ const useFolds = ({ collapsible = false, open, defaultOpen, onOpenChange }: Fold
   return useMemo(() => ({ id, collapsible, open: !collapsible || is, toggle: () => set(!is) }), [id, collapsible, is, set])
 }
 
-/** What a group or an item folds: Alert's `FOLD`. It is cut only while it is on its way, or the highlight could not slide in or out of it. */
+/** What a group or an item folds: Alert's `FOLD_QUICK`. It is cut only while it is on its way, or the highlight could not slide in or out of it. */
 function Folding({ id, open, folded = false, children }: { id: string; open: boolean; /** In a folded sidebar, whatever it is itself. */ folded?: boolean; children: ReactNode }) {
   const shown = open && !folded
   const root = useRef<HTMLDivElement>(null)
@@ -384,7 +384,7 @@ function Folding({ id, open, folded = false, children }: { id: string; open: boo
       inert={!shown}
       // (Its words are there before all of its height is.)
       onTransitionEnd={(event) => event.target === event.currentTarget && event.propertyName !== 'opacity' && setMoves(false)}
-      className={FOLD}
+      className={FOLD_QUICK}
     >
       <div className={`min-h-0 ${moves || !shown ? 'overflow-clip' : ''}`}>{children}</div>
     </div>
@@ -748,7 +748,7 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
       // (For the pointer alone: the trigger is what the keyboard and a screen reader have.)
       tabIndex={-1}
       aria-hidden
-      title={label}
+      aria-label={label}
       onClick={(event) => {
         onClick?.(event)
         if (!moved.current) toggleSidebar()
