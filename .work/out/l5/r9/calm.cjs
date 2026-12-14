@@ -1,7 +1,0 @@
-// how long after a popup has opened or shut are frames asked for? per second, 12 s; who asks
-const { go } = require('./lab.cjs'), { wait } = require('./rec.cjs')
-go(process.argv[2], async ({ fresh }) => { const p = await fresh('none', { height: 480, width: 960, theme: 'dark' }); await p.evaluate(() => mount(['z-tint'])); await wait(5000)
-  const per = (n) => p.evaluate(async (n) => { const o = []; for (let i = 0; i < n; i++) { const a = __counts(); await new Promise((r) => setTimeout(r, 1000)); const b = __counts(); o.push(b.raf - a.raf + '/' + (b.gl - a.gl) + '/' + (b.drawDom - a.drawDom)) } return o.join(' ') }, n)
-  const who = () => p.evaluate(async () => { const m = {}; const r = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { const s = new Error().stack.split('\n').slice(2, 4).map((x) => x.trim().replace(/\(.*/, '')).join('<'); m[s] = (m[s] ?? 0) + 1; return r(f) }; await new Promise((r) => setTimeout(r, 1000)); window.requestAnimationFrame = r; return JSON.stringify(m) })
-  for (const [name, l] of [['split', p.locator('[aria-haspopup=menu]').first()], ['combo', p.locator('input[role=combobox]').last()]]) { await l.click(); console.log(name, 'open (raf/gl/drawDom each s)', await per(12), await who(), await p.evaluate(() => [...document.querySelectorAll('[data-glass-popup]')].map((e) => [e.hasAttribute('data-glass-arrived'), !!e.querySelector('[data-glass-arriving]')]).join(';'))); await p.keyboard.press('Escape'); console.log(name, 'shut', await per(12), await who()) }
-  await p.context().close() })
