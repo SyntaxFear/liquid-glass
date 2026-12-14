@@ -174,7 +174,8 @@ function Drop({ size }: { size: number }) {
       drawn: () => setDrawn(true),
       lost: () => setDrawn(false),
     }
-    const seen = new IntersectionObserver(([entry]) => {
+    const seen = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
       view.visible = entry.isIntersecting
       engine.wake()
     })
