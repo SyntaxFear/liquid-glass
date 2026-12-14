@@ -7,7 +7,6 @@ import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescripti
 import { NumberPop } from '@/components/ui/number-pop'
 
 import { column } from './chrome'
-import type { Locale } from './i18n'
 import { setTheme, useTheme, type Theme } from './theme'
 
 // Development only (route /tune, a 404 in production): GlassCard's glass on sliders, like the
@@ -118,11 +117,11 @@ const PREVIOUS: Tuning = {
   bendCurve: 9.75,
 }
 type PresetId = 'today' | 'previous' | 'regular' | 'control'
-const PRESETS: { id: PresetId; label: L; tuning: Tuning }[] = [
-  { id: 'today', label: { en: 'Today', tr: 'Bugünkü' }, tuning: DEFAULTS },
-  { id: 'previous', label: { en: 'Before 2.2.1', tr: '2.2.1 öncesi' }, tuning: PREVIOUS },
-  { id: 'regular', label: { en: 'Glisse · Regular', tr: 'Glisse · Regular' }, tuning: { ...DEFAULTS, ...GLISSE, frostedRadius: 32 } },
-  { id: 'control', label: { en: 'Glisse · Default', tr: 'Glisse · Default' }, tuning: { ...DEFAULTS, ...GLISSE, frostedRadius: 6 } },
+const PRESETS: { id: PresetId; label: string; tuning: Tuning }[] = [
+  { id: 'today', label: 'Today', tuning: DEFAULTS },
+  { id: 'previous', label: 'Before 2.2.1', tuning: PREVIOUS },
+  { id: 'regular', label: 'Glisse · Regular', tuning: { ...DEFAULTS, ...GLISSE, frostedRadius: 32 } },
+  { id: 'control', label: 'Glisse · Default', tuning: { ...DEFAULTS, ...GLISSE, frostedRadius: 6 } },
 ]
 
 // Renamed when the defaults change, so values saved for the old look don't come back.
@@ -159,25 +158,21 @@ const DIALOG_DEFAULTS: Tuning = {
   bendCurve: 12,
 }
 const DIALOG_PRESETS: typeof PRESETS = [
-  { id: 'today', label: { en: 'Today', tr: 'Bugünkü' }, tuning: DIALOG_DEFAULTS },
-  { id: 'control', label: { en: 'Card', tr: 'Kart' }, tuning: DEFAULTS },
-  { id: 'previous', label: { en: 'Card before 2.2.1', tr: '2.2.1 öncesi kart' }, tuning: PREVIOUS },
+  { id: 'today', label: 'Today', tuning: DIALOG_DEFAULTS },
+  { id: 'control', label: 'Card', tuning: DEFAULTS },
+  { id: 'previous', label: 'Card before 2.2.1', tuning: PREVIOUS },
 ]
 const DIALOG_STORE = 'liquid-glass-tuner-dialog-3'
 const DIM = 0.3
 
-type L = { en: string; tr: string }
 type Control = { key: Num; label: string; min: number; max: number; step: number; digits?: number; hint?: string | ((t: Tuning) => string) }
-type Section = { title: L; note?: L; controls: Control[] }
+type Section = { title: string; note?: string; controls: Control[] }
 
 // The labels follow the reference panel's English names; notes say what each group does.
 const SECTIONS: Section[] = [
   {
-    title: { en: 'Frost', tr: 'Buzlu cam' },
-    note: {
-      en: 'Radius is the reference’s: the blur is half of it. Clear blur only shows where the frost does not cover (overlay below 1, or radius 0).',
-      tr: 'Yarıçap referanstaki gibi: bulanıklık bunun yarısı. Berrak bulanıklık yalnız buzun örtmediği yerde görünür (örtü 1’in altında ya da yarıçap 0).',
-    },
+    title: 'Frost',
+    note: 'Radius is the reference’s: the blur is half of it. Clear blur only shows where the frost does not cover (overlay below 1, or radius 0).',
     controls: [
       { key: 'frostedRadius', label: 'Frosted radius', min: 0, max: 40, step: 0.5, digits: 1, hint: (t) => `blur ${(t.frostedRadius / 2).toFixed(1)} px` },
       { key: 'frostedOverlay', label: 'Frosted overlay', min: 0, max: 1, step: 0.01 },
@@ -188,11 +183,8 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    title: { en: 'Refraction', tr: 'Kırılma' },
-    note: {
-      en: 'Radial (the card\'s own): the rim pulls what is behind towards the centre, strength × 6.5% of the window, depth × half the card; curve is how fast it fades. Edge (a button\'s): along the rim, through a band 0.15 of the height × depth. Bezel (Glisse\'s): straight in from the rim; depth is the bevel\'s width as a share of half the card\'s shorter side (0–1), strength Glisse\'s bend (half of it × the bevel is the pull at the very edge), and dispersion and zoom are Glisse\'s. Curve and magnify do nothing there.',
-      tr: 'Radial (kartın kendi bükümü): kenar arkada kalanı merkeze doğru çeker; güç × pencerenin %6.5\'i, derinlik × kartın yarısı; eğri ne kadar çabuk söndüğü. Edge (butonun bükümü): kenar boyunca, yüksekliğin 0.15\'i × derinlik kadar bir bantta. Bezel (Glisse\'inki): kenardan dümdüz içeri; derinlik, pahın genişliğinin kartın kısa kenarının yarısına oranı (0–1), güç Glisse\'in bend değeri (yarısı × pah genişliği, en kenardaki çekiştir), renk ayrışması ve zoom da Glisse\'inkidir. Eğri ve büyütme orada etkisizdir.',
-    },
+    title: 'Refraction',
+    note: 'Radial (the card\'s own): the rim pulls what is behind towards the centre, strength × 6.5% of the window, depth × half the card; curve is how fast it fades. Edge (a button\'s): along the rim, through a band 0.15 of the height × depth. Bezel (Glisse\'s): straight in from the rim; depth is the bevel\'s width as a share of half the card\'s shorter side (0–1), strength Glisse\'s bend (half of it × the bevel is the pull at the very edge), and dispersion and zoom are Glisse\'s. Curve and magnify do nothing there.',
     controls: [
       { key: 'refract', label: 'Refract strength', min: 0, max: 3, step: 0.05, hint: '×' },
       { key: 'bendDepth', label: 'Bend depth', min: 0.05, max: 3, step: 0.01, hint: '×' },
@@ -203,11 +195,8 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    title: { en: 'Light', tr: 'Işık' },
-    note: {
-      en: 'Rim width is the thickness of the light along the edge; bevel widens the whole shaded rim.',
-      tr: 'Kenar kalınlığı, kenar boyunca uzanan ışığın kalınlığı; eğim tüm gölgeli kenarı genişletir.',
-    },
+    title: 'Light',
+    note: 'Rim width is the thickness of the light along the edge; bevel widens the whole shaded rim.',
     controls: [
       { key: 'lighting', label: 'Glass light', min: 0, max: 2, step: 0.05 },
       { key: 'rim', label: 'Rim light', min: 0, max: 3, step: 0.05, hint: '×' },
@@ -220,7 +209,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    title: { en: 'Shadow', tr: 'Gölge' },
+    title: 'Shadow',
     controls: [
       { key: 'shadow', label: 'Shadow', min: 0, max: 3, step: 0.05, hint: '×' },
       { key: 'shadowSoftness', label: 'Softness', min: 0.2, max: 3, step: 0.05, hint: '×' },
@@ -230,90 +219,46 @@ const SECTIONS: Section[] = [
 ]
 
 const COPY = {
-  en: {
-    title: 'GlassCard tuner',
-    note: 'Development only. Colours are kept per theme: switch the mode to tune the other one. Everything else is shared. When it looks right, copy the values and send them: they become the card’s defaults.',
-    mode: 'Mode',
-    view: 'View',
-    lens: 'Lens',
-    card: 'Card',
-    dialog: 'Dialog',
-    dialogStage: 'Dialog · over a page of text',
-    dialogNote: 'The real GlassDialog, kept inside the frame (`inline`), with a tuning of its own: the pane\'s glass is the card\'s under a heavier frost. Close it with its buttons or Escape and open it again with the button under it.',
-    dim: 'Dim',
-    open: 'Open the dialog',
-    dialogTitle: 'Publish this article?',
-    dialogText: 'It goes out to 1,240 subscribers at once. You can still edit it afterwards, but the email cannot be taken back.',
-    cancel: 'Not yet',
-    confirm: 'Publish',
-    kicker: 'Field notes · 12 min read',
-    headline: 'What a pane of glass does to the page behind it',
-    paragraphs: [
-      'A dialog asks the page to wait. The page does not go away: it dims, it stops answering, and it stays where it was, so that when the dialog is gone you are exactly where you left off. What you see through the pane is the measure of how well that works.',
-      'Too clear, and the words behind compete with the words on top. Every line of the article shows through the question you are being asked, and neither can be read. Too frosted, and the pane is a grey box that could be anywhere: nothing ties it to the page it interrupted.',
-      'Between the two there is a narrow range where the text behind is still text, soft enough to sit back, sharp enough to tell you what it is. The tint decides how much of it survives, the frost how soft it is, and the bend at the rim whether the edge of the pane reads as glass or as a line.',
-      'Colour behaves differently from type. A heading in the brand colour, a highlighted phrase, a red warning: each comes through a tinted pane as a stain of its own hue, larger than the thing that made it. More saturation makes that livelier, and harder to ignore.',
-      'So the numbers are tuned against a real page, not a flat one. Open the dialog over the densest paragraph you have, in both themes, and read the question on it out loud. If you stumble, the glass is too clear.',
-    ],
-    highlight: 'the text behind is still text',
-    lensTitle: 'As a lens',
-    lensNote: 'Glisse\'s lens: the same six settings, with its ranges and starting values, drawn by the kit\'s engine with Glisse\'s own bend. Drag the lens, or move it with the arrow keys; held, it grows and magnifies a little more.',
-    lensLabel: 'Lens. Move it with the arrow keys.',
-    shine: 'Rim shine (bezel)',
-    preset: 'Preset',
-    presetNote: 'Sets every slider below; colours for both themes.',
-    before: 'Before · today\'s card',
-    after: 'After · the tuning',
-    bend: 'Bend',
-    colour: 'Colour',
-    reset: 'Reset all',
-    resetOne: 'Back to default',
-    copy: 'Copy values',
-    copied: 'Copied',
-    cursor: 'Rim light follows the cursor',
-  },
-  tr: {
-    title: 'GlassCard ayarları',
-    note: 'Yalnız geliştirmede. Renkler her tema için ayrı tutulur: diğerini ayarlamak için modu değiştir. Geri kalan her şey iki temada ortak. Doğru görününce değerleri kopyalayıp gönder: kartın varsayılanları olacaklar.',
-    mode: 'Mod',
-    view: 'Görünüm',
-    lens: 'Mercek',
-    card: 'Kart',
-    dialog: 'Dialog',
-    dialogStage: 'Dialog · yazılı bir sayfanın üstünde',
-    dialogNote: 'Gerçek GlassDialog; çerçevenin içinde tutuluyor (`inline`) ve kendi ayarı var: panonun camı, kartınkinin daha buzlu halidir. Butonlarıyla ya da Escape ile kapat, altındaki butonla yeniden aç.',
-    dim: 'Dim',
-    open: 'Dialog\'u aç',
-    dialogTitle: 'Bu yazı yayınlansın mı?',
-    dialogText: 'Aynı anda 1.240 aboneye gider. Sonradan düzenleyebilirsin, ama e-posta geri alınamaz.',
-    cancel: 'Henüz değil',
-    confirm: 'Yayınla',
-    kicker: 'Saha notları · 12 dk okuma',
-    headline: 'Bir cam pano, arkasındaki sayfaya ne yapar',
-    paragraphs: [
-      'Dialog sayfadan beklemesini ister. Sayfa ortadan kalkmaz: kararır, yanıt vermeyi bırakır ve olduğu yerde kalır; böylece dialog gittiğinde tam bıraktığın yerdesindir. Panonun arkasında ne gördüğün, bunun ne kadar iyi işlediğinin ölçüsüdür.',
-      'Fazla berraksa arkadaki sözcükler üsttekilerle yarışır. Yazının her satırı sana sorulan sorunun içinden görünür ve ikisi de okunmaz. Fazla buzluysa pano herhangi bir yerde durabilecek gri bir kutudur: onu böldüğü sayfaya bağlayan hiçbir şey kalmaz.',
-      'İkisinin arasında dar bir aralık vardır; orada arkadaki yazı hâlâ yazıdır: geride durabilecek kadar yumuşak, ne olduğunu söyleyebilecek kadar net. Ton ne kadarının kalacağına, buz ne kadar yumuşak olacağına, kenardaki büküm de panonun kenarının cam gibi mi yoksa bir çizgi gibi mi okunacağına karar verir.',
-      'Renk, yazıdan farklı davranır. Marka renginde bir başlık, vurgulanmış bir ifade, kırmızı bir uyarı: her biri tonlu bir panodan kendi renginde, kendisinden büyük bir leke olarak geçer. Doygunluk arttıkça bu canlanır ve görmezden gelmesi zorlaşır.',
-      'Bu yüzden sayılar düz bir zeminde değil, gerçek bir sayfanın üstünde ayarlanır. Dialog\'u en yoğun paragrafının üstünde, iki temada da aç ve üstündeki soruyu yüksek sesle oku. Takılıyorsan cam fazla berraktır.',
-    ],
-    highlight: 'arkadaki yazı hâlâ yazıdır',
-    lensTitle: 'As a lens',
-    lensNote: 'Glisse\'in merceği: aynı altı ayar, onun aralıkları ve başlangıç değerleriyle; kitin kendi motoru Glisse\'in büküm formülüyle çiziyor. Merceği sürükle ya da ok tuşlarıyla oynat; tutulunca biraz büyür ve biraz daha büyütür.',
-    lensLabel: 'Mercek. Ok tuşlarıyla oynat.',
-    shine: 'Rim shine (bezel)',
-    preset: 'Ön ayar',
-    presetNote: 'Aşağıdaki bütün ayarları kurar; renkleri iki tema için de.',
-    before: 'Önce · bugünkü kart',
-    after: 'Sonra · ayarların',
-    bend: 'Büküm',
-    colour: 'Renk',
-    reset: 'Hepsini sıfırla',
-    resetOne: 'Varsayılana dön',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    cursor: 'Kenar ışığı imleci izlesin',
-  },
+  title: 'GlassCard tuner',
+  note: 'Development only. Colours are kept per theme: switch the mode to tune the other one. Everything else is shared. When it looks right, copy the values and send them: they become the card’s defaults.',
+  mode: 'Mode',
+  view: 'View',
+  lens: 'Lens',
+  card: 'Card',
+  dialog: 'Dialog',
+  dialogStage: 'Dialog · over a page of text',
+  dialogNote: 'The real GlassDialog, kept inside the frame (`inline`), with a tuning of its own: the pane\'s glass is the card\'s under a heavier frost. Close it with its buttons or Escape and open it again with the button under it.',
+  dim: 'Dim',
+  open: 'Open the dialog',
+  dialogTitle: 'Publish this article?',
+  dialogText: 'It goes out to 1,240 subscribers at once. You can still edit it afterwards, but the email cannot be taken back.',
+  cancel: 'Not yet',
+  confirm: 'Publish',
+  kicker: 'Field notes · 12 min read',
+  headline: 'What a pane of glass does to the page behind it',
+  paragraphs: [
+    'A dialog asks the page to wait. The page does not go away: it dims, it stops answering, and it stays where it was, so that when the dialog is gone you are exactly where you left off. What you see through the pane is the measure of how well that works.',
+    'Too clear, and the words behind compete with the words on top. Every line of the article shows through the question you are being asked, and neither can be read. Too frosted, and the pane is a grey box that could be anywhere: nothing ties it to the page it interrupted.',
+    'Between the two there is a narrow range where the text behind is still text, soft enough to sit back, sharp enough to tell you what it is. The tint decides how much of it survives, the frost how soft it is, and the bend at the rim whether the edge of the pane reads as glass or as a line.',
+    'Colour behaves differently from type. A heading in the brand colour, a highlighted phrase, a red warning: each comes through a tinted pane as a stain of its own hue, larger than the thing that made it. More saturation makes that livelier, and harder to ignore.',
+    'So the numbers are tuned against a real page, not a flat one. Open the dialog over the densest paragraph you have, in both themes, and read the question on it out loud. If you stumble, the glass is too clear.',
+  ],
+  highlight: 'the text behind is still text',
+  lensTitle: 'As a lens',
+  lensNote: 'Glisse\'s lens: the same six settings, with its ranges and starting values, drawn by the kit\'s engine with Glisse\'s own bend. Drag the lens, or move it with the arrow keys; held, it grows and magnifies a little more.',
+  lensLabel: 'Lens. Move it with the arrow keys.',
+  shine: 'Rim shine (bezel)',
+  preset: 'Preset',
+  presetNote: 'Sets every slider below; colours for both themes.',
+  before: 'Before · today\'s card',
+  after: 'After · the tuning',
+  bend: 'Bend',
+  colour: 'Colour',
+  reset: 'Reset all',
+  resetOne: 'Back to default',
+  copy: 'Copy values',
+  copied: 'Copied',
+  cursor: 'Rim light follows the cursor',
 } as const
 
 const label = 'text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase'
@@ -341,8 +286,7 @@ function Slider(props: { label: string; value: number; def: number; min: number;
   return (
     <div className="flex flex-col gap-1.5">
       <span className="flex items-center justify-between gap-3">
-        {/* lang="en": the labels are the reference panel's English names; a Turkish page would capitalise their i as İ. */}
-        <span lang="en" className={label}>
+        <span className={label}>
           {props.label}
           {props.hint && <span className="ml-1.5 tracking-normal normal-case opacity-70">{props.hint}</span>}
         </span>
@@ -370,7 +314,7 @@ function ColorAlpha(props: { label: string; color: string; alpha: number; def: {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="flex items-center justify-between gap-3">
-        <span lang="en" className={label}>
+        <span className={label}>
           {props.label}
         </span>
         <span className="flex items-center gap-1">
@@ -711,8 +655,8 @@ function DialogStage({ tone, tuning, dim, words }: { tone: Tone; tuning: Tuning;
   )
 }
 
-export function GlassTuner({ locale }: { locale: Locale }) {
-  const t = COPY[locale]
+export function GlassTuner() {
+  const t = COPY
   const [theme] = useTheme()
   const [cardTuning, setCardTuning] = useState<Tuning>(DEFAULTS)
   const [dialogTuning, setDialogTuning] = useState<Tuning>(DIALOG_DEFAULTS)
@@ -791,7 +735,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
       <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         {view === 'lens' ? (
           <div className="flex flex-col gap-2 lg:sticky lg:top-24">
-            <p lang="en" className={label}>
+            <p className={label}>
               {t.lensTitle}
             </p>
             <LensStage lens={lens} label={t.lensLabel} />
@@ -904,7 +848,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                     onClick={() => setTuning(preset.tuning)}
                     className={`press h-8 cursor-pointer rounded-full border px-3.5 text-[12.5px] ${on ? 'border-foreground bg-foreground text-background' : 'border-border text-foreground hover:bg-muted'}`}
                   >
-                    {preset.label[locale]}
+                    {preset.label}
                   </button>
                 )
               })}
@@ -935,10 +879,10 @@ export function GlassTuner({ locale }: { locale: Locale }) {
           </Group>
 
           {SECTIONS.map((s) => (
-            <Group key={s.title.en} title={s.title[locale]} note={s.note?.[locale]}>
-              {s.title.en === 'Refraction' && (
+            <Group key={s.title} title={s.title} note={s.note}>
+              {s.title === 'Refraction' && (
                 <div className="flex items-center justify-between gap-3">
-                  <span lang="en" className={label}>
+                  <span className={label}>
                     Bend mode
                   </span>
                   <div role="group" aria-label={t.bend} className="flex rounded-full border border-border p-0.5 text-[12px]">
@@ -957,7 +901,7 @@ export function GlassTuner({ locale }: { locale: Locale }) {
                 </div>
               )}
               {s.controls.map(slider)}
-              {s.title.en === 'Light' && (
+              {s.title === 'Light' && (
                 <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] text-foreground">
                   <input type="checkbox" checked={tuning.cursorLight} onChange={(e) => set({ cursorLight: e.target.checked })} className="size-4 cursor-pointer accent-[var(--brand)]" />
                   {t.cursor}
