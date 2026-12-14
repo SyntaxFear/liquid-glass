@@ -6,8 +6,7 @@ import { SWEEP, pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass
 
 import { KINDS, START, VERSION } from '@/docs/nav'
 
-import { LangSwitch } from '../chrome'
-import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from '../i18n'
+import { REPO_URL, SITE_ORIGIN } from '../config'
 import { LANDING_TURN } from '../landing-turn'
 import { DocLink, exactActive } from '../links'
 import { UI } from '../ui'
@@ -21,8 +20,8 @@ import { h2, page } from './parts'
  * of colour opens from where the slide ended, and the docs are there behind it (the kit's
  * glass-sweep.ts, with this page's own values: src/site/landing-turn.ts).
  */
-export function Closing({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].closing
+export function Closing() {
+  const t = LANDING.closing
   const router = useRouter()
   const slide = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -30,7 +29,7 @@ export function Closing({ locale }: { locale: Locale }) {
     if (pill) return pullPage(pill, LANDING_TURN.from)
   }, [])
   const openDocs = async () => {
-    const docs = { to: '/{-$locale}/docs', params: { locale: localeParam(locale) } } as const
+    const docs = { to: '/docs' } as const
     const loaded = router.preloadRoute(docs).catch(() => {})
     const pill = slide.current?.querySelector('[data-glass-value]')
     if (pill) {
@@ -57,7 +56,7 @@ export function Closing({ locale }: { locale: Locale }) {
         </div>
       </div>
       <noscript>
-        <Link to="/{-$locale}/docs" params={{ locale: localeParam(locale) }}>
+        <Link to="/docs">
           {t.slide}
         </Link>
       </noscript>
@@ -66,10 +65,9 @@ export function Closing({ locale }: { locale: Locale }) {
 }
 
 /** The foot of the landing page: every page there is, by kind, small and quiet. */
-export function LandingFoot({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].footer
-  const ui = UI[locale]
-  const p = { locale: localeParam(locale) }
+export function LandingFoot() {
+  const t = LANDING.footer
+  const ui = UI
   const head = 'mb-2.5 text-caption font-semibold text-foreground'
   const link = 'text-caption leading-[2.1] text-muted-foreground transition-colors duration-150 hover:text-foreground'
   return (
@@ -81,13 +79,13 @@ export function LandingFoot({ locale }: { locale: Locale }) {
             <ul>
               {START.pages.map((x) => (
                 <li key={x.slug}>
-                  <DocLink page={x} locale={locale} className={link}>
-                    {x.title[locale]}
+                  <DocLink page={x} className={link}>
+                    {x.title}
                   </DocLink>
                 </li>
               ))}
               <li>
-                <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
+                <Link to="/changelog" activeOptions={exactActive} className={link}>
                   {ui.changelog.title}
                 </Link>
               </li>
@@ -104,13 +102,13 @@ export function LandingFoot({ locale }: { locale: Locale }) {
             </ul>
           </nav>
           {KINDS.map((k) => (
-            <nav key={k.id} aria-label={k.title[locale]} className="mb-8 break-inside-avoid">
-              <p className={head}>{k.title[locale]}</p>
+            <nav key={k.id} aria-label={k.title} className="mb-8 break-inside-avoid">
+              <p className={head}>{k.title}</p>
               <ul>
                 {k.pages.map((x) => (
                   <li key={x.slug}>
-                    <DocLink page={x} locale={locale} className={link}>
-                      {x.title[locale]}
+                    <DocLink page={x} className={link}>
+                      {x.title}
                     </DocLink>
                   </li>
                 ))}
@@ -126,7 +124,6 @@ export function LandingFoot({ locale }: { locale: Locale }) {
             </a>
             .
           </p>
-          <LangSwitch locale={locale} />
         </div>
       </div>
     </footer>

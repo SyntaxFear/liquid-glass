@@ -3,7 +3,6 @@ import type { ComponentPropsWithRef } from 'react'
 
 import type { NavPage } from '@/docs/nav'
 
-import { localeParam, type Locale } from './i18n'
 
 /**
  * A link is the current page only on that exact page. TanStack's default also marks every
@@ -14,14 +13,13 @@ export const exactActive = { exact: true } as const
 
 /** Links to a docs page; the introduction lives at /docs itself. Other props (ref, handlers)
  * reach the <a>, so it works inside shadcn's `asChild` slots. */
-export function DocLink({ page, locale, children, ...rest }: { page: Pick<NavPage, 'slug'>; locale: Locale; hash?: string } & Omit<ComponentPropsWithRef<'a'>, 'href'>) {
-  const p = { locale: localeParam(locale) }
+export function DocLink({ page, children, ...rest }: { page: Pick<NavPage, 'slug'>; hash?: string } & Omit<ComponentPropsWithRef<'a'>, 'href'>) {
   return page.slug === 'introduction' ? (
-    <Link to="/{-$locale}/docs" params={p} activeOptions={exactActive} {...rest}>
+    <Link to="/docs" activeOptions={exactActive} {...rest}>
       {children}
     </Link>
   ) : (
-    <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: page.slug }} activeOptions={exactActive} {...rest}>
+    <Link to="/docs/$slug" params={{ slug: page.slug }} activeOptions={exactActive} {...rest}>
       {children}
     </Link>
   )
