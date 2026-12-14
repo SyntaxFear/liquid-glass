@@ -83,13 +83,13 @@ export const PLATE = 'bg-white/60 ring-1 ring-black/8 shadow-[0_1px_2px_rgb(0_0_
 /**
  * The ground of what stays on a panel while something goes by under it (a table's header and first column,
  * the days over the hours, the name of a group): GlassPanel's frost in the colour the panel has on the page, so that it is no box of
- * its own, light or dark as the glass around it is. Where there is no glass yet, the panel's CSS frost hides from it what lies behind, and it
- * covers more. It is an element under the words, 16 px larger all
+ * its own, light or dark as the glass around it is. A third of it is colour: more is a box of its own over
+ * a picture. Where there is no glass, the panel's CSS frost hides from it what lies behind, and it is solid. It is an element under the words, 16 px larger all
  * round (`-inset-4`) in a box that cuts it: at its own edges a frost is thin, and words show there. `--glass-table-ground`
  * is a colour of yours for a `bare` table.
  */
 export const FROST_STUCK =
-  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:90%] in-data-[glass-ready]:[--cover:60%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px]'
+  '[--ground:#f7f7f9] dark:[--ground:#08090a] [[data-glass-tone=light]_&]:[--ground:#f7f7f9] [[data-glass-tone=dark]_&]:[--ground:#08090a] [--cover:100%] in-data-[glass-ready]:[--cover:35%] bg-[color-mix(in_srgb,var(--glass-table-ground,var(--ground))_var(--cover),transparent)] backdrop-blur-[10.25px]'
 
 /** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
 export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
