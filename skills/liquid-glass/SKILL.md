@@ -422,4 +422,3 @@ Look for each of these in what you wrote.
 - `references/imports.md` — the file each component is imported from, its parts and main props.
 - `references/components.md` — the components by kind, one line each, with the file of each.
 - `references/components/<item>.md` — one component: live example source (how to call it; its copy is placeholder), props table, accessibility.
-- Turkish docs: https://liquidglasskit.vercel.app/tr/docs
