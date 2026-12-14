@@ -44,7 +44,7 @@ import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } fr
 import { usePageLocale } from './glass-dates'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from './glass-hover-card'
 import { followGlass } from './glass-layer'
-import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, softButton, useValue } from './glass-parts'
+import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -222,7 +222,7 @@ function Shimmer({ children }: { children: ReactNode }) {
 /** Shut, it points to the side. */
 const Fold = () => (
   <span className="flex h-5 items-center opacity-60">
-    <Glyph name="chevron-down" className={`size-3.5! transition-[rotate] ${EASE} -rotate-90 rtl:rotate-90 [[data-open]>span>&]:rotate-0`} />
+    <Glyph name="chevron-down" className={`${TURNS} -rotate-90 rtl:rotate-90 [[data-open]>span>&]:rotate-0`} />
   </span>
 )
 /** A line one can press: as wide as its words, with 24 px and more to press. */

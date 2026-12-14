@@ -698,7 +698,7 @@ function Opener({ label, icon, showLabel = !icon, disabled = false, className = 
           {!whole && <Anchor />}
           {icon}
           {words && <Words {...words} />}
-          {chevron && <Glyph name="chevron-down" className={`opacity-60 ${words ? '-ms-0.5' : 'size-3.5!'}`} />}
+          {chevron && <Glyph name="chevron-down" className={`${size === 'sm' ? 'size-3.5!' : 'size-4!'} opacity-60 ${words ? '-ms-0.5' : ''}`} />}
         </GlassButtonGroupItem>
       </GlassMenuTrigger>
     </Named>

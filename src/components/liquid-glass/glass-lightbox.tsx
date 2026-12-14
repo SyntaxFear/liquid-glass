@@ -1063,7 +1063,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
           <span dir="auto" className="me-auto text-sm font-medium tabular-nums transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
           {typeof actions === 'function' ? actions({ src: item.src, alt: item.alt, index }) : actions}
           <GlassButton size="lg" backdrop={ROOT} aria-label={closeLabel} onClick={(event) => away('close-press', event.nativeEvent)} className={DISC}>
-            <Glyph name="close" strokeWidth={2.2} />
+            <Glyph name="close" />
           </GlassButton>
         </div>
         {count > 1 && (

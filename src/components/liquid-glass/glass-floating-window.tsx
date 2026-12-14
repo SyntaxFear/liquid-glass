@@ -726,7 +726,7 @@ function Pane({
               <Glyph name="minus" strokeWidth={2.4} />
             </GlassSoftButton>
             <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={closeLabel} onClick={close}>
-              <Glyph name="close" strokeWidth={2.4} />
+              <Glyph name="close" />
             </GlassSoftButton>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -746,7 +746,7 @@ function Pane({
           className={`absolute start-0 top-0 flex h-11 max-w-[260px] cursor-pointer touch-none items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap select-none transition-opacity ${FOCUS_INSIDE} ${minimized ? 'opacity-100 delay-100 duration-200' : 'opacity-0 duration-150'}`}
         >
           {name}
-          <Glyph name="chevron-up" strokeWidth={2.2} className="size-3.5 opacity-60" />
+          <Glyph name="chevron-up" className="opacity-60" />
         </button>
       </div>
       {resizable && !docked && !minimized && HANDLES.map(({ sides, className: at }) => <span key={at} aria-hidden onPointerDown={press(sides)} className={`absolute touch-none select-none ${at}`} />)}

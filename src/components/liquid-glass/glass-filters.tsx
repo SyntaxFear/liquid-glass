@@ -319,7 +319,7 @@ function Options({ field, value, onValue, labels }: EditorProps & { field: Glass
     <div ref={pane} className="flex flex-col gap-2">
       {field.options.length > MANY && (
         <label className={`${FIELD} ps-3.5`}>
-          <Glyph name="search" className="size-3.5 opacity-60" />
+          <Glyph name="search" className="opacity-60" />
           <input type="text" aria-label={labels.search} placeholder={labels.search} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={keys} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" className={FIELD_TEXT} />
         </label>
       )}
@@ -509,7 +509,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
                 <GlassMenuTrigger asChild>
                   <GlassSoftButton className="gap-1! pe-2.5!">
                     {labels.operators[operator]}
-                    <Glyph name="chevron-down" className="size-3.5! opacity-60" />
+                    <Glyph name="chevron-down" className="size-4! opacity-60" />
                   </GlassSoftButton>
                 </GlassMenuTrigger>
                 <OperatorMenu field={field} operator={operator} labels={labels} onOperator={change} finalFocus={input} />

@@ -16,7 +16,14 @@ const RULES = [
   [/\brounded-(sm|md|lg|xl)\b/, 'a corner that is not in the rulebook'],
   [/\bopacity-(?!0\b|40\b|50\b|60\b|70\b|100\b)\d+/, 'an opacity that is not 0, 40, 50 (a shortcut), 60 (an icon, a placeholder), 70 or 100'],
   [/active:scale-(?!\[0\.97\])/, 'a press that is not 0.97'],
+  [/name="close"(?=[^>]*strokeWidth)(?![^>]*size-2\.5)/, 'a cross with a pen of its own: the glyph\'s, 2 (Toast\'s 10 px one on its disc has 2.75)'],
+  [/^(?!.*viewBox=).*transition-\[rotate[\],](?!.*duration-200 ease-\[cubic-bezier\(0\.2,0\.8,0\.2,1\)\])/, 'something that turns with a time of its own: TURNS, 200 ms on the kit\'s curve'],
+  [/(has-checked|has-\[:checked\]|data-\[selected\]|aria-selected):bg-\[#/, 'a chosen row in a colour: current/10'],
+  [/name="search"[^>]*\bsize-3(\.5)?\b/, 'a search glass that is not 16 px'],
+  [/\bbg-(blue-600|\[#007AFF\]) text-white/i, 'the meant button: #0088ff / #0091ff'],
 ]
+// Also where a `kit-ok` says that the box is a page: that lets its white pass, not its corners.
+const ALWAYS = [[/^(?=.*\bbg-white\b)(?=.*dark:bg-\[#1c1d20\])(?!.*rounded-\[20px\]).*\bborder\b/, 'a box that stands for a page: 20 px corners']]
 const GLYPHS = [...fs.readFileSync(path.join(K, 'glass-parts.tsx'), 'utf8').matchAll(/^\s+'?[\w-]+'?: '([mM][^']{8,})',$/gm)].map((m) => m[1])
 let bad = 0; const per = {}
 const files = [...fs.readdirSync(K).filter((f) => f.endsWith('.tsx')).map((f) => path.join(K, f)), ...fs.readdirSync(K + '/controls').filter((f) => f.endsWith('.tsx')).map((f) => path.join(K, 'controls', f)), ...fs.readdirSync(D).map((f) => path.join(D, f))]
@@ -26,6 +33,7 @@ for (const f of files) {
   lines.forEach((l, i) => {
     if (/^\s*\/\*/.test(l) || /^\s*\{\/\*/.test(l)) block = true
     const comment = block || /^\s*(\/\/|\*)/.test(l); if (/\*\//.test(l)) block = false
+    if (!comment) for (const [r, why] of ALWAYS) if (r.test(l)) { bad++; per[b] = (per[b] ?? 0) + 1; if (asked.length) console.log(`${path.relative(root, f)}:${i + 1}  ${why}`) }
     if (comment || [l, lines[i - 1] ?? '', lines[i - 2] ?? ''].some((x) => /kit-ok: \S+/.test(x))) return
     for (const [r, why] of RULES) if (r.test(l)) { bad++; per[b] = (per[b] ?? 0) + 1; if (asked.length) console.log(`${path.relative(root, f)}:${i + 1}  ${why}  ·  ${l.match(r)[0]}`) }
     if (GLYPHS.some((g) => l.includes(g))) { bad++; per[b] = (per[b] ?? 0) + 1; if (asked.length) console.log(`${path.relative(root, f)}:${i + 1}  a glyph the kit has: Glyph`) }
