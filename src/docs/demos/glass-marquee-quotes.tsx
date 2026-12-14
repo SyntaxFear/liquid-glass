@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { BUTTON_SQUARE, GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
-import { INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
+import { Glyph, INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 
 const quotes = [
   { name: 'Nino', from: 'Tbilisi', text: 'We were in Batumi before the coffee was cold.' },
@@ -42,8 +42,8 @@ export default function Demo() {
         ))}
       </GlassMarquee>
       {/* (Under reduced motion nothing runs, and there is nothing to stop.) */}
-      <GlassButton size="sm" className="mt-3 motion-reduce:hidden" onClick={() => setPaused(!paused)}>
-        {paused ? 'Play' : 'Pause'}
+      <GlassButton size="sm" aria-label={paused ? 'Play' : 'Pause'} className={`${BUTTON_SQUARE.sm} motion-reduce:hidden`} onClick={() => setPaused(!paused)}>
+        <Glyph name={paused ? 'play' : 'pause'} strokeWidth={2.4} />
       </GlassButton>
     </div>
   )
