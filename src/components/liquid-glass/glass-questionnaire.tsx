@@ -261,7 +261,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
               onPointerDown={() => (byHand.current = true)}
               onKeyDown={() => (byHand.current = false)}
               onClick={() => byHand.current && onPress()}
-              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color] duration-150 disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/10 hover:bg-current/15'}`}
+              className={`h-11 min-w-0 flex-1 cursor-pointer rounded-full text-[15px] font-medium tabular-nums transition-[background-color,color,scale] duration-150 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed ${FOCUS_INSIDE} ${n === draft.rate ? PICKED : 'bg-current/10 hover:bg-current/15'}`}
             >
               {n}
             </Radio>
