@@ -21,7 +21,7 @@ const months = [
 export default function Demo() {
   return (
     <figure className="w-full max-w-xl">
-      <figcaption className="mb-4 text-[15px] font-semibold">Nights booked in 2026</figcaption>
+      <figcaption className="mb-4 text-[17px] leading-6 font-semibold">Nights booked in 2026</figcaption>
       <GlassLineChart aria-label="Nights booked in 2026" data={months} x="month" xLabel="Month" series={[{ key: 'nights', label: 'Nights' }]} />
     </figure>
   )
