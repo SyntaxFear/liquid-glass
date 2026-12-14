@@ -21,6 +21,7 @@ const PARTS = [
 // The headings are found: `from` says where the text is. On a phone the same list is a pill that floats
 // over the text, says which part you are in, and opens into the list.
 export default function Demo() {
+  // kit-ok: a page, with the pill over its text
   return (
     <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20]">
       <div className="flex gap-8">
@@ -111,8 +112,9 @@ const STEPS = [
 // you read. Press it and it opens into the list; press a step and the page goes there, stopping
 // clear of the pill (`scroll-mt-20` on the headings).
 export default function Demo() {
+  // kit-ok: a page, with the pill over its text
   return (
-    <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[28px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
+    <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
       <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
       <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
         {STEPS.map(({ title, text, tone }) => (
@@ -133,6 +135,7 @@ The pill keeps its width whatever the heading, so it is calm while the page goes
 ### Longer than its place
 
 ```tsx
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
 
 const DAYS = ['Tbilisi', 'Mtskheta', 'Gori', 'Kutaisi', 'Mestia', 'Ushguli', 'Zugdidi', 'Batumi', 'Akhaltsikhe', 'Vardzia', 'Borjomi', 'Telavi']
@@ -147,20 +150,20 @@ const chapters = DAYS.flatMap((town, day) => [
 // beside the name says how much of the page is behind you (`progress`).
 export default function Demo() {
   return (
-    <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 sm:px-7 dark:border-white/12 dark:bg-[#1c1d20]">
-      <div className="flex gap-6 sm:gap-8">
+    <GlassPanel className="h-96 w-full max-w-2xl overflow-clip">
+      <div className="flex h-full gap-6 overflow-y-auto overscroll-contain px-5 sm:gap-8 sm:px-7">
         <article id="itinerary" className="min-w-0 flex-1 pt-6 pb-10">
           {chapters.map(({ id, label, level }, i) => {
             const Heading = level === 2 ? 'h2' : 'h3'
             return (
               <section key={id} className="mb-6">
-                <Heading id={id} className={`scroll-mt-6 text-pretty text-neutral-900 dark:text-white ${level === 2 ? 'text-lg leading-6 font-semibold' : 'text-[15px] leading-5 font-medium'}`}>
+                <Heading id={id} className={`scroll-mt-6 text-pretty ${level === 2 ? 'text-lg leading-6 font-semibold' : 'text-[15px] leading-5 font-medium'}`}>
                   {label}
                 </Heading>
                 {/* (Lines in place of the words.) */}
                 <div aria-hidden className="mt-3 space-y-2.5">
                   {[100, 92, 97, 60].slice(0, 2 + (i % 3)).map((width, line) => (
-                    <span key={line} className="block h-2 rounded-full bg-black/8 dark:bg-white/10" style={{ width: `${width}%` }} />
+                    <span key={line} className="block h-2 rounded-full bg-current/10" style={{ width: `${width}%` }} />
                   ))}
                 </div>
               </section>
@@ -169,7 +172,7 @@ export default function Demo() {
         </article>
         <GlassTableOfContents items={chapters} from="#itinerary" label="The trip" progress size="sm" hash={false} className="max-h-[21rem] w-36 sm:w-44" />
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 ```

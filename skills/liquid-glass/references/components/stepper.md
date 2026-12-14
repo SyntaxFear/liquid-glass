@@ -184,7 +184,7 @@ With a `value` and no `onValueChange` nothing can be pressed: it shows how far a
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side, or under each other with each step's panel under it. |
 | `linear` | `boolean` | `true` | The steps ahead cannot be pressed: they are reached with Next. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Wells of 24, 28 or 36 px. |
-| `color` | `string` | `'#3291FF'` | The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable. |
+| `color` | `string` | `'#1e6ef4'` | The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable. |
 | `doneLabel` | `string` | `'Completed'` | Read out after the name of a done step. |
 | `errorLabel` | `string` | `'Needs attention'` | Read out after the name of a step with an `error`. |
 | `GlassStepperPanel value` | `string` | — | The step it belongs to: it shows while that one is current. |
