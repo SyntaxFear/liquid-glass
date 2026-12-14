@@ -74,8 +74,9 @@ Give it each thing once. It measures them and repeats the row as often as its wi
 ```tsx
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { BUTTON_SQUARE, GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
+import { Glyph, INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 
 const quotes = [
   { name: 'Nino', from: 'Tbilisi', text: 'We were in Batumi before the coffee was cold.' },
@@ -88,9 +89,9 @@ const quotes = [
 
 function Quote({ name, from, text }: (typeof quotes)[number]) {
   return (
-    <figure className="flex w-64 flex-col justify-between gap-3 rounded-[20px] border border-black/10 bg-white p-4 text-sm leading-5 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <figure className={`flex w-64 flex-col justify-between gap-3 rounded-[20px] p-4 text-sm leading-5 ${PLATE} ${INK}`}>
       <blockquote className="text-pretty">{text}</blockquote>
-      <figcaption className="text-neutral-600 dark:text-neutral-400">
+      <figcaption className={QUIET}>
         {name}, {from}
       </figcaption>
     </figure>
@@ -98,7 +99,7 @@ function Quote({ name, from, text }: (typeof quotes)[number]) {
 }
 
 // Two rows, one against the other. Take one by hand and throw it: it glides on, slows, and falls back into its
-// own pace. One button stops both: `paused` is yours, and `pauseLabel={null}` leaves out the rows' own.
+// own pace. What runs is a plate and no glass, which would be drawn anew on every frame. One button stops both: `paused` is yours, and `pauseLabel={null}` leaves out the rows' own.
 export default function Demo() {
   const [paused, setPaused] = useState(false)
   const row = { draggable: true, paused, pauseLabel: null, contentClassName: 'gap-3 items-stretch' }
@@ -115,8 +116,8 @@ export default function Demo() {
         ))}
       </GlassMarquee>
       {/* (Under reduced motion nothing runs, and there is nothing to stop.) */}
-      <GlassButton size="sm" className="mt-3 motion-reduce:hidden" onClick={() => setPaused(!paused)}>
-        {paused ? 'Play' : 'Pause'}
+      <GlassButton size="sm" aria-label={paused ? 'Play' : 'Pause'} className={`${BUTTON_SQUARE.sm} motion-reduce:hidden`} onClick={() => setPaused(!paused)}>
+        <Glyph name={paused ? 'play' : 'pause'} strokeWidth={2.4} />
       </GlassButton>
     </div>
   )
@@ -129,6 +130,7 @@ With `draggable` it follows the hand, glides on when it is thrown, either way, a
 
 ```tsx
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
+import { FOCUS_INSIDE, INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 
 const bookings = [
   { name: 'Ines', place: 'Harbour room', when: '12 June', color: '#0a84ff' },
@@ -148,12 +150,12 @@ export default function Demo() {
           key={name}
           href={`#${name.toLowerCase()}`}
           onClick={(event) => event.preventDefault()}
-          className="flex items-center gap-3 rounded-2xl border border-black/10 bg-white p-3 text-sm leading-5 text-neutral-900 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] dark:border-white/12 dark:bg-[#1c1d20] dark:text-white"
+          className={`flex items-center gap-3 rounded-[20px] p-3 text-sm leading-5 ${PLATE} ${INK} ${FOCUS_INSIDE}`}
         >
           <span aria-hidden className="size-9 shrink-0 rounded-full" style={{ background: color }} />
           <span className="min-w-0 flex-1">
             <span className="block font-medium">{place}</span>
-            <span className="block text-neutral-600 dark:text-neutral-400">
+            <span className={`block ${QUIET}`}>
               {name}, from {when}
             </span>
           </span>
