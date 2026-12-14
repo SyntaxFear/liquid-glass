@@ -589,7 +589,8 @@ export function GlassPromptInput<Result = unknown>({
           aria-busy={(running && !stops) || undefined}
           // (The second click of a double one on Send is not a press on the Stop that has come in its place.)
           onClick={(event: MouseEvent) => (stops ? event.detail < 2 && onStop?.() : send())}
-          className="group-has-[textarea:disabled]/glass:opacity-100! aria-busy:opacity-100!"
+          // (The blue of a tool that is on: two of them would stand in one row.)
+          className={`group-has-[textarea:disabled]/glass:opacity-100! aria-busy:opacity-100! ${stops ? '' : 'bg-[#1e6ef4]!'}`}
         >
           <GlassSwap>
             {stops ? (

@@ -84,7 +84,7 @@ export function Progress({
       if (reduced) {
         // Halfway across, and still.
         s.run = indeterminate ? 0.5 : 0
-        s.fill = { x: fraction, v: 0 }
+        s.fill = { x: indeterminate ? 0 : fraction, v: 0 }
         return false
       }
       if (indeterminate) {
