@@ -990,7 +990,7 @@ export function GlassChart<Row extends object>({
     if (!ready || !layout || !el || (mark === 'bar' && !still() && getGlassEngine())) return
     const { width, left, right, rtl } = layout
     const shut = rtl ? `inset(-8px -16px -8px ${right}px)` : `inset(-8px ${width - left}px -8px -16px)`
-    const run = el.animate(lines && !still() ? { clipPath: [shut, 'inset(-8px -16px -8px -16px)'] } : { opacity: [0, 1] }, lines && !still() ? DRAW : 250)
+    const run = el.animate(lines && !still() ? { clipPath: [shut, 'inset(-8px -16px -8px -16px)'] } : { opacity: [0, 1] }, lines && !still() ? DRAW : { duration: 250, easing: 'ease-out' })
     run.onfinish = () => pictureAgain(el)
     return () => run.cancel()
   }, [ready])
