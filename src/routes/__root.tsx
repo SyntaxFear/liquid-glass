@@ -1,8 +1,12 @@
-import { HeadContent, ScriptOnce, Scripts, createRootRoute, useParams } from '@tanstack/react-router'
+import { HeadContent, Outlet, ScriptOnce, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 
+import { SiteFooter } from '#/site/chrome'
 import { headScript } from '#/site/head-script'
-import { localeFromParam } from '#/site/i18n'
+import { SiteHeader } from '#/site/header'
+import { LandingFoot } from '#/site/landing/foot'
+import { LandingNav } from '#/site/landing/nav'
 import { NotFound } from '#/site/not-found'
+import { UI } from '#/site/ui'
 
 import appCss from '../styles.css?url'
 
@@ -30,14 +34,14 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
-  notFoundComponent: () => <NotFound locale="en" />,
+  component: Layout,
+  notFoundComponent: () => <NotFound />,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { locale } = useParams({ strict: false })
   return (
     // data-theme and color-scheme are set before paint by the head script.
-    <html lang={localeFromParam(locale) ?? 'en'} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <ScriptOnce>{headScript()}</ScriptOnce>
         <HeadContent />
@@ -47,5 +51,30 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+/** What is round every page: a bar, the page and a foot. */
+function Layout() {
+  // The landing page has a bar of its own, the kit's, which lies over its picture.
+  const home = useLocation({ select: (l) => l.pathname === '/' })
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      {home ? (
+        <LandingNav />
+      ) : (
+        <>
+          {/* First in the tab order, ahead of the header. (The landing page's bar brings its own.) */}
+          <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2">
+            {UI.nav.skip}
+          </a>
+          <SiteHeader />
+        </>
+      )}
+      <div className="flex-1">
+        <Outlet />
+      </div>
+      {home ? <LandingFoot /> : <SiteFooter />}
+    </div>
   )
 }
