@@ -1,0 +1,10 @@
+module.exports = async ({ open, ok }) => {
+ const O='/tmp/claude-0/s/327986534439/scratchpad/q-', sec = (p) => p.locator('main > section')
+ let p = await open('glass-table-basic', { theme:'light' }); await p.locator('tbody tr').nth(2).hover(); await p.mouse.wheel(0,60); await p.waitForTimeout(700); ok('one bar', await p.locator('[data-glass-scroll-bar][data-visible]').count()===1); await sec(p).screenshot({path:O+'1.png'}); await p.context().close()
+ p = await open('scene:nan', { theme:'light' }); await p.click('[data-go]'); await p.waitForTimeout(2500); await sec(p).screenshot({path:O+'2.png'}); await p.context().close()
+ p = await open('scene:loading', { theme:'light', nogl:true }); const xs = await p.evaluate(()=>[...document.querySelectorAll('table')].map(t=>{const c=t.querySelector('tbody td'); return Math.round((c.querySelector('[data-glass-skeleton]')??c.querySelector('span.flex-1')).getBoundingClientRect().left)+'/'+t.querySelector('tbody tr').offsetHeight})); ok('skeleton where the words are', xs[0]===xs[1], xs.join()); await p.context().close()
+ p = await open('scene:missing', { theme:'light', nogl:true, width:1000 }); ok('no dash in a wide table', await p.evaluate(()=>[...document.querySelectorAll('table span[aria-hidden]')].filter(e=>e.textContent==='–'&&e.offsetWidth).length)===0); await p.context().close()
+ p = await open('scene:missing', { theme:'light', nogl:true, phone:true }); ok('three in the cards', await p.evaluate(()=>[...document.querySelectorAll('table span[aria-hidden]')].filter(e=>e.textContent==='–'&&e.offsetWidth).length)===3); await sec(p).screenshot({path:O+'3.png'}); await p.context().close()
+ p = await open('glass-chart-bars', { theme:'light', nogl:true, phone:true }); await p.waitForTimeout(900); await sec(p).screenshot({path:O+'4.png'}); await p.context().close()
+ p = await open('scene:pinned', { theme:'light', nogl:true, dir:'rtl' }); await p.evaluate(()=>{document.querySelector('table').parentElement.parentElement.scrollLeft=-60}); await p.waitForTimeout(500); await sec(p).screenshot({path:O+'5.png'}); await p.context().close()
+}
