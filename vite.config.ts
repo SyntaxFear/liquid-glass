@@ -7,10 +7,10 @@ import { defineConfig, type Plugin } from 'vite'
 import { generateAiFiles } from './scripts/ai-files'
 import { docsData, withoutLabs } from './scripts/docs-data'
 import { PAGES } from './src/docs/content'
-import { LOCALES, SITE_ORIGIN, localizedPath } from './src/site/i18n'
+import { SITE_ORIGIN } from './src/site/config'
 
-/** Every public page, in both languages. The single list the prerenderer and sitemap use. */
-const paths = LOCALES.flatMap((l) => ['/', '/docs', '/changelog', ...PAGES.filter((p) => p.slug !== 'introduction').map((p) => `/docs/${p.slug}`)].map((p) => localizedPath(p, l)))
+/** Every public page. The single list the prerenderer and sitemap use. */
+const paths = ['/', '/docs', '/changelog', ...PAGES.filter((p) => p.slug !== 'introduction').map((p) => `/docs/${p.slug}`)]
 
 /** llms.txt, per-page Markdown, the shadcn registry and the skill reference (scripts/ai-files.ts). */
 const aiFiles = (): Plugin => ({
@@ -42,7 +42,6 @@ export default defineConfig({
       pages: [
         ...paths.map((path) => ({ path })),
         { path: '/404', sitemap: { exclude: true } },
-        { path: '/tr/404', sitemap: { exclude: true } },
       ],
       prerender: {
         enabled: true,

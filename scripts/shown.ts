@@ -5,7 +5,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize } from 'node:path'
 
 import { REGISTRY, pageBySlug } from '../src/docs/content.ts'
-import type { Locale } from '../src/site/i18n.ts'
 
 export const ROOT = join(import.meta.dirname, '..')
 export const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
@@ -92,9 +91,9 @@ export function needsOf(code: string[], there: Needs): Needs {
 
 export const nothing = (n: Needs) => !n.items.length && !n.packages.length
 
-/** Their names in a sentence, in the page's language: "Button, Avatar and Hugeicons". */
-export function namesOf({ items, packages }: Needs, locale: Locale) {
-  const names = [...items.map((name) => pageBySlug(REGISTRY.find((i) => i.name === name)!.docs ?? name)!.title[locale]), ...packages.map((p) => (p.startsWith('@hugeicons/') ? 'Hugeicons' : p))]
+/** Their names in a sentence, "Button, Avatar and Hugeicons". */
+export function namesOf({ items, packages }: Needs) {
+  const names = [...items.map((name) => pageBySlug(REGISTRY.find((i) => i.name === name)!.docs ?? name)!.title), ...packages.map((p) => (p.startsWith('@hugeicons/') ? 'Hugeicons' : p))]
   // (British English: "Avatar, Menu and Hugeicons", as the docs write a list.)
-  return new Intl.ListFormat(locale === 'en' ? 'en-GB' : locale).format([...new Set(names)])
+  return new Intl.ListFormat('en-GB').format([...new Set(names)])
 }
