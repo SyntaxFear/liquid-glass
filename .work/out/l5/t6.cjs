@@ -1,6 +1,0 @@
-const { pg, L } = require('../hunt/r5-3/util.cjs')
-module.exports = async (o) => { const p = await pg(o.browser, o.url, 'ask', { gl: 1, theme: 'dark', viewport: { width: 520, height: 420 } }); await p.evaluate(() => { window.how = 'sync' }); await p.locator('[data-glass-item-more]').nth(1).click(); await p.waitForTimeout(2500)
-  await p.evaluate(() => { const s = window.setTimeout, a = Element.prototype.animate; window.setTimeout = (f, t, ...x) => s(f, t === 250 ? 12000 : t, ...x); Element.prototype.animate = function (...x) { const r = a.apply(this, x); r.playbackRate = 0.01; return r }
-    window.o = []; const show = HTMLElement.prototype.showPopover; HTMLElement.prototype.showPopover = function () { window.m = this; o.push('show'); show.call(this) } })
-  await p.screenshot({ path: __dirname + '/menu-0.png' })
-  await p.getByRole('menuitem', { name: 'Delete' }).click(); await p.waitForTimeout(800); L(await p.evaluate(() => [o, window.m && [m.isConnected, m.matches(':popover-open'), getComputedStyle(m).opacity, JSON.stringify(m.getBoundingClientRect()), m.getAttribute('style'), [...m.children].map((c) => c.tagName + ' ' + c.className.slice(0, 80) + ' op' + getComputedStyle(c).opacity + ' ' + getComputedStyle(c).filter + ' ' + c.offsetHeight), m.querySelectorAll('canvas').length]])); await p.screenshot({ path: __dirname + '/menu-goes.png' }) }
