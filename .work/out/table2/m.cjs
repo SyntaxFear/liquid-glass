@@ -1,1 +1,0 @@
-const fs=require('fs'),L=require('../../tools/lib.cjs');(async()=>{const b=await L.launch();const [o,c,w,...f]=process.argv.slice(2);await L.montage(b,__dirname+'/'+o,+c,+w,f.map(x=>[x,__dirname+'/'+x+'.png']));await b.close()})()
