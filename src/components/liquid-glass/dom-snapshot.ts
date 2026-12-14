@@ -513,7 +513,7 @@ function drawText(
   // No line of it shows: its font is not set up and nothing is measured.
   if (!lines.some(isVisible)) return
   // The page shows the transformed text. Upper and lower case follow the page's
-  // language (Turkish i → İ); browsers capitalise without it.
+  // language (i → İ where it is so); browsers capitalise without it.
   const transform = style.textTransform
   if (transform === 'uppercase') text = text.toLocaleUpperCase(lang)
   else if (transform === 'lowercase') text = text.toLocaleLowerCase(lang)
