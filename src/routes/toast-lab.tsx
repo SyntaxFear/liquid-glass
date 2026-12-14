@@ -14,7 +14,7 @@ import { ARRIVE, createToaster, GlassToaster, HAZE, LEAVE } from '@/components/l
 // through GlassToaster's `tint` and `blur`. "Copy values" gives them under those names, to paste
 // back as the kit's defaults. Speed and "hold the lean" are the lab's own: they slow the motion
 // down or stop it at its deepest, to look at, and are not copied.
-export const Route = createFileRoute('/{-$locale}/toast-lab')({
+export const Route = createFileRoute('/toast-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -22,7 +22,6 @@ export const Route = createFileRoute('/{-$locale}/toast-lab')({
   component: ToastLab,
 })
 
-type Locale = 'en' | 'tr'
 type Gather = Pick<typeof GATHER, 'pull' | 'falloff' | 'span' | 'in' | 'release' | 'crest' | 'trough' | 'run' | 'tight' | 'wake' | 'split'>
 type Values = { gather: Gather; arrive: typeof ARRIVE; leave: typeof LEAVE; haze: typeof HAZE; tint: number; blur: number }
 
@@ -78,128 +77,65 @@ const SIDES = ['top', 'bottom'] as const
 const ALIGNS = ['start', 'center', 'end'] as const
 
 const COPY = {
-  en: {
-    title: 'Toast: the arrival',
-    note: 'Changes apply to the next toast and survive a reload. Speed and holding the lean are for looking: they are not copied.',
-    reset: 'Reset',
-    copy: 'Copy values',
-    copied: 'Copied',
-    notify: 'Notify',
-    three: 'Three at once',
-    clear: 'Clear',
-    repeat: 'Keep sending',
-    hold: 'Hold the lean',
-    keep: 'Keep the list open',
-    lean: 'The page leans in',
-    speed: 'Speed',
-    place: 'Place',
-    backdrop: 'Page',
-    backdrops: { colour: 'Colour', plain: 'Text' },
-    sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', going: 'The toast going', head: 'Frost behind the list\'s header', glass: 'Glass' },
-    on: 'On',
-    off: 'Off',
-    sides: { top: 'Top', bottom: 'Bottom' },
-    aligns: { start: 'Start', center: 'Middle', end: 'End' },
-    knobs: {
-      pull: 'Pull',
-      falloff: 'Spread (share of the field)',
-      span: 'Field (px)',
-      in: 'Lean time (ms)',
-      release: 'Letting go (ms)',
-      haze: 'Ring of blur (px)',
-      crest: 'Crest (px)',
-      trough: 'Trough (px)',
-      run: 'Ripple time (ms)',
-      tight: 'Ripple narrowness',
-      wake: 'Blur behind the crest (px)',
-      split: 'Colour split (px)',
-      wait: 'Wait (share of the lean)',
-      from: 'Size it starts at',
-      mass: 'Mass',
-      stiffness: 'Stiffness',
-      damping: 'Damping',
-      tint: 'Tint',
-      blur: 'Frost (px)',
-    },
-    going: { time: 'Time (s)', blur: 'Blur of what it says (px)', scale: 'Size it grows to' },
-    frost: { x: 'Past the sides (px)', top: 'Above (px)', bottom: 'Below (px)', rampX: 'Coming on from the sides (px)', rampTop: 'Coming on from the top (px)', rampBottom: 'Coming on from the bottom (px)', layers: 'Layers', peak: 'Strength in the middle (× frost)' },
-    heading: 'Notifications',
-    less: 'Show less',
-    words: ['Harbour', 'Atlas', 'Field notes', 'Orchard'],
-    lines: [
-      'The page around the corner leans in towards the place a toast is about to stand.',
-      'Half way through, the toast comes up out of it, a little past its size, then settled.',
-      'Then the page lets go, and one crest runs outwards and leaves it flat again.',
-      'Rows of plain text show the lean best: watch the ends of the lines nearest the corner.',
-    ],
-    news: [
-      { title: 'Event created', description: 'Friday, June 12 at 10:00', action: 'Undo' },
-      { title: 'Message sent', description: 'To the whole design team', action: 'Undo' },
-      { title: 'Changes saved', description: '', action: '' },
-      { title: 'Invoice sent', description: 'Inès Moreau · $240.00', action: 'View' },
-    ],
+  title: 'Toast: the arrival',
+  note: 'Changes apply to the next toast and survive a reload. Speed and holding the lean are for looking: they are not copied.',
+  reset: 'Reset',
+  copy: 'Copy values',
+  copied: 'Copied',
+  notify: 'Notify',
+  three: 'Three at once',
+  clear: 'Clear',
+  repeat: 'Keep sending',
+  hold: 'Hold the lean',
+  keep: 'Keep the list open',
+  lean: 'The page leans in',
+  speed: 'Speed',
+  place: 'Place',
+  backdrop: 'Page',
+  backdrops: { colour: 'Colour', plain: 'Text' },
+  sections: { lean: 'The page leaning in', ripple: 'The ripple', coming: 'The toast coming up', going: 'The toast going', head: 'Frost behind the list\'s header', glass: 'Glass' },
+  on: 'On',
+  off: 'Off',
+  sides: { top: 'Top', bottom: 'Bottom' },
+  aligns: { start: 'Start', center: 'Middle', end: 'End' },
+  knobs: {
+    pull: 'Pull',
+    falloff: 'Spread (share of the field)',
+    span: 'Field (px)',
+    in: 'Lean time (ms)',
+    release: 'Letting go (ms)',
+    haze: 'Ring of blur (px)',
+    crest: 'Crest (px)',
+    trough: 'Trough (px)',
+    run: 'Ripple time (ms)',
+    tight: 'Ripple narrowness',
+    wake: 'Blur behind the crest (px)',
+    split: 'Colour split (px)',
+    wait: 'Wait (share of the lean)',
+    from: 'Size it starts at',
+    mass: 'Mass',
+    stiffness: 'Stiffness',
+    damping: 'Damping',
+    tint: 'Tint',
+    blur: 'Frost (px)',
   },
-  tr: {
-    title: 'Toast: geliş',
-    note: 'Değişiklikler bir sonraki bildirime uygulanır ve sayfa yenilense de kalır. Hız ve bükülmeyi tutmak bakmak içindir: kopyalanmaz.',
-    reset: 'Sıfırla',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    notify: 'Bildirim gönder',
-    three: 'Üçü birden',
-    clear: 'Temizle',
-    repeat: 'Göndermeye devam et',
-    hold: 'Bükülmeyi tut',
-    keep: 'Listeyi açık tut',
-    lean: 'Sayfa içe bükülsün',
-    speed: 'Hız',
-    place: 'Yer',
-    backdrop: 'Sayfa',
-    backdrops: { colour: 'Renkli', plain: 'Yazı' },
-    sections: { lean: 'Sayfanın içe bükülmesi', ripple: 'Dalga', coming: 'Bildirimin çıkışı', going: 'Bildirimin gidişi', head: 'Liste başlığının arkasındaki buz', glass: 'Cam' },
-    on: 'Açık',
-    off: 'Kapalı',
-    sides: { top: 'Üst', bottom: 'Alt' },
-    aligns: { start: 'Baş', center: 'Orta', end: 'Son' },
-    knobs: {
-      pull: 'Çekim',
-      falloff: 'Yayılma (alanın payı)',
-      span: 'Alan (px)',
-      in: 'Bükülme süresi (ms)',
-      release: 'Bırakma (ms)',
-      haze: 'Bulanıklık halkası (px)',
-      crest: 'Dalga tepesi (px)',
-      trough: 'Dalga çukuru (px)',
-      run: 'Dalga süresi (ms)',
-      tight: 'Dalga darlığı',
-      wake: 'Tepenin ardındaki bulanıklık (px)',
-      split: 'Renk ayrışması (px)',
-      wait: 'Bekleme (bükülmenin payı)',
-      from: 'Başlangıç boyu',
-      mass: 'Kütle',
-      stiffness: 'Sertlik',
-      damping: 'Sönüm',
-      tint: 'Tint',
-      blur: 'Buz (px)',
-    },
-    going: { time: 'Süre (sn)', blur: 'Yazının bulanıklığı (px)', scale: 'Büyüdüğü boy' },
-    frost: { x: 'Yanlardan taşma (px)', top: 'Üste taşma (px)', bottom: 'Alta taşma (px)', rampX: 'Yanlardan geçiş (px)', rampTop: 'Üstten geçiş (px)', rampBottom: 'Alttan geçiş (px)', layers: 'Katman', peak: 'Ortadaki güç (× buz)' },
-    heading: 'Bildirimler',
-    less: 'Daha az göster',
-    words: ['Liman', 'Atlas', 'Saha notları', 'Bahçe'],
-    lines: [
-      'Köşenin etrafındaki sayfa, bildirimin duracağı yere doğru içe bükülür.',
-      'Yolun yarısında bildirim oradan çıkar; boyunu biraz aşar, sonra yerine oturur.',
-      'Sonra sayfa kendini bırakır, dışarı tek bir dalga yayılır ve sayfa yine düzleşir.',
-      'Bükülmeyi en iyi düz yazı satırları gösterir: satırların köşeye yakın uçlarına bak.',
-    ],
-    news: [
-      { title: 'Etkinlik oluşturuldu', description: '12 Haziran Cuma, 10:00', action: 'Geri al' },
-      { title: 'Mesaj gönderildi', description: 'Bütün tasarım ekibine', action: 'Geri al' },
-      { title: 'Değişiklikler kaydedildi', description: '', action: '' },
-      { title: 'Fatura gönderildi', description: 'Inès Moreau · 240,00 $', action: 'Gör' },
-    ],
-  },
+  going: { time: 'Time (s)', blur: 'Blur of what it says (px)', scale: 'Size it grows to' },
+  frost: { x: 'Past the sides (px)', top: 'Above (px)', bottom: 'Below (px)', rampX: 'Coming on from the sides (px)', rampTop: 'Coming on from the top (px)', rampBottom: 'Coming on from the bottom (px)', layers: 'Layers', peak: 'Strength in the middle (× frost)' },
+  heading: 'Notifications',
+  less: 'Show less',
+  words: ['Harbour', 'Atlas', 'Field notes', 'Orchard'],
+  lines: [
+    'The page around the corner leans in towards the place a toast is about to stand.',
+    'Half way through, the toast comes up out of it, a little past its size, then settled.',
+    'Then the page lets go, and one crest runs outwards and leaves it flat again.',
+    'Rows of plain text show the lean best: watch the ends of the lines nearest the corner.',
+  ],
+  news: [
+    { title: 'Event created', description: 'Friday, June 12 at 10:00', action: 'Undo' },
+    { title: 'Message sent', description: 'To the whole design team', action: 'Undo' },
+    { title: 'Changes saved', description: '', action: '' },
+    { title: 'Invoice sent', description: 'Inès Moreau · $240.00', action: 'View' },
+  ],
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
@@ -232,8 +168,7 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
 }
 
 function ToastLab() {
-  const { locale } = Route.useRouteContext() as { locale: Locale }
-  const t = COPY[locale]
+  const t = COPY
   const [toast] = useState(() => createToaster())
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [speed, setSpeed] = useState(1)
