@@ -1,0 +1,1 @@
+module.exports=async({browser})=>require('/home/user/liquid-glass/.work/tools/lib.cjs').montage(browser,__dirname+'/sheet.png',3,560,['R4-1.4-before','R4-1.4-after','light14-after','R4-1.6-before','R4-1.6-after','light16-after','rtl-after','sm-after','phone-after','R4-1.8-before','R4-1.8-after'].map(n=>[n,`${__dirname}/${n}.png`]))
