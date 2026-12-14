@@ -414,7 +414,7 @@ const SIZE: Record<Size, { chip: GlassChipSize; box: string; part: string; add: 
   lg: { chip: 'lg', box: 'h-10! text-[15px]!', part: 'h-7!', add: 'h-10! gap-1.5! ps-3.5! pe-4.5!', soft: 'lg', word: 'h-10 text-sm' },
 }
 /** A part of a chip that is pressed to change it, in the chip's own type: its fill, under the pointer and while what it opened is there, reaches 6 px past its word, over the space beside it. (Its ring is inside, or the chip would cut it. The chip dims both when it is off.) */
-const PART = '-ms-1.5 px-1.5! text-[length:inherit]! enabled:hover:bg-current/10 data-[open]:bg-current/10 focus-visible:-outline-offset-2!'
+const PART = '-ms-1 px-1.5! text-[length:inherit]! enabled:hover:bg-current/10 data-[open]:bg-current/10 focus-visible:-outline-offset-2!'
 
 type ConditionProps = {
   field: GlassFilterField

@@ -25,6 +25,7 @@ import { Rating, RatingItem, type RatingState } from '@ui-sdk/react/rating'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { tellForm } from './controls/shared'
+import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { INK, QUIET, SPRING, useValue, type GlassTone } from './glass-parts'
 
@@ -219,12 +220,14 @@ export function GlassRating({
   )
   if (count === undefined) return <div className={`flex w-fit has-data-disabled:opacity-40 ${className}`}>{rating}</div>
   const written = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+  // (What is only shown stands in tables by the hundred: plain figures. Under one's own press they turn.)
+  const figure = (n: number) => (readOnly ? written.format(n) : <GlassCounter value={n} text={written.format(n)} follow />)
   return (
     <div className={`relative flex w-fit items-center has-data-disabled:opacity-40 ${s.text} ${className}`}>
       {rating}
       <span aria-hidden className={`font-medium tabular-nums ${INK}`}>
-        {score !== null && `${written.format(score)} `}
-        <span className={`font-normal ${QUIET}`}>({written.format(count)})</span>
+        {score !== null && <>{figure(score)} </>}
+        <span className={`font-normal ${QUIET}`}>({figure(count)})</span>
       </span>
       <span className="sr-only">{countLabel(count)}</span>
     </div>
