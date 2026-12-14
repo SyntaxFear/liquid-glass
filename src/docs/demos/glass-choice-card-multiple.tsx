@@ -32,7 +32,7 @@ export default function Demo() {
         <span aria-live="polite" className="text-sm font-medium text-neutral-900 tabular-nums dark:text-white">
           ${total} more
         </span>
-        <GlassButton material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           Add to the trip
         </GlassButton>
       </div>

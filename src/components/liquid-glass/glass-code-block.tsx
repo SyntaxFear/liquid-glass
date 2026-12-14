@@ -35,7 +35,7 @@ import { isPatch, linesOf, tokensOf, type GlassCodeKind, type GlassCodeLang, typ
 import { GlassCopyButton } from './glass-copy-button'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EASE, Glyph, QUIET, TONE, useValue } from './glass-parts'
+import { EASE, Glyph, QUIET, TONE, TURNS, useValue } from './glass-parts'
 import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTabs } from './glass-tabs'
@@ -329,7 +329,7 @@ export function GlassCodeBlock({
             }}
           >
             {open ? lessLabel : moreLabel(lines.length)}
-            <Glyph name="chevron-down" className={`-me-1 transition-[rotate] duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+            <Glyph name="chevron-down" className={`-me-1 opacity-60 ${TURNS} ${open ? 'rotate-180' : ''}`} />
           </GlassSoftButton>
         </div>
       )}

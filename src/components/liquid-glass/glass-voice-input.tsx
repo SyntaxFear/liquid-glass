@@ -634,7 +634,7 @@ export function GlassVoiceInput({
               </span>
             ) : (
               <GlassSoftButton iconOnly aria-label={words.cancel} onClick={cancel} className={`after:absolute after:-inset-1.5 focus-visible:-outline-offset-2! ${round}`}>
-                <Glyph name="close" className="size-3.5!" strokeWidth={2.4} />
+                <Glyph name="close" className="size-3.5!" />
               </GlassSoftButton>
             )}
             {seen.stage === 'on' ? (

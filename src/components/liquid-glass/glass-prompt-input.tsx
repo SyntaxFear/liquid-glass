@@ -769,7 +769,7 @@ export function GlassPromptModel<V extends string>({ models, value, defaultValue
         {/* (As wide as its name, and cut to 5rem where there is no room: in a row that scrolls it would never be cut by itself.) */}
         <GlassInputGroupButton aria-label={`${label}: ${model?.label ?? ''}`} disabled={disabled} className={`text-sm! w-20 max-w-max min-w-0 shrink! grow ps-3.5 pe-3 ${/(^|\s)m[sxe]?-/.test(className) ? '' : 'ms-auto'} ${BARE} ${className}`}>
           <span className="min-w-0 truncate">{model?.label}</span>
-          <Glyph name="chevron-down" className="size-3.5!" />
+          <Glyph name="chevron-down" className="size-4!" />
           <Anchor />
         </GlassInputGroupButton>
       </GlassMenuTrigger>

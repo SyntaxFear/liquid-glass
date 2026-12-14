@@ -136,7 +136,9 @@ export const POP =
 export const SPRING = 'linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)'
 /** A plain part that moves on the page: 250 ms, nothing under reduced motion. */
 export const EASE = 'duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
-/** The same for `element.animate()`; ask `still()` first. */
+/** A chevron that turns over as what it is on opens: Accordion's 200 ms, on EASE's curve. */
+export const TURNS = 'transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none'
+/** EASE for `element.animate()`; ask `still()` first. */
 export const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 /** Whether the visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches

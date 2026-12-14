@@ -171,7 +171,7 @@ export function GlassChip(props: GlassChipProps) {
           onClick={() => onRemove()}
           className={`absolute inset-y-0 my-auto grid size-4 cursor-pointer place-items-center rounded-full opacity-70 transition-[opacity,scale] duration-150 after:absolute after:-inset-1 hover:opacity-100 focus-visible:opacity-100 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed ${s.close} ${FOCUS_INSIDE}`}
         >
-          <Glyph name="close" strokeWidth={2.6} className="size-3!" />
+          <Glyph name="close" className="size-3!" />
         </button>
       )}
     </span>
