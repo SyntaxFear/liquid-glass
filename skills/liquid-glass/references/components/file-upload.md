@@ -2,7 +2,7 @@
 
 # GlassFileUpload
 
-> A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows, each on its way by itself.
+> A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows on a panel of glass, each on its way by itself.
 
 ```tsx
 import { GlassFileUpload } from '@/components/liquid-glass/glass-file-upload'

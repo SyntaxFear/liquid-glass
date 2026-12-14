@@ -12,6 +12,7 @@ import { Archive02Icon, Delete02Icon, Mail01Icon, MailOpenIcon } from '@hugeicon
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
 import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
 
 const all = [
   { id: 'ana', name: 'Ana Beridze', text: 'The jeep leaves at six', at: '9:41', unread: true },
@@ -40,7 +41,7 @@ export default function Demo() {
               description={<span className="block truncate">{text}</span>}
               meta={
                 <>
-                  {unread && <span role="img" aria-label="Unread" className="size-2 rounded-full bg-[#0088ff]" />}
+                  {unread && <GlassStatusDot tone="blue" label="Unread" showLabel={false} />}
                   {at}
                 </>
               }
@@ -133,7 +134,7 @@ const More = () => <HugeiconsIcon icon={ArrowRight01Icon} className="opacity-60 
 export default function Demo() {
   return (
     <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center overflow-clip rounded-[28px] bg-[#cfe6f5] px-4 dark:bg-[#12324a]">
-      <span aria-hidden className="absolute -bottom-24 -left-10 -z-10 size-72 rounded-full bg-[#3f8f7a] dark:bg-[#1d5a4b]" />
+      <span aria-hidden className="absolute -bottom-24 -left-10 -z-10 size-72 rounded-full bg-[#3f8f7a] dark:bg-[#184b3f]" />
       <span aria-hidden className="absolute -right-16 -bottom-28 -z-10 size-96 rounded-full bg-[#2f7468] dark:bg-[#174438]" />
       <span aria-hidden className="absolute top-10 right-20 -z-10 size-16 rounded-full bg-[#ffb03a]" />
       <GlassCard className="w-full max-w-sm">
@@ -149,7 +150,7 @@ export default function Demo() {
 }
 ```
 
-`variant="bare"` puts nothing under the rows, and they take the corners of the card around them. The rows have no glass of their own: a press lights the card where it lands.
+`variant="bare"` puts nothing under the rows: they lie on the card around them. The rows have no glass of their own: a press lights the card where it lands.
 
 ### Sizes, and rows that are only read
 
@@ -200,12 +201,12 @@ A size on the group is that of its rows. `children` stand under the words, as th
 | `asChild` | `boolean` | `false` | Puts the press on the single child element, empty (a router's link). |
 | `children` | `ReactNode` | — | Under the words: a bar, a row of chips. With `asChild`, the element that is pressed. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's. |
-| `selected` | `boolean` | — | It is the one chosen: a wash of blue, and a screen reader says so of a link or a button. |
+| `selected` | `boolean` | — | It is the one chosen: a soft fill, and a screen reader says so of a link or a button. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. |
 | `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too); `removes` takes the row away first, by default when it is red. |
 | `moreLabel` | `string` | `'More'` | What a screen reader says for the menu's button, before the title. |
 | `className` | `string` | — | On the row: its room (`px-*`), its ground (`bg-*`), its corners. |
-| `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
 | `GlassItemGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of its rows, where they give none. |
 | `GlassItemAction` | `button props` | — | A small button for `actions`: a soft pill, or your own element with `asChild`. |
 | `…` | `div / ul props` | — | Every other native prop goes to the row, or to the list. |
@@ -216,6 +217,6 @@ A size on the group is that of its rows. `children` stand under the words, as th
 - The link or the button is named by the title alone, and described by the description and the meta. Actions are stops of their own.
 - Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.
 - When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.
-- With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the menu is a plain frosted list.
+- With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the panel and the menu are plain frosted ones.
 
 Source: https://liquidglass.onemorethink.dev/docs/item

@@ -10,6 +10,7 @@ import { Camera01Icon, Location01Icon, Note01Icon, Wallet01Icon } from '@hugeico
 import { useState } from 'react'
 
 import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const plan = [
   { time: '07:40', what: 'Ferry to Naxos', where: 'Pier 7, seats 14 and 15' },
@@ -25,18 +26,18 @@ export default function Demo() {
   const [added, setAdded] = useState('')
   const add = (what: string) => () => setAdded(what)
   return (
-    <div className="relative isolate h-[26rem] w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassPanel className="h-[26rem] w-full max-w-sm overflow-clip">
       <div className="px-5 pt-5 pb-3">
-        <h3 className="text-lg font-semibold">Saturday</h3>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">{added ? `${added} added` : 'Four things planned'}</p>
+        <h3 className="text-[17px] leading-6 font-semibold">Saturday</h3>
+        <p className="text-sm opacity-70">{added ? `${added} added` : 'Four things planned'}</p>
       </div>
       <ul>
         {plan.map((item) => (
           <li key={item.time} className="flex gap-4 px-5 py-3">
-            <span className="w-11 shrink-0 text-sm leading-6 text-neutral-600 tabular-nums dark:text-neutral-400">{item.time}</span>
+            <span className="w-11 shrink-0 text-sm leading-6 tabular-nums opacity-70">{item.time}</span>
             <span>
               <span className="block leading-6 font-medium">{item.what}</span>
-              <span className="block text-sm text-neutral-600 dark:text-neutral-400">{item.where}</span>
+              <span className="block text-sm opacity-70">{item.where}</span>
             </span>
           </li>
         ))}
@@ -45,7 +46,7 @@ export default function Demo() {
         label="Add"
         className="absolute"
         material="tinted"
-        buttonClassName="bg-blue-600 text-white"
+        buttonClassName="bg-[#0088ff] text-white dark:bg-[#0091ff]"
         actions={[
           { label: 'Photo', icon: <HugeiconsIcon icon={Camera01Icon} />, onSelect: add('Photo') },
           { label: 'Note', icon: <HugeiconsIcon icon={Note01Icon} />, onSelect: add('Note') },
@@ -53,7 +54,7 @@ export default function Demo() {
           { label: 'Expense', icon: <HugeiconsIcon icon={Wallet01Icon} />, onSelect: add('Expense') },
         ]}
       />
-    </div>
+    </GlassPanel>
   )
 }
 ```
@@ -105,6 +106,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 
 const mail = [
   ['Ibrahim Sesay', 'The boat is ready', 'New rope, new lamp, and she no longer leaks.'],
@@ -122,18 +124,18 @@ const mail = [
 // is back. It is blue here (`material="tinted"`, and its colour in `buttonClassName`).
 export default function Demo() {
   return (
-    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-[28px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassPanel className="w-full max-w-sm overflow-clip">
       <ul tabIndex={0} aria-label="Inbox" className="h-[24rem] overflow-y-auto overscroll-contain py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF]">
         {mail.map(([from, subject, text]) => (
           <li key={from} className="px-5 py-3 text-sm leading-5">
             <span className="block text-base leading-6 font-semibold">{from}</span>
             <span className="block">{subject}</span>
-            <span className="block truncate text-neutral-600 dark:text-neutral-400">{text}</span>
+            <span className="block truncate opacity-70">{text}</span>
           </li>
         ))}
       </ul>
-      <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-blue-600 text-white" />
-    </div>
+      <GlassFloatingActionButton extended label="Write" icon={<HugeiconsIcon icon={PencilEdit02Icon} />} className="absolute" material="tinted" buttonClassName="bg-[#0088ff] text-white dark:bg-[#0091ff]" />
+    </GlassPanel>
   )
 }
 ```
@@ -153,7 +155,7 @@ export default function Demo() {
 | `onOpenChange` | `(open: boolean) => void` | — | Runs as they come out and go back in. |
 | `extended` | `boolean` | `false` | Shows the label beside the icon. |
 | `foldOnScroll` | `boolean` | `true` | Whether that label folds away while one scrolls down. |
-| `size` | `'sm' \| 'md'` | `'md'` | 44 or 56 px. The actions are 40 or 48 px tall. |
+| `size` | `'sm' \| 'md'` | `'md'` | 48 or 56 px. The actions are 40 or 48 px tall. |
 | `position` | `'bottom-end' \| 'bottom-center' \| 'bottom-start'` | `'bottom-end'` | Where it stands along the bottom edge. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | `tinted` takes the colour of the `bg-*` class in `buttonClassName`. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
