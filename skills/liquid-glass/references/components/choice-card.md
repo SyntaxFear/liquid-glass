@@ -49,7 +49,7 @@ import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass
 </GlassChoiceCardGroup>
 ```
 
-The cards stand side by side, as many of 200 px as fit, and those of one row are as tall as each other. The well in the corner is Radio Group's and swells wherever the card is pressed. The cards are plain panels, since they are mostly read.
+The cards stand side by side, as many of 200 px as fit, and those of one row are as tall as each other. The well in the corner is Radio Group's and swells wherever the card is pressed. Each card is a GlassPanel, frosted enough to read on.
 
 ## Examples
 
@@ -59,8 +59,8 @@ The cards stand side by side, as many of 200 px as fit, and those of one row are
 import { GlassChoiceCard, GlassChoiceCardGroup } from '@/components/liquid-glass/glass-choice-card'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
-const line = 'rounded-full bg-neutral-300 dark:bg-neutral-600'
-const block = 'rounded-md bg-[#8ec5ff] dark:bg-[#1d4f86]'
+const line = 'rounded-full bg-current/15'
+const block = 'rounded-[8px] bg-[#8ec5ff] dark:bg-[#1d4f86]'
 
 const layouts = [
   {
@@ -113,7 +113,7 @@ export default function Demo() {
       <GlassFieldLabel>Start your journal with</GlassFieldLabel>
       <GlassChoiceCardGroup defaultValue="cover">
         {layouts.map(({ picture, ...layout }) => (
-          <GlassChoiceCard key={layout.value} {...layout} media={<div className="flex h-28 flex-col gap-2 border-b border-black/10 bg-neutral-100 p-4 dark:border-white/12 dark:bg-neutral-800">{picture}</div>} />
+          <GlassChoiceCard key={layout.value} {...layout} media={<div className="flex h-28 flex-col gap-2 border-b border-current/15 bg-current/5 p-4">{picture}</div>} />
         ))}
       </GlassChoiceCardGroup>
     </GlassField>
@@ -160,7 +160,7 @@ export default function Demo() {
         <span aria-live="polite" className="text-sm font-medium text-neutral-900 tabular-nums dark:text-white">
           ${total} more
         </span>
-        <GlassButton material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+        <GlassButton material="tinted" className="bg-[#0088ff] text-white dark:bg-[#0091ff]">
           Add to the trip
         </GlassButton>
       </div>
@@ -187,11 +187,11 @@ const walks = [
 // where it will at the hour that is chosen.
 export default function Demo() {
   const [walk, setWalk] = useState<string | null>('dawn')
-  const at = (value: string) => `absolute size-24 rounded-full transition-opacity duration-300 ${walk === value ? '' : 'opacity-0'}`
+  const at = (value: string) => `absolute size-24 rounded-full transition-opacity duration-150 ${walk === value ? '' : 'opacity-0'}`
   return (
     <div className="relative isolate flex h-[26rem] w-full max-w-xl items-end overflow-hidden rounded-3xl bg-orange-200 p-5 dark:bg-indigo-950">
       <div aria-hidden className="absolute inset-0 -z-10">
-        <span className={`top-16 left-12 bg-white dark:bg-orange-100 ${at('dawn')}`} />
+        <span className={`top-16 left-12 bg-amber-50 dark:bg-orange-100 ${at('dawn')}`} />
         <span className={`top-20 right-14 bg-orange-500 dark:bg-orange-600 ${at('dusk')}`} />
         <span className="absolute -right-16 -bottom-40 size-[28rem] rounded-full bg-lime-600 dark:bg-lime-950" />
         <span className="absolute -bottom-56 -left-28 size-[30rem] rounded-full bg-emerald-700 dark:bg-emerald-950" />
@@ -218,7 +218,7 @@ export default function Demo() {
 | `GlassChoiceCardGroup defaultValue` | `as value` | — | What is chosen at first, and again when the form resets. By default nothing. |
 | `GlassChoiceCardGroup onValueChange` | `(value) => void` | — | Called with the new value. |
 | `GlassChoiceCardGroup multiple` | `boolean` | `false` | Any number can be chosen: the value is an array. |
-| `GlassChoiceCardGroup variant` | `'plain' \| 'glass'` | `'plain'` | Panels on the page, or panes over what lies behind them. |
+| `GlassChoiceCardGroup variant` | `'plain' \| 'glass'` | `'plain'` | Glass panels that lie on the page, or panes that float over what is behind them. |
 | `GlassChoiceCardGroup name / form` | `string` | — | Sends the value with the form under this name, one entry for each chosen card; a GlassField's `name` does it too. |
 | `GlassChoiceCardGroup disabled / readOnly / required` | `boolean` | `false` | For the whole group, as on a native control. |
 | `GlassChoiceCardGroup className` | `string` | — | On the grid: its columns (`grid-cols-1`), its `gap-*`, its width. |
@@ -236,6 +236,6 @@ export default function Demo() {
 - One choice is a radio group: one tab stop, and the arrow keys choose the next or the previous card, around the ends. With `multiple` every card is a checkbox: Tab goes from one to the next and Space ticks it.
 - A card is named by its title and described by `trailing` and `description`. What stands in `children` is read as the page is.
 - Name the group with an `aria-label` or a GlassField's label.
-- With reduced motion the edge is on the other card at once. Without script the chosen card draws its own, and without WebGL2 the wells are plain.
+- With reduced motion the edge is on the other card at once. Without script the chosen card draws its own, and without WebGL2 the wells are plain and the cards frosted by CSS.
 
 Source: https://liquidglass.onemorethink.dev/docs/choice-card

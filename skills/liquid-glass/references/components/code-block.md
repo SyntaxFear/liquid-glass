@@ -148,8 +148,8 @@ const code = `
     "react": "^19.2.0"
   },
   "harbours": [
-    { "name": "Lisbon", "gauge": true, "mean": 2.08 },
-    { "name": "Batumi", "gauge": false, "mean": null }
+    { "name": "Lisbon", "gauge": true },
+    { "name": "Batumi", "gauge": false }
   ]
 }
 `
@@ -183,7 +183,7 @@ export default function Demo() {
 | `maxLines` | `number` | — | More lines than this are folded away under a button. |
 | `copy` | `boolean` | `true` | A button that copies the code. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Letters of 12, 13 or 14 px. |
-| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it, for a card or a panel of yours. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
 | `highlight` | `(code, lang) => GlassCodeToken[][]` | — | Reads the code in place of the kit's own: lines of `{ text, kind?, className?, style? }`. |
 | `label` | `string` | `'Code'` | What a screen reader calls code that scrolls and has no title. |
 | `filesLabel` | `string` | `'File'` | What it calls the row of tabs. |

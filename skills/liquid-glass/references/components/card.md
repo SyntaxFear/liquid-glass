@@ -119,7 +119,7 @@ Try it live: https://liquidglass.onemorethink.dev/docs/card#playground
 
 **Not for**
 
-- Long text and forms: the backdrop shows through. Use a plain card.
+- Long text and forms: the backdrop shows through. Use GlassPanel, below.
 - A card on a flat background: there is nothing to bend.
 - One clickable action: use GlassButton.
 
@@ -259,6 +259,25 @@ Over a still backdrop, like the wallpaper here, the card needs no `live`. Like e
 
 By default the card is `frosted`: what lies behind it is blurred and drawn towards white, or towards black on a dark page. `tintAmount` gives more or less of that. `surface="clear"` has no frost at all: the page shows sharp, bends at the rim and parts into its colours there. Both answer what is behind them. Over text, frosted glass evens out and casts a deeper shadow; clear glass darkens and blurs a little over bright or busy content, and the card's text turns light or dark to match (`data-glass-tone`). `adaptive={false}` turns that off. `tintColor` colours either glass, as strongly as the colour is opaque. The two materials, their numbers and the way they adapt are ported from the open-source `unzoid/liquid-glass` (MIT). `surface="liquid"` is the kit's own card, with `tint`, `blur` and `optics` to tune it. The card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. For an opaque card, use `material="tinted"` with a `bg-*` class.
 
+## Under content of the page: GlassPanel
+
+A card floats; a panel lies on the page. Put a table, a list, a board or a form on the `GlassPanel` that comes with Card: frosted enough to read rows of text through, with one thin line and hardly a shadow. Take one panel however many rows are on it, and `GlassSoftButton` for what is pressed in a row. In another glass, a dialog, a card or a panel, it has no pane of its own and is a quiet fill. It is never the box that scrolls, or its glass would scroll away: put a `GlassScrollArea`, or a box of yours, in it. One that is very large, over 2400 px long or 3 million px², keeps the CSS frost that every panel has until its glass draws.
+
+```tsx
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+
+<GlassPanel className="p-5">
+  <h2 className="font-semibold">This week</h2>
+  <p className="text-sm opacity-70">Three trips, one still open.</p>
+</GlassPanel>
+
+// A long list: the panel stands still, what is in it scrolls.
+<GlassPanel className="overflow-clip">
+  <GlassScrollArea className="h-80">…</GlassScrollArea>
+</GlassPanel>
+```
+
 ## API reference
 
 | Prop | Type | Default | Description |
@@ -275,6 +294,9 @@ By default the card is `frosted`: what lies behind it is blurred and drawn towar
 | `slack` | `number \| { x?, y?, fixedWidth? }` | `0` | For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
 | `…rest` | `div attributes` | — | Passed to the `<div>` (`role`, `aria-label`, `onClick`…). |
+| `GlassPanel live` | `boolean` | `false` | Repaint what is behind it on every frame, for something that moves there. |
+| `GlassPanel slack` | `number \| { x?, y?, fixedWidth? }` | `0` | For a panel that moves or folds while the page stands still: how much wider than itself, in px, it pictures the page. |
+| `GlassPanel className` | `string` | — | Its size, its padding, its corners (20 px by default) and its place (`sticky`, `absolute`). Every other prop goes to the `<div>`. |
 
 ## Accessibility
 
