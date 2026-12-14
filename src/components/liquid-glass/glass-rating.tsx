@@ -206,8 +206,8 @@ export function GlassRating({
       <RatingItem
         data-glass-pick={readOnly ? undefined : ''}
         style={cell}
-        // (A star to press is as tall as it is wide, with the room beside it: the ring is a circle, clear of the star.)
-        className={`flex shrink-0 items-center rounded-full ${readOnly ? '' : '-my-1 py-1'} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] has-[:focus-visible]:outline-solid [&>[role=radio]]:cursor-pointer [&>[role=radio]]:outline-none [&>[role=radio]]:after:absolute [&>[role=radio]]:after:-inset-y-2.5 [&>[role=radio]]:after:inset-x-0 data-[disabled]:[&>[role=radio]]:cursor-not-allowed`}
+        // (A star to press is as tall as it is wide, with the room beside it: the ring is a circle, clear of the star and of its neighbours.)
+        className={`flex shrink-0 items-center rounded-full ${readOnly ? '' : '-my-1 py-1'} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-0 has-[:focus-visible]:outline-[#3291FF] has-[:focus-visible]:outline-solid [&>[role=radio]]:cursor-pointer [&>[role=radio]]:outline-none [&>[role=radio]]:after:absolute [&>[role=radio]]:after:-inset-y-2.5 [&>[role=radio]]:after:inset-x-0 data-[disabled]:[&>[role=radio]]:cursor-not-allowed`}
       >
         {({ index }) => (
           <span data-star={index} className={QUIET}>

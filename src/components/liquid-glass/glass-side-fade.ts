@@ -14,7 +14,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 /** How wide the fade is (px). It opens with the first px of the scroll. */
 const FADE = 32
 
-/** Fades the sides of a box that scrolls, and says whether it does, that way or down: then the keyboard must reach it. What it holds is its one child. `over`: how much of its right side something stands on (px): there nothing shows until the end. */
+/** Fades the sides of a box that scrolls, and says whether it does, that way or down: then the keyboard must reach it. `over`: how much of its right side something stands on (px): there nothing shows until the end. */
 export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over = 0) {
   const [scrolls, setScrolls] = useState(false)
   useLayoutEffect(() => {
@@ -41,10 +41,20 @@ export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over 
       draw()
     }
     const size = new ResizeObserver(measure)
-    for (const part of [el, el.firstElementChild]) if (part) size.observe(part)
+    size.observe(el)
+    // (What it holds is one child, or a row of them that come, go and fold: a board's columns.)
+    const parts = new Set<Element>()
+    const look = () => {
+      for (const part of parts) if (part.parentNode !== el) size.unobserve(part), parts.delete(part)
+      for (const part of el.children) if (!parts.has(part)) size.observe(part), parts.add(part)
+    }
+    look()
+    const held = new MutationObserver(look)
+    held.observe(el, { childList: true })
     el.addEventListener('scroll', draw, { passive: true })
     return () => {
       size.disconnect()
+      held.disconnect()
       el.removeEventListener('scroll', draw)
       el.style.maskImage = ''
       setScrolls(false)

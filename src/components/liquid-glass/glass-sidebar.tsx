@@ -53,7 +53,7 @@ import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
-import { PAST, PEAK, STEPS } from './glass-listbox'
+import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS_INSIDE, Glyph, LINE, QUIET, ROW_CORNERS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -265,8 +265,7 @@ function useHighlight() {
     // (Chosen again while it is on its way, it hurries after the choice.)
     const late = from.slide?.playState === 'running'
     from.slide?.cancel()
-    const most = Math.min(1, PAST / Math.max(Math.abs(far) * PEAK, 1e-3))
-    last.current.slide = mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: `linear(${STEPS.map((s) => (s > 1 ? 1 + (s - 1) * most : s).toFixed(3)).join()})` })
+    last.current.slide = mark.animate([{ translate: `0 ${far}px` }, { translate: '0 0' }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) })
   }, [])
 }
 
