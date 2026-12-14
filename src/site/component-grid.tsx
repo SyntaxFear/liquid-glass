@@ -5,7 +5,6 @@ import { tiles } from 'virtual:docs/tiles'
 
 import type { Tile as TileData } from '@/docs/site-data'
 
-import type { Locale } from './i18n'
 import { DocLink } from './links'
 import { UI } from './ui'
 
@@ -113,7 +112,7 @@ function useQuietKeys() {
   }, [])
 }
 
-function Tile({ page, locale, wide = false, inspector = false }: { page: TileData; locale: Locale; wide?: boolean; inspector?: boolean }) {
+function Tile({ page, wide = false, inspector = false }: { page: TileData; wide?: boolean; inspector?: boolean }) {
   return (
     <article data-tile={page.slug} className={`group/tile @container relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage ${wide ? 'sm:col-span-2' : ''}`}>
       <Stage
@@ -123,12 +122,12 @@ function Tile({ page, locale, wide = false, inspector = false }: { page: TileDat
           inspector ? 'min-h-[360px] sm:min-h-[520px]' : wide ? 'min-h-[320px] sm:min-h-[460px]' : 'min-h-[280px] sm:min-h-[420px]'
         }`}
       />
-      {inspector && <Inspector locale={locale} />}
+      {inspector && <Inspector />}
       <DocLink
         page={page}
-        locale={locale}
-        aria-label={`${UI[locale].docs.open}: ${page.title}`}
-        // Under the stage at every width: a long signature (two or three lines in Turkish) never covers the demo or takes its presses.
+       
+        aria-label={`${UI.docs.open}: ${page.title}`}
+        // Under the stage at every width: a long signature (two or three lines) never covers the demo or takes its presses.
         className="group/link relative flex items-end justify-between gap-6 px-7 pt-4 pb-6"
       >
         <span className="flex min-w-0 flex-col gap-1">
@@ -150,8 +149,8 @@ function Tile({ page, locale, wide = false, inspector = false }: { page: TileDat
  * Design-inspector notes either side of the Press scene (a 576px box), on the rows 20px
  * above and below its centre, where the scene's grid lines run. Only when the tile has room.
  */
-function Inspector({ locale }: { locale: Locale }) {
-  const i = UI[locale].inspector
+function Inspector() {
+  const i = UI.inspector
   const note = 'flex h-0 items-center gap-2.5 font-mono text-micro whitespace-nowrap text-muted-foreground'
   const line = 'h-px w-10 bg-[linear-gradient(to_right,var(--border-strong)_50%,transparent_0)] bg-[size:4px_1px]'
   const dot = 'size-[5px] rounded-full bg-foreground/35'
@@ -189,7 +188,7 @@ const WIDE = new Set(['carousel', 'navbar', 'sidebar', 'table-of-contents', 'tab
  * ones in WIDE, which take a row each; a tile left without a neighbour moves up beside the
  * last one alone (`grid-flow-dense`), and an odd one out at the end runs full width too.
  */
-export function ComponentGrid({ locale, kinds }: { locale: Locale; kinds: { id: string; title: string; tiles: TileData[] }[] }) {
+export function ComponentGrid({ kinds }: { kinds: { id: string; title: string; tiles: TileData[] }[] }) {
   useQuietKeys()
   return kinds.map((kind, k) => {
     const first = k === 0 ? kind.tiles[0] : null
@@ -202,7 +201,7 @@ export function ComponentGrid({ locale, kinds }: { locale: Locale; kinds: { id: 
         </h2>
         <div className="grid grid-flow-dense gap-3 sm:grid-cols-2">
           {kind.tiles.map((p) => (
-            <Tile key={p.slug} page={p} locale={locale} wide={p === first || WIDE.has(p.slug) || p === odd} inspector={p === first} />
+            <Tile key={p.slug} page={p} wide={p === first || WIDE.has(p.slug) || p === odd} inspector={p === first} />
           ))}
         </div>
       </Fragment>
