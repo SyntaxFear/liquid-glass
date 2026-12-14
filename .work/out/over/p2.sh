@@ -1,3 +1,0 @@
-cd /home/user/liquid-glass/.work
-OUT=$PWD/out/over/c1.png LIST="glass-popconfirm-basic:pop glass-popconfirm-basic:pop:dark glass-context-menu-basic:ctx glass-context-menu-basic:ctx:dark glass-context-menu-rows:ctxrow glass-context-menu-rows:ctxrow:dark" COLS=3 W=520 node out/over/shots.cjs
-OUT=$PWD/out/over/c2.png LIST="glass-tour-basic:tour2:phone glass-popconfirm-rows:pop:phone glass-command-dialog:dlg:phone glass-floating-window-basic:none:phone glass-hover-card-list:none:phone glass-context-menu-rows:none:phone glass-lightbox-basic:light:phone glass-sheet-basic:dlg:phone:dark glass-tour-interactive:touri:phone:dark" COLS=5 W=300 node out/over/shots.cjs
