@@ -11,7 +11,7 @@ W=/home/user/liquid-glass/.work; T=$W/..; [ "$1" = main ] || T=$W/trees/$1; T=$(
 R=$T/.output/public/r; [ -f $R/liquid-glass.json ] || { echo "no built registry in $T: pnpm build first"; exit 1; }
 B=${INSTALL_DIR:-/tmp/liquid-glass-install}; S=$B/seed; mkdir -p $S $B/config; export NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 CI=1 XDG_CONFIG_HOME=$B/config # (create-next-app keeps the last answers there: here it has none.)
 export NEXT_TURBOPACK_EXPERIMENTAL_USE_SYSTEM_TLS_CERTS=1 # (An older Next.js fetches its fonts through this machine's proxy.)
-CLI=$(grep -o "SHADCN_VERSION = '[^']*'" $T/src/site/i18n.ts | cut -d"'" -f2)
+CLI=$(grep -o "SHADCN_VERSION = '[^']*'" $T/src/site/config.ts | cut -d"'" -f2)
 AGO=$(date -d '1 year ago' +%F)
 SINGLES="button select date-picker field" # (Field is what Date Picker's own page has one install with it.)
 
