@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
 import { PAST, PEAK, STEPS } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, QUIET, ROW_CORNERS, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -440,7 +440,7 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
       }}
     >
       {words}
-      <Glyph name="chevron-down" className={`ms-auto opacity-60 transition-[rotate,opacity] in-data-[sidebar-folded]:opacity-0 ${EASE} ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+      <Glyph name="chevron-down" className={`ms-auto opacity-60 transition-[rotate,opacity] in-data-[sidebar-folded]:opacity-0 duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
       {line}
     </button>
   )
@@ -548,7 +548,7 @@ export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, 
     if (folded) setOpen(true)
     if (!folded || !item.open) item.toggle()
   }
-  const chevron = <Glyph name="chevron-down" className={`${folds ? 'opacity-60' : ''} transition-[rotate] ${EASE} ${item.open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+  const chevron = <Glyph name="chevron-down" className={`${folds ? 'opacity-60' : ''} ${TURNS} ${item.open ? '' : '-rotate-90 rtl:rotate-90'}`} />
   const look = `${ROW} ${TALL[size]} ${size === 'lg' ? 'gap-3 ps-1 pe-2 text-[15px]' : `gap-2.5 ps-[11px] text-[15px] in-data-[sidebar-sheet]:text-base [&>svg]:size-[18px] ${folds ? 'pe-3' : item.collapsible ? 'pe-9 group-has-data-[sidebar-badge]/item:pe-17' : 'pe-3 group-has-data-[sidebar-badge]/item:pe-11'}`} [&>:not(:first-child)]:transition-opacity [&>:not(:first-child)]:duration-150 in-data-[sidebar-folded]:pe-0! in-data-[sidebar-folded]:[&>:not(:first-child)]:opacity-0 ${className}`
   const props = { ...rest, id: rest.id ?? id, 'aria-current': current ? 'page' : undefined, ...(folds ? { 'aria-expanded': item.open && !folded, 'aria-controls': item.id } : undefined), onClick: press, className: look }
   const more = (
