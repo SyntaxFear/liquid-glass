@@ -108,7 +108,7 @@ const TILE: Record<GlassAttachmentSize, { size: Size; round: string; mark: strin
 /** A row is as tall as a tile. Its corners and those of what is in it run round one centre: 16 px, less the 8 between them. */
 const ROW_MD = { size: ['h-16', 'w-60'] as Size, round: 'rounded-[16px]', pad: 'gap-2.5 p-2 pe-4', thumb: 'size-12 rounded-[8px]', name: 'text-sm leading-5', second: 'text-[13px] leading-5' }
 const ROW: Record<GlassAttachmentSize, typeof ROW_MD> = {
-  sm: { size: ['h-12', 'w-48'], round: 'rounded-[12px]', pad: 'gap-2 p-1.5 pe-3', thumb: 'size-9 rounded-[6px]', name: 'text-[13px] leading-[18px]', second: 'text-xs leading-[18px]' },
+  sm: { size: ['h-12', 'w-48'], round: 'rounded-[12px]', pad: 'gap-2 p-1.5 pe-4', thumb: 'size-9 rounded-[6px]', name: 'text-[13px] leading-[18px]', second: 'text-xs leading-[18px]' },
   md: ROW_MD,
   lg: ROW_MD,
 }
