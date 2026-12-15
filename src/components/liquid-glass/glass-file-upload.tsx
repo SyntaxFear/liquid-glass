@@ -213,7 +213,7 @@ function Dashes({ className, running }: { className: string; running: boolean })
         {RUN}
       </style>
       <svg className="size-full overflow-visible">
-        {/* kit-ok: a line that runs, for as long as a file is over it. */}
+        {/* A line that runs, for as long as a file is over it. */}
         <rect ref={line} width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.25" strokeDasharray={`${DASH / 2} ${DASH / 2}`} className={running ? 'motion-safe:animate-[glass-file-dashes_.5s_linear_infinite]' : ''} />
       </svg>
     </span>
@@ -402,7 +402,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
           </div>
           {state === 'failed' && <Retry file={file} words={words} off={off} tabIndex={reach} onRetry={onRetry} />}
           {/* (UI SDK leaves it to Backspace on the row. A key nobody is told of is not enough.) */}
-          {/* kit-ok: UI SDK's part is the button. */}
+          {/* UI SDK's part is the button. */}
           <FileInputItemRemove data-glass-pick="" render={<button type="button" tabIndex={reach} />} aria-label={`${job?.state === 'sending' || job?.state === 'waiting' ? words.cancelLabel : words.removeLabel} ${file.name}`} className={`-ms-2 ${softButton('sm', 'bare', true)}`}>
             <Glyph name="close" />
           </FileInputItemRemove>
@@ -669,7 +669,7 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
       {busy && job && <Ring px={px} job={job} label={words.uploadingLabel} />}
       {file ? (
         // (Pressed, it goes: the focus is the picture's then.)
-        // kit-ok: UI SDK's part is the button.
+        // UI SDK's part is the button.
         <FileInputItemRemove file={file} render={<button type="button" tabIndex={0} />} aria-label={`${busy ? words.cancelLabel : words.removeLabel} ${file.name}`} onClick={() => well.current?.focus()} className={`cursor-pointer before:absolute before:-inset-[11px] hover:text-neutral-900 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${edge} ${PRESS} ${FOCUS}`}>
           <Glyph name="close" />
         </FileInputItemRemove>
