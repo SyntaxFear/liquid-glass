@@ -270,7 +270,7 @@ function Summary({ heading }: { heading: ReactNode }) {
         <ul>
           {last.current.map(({ field, label, message }, i) => (
             <li key={i}>
-              {/* kit-ok: a line of text that wraps and leads to its field, as a link does */}
+              {/* A line of text that wraps and leads to its field, as a link does */}
               <button type="button" onClick={() => focusField(field)} className={`cursor-pointer rounded-[6px] py-0.5 text-start underline-offset-2 hover:underline ${FOCUS}`}>
                 {label && <span className="font-medium">{label}: </span>}
                 {message}
