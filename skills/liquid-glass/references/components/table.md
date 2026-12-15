@@ -2,7 +2,7 @@
 
 # GlassTable
 
-> Figures in rows and columns, plain and quiet. Only what the rows go under is glass: a header that stays at the top while they scroll.
+> Figures in rows and columns, on one pane of glass. A header that stays is frosted while the rows go by under it.
 
 ```tsx
 import { GlassChip } from '@/components/liquid-glass/glass-chip'
@@ -104,7 +104,7 @@ import { GlassTable, GlassTableBody, GlassTableCaption, GlassTableCell, GlassTab
 
 The parts are the table's own elements (`table`, `thead`, `tr`, `td`), and every native prop goes to them. `numeric` puts figures at the end of their column in digits of one width, so they line up. A row is 44 px, or as tall as what is in it; a control of 32 px fits. Text stays on one line; let it wrap with `whitespace-normal` on the cell.
 
-The header stays inside the table's own box, so `stickyHeader` needs a height there (`max-h-96`). At rest it is plain; once rows are under it, it is frosted. The frost is CSS, one pane for the whole row, and nothing in the table is drawn by the engine: long tables cost no more than their rows.
+The header stays inside the table's own box, so `stickyHeader` needs a height there (`max-h-96`). At rest it is plain; once rows are under it, it is frosted. The frost is CSS, one pane for the whole row, and the engine draws only the panel: one canvas, however many rows.
 
 ## Examples
 
@@ -124,7 +124,7 @@ const cities = [
 ]
 
 // More columns than there is room for: scroll sideways. The table fades out where there is more, and
-// the first column (`stickyColumn`) stays, with a shadow at its edge once the others are under it.
+// the first column (`stickyColumn`) stays, with a hairline at its edge once the others are under it.
 // The keyboard reaches the box too: Tab to it, then the arrow keys.
 export default function Demo() {
   return (
@@ -157,7 +157,7 @@ export default function Demo() {
 }
 ```
 
-A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its shadow comes only once something is under it.
+A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its hairline comes only once something is under it.
 
 ### Rows as cards
 
@@ -173,7 +173,7 @@ const legs = [
   { leg: 'Mestia to Ushguli', by: 'Jeep, 2 h', leaves: '08:30', price: '$74' },
 ]
 
-// In a place narrower than 520 px every row is a card, and each cell stands on a line beside the name
+// In a place narrower than 520 px every row is a card on the one pane, and each cell stands on a line beside the name
 // of its column (`label`). Choose Page and it is a table again. It is the place that counts, not the
 // window: a narrow panel on a wide screen does the same.
 export default function Demo() {
@@ -227,12 +227,12 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `density` | `'compact' \| 'default' \| 'relaxed'` | `'default'` | Rows of 36, 44 or 52 px. |
-| `variant` | `'panel' \| 'bare'` | `'panel'` | On a plain panel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`. |
+| `variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`. |
 | `stickyHeader` | `boolean` | `false` | The header stays at the top of the table's box, frosted while rows are under it. Give the box a height. |
 | `stickyColumn` | `boolean` | `false` | The first column stays at its side while the others go by under it. |
 | `stack` | `boolean` | `false` | In a place narrower than 520 px every row is a card, and the header is only read out. |
 | `className` | `string` | — | On the table's box: its width (that of its place by default), its height, its corners (`rounded-*`). |
-| `GlassTableRow selected` | `boolean` | — | It is chosen: a wash of blue, and a screen reader says so. |
+| `GlassTableRow selected` | `boolean` | — | It is chosen: a soft fill, and a screen reader says so. |
 | `GlassTableHead numeric` | `boolean` | `false` | Over a column of figures: at its end, as they are. |
 | `GlassTableHead scope` | `'col' \| 'row'` | `'col'` | `row` for the first cell of a row of the body, where it names the row. |
 | `GlassTableCell numeric` | `boolean` | `false` | A figure: at the end of the column, its digits as wide as each other. |
@@ -245,6 +245,6 @@ With `stack` every row is a card in a place narrower than 520 px: the first cell
 - It is a real table: a screen reader reads each cell with its column. As cards too: the roles are written out there.
 - A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.
 - The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.
-- With reduced motion only the frost and the shadow fade in. It needs no WebGL2.
+- Nothing in it moves but what you scroll. Without WebGL2 the panel is a plain frosted one.
 
 Source: https://liquidglass.onemorethink.dev/docs/table
