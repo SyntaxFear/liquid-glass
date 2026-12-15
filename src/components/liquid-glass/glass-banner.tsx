@@ -256,7 +256,7 @@ export function GlassBanner({
 
 /** The one thing to press in a banner: GlassSoftButton, 28 px tall. */
 export function GlassBannerAction({ className = '', ...rest }: GlassAlertActionProps) {
-  // kit-ok: on a flat colour the fill is a shade darker, not lighter, or its white words would fall under 4.5:1.
+  // On a flat colour the fill is a shade darker, not lighter, or its white words would fall under 4.5:1.
   return <GlassAlertAction size="sm" className={`${useContext(Flat) ? 'bg-black/12! hover:bg-black/20!' : ''} ${className}`} {...rest} />
 }
 
