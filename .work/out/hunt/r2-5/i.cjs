@@ -1,0 +1,2 @@
+module.exports = async ({ open }) => { const D=__dirname+'/'
+ const p=await open('glass-select-basic',{theme:'dark',width:620,height:480}); await p.locator('[data-stage] button').first().click(); await p.waitForTimeout(3000); await p.evaluate(()=>{document.documentElement.dataset.theme='light';document.documentElement.classList.remove('dark')}); await p.waitForTimeout(10000); await p.screenshot({path:D+'i-old.png'}) }
