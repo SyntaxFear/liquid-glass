@@ -1,0 +1,17 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const h = await open('shop', { pg: 'checkout' }), { click, b, key, step, p } = mk(h)
+  await step('empty', () => click(b('Go on'))); await h.shot('s3-err')
+  await step('typed', async () => { const v = { 'First name': 'Nino', 'Last name': 'Kapanadze', Email: 'nino@' }; for (const k in v) { await h.wait(700); await click(p.getByLabel(k, { exact: true })); await p.keyboard.type(v[k]) } await h.wait(700); await click(p.getByLabel('Phone', { exact: true })); await p.keyboard.type('59912') })
+  await step('city', async () => { await click(p.getByLabel('City', { exact: true })); await p.keyboard.type('tb') }); await h.shot('s3-city')
+  await step('Enter', () => key('Enter')); await step('go on', () => click(b('Go on'))); await h.shot('s3-err2')
+  await step('fix', async () => { await click(p.getByLabel('Email', { exact: true })); await p.keyboard.press('End'); await p.keyboard.type('x.com'); await click(p.getByLabel('Phone', { exact: true })); await p.keyboard.press('End'); await p.keyboard.type('3456') })
+  await step('go on', async () => { await click(b('Go on')); await h.wait(800) }); await h.shot('s3-way')
+  await step('go on w/o day', () => click(b('Go on')))
+  await step('calendar', () => click(p.getByRole('button', { name: /calendar|date/i }).last())); await h.shot('s3-cal')
+  await step('sunday 27', () => click(p.getByRole('gridcell', { name: /December 27/ }).last())); await step('28', () => click(p.getByRole('gridcell', { name: /December 28/ }).last()))
+  await step('shop way & back', async () => { await click(p.getByText('You fetch it')); await h.wait(500); await click(p.getByText('By van')) }); await h.shot('s3-way2')
+  await step('Back', () => click(b('Back'))); await h.shot('s3-back'); await step('go on', async () => { await click(b('Go on')); await h.wait(900) }); await step('go on', async () => { await click(b('Go on')); await h.wait(500) })
+  await step('terms', () => click(p.getByRole('checkbox').last())); await h.shot('s3-pay')
+  const slide = async () => { const s = await p.getByRole('slider').last().locator('xpath=ancestor-or-self::*[contains(@class,"rounded-full")][last()]').boundingBox(); console.log('track', JSON.stringify(s)); await p.mouse.move(s.x + 24, s.y + 24); await p.mouse.down(); for (let i = 1; i <= 20; i++) { await p.mouse.move(s.x + 24 + (s.width - 40) * i / 20, s.y + 24); await h.wait(16) } await p.mouse.up(); await h.wait(1300) }
+  await step('slide', slide); await h.shot('s3-refused'); await step('slide', slide); await h.wait(900); await step('end', () => {}); await h.shot('s3-done')
+  await h.close() }
