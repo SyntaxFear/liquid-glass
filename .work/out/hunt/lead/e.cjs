@@ -1,0 +1,2 @@
+// Is the clear button of Input and Combobox apart from the field, second by second?
+module.exports = async ({ open, ok }) => { const p = await open('n-drop', { theme: 'light', width: 640, height: 300 }); const t0 = Date.now(); const out = []; for (let i = 0; i < 9; i++) { await p.waitForTimeout(3500); await p.screenshot({ path: `${__dirname}/${process.argv[2]}-t${i}.png`, clip: { x: 40, y: 90, width: 560, height: 60 } }); out.push(Math.round((Date.now() - t0) / 1000)) } console.log('at s', out.join(' ')) }
