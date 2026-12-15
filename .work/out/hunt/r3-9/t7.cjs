@@ -1,0 +1,6 @@
+const {samp}=require('./s.cjs'); const {wait}=require('./pr.cjs'); const tag=process.env.FIX?'after':'before'
+module.exports=async({open})=>{ let p=await open('z-alert',{nogl:true,theme:'dark',width:760}); const b=(t)=>p.evaluate((t)=>[...document.querySelectorAll('button')].find(b=>b.textContent===t).click(),t)
+ const f=()=>['a','b','after'].map(i=>{const e=document.getElementById(i);if(!e)return '-';const r=e.getBoundingClientRect();return Math.round(r.top)+'/'+Math.round(r.height)+'/'+(+getComputedStyle(e).opacity).toFixed(1)}).join(' ')
+ await b('fold'); await wait(600); const cd=await p.context().newCDPSession(p); await cd.send('Animation.enable'); await cd.send('Animation.setPlaybackRate',{playbackRate:.2})
+ console.log(tag,'open',await samp(p,f,()=>b('fold'),2200,16)); await cd.send('Animation.setPlaybackRate',{playbackRate:1}); console.log('fold+back',await samp(p,f,async()=>{await b('fold');await wait(90);await b('fold')},700,14)); await p.context().close()
+ p=await open('z-banner',{nogl:true,theme:'dark'}); const c2=await p.context().newCDPSession(p); await c2.send('Animation.enable'); await c2.send('Animation.setPlaybackRate',{playbackRate:.05}); await p.getByText('go',{exact:true}).click(); await wait(1300); await p.screenshot({path:`banner-${tag}.png`,clip:{x:0,y:20,width:900,height:310}}); await p.context().close() }
