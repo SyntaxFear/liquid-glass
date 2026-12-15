@@ -206,7 +206,7 @@ const WELL = { width: 22, height: 22 }
 /** The number that chooses it, on a keycap. A touch screen has none. */
 const Key = ({ n }: { n: number }) =>
   n > 9 ? null : (
-    <span aria-hidden className="ms-auto self-center opacity-50 pointer-coarse:hidden">
+    <span aria-hidden className="ms-auto self-center opacity-70 pointer-coarse:hidden">
       <GlassKbd size="sm">{n}</GlassKbd>
     </span>
   )
