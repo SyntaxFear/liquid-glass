@@ -1,0 +1,967 @@
+Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.
+What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.
+Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
+`variant="bar"` is a strip from side to side. With `hideOnScroll` it leaves the page to the reader on the way down and is back at the first scroll up, when Tab reaches it, and for as long as something of it is open.
+## Accessibility
+ * A `<header>` with a named `<nav>` and a list of links; the current one is `aria-current="page"`.
+ * The first stop for Tab is a link past the bar, seen when it is reached; it puts the focus on the page's content.
+ * The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.
+### navigation-menu: The links of a site, with a panel of glass behind some of them. Move along the bar and the panels do not close and open: one surface goes with you, and is as large as each of them on the way.
+The first panel grows out of its word, as Menubar's menus do. From there on the glass is one surface: its place and its size each run on a spring, within 250 ms and never past the next box, while what is on it crosses, the old going 12 px one way and the new coming from the other. Turned round half way, it goes on from where it is. The keyboard changes panels at once.
+A panel is a grid as wide as you say (20rem by default): rows of links, a card, or anything of yours. Without a script the words are still links, and a word with a panel opens it under the pointer or with Tab, by CSS alone.
+In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar's travelling highlight, and where the words have no room its panels are lists in the bar's sheet, each under its word. Nothing is written twice.
+## Accessibility
+ * A named `<nav>` with a list: a word with a panel is a button with `aria-expanded`, the others are links. They are places, so nothing in it is a `menu`.
+ * ← and → (turned round where the text runs right to left), Home and End go along the words. Enter or Space open a panel, ↓ goes into it, and Tab goes through it and on to the next word. Escape closes it and puts the focus back.
+ * The pointer may go straight from a word to a link in its panel, across other words, and the panel stays. A press keeps it open until the next one; on a touch screen a press is all it takes.
+### sidebar: The navigation of an app, down its side: links in groups, with counts and links under them. It folds to a strip of icons that keep their place, and on a phone it is a sheet.
+It goes from 256 to 64 px in 250 ms. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.
+The parts have the names of shadcn/ui's Sidebar with `Glass` before them, so an app moves over by its imports. Two things are different: the page one is on is `current` and not `isActive`, and groups and items fold by themselves with `collapsible`.
+By default it is a GlassPanel along the edge of the page, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
+## From your own code
+## Accessibility
+ * A named `<nav>` of plain lists: Tab goes from link to link, and the current one is `aria-current="page"`.
+ * What folds has a button with `aria-expanded`. A link that has links under it has that button beside it, so the link still goes to its page. When the focus is in what folds, it goes to that button's row.
+ * Folded, the names are still read: they are only out of sight. The rail is for the pointer; the trigger and ⌘B do the same.
+### tab-bar: A floating bar of glass for the main sections of an app.
+## Motion
+Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.
+The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat's Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source. The glass, its light, rim and shadow, is this kit's own.
+## Placing it
+The panels come before the bar in the page, and `className` places the bar: pinned to the bottom of the window, or `absolute` in a frame of your own. Each tab asks for 86 px and they share less evenly, so five fill a phone. Leave the last row of a panel room to scroll clear of the bar.
+## Accessibility
+ * Tabs pattern: one tab stop, the arrow keys, Home and End move the selection, and each tab names its panel.
+ * Every tab has a visible word; its icon is hidden from screen readers.
+### tabs: A segmented control whose selection travels as a glass lens.
+`orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.
+When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
+## Your own markup
+Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs:
+ * The container is `relative isolate` and `<GlassLens value={value} />` is its first child.
+ * Options carry `role="radio"` or `role="tab"` (Radix Tabs works as is)
+ * The selected option contains the resting highlight, marked `data-glass-highlight`. Its background colour is the lens colour and its corners are the lens corners: `rounded-full` travels as a pill, `rounded-lg` as a rounded rectangle.
+ * Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
+ * Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
+Where the page has text behind the track, the track covers it and the labels turn a shade stronger, so the options read. A `bg-*` class of your own on the track turns that off.
+## Accessibility
+ * Radiogroup pattern: one tab stop, arrow keys move the selection.
+ * Icon-only options take an `aria-label` each.
+### breadcrumb: Where this page is: a link for each level above it, and the page itself last. Where there is no room, the levels in the middle fold into three dots that open as a menu.
+The trail measures itself against the box it stands in, before the first paint and whenever that box or a name changes. The levels nearest the top fold first; the first and the last always stay, and a name with no room even then is cut short. The three dots are a Menu, so the trail needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.
+Drag the slider and the levels fold one by one. `maxItems` is a fixed limit instead: the most levels shown, wherever the trail stands.
+`variant="glass"` puts the trail in one clear body, as Button Group does with its items, for a trail over a picture or a map. With levels folded, the menu grows out of the three dots and the trail stays.
+## Accessibility
+ * A `nav` named Breadcrumb (`aria-label` renames it) around an ordered list; the last level is marked `aria-current="page"`, and the chevrons are not read.
+ * Folded levels are the same links in the menu: arrow keys move, Enter follows one, Escape closes it and gives the focus back to the dots.
+ * Right to left the trail and its chevrons turn round. Without WebGL2 the glass is a plain frosted pill.
+### table-of-contents: The headings of a long page beside its text, with a bar of blue that covers every one in view. On a phone it is a floating pill of glass that says where you are and opens into the list.
+The h2 and h3 of the `article` are found in the browser, get an `id` if they have none, and are followed as they change. What is `aria-hidden` in a heading (the `#` of a link to itself) is left out. `from` is another place to look, `levels` other headings. To have the list in the page a server sends, give it the headings: `items={[{ id: 'sea', label: 'By the sea', level: 3 }]}`.
+A press goes there smoothly, stops where the heading's `scroll-margin-top` says, puts the heading in the address and moves the focus to it. The heading that is being read is blue. Near the end of the page, where the last ones can no longer reach the top, they still take their turn. It follows a text that scrolls in a box of its own as well as the page.
+The pill keeps its width whatever the heading, so it is calm while the page goes by. The ring fills as the text is read (`progress`).
+With a `max-h-*` a long list scrolls by itself, and the heading being read stays in sight.
+## Accessibility
+ * A `nav` with lists in lists, as deep as the headings are; each is a real link, so it can be opened in a new tab or copied. The one being read has `aria-current="location"`.
+ * After a jump the focus is on the heading: a screen reader reads on from there, and so does Tab.
+ * The pill says its name and the heading, and opens a dialog with the list, the focus on the heading being read. Escape closes it and puts the focus back.
+### pagination: The pages of a list: their numbers in one body of glass, the current one under a lens that travels to the next, and a round button at each side to go back and on.
+Every number, and every gap, has a slot of one size, as wide as the last page's number, so the row never changes its width. In a long list the current page stays in the middle slot, and the numbers go by under it. The numbers show in a container of 420 px and up (more where there are more or longer ones); in a narrower one it says "4 of 12" between the arrows.
+With `getHref` the numbers and the arrows are real links: they open in a new tab and work before the script does. A router takes a press over in `onPageChange`, with `details.event.preventDefault()`.
+## Accessibility
+ * A `nav` named Pagination (`aria-label` renames it) with a list of pages; the current one is marked `aria-current="page"`, and the gaps are not read.
+ * Each page is a stop of the Tab key. The focus stays on the page it was on while the row moves, and on an arrow that has come to its end.
+### stepper: The steps of a longer task, and where in it you are. Go on, and a check draws itself in the step you leave while a tube fills up to the next one.
+Every step before the current one is done, and a done step can be pressed to go back to it; those ahead are reached with Next, unless `linear={false}`. Where it is not so simple, a step says so itself with `done`, `error` or `disabled`. The `onClick` of `GlassStepperNext` runs first: return `false`, or a Promise of it, and the step stays. On the last step it runs alone, so that is the place to finish. Next and Back are GlassButtons, which need UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.
+With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.
+With a `value` and no `onValueChange` nothing can be pressed: it shows how far an order has come. An `error` turns the step's well red.
+## Accessibility
+ * An ordered list, named with `aria-label`; the current step is marked `aria-current="step"`, and a done one says so after its name.
+ * A step that can be pressed is a button in the Tab order; the others are not stops. The new step's name is read out when it changes, Next and Back keep the focus at their ends, and inside a panel they hand it to the panel that opens.
+ * In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.
+### command: The whole app from the keyboard. Under ⌘K a pane of glass falls in with the caret in its field; what you type sorts through the commands, and the pane is as tall as what is left.
+The pane is Dialog's, and falls 32 px into its place on Dialog's spring, so that the line under its field lies a third of the way down the screen; on a phone it stands at the top, clear of the keyboard. Its height follows the list. Typing matches the letters of a name in order, with others between them ("ntr" finds New trip), and the letters that match stand out; the second line, the group and the `keywords` are matched as they are written. Escape steps back one thing at a time: the text, the page, the pane.
+The same keys open it and close it, and what you put inside `GlassCommandDialog` opens it too: a phone has no ⌘K. Keep the values that `onAction` brings and hand them back as `recent`, and those commands stand on top the next time. A command that returns a Promise stays, busy, until it settles; then the pane goes. The `shortcut` of a command runs it while the pane is closed as well, and one that has a page opens the palette on that page.
+A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.
+## From your own code
+A controller drives it from outside: open a page, empty the field, run what is highlighted.
+## Accessibility
+ * A `combobox` over a `listbox` that is always open: the caret stays in the field while ↑, ↓, Page Up and Page Down move the highlight, and Enter runs it. Disabled commands are skipped.
+ * How many commands are left, and that nothing matches, is announced once typing pauses. A shortcut is said through `aria-keyshortcuts`; the caps are only drawn.
+ * In the dialog the page behind is inert, focus starts in the field and goes back to where it was.
+### search: A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
+Left empty under focus or the pointer for two seconds, the field pulls its end back and its layers come out of it as one string of droplets: small at first, growing as they spread, the nearest pinching off where it belongs, then each of the others letting go of the next. Their icons ride with them and, in order, fade up, grow from their centre and clear out of a blur as they land. Type, and the droplets melt back in one quick motion, the best match completes what you typed, and the field grows down into its results; empty it and the glass shuts over them from below, softly, on a spring with some weight. It is one body of glass from start to end, shaded for the height it has at rest, with a hairline of dark on its very edge. Its face is frosted and takes only a little of the kit's light; its rim keeps the light, which leans towards the pointer as it moves around the field, and its shadow is Card's. The glass is clear, so it needs something behind it to bend.
+## Layers
+A layer is a kind of thing to look in. Give it `items` when you have them up front: typing ranks them (the start of the label first, then the start of a word, then anywhere, then `keywords`), without case or accents. Give it `search` when the answer takes a while: it is called with what was typed and aborted when that changes, and what it resolves with joins the list when it arrives. Layers that answered line up as chips above the results. Press a droplet or a chip and the field looks in that layer alone; it shows in the field, and Backspace in the empty field lets it go. Up to four layers bud off as droplets, as many as leave the field at least 120px to type in; any others show only as chips.
+## Accessibility
+ * A `combobox` text field that controls a `listbox` (UI SDK's Command): focus stays in the field while the arrow keys move the highlight, and result counts are announced after typing pauses.
+ * Enter runs the highlighted result. Tab or the right arrow at the end of the text takes the completion. Escape empties the field, then lets the chosen layer go; Backspace in the empty field does the same.
+ * Droplets and chips are buttons named by their layer's `label`. The droplets leave the tab order while they are melted in.
+### form: A form that knows what is wrong with it and says so once. It takes you to the first field that fails, waits while it is sent, and puts what the server answers under the field it is about.
+`onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once, and the button that was pressed if it has a `name`. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus, unless the user has gone on to another part of the page; a new value takes its message away. A message for any other name stands in `GlassFormMessage`. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.
+A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.
+Reset puts the first value back in every field, in Switch, Checkbox, Radio Group and Slider too. One whose value you keep yourself stays as you say: set it in `onReset`.
+## Accessibility
+ * A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.
+ * While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `successLabel` are read out.
+ * `GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.
+### field: The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.
+The field finds the control in it by itself: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider or a plain `<input>`. Over a field of glass the words line up with the text in it; over a control with no body they begin where it does. The message is `GlassInputError`'s pill, with its motion, but here it stays until the value is right, and what is below moves down for it, so in a long form every message can be read.
+With a form library the verdict and the words are yours: hand both over, leave `match` out, and put `noValidate` on the form. Other words while the message shows come in as another message. An empty value is `''` for a text, `[]` for a list and `null` for a choice; a `null` from your server empties a text or a list too, while `undefined` leaves the value to the control.
+react-hook-form takes the focus to a wrong field through its `ref`, which a Radio Group, a Select or a Date Picker has none of for it. In a long form say it yourself, with this as the second argument of `handleSubmit`. GlassForm does it by itself.
+`orientation="horizontal"` puts the label and the hint at the start and the control at the end, level with each other.
+A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.
+## Accessibility
+ * The label names the control and a press on it goes there; the hint and the message describe it.
+ * A failed check marks the control `aria-invalid` and moves the focus to the first one that is wrong. The pill is a picture of the message, hidden from screen readers; the message itself stays while the value is wrong.
+ * A group is a native `<fieldset>` named by its legend.
+### input: A text field of frosted glass. Type in it and its clear button pinches off its end as a droplet; clear it and the droplet melts back in. A value that fails its check shakes the field, and its message rises in under it.
+Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search's field glass, frosted, with a hairline of dark on its very edge and Card's shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.
+## Validation
+Submit a form with a value that fails its check (`required`, `type="email"`, `pattern`…) and the field shakes from side to side, two pixels each way in 200 ms (inside a Field the whole Field does, its label with it), while its message rises in under it as a pill: from a little below, a little small and blurred, on a spring that just passes its place. Two seconds later the pill goes up, grows and blurs away; submit again and a new one comes in as the old one leaves. The field also shakes when your code marks it invalid (the Field's `invalid`). `GlassInputError` is UI SDK's FieldError: put it right after the GlassInput inside the Field, one per message, with the same `match`. It takes no room of its own (the pill floats over what is below it), and the message stays for screen readers after the pill has gone; `hideAfter={0}` keeps the pill too. The shake and the pill are Lué Studio's contact form (lue.studio/contact), taken from its code and checked frame by frame against a recording of it.
+## Accessibility
+ * A native `<input>`: text editing, selection, autocomplete and the form behave as they always do. Name it with a Field's label or `aria-label`.
+ * The clear button is a button named by `clearLabel`. It is in the tab order only while there is text; pressing it empties the field, reports `clear-press` and puts the caret back.
+ * Inside a Field, an invalid value marks the input `aria-invalid` and the Field's errors describe it.
+ * A failed check marks the input `aria-invalid`, describes it with the message (UI SDK's FieldError) and moves the focus to it. The pill is a picture of that message, hidden from screen readers, and the message stays after the pill has gone.
+### input-group: One field of Input's glass that holds an input and the controls that belong to it: a Copy button, a unit, a count. Around a textarea they stand in a bar under the text.
+Write what stands in it in reading order. The glass, the text, the sizes and the shake of a value that fails its check are Input's, so the two stand in one form as one material; wrap it in a `GlassField` for a label and errors. There is one body of glass however much it holds: a button in it is a soft capsule, 8 px less tall than the field and 4 px in, so its round end runs along the field's. Its label changes as every glass button's does.
+Put a `GlassDropdownMenu` around the group and its trigger on a button in it, as with a Button Group: the list swells out of the whole field, which holds still under the pointer.
+With `GlassInputGroupTextarea` in place of the input, what comes after it stands in a bar under the text, and the glass grows with the lines. `ms-auto` on one of them sends it, and what follows, to the end.
+## Accessibility
+ * A native input or textarea, named by its Field's label or an `aria-label`; each button is a stop of its own after it, in reading order.
+ * A button that is only an icon needs an `aria-label`. It can be pressed over the whole height of the field.
+ * A failed check marks the input `aria-invalid` and moves the focus to it.
+### textarea: A field of frosted glass for more than one line. Write, and the glass stretches down to make room for each new line; past the last it has room for, the text scrolls.
+Its glass, text and corners are Input's, so the two stand in one form as one material, and one line of it is exactly as tall as an Input of the same `size`. The text has its new line at once and the glass follows within 250 ms, without a swing: a line is written many times a minute. A value that fails its check shakes the field, and `GlassInputError` is its message, as with Input.
+`submitShortcut="enter"` sends with Enter and leaves Shift+Enter for a new line; `mod+enter` is the other way round.
+## Accessibility
+ * A native `<textarea>`: editing, selection, spell checking and the form behave as they always do. Name it with a Field's label or `aria-label`.
+ * A failed check marks it `aria-invalid`, describes it with the message and moves the focus to it.
+### number-input: A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.
+Press a button, or hold it and the number runs until you let go or the range ends. The figure is Slider's counter: its drums turn the way the value went, and a new step catches them where they are. Press the figure, or reach it with Tab, and it is a plain field with a caret; leave it, and what was written is read, put on a step and between `min` and `max`. A step past either end gives the field a small nudge, Input's shake at half its width, once for each press.
+`format` takes the options of `Intl.NumberFormat`: a currency, a unit, a percent (a fraction: 15% is `0.15`). Typing accepts the same format or the bare number, and the form gets the number as it is. `layout="stacked"` puts both buttons at the end, for a column of figures; on a phone the two wide buttons of `split` are easier to press.
+## Accessibility
+ * A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down by ten, Home and End go to the ends of the range.
+ * The buttons are named, and out of the tab order: the keys do the same from the field. At an end the button says it is unavailable.
+ * The drums are a picture of the number, hidden from screen readers; the field holds the number itself.
+### password-input: A password in a field of glass, with an eye at its end. Press it and the dots turn into letters, one after another; for a new password a meter and a list of rules stand under it.
+The field changes once, as the eye is pressed; what turns is a picture over it, which no script on the page can read. Pressed again on the way, it turns back from where it is. The password is hidden again when the form is sent and when the page is left. While Caps Lock is on, the field says so. Pasting is always allowed.
+Each of the `rules` is ticked as it is met. A password that breaks one is not sent: the field shakes, and the rules that are left turn red. Ask for length before anything else.
+`strength` puts a meter under the field: four steps and a word. `scorePassword` is a rule of thumb: it counts how much there is to guess, and gives little for common words, years and runs like `4321`. It has no list of leaked passwords. Give `score` a function of a library such as zxcvbn if you want one, and check on your server either way.
+## Accessibility
+ * One native password field, named by a GlassField's label or an `aria-label`. The eye is a button that stays pressed while the password is shown; Space or Enter on it leaves the focus there.
+ * The rules describe the field, each with whether it is met. The word of the meter is said once the typing pauses.
+ * Colour is never the only sign: the meter has a word, a rule its tick.
+### phone-input: A telephone number from anywhere, in one field of glass. The country is a button at its start, the number is grouped as it is written there, and what you get is one text: `+995555123456`.
+It checks how long a number is, not whether there is such a number. It knows the dial code and the length of the numbers of 245 countries and territories, from a small table in `glass-phone-data.ts`; there is no libphonenumber in it. A number of the right length may belong to nobody.
+Spaces, brackets and dashes may be written or not. The 0 that is dialled at home may stay while you write; it goes when the field is left. A number that begins with + or 00 says its country itself: once its code is whole, the code goes into the button. Where countries share a code (+1, +7, +44, +39…) the first digits tell them apart, unless the country was chosen by hand. `onValueChange` gives the number as far as it is written, with its `country` and whether it is `complete`.
+A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system's emoji: Windows has none and shows the two letters of the country.
+## Accessibility
+ * A native `tel` field with the telephone keyboard and `autocomplete="tel"`, named by a GlassField's label or an `aria-label`. The button before it says the country and its code.
+ * Enter, Space, ↓ or ↑ on the button opens the list at the country there is, with the caret in the search. A country is found by its name in the page's language or in English, by its code or by its two letters. Once it is chosen the caret is in the number; Escape goes back to the button.
+ * The caret stays beside the digit it was at while the spaces move, and Backspace at a space takes the digit before it.
+### otp-input: A one-time code, with a cell of glass for each of its characters. A digit drops into its cell while the lit rim moves on to the next; a code that is right sends a light across them all.
+`onComplete` runs when the last cell is filled, whoever filled it: a hand, a paste, or the phone that read the message. A paste may have spaces and dashes in it. `invalid` turns the cells red, shakes them and takes the whole code, so that the next digit begins a new one; `success` turns them green, from the first to the last. Say either in words too: colour alone does not reach everybody.
+`pattern` says which characters are taken: `digits`, `letters`, `alphanumeric` or an expression for one of them. `groups` puts a dash between the cells that stand apart. In a form a code that is not whole holds it back, and a GlassField's error turns the cells red as `invalid` does. For anything that is not sent in a message, turn the autofill off with `autoComplete="off"`.
+## Accessibility
+ * To a screen reader it is one text field, named by a GlassField's label or an `aria-label`; the cells are only a picture of it.
+ * ← and → go from cell to cell, Home and End to the ends, and a digit takes the place of the one it is on. Backspace empties cells from the last. A press on a filled cell goes to it.
+ * A code reads from the left in every language, also where the page reads from the right.
+### tags-input: A field that turns words into chips as they are written. A comma or Enter ends one, a pasted list becomes as many, and a press on a chip lets you write in it where it stands.
+What is still in the field when it is left becomes a chip too, so nothing that was written is lost. Capitals do not make another word: `Night` is there already if `night` is. In the empty field Backspace takes back the last one in two presses, as in Multi Select: the first turns its chip blue, the second removes it. The glass grows by a line when one is full. In a form each word is sent under `name`.
+`validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.
+With `suggestions` a list opens out of the field while something in it matches. Enter takes what is written; ↓ goes into the list first. A word that is written as one of them takes its spelling, and what is taken is no longer offered.
+## Accessibility
+ * A text field named by a GlassField's label or an `aria-label`; with `suggestions` it is a combobox. It is one tab stop however many chips it holds.
+ * ← from the start of the field goes to the chips; in right-to-left text it is →. Enter there writes in one, Delete removes it, Escape goes back to the field.
+ * In a chip, Enter or a comma keeps what is written, Escape puts back what was there, and one that is emptied goes.
+### editable-text: Text on the page that becomes a field where it stands: the name of a board, a heading, a note. Press it, and Input's glass comes in round the very same letters.
+The font, the size and the colour are your classes, on the element you name with `as`; the component brings no look of its own to the text. The field lies over it in the same font and on the same lines, and the caret is where you pressed. Enter saves, Escape puts back what there was, and going somewhere else saves too, unless `submitOnBlur` is false.
+It keeps 28 px at its end for the pencil, so nothing moves when that comes; centred text has the same room on both sides. On a touch screen the pencil is always there. Give text that will be written on an iPhone 16 px or more: Safari zooms the page in on a smaller field.
+Return a Promise from `onSave` and the new text shows at once, with a spinner in the pencil's place until it settles. If it fails, the old text comes back with Input's shake, and its message says why (`errorLabel`). What was written is not lost: it is in the field when the text is pressed again. Have your own `value` changed by the time the Promise is done.
+`editing` opens it from somewhere else, and the whole text is marked then, ready for another. With `multiline` Enter is a new line, and ⌘ or Ctrl with Enter saves; the glass takes the height of the text as it is written.
+## Accessibility
+ * A heading stays a heading: its text is plain text that can be marked and copied, and beside it stands a button, “Edit Weekend in Lisbon”.
+ * Tab reaches the pencil, Enter, Space or F2 opens the field with the text marked, and after Enter or Escape the focus is on the pencil again.
+ * In a dialog Escape leaves the field and not the dialog.
+ * While it is saved the element is `aria-busy`, and a message about a failure is read out at once.
+### rich-text-editor: A text with form: headings, lists, quotes, links and words that stand out, written in Textarea's glass or straight on the page. Select some words, and the tools for them come up over them.
+The value is HTML, and an empty string while nothing is written: paragraphs, `h1` to `h3`, lists in lists, quotes, bold, italic, underlined, struck out, code and links. Whatever else comes in, by `value` or by paste, comes in as its words, and a link to `javascript:` as no link. Lists stay lists, out of Word and Google Docs too. `GlassRichText` shows such HTML on a page and cleans it the same way, whoever wrote it.
+Markdown takes shape as it is typed: `# `, `## `, `- `, `1. ` and `> ` at the start of a line, `**bold**`, `_italic_`, `~~struck out~~`, a word in backticks and `[words](address)`. Undo gives the marks back as they were written. An address pasted over some words makes them a link.
+With `variant="plain"` the text lies on the page, as long as it gets, and the tools stay at the top while it goes by under their glass. Give the page around it its own ground and margins.
+`toolbar` takes your own row: `GlassRichTextEditorTool` is one of the kit's tools, and `useGlassRichTextEditor` lets a button of yours write at the caret or run a tool. `toolbar={false}` leaves only the bubble and the shortcuts.
+## Accessibility
+ * The text is a multi-line `textbox` of real headings, lists and quotes. Name it with a GlassField's label or `aria-label`.
+ * The tools are one toolbar with one tab stop: arrow keys move along it, each says whether it is pressed and which keys do the same, and Escape goes back to the words. Alt+F10 goes from the text to the tools.
+ * Tab leaves the text, as in any field. ⌘] and ⌘[ (Ctrl on Windows) move an item one list in or out; Backspace at the start of a line takes off its list, its quote or its heading.
+ * ⌘K asks for the address of a link: Enter takes it, Escape leaves it as it was, and the focus returns to the text. What is no address shakes the field.
+ * The count is read out as the focus comes, and once more when there is no room left.
+### file-upload: A well of frosted glass for files. Carry one over it and the glass swells and leans after the pointer; let go, and the files stand under it as rows on a panel of glass, each on its way by itself.
+Three files are sent at a time and the rest wait. × stops one that is on its way (`signal`) or takes one away, and a file that failed has Retry; a string that `upload` rejects with is what its row says. Taking the whole of it off the page stops what is left. A file that does not go in is named under the well with the reason. The glass is Input's, so a well and a field stand in one form as one material.
+Without `upload` the files go with the form, as a file input's do: under `name`, or the name of the Field around it. `required`, the Field's label and its errors work as with any field. Give it one or the other: with both, each file is sent twice.
+`src` is the picture there is now. A new one stands in its place at once, and the rim of the glass fills while it is sent. To have the part of it chosen first, open an Image Cropper from `onValueChange`: its page shows how.
+`list={false}` leaves the rows out, for a list of your own. Its parts are in `glass-file.tsx`, and they take a File or what your server knows of one:
+## Accessibility
+ * The whole well is one button: Tab reaches it, Enter and Space open the picker. Dropping is never the only way in.
+ * The rows are a list with one tab stop: the arrow keys, Home and End move along it, Delete or Backspace takes a file away, and Tab goes on to that row's buttons. When a row goes, the focus is on the next one.
+ * A screen reader hears how many files came and how many were left out, why, and when each one is there or has failed. Every bar is a `progressbar` named after its file.
+### image-cropper: A picture moved and zoomed under a frame of clear glass. What lies outside the frame goes dark and out of focus; what lies in it is the file you get.
+Drag the picture, zoom it with two fingers, the wheel or the slider, and turn or mirror it with the two buttons. In a page the wheel zooms once the cropper has the focus (a press in it is enough), or with Ctrl or Cmd held; until then the page scrolls. In a Dialog it always zooms. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.
+`aspect` is the frame's width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.
+File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.
+## Accessibility
+ * The frame is a slider named `Crop`: the arrow keys move the picture under it (with Shift ten times as far), + and − zoom, R turns, Shift and R turns back. It says how large the crop is and where.
+ * Each side of a free frame is a slider of its own, moved by the arrow keys; the corners are only a shortcut for the pointer.
+ * Escape in the middle of a drag puts everything back, and leaves the dialog around it open.
+### signature-pad: A name written by hand, on a sheet of frosted glass with a line to sign on. The ink is thick where the hand is slow and thin where it is quick.
+Sign with a finger, a pen or a mouse. The width of the line follows the speed of the hand, and the pressure of a pen that knows it; between its points it is drawn as curves, so it has no corners. ⌘ or Ctrl with Z does what Undo does. “Type instead” is for whoever cannot draw or has only a keyboard: the name is written in a script the system has, and what was drawn is there again on the way back.
+In a Field it has a label and errors, as every field has, and the form gets it under the Field's name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.
+The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.
+## Accessibility
+ * Nobody has to draw: “Type instead” comes first with Tab and leads to a text field, and either way the form gets a picture.
+ * The pad is a group with the name of its Field or your `aria-label`, and says whether it is signed.
+ * Undo and Clear are there only while there is something to take away; when they go, the focus stays on the pad.
+ * A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.
+### switch: An on/off toggle whose knob swells into a clear lens while it crosses the track.
+Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.
+`color` is the track while on; without it the switch is the kit's blue. The knob stays white. Without `onChange` a switch keeps its own state, starting from `checked`.
+## Accessibility
+ * A `<button role="switch">` with `aria-checked`: Space and Enter flip it.
+ * The `label` is a real `<label>` tied to the button.
+### checkbox: A checkbox under a cap of clear glass: the box and its mark are always seen through the lens.
+The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.
+`color` is the box while checked; without it the checkbox is the kit's blue. The mark stays white.
+## Accessibility
+ * A `<button role="checkbox">` with `aria-checked`: Space toggles it.
+ * The `label` is a real `<label>` tied to the button.
+### radio-group: One answer out of a few, all of them in view. Each option is a round well under a cap of clear glass; choose one and its dot grows in as the last one's goes.
+Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Checkbox; the install command adds it at the exact version this was built on.
+Short answers stand side by side with `direction="horizontal"`. `color` is the chosen one's well; the dot stays white.
+## Accessibility
+ * A `radiogroup` named by its label, with one tab stop; the arrow keys move between the answers and choose.
+ * Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.
+### choice-card: A choice that needs explaining, as a card with a name, a few words, a price or a picture. All of it can be pressed, and the blue edge of the chosen one goes over from the card before it.
+The cards stand side by side, as many of 200 px as fit, and those of one row are as tall as each other. The well in the corner is Radio Group's and swells wherever the card is pressed. Each card is a GlassPanel, frosted enough to read on.
+`media` stands over the words, as wide as the card and cut to its corners: an `<img>`, or anything you draw. Give the pictures of a group one height. In a GlassField the label names the group.
+With `multiple` the wells are Checkbox's, each chosen card has an edge of its own, and the value is an array. `children` stand under the words. Something to press among them needs `className="relative z-1"`, which puts it above the label that covers the card.
+`variant="glass"` makes each card a pane of the glass that opens over the page. Keep it for a few cards that lie over something.
+## Accessibility
+ * One choice is a radio group: one tab stop, and the arrow keys choose the next or the previous card, around the ends. With `multiple` every card is a checkbox: Tab goes from one to the next and Space ticks it.
+ * A card is named by its title and described by `trailing` and `description`. What stands in `children` is read as the page is.
+ * Name the group with an `aria-label` or a GlassField's label.
+### select: A select whose list swells out of its button as one body of glass, holds on by a neck that stretches and snaps, and closes by the same motion played backwards.
+Opening, the list swells out of the whole button, the neck between them stretches and snaps, both halves take the jolt and the options arrive one after another. Closing is the opening played backwards, frame for frame; reopen it on the way and it carries on from there. The button wears Button's glass, with its light and shadow. Once the neck lets go, the list settles into a frosted glass of its own in Card's frame: light along its rim, a thin dark line outside it, and a soft shadow that lifts it off the page. The glass is clear, so it needs something behind it to bend.
+## A long list
+Give the options a `group` and they stand under its name; keep the options of one group next to each other. `search` puts a field over the list, and its text is the field's placeholder and its name. Typing narrows the list by an option's label or its group's name; case and accents are compared by the rules of the browser's language. The letters that match stand out, a group with nothing left goes, and `empty` is what shows when nothing matches. The two work apart as well.
+## Your own popup
+The stretch is not tied to a select. `GlassPopup`, which ships with it, puts the same motion on any control and the surface it opens (a menu, a popover):
+ * `GlassPopupAnchor` is the first child of the control (marked `data-glass-host`); `GlassPopupSurface` is the first child of the content (marked `data-glass-popup`).
+ * The content carries `data-open` while open and `data-ending-style` while it closes, and stays mounted until its animations finish: UI SDK's popups do this.
+ * Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue.
+ * The surface takes its corners from the content's own `rounded-*` class; leave about 12 px between it and the control for the neck.
+## Accessibility
+ * A `combobox` button that opens a `listbox` (the WAI-ARIA select pattern), labelled by `label`.
+ * Arrow keys, Home and End move through the options, typing a letter jumps to a match, Enter selects, Escape closes and returns focus to the button. Disabled options are skipped.
+### native-select: The browser's own select in the kit's glass. Shut it looks as Select does; pressed, a phone brings up its wheel and a desktop its own list.
+Write the choices as `<option>` and `<optgroup>` elements, or give `options` as to Select. The system draws the list, so an option is words only. The control is Input's glass at Input's sizes, so the two stand in one form as one material, and like a field it holds still under the pointer.
+`placeholder` is an option of its own, with an empty value. On a `required` select it is hidden from the list, and leaving it there fails the check (`valueMissing`); otherwise it is the way back to nothing. A choice made before the page has hydrated is kept, and `onValueChange` hears of it as soon as it can.
+`variant="soft"` is a quiet fill for inside a table, a card or a dialog. It has no glass, so a hundred of them cost what a hundred plain selects do, and it is as wide as its longest option.
+## Accessibility
+ * It is a native `<select>`: the keys, typing to an option, the wheel and what a screen reader says are those the visitor knows from the rest of the system.
+ * Name it with a GlassField's label or an `aria-label`: a placeholder is not a name.
+ * Without WebGL2, and until the glass draws, it is a plain frosted field.
+### combobox: A field you type in to find one value in a long list. The list swells out of the field's glass, narrows as you write, and the letters that match stand out.
+The glass, the text and the sizes are Input's, and so is the clear button, a droplet that pinches off the field's end while there is text. The list is Select's: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser's language. An option whose whole name is written is chosen as the field is left, and so is one the browser fills in by its name or its value. Any other text goes back to the last choice.
+`loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.
+With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. What the browser fills in is taken the same way. The icon of what is chosen stands in the field.
+## Your own field with a list
+What opens the list out of a field ships with it: `GlassFieldList` goes around a `GlassInputGroup`, inside UI SDK's Combobox, and `useFieldOptions` turns options, or a function that fetches them, into what the two take.
+ * `first` and `last` are rows of your own among the options (UI SDK's select-all and create parts, with the class `LIST_ROW`); `header` and `footer` stand still over and under them.
+ * `parts` puts it on another list of UI SDK's: Select, for a button in the field that opens it, or TriggerMenu, for @ and / in a text.
+ * `side="top"` opens it over the field, for a box at the bottom of the screen.
+## Accessibility
+ * The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField's label or an `aria-label`.
+ * ↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted option, Escape shuts the list and puts the last choice back, Tab moves on. Disabled options are skipped.
+ * How many options are left, that nothing matches, and that fetching failed are announced; after a failure, Enter asks again.
+### multi-select: A field that collects several values out of a list. Each one becomes a chip before the caret, and when a line is full the glass grows down by another.
+It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. An option whose whole name is written is taken as the field is left. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.
+`max` stops at a number: the other rows dim and the list says why, in the words of `maxLabel`. `summary` keeps the field one line tall for good, with a count in place of the chips: use it where a field that grows would push the page about.
+## Accessibility
+ * A combobox whose `listbox` takes several, named by a GlassField's label or an `aria-label`; each row says whether it is taken.
+ * ↓ and ↑ move through the list, Enter takes the highlighted row or gives it back, Escape shuts the list. ← from the start of the field goes to the chips, where Delete removes the one it is on; in right-to-left text it is →.
+ * The field is one tab stop however many chips it holds. The chip that Backspace marks is announced before it goes.
+### listbox: A list of choices that is always in view: the folders of a sidebar, the two panes of a picker. A flat highlight lies on the chosen row and slides to the next one.
+It rests on one glass panel, however many rows there are. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.
+With `multiple` it works as a file list does: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it, and rows next to each other are one shape. On a touch screen a tap adds and takes away. For a list to tick, `activation="manual"` does that with every press, and the arrow keys only move.
+`variant="glass"` is for a list that lies over something: a pane of the glass that everything opening over the page is made of.
+## Accessibility
+ * The WAI-ARIA listbox pattern: a `listbox` of `option`s in named groups. Name it with an `aria-label` or a GlassField's label.
+ * One tab stop. Arrow keys, Home, End, Page Up and Page Down move, typing goes to the option that begins so, and disabled ones are skipped. With `multiple`, Shift with an arrow key reaches on and ⌘A or Ctrl+A takes all.
+ * What `trailing` holds is only read: put nothing to press in a row.
+### tree-view: Things inside things: the folders of a project, the parts of an outline. Folders open by height under a chevron that turns, and a flat highlight slides to the row you choose.
+An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens it, and its chevron only opens it. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.
+With `onMove` a row can be dragged; on a touch screen it is held first. A line says where it would land, a ring that it goes into a folder, and a shut folder opens if you wait over it. The items stay yours: `moveTreeItem` and `renameTreeItem` hand them back changed. One row moves at a time, with all that is in it.
+`multiple` with `checkboxes`: a folder's box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others.
+`loadChildren` runs the first time an empty folder opens. Give its items back and the tree keeps them, or put them in `items` yourself (do that where they can also be moved or renamed). If it fails, the row says so and the next press tries again.
+## Accessibility
+ * The WAI-ARIA tree pattern: each item says its level, its place, and whether it is open and chosen or ticked. Name the tree with an `aria-label`.
+ * One tab stop. Up and down go from row to row, right opens a folder and then goes into it, left shuts it or goes out; Home, End, typing the first letters, and `*` to open all beside it. Space ticks a box.
+ * What can be dragged can be moved with Alt and Shift and the arrow keys: up and down among its own and past them, left out of the folder, right into the one above. F2 renames; Enter keeps the name and Escape does not.
+ * A touch screen has no F2, and not everyone can drag: offer both in a menu too, with `renaming` and `moveTreeItem`.
+### slider: A range slider with a glass thumb: a small pill at rest that opens into a wide lens while you hold it.
+Drag the glass, or press the track to bring it there. While held, the pill swells into a clear lens that bends the track and the fill beneath it, and squashes and stretches with its speed; released, it springs back to the small pill.
+`color` is the filled part of the track; without it the slider is the kit's blue. The thumb stays white at rest and clear glass while held.
+## Accessibility
+ * A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.
+ * The `label` names the input.
+### knob: A value that is turned rather than slid: a disc of clear glass in a ring that fills as it goes round. Held, the disc swells over the ring; at its ends it gives a little and comes back.
+Drag up for more and down for less: 200 px are all of the way, and with Shift ten times as many. A double press goes back to `defaultValue`, a mouse press on the ring goes there, and the wheel turns it while it has the focus. With `gesture="around"` the hand goes round the middle, as on a dial.
+Near one of its `marks` the disc goes there and gives a small nudge, and it takes a little more to leave. `format` writes the value, in the middle and for a screen reader: `Intl.NumberFormat` options, or a function. The small disc has room for about four letters.
+`onValueChange` runs all the while it turns, `onValueCommit` once it is let go, a key comes up or the wheel rests: save there.
+## Accessibility
+ * A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Down and Shift with an arrow a tenth of the way, Home and End to the ends; → is more in right-to-left text too, as the ring fills the same way. Screen readers say the value as `format` writes it.
+ * The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.
+ * On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.
+### color-picker: A colour chosen by hand: a button that shows it, and a pane with the area, the hue and the opacity, whose thumbs are drops of clear glass that show the colour under them larger.
+Give it any CSS colour; it answers in hex, `#1e6ef4`, or `#1e6ef4cc` when the colour is not opaque. The field in the pane writes the same colour as hex, rgb or hsl, and takes whatever is pasted into it: a name, `oklch(…)`, or bare numbers. To keep it in another form, use `formatColor(parseColor(color)!, 'oklch')` of `@ui-sdk/react/color`.
+GlassColorPanel is the same pane, always open in the page, for an editor or a sidebar. `onValueChange` runs all the while a drop moves, so what it colours changes with it. `alpha={false}` takes the opacity away.
+With `showValue={false}` the button is only the disc. `onValueCommit` runs once, when a drop is let go or a colour is taken: save there, not on every step of a drag.
+## Accessibility
+ * Each drop is a slider with a name and a value. Arrow keys move it by one, with Shift by ten; Page Up and Page Down go a tenth of the way, Home and End to the ends. On the area, left and right change the saturation, up and down the brightness.
+ * In the field Enter takes what is written and Escape puts the old colour back. What is no colour shakes the field and is put back too.
+ * Escape shuts the pane and the focus returns to the button, whose name says the colour.
+ * The pipette is there only where the browser has one (Chrome and Edge on a computer). A colour is never the only sign of something: write its name beside what it marks.
+### rating: A row of stars, given by hand or shown. They fill up to the pointer; the one you press swells on a spring and settles.
+The value is a number, or `null` while there is none. The same star pressed again takes the score away; `clearable={false}` keeps it. It is plain and not glass, since it is mostly read.
+With `readOnly` it shows any score to its last fraction. `count` writes the figure and how many have rated after it, as the language of the page writes numbers.
+In a GlassField the label names the row and a missing score is said under it. `icon` takes any svg that is drawn in the text's colour: an outline where the row is empty, filled with the `tone` where it is full.
+## Accessibility
+ * To give a score it is a radio group: one tab stop, the arrow keys give a star (or half of one) more or less, and Space on the score you have takes it away. Name it with an `aria-label` or a GlassField's label.
+ * Shown, it is one image with the score as its name; an `aria-label` of yours is read before it.
+ * There is no gap between two stars to press into, and each reaches 10 px above and below itself. On a phone, take `md` or `lg`.
+### emoji-picker: Every emoji, in a pane that swells out of a button: write what you look for, or turn the pages. And six of them in one pill of glass, to answer a message with.
+What is taken often stands first the next time. That, and the skin tone, are kept in the visitor's browser under `storageKey`; `null` keeps nothing. The search finds an emoji by its English name, by what people call it (`tada`, `+1`) and a flag by its country's two letters.
+The six together are as long as at rest: the one under the pointer grows, the others make room, and the glass holds still. Under a finger, slide along them and lift it over the one you want. One from the + takes the last place.
+GlassEmojiPanel is the same pane, always open in the page. To put the picker on a button of your own, in a toolbar say, use `asChild`; `closeOnSelect={false}` keeps it open for several.
+## Accessibility
+ * The focus stays in the search field, a `combobox` with a grid. Down goes into the emoji; from there the arrow keys move through them, Home and End to the ends of a row (with ⌘ or Ctrl to the first and the last), Page Up and Page Down by what is in sight, and Enter takes one.
+ * Each is read by its name, and how many a search has found is announced. The first Escape empties the search, the second shuts the pane and the focus returns to the button.
+ * Only the rows in sight are on the page; the grid says how many there are and which one you are on.
+ * The reactions are one toolbar with one tab stop, each a button that says whether it is pressed. The one with the focus swells as the one under the pointer does.
+ * On a touch screen the pane opens without the keyboard: press the search for it.
+### calendar: A month of days on a pane of glass. Choose one, several, or a range from one day to another: what is chosen lies under a blue disc that travels to the next day, and a range is a band that stretches between two of them.
+A day is a plain string, `"2026-10-16"`, and never a `Date`: nothing in it can move by a day between a server and a browser, or on the night the clocks change. `addDays`, `addMonths`, `daysBetween`, `formatDate` and the rest of `@ui-sdk/react/date` take and give such strings, and `glass-dates.ts` adds the day it is (`useToday`) and the number of a week.
+Press the title for the months of the year, and again for the years. It always shows six weeks, so it keeps its size from month to month. The names, the order of the week and its first day are those of the page's language.
+The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun, and a press on a day it cannot reach begins another.
+Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glass out: glass never lies on glass. `GlassCalendarMonths` is the same calendar without a root, for a picker of your own on UI SDK's Calendar or Date Picker.
+## Accessibility
+ * Each month is a grid with one stop of the Tab key. The arrow keys move by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month and with Shift by a year; Enter or Space chooses.
+ * The months and the years behind the title are grids too, with the same keys. Escape goes back to the days.
+ * A day is read with its weekday, month and year, then what its marks say; a day that cannot be chosen is said to be so and can still be reached.
+### date-picker: A date in a form. Type it part by part, in the order of the page's language, or press the button at the field's end and the calendar swells out of the field.
+In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.
+A date that fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow` (before `min`, after `max`), and `customError` for a day in `unavailable`.
+## Accessibility
+ * The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.
+ * Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to its button.
+ * A whole written date can be pasted, in the page's language too ("16 October 2026").
+### date-range-picker: From one day to another, in one field. Type both dates, or open two months side by side: press the first day and a band stretches from it to the pointer until the last one is pressed.
+In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was.
+A preset says its range from the day it is, so it is right tomorrow too; one that breaks a rule (`min`, `max`, `minDays`, `maxDays`, a day that is taken) is turned off. Where `max` is today, its month is the last of those shown.
+The form gets both days: under `startName` and `endName`, or one after the other under `name`. Under 640 px there is one month, and on a phone it comes up in a Sheet.
+## Accessibility
+ * The field is a group with the label's name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker. The typing goes on from the first date to the last by itself.
+ * In the calendar Enter begins the range, the arrow keys stretch it over the months, and Enter ends it. Escape drops one that has only begun, and pressed again shuts the calendar.
+ * The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.
+### time-picker: A time in a form. Type it part by part, or press the clock at the field's end and a list of times swells out of the field, open at the one you have or the next to come.
+The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language's: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed, on a 12 hour clock as on a 24 hour one too: 1430 is 02:30 PM. While a time is only half typed the value is `null`.
+With `variant="columns"` the hours, the minutes and the two halves of the day stand side by side, and each press or arrow key is in the field at once. The columns come to rest on whole rows, open with what is chosen in sight, and stay open until a press outside, Enter or Escape. `presets` stand over them, or over the list, and choose and shut in one press.
+The list goes from `min` to `max`, and in columns what lies outside them is off. A time that is typed and fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow`.
+## Accessibility
+ * The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.
+ * Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.
+ * Each column is a listbox of its own: up and down choose as they go, a typed number too (9 is 09), left and right change column, Enter is done.
+### date-reel: A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK's Date Input, so the keyboard, typing and the form work as in any date field.
+In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+The value is UI SDK's: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language's: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK's controller (`createDateInputController()`): the wheels turn to it one after another.
+The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the kit's own code (`DATE_REEL`): a row turns the drum 20° and narrows as it turns away, under the finger the drum's face moves with it, a flick slows by friction and is reshaped a little so that it lands on an entry exactly, and a wheel let go settles on a spring that does not bounce. The band across the wheels is a flat fill, not glass, and a sharp copy of the wheels above it shows what it holds.
+## Accessibility
+ * It is UI SDK's group of spinbuttons, named by its Field's label or `aria-label`: each wheel is the input of its segment, named by its unit and read with its value.
+ * Tab moves from wheel to wheel; the arrow keys, Page Up and Page Down, Home and End and digits change the focused one, and the wheel turns to what they set.
+ * On a phone a press turns the wheel and brings up no keyboard.
+### event-calendar: Appointments over a day, a week or a month, or in a list. Take one and it comes off the page as a pane of glass, while the others make room where it would land; draw over an empty hour to make a new one.
+`start` and `end` are plain strings, `"2026-10-14T09:00"`: what someone reads off their own wall. There is no time zone in them, and the calendar converts nothing. An event at nine is at nine for everybody who looks, and on the night the clocks change an hour is still an hour tall. If your server keeps moments in UTC, bring them into the visitor's zone before you hand them over, and back when you save. Without a time an event is on whole days, and its `end` is the last of them.
+Events can be moved once somebody hears of it: with `onEventsChange` (all of them) or `onEventChange` (the one). They go by quarters of an hour (`step`), from the hours up to the whole days and down again, and their lower edge makes them longer. Give the changed events back at once and send them to your server after; a change that is not taken within a tenth of a second goes back. Where events overlap they stand side by side, and one that ends after midnight goes on in the next day.
+With `onCreate` an empty place makes an event: press it for an hour, draw over it for as long as you like, or hold a finger on it. Return the new event and it is added and opened. Return nothing, and the slot is yours: open a form, and add the event when it is filled in.
+In a month an event moves by days and keeps its hour. As many show as a day has room for; the rest are behind `3 more`. In a place narrower than 640 px a month is Calendar with dots over the list of the chosen day, and a week is one of its days under a row of seven.
+`renderEvent` is what an event opens: anything, on the glass of Popover, so soft fills and no glass buttons in it. A `GlassPopoverClose` closes it. `from` and `to` are the hours that show; an event outside them makes the day longer, so none is ever out of sight. `views={['day']}` leaves the choice of views out.
+## Accessibility
+ * The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, or to the first and the last of a day or a list; Page Up and Page Down a page back and on, also where nothing is on it.
+ * Enter opens an event, or makes one in an empty place. Space lifts an event: then the arrow keys move it, with Shift its end, Space lets it go and Escape puts it back. Everything a hand can do has a key.
+ * An event is read with its name, its day and its time, and every step of a move is read out. Its colour is never the only sign.
+ * A finger lifts an event after it has rested on it for a fifth of a second; one that moves sooner scrolls.
+### dropdown-menu: A menu of actions that swells out of the control that opens it as one body of glass: a button of its own, or a whole Button Group.
+With `over="center"` on `GlassDropdownMenu`, the button itself unfolds into the menu, which settles around it with the button in its middle: Popover's opening. `over="edge"` grows it from the button's own edge instead, and `from="bottom"` brings it up from below where it comes down from above by default. Closing folds it back into the button. The menu stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. The trigger wears Button's clear glass, so it needs something behind it to bend.
+## Opening on a neck
+Leave `over` out for Select's motion: the list swells out of the whole trigger, the neck between them stretches and snaps, and the items arrive one after another; closing plays it backwards. It flips when there is no room.
+## Out of a Button Group
+Wrap one group and the content in the menu, and put the trigger on one of the group's items with `asChild`. The whole group is then the anchor: the menu comes out of its body and takes its colour, white included. Wrap only the group that opens the menu.
+A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassDropdownMenu>`.
+## Accessibility
+ * A button with `aria-haspopup` that opens a `menu` of `menuitem`s (the WAI-ARIA menu button pattern).
+ * Arrow keys, Home and End move through the items, typing a letter jumps to a match, Enter runs the item, Escape closes and returns focus to the trigger.
+ * An icon-only trigger needs an `aria-label`.
+### menu: A menu its button grows into: the button's own glass is thrown towards where the menu lies, below, above or beside it, swells into it and settles, and shrinks back into the button to close. With submenus, checkbox and radio items, groups and shortcuts.
+The button's glass is the menu. Pressed, its outline is thrown towards the menu as a pill and swells into it: the edge that faces the menu runs ahead on a spring of its own and the size follows on another, so the edge by the button is carried along behind the body, the glass lands a little past the menu and comes back to it, and only then takes the menu's own corners. The button's label goes at once, and the items come into focus under the glass a little larger than they are and settle to their size. The opening was measured frame by frame on a recording of a native context menu and is played over this menu's own time (`MENU` in `engine.ts`). While the menu is out the button is not there: it has become the menu. Closing, the glass shrinks back into the button, box to box, and a close turned round half way carries on from where it is, at the speed it has. The trigger wears Button's clear glass, so it needs something behind it to bend.
+## On any side
+`side` on `GlassMenuContent` says where the menu lies (`bottom`, `top`, `left`, `right`) and `align` how it lines up with the button (`start`, `center`, `end`). The glass finds its own way there, and the menu flips to the other side when there is no room.
+## Options, groups and shortcuts
+`GlassMenuCheckboxItem` is an option that stays on or off, and `GlassMenuRadioItem`s in a `GlassMenuRadioGroup` share one value. Both keep the menu open, so several can be set in one visit; where one choice is all the menu is for, `closeOnSelect` on its items closes it. `GlassMenuGroup` with a `GlassMenuLabel` names a set of items. An item with a `shortcut` shows its keys through `GlassMenuShortcut`.
+## Submenus
+Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. On a phone, where neither side has room for it, it hangs under its row instead, as far to the side as the screen lets it. The menu at the top of the page has one.
+## Out of a button group
+Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one of the group's items with `asChild`. The whole group's glass is then the one that grows into the menu, and the menu takes its colour.
+## The motion on your own popup
+Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control's first child and `GlassPopupSurface` as the content's. Wrap the content's children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.
+A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.
+## Accessibility
+ * A button with `aria-haspopup` that opens a `menu` of `menuitem`, `menuitemcheckbox` and `menuitemradio` rows (the WAI-ARIA menu button pattern).
+ * Arrow keys, Home and End move through the items, typing a letter jumps to a match, Enter or Space runs the item. The right arrow opens a submenu and the left arrow closes it. Escape closes the menu and returns focus to the button.
+ * The button is hidden while the menu is out, and still there for the keyboard and for screen readers: focus returns to it on close.
+ * An icon-only button needs an `aria-label`.
+### context-menu: The menu of the thing under the pointer. Press it with the right button, or press and hold, and the glass grows out of that very point into Menu's own list.
+It is Menu, asked for somewhere else. The glass starts as nothing at the point that was pressed, is thrown down (or up, where there is no room below) and swells into the menu on the same spring that takes Menu out of its button; closing, it shrinks back into the point. Press another point while it is out and it comes again from there. What stands in it are Menu's own parts: items, checkboxes, radios, groups, submenus and shortcuts. While the menu is out a soft wash lies on what it is about.
+With `asChild` the trigger is your own element, here the row itself, so the keyboard finds the menu from the button in it that has the focus. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
+## Accessibility
+ * Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name. A Mac has no such key: what the menu holds must be somewhere else too.
+ * Inside, the keys are Menu's: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.
+ * A finger presses and holds. While it does, the text under it is not selected.
+### menubar: File, Edit, View along the top of an app: words in one body of glass. Open one, move along the bar, and the glass of the menu goes with you, as large as each menu it comes to.
+A menu grows out of its word as Menu does out of its button, and opens on the press, so one can press, move to a command and let go. Along the bar nothing closes and opens: the glass is one surface, which goes from the box of one menu to that of the next within 250 ms and never past it, with the new rows riding on it. Turned round half way, it goes on from where it is. The keyboard changes menus at once. What stands in the menus are Menu's own parts.
+The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.
+## From the keyboard
+Desktop apps put the focus on the bar with F10. A controller does it.
+## Accessibility
+ * The WAI-ARIA menubar pattern: one tab stop, ← and → (turned round where the text runs right to left), Home, End and typing move along the words; ↓, Enter or Space open a menu on its first item, ↑ on its last.
+ * In a menu, ← and → go on to the menu beside it, or into and out of a submenu. Escape closes it and puts the focus back on its word.
+ * A disabled word can be reached and read, and does not open.
+### popover: A small surface its button unfolds into, right where the button is: the button lets go of its label, its glass grows over it into the popover and settles, and closing folds it back.
+The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
+## Your own surface
+The motion is `GlassPopup`'s second way out, and it is not tied to a popover. For a surface of your own, `useGlassPopup({ opening: 'morph' })` turns any control into what it opens (a menu, say); the surface should lie over its control, so give its content a negative `sideOffset`, the control's height:
+ * What rides the glass is the element marked `data-glass-list` (or `role="menu"` / `role="listbox"`) inside the content: wrap your content in one.
+ * The control keeps its place while the surface is out, with its label hidden: it is the surface now.
+ * The surface takes its corners from the content's own `rounded-*` class.
+## Accessibility
+ * A button with `aria-expanded` that opens a `dialog` named by its title.
+ * Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button. It stays open under a dialog or a sheet that is opened from in it.
+ * An icon-only button needs an `aria-label`.
+### tooltip: A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.
+The words come out of the control on Dialog's spring, from 92% of their size to a little past it, then settled, and leave in 150 ms. Once one is open, the next along the row is there at once, with no motion, so a toolbar reads as one tooltip that follows the pointer. The pane is the glass of every surface that opens over the page.
+`side` is where it opens; it flips when there is no room. With `toggleable` a press opens it too, for an info button on a touch screen.
+## Accessibility
+ * It opens on keyboard focus, closes with Escape, and stays while the pointer is on it.
+ * It names or describes its control for a screen reader; give an icon button an `aria-label` as well.
+### hover-card: A look at what is behind a link before following it. Rest the pointer on the link and a small card of glass grows out of it, and stays while you are on it.
+The card opens once the pointer has rested on the link for 400 ms, on the spring every small surface has, and is gone 300 ms after the pointer has left both. On the way from the link to the card it stays. Links near each other share one card: give each its `payload` and write the content as a function of it, and the card goes to the next link within 250 ms and takes the size of what it now says, instead of closing and opening again. A card for a single link needs no `payload`: its content is plain children.
+`asChild` puts the trigger on your own link, here a whole row, and `side="right"` opens the card beside the list, so that it never covers the next row.
+What is in the card is made when it opens, so that is the moment to fetch it. The glass grows around whatever comes later.
+## Accessibility
+ * The card opens when the keyboard's focus has rested on the link too; Tab goes on into it and out again, and Escape closes it.
+ * On a touch screen nothing opens and the link just works. A screen reader is not told of the card, so whatever is in it has to be on the page behind the link as well.
+### popconfirm: "Delete this row?", asked right where the button was pressed. The button unfolds into a small question with two answers and folds back once one is given.
+The title asks, the button that does it answers with a verb, and the other one changes nothing: the focus starts there. Return a promise from `onConfirm` and the question stays open with a spinner in the answer until it settles; nothing closes it meanwhile. If the promise fails the question is still there, says `errorLabel` in place of its description, and can be answered again. The second half of a double click on the button answers nothing.
+`asChild` puts it on your own button, and the question opens beside that button on a card of its own. Nothing is drawn until it is asked, so every row of a long table can have one. `align="end"` lines it up with the end of the row, and what the row does when it is pressed is not set off by the answers.
+## Accessibility
+ * A dialog named by its question and described by what is under it. The focus goes to the answer that changes nothing, Tab to the other; Escape and a press outside cancel, and the focus is back on the button.
+ * Busy, the answers keep the focus they have, the one at work has `aria-busy`, and a status says `pendingLabel`. A failure is said at once.
+ * If the row goes with its question, the focus is on the button that took its place.
+### dialog: A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
+The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card's 3, and a rim that bends the page it covers, close to the edge. It takes Card's `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.
+## Inside the pane
+The pane is laid out as Apple lays out an alert in its Human Interface Guidelines. The title and the message lead, 22 px in from the edge; the buttons sit closer to it, 14 px, as capsules a finger can find (48 px). One or two buttons share the row in one width, the main action trailing; three, or two whose words do not fit side by side, stack, the main action on top and Cancel at the bottom. Write them in the order of a row, Cancel first: the footer turns them over when it stacks (`stack` stacks them always). The pane's corners are the buttons' corners grown by the space around them (14 + 24 = 38 px), so the two curves run together. An alert is narrower than a dialog: 20rem, the width of an alert on a phone, where a dialog keeps 28rem for a form. `GlassDialogIcon` puts an icon over the title, as a Mac shows the app's icon in an alert. The main action is Apple's blue and a destructive answer Apple's red, each with its dark-mode value. Command-Period closes the pane, as Escape does.
+ * The title says what happened, in two lines at most, never just "Error". A whole sentence ends in its mark ("Empty the trash?"); a fragment takes a capital on each word and no mark ("Rename Board").
+ * The message is there only when it adds something: short, in whole sentences. It does not explain the buttons; their words should.
+ * Three answers at most, each a verb or two for what it does ("Empty Trash", "Save"), never "Yes" or "No", and "OK" only when the pane only informs. The way out is always called "Cancel", and it is never the main action.
+ * `variant="destructive"` is for an answer that destroys what the visitor did not set out to destroy ("Don't Save" when they only closed a draft). When they chose it (Empty Trash), the answer that confirms it is the main action, `solid`, and Cancel is always there beside a destructive one.
+ * An alert that comes back every time can offer to stop asking: a checkbox ("Don't ask again") above the buttons.
+A Select or a menu of another library in the pane needs the pane as its `container`, or it opens behind it: see "Beside another library" on the Installation page. The kit's own need nothing.
+## Forms
+Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button's `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.
+## Opening it yourself
+A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or create a controller and open it from anywhere: a menu item, a row of a table, your own code. `controller.open()` returns a Promise that resolves when the dialog closes, with the reason and the `returnValue`. Focus goes back to wherever it was before the dialog opened.
+## A question that must be answered
+`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` writes the Close part that destroys something in red.
+To ask from code, create the question once with `createConfirm()`, give its `controller` to the dialog and `value="confirm"` to the Close part that agrees. Calling it opens the dialog and returns a Promise of the answer: `true` for that part, `false` for every other way out. Questions asked while one is open wait their turn.
+## Inside a frame
+`inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.
+## Long content
+The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it. In a long form that part is a box around the fields, the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.
+## Accessibility
+ * A modal `dialog` (an `alertdialog` with `alert`) named by its title and described by its description: always give it a `GlassDialogTitle`.
+ * Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.
+ * Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.
+ * An icon-only trigger or Close part needs an `aria-label`.
+### sheet: A pane of glass pulled in from an edge of the screen while the page dims and waits. Drag it and it follows; throw it, and it goes.
+The pane is Dialog's: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit's press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet. In a long form it goes around the fields, with the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.
+`snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them.
+## Accessibility
+ * A `dialog` named by its title: the page behind is inert, focus moves in, stays in, and goes back to the button after.
+ * Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.
+ * With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.
+### floating-window: A small window that stays over the page while you go on working in it: drag it, throw it to a corner, pull its edges, or fold it into a pill.
+It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it glides on and stops 16 px from the edge of the screen, or, with `snap`, goes to the nearest corner. The minus folds it into a pill in its own corner. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.
+On a screen (or, with `inline`, in a box) under 480 px wide it stands at the foot, as a Sheet does: pull it down and it folds. The pills then lie side by side under what is open.
+`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.
+With `inline` a window stays inside the positioned box around it: an editor's canvas, an app preview. Clip that box (`overflow-clip`), since the glass is drawn a little past the window's edge.
+## Accessibility
+ * A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.
+ * The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.
+ * Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it. A `<form method="dialog">` in the window closes it once it is valid.
+### lightbox: Pictures looked at closely. The thumbnail itself flies up to the middle of the screen while the page goes dark and out of focus behind it; put back, it flies home.
+The pictures stand anywhere inside GlassLightbox, in a layout of your own, and are browsed in the order of the page. Swipe or press an arrow for the next one; two fingers, the wheel or a double press zoom, and past the edge or the last zoom the picture gives a little and comes back. Pull it down, press beside it or press Escape, and it flies home, to the thumbnail of the picture you went on to, which is brought into view. The controls are buttons of clear glass over the picture; they go after three seconds in which nothing moves.
+With `thumbnail` the page only loads the small file, and the large one is fetched once it is opened: the small one flies up and stands in for it until then. Give the large picture's `width` and `height` when the thumbnail is cut to another shape.
+`actions` stand beside the button that closes it, each a `GlassLightboxAction`; a function is given the picture that is open. A thumbnail can be anything with an `<img>` in it (`children`), and a picture with no place on the page (`className="hidden"`) is still part of the set.
+`video` is a `<video>` or a player of yours: it takes the picture's place once that has landed, and the picture is its still. Its own controls stay its own: a swipe begins anywhere but in the 72 px at its foot (Firefox keeps every press on a native player to itself: there the buttons and the keys go on).
+## Accessibility
+ * A `dialog`: the page behind it is inert, the focus stays in it and goes back to the thumbnail of the picture that was open last. Each new picture is read out with its number.
+ * Everything a hand does has a key: ← and → (turned round where the text runs right to left), Home and End, + and − to zoom, 0 for the whole of it. Zoomed in, the arrow keys move the picture, and Page Up and Page Down go on.
+ * The controls never go from under the keyboard or the pointer, and a tap brings them back.
+### tour: A walk through a new screen. The page dims except for a window over the one thing being shown, and a card of glass beside it says what it is. Next, and both travel to the next thing.
+A `target` is a selector, a ref or a function; a step without one stands in the middle of the screen. The window takes the target's own corners, a little larger, and what is out of sight is scrolled into view on the way, in the page and in whatever box it lies in. A target that is not on the page, or is hidden on this screen, is passed over and not counted. The card stands under the target or on the `side` you name, goes to another side where there is no room, and stays with its target through a scroll or a new size of the window.
+With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. One that found none of its targets does not count as seen: render it once they are on the page. Without it, open it yourself with `open` and `onOpenChange`.
+With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.
+## Accessibility
+ * A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.
+ * → and ← go on and back (turned round where the text runs right to left), Escape skips the tour. In a field inside the card the arrows move the caret.
+ * On an `interactive` step Tab goes from the card into the target and back.
+### toast: News that arrives on the page: the page leans in towards the place where a toast is about to stand, the toast comes up out of it, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; press the pile and it opens into a list under a header of glass buttons that shows less or clears it. Each toast is swiped away.
+Place `GlassToaster` once and call `toast()` from anywhere; it returns the toast's id. As a toast arrives, the page around where it will stand is drawn in towards that place for a third of a second, softening in a ring around it. Half way through, the toast comes up out of it: it fades up as it grows from 80%, lands a little past its size and settles, on the spring Dialog's pane rises on. Then the page lets go and one crest runs outwards, leaving it flat. The toast wears the glass of every surface that opens over the page (Dialog's pane, a Popover, a Menu): a 60% tint, a 10 px frost and a rim that bends the page it covers, and its text follows the tone of the glass.
+The stack stands at the top right of the screen unless you place it elsewhere (`side`, `align`). Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px under it. It looks the same wherever it stands, the newest on top and the rest under it: at the bottom of the screen the stack stands on its place, so the newest is lifted by the ones under it. Press the pile, or move the keyboard's focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list's name (`title`) and two small glass buttons. The header's row only frosts the page behind it, with the toasts' own blur: no tint, no line, no bend and no edge. The frost has nowhere it begins: it grows from nothing well past the row to twice the toasts' blur under the name, so the name reads over whatever the list covers and no card stands behind it. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it. However a toast is closed, it goes where it stands, as a notification does: within a seventh of a second what it says blurs away and the glass fades as it grows a little, so the page shows sharp through it before it has gone. A swiped one goes the same way on its way off to the side.
+## Types and promises
+`toast.success`, `.info`, `.warning`, `.error` and `.loading` set the toast's type: it brings its own icon, and decides how the toast is announced (an error interrupts, the others wait for a pause). `toast.promise()` shows a loading toast and turns the same toast into the result when the promise settles; each message is a string, or options with a description and an action. A loading toast stays until it is updated or dismissed.
+## Actions
+An `action` is a soft pill at the end of the toast, like Undo; with an `href` it is a link. Pressing it runs `onAction` and closes the toast, and a Promise returned from it keeps the toast open and the button pending until it settles. A `cancel` is a second button, plain text beside the action, that only dismisses (`GlassToastClose` in a toast you render yourself). `onDismiss` tells you why a toast is closing (`timeout`, `swipe`, `close-press`, `escape-key`, `action`), and `dismissible: false` takes the swipe, Escape and the corner button away for a toast that has to be answered with its own button.
+## A toast of your own
+The toaster's children render each toast. `GlassToast` is the pane of glass; put `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` and `GlassToastClose` in it, and anything of yours beside them. Empty, each part shows the text of the toast it is in. `icon` replaces the type's icon with an avatar or an app's mark, and whatever else a toast needs travels in `data`. `side` and `align` place the stack: `top` or `bottom`, and `start`, `center` or `end`; the page leans in wherever it stands.
+## The page leaning in
+The lean is `gatherPage()`, in `glass-gather.ts`, and it is ported from the page effect of glimm (glimm.dev, MIT): the gather that reads the page further out around a point, the ring of blur around it, and the crest and trough of the ripple are its, with its numbers, but for the ring, which is wider for a toast: 40 px of blur where glimm has 16 (Sweep's lean keeps 16). glimm moves the page itself, which takes HTML-in-Canvas (Chrome 157 and later). This moves a picture of the page, painted by the kit's own `dom-snapshot`, so it runs wherever WebGL2 does. The picture is of the field around the toast alone and is taken once (again every 120 ms only while something in it moves by itself), and it shows only where it moves the page: everywhere else, and before and after, the page under it is the page. A scroll or a resize lets go at once. It carries no colour band of its own.
+## Accessibility
+ * Every toast is announced once through a live region, without taking focus: politely, and an error at once. Keep messages short, and give one that has to stay `duration: Infinity`.
+ * While it has toasts the stack is a landmark named Notifications: set `aria-label` in the page's language.
+ * F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard's focus comes in; Tab goes through the header's buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.
+ * The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.
+### alert: A message that stays on the page, where it matters: over the form it is about or at the head of a list. Close it and it folds away while what is under it moves up into its place.
+It is read, not touched, so by default it is plain: a plate with a wash of its tone, the tone's mark, and soft buttons. A line that is alone keeps its button at its end; with a title and a text the buttons stand under them. Closing takes 250 ms, and the gap it had in its column goes with it, so nothing jumps when it has gone. With `open` it unfolds the same way. Given other words and another tone, the trouble and then the answer, it is the same alert: it glides to its new height.
+`variant="glass"` is a Card in a glass of the tone, for an alert that stands over a picture or a map. On a plain page there is nothing for it to bend: leave it plain there.
+## Accessibility
+ * A `status`; one in orange or red that comes while the page is open is an `alert` and is read at once. Give it a `role` of your own to change that.
+ * A colour is not heard, and not seen by everybody: say in the title what happened. Each tone also has a mark of its own.
+ * When it is closed from the keyboard, Tab goes on from where it stood.
+### banner: One line for everybody, across the top or the foot of the page: a strip of frosted glass that the page goes by under. It takes its own room, and gives it back when it is closed.
+Put it first in the page (last, with `side="bottom"`): it is 44 px of the page itself, so nothing is hidden behind it, and it stays at the edge of the window as the page scrolls. With a `storageKey` it stays closed in that browser once it was closed; a page that comes from a server hides it before the first paint, so nothing jumps. Give new news a new key.
+Each message is there for six seconds, then the next comes up out of a blur, as a label that changes in a Button does. They wait while the pointer or the focus is on them, and the button at the start stops them. The strip is as tall as the tallest of them, so the page never moves for a turn.
+## Accessibility
+ * A region named "Announcement": give it an `aria-label` in the page's language. For an outage that begins while the page is open, add `role="alert"`.
+ * Messages that take turns are a list, all of them there for a screen reader; Tab reaches the button of each, and that message comes forward.
+ * They can be stopped with a button, not only with the pointer.
+### empty-state: Nothing here yet, and what to do about it: a mark on a disc of frosted glass that floats a little, a few words, and a button that puts the first thing there.
+Say what will stand here, not only that there is nothing, and give one button that begins it. The words are always yours: the component brings none. The disc floats three px in six seconds, moved by the browser alone: the glass is not drawn again for it. The buttons are Buttons of the size of the whole, so it needs `@ui-sdk/core` and `@ui-sdk/react`, which Button is built on.
+`size="sm"` stands in something: a card, a table, a list that has opened. It has no glass of its own, takes the colour of the text around it, and its buttons are soft pills, so it may lie on glass.
+## Accessibility
+ * `search`, `offline` and `done` are a `status`, `error` is an `alert`, and `empty` is plain text of the page. A `role` of yours wins.
+ * The mark is only for the eye: the title says it in words.
+### progress: A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.
+Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Slider; the install command adds it at the exact version this was built on.
+## Accessibility
+ * A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.
+### progress-circle: Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. Four sizes, from one that stands in a line of text to one of its own; several rings can lie one in another.
+The track, the colours, the tube and the spring are those of Progress. The fill ends in a round cap; close to full it keeps a small gap, so that 97% does not look like 100%. While nobody knows how far the work is (`indeterminate`) a stretch of colour runs round, and once there is a value it runs on to the top and the fill begins there.
+`rings` go from the outside in and lie under one pane of glass, a disc with a hole in it. Each has a name for a screen reader; for the eye, write beside them which is which. `children` stand in the middle.
+`xs` and `sm` are plain SVG with no glass, so a list may have hundreds. `segments` parts the ring for work that goes in steps. With `celebrate` a full ring gets a check; one that is full from the start has it at once, without the motion.
+## Accessibility
+ * A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.
+ * Colour alone does not tell rings apart: write beside them what each is.
+### top-loading-bar: The thin line along the top of the window while a page is on its way. It sets off at once, slows down as the wait grows, and runs out when the page is there, with a bead of clear glass at its head.
+Nobody knows how long a page takes, so on its own the line slows down towards nine tenths of the way and waits there. Work that is over within 120 ms (`delay`) shows nothing. Several at a time are counted and the line runs out after the last; something new that begins while it runs out carries it on from where it is.
+`bar.set` takes a share from 0 to 1 and never goes back. The bar stands at the top of the window by itself; `className="absolute"` puts it at the top of a box that is `relative`, and `top-14` under a header of yours.
+## Accessibility
+ * A `progressbar` that is there only while it shows. It says a number only where you gave one with `set`: a guess is not told as a fact.
+ * It does not say that the new page is there. Move the focus to its heading, or change the document's title, as your router does.
+### spinner: Work of unknown length, small: eight strokes that fade round in the colour of the text beside them. For the one large wait of a page, a droplet of glass that runs round a ring.
+The strokes are CSS alone and take the colour of the text around them, so a text colour class colours them. They turn on a layer of their own and keep turning while the page is busy. With a `delay` nothing shows, and nothing is said, for work that is quicker than that; the room is kept, so nothing moves when it does.
+The droplet is the kit's glass: it bends the ring and the page under it, slows down and gathers at the top, and stretches with its own speed on the way round. It is drawn on every frame while it is on screen, so a page has one.
+## Accessibility
+ * A `status` that says its label once it shows. Say what is being waited for: "Looking for flights" tells more than "Loading".
+ * Without WebGL2 the droplet is a plain frosted one on the same ring.
+### skeleton: The shape of what is on its way: lines as tall as the text they stand for, a circle for a face, a block for a picture. One soft light crosses all of them together, and what comes takes their place without moving the page.
+A line is one line of the text around it, so a skeleton with a `text-sm` is as tall as the small text that will stand there. With `loading` and children it is the place itself: what comes fades in over 200 ms as the skeleton fades out from under it. The children are not rendered before that, so they may count on what has come. `className` belongs to the place and stays; to give one bar a width of its own, put a skeleton in `fallback`.
+The light belongs to the window, not to a bar: every bar shows the piece of it that is over the bar, and one that is added later joins in step. It moves by `transform` alone, so it goes on while the page is busy.
+## Accessibility
+ * The bars are hidden from a screen reader; one `status` says the label for all of them. Say what is coming where you can: "Loading the trip".
+ * Its place is `aria-busy` while it loads. In a table or a list of yours, put `aria-busy` on that and give the skeletons `label=""` if it has words of its own.
+### status-dot: How something is, in a dot and a word: Operational, Building, Down. A ring grows out of the dot for what goes on right now, and a form for each tone tells them apart without the colours.
+The word takes the colour of the text around it, so the whole of it may lie on the page, in a table or on glass. Say the state in the word: the tone only repeats it. The colours are a shade deeper than the system's on a light page, so that a dot this small is seen there.
+With `shapes` green is a disc, blue a ring, orange a triangle, red a square and neutral a bar. Use it where dots stand close together or without their words; `showLabel={false}` keeps the word for a screen reader.
+`count` puts a number in place of the dot, on drums that roll; past `max` it says 99+.
+## Accessibility
+ * The state is always words: on the page, or for a screen reader alone. The dot itself is not read.
+ * It does not announce a change. Where someone waits for one, put it in an element with `role="status"`.
+### badge: A small glass badge with its text flowing through the lens.
+## Behaviour
+The text is drawn beneath the glass, so the rim bends the letters as they pass. Whatever sits behind the badge shows through, softly blurred. Hovering the badge's positioned parent speeds the flow up. Colour it with `bg-*` and `text-*`. With `tint` at 0.6 or below the glass counts as clear, and its rim mirrors the colours around it.
+The badge takes its colour from its own classes: `bg-*` is the glass, `text-*` the text that flows through it, and `dotColor` the square between repeats. Hover speeds up only the badge whose positioned parent is under the pointer.
+Any `bg-*` works as the glass. Pair it with a `text-*` that reads on it (dark text on amber, white on the rest) and a `dotColor` a shade away from the text. They sit side by side here only to compare: in a product, keep to one badge per view.
+A rose badge hangs off the corner of the cover. Half of it is over the yellow and half over the page, so the glass shows both.
+Put the badge inside the button and give the button `relative`: the orange badge then speeds up when that item is hovered, not the whole dock.
+`tint` is how much of the badge colour covers what is behind it. At the default `0.82` the badge reads as a solid colour; lower it over a colourful backdrop and the backdrop shows in the glass, softly blurred. `speed` is the pace at rest, in loops per second. The badge is 64 px wide by default: widen it with a `w-*` class for a longer word.
+Without a position class the badge sits in the line like any inline element. Give the row `relative` so the hover that speeds the text up belongs to that row.
+## Accessibility
+ * The text is announced once, not as a loop.
+### table: Figures in rows and columns, on one pane of glass. A header that stays is frosted while the rows go by under it.
+The parts are the table's own elements (`table`, `thead`, `tr`, `td`), and every native prop goes to them. `numeric` puts figures at the end of their column in digits of one width, so they line up. A row is 44 px, or as tall as what is in it; a control of 32 px fits. Text stays on one line; let it wrap with `whitespace-normal` on the cell.
+The header stays inside the table's own box, so `stickyHeader` needs a height there (`max-h-96`). At rest it is plain; once rows are under it, it is frosted. The frost is CSS, one pane for the whole row, and the engine draws only the panel: one canvas, however many rows.
+A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its hairline comes only once something is under it. Where that column takes more than two thirds of the table's box, as on a phone, it goes along with the others, so that these can be read.
+With `stack` every row is a card in a place narrower than 520 px: the first cell is its title, and the others stand on a line each beside their `label`. It goes by the width of the place, not of the window, and works before the script does.
+## Accessibility
+ * It is a real table: a screen reader reads each cell with its column. As cards too: the roles are written out there.
+ * A table that scrolls is a stop for Tab and moves with the arrow keys. Give it a `GlassTableCaption` or an `aria-label`: it is the name of that place too.
+ * The wash of a chosen row is never the only sign: say it in a cell too, or with a checkbox, as Data Table does.
+ * Nothing in it moves but what you scroll. Without WebGL2 the panel is a plain frosted one.
+### data-table: A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.
+It is as plain as Table until you ask for more, one prop each. A press on a column's name sorts by it, a second turns the order round, a third lets go; with Shift the column is added to those the rows are sorted by already. Numbers and dates go by size, text by the alphabet of `locale`, and what is empty stands last either way. Rows that change places slide there in 250 ms.
+With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.
+`detail` is what a row opens on. With `resizable` the line at the end of a column's name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.
+With `manual` nothing is sorted, filtered or cut here. Ask your server from `onSortChange`, `onFilterChange` and `onPageChange`, and give the table one page of rows, the `total` and `loading`. A new order or a new filter asks for page 1 by itself.
+The whole has a height here, and the rows scroll in it under the header and beside the first column. No row holds any glass: the checkboxes are plain copies of Checkbox, and only the rows in sight are moved when the order changes. For thousands of rows give a `pageSize`: every row of a page is in the document.
+## Accessibility
+ * A real table. A column's name is a button, and `aria-sort` says which one the rows are sorted by; with Shift, Enter and Space add a column too.
+ * Every checkbox and every button that opens a row is named after its row, by what the first cell says.
+ * A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.
+ * A column's edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.
+### filters: Conditions that narrow a list, built one after another into a row that reads as a sentence: “Status is Open and Total is over $50”. Press a part of it to change it.
+Choose a field and its chip comes at once, with the pane open on it. What you write counts from the first letter, so the rows follow while the pane is still there. A condition that has no value yet is not told to you, and one that is left without a value goes again. Enter, Escape or a press outside shuts the pane.
+In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits; where the new operator wants another one and the pane is shut without it, the condition is what it was. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.
+The value is plain data, so a view is only a list of conditions, and one can be kept as JSON or in the address of the page. New objects on every render are fine: a chip is known again by what it says.
+`operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.
+On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.
+## Accessibility
+ * The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.
+ * Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.
+ * The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; a new one that is given up gives it to + Filter.
+ * A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.
+### item: One row of anything: a setting, a file, a person. What it is, a line about it, and what can be done with it, under a swipe or in a menu.
+With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.
+`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: the row stays as it is while you ask or a server answers, and folds as your list loses it, if that is within two or three seconds, or of the Promise you returned. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles; one that fails brings the row back, and the error is still yours to catch. Where you ask first, write `removes: false`, and the row waits for the answer.
+Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.
+`variant="bare"` puts nothing under the rows: they lie on the card around them. The rows have no glass of their own: a press lights the card where it lands.
+A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.
+## Accessibility
+ * A group is a list: give it an `aria-label`, or `aria-labelledby` with the heading over it.
+ * The link or the button is named by the title alone, and described by the description and the meta. Actions are stops of their own.
+ * Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.
+ * When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.
+### description-list: Names and their values: an order, a booking, a profile. In one, two or three columns, by the room there is.
+In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. It goes by the width of the place, not of the window, and works before the script does.
+`copy` puts a button at the end of the value: `true` copies its text, a string copies that. A value that is `null` or empty is the dash of the list (`empty`) and has no button.
+An item with `wide` has the whole row, for a note or an address. Values may be anything: a chip, a link, a row of avatars.
+A GlassEditableText in place of the text is written where it stands, and no row grows. What changes somewhere else has a button of yours in `action`. On a card of glass the list is `bare`.
+## Accessibility
+ * A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.
+ * The dash is not read as a dash: a screen reader says `emptyLabel`.
+ * Each copy button is named with its value: "Copy Booking".
+ * Nothing in it moves. Without WebGL2 the panel is a plain frosted one.
+### timeline: What happened, in order, along a line: a dot, an icon or a face for every event, and the time as people say it.
+`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is in a tooltip under the pointer. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
+One event may be `active`: it is filled, the ones before it have been, and the ones after it step back. The line is drawn to it once, when it comes into view, and goes on from there when another one is.
+The first event is the oldest. For a list with the newest on top say `reversed`: the line then comes up from the end.
+`groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.
+`orientation="horizontal"` sets the events in a row. Where it does not fit it scrolls, fades out at the side where there is more, and brings the active event into sight.
+`alternate` lets the events change sides in a place at least 640 px wide. It goes by the width of the place, not of the window.
+## Accessibility
+ * An ordered list, with a `<time>` in each event; by day, a list of lists named by their days. Give it an `aria-label`.
+ * Tab reaches the list once, at the active event; ↑ and ↓ (← and → in a row) go from event to event, Home and End to the ends. Links and buttons in the events stay stops of their own.
+ * The active event is announced as the current step. Say in words what else a colour or an icon says.
+ * When the button for more goes, the first event it brought has the focus.
+### sortable-list: Rows put in order by hand. Take one by its handle and it rises as a pane of glass while the others make room; let go, and it settles into its place.
+`onItemsChange` runs once, when the row is let go, with the rows in their new order and the one move that made it. A mouse lifts a row by its handle at once; a finger rests on it for a fifth of a second first, so a swipe over the list still scrolls. Near an edge the list scrolls, and the page until all of the list is in sight. Change the order from elsewhere, and the rows slide to their new places too. With `defaultItems` the list keeps the order itself.
+`layout="grid"` runs from line to line, and `layout="horizontal"` side by side; neither has a handle unless you ask for one, and the whole row can be taken, but for the fields and the buttons in it. A mouse has to go 4 px first, so a click stays a click. `renderItem` draws what is in a row, and `itemClassName` gives a row corners and a ground of its own, which make way for the glass while it is lifted.
+A GlassSortableGroup holds the rows of several lists by name, and each list in it takes its own by its `name`. The group draws nothing: put the lists where you like. A row goes to the list the pointer is over, or nearest to. `onOverChange` says where it would go before it is let go of, for a count that goes along.
+## Accessibility
+ * Every row has one button, its handle, named "Move" and the row. Where the whole row is taken by the pointer the button is still there for the keyboard, and shows only its ring.
+ * Space or Enter lifts a row and lets it go, the arrow keys, Home and End move it, and Escape puts it back. In a group, the arrow keys go on into the list that lies that way. Leaving with Tab lets it go.
+ * Lifting, every place on the way and letting go are read out (`announce`).
+ * Not everyone can drag, and a touch screen has no arrow keys: offer "Move up" and "Move down" in a menu too, by changing `items`. The rows slide then as well.
+### kanban: Cards in columns: what is to do, what is on its way, what is done. Take a card and it comes off the board as a pane of glass that leans as it goes; the column it is over makes room for it.
+A card says which column it is in, and the order of `cards` is their order in each. `onCardsChange` gives them back after a move, and `onMove` only the one that moved, for your server. The board is 30rem tall unless you give it a height, and every column scrolls in it. Columns are 280 px; what does not fit scrolls sideways, and in a place as narrow as a phone the board goes column by column, also under a card that is held at its side.
+`renderCard` draws what is on a card. With `onAdd` every header has a button that asks for a new one, and with `defaultColumns` (or `onColumnsChange`) a column can be taken by its header and moved. A folded column is a strip with its name and count; hold a card over it for a moment and it opens. A `limit` stops nobody: the count goes along with the card in your hand and turns orange past it.
+## Accessibility
+ * Lists in a list, each with its name; a column's count is read as a sentence, with its limit.
+ * Tab goes from card to card. Space lifts one, up and down move it in its column, left and right take it to the next, Space lets it go and Escape puts it back; each place is read out. A column that can be moved has the same button on its header.
+ * Not everyone can drag, and a touch screen has no arrow keys: offer the columns in a menu on the card too, by changing its `column`.
+### chart: Numbers as a picture: lines, areas, bars, a ring, and a line the size of a word. Point at one, and a clear lens rides along it to the nearest point and shows what it says.
+`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page's language: days, months or years, as many as fit. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.
+The marks are plain SVG: what is read is not glass. The lens is there only while someone reads. On a single line it is round and bends the line at its rim; over several lines or a group of bars it is a tall pane that leaves them as they are. It moves with the pointer, a finger or the arrow keys, always along the line, never across.
+New values go to their places on a spring, from the shape the line had, also when there are more or fewer of them. Every line has its own dash and its own colour, and the legend shows both. What you return from `children` is drawn over the marks in SVG: it is given `x(index)`, `y(value)` and the edges of the drawing.
+Beside each other to compare the parts, `stacked` to compare the wholes, `horizontal` for long names. `totalLabel` adds the sum of a row to its values.
+The ring has its sum in the middle, and the part you point at takes its place. A sparkline is one small SVG with no script and no glass, so a long table may have one in every row. It stretches with its box; give several the same `min` and `max` to compare them.
+## Accessibility
+ * Every chart brings its numbers as a table for screen readers. Give it an `aria-label`: it names the table and the chart.
+ * It is one stop for Tab and is read as a slider: the arrow keys go from row to row and say its values, Page Up and Page Down go by a tenth, Home and End to the ends, Escape puts the lens away.
+ * On a touch screen a tap reads and stays, and a finger that goes sideways reads along; one that goes up or down scrolls the page.
+ * The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.
+ * A sparkline without an `aria-label` is not read out: the number beside it says it.
+### stat: One figure that matters: what it is, how much, and which way it goes. Its digits roll to a new value, an arrow says up or down, and the colour says whether that is good.
+A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. Figures too long for one row stand two across, or one under the other. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+`variant="glass"` lays the whole group on one GlassCard, for over a picture. Coloured words would not read over every picture, so there good and bad is a disc behind the arrow.
+One that stands alone is a list of its own. `format` may be a function, a `value` of `null` is a dash that a screen reader hears as "No data", and a change that rounds to nothing is no change.
+## Accessibility
+ * A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.
+ * The change is read in words, "Up 12.4% from last month", and never told by colour alone.
+### number-ticker: A number that moves by itself. It counts up as it comes into view, each digit on a drum of its own, or down to a day, in cells of days, hours, minutes and seconds.
+It counts once, when half of it is in view. Each digit goes straight to its place, the first setting off first, all of it in `duration`. It has the room of its final width from the start, and its size, weight and colour are those of the text around it. A new `value` later on rolls from where it stands; a new `key` has it count from the beginning. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+The units are named in the page's language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.
+In Next.js with Cache Components, put this example in a `<Suspense>`: it reads the clock (`Date.now()`) as it renders. A fixed `until` needs none.
+`format` takes the options of `Intl.NumberFormat`, or a function; `compact` writes €1.3M. `prefix` and `suffix` stand still beside the number.
+## Accessibility
+ * A screen reader hears the final number, once: the drums are hidden from it.
+ * With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.
+ * Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.
+### card: A card made of glass, frosted or clear. Your content sits on it, and the glass answers what lies behind so the text stays readable.
+## Playground
+Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.
+By default the card is `frosted`: what lies behind it is blurred and drawn towards white, or towards black on a dark page. `tintAmount` gives more or less of that. `surface="clear"` has no frost at all: the page shows sharp, bends at the rim and parts into its colours there. Both answer what is behind them. Over text, frosted glass evens out and casts a deeper shadow; clear glass darkens and blurs a little over bright or busy content, and the card's text turns light or dark to match (`data-glass-tone`). `adaptive={false}` turns that off. `tintColor` colours either glass, as strongly as the colour is opaque. The two materials, their numbers and the way they adapt are ported from the open-source `unzoid/liquid-glass` (MIT). `surface="liquid"` is the kit's own card, with `tint`, `blur` and `optics` to tune it. The card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. For an opaque card, use `material="tinted"` with a `bg-*` class.
+## Under content of the page: GlassPanel
+A card floats; a panel lies on the page. Put a table, a list, a board or a form on the `GlassPanel` that comes with Card: frosted enough to read rows of text through, with one thin line and hardly a shadow. Take one panel however many rows are on it, and `GlassSoftButton` for what is pressed in a row. In another glass, a dialog, a card or a panel, it has no pane of its own and is a quiet fill. It is never the box that scrolls, or its glass would scroll away: put a `GlassScrollArea`, or a box of yours, in it. One that is very large, over 2400 px long or 3 million px², keeps the CSS frost that every panel has until its glass draws.
+## Accessibility
+ * A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).
+ * The glass canvas is `aria-hidden`; only your content is read.
+ * Content that moves behind it should respect reduced motion: the rows above stop.
+### avatar: A person or a team as a small round picture. Without a picture, their initials on a colour that is always theirs; without a name, a figure.
+The picture fades in over 200 ms once it is there. The initials wait 300 ms for it, so a picture that comes at once never shows them first, and one that cannot be loaded leaves them. The colour behind them is one of eight, picked by the name: the same person has the same colour on every page. Avatars are plain, with a line inside their edge, so a list of hundreds costs nothing.
+What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut out of the picture, not on a white ring: the page shows between the two, whatever its colour.
+With `variant="glass"` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
+## Accessibility
+ * It is one image with one name: the person, the status and the badge (`Ana Beridze, Online`). Without a name it is left out.
+ * Beside the name in print, give it `aria-hidden`, or the name is read twice.
+ * The initials are white at 4.7:1 on every one of the eight colours, and the four states differ in form, not only in colour.
+ * Without WebGL2 the rim of `glass` is a plain frosted one.
+### avatar-group: The people of one thing in a row, each a little under the one before. Point at one and the row spreads apart around it, with its name over it.
+The one you point at stays where it is and rises by 2 px, and the others make room on the kit's spring; the notches move with them and are never a frame behind. The row takes no room on the page for that: it goes over what stands beside it for as long as it is open. The names share one tooltip, made when the row is first reached, so a table full of groups has no glass in it.
+`onMoreClick` makes the number a button. `size` and `shape` are those of every avatar in the row. `spread={false}` keeps the row together where there is no room beside it; the names still come.
+## Accessibility
+ * A list with a name: give it an `aria-label`. Each avatar is read with its name and status, and the number as "5 more".
+ * The row is one tab stop. The arrow keys, Home and End move along it, and turn round in a right-to-left page.
+ * On a touch screen a tap shows the name, and the row stays as it is.
+### chip: A short word in a capsule that marks a thing or narrows a list. Press one that filters and it fills with blue as a check draws in; take one away and the ones after it slide into its place.
+A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox's does, in the room the word leaves it, or in the place of the dot or the icon.
+Take the chip out of your list at once; the group does the rest. The chip shrinks away in 150 ms and the ones after it slide into its place, from the next line too, whoever took it away: its own button, Delete on the keyboard or a "Clear all" of yours. Outside a GlassChipGroup it is simply gone.
+The tones are Apple's system colours as a quiet ground, with words dark enough to read. Give a tone a dot or an icon too, or a word that says it: colour alone is not seen by everyone.
+## Accessibility
+ * A chip that filters is a native button with `aria-pressed`: Space and Enter turn it. The one that takes it away says what it takes: "Remove Lisbon". It is 16 px to see and 24 to press.
+ * A group is one tab stop, and a toolbar to a screen reader where its chips can be pressed: the arrow keys, Home and End move along it. Give it an `aria-label`.
+ * When the chip with the focus is taken away, the one in its place has the focus.
+### kbd: The keys to press, drawn as the caps they are on, with the signs of the visitor's own keyboard. A cap can go down while the real key is held.
+Kbd only shows the keys; `useShortcut` binds them, and both read the same string. A server cannot know whose keyboard it writes for, so it writes both ways, and one line of script beside them shows the right one before the page is first drawn: nothing changes under the reader's eyes. If your policy forbids inline scripts, a Mac shows Ctrl until React has started.
+With `listen`, as in the list above, each cap goes down by 1 px while its key is held, and darkens. It works while you type in a field too, and takes nothing from it.
+## Accessibility
+ * A `<kbd>` that is read as words, "Command Shift K", since many screen readers skip the signs.
+ * It shows a shortcut, it does not announce it: put `aria-keyshortcuts` on the control itself.
+### separator: A hairline between two things, across or upright, with a word or an icon in its middle if you give it one. Over a picture it can be a thin rod of clear glass.
+The line is the text's own colour at 15%, so it is right on the page, on a panel and on glass. It takes the length of what holds it: across, the width; upright, in a flex row, its height. The space around it is yours: a margin, or the gap of the row.
+A margin of your own (`ms-11`) starts the line where the text does; `inset` stops it short of both ends. Where the page already says that things are apart, as a list does, `decorative` keeps it from a screen reader.
+Over a picture a hairline is lost. `variant="glass"` is 3 px of the engine's clear glass, lit along both its edges, that bends what is behind it. Each is a glass of its own, so it is for a line or two over a picture, not for the lines of a list.
+## Accessibility
+ * A `separator` with its orientation, or nothing at all with `decorative`. It takes no focus.
+ * The word in the middle stands beside the separator, not in it, so it is read as the text it is.
+ * Without WebGL2 the rod of glass is a plain frosted one.
+### typography: Text as it should read: an article out of Markdown or a CMS on one rhythm, and the single parts of a page that is written by hand.
+`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.
+A class of yours on any element inside it wins, without `!`. What is glass is left alone, and so is everything in an element with the class `not-prose`; Code Block brings that itself. The parts have the colour of the text around them, so they are right on the page, on a panel and on a card of glass.
+A table wider than the text scrolls in its place. For one with a caption, a header that stays or rows that become cards, map `table` to GlassTable in your Markdown renderer, and `pre` to GlassCodeBlock.
+A heading's `level` says what it is on the page and `size` how large it is. `lines` cuts a text after so many lines, `truncate` after one. A mark goes from line to line in one stroke.
+## Accessibility
+ * The elements are what they say: headings, a `<blockquote>` in a `<figure>` with its source, a `<mark>`. Keep the levels of headings in order, whatever their size.
+ * A link in a text has a line at rest: colour is never the only sign. The full one comes with the keyboard's focus as with the pointer.
+ * Few screen readers say that a text is marked. What must not be missed belongs in the words.
+### code-block: Code to read and to copy: coloured, numbered, with the lines that matter marked, a tab for each file, and a change shown line by line.
+The colours come from a small reader of the kit's own, for `tsx`, `ts`, `js`, `json`, `css`, `html` and `bash`: no package, and the code is coloured in the page your server sends. For another language or a theme give `highlight`, which gets the code and the language and returns the lines, each its runs of letters: `highlight={(code, lang) => shiki.codeToTokensBase(code, { lang, theme }).map((line) => line.map((t) => ({ text: t.content, style: { color: t.color } })))}`, with that function kept the same between renders.
+A line that is too long scrolls and fades out at the side where there is more; `wrap` lets it break. With `maxLines` the rest is folded away under a button that says how many lines there are, and is copied all the same.
+In a shell a line that begins with `$ ` is a command. The sign is drawn, not written: it can be neither marked nor copied. Lines without one are what the command said, quiet, and the button leaves them out. Keep `value` yourself to have one choice for all the blocks of a page.
+`diff` reads the first letter of every line: `+`, `-` or a space. The rest is coloured in its own language, and the button copies the code as it is after the change. `lang="diff"` is a patch as such, and is copied whole.
+## Accessibility
+ * Code that scrolls is a stop for Tab, moves with the arrow keys and has a name: its title, the name of its file, or `label`.
+ * Added and removed lines are `<ins>` and `<del>`, and have a sign besides their ground; a marked line has a bar at its start.
+ * Every colour is 4.5:1 on the panel and on a marked, an added and a removed line, on either page.
+ * Code runs from left to right on a page that runs the other way too.
+### qr-code: A link for a phone's camera. Its squares run together like drops of ink, a mark of yours can stand in the middle, and whatever colours you give it, a camera reads it.
+It is always dark on light, on a dark page too, with the four squares of quiet around it that the standard asks for. A `color` that is too pale for a camera is drawn darker, a `background` that is too dark lighter, both only as far as it takes: 4.5:1 for any pair. The code is made by the kit's own encoder, `encodeQr` in `glass-qr-encoder.ts`, which has no React in it and runs on a server too. The button needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds them.
+With a `mark` the code takes its highest level, where three tenths of it may be missing. The mark stands in a hole that uses up two thirds of that at the most, counted for the very bytes it covers, so some is left for a thumb or a scratch. Give it an icon or a small picture: it takes the colour of the code, and what is larger than the hole is cut.
+The code follows each letter. The longer the text, the more squares there are, and the closer a phone has to come. `saveQrCode` saves what the visitor sees, with its colours and its mark: a PNG at least 1024 px wide, or an SVG that stays sharp at any size. It returns a promise, so a GlassButton is busy until the file is there.
+## Accessibility
+ * To a screen reader it is an image with the name you give it (`label`). It does not read the link out: write that beside it, as a link.
+ * It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.
+### marquee: A row that runs without end: logos, quotes, the news of the day. It slows down under the pointer, can be stopped with a button, and can be taken by hand and thrown.
+Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page's own thread; the kit's engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.
+With `draggable` it follows the hand, glides on when it is thrown, either way, and falls back into its own pace. A drag is no press on what lies under it. On a touch screen a finger that goes up or down still scrolls the page. Two rows want one button: keep `paused` yourself and leave out theirs with `pauseLabel={null}`.
+`orientation="vertical"` runs up, or down with `direction="end"`. It needs a height: 20rem unless `className` says otherwise. What stands in it can be links: Tab goes to each of them once, the column stands still, and the one that has the focus comes clear of the fade.
+## Accessibility
+ * What moves by itself for more than five seconds needs a way to stop it (WCAG 2.2.2), and a finger cannot rest on it as a pointer does: so the button is always there.
+ * It is read once and tabbed through once. The repeats are hidden from a screen reader and are no stops of Tab, but a press on one of them counts.
+### accordion: A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.
+Closed, every item is a pill as wide as its label; a label with no room for one line takes two, or more, and its pill is as tall. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
+A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.
+The pills wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.
+## Tiles
+`variant="tiles"` is the accordion for questions and answers. Its items are the accordion's own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.
+## More than one open
+One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
+## Content the page can find
+Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
+## Accessibility
+ * Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.
+ * Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.
+ * Tiles: Tab moves from question to question; Enter and Space open and close.
+ * Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
+### collapsible: One part of a page that is shown or put away. Press its row, and what is under it opens to its own height; press again, and it is gone. A long text can be cut after a few lines, with a button for the rest.
+It opens in 250 ms and folds in 200, on the curve of Alert and Tree View, and its words have faded before it is shut. Pressed again on the way, it turns round from where it is. It is plain and takes the colour of the text around it, so it is right on the page, on a panel and on glass. Put away, it is still in the page: the browser's own find opens it where it holds the word.
+`GlassReadMore` cuts a text after `lines` lines and lets the last of them fade. They are lines of its own text, so give the size of the text to it. A text with no more than one line over that is simply shown. If Tab or the browser's find comes to something in what is cut, all of it opens.
+`asChild` puts the trigger on an element of yours, which can also stand after what it shows. It has `data-open` while that is open. The glass that is pushed down goes with the edge that pushes it.
+## Accessibility
+ * The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall, enough for a finger.
+ * What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.
+ * A screen reader reads all of a text in `GlassReadMore`, cut or not.
+### scroll-area: A box that scrolls, and looks the same in every browser: a slim thumb that comes while it moves and grows under the pointer, and edges that fade only where there is more.
+The scrolling is the browser's own: the wheel, the finger, the keys, the momentum. A wheel over a strip goes on moving the page. `className` is the box, its size and its corners; `contentClassName` is what is scrolled, its room and its gap. The fade is a mask, so it needs no colour of the page behind it; it opens with the first pixels of the scroll, and what the browser brings into sight comes to rest clear of it.
+## Your own box
+A box that already scrolls gets the same bar with `GlassScrollBar`, written right after it; `NO_BARS` puts the browser's own out of sight. Every list, menu, panel and text field of the kit has it. For a box that scrolls sideways, `axis="x"`.
+With `arrows` a round glass button stands at each end that has more, in place of the thumb: for a mouse that has no sideways wheel. Each press moves on by what is seen. On a touch screen there are none: a finger swipes. `snap` brings a child to rest at the start or in the middle.
+`fade` is right almost everywhere. `blur` also takes the last lines out of focus, as if they went under glass; on a phone it only fades. `line` is a hairline that comes with the first line that has gone by, for a box between a header and a footer.
+## Accessibility
+ * When nothing in it can be reached with Tab, the box itself can, and the arrow keys, Home and End scroll it. Name it with `aria-label` or `aria-labelledby`: it is then a region.
+ * The thumb is for the eye and the pointer: a screen reader is not told of it. A press on it never takes the focus, and neither does one on a button of the strip, which is no stop of its own.
+### resizable-panels: Panels side by side, or one over the other, with a line between them. Drag it by its small capsule of glass to give one more room; go past the least a panel can be, and it snaps shut.
+A size is a share of the whole (`30` is 30%) or has a unit (`"240px"`, `"16rem"`), which holds while the window changes. A panel without one takes what is left. The three parts are written one after another: a panel, a line, a panel. A `collapsible` panel dragged past half of its least size snaps shut in 250 ms, and opens again on the way back; what is in it keeps its width meanwhile, so nothing wraps anew. A double press puts a line back where it began. Each panel is a plain box: what is longer than it goes in a Scroll Area.
+A panel can hold panels of its own, with `orientation="vertical"` for one over the other. Where two lines meet, both are taken hold of. With `storageKey` the sizes are kept in the browser, and on the next visit they are there from the first paint.
+`collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere.
+## Accessibility
+ * Each line is a `separator` with a value, its least and its most, and a stop for Tab. Give each a `label` that says which panel it is about.
+ * The arrow keys move it, with Shift ten times as far; Home and End go to its ends, and Enter shuts and opens a panel that can be shut.
+ * It can be taken hold of 10 px wide with a mouse and 24 with a finger. Escape during a drag puts it back.
+ * Nothing in a panel that is shut to nothing can be reached.
+### aspect-ratio: A frame that keeps its shape for a picture, a video or a map, before that is there too, so the page never jumps. It can have a caption at its foot, on a strip of frosted glass.
+The frame is as wide as its place and `ratio` gives the height. Its one child fills it: an `<img>`, a `<video>`, an `<iframe>`, your router's image, or `GlassImage`, which also does the waiting. `className` can bring a width, corners, or a shape for each size of the page (`aspect-square sm:aspect-video`), which then takes the place of `ratio`. The caption is a glass of its own: right for a picture or two, not for a wall of them.
+`placeholder` is what waits: a colour, or the address of a tiny copy of the picture, which is shown out of focus. Without one it is a Skeleton. The picture fades in over that in 200 ms, and one that was there already does not. One that does not come says so and shows its `alt`. Leave `src` out while you do not know it yet.
+`position` is the part that stays in sight when a frame is narrower than its picture; `fit="contain"` shows all of it, with a quiet ground on both sides.
+## Accessibility
+ * A picture that has not come, or never does, keeps its `alt`. What waits for it is not read out.
+ * With a caption it is a `figure` with a `figcaption`. The caption adds to the `alt`; do not say the same twice.
+ * Without a script the picture is simply there. Nothing travels, so with reduced motion it is the same; without WebGL2 the strip is a plain frosted panel.
+### compare-slider: Two versions of a picture, one under the other, parted by a line that is moved by a round lens of clear glass.
+Drag the lens, or anywhere on the picture: the line goes after the hand. Each side is cut at the line and never laid out again, so what is in it does not move. Before and After stand in their corners and fade as the line comes near them. The first time it is seen the lens gives one small swing, to say that it can be moved; `nudge={false}` leaves it still.
+`before` and `after` take anything that is only looked at: they get the same box. With `follow` the line goes with a pointer that is over it, with nothing pressed; a finger drags it as before.
+`value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.
+## Accessibility
+ * A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Page Down ten, Home and End to the ends. It is read as a percentage of `before`.
+ * Both versions are in the page for a screen reader: give each picture an `alt` that says how it differs.
+ * On a touch screen the page still scrolls under a finger that goes the other way.
+### sweep: A page that turns behind a wave of colour: when the work is done the page is drawn a little towards where the wave will leave from, the wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
+Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.
+`sweepFrom(control)` gives the sweep what it needs from the control that was pressed: the point the wave will come from (the place on that side of the screen in line with the control, or the control itself for a ring), and the control itself, which is left as it is, live. `work` is a promise the page waits on, as it is: nothing moves until it settles. Then `change` runs, inside a view transition: whatever it does (a navigation, a state update flushed with `flushSync`), the new page has to be there when it returns or resolves. The wave gathers for a moment, drawing the page a little towards where it leaves from, and crosses, with the old page still ahead of it and the new one behind. The new page takes presses as soon as the wave's front has left the screen, and a press, a scroll or a key ends the turn at once. One sweep plays at a time, and what was pressed takes no second press until the turn is over (it is `inert` for that long). A `work` that fails lets the page go without turning it.
+## Where it comes from, and its colours
+`from` is where the wave comes from: `top` (the default), `bottom`, `left` or `right` send a front across the screen from that side; `center` opens a ring from under the control instead: the wave goes around the control, never over it, and the control stays in front until the ring has left it behind. Before it leaves, the wave draws the page a little towards that same place. `colors` is four colours of your own, as hex; `null` is the kit's own palette (cyan, blue, indigo, purple). The wave runs through the four, read from its back to its front: deep, vivid, light, pale. The pale one rides ahead of the front, and the deep one trails it. Give them to one call, or set them once for the whole app on `SWEEP`, the object every sweep reads its defaults from. Choose below and play it: a set fills the four colours, and each of the four can be changed. What you see is what the call under the button gives you.
+## After a slide
+A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide's `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `data-glass-value`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb's shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box's padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.
+## The numbers
+What crosses the screen is a wave (`SWEEP.look`, `'wave'`): it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is the page itself right behind it. It is Jakub Antalik's Distortion Waves (libraries.dev/waves, MIT), its two files taken whole into the kit (`glass-wave-model.ts`, `glass-wave-renderer.ts`); its own numbers go in `SWEEP.wave`, over the defaults of its type, and `SWEEP.letGo` is how long the page takes to let go as it leaves. On a light page it takes the package's look for a light surface (fainter colour, a lighter blur, a near-black line and particles), decided by the page's own colour as the wave leaves. A wave from an edge of the screen gathers on that edge first (the page drawn towards it, light and particles running in) and the page is not leaned in before it; a ring from under a control keeps the lean and the blow and leaves at once. Where there is no WebGL2 the band that came before it plays in its place. Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette's, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.
+## A turn of its own
+One turn in an app can differ from the rest without touching `SWEEP`: `tune` takes any of its numbers for that call alone. This site's theme switch is such a turn. It is glimm's "Toggle the theme" (glimm.dev/demos/theme, MIT), with that demo's numbers: the page leans in all the way in 620 ms with nothing to wait on, the theme changes, and a narrower band takes 2.7 s to come down, with the new theme behind it. A `hold` that is no less than `strike` leaves nothing for a blow: the page then softens and the band comes up to strength with the lean itself. Two numbers exist for a turn like this one, and are off by default. `soft` lets the old page run into the new one under the band (in half-widths of the band, either side of its crest; 0 cuts the old page along the crest), which a turn between a light page and a dark one needs: a cut shows as a line there. `dusk` darkens the rest of the page a little while it leans in. `palette` is the cosine palette the band reads when `colors` is `null`.
+### video-player: A video with its controls in one pill of clear glass, which bends the picture as it moves by behind it. The large lens in the middle melts into the picture as it begins to play.
+It is a native `<video>` with your `<source>` and `<track>` elements, and every prop of one goes to it. The timeline shows what is there already and the time under the pointer. While it plays, the controls go after two and a half seconds in which nothing moves. Where the player is narrow, what has no room moves into the menu. On a page one player is heard at a time, an Audio Player among them.
+The glass can only read a file the page may read. For a video from another address add `crossOrigin="anonymous"`, and let that server allow it (CORS). Without that the video plays all the same, and the controls keep their plain, frosted look.
+A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to the library that plays your broadcast. `speeds={[]}` takes the speeds out of the menu.
+## Accessibility
+ * From the keyboard, anywhere in the player: k or the space bar plays and pauses, the left and right arrows go five seconds, j and l ten, up and down are the sound, m silence, c captions, f the whole screen. The tooltips say so.
+ * Every button is a tab stop of its own, with a name. The timeline is a slider that says its time in words. The controls stay while the keyboard is on them or their menu is open.
+ * Captions are text over the picture, on a dark ground, and step up when the pill comes. Give them for whatever is said: a video without them is closed to whoever cannot hear it.
+ * A finger brings the controls with a tap and goes ten seconds with a double tap on either side. Time runs from the left in every language.
+### audio-player: A voice note or a song: a button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
+Press anywhere on the bars or drag along them. The sound plays on under the hand and goes to where it is let go. The bars are read from the file once it is in sight, which fetches all of it; for a long file (over twenty minutes none are read), or one from an address that does not allow it (CORS), give them yourself with `peaks`. On a page one player is heard at a time.
+`tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is a soft fill of it.
+The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goes on playing if the one before it did. Later than three seconds in, Previous goes back to the beginning of the song first.
+## Accessibility
+ * The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.
+ * The space bar plays and pauses from the bars, and k from every control. Every button has a name, and the one of the speed says the speed.
+ * A file that does not come says so in words. For a recording of speech, give its text beside it.
+ * On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
+### voice-input: Say it instead of typing it: a round button of glass that swells into a pill while it listens, shows how loud you are, and sends from the place that began it.
+The microphone is asked for at the press, never before, and is off again as soon as the recording is sent or thrown away. The recording is a `Blob` in the format of the browser (`audio/webm` in Chrome, `audio/ogg` in Firefox, `audio/mp4` in Safari): send its `type` along with it. It takes its room from what stands beside it: `className` gives the width it opens to, and `onOpenChange` tells you to make way. The page has to be served over https.
+With `mode="hold"` it listens for as long as it is held. Slide away along the pill and let go there, and nothing is sent. A tap leaves it open with its buttons, and so does the keyboard: nobody has to hold anything.
+`transcribe` hears the words too: `onTranscript` has all of them so far, and `onSend` the last of them as `text`. It is the browser's own speech recognition. Chrome and Safari have it, and may send the sound to a service of theirs for it: say so where that matters. Firefox has none; there `text` is empty and the sound is all you have. For words you can rely on, send the recording to a service of your own.
+## Accessibility
+ * Enter or the space bar begins, and the same button, which keeps the focus, sends. Escape throws it away. The cross does too, and hands the focus back to the button.
+ * A screen reader is told that it is recording, and why it cannot. The bars are for the eye only; the time is there as text.
+ * Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.
+### message-scroller: The box a conversation lives in. It keeps up with the newest while you are at the end, and holds what you read in its place when you are not.
+Give it a height, and the messages, the oldest first. It looks at what is in the page and not at your data, so there is nothing to tell it: what comes after the last one is new, what comes before the first is older. Your own message (`from="me"`) always goes to the end. Under a finger, or while a text is being marked, it waits.
+`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.
+ * Give each message one `key` for good. A message of yours whose key changes when the server answers is a new one to it: it lands again, and takes you to the end.
+ * Where one box shows several conversations, give the scroller the conversation's own key (`key={chat.id}`), so that each opens at its end.
+ * To go to a message from your own code (a search result, a quote), call `scrollIntoView({ block: 'center' })` on its element, without `behavior: 'smooth'`: a smooth way ends early if something above it changes its height meanwhile.
+Each new line moves the rest up smoothly while you are at the end. A turn of the wheel upwards lets go at once; back at the end it follows again. An answer is counted as new, and read out, when it is whole.
+## Accessibility
+ * It is a `log`. Each message is read out politely and once, with its author, when it is whole: never an answer word by word, and never your own.
+ * Tab reaches the newest message, ↑ and ↓ go from one to the next, Home and End to the oldest and the newest. Tab again goes to what can be done with that message, and then out of the box. A message longer than the box is scrolled by the arrows first.
+ * The button takes no focus from the field one is writing in; pressed with a key, it hands the focus to the newest message.
+### message: One turn of a conversation: a friend's, yours, or an assistant's long answer. Messages by one person join into a run, and an answer that is on its way comes in word by word.
+Give every message its `name`, `avatar` and `time`. Those that stand right after one another as siblings and are by the same author join by themselves: the name is over the first, the picture and the time are at the last, and the corners between them are small. `joined` says it for you: `false` begins a new run after an hour, and where the server writes the page and more than two people talk, it has the first paint right.
+`streaming` is for a message on its way. With nothing in it yet it is three dots, for a person who types and for an assistant that thinks. Then its words fade in as they arrive, with a caret after the last one. They have their place at once, so no line that is written moves again. Nothing is wrapped round them, so rendered Markdown may come in as well as a string. In a long conversation wrap your row in React's `memo`: then only the message that grows is rendered again.
+`variant="plain"` has no bubble: the answer takes the whole width and is set as `GlassProse`. Its `actions` stand under it, and their room is kept while it is written, so nothing jumps at the end.
+`status` is one word under the last message of a run, and it changes letter by letter. `failed` stays with the message it is about, with a button when there is an `onRetry`. All words are in `labels`.
+## Accessibility
+ * Each is an `article` named by its author. Tab reaches one that something can be done with, and Tab again its buttons; a tap does the same on a touch screen.
+ * While it is on its way it is `aria-busy`. In a Message Scroller it is read out once, when it is whole.
+ * White on its blue is 4.6:1. A status is a word, never a colour alone.
+### marker: A line in a conversation or a list that is not one of its items: a new day, where the unread ones begin, somebody who has joined.
+Between hairlines it divides: what is under it is another day, or not read yet. As words alone (`variant="plain"`) it only tells what happened. `tone` colours the words and the lines. It keeps 16 px of room over and under it; a margin of yours takes their place.
+With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.
+## Accessibility
+ * Between lines it is a `separator` with the words beside it as text: words written inside a separator are never read out.
+ * The words are 4.5:1 in every tone, and say what the colour means.
+ * In a Message Scroller one that comes while the conversation is open is read out, like a message.
+### attachment: A file or a picture that goes with a message or a question: a tile or a row, with a ring while it is on its way. In a group a picture opens in a Lightbox.
+`file` is a `File` of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass: on the page a file lies on a thin white plate, on glass on a soft fill of the text's colour. So it is right on the page, in a card of glass and in a field.
+A group with `layout="strip"` is one line that scrolls sideways and fades where there is more, for over a field: what is added comes into sight. With `onRemove` a cross stands on the corner; what is taken away goes softly, the rest closes up, and the focus is on what stands there now.
+`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `errorLabel` can say why, and the tooltip says all of it where a row has to cut it. Pressed, the button goes and the focus stays on its file.
+A group goes into a message's `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile's.
+## Accessibility
+ * A group is a list, and one tab stop: the arrow keys, Home and End go from one control in it to the next. Name it with `aria-label`.
+ * The whole name of a file is read out, also where it is cut. The ring is a `progressbar` with the file's name, and a failure is said once.
+ * When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.
+### prompt-input: The box one talks to an assistant from: one body of glass that grows with what is written and with the files that go with it. Its tools stand under the text, and its send button is Stop while an answer comes.
+Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, so there Enter is a line and the button sends. What is sent leaves the box at once; return a Promise from `onSend` and the box is busy until it settles, and if it fails, the text and the files come back. One can go on writing meanwhile.
+`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload's, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser's own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.
+`suggestions` are chips over the box while it is empty. A press writes their text into it, so that it can still be changed. `GlassPromptSuggestions` is the same row alone, for a place of its own.
+A slash at the very start opens the `commands`, an @ after a space the `mentions`. A command is written into the text, or does something at once with `onSelect`. Mentions can be a function that fetches them; `onSend` has the `value` of everyone who is still in the text.
+With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.
+## Accessibility
+ * A native `<textarea>`, named by its `aria-label` or its placeholder. The Enter that ends a word in Japanese, Chinese or Korean belongs to the word.
+ * In an open list the arrow keys choose, Enter or Tab takes, and Escape shuts it and leaves what was written. With nothing that matches it shuts, and Enter sends.
+ * Every control in the row is reached with Tab. Send and Stop are one button, so it keeps the focus as it changes.
+ * A file that was left out and a list that did not come are said aloud, once.
+### questionnaire: A few questions, one at a time, on one card of glass. Press an answer or its number, and the next question slides in while the glass takes its size.
+The answers are an object with one entry for each question, by its `id`: the option's value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.
+With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.
+## Accessibility
+ * While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
+ * The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to. On Other, one can write at once: the first letter goes into its field.
+ * The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
+### trace: What an assistant did on the way to its answer: what it thought, looked for, read and ran. It is open while it works, and folds into one line when it is done.
+A light runs over the step that is at work, and its `detail` is open: thoughts can be read as they are written, the last nine lines of them. When the step is done its detail folds, and when all of it is done so does the whole. Whatever somebody has touched stays as they left it. The time is counted by itself while it runs on the page; for an answer from before, give it the `duration` in milliseconds. Write the `title` for the state it is in: Searching, then Searched.
+Put `GlassCitations` around the answer with the pages it stands on. `GlassCitation n={1}` is a number in the text, a link that opens a card first, and all of them share that card. `GlassTraceSources` without `sources` lists the same pages with their numbers. `icon` is the place for a favicon.
+`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.
+## Accessibility
+ * Each line that opens is a button that says whether it is open. The steps are an ordered list, and one that failed says so in a word, not by its colour alone.
+ * A screen reader is told what the assistant is at, step by step, and not the seconds.
+ * A citation is a link named "Source 2: …". Its card opens for the keyboard too; on a touch screen the link just works, and the list under the answer has the same pages.
