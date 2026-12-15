@@ -1,0 +1,2 @@
+const { page } = require('./util.cjs')
+module.exports = async ({ browser, url }) => { const p = await page(browser, url, 'widths'); await p.waitForTimeout(800); console.log(await p.evaluate(() => [...document.querySelectorAll('[data-row]')].map((r) => r.dataset.row + ': ' + [...r.querySelectorAll('[data-p]')].map((e) => (e.dataset.slot ?? e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).join(', '))), p.errs); await p.screenshot({ path: __dirname + `/carousel-width-${process.argv[2]}.png` }) }
