@@ -1,0 +1,126 @@
+diff -ru ../../../../src/components/liquid-glass/glass-date-range-picker.tsx fix/src/components/liquid-glass/glass-date-range-picker.tsx
+--- ../../../../src/components/liquid-glass/glass-date-range-picker.tsx	2026-12-24 18:53:21.115870811 +0000
++++ fix/src/components/liquid-glass/glass-date-range-picker.tsx	2026-12-24 19:30:52.220437322 +0000
+@@ -198,7 +198,8 @@
+   const [fields] = useState(() => [createDateInputController(), createDateInputController()])
+   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
+   const [asked, setOpen] = useValue(givenOpen, defaultOpen, onOpenChange)
+-  const open = asked && !useGoes()
++  const goes = useGoes()
++  const open = asked && !goes
+   // The dates as they stand in the field while they are no range: one of them, or two that do not go together.
+   const [typed, setTyped] = useState<Ends>(NONE)
+   const [choosing, setChoosing] = useState<GlassDateRange | null>(null)
+diff -ru ../../../../src/components/liquid-glass/glass-emoji-picker.tsx fix/src/components/liquid-glass/glass-emoji-picker.tsx
+--- ../../../../src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-24 18:53:21.115870811 +0000
++++ fix/src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-24 19:30:52.224702535 +0000
+@@ -735,7 +735,8 @@
+ /** The button, and the pane that swells out of it; out of a button of yours (`asChild`) it comes as a tooltip does. */
+ export function GlassEmojiPicker({ children, asChild = false, size = 'md', closeOnSelect = true, open: given, defaultOpen = false, onOpenChange, side = 'bottom', finalFocus, disabled, surface, tempo, 'aria-label': label, className = '', onEmojiSelect, ...board }: GlassEmojiPickerProps) {
+   const [shown, setOpen] = useValue(given, defaultOpen, onOpenChange)
+-  const open = shown && !useGoes()
++  const goes = useGoes()
++  const open = shown && !goes
+   const popup = useGlassPopup({ surface, tempo })
+   const name = label ?? board.labels?.open ?? LABELS.open
+   const content = {
+diff -ru ../../../../src/components/liquid-glass/glass-floating-window.tsx fix/src/components/liquid-glass/glass-floating-window.tsx
+--- ../../../../src/components/liquid-glass/glass-floating-window.tsx	2026-12-24 18:53:21.118059045 +0000
++++ fix/src/components/liquid-glass/glass-floating-window.tsx	2026-12-24 19:30:52.216530888 +0000
+@@ -761,7 +761,8 @@
+ 
+ export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenChange, ...rest }: GlassFloatingWindowProps) {
+   const [shown, setOpen] = useValue(given, defaultOpen, onOpenChange)
+-  const open = shown && !useGoes()
++  const goes = useGoes()
++  const open = shown && !goes
+   // (With `open={person !== null}` what it says is gone as it begins to close.)
+   const { title, icon, children } = useAsOpen(open, { title: rest.title, icon: rest.icon, children: rest.children })
+   // (Its place is read from the browser, so it is only drawn there.)
+diff -ru ../../../../src/components/liquid-glass/glass-native-select.tsx fix/src/components/liquid-glass/glass-native-select.tsx
+--- ../../../../src/components/liquid-glass/glass-native-select.tsx	2026-12-24 18:44:09.030810856 +0000
++++ fix/src/components/liquid-glass/glass-native-select.tsx	2026-12-24 19:30:52.232433289 +0000
+@@ -192,7 +192,8 @@
+ 
+   const soft = variant === 'soft'
+   // Your width, or 18rem; your corners, or round ends.
+-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : soft ? 'w-fit max-w-full' : 'w-72 max-w-full'
++  const most = /(^|\s)!?max-w-/.test(className) ? '' : 'max-w-full'
++  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : soft ? `w-fit ${most}` : `w-72 ${most}`
+   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
+   return (
+     <span
+diff -ru ../../../../src/components/liquid-glass/glass-parts.tsx fix/src/components/liquid-glass/glass-parts.tsx
+--- ../../../../src/components/liquid-glass/glass-parts.tsx	2026-12-24 18:53:21.118059045 +0000
++++ fix/src/components/liquid-glass/glass-parts.tsx	2026-12-24 19:35:53.442937137 +0000
+@@ -424,10 +424,13 @@
+   const [own] = useState(make)
+   const controller = options.controller ?? own
+   const yours = options.open !== undefined
++  // (Yours a moment later: a dialog in a dialog that closes is told so by UI SDK, but not when it is shut already.)
++  const [told, setTold] = useState(false)
+   useLayoutEffect(() => {
+     if (goes && !yours) (controller as { close?: () => unknown }).close?.()
++    setTold(goes)
+   }, [goes, yours, controller])
+-  return { ...options, controller, ...(goes && yours ? { open: false } : null) }
++  return { ...options, controller, ...(goes && told && yours ? { open: false } : null) }
+ }
+ 
+ // ── Double clicks ───────────────────────────────────────────────────────────
+diff -ru ../../../../src/components/liquid-glass/glass-popconfirm.tsx fix/src/components/liquid-glass/glass-popconfirm.tsx
+--- ../../../../src/components/liquid-glass/glass-popconfirm.tsx	2026-12-24 18:53:21.118059045 +0000
++++ fix/src/components/liquid-glass/glass-popconfirm.tsx	2026-12-24 19:30:52.210738507 +0000
+@@ -114,7 +114,8 @@
+   // (It comes from the side it opens to: down out of the button, or up.)
+   const popup = useGlassPopup({ opening: 'morph', from: side === 'top' ? 'bottom' : 'top', tempo, surface })
+   const [asks, setOpen] = useValue(given, defaultOpen, onOpenChange)
+-  const open = asks && !useGoes()
++  const goes = useGoes()
++  const open = asks && !goes
+   // (On its way out it asks what it asked. How it went is not held: its spinner has to stop.)
+   const { title, description, confirmLabel, tone } = useAsOpen(open, { title: titleNow, description: descriptionNow, confirmLabel: confirmNow, tone: toneNow })
+   const [state, setState] = useState<'asked' | 'busy' | 'done' | 'failed'>('asked')
+diff -ru ../../../../src/components/liquid-glass/glass-sortable.ts fix/src/components/liquid-glass/glass-sortable.ts
+--- ../../../../src/components/liquid-glass/glass-sortable.ts	2026-12-24 18:44:44.675961470 +0000
++++ fix/src/components/liquid-glass/glass-sortable.ts	2026-12-24 19:30:52.244500776 +0000
+@@ -213,7 +213,7 @@
+   const slides = new Map<HTMLElement, Slide>()
+   /** The boxes that are told so (`lead`), until the row has landed. */
+   const calmed = new Set<HTMLElement>()
+-  const wide = new Set<HTMLElement>()
++  const wide = new Map<HTMLElement, string>()
+   let hand: Hand | null = null
+   let release: (() => void) | null = null
+   let holding: AbortController | null = null
+@@ -310,7 +310,7 @@
+   const lead = (h: Hand, list: List) => {
+     // (A list as wide as its rows keeps its width while the widest of them is in the hand.)
+     if (list.how().layout !== 'horizontal' && !wide.has(list.el)) {
+-      wide.add(list.el)
++      wide.set(list.el, list.el.style.minWidth)
+       list.el.style.minWidth = getComputedStyle(list.el).width
+     }
+     const was = h.scrollers
+@@ -603,7 +603,7 @@
+     lists.forEach(arrange)
+     for (const box of calmed) box.style.removeProperty('overflow-anchor')
+     calmed.clear()
+-    for (const el of wide) el.style.removeProperty('min-width')
++    for (const [el, own] of wide) el.style.minWidth = own
+     wide.clear()
+     does().onRest?.()
+   }
+diff -ru ../../../../src/components/liquid-glass/glass-tour.tsx fix/src/components/liquid-glass/glass-tour.tsx
+--- ../../../../src/components/liquid-glass/glass-tour.tsx	2026-12-24 18:53:21.122059046 +0000
++++ fix/src/components/liquid-glass/glass-tour.tsx	2026-12-24 19:30:52.211833210 +0000
+@@ -348,7 +348,8 @@
+ }: GlassTourProps) {
+   const [open, setOpen] = useValue(given, false, onOpenChange)
+   const [now, setAt] = useValue(givenStep, defaultStep, onStepChange)
+-  const shown = open && !useGoes()
++  const goes = useGoes()
++  const shown = open && !goes
+   // (On its way out it is at the step it was at, though yours may be the first again already.)
+   const at = useAsOpen(shown, now)
+   // (What it is about is on a page that is there: nothing on the server, nor before the first paint.)
