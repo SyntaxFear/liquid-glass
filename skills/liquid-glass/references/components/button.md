@@ -355,6 +355,24 @@ Two buttons that come near each other melt into one body, as two drops of liquid
 
 > Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
 
+## A button on glass: GlassSoftButton
+
+Glass never lies on glass. For a button in a card, in a dialog, on a `GlassPanel` or in a row of a list, take the `GlassSoftButton` that comes with Button: a soft fill in the colour of the words around it, so it is right on light and on dark glass. It draws no glass itself; a press lights the glass it lies on. Tour's and Prompt Input's own buttons are this one.
+
+```tsx
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+
+<GlassPanel className="flex items-center gap-2 p-3">
+  <p className="flex-1 text-sm">Moved to the archive.</p>
+  <GlassSoftButton onClick={undo}>Undo</GlassSoftButton>
+  <GlassSoftButton asChild>
+    <a href="/archive">Open</a>
+  </GlassSoftButton>
+  <GlassSoftButton variant="bare" iconOnly aria-label="Close"><CloseIcon /></GlassSoftButton>
+</GlassPanel>
+```
+
 ## API reference
 
 | Prop | Type | Default | Description |
@@ -369,6 +387,10 @@ Two buttons that come near each other melt into one body, as two drops of liquid
 | `asChild` | `boolean` | `false` | Put the glass on the single child element instead of a `<button>`. |
 | `pull` | `boolean` | `true` | Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. |
 | `…rest` | `button attributes` | — | Passed to the button: `onClick`, `disabled`, `type`, and UI SDK's `pendingAnnouncement` and `focusableWhenDisabled`. |
+| `GlassSoftButton size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height 28, 32, 40 or 48 px: beside a line of text, in a row, on a popover, on a dialog. |
+| `GlassSoftButton variant` | `'quiet' \| 'bare' \| 'solid' \| 'danger'` | `'quiet'` | `quiet`: a soft fill. `bare`: no fill, for a close or one of many. `solid`: blue, the one that is meant. `danger`: red words on the soft fill. |
+| `GlassSoftButton iconOnly` | `boolean` | `false` | An icon alone, in a circle; give it an `aria-label`. |
+| `GlassSoftButton asChild` | `boolean` | `false` | Puts the look on your own element, a link for one. Every other prop is the button's. |
 
 ## Accessibility
 
