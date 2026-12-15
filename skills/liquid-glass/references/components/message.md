@@ -136,11 +136,12 @@ function Markdown({ children }: { children: string }) {
   return children.split('\n\n').map((block, i) =>
     block.startsWith('## ') ? (
       <h2 key={i}>{block.slice(3)}</h2>
-    ) : block.startsWith('- ') ? (
+    ) : block.startsWith('-') ? (
       <ul key={i}>
-        {block.split('\n').map((line, n) => (
-          <li key={n}>{line.replace(/^- ?/, '')}</li>
-        ))}
+        {block
+          .split('\n')
+          .map((line) => line.replace(/^- ?/, ''))
+          .map((line, n) => line && <li key={n}>{line}</li>)}
       </ul>
     ) : (
       block && <p key={i}>{block}</p>
@@ -240,7 +241,7 @@ export default function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | What is said: text, or anything. A line break in a string is kept. |
-| `from` | `'me' \| 'them'` | `'them'` | Whose it is: yours at the end in blue, theirs at the start on a soft fill. |
+| `from` | `'me' \| 'them'` | `'them'` | Whose it is: yours at the end in blue, theirs at the start on a thin white plate. |
 | `variant` | `'bubble' \| 'plain'` | `'bubble'` | A bubble, or an answer with no bubble, as wide as its place. |
 | `name` | `string` | — | Who says it: over the first of a run, and read out with each. |
 | `avatar` | `ReactNode` | — | Their picture, a `GlassAvatar`: beside the last of a run. |
@@ -256,7 +257,7 @@ export default function Demo() {
 | `labels` | `Partial<GlassMessageLabels>` | — | The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English. |
 | `bubbleClassName` | `string` | — | On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners. |
 | `className` | `string` | — | On the whole row: its margins. |
-| `GlassMessageAction label` | `string` | — | What the button does: its accessible name, and shown when the pointer rests on it. |
+| `GlassMessageAction label` | `string` | — | What the button does: its accessible name, and shown in a tooltip when the pointer rests on it. |
 
 ## Accessibility
 
