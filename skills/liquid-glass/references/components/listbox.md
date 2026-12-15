@@ -25,7 +25,7 @@ const folders = [
 // Press another folder: the highlight slides over to it. From the keyboard, the arrow keys choose as
 // they go, and typing "tr" goes to Trash. Scroll, and the name of the group stays in sight.
 export default function Demo() {
-  return <GlassListbox aria-label="Folders" options={folders} defaultValue="inbox" className="h-72 w-64" />
+  return <GlassListbox aria-label="Folders" options={folders} defaultValue="inbox" className="h-[306px] w-64" />
 }
 ```
 
@@ -66,7 +66,7 @@ const [folder, setFolder] = useState<string | null>('inbox')
 />
 ```
 
-It is a plain panel, since it is mostly read. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.
+It rests on one glass panel, however many rows there are. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.
 
 ## Examples
 
@@ -137,10 +137,10 @@ export default function Demo() {
       <div aria-hidden className="absolute inset-0 -z-10">
         <span className="absolute -top-10 -left-10 h-64 w-72 rounded-[64px] bg-lime-100 dark:bg-emerald-950" />
         <span className="absolute top-1/2 left-10 h-72 w-80 rounded-[72px] bg-lime-100 dark:bg-emerald-950" />
-        <span className="absolute top-0 left-[58%] h-full w-3 bg-white dark:bg-sky-900" />
-        <span className="absolute top-[42%] left-0 h-3 w-full bg-white dark:bg-sky-900" />
+        <span className="absolute top-0 left-[58%] h-full w-3 bg-neutral-50 dark:bg-sky-900" />
+        <span className="absolute top-[42%] left-0 h-3 w-full bg-neutral-50 dark:bg-sky-900" />
         <span className="absolute top-16 left-20 size-24 rounded-full bg-orange-300 dark:bg-orange-800" />
-        <span className="absolute top-72 left-32 h-10 w-40 rounded-xl bg-rose-300 dark:bg-rose-900" />
+        <span className="absolute top-72 left-32 h-10 w-40 rounded-2xl bg-rose-300 dark:bg-rose-900" />
         {stops.map(({ value, at }) => (
           <span key={value} className={`absolute size-5 -translate-1/2 rounded-full border-4 border-white transition-colors duration-150 ${at} ${value === stop ? 'bg-[#1e6ef4]' : 'bg-neutral-500'}`} />
         ))}
@@ -164,7 +164,7 @@ export default function Demo() {
 | `onValueChange` | `(value) => void` | — | Called with the new value. |
 | `activation` | `'automatic' \| 'manual'` | `'automatic'` | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
-| `variant` | `'plain' \| 'glass'` | `'plain'` | A panel on the page, or a pane of glass over what lies behind it. |
+| `variant` | `'plain' \| 'glass'` | `'plain'` | A glass panel that lies on the page, or a pane that floats over what is behind it. |
 | `empty` | `ReactNode` | `'Nothing here'` | Shown while there are no options. |
 | `disabled` | `boolean` | `false` | Dimmed and not interactive. |
 | `readOnly` | `boolean` | `false` | It can be moved through and not changed. |
