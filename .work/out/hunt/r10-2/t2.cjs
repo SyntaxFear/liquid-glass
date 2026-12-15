@@ -1,0 +1,2 @@
+module.exports = async ({ open }) => { const p = await open('Next', { width: 900, height: 620, wait: 3000, theme: 'light' }); const w = (n) => p.waitForTimeout(n); const act = () => p.getByRole('button', { name: /choose/i }).click()
+ await act(); await w(5000); await p.evaluate(() => window.turn('dark')); await w(6000); await p.screenshot({ path: 't2-turned.png' }); await p.keyboard.press('Escape'); await w(2500); await act(); await w(7000); await p.screenshot({ path: 't2-anew.png' }) }
