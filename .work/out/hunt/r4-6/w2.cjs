@@ -1,0 +1,1 @@
+module.exports=async({open})=>{const p=await open('c-w2',{theme:'dark',nogl:true});console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-k]')].map(k=>k.dataset.k+' '+Math.round([...k.children].find(e=>e.tagName!=='STYLE'&&e.tagName!=='SCRIPT')?.getBoundingClientRect().width)+(k.innerText==='err'?' err':'')).join('  ')))}
