@@ -12,7 +12,7 @@ const STEPS = [
 // you read. Press it and it opens into the list; press a step and the page goes there, stopping
 // clear of the pill (`scroll-mt-20` on the headings).
 export default function Demo() {
-  // kit-ok: a page, with the pill over its text
+  // A page, with the pill over its text
   return (
     <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
       <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
