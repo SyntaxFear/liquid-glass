@@ -1,0 +1,386 @@
+
+### breadcrumb
+same GlassBreadcrumb.maxItems | number | ok(glass-breadcrumb-basic) effect 110 
+same GlassBreadcrumb.variant | 'plain' | 'glass' | ok(glass-breadcrumb-basic) effect 01 
+same GlassBreadcrumb.size | 'sm' | 'md' | 'lg' | ok(glass-breadcrumb-basic) effect 101 
+same GlassBreadcrumb.moreLabel | string | ok(glass-breadcrumb-fold) effect 10 
+NOEFFECT GlassBreadcrumb.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassBreadcrumb.className | string | ok(glass-breadcrumb-basic) effect 10 
+same GlassBreadcrumbItem.href | string | ok(glass-breadcrumb-basic) effect 11 
+same GlassBreadcrumbItem.icon | ReactNode | ok(glass-breadcrumb-basic) effect 11 
+same GlassBreadcrumbItem.asChild | boolean | ok(glass-breadcrumb-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+time 32s
+
+### button
+same GlassButton.tempo | 'default' | 'quick' | ok(glass-button-clear) effect 11 
+same GlassButton.material | 'clear' | 'tinted' | ok(glass-button-clear) effect 01 
+NOEFFECT GlassButton.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassButton.size | 'sm' | 'md' | 'lg' | 'xl' | ok(glass-button-clear) effect 1110 
+DIFF GlassButton.icon | ReactNode | ok(glass-button-clear) effect 11
+   LATER {"$":"svg"}: +3 -2
+      now   5 span data-glass-in= {417,190,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 svg data-z= height=24 viewBox=0 0 24 24 width=24 {417,190,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassButton.iconPosition | 'start' | 'end' | ok(glass-button-clear) effect 01 
+NOEFFECT GlassButton.tint | number |  
+same GlassButton.asChild | boolean | ok(glass-button-clear) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+NOEFFECT GlassButton.pull | boolean |  
+skip GlassButton.…rest | button attributes
+NOEFFECT GlassSoftButton.size | 'sm' | 'md' | 'lg' | 'xl' |  
+NOEFFECT GlassSoftButton.variant | 'quiet' | 'bare' | 'solid' | 'destructive' |  
+NOEFFECT GlassSoftButton.iconOnly | boolean |  
+NOEFFECT GlassSoftButton.asChild | boolean |  
+time 43s
+
+### input
+same GlassInput.size | 'sm' | 'md' | 'lg' | ok(glass-input-basic) effect 110 
+same GlassInput.start | ReactNode | ok(glass-input-basic) effect 111 
+same GlassInput.end | ReactNode | ok(glass-input-basic) effect 110 
+same GlassInput.clearable | boolean | ok(glass-input-basic) effect 10 
+NOEFFECT GlassInput.clearLabel | string |  
+NOEFFECT GlassInput.shake | boolean |  
+skip GlassInput.value | UI SDK Input
+skip GlassInput.defaultValue | UI SDK Input
+skip GlassInput.onValueChange | UI SDK Input
+skip GlassInput.controller | InputController
+same GlassInput.material | 'clear' | 'tinted' | ok(glass-input-basic) effect 01 
+NOEFFECT GlassInput.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassInput.tint | number |  
+NOEFFECT GlassInput.blur | number |  
+same GlassInput.className | string | ok(glass-input-basic) effect 11 
+same GlassInput.inputClassName | string | ok(glass-input-basic) effect 10 
+DIFF GlassInputError.match | ValidityKey | boolean | ok(glass-input-basic) effect 10
+   LATER true: +3 -1
+      now   8 input aria-describedby=ui-sdk-#0-error-#1 ui-sdk-#0-error aria-labelledby=ui-sdk-#0-label autocomplete=email class=h-full min-w-0 flex-1 bg-transparent font-medium outline-non… data-required= data-slot=input id=ui-sdk-#0-control name=email placeholder=you@example.com required= type=email {271,225,254,46 1 oklch(0.205 0 none) r
+      fresh 8 input aria-describedby=ui-sdk-#0-error ui-sdk-#0-error-#1 aria-labelledby=ui-sdk-#0-label autocomplete=email class=h-full min-w-0 flex-1 bg-transparent font-medium outline-non… data-required= data-slot=input id=ui-sdk-#0-control name=email placeholder=you@example.com required= type=email {271,225,254,46 1 oklch(0.205 0 none) r
+   LATER false: +2 -0
+      now   0 div aria-atomic=true aria-live=polite data-ui-sdk-announcer= role=status {-1,495,1,1 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh -
+   LATER back: +2 -0
+      now   0 div aria-atomic=true aria-live=polite data-ui-sdk-announcer= role=status {-1,495,1,1 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh - 
+NOEFFECT GlassInputError.hideAfter | number |  
+skip GlassInputError.onShownChange | (shown: boolean) => void
+skip GlassInput.… | input props
+time 28s
+
+### floating-action-button
+same GlassFloatingActionButton.label | string | ok(glass-floating-action-button-basic open) effect 11 
+same GlassFloatingActionButton.icon | ReactNode | ok(glass-floating-action-button-basic open) effect 10 
+skip GlassFloatingActionButton.onClick | (event) => unknown
+same GlassFloatingActionButton.actions | { label; icon; onSelect?; disabled? }[] | ok(glass-floating-action-button-basic open) effect 1111111 
+same GlassFloatingActionButton.open | boolean | ok(glass-floating-action-button-basic open) effect 01 
+same GlassFloatingActionButton.defaultOpen | boolean | ok(glass-floating-action-button-basic open) effect 01 
+skip GlassFloatingActionButton.onOpenChange | (open: boolean) => void
+same GlassFloatingActionButton.extended | boolean | ok(glass-floating-action-button-extended open) effect 01 
+NOEFFECT GlassFloatingActionButton.foldOnScroll | boolean |  
+same GlassFloatingActionButton.size | 'sm' | 'md' | ok(glass-floating-action-button-basic open) effect 10 
+DIFF GlassFloatingActionButton.position | 'bottom-end' | 'bottom-center' | 'bottom-start' | ok(glass-floating-action-button-basic open) effect 011
+   LATER "bottom-center": +39 -35
+      now   8 span data-glass-in= {413,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh 8 span class=flex min-w-0 items-center  {413,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+   LATER "bottom-start": +39 -35
+      now   8 span data-glass-in= {292,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh 8 span class=flex min-w-0 items-center  {292,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+   LATER back: +39 -35
+      now   8 span data-glass-in= {534,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh 8 span class=flex min-w-0 items-center flex-row-reverse {534,369,74,23 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } 
+same GlassFloatingActionButton.material | 'clear' | 'tinted' | ok(glass-floating-action-button-basic open) effect 10 
+NOEFFECT GlassFloatingActionButton.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassFloatingActionButton.tint | number |  
+NOEFFECT GlassFloatingActionButton.pull | boolean |  
+same GlassFloatingActionButton.tempo | 'default' | 'quick' | ok(glass-floating-action-button-basic open) effect 11 
+same GlassFloatingActionButton.disabled | boolean | ok(glass-floating-action-button-basic open) effect 10 
+same GlassFloatingActionButton.className | string | ok(glass-floating-action-button-basic open) effect 11 
+same GlassFloatingActionButton.buttonClassName | string | ok(glass-floating-action-button-basic open) effect 11 
+skip GlassFloatingActionButton.… | button props
+time 62s
+
+### choice-card
+DIFF GlassChoiceCardGroup.value | string | null, string[] with multiple | ok(glass-choice-card-basic) effect 11
+   LATER {"$":"nth","n":1,"arr":true}: +1 -1
+      now   4 span aria-hidden=true class=pointer-events-none absolute border-2 border-[#0088ff] dark:… {114,138,216,96 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 4 span aria-hidden=true class=pointer-events-none absolute border-2 border-[#0088ff] dark:… {114,138,4,4 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER []: +1 -1
+      now   4 span aria-hidden=true class=pointer-events-none absolute border-2 border-[#0088ff] dark:… {114,138,216,96 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 4 span aria-hidden=true class=pointer-events-none absolute border-2 border-[#0088ff] dark:… {114,138,4,4 0 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +9 -11
+      now   3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-edge= data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+skip GlassChoiceCardGroup.defaultValue | as value
+skip GlassChoiceCardGroup.onValueChange | (value) => void
+DIFF GlassChoiceCardGroup.multiple | boolean | ok(glass-choice-card-basic) effect 10
+   LATER false: +5 -5
+      now   3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-edge= data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +5 -5
+      now   3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 3 div aria-label=Delivery class=relative grid w-full grid-cols-[repeat(auto-fit,minmax(min(1… data-choice-edge= data-choice-group= data-slot=radio-group role=radiogroup {114,138,672,96 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassChoiceCardGroup.variant | 'plain' | 'glass' | ok(glass-choice-card-basic) effect 01 
+same GlassChoiceCardGroup.name | string | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCardGroup.form | string | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCardGroup.disabled | boolean | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCardGroup.readOnly | boolean | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCardGroup.required | boolean | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCardGroup.className | string | ok(glass-choice-card-basic) effect 11 
+DIFF GlassChoiceCard.value | string | ok(glass-choice-card-basic) effect 11
+   LATER {"$":"nth","n":1}: +2 -2
+      now   6 input aria-hidden=true checked= data-slot=radio-input tabindex=-1 type=radio value= {129,153,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh 6 input aria-hidden=true data-slot=radio-input tabindex=-1 type=radio value= {129,153,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+   LATER {"$":"nth","n":0}: +2 -2
+      now   6 input aria-hidden=true checked= data-slot=radio-input tabindex=-1 type=radio value= {129,153,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh 6 input aria-hidden=true data-slot=radio-input tabindex=-1 type=radio value= {129,153,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassChoiceCard.title | ReactNode | ok(glass-choice-card-basic) effect 111 
+same GlassChoiceCard.description | ReactNode | ok(glass-choice-card-basic) effect 111 
+same GlassChoiceCard.trailing | ReactNode | ok(glass-choice-card-basic) effect 111 
+same GlassChoiceCard.media | ReactNode | ok(glass-choice-card-basic) effect 10 
+skip GlassChoiceCard.children | ReactNode
+same GlassChoiceCard.disabled | boolean | ok(glass-choice-card-basic) effect 10 
+same GlassChoiceCard.className | string | ok(glass-choice-card-basic) effect 10 
+time 38s
+
+### knob
+same GlassKnob.value | number | ok(glass-knob-basic) effect 11 
+same GlassKnob.defaultValue | number | ok(glass-knob-row) effect 11 
+skip GlassKnob.onValueChange | (value: number) => void
+skip GlassKnob.onValueCommit | (value: number) => void
+same GlassKnob.min | number | ok(glass-knob-basic) effect 011 
+same GlassKnob.max | number | ok(glass-knob-basic) effect 111 
+same GlassKnob.step | number | ok(glass-knob-basic) effect 11 
+same GlassKnob.marks | number[] | ok(glass-knob-basic) effect 111 
+   ERR PAGE marks.map is not a function
+NOEFFECT GlassKnob.gesture | 'vertical' | 'around' |  
+same GlassKnob.size | 'sm' | 'md' | 'lg' | ok(glass-knob-basic) effect 110 
+same GlassKnob.format | NumberFormatOptions | (value) => string | ok(glass-knob-basic) effect 11 
+same GlassKnob.locale | string | ok(glass-knob-basic) effect 0010 
+same GlassKnob.showValue | boolean | ok(glass-knob-basic) effect 01 
+same GlassKnob.label | ReactNode | ok(glass-knob-basic) effect 110 
+same GlassKnob.color | string | ok(glass-knob-basic) effect 11 
+same GlassKnob.disabled | boolean | ok(glass-knob-basic) effect 10 
+same GlassKnob.readOnly | boolean | ok(glass-knob-basic) effect 10 
+same GlassKnob.name | string | ok(glass-knob-basic) effect 10 
+same GlassKnob.form | string | ok(glass-knob-basic) effect 10 
+same GlassKnob.className | string | ok(glass-knob-basic) effect 10 
+skip GlassKnob.… | div props
+time 48s
+
+### editable-text
+same GlassEditableText.value | string | ok(glass-editable-text-basic) effect 11 
+same GlassEditableText.defaultValue | string | ok(glass-editable-text-basic) effect 11 
+skip GlassEditableText.onValueChange | string
+skip GlassEditableText.onSave | (value: string) => unknown
+same GlassEditableText.as | 'h1' … 'h6' | 'p' | 'div' | 'span' | ok(glass-editable-text-basic) effect 11111 
+NOEFFECT GlassEditableText.multiline | boolean |  
+NOEFFECT GlassEditableText.submitOnBlur | boolean |  
+NOEFFECT GlassEditableText.required | boolean |  
+NOEFFECT GlassEditableText.maxLength | number |  
+NOEFFECT GlassEditableText.placeholder | string |  
+same GlassEditableText.editing | boolean | ok(glass-editable-text-basic) effect 10 
+same GlassEditableText.defaultEditing | boolean | ok(glass-editable-text-rename) effect 10 
+skip GlassEditableText.onEditingChange | boolean
+same GlassEditableText.disabled | boolean | ok(glass-editable-text-basic) effect 10 
+NOEFFECT GlassEditableText.label | string |  
+same GlassEditableText.editLabel | string | ok(glass-editable-text-basic) effect 10 
+NOEFFECT GlassEditableText.pendingLabel | string |  
+NOEFFECT GlassEditableText.errorLabel | string | (error) => string |  
+same GlassEditableText.className | string | ok(glass-editable-text-basic) effect 11 
+skip GlassEditableText.… | HTML
+time 76s
+
+### hover-card
+NOEFFECT GlassHoverCard.delay | number |  
+NOEFFECT GlassHoverCard.closeDelay | number |  
+NOEFFECT GlassHoverCard.disabled | boolean |  
+skip GlassHoverCard.controller | HoverCardController
+skip GlassHoverCard.… | UI SDK HoverCard
+skip GlassHoverCardTrigger.payload | Payload
+same GlassHoverCardTrigger.asChild | boolean | ok(glass-hover-card-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+skip GlassHoverCardTrigger.… | a props
+skip GlassHoverCardContent.children | ReactNode | (payload) => ReactNode
+NOEFFECT GlassHoverCardContent.side | 'top' | 'right' | 'bottom' | 'left' |  
+NOEFFECT GlassHoverCardContent.align | 'start' | 'center' | 'end' |  
+NOEFFECT GlassHoverCardContent.sideOffset | number |  
+NOEFFECT GlassHoverCardContent.className | string |  
+time 30s
+
+### alert
+same GlassAlert.tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-alert-basic) effect 11101 
+same GlassAlert.variant | 'plain' | 'glass' | ok(glass-alert-basic) effect 01 
+same GlassAlert.title | ReactNode | ok(glass-alert-basic) effect 111 
+skip GlassAlert.children | ReactNode
+same GlassAlert.actions | ReactNode | ok(glass-alert-basic) effect 111 
+same GlassAlert.icon | ReactNode | ok(glass-alert-basic) effect 10 
+same GlassAlert.dismissible | boolean | ok(glass-alert-basic) effect 01 
+same GlassAlert.open | boolean | ok(glass-alert-basic) effect 01 
+same GlassAlert.defaultOpen | boolean | ok(glass-alert-basic) effect 01 
+skip GlassAlert.onOpenChange | (open: boolean) => void
+same GlassAlert.closeLabel | string | ok(glass-alert-basic) effect 10 
+same GlassAlert.className | string | ok(glass-alert-basic) effect 10 
+nodemo GlassAlertAction.asChild
+nodemo GlassAlertAction.variant
+nodemo GlassAlertAction.size
+time 25s
+
+### date-reel
+DIFF GlassDateReel.mode | 'datetime' | 'date' | 'time' | ok(glass-date-reel-basic) effect 011
+   LATER "date": +1 -1
+      now   6 input data-slot=date-input-hidden-input type=hidden value=2026-12-26T09:00 {0,0,0,0 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=2026-12-26T09:00
+      fresh 6 input data-slot=date-input-hidden-input type=hidden value=2026-12-26 {0,0,0,0 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } v=2026-12-26 
+DIFF GlassDateReel.value | string | null | ok(glass-date-reel-basic) effect 001
+   LATER null: +0 -0
+      now   -
+      fresh -
+   LATER back: +8 -8
+      now   5 div aria-labelledby=#0 class=relative isolate flex data-empty= data-slot=date-input role=group {311,97,279,242 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 5 div aria-labelledby=#0 class=relative isolate flex data-slot=date-input role=group {311,97,279,242 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassDateReel.defaultValue | string | null | ok(glass-date-reel-basic) effect 111 
+skip GlassDateReel.onValueChange | string | null
+NOEFFECT GlassDateReel.min | string |  
+NOEFFECT GlassDateReel.max | string |  
+same GlassDateReel.minuteStep | 1 | 5 | 10 | 15 | 30 | ok(glass-date-reel-basic) effect 10111 
+same GlassDateReel.hourCycle | 12 | 24 | ok(glass-date-reel-basic) effect 01 
+same GlassDateReel.locale | string | ok(glass-date-reel-basic) effect 1011 
+skip GlassDateReel.unavailable | DateMatchers
+NOEFFECT GlassDateReel.intro | boolean |  
+skip GlassDateReel.controller | DateInputController
+skip GlassDateReel.name | UI SDK Date Input
+skip GlassDateReel.form | UI SDK Date Input
+skip GlassDateReel.required | UI SDK Date Input
+skip GlassDateReel.disabled | UI SDK Date Input
+skip GlassDateReel.readOnly | UI SDK Date Input
+time 49s
+
+### status-dot
+same GlassStatusDot.tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-status-dot-basic) effect 11111 
+same GlassStatusDot.label | ReactNode | ok(glass-status-dot-basic) effect 111 
+same GlassStatusDot.showLabel | boolean | ok(glass-status-dot-basic) effect 01 
+same GlassStatusDot.pulse | boolean | ok(glass-status-dot-basic) effect 11 
+same GlassStatusDot.shapes | boolean | ok(glass-status-dot-basic) effect 10 
+same GlassStatusDot.count | number | ok(glass-status-dot-basic) effect 111 
+same GlassStatusDot.max | number | ok(glass-status-dot-count) effect 101 
+same GlassStatusDot.size | 'sm' | 'md' | 'lg' | ok(glass-status-dot-basic) effect 101 
+same GlassStatusDot.className | string | ok(glass-status-dot-basic) effect 11 
+time 26s
+
+### chip
+same GlassChip.tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-chip-basic) effect 01111 
+same GlassChip.size | 'sm' | 'md' | 'lg' | ok(glass-chip-basic) effect 110 
+same GlassChip.dot | boolean | ok(glass-chip-basic) effect 10 
+same GlassChip.icon | ReactNode | ok(glass-chip-basic) effect 10 
+same GlassChip.pressed | boolean | ok(glass-chip-basic) effect 11 
+same GlassChip.defaultPressed | boolean | ok(glass-chip-removable) effect 11 
+skip GlassChip.onPressedChange | (pressed: boolean) => void
+skip GlassChip.onRemove | () => void
+same GlassChip.removeLabel | string | ok(glass-chip-removable) effect 10 
+NOEFFECT GlassChip.tabStop | boolean |  
+DIFF GlassChip.disabled | boolean | ok(glass-chip-basic) effect 10
+   LATER true: +6 -6
+      now   6 button aria-pressed=true class=inline-flex min-w-0 items-center gap-1.5 rounded-[inherit] p… data-glass-chip-main= data-glass-pick= disabled= tabindex=0 type=button {258,108,116,32 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } v=
+      fresh 6 button aria-pressed=true class=inline-flex min-w-0 items-center gap-1.5 rounded-[inherit] p… data-glass-chip-main= data-glass-pick= disabled= type=button {258,108,116,32 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } v= 
+same GlassChip.className | string | ok(glass-chip-basic) effect 10 
+same GlassChipGroup.size | 'sm' | 'md' | 'lg' | ok(glass-chip-basic) effect 110 
+time 28s
+
+### sortable-list
+same GlassSortableList.items | { value; label; description?; icon?; trailing?; disabled? }[ | ok(glass-sortable-list-basic) effect 1111111 
+skip GlassSortableList.defaultItems | item[]
+skip GlassSortableList.onItemsChange | (items, { value, from, to }) => void
+same GlassSortableList.layout | 'vertical' | 'horizontal' | 'grid' | ok(glass-sortable-list-basic) effect 011 
+same GlassSortableList.handle | 'start' | 'end' | 'own' | false | ok(glass-sortable-list-basic) effect 101 
+same GlassSortableList.renderItem | (item, index) => ReactNode | ok(glass-sortable-list-basic) effect 110 
+   ERR PAGE renderItem is not a function
+same GlassSortableList.size | 'sm' | 'md' | 'lg' | ok(glass-sortable-list-basic) effect 101 
+same GlassSortableList.variant | 'panel' | 'bare' | ok(glass-sortable-list-basic) effect 01 
+NOEFFECT GlassSortableList.empty | ReactNode |  
+same GlassSortableList.disabled | boolean | ok(glass-sortable-list-basic) effect 10 
+same GlassSortableList.handleLabel | string | ok(glass-sortable-list-basic) effect 10 
+skip GlassSortableList.announce | { help?; lift?; move?; drop?; cancel? }
+NOEFFECT GlassSortableList.tilt | number |  
+same GlassSortableList.className | string | ok(glass-sortable-list-basic) effect 11 
+same GlassSortableList.listClassName | string | ok(glass-sortable-list-basic) effect 10 
+same GlassSortableList.itemClassName | string | ok(glass-sortable-list-basic) effect 10 
+same GlassSortableList.name | string | ok(glass-sortable-list-group) effect 11 
+skip GlassSortableList.… | ul props
+same GlassSortableGroup.lists | Record<string, item[]> | ok(glass-sortable-list-group) effect 1111111 
+   ERR PAGE was is not iterable || PAGE was.map is not a function
+skip GlassSortableGroup.defaultLists | Record<string, item[]>
+skip GlassSortableGroup.onListsChange | (lists, { value, from, to }) => void
+skip GlassSortableGroup.onOverChange | ({ value, from, to } | null) => void
+skip GlassSortableGroup.announce | as above
+skip GlassSortableGroup.tilt | as above
+skip GlassSortableList.GlassSortableHandle | button props
+time 46s
+
+### collapsible
+DIFF GlassCollapsible.open | boolean | ok(glass-collapsible-basic) effect 01
+   LATER back: +8 -8
+      now   4 div class=relative rounded-[20px] group/glass isolate inset-ring inset… data-glass-host= data-glass-panel= {258,56,384,167 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh 4 div class=relative rounded-[20px] group/glass isolate inset-ring inset… data-glass-host= data-glass-panel= {258,56,384,259 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+same GlassCollapsible.defaultOpen | boolean | ok(glass-collapsible-basic) effect 01 
+skip GlassCollapsible.onOpenChange | (open, details) => void
+same GlassCollapsible.disabled | boolean | ok(glass-collapsible-basic) effect 10 
+skip GlassCollapsible.… | UI SDK Collapsible
+same GlassCollapsibleTrigger.asChild | boolean | ok(glass-collapsible-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassCollapsibleContent.className | string | ok(glass-collapsible-basic) effect 10 
+same GlassCollapsibleContent.hiddenUntilFound | boolean | ok(glass-collapsible-button) effect 01 
+same GlassReadMore.lines | number | ok(glass-collapsible-read-more) effect 111 
+DIFF GlassReadMore.open | boolean | ok(glass-collapsible-read-more) effect 10
+   LATER true: +20 -1
+      now   7 span aria-hidden=true {240,312,64,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Show less"
+   LATER false: +20 -1
+      now   7 span aria-hidden=true {240,192,67,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Read more"
+   LATER back: +20 -1
+      now   7 span aria-hidden=true {240,192,67,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Read more" 
+same GlassReadMore.defaultOpen | boolean | ok(glass-collapsible-read-more) effect 10 
+skip GlassReadMore.onOpenChange | (open) => void
+DIFF GlassReadMore.moreLabel | string | ok(glass-collapsible-read-more) effect 10
+   LATER "Zebra": +13 -1
+      now   7 span aria-hidden=true {240,192,37,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Zebra"
+   LATER {"$":"undef"}: +20 -1
+      now   7 span aria-hidden=true {240,192,67,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Read more"
+   LATER back: +20 -1
+      now   7 span aria-hidden=true {240,192,67,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Read more" 
+NOEFFECT GlassReadMore.lessLabel | string |  
+same GlassReadMore.className | string | ok(glass-collapsible-read-more) effect 11 
+time 24s
+
+### voice-input
+skip GlassVoiceInput.onSend | (recording: { blob, duration, text }) => void
+same GlassVoiceInput.mode | 'press' | 'hold' | ok(glass-voice-input-basic) effect 01 
+NOEFFECT GlassVoiceInput.transcribe | boolean |  
+skip GlassVoiceInput.onTranscript | (text: string, final: boolean) => void
+NOEFFECT GlassVoiceInput.lang | string |  
+NOEFFECT GlassVoiceInput.maxDuration | number |  
+skip GlassVoiceInput.onOpenChange | (open: boolean) => void
+skip GlassVoiceInput.onCancel | () => void
+skip GlassVoiceInput.onProblem | (problem: 'denied' | 'missing' | 'unsupported') => void
+skip GlassVoiceInput.constraints | MediaTrackConstraints
+NOEFFECT GlassVoiceInput.mimeType | string |  
+same GlassVoiceInput.variant | 'glass' | 'soft' | ok(glass-voice-input-basic) effect 01 
+NOEFFECT GlassVoiceInput.sendIcon | ReactNode |  
+DIFF GlassVoiceInput.size | 'sm' | 'md' | 'lg' | ok(glass-voice-input-basic) effect 101
+   LATER "sm": +3 -2
+      now   8 span data-glass-in= {602,278,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-4 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=1.9 stroke=currentColor viewBox=0 0 24 24 {602,278,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "md": +3 -2
+      now   8 span data-glass-in= {597,277,18,18 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-[18px] fill=none stroke-linecap=round stroke-linejoin=round stroke-width=1.9 stroke=currentColor viewBox=0 0 24 24 {597,277,18,18 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "lg": +3 -2
+      now   8 span data-glass-in= {592,272,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=1.9 stroke=currentColor viewBox=0 0 24 24 {592,272,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +3 -2
+      now   8 span data-glass-in= {597,277,18,18 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 svg aria-hidden=true class=size-[18px] fill=none stroke-linecap=round stroke-linejoin=round stroke-width=1.9 stroke=currentColor viewBox=0 0 24 24 {597,277,18,18 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassVoiceInput.disabled | boolean | ok(glass-voice-input-basic) effect 10 
+same GlassVoiceInput.labels | Partial<GlassVoiceInputLabels> | ok(glass-voice-input-basic) effect 1 
+same GlassVoiceInput.className | string | ok(glass-voice-input-basic) effect 11 
+time 29s
