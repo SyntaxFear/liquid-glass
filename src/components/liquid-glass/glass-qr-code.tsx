@@ -153,7 +153,7 @@ export function GlassQrCode({
         ref={sheet}
         data-glass-qr=""
         {...(qr && value ? { role: 'img', 'aria-label': label } : {})}
-        // kit-ok: a camera reads it, and needs dark on light on every page.
+        // A camera reads it, and needs dark on light on every page.
         className="relative grid aspect-square w-full place-items-center overflow-clip rounded-[inherit] bg-white text-black shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] forced-color-adjust-none [print-color-adjust:exact]"
         style={{ backgroundColor: background ? lightened(background) : '#fff' }}
       >

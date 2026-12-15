@@ -92,7 +92,7 @@ export default function Demo() {
         <ul className="flex flex-col gap-2.5 text-[13px] leading-5">
           {goals.map(({ label, color, text }) => (
             <li key={label} className="flex items-center gap-2.5">
-              {/* kit-ok: they must match the rings' colours */}
+              {/* They must match the rings' colours */}
               <span className="size-2 rounded-full" style={{ background: color }} />
               <span className="font-medium text-neutral-900 dark:text-white">{label}</span>
               <span className="text-neutral-600 tabular-nums dark:text-neutral-400">{text}</span>

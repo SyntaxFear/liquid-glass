@@ -82,7 +82,7 @@ export type GlassPopconfirmProps = {
 
 /** Its words, by the tone of the glass; and nothing of the cell or the line it is written in. */
 const WORDS = `text-start font-normal whitespace-normal ${SURFACE_INK}`
-/** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (kit-ok: 30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
+/** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
 const QUESTION = 'group/glass w-72 max-w-[calc(100vw-1rem)] rounded-[30px] p-2.5'
 /** A press this soon after it is asked (ms) is the second half of a double click on the button. It answers nothing, though an answer may have come up under it. */
 const TOO_SOON = 400
