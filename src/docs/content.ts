@@ -15049,6 +15049,20 @@ const EVERY_RELEASE: Release[] = [
           'Azaltılmış harekette Sheet aşağı atlamak yerine durduğu yerde soluyor. Collapsible bir sütunun içinde de akıcı kapanıyor. Phone Input\'un listesi artık boş açılmıyor, Filters da camın üstüne cam koymuyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Glass that sometimes never appeared, on a page that was busy as it came into view, now always does. What scrolls inside glass no longer makes it take new pictures of the page, so long lists and tables on glass are far lighter.',
+          'Görünüme girdiği anda sayfa meşgulse bazen hiç belirmeyen cam artık her zaman beliriyor. Camın içinde kayan içerik ona sayfanın yeni resimlerini aldırmıyor; camın üstündeki uzun listeler ve tablolar çok daha hafif.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Button Group is exactly 32, 40 and 48 px tall, as every control in a row, and the shortcuts in a Menu are quieter.',
+          'Button Group, yan yana duran her kontrol gibi tam 32, 40 ve 48 piksel boyunda; Menu\'deki kısayollar da daha sakin.',
+        ),
+      },
     ],
   },
   {
