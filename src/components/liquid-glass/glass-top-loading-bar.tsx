@@ -99,7 +99,7 @@ export type GlassTopLoadingBarProps = {
 
 // ── The numbers ─────────────────────────────────────────────────────────────
 
-// kit-ok: the creep is this component's own motion.
+// The creep is this component's own motion.
 /** On its own it goes towards `most`, by this share of what is left each second; after `time` ms it is as good as there. */
 const CREEP = { most: 0.9, rate: 1.3, time: 8000 }
 /** The same as a CSS timing function: its points lie closer where it is fast. */
