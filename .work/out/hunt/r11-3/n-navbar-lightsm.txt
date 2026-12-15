@@ -1,0 +1,99 @@
+button	190x72	
+action-button	102x32	
+slide-to-confirm	-	
+button-group	112x32	
+toggle	161x32	
+toggle-group	112x32	
+split-button	118x32	
+copy-button	148x32	
+floating-action-button	56x56	
+toolbar	60x32	
+sidebar	115x900	
+tabs	156x40	
+breadcrumb	184x32	
+pagination	32x32	CUT 34 x BUTTON.inline-flex shrink-0 cursor-po by h-14 overflow-x-clip sticky z-40 min-w-0
+stepper	8x28	CUT 4 x LI.relative flex min-w-0 flex-1 f by h-14 overflow-x-clip sticky z-40 min-w-0
+search	2x48	CUT 11 out DIV.flex h-12 items-center gap-2.5 pl-4 tran
+form	190x132	
+field	190x112	
+input	295x40	
+input-group	294x40	
+textarea	79x40	
+number-input	190x40	
+password-input	2x40	CUT 37 out BUTTON.relative inline-flex shrink-0 cursor-poi
+phone-input	350x40	
+otp-input	252x52	
+tags-input	246x40	
+editable-text	114x23	
+rich-text-editor	190x312	
+file-upload	190x164	
+signature-pad	2x112	CUT 100 x BUTTON.relative inline-flex shrink-0  by h-14 overflow-x-clip sticky z-40 min-w-0
+switch	114x28	
+checkbox	101x22	
+radio-group	61x90	
+choice-card	132x164	
+select	110x76	
+native-select	138x40	
+combobox	327x40	
+multi-select	278x40	
+listbox	106x132	
+tree-view	109x108	
+slider	62x61	
+knob	96x96	
+color-picker	147x40	
+rating	152x24	
+date-picker	154x40	
+date-range-picker	317x40	
+time-picker	137x40	
+dropdown-menu	95x40	
+menu	79x48	
+context-menu	8x64	
+menubar	97x32	
+popover	122x48	
+tooltip	72x32	
+hover-card	69x23	
+popconfirm	84x32	
+dialog	85x32	
+sheet	70x32	
+floating-window	2x2	CUT 79 out BUTTON.absolute start-0 top-0 flex h-11 max-w-[
+lightbox	190x124	
+toast	72x32	
+alert	186x114	
+banner	190x88	CUT 4 out DIV. border border-transparent bg-white/(--g
+empty-state	190x296	
+progress	101x49	
+progress-circle	48x48	
+spinner	20x20	
+skeleton	-	
+status-dot	59x20	
+badge	64x22	
+table	2x134	CUT 160 out DIV.grid w-fit min-w-full rounded-[inherit] 
+item	152x270	
+description-list	32x308	CUT 16 x BUTTON.relative inline-flex shrink-0  by h-14 overflow-x-clip sticky z-40 min-w-0
+sortable-list	141x132	
+stat	146x82	
+number-ticker	53x23	
+card	92x79	
+avatar	72x32	
+avatar-group	128x32	
+chip	190x56	
+kbd	61x24	
+separator	45x62	
+typography	190x101	
+qr-code	112x112	
+marquee	44x32	CUT 2125 out DIV.flex will-change-transform w-max gap-10 
+accordion	98x92	CUT 79 x DIV.group/item w-fit rounded-[28px by h-14 overflow-x-clip sticky z-40 min-w-0
+collapsible	135x79	
+scroll-area	88x96	
+resizable-panels	24x47	CUT 5 out P.p-3
+aspect-ratio	30x652	CUT 18 out DIV. border border-transparent bg-white/(--g
+compare-slider	190x127	
+sweep	183x176	
+video-player	64x64	CUT 179 out BUTTON.relative inline-flex shrink-0 cursor-poi
+audio-player	320x56	
+voice-input	32x32	
+message	183x208	
+marker	160x124	
+attachment	312x64	
+prompt-input	2x214	CUT 31 out BUTTON.relative inline-flex shrink-0 cursor-poi
+trace	380x244	
