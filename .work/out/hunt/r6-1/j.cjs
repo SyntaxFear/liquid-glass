@@ -1,0 +1,13 @@
+const { page } = require('./util.cjs')
+module.exports = async ({ browser, url }) => {
+  const go = async (name, d, fn, o) => { const p = await page(browser, url, d, o); try { console.log('##', name, await fn(p), '| log', await p.log(), 'errs', JSON.stringify(p.errs)) } catch (e) { console.log('##', name, 'ERR', e.message.slice(0, 200)) } await p.context().close() }
+  await go('window form empty then filled', 'swin', async (p) => { await p.getByText('Save').click(); await p.waitForTimeout(500); const a = await p.log(); await p.locator('input[name=n]').fill('x'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); return [a, 'left', await p.locator('input[name=n]').count()] })
+  await go('window in dialog', 'dwin', async (p) => { await p.waitForTimeout(600); await p.locator('input[name=n]').click(); await p.keyboard.press('Enter'); await p.waitForTimeout(1200); return ['win input', await p.locator('input[name=n]').count(), 'dialog', await p.getByText('D', { exact: true }).count()] })
+  for (const d of ['sel', 'combo']) for (const touch of [false, true]) await go(d + ' more rows while scrolled touch=' + touch, d, async (p) => {
+    const t = p.locator('[data-stage] button').first(); if (touch) await t.tap(); else await t.click(); await p.waitForTimeout(900)
+    const scroller = () => p.evaluate(() => { const o = document.querySelector('[role=option]'); let e = o; while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; window.sc = e; return e ? Math.round(e.scrollTop) : null })
+    const a = await scroller(); await p.evaluate(() => window.sc.scrollTo(0, 900)); await p.waitForTimeout(300); const b = await scroller(); await p.evaluate(() => window.more()); await p.waitForTimeout(500); return [a, b, '->', await scroller()] }, touch ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } } : {})
+  await go('crumbs shown out of a hidden tab', 'crumb', async (p) => { const r = () => p.evaluate(() => [...document.querySelectorAll('[data-stage] nav')].map((n) => [Math.round(n.getBoundingClientRect().width), n.innerText.replace(/\s+/g, ' ')].join(':')).join(' / ')); const a = await r(); await p.evaluate(() => window.show()); await p.waitForTimeout(600); return [a, '->', await r()] })
+  // panes and forms of round 5, again
+  for (const reducedMotion of ['reduce', 'no-preference']) for (const f of ['fpop', 'fsheet']) await go(f + ' ' + reducedMotion, f, async (p) => { await p.locator('[data-t]').click(); await p.waitForTimeout(900); await p.log(); await p.locator('input[name=n]').fill('x'); await p.keyboard.press('Enter'); await p.waitForTimeout(1300); return 'inputs ' + await p.locator('input[name=n]').count() }, { reducedMotion })
+}
