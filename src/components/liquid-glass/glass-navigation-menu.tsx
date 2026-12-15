@@ -142,8 +142,7 @@ function Arrival({ popup }: { popup: GlassPopup }) {
     if (taken.current && before && before !== inside) cross(list, inside, before, CROSS.by * (el.dataset.motion === 'from-start' ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1))
     return stop
   }, [panels, popup])
-  // (The surface beside this one takes its glass in an effect of its own, just before.)
-  useEffect(() => panels?.journey.ready(), [panels])
+  useEffect(() => panels?.journey.ready(popup), [panels, popup])
   return <span ref={ref} hidden />
 }
 
@@ -166,6 +165,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     // Under the pointer it is one glass; with the keyboard they change at once, as every menu does.
     const goes = !!from && !!to && from !== to && !byKey(details.event)
     if (goes) panels.journey.leave(from)
+    else panels.journey.clear()
     taken.current = goes && panels.journey.enter(to)
     // (As a panel goes UI SDK puts the focus on its word. Where nothing had it, nothing is to have it.)
     if (goes && document.activeElement === document.body) queueMicrotask(() => (document.activeElement as HTMLElement | null)?.blur())
