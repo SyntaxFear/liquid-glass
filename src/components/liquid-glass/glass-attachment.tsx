@@ -28,7 +28,7 @@
 // Under reduced motion they fade. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { createContext, createElement, useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEventHandler, type ReactNode } from 'react'
+import { cloneElement, createContext, useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEventHandler, type ReactElement, type ReactNode } from 'react'
 
 import { useComings } from './glass-chip'
 import { usePageLocale } from './glass-dates'
@@ -199,6 +199,8 @@ export function GlassAttachment({
   const share = progress !== undefined && Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : undefined
   // (The ring takes the place of a mark, and lies over a picture.)
   const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark} ${picture ? '' : BARE_MARK}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
+  // (A row that nothing presses is a group with the file's name: what is seen of the name, cut in two, is not said besides.)
+  const still = failed || (!href && !onClick)
   const face = tile ? (
     <>
       {thumb}
@@ -211,7 +213,7 @@ export function GlassAttachment({
         {!failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={s.thumb} />}
       </span>
       <span className="block min-w-0 flex-1 text-start">
-        <GlassFileName name={file.name} title={undefined} className={`font-medium ${s.name}`} />
+        <GlassFileName name={file.name} title={undefined} aria-hidden={still || undefined} className={`font-medium ${s.name}`} />
         {failed ? (
           <span className={`flex gap-2 whitespace-nowrap ${s.second}`}>
             <span className={`truncate ${TONE.red.text}`}>{failedLabel}</span>
@@ -231,7 +233,7 @@ export function GlassAttachment({
   )
   const look = `relative flex size-full items-center overflow-hidden ${round} ${tile && picture ? '' : ON_PAGE} ${tile ? '' : s.pad}`
   const pressed = `cursor-pointer outline-offset-2 ${PRESS} ${FOCUS} ${tile && picture ? '' : ON_PAGE_PRESSED}`
-  const named = { 'aria-label': tile ? alt : undefined }
+  const called = { 'aria-label': tile ? alt : undefined }
   // (While it is on its way, or did not get there, there is nothing to open.)
   const opens = tile && picture && !!url && !!shelf && !status && !onClick && !href && group?.lightbox !== false
 
@@ -247,33 +249,43 @@ export function GlassAttachment({
     className: `relative shrink-0 ${box} ${className}`,
     ...rest,
   }
+  // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
+  const says = failed && tile ? `${file.name}: ${failedLabel}` : file.name
+  const named = (part: ReactElement<Record<string, unknown>>) => (
+    <TooltipTrigger {...part.props} controller={tips} payload={says} render={({ 'aria-describedby': _, type: __, ...props }) => cloneElement(part, props)}>
+      {part.props.children as ReactNode}
+    </TooltipTrigger>
+  )
   const inside = (
     <>
-      {opens ? (
+      {named((opens ? (
         <GlassLightboxImage src={url} alt={alt} caption={caption} aria-label={alt} className={`size-full ${round}`}>
           {thumb}
         </GlassLightboxImage>
       ) : href && !failed ? (
-        <a href={href} download={download} data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...named}>
+        <a href={href} download={download} data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...called}>
           {face}
         </a>
       ) : onClick && !failed ? (
         // kit-ok: all of the tile or the row is the button, with a picture or two lines in it
-        <button type="button" data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...named}>
+        <button type="button" data-glass-pick="" onClick={onClick} className={`${look} ${pressed}`} {...called}>
           {face}
         </button>
       ) : (
-        <span {...(tile ? { role: 'img', ...named } : undefined)} className={look}>
+        <span role={tile ? 'img' : 'group'} aria-label={tile ? alt : file.name} className={look}>
           {face}
         </span>
-      )}
+      )) as ReactElement<Record<string, unknown>>)}
       {tile && !failed && <Ring uploading={uploading} progress={share} label={`${uploadingLabel} ${file.name}`} round={round} />}
       {failed && tile && (
-        <span className={`absolute inset-0 grid place-items-center inset-ring-2 inset-ring-[#ff383c] dark:inset-ring-[#ff4245] ${VEIL} ${round}`}>
+        <span className={`pointer-events-none absolute inset-0 grid place-items-center inset-ring-2 inset-ring-[#ff383c] dark:inset-ring-[#ff4245] ${VEIL} ${round}`}>
           {onRetry ? (
-            <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={t.reach}>
-              <Glyph name="retry" strokeWidth={2.4} />
-            </GlassSoftButton>
+            // (It is as large as the tile, and says what went wrong in its place.)
+            named(
+              <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto ${t.reach}`}>
+                <Glyph name="retry" strokeWidth={2.4} />
+              </GlassSoftButton>,
+            )
           ) : (
             <Glyph name="error" className={`size-6 ${TONE.red.text}`} />
           )}
@@ -299,12 +311,7 @@ export function GlassAttachment({
       {!group && <Tip controller={tips} />}
     </>
   )
-  return (
-    // (All of it, so that it is there over a picture that is only looked at, too. What it says is read out by the attachment itself.)
-    <TooltipTrigger {...(frame as object)} controller={tips} payload={failed && tile ? `${file.name}: ${failedLabel}` : file.name} render={({ 'aria-describedby': _, type: __, ...props }) => createElement('div', props)}>
-      {inside}
-    </TooltipTrigger>
-  )
+  return <div {...frame}>{inside}</div>
 }
 
 export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', lightbox = true, className = '', ...rest }: GlassAttachmentGroupProps) {
