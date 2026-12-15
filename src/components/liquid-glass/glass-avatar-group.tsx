@@ -166,7 +166,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
   const holes = shown.length ? after(shown[shown.length - 1]).holes : []
   const number = (
     <span className="absolute inset-0 rounded-[inherit]" style={holes.length ? { mask: holes.join() } : undefined}>
-      {/* kit-ok: as initials, in 20 and 24 px there is no room for 12. */}
+      {/* As initials, in 20 and 24 px there is no room for 12. */}
       <span className={`absolute inset-px grid place-items-center rounded-[inherit] ps-(--glass-avatar-cut,0px) font-semibold ${AVATAR[size].text} ${PLATE} ${INK}`}>
         <span aria-hidden className="absolute inset-0 rounded-[inherit] bg-current/10 opacity-0 transition-opacity duration-150 group-hover/more:opacity-100" />
         <bdi className="relative">{more > 99 ? '99+' : `+${more}`}</bdi>
@@ -208,7 +208,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
         place(
           shown.length,
           onMoreClick ? (
-            // kit-ok: a disc of the row, as large as the avatars beside it and notched as they are: a soft button is neither.
+            // A disc of the row, as large as the avatars beside it and notched as they are: a soft button is neither.
             <button type="button" data-glass-pick="" data-glass-avatar="" aria-label={moreLabel(more)} onClick={onMoreClick} {...stop} className={`group/more cursor-pointer ${disc} ${stop.className} ${PRESS}`}>
               {number}
             </button>
