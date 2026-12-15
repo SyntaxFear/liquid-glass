@@ -96,7 +96,7 @@ function Bar({ axis, inset }: { axis: Axis; inset: string }) {
     >
       {/* (The bar is 14 px to take hold of; what is seen of it is drawn at its outer side.) */}
       <ScrollAreaThumb
-        // kit-ok: the thumb is a mark that is looked for and not a fill: under 50% it has no 3:1 on the glass
+        // The thumb is a mark that is looked for and not a fill: under 50% it has no 3:1 on the glass
         className={`relative before:absolute before:rounded-full before:bg-current/50 before:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.4)] before:transition-[width,height,background-color] before:content-[''] group-hover/bar:before:bg-current/65 group-data-dragging/bar:before:bg-current/65 dark:before:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)] before:duration-[250ms] before:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:before:transition-none ${
           upright
             ? 'w-full before:inset-y-0 before:end-[3px] before:w-[5px] group-hover/bar:before:w-2 group-data-dragging/bar:before:w-2'
