@@ -371,7 +371,7 @@ function ReactButton({ label, mine, me, open: asked, setOpen, onReact }: { label
 const ON_EDGE =
   'shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)] [[data-glass-tone=light]_&]:shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.12)] [[data-glass-tone=dark]_&]:shadow-[0_0_0_0.5px_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.3)]'
 const FACE = {
-  // kit-ok: opaque, as Toast's disc: it lies half on the bubble and half on the page
+  // Opaque, as Toast's disc: it lies half on the bubble and half on the page
   theirs: 'bg-white dark:bg-neutral-800 [[data-glass-tone=light]_&]:bg-white [[data-glass-tone=dark]_&]:bg-neutral-800',
   mine: 'bg-[color-mix(in_srgb,#0088ff_14%,#fff)] dark:bg-[color-mix(in_srgb,#0091ff_30%,#262626)] [[data-glass-tone=light]_&]:bg-[color-mix(in_srgb,#0088ff_14%,#fff)] [[data-glass-tone=dark]_&]:bg-[color-mix(in_srgb,#0091ff_30%,#262626)]',
 }
