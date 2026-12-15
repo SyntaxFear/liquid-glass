@@ -112,7 +112,7 @@ const Stops = () => (
   <GlassSheetBody>
     <ul className="flex flex-col">
       {stops.map((stop, i) => (
-        <li key={stop} className="flex items-center justify-between border-b border-current/10 py-3 last:border-0">
+        <li key={stop} className="flex items-center justify-between border-b border-current/15 py-3 last:border-0">
           {stop}
           <span className="text-sm tabular-nums opacity-60">{8 + Math.floor(i / 4)}:{String((i * 13) % 60).padStart(2, '0')}</span>
         </li>
