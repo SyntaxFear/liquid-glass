@@ -1,0 +1,1 @@
+module.exports = async ({ browser, url }) => { const p = await browser.newPage(); p.on('console', (m) => console.log(m.type(), m.text().slice(0, 300))); p.on('pageerror', (e) => console.log('PE', e.message.slice(0, 500))); await p.goto(`${url}index.html?strict=1&d=${process.env.D}`); await p.waitForTimeout(6000); console.log((await p.content()).length) }

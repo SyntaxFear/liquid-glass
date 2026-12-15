@@ -1,0 +1,107 @@
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-carousel.tsx fx/src/components/liquid-glass/glass-carousel.tsx
+--- a/src/components/liquid-glass/glass-carousel.tsx	2026-12-24 20:28:28.966398337 +0000
++++ b/src/components/liquid-glass/glass-carousel.tsx	2026-12-24 21:55:51.984506917 +0000
+@@ -105,6 +105,7 @@
+ import { BUD, SPRINGS, getGlassEngine, stepSpring, type Spring } from './engine'
+ import { GlassButton } from './glass-button'
+ import { GlassLayer, followGlass, type GlassDroplet, type GlassMaterial } from './glass-layer'
++import { ownWidth } from './glass-parts'
+ import { NO_BARS } from './glass-scroll-bar'
+ 
+ export { createCarouselController }
+@@ -309,7 +310,7 @@
+         controller={shared.controller}
+         // A vertical one is a row: the column of slides, and the controls beside it. Its height is
+         // said (a column has none of its own), which is also what `cqh` is a share of.
+-        className={vertical ? `flex w-full min-w-0 gap-4 [container-type:size] ${className}` : `@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
++        className={vertical ? `flex ${ownWidth(className) ? '' : 'w-full'} min-w-0 gap-4 [container-type:size] ${className}` : `@container grid ${ownWidth(className) ? '' : 'w-full'} min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
+         style={{ ...(vertical ? { height } : null), ...(style as CSSProperties), ['--glass-carousel-slide' as string]: slideSize ?? (vertical ? 'min(60cqh, 308px)' : 'min(72cqw, 308px)') }}
+         {...rest}
+       >
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-command.tsx fx/src/components/liquid-glass/glass-command.tsx
+--- a/src/components/liquid-glass/glass-command.tsx	2026-12-24 20:43:45.488100146 +0000
++++ b/src/components/liquid-glass/glass-command.tsx	2026-12-24 21:55:51.980446603 +0000
+@@ -48,7 +48,7 @@
+ import { GlassKbd } from './glass-kbd'
+ import { followGlass } from './glass-layer'
+ import { matched } from './glass-matched'
+-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useValue, ownWidth, useOpenAlong } from './glass-parts'
++import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, noWider, useValue, ownWidth, useOpenAlong } from './glass-parts'
+ import { GlassSoftButton } from './glass-soft-button'
+ import { GlassSpinner } from './glass-spinner'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+@@ -601,7 +601,7 @@
+             optics={optics}
+             slack={{ y: 48 }}
+             // A third of the way down lies the line under the field; on a phone, whose keyboard takes the lower half, it stands at the top.
+-            className={`group/glass fixed inset-0 mx-auto mt-4 mb-auto h-fit max-h-none sm:mt-[max(1rem,calc(33dvh-3.5rem))] ${corners(className)} ${width} overflow-visible! p-0 text-[15px] outline-none ${FALL} ${className}`}
++            className={`group/glass fixed inset-0 mx-auto mt-4 mb-auto h-fit max-h-none sm:mt-[max(1rem,calc(33dvh-3.5rem))] ${corners(className)} ${width} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! p-0 text-[15px] outline-none ${FALL} ${className}`}
+           />
+         }
+       >
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-dialog.tsx fx/src/components/liquid-glass/glass-dialog.tsx
+--- a/src/components/liquid-glass/glass-dialog.tsx	2026-12-24 20:43:38.822452421 +0000
++++ b/src/components/liquid-glass/glass-dialog.tsx	2026-12-24 21:55:51.972443563 +0000
+@@ -43,7 +43,7 @@
+ import { GlassCard, type GlassCardProps } from './glass-card'
+ import { useFullWindow } from './glass-gutter'
+ import type { GlassOptics } from './glass-layer'
+-import { AsOpen, giveWay, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
++import { AsOpen, giveWay, heedless, heedlessClick, noWider, useClicks, useGoesAlong } from './glass-parts'
+ import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
+ 
+ export { createAlertDialogController, createConfirm }
+@@ -276,7 +276,7 @@
+             tint={tint}
+             blur={blur}
+             optics={glass}
+-            className={`group/glass ${place} inset-0 m-auto flex h-fit ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
++            className={`group/glass ${place} inset-0 m-auto flex h-fit ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
+           />
+         }
+         {...rest}
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-questionnaire.tsx fx/src/components/liquid-glass/glass-questionnaire.tsx
+--- a/src/components/liquid-glass/glass-questionnaire.tsx	2026-12-24 20:38:31.102434130 +0000
++++ b/src/components/liquid-glass/glass-questionnaire.tsx	2026-12-24 21:55:51.984957572 +0000
+@@ -535,7 +535,7 @@
+   const onEnter = (event: KeyboardEvent<HTMLElement>) => {
+     const el = event.target as HTMLElement
+     if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey) return
+-    if (el.matches('button:not([role]), a') || (el.matches('textarea') && event.shiftKey)) return
++    if (el.matches('button:not([role]), a, [role=button]') || (el.matches('textarea') && event.shiftKey)) return
+     // (The Enter that ends a word in Japanese is the word's own.)
+     if (isComposing(event)) return
+     event.preventDefault()
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-sheet.tsx fx/src/components/liquid-glass/glass-sheet.tsx
+--- a/src/components/liquid-glass/glass-sheet.tsx	2026-12-24 20:43:38.830452422 +0000
++++ b/src/components/liquid-glass/glass-sheet.tsx	2026-12-24 21:55:51.975933955 +0000
+@@ -37,7 +37,7 @@
+ import { GlassCard, type GlassCardProps } from './glass-card'
+ import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
+ import { followGlass } from './glass-layer'
+-import { AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
++import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody } from './glass-parts'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ 
+ export { createDrawerController }
+@@ -213,7 +213,7 @@
+             blur={blur}
+             slack={SLACK[axis]}
+             optics={glass}
+-            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
++            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, axis === 'vertical' ? 'max-w-[calc(100%-1rem)]' : 'max-w-[calc(100%-3rem)]')} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+           />
+         }
+         {...rest}
+diff -ru /home/user/liquid-glass/src/components/liquid-glass/glass-toast.tsx fx/src/components/liquid-glass/glass-toast.tsx
+--- a/src/components/liquid-glass/glass-toast.tsx	2026-12-24 20:48:59.099161217 +0000
++++ b/src/components/liquid-glass/glass-toast.tsx	2026-12-24 21:55:51.984810349 +0000
+@@ -430,7 +430,7 @@
+         onFocus={focus}
+         // A press on one of its buttons leaves the focus where it is: a popover that is open under the toast would take it for a press beside it, and shut.
+         onMouseDown={(event: MouseEvent<HTMLElement>) => {
+-          if ((event.target as Element).closest('button,a') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
++          if ((event.target as Element).closest('button,a,[role=button]') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
+         }}
+         // (`contain: layout`: what reaches past the region, a toast as it lands a little larger than its size or one swiped off to the side, is paint and no part of the page's width. iOS would otherwise let the page be dragged sideways for as long as it does.)
+         // (`interpolate-size: numeric-only`: UI SDK measures a toast by setting its height to `auto` for a moment and reading it. On a page that sets `interpolate-size: allow-keywords`, the toast's height transition would run towards `auto` from the height it has, and what is read is where it starts: a toast behind the newest, which is as tall as the newest in a pile, was measured as tall as the newest, and stood cut to that height in the open list.)
