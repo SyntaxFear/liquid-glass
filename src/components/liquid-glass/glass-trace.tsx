@@ -296,7 +296,7 @@ function Step({ step, last, fresh, locale, labels }: { step: GlassTraceStep; las
                   </button>
                 </GlassCollapsibleTrigger>
                 {/* (Words step back. What is not words, a table or code, has quiet parts of its own, and would be dimmed twice.) */}
-                <GlassCollapsibleContent className={`pt-1.5 pb-0.5 ${typeof detail === 'string' ? 'opacity-70' : ''}`} {...panel}>
+                <GlassCollapsibleContent className={`pt-2 pb-0.5 ${typeof detail === 'string' ? 'opacity-70' : ''}`} {...panel}>
                   <Detail live={live}>{detail}</Detail>
                 </GlassCollapsibleContent>
               </GlassCollapsible>
