@@ -1,0 +1,2 @@
+process.env.BARS='1'
+module.exports=async({open})=>{const p=await open('glass-select-basic',{theme:'dark',width:520,height:460});await p.locator('[data-stage] button').first().click({noWaitAfter:true});await p.waitForTimeout(16000);await p.evaluate(()=>{document.documentElement.dataset.theme='light'});for(const w of [4000,8000]){await p.waitForTimeout(w);await p.screenshot({path:`${__dirname}/j-${process.env.TR}-${w}-${Date.now()%1e6}.png`});}}
