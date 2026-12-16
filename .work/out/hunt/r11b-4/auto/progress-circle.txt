@@ -1,0 +1,38 @@
+### progress-circle
+same GlassProgressCircle.value | number | ok(glass-progress-circle-basic) effect 11 
+same GlassProgressCircle.max | number | ok(glass-progress-circle-basic) effect 111 
+DIFF GlassProgressCircle.indeterminate | boolean | ok(glass-progress-circle-basic) effect 10
+   LATER true: +1 -1
+      now   svg aria-hidden=true {402,92,96,96 0.826862 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {402,92,96,96 0.988404 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassProgressCircle.rings | { label, value, max?, color? }[] | ok(glass-progress-circle-basic) effect 0000001 
+same GlassProgressCircle.segments | number | ok(glass-progress-circle-basic) effect 010 
+same GlassProgressCircle.size | 'xs' | 'sm' | 'md' | 'lg' | ok(glass-progress-circle-basic) effect 1110 
+same GlassProgressCircle.label | ReactNode | ok(glass-progress-circle-basic) effect 111 
+skip GlassProgressCircle.children | ReactNode
+same GlassProgressCircle.showValue | boolean | ok(glass-progress-circle-basic) effect 01 
+same GlassProgressCircle.format | NumberFormatOptions | (value) => string | ok(glass-progress-circle-basic) effect 11 
+same GlassProgressCircle.locale | string | ok(glass-progress-circle-basic) effect 1010 
+DIFF GlassProgressCircle.celebrate | boolean | ok(glass-progress-circle-sizes) effect 11
+   LATER true: +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.997124 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.95202 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.869845 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.938896 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.59518 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.9521 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassProgressCircle.color | string | ok(glass-progress-circle-sizes) effect 11
+   LATER "#ff0000": +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.99712 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.889698 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "rgb(0 200 0)": +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.848817 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.889662 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {590,214,20,20 0.727207 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {590,214,20,20 0.938916 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassProgressCircle.tube | boolean | ok(glass-progress-circle-basic) effect 01 
+same GlassProgressCircle.className | string | ok(glass-progress-circle-basic) effect 10 
+time 79s

@@ -1,0 +1,10 @@
+### popconfirm
+same GlassPopconfirm.cancelLabel | ReactNode | ok(glass-popconfirm-basic open) effect 111 
+DIFF GlassPopconfirm.disabled | boolean | ok(glass-popconfirm-basic open) effect 10
+   LATER false: +2 -8
+      now   button aria-expanded=false aria-haspopup=dialog type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh button aria-expanded=true aria-haspopup=dialog data-open= type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+   LATER back: +2 -8
+      now   button aria-expanded=false aria-haspopup=dialog type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh button aria-expanded=true aria-haspopup=dialog data-open= type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v= 
+time 8s

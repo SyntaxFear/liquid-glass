@@ -1,0 +1,14 @@
+### progress
+same Progress.value | number | ok(progress) effect 11 
+same Progress.max | number | ok(progress) effect 111 
+same Progress.indeterminate | boolean | ok(progress) effect 10 
+same Progress.label | string | ok(progress) effect 11 
+NOEFFECT Progress.ariaLabel | string |  
+same Progress.showValue | boolean | ok(progress) effect 01 
+same Progress.locale | string | ok(progress) effect 1010 
+same Progress.size | 'sm' | 'md' | 'lg' | ok(progress) effect 110 
+same Progress.color | string | ok(progress) effect 11 
+same Progress.tube | boolean | ok(progress) effect 01 
+NOEFFECT Progress.fillBounce | number |  
+same Progress.theme | 'light' | 'dark' | ok(progress) effect 01 
+time 28s

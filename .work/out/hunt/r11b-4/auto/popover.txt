@@ -1,0 +1,17 @@
+### popover
+NOEFFECT GlassPopover.tempo | 'default' | 'quick' |  
+NOEFFECT GlassPopover.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassPopover.open | boolean | ok(glass-popover-basic open) effect 01 
+same GlassPopover.defaultOpen | boolean | ok(glass-popover-basic open) effect 01 
+skip GlassPopover.onOpenChange | (open: boolean) => void
+same GlassPopover.modal | boolean | 'trap-focus' | ok(glass-popover-basic open) effect 10 
+same GlassPopoverTrigger.className | string | ok(glass-popover-basic open) effect 10 
+NOEFFECT GlassPopover.from | 'bottom' | 'top' |  
+same GlassPopoverContent.over | 'center' | 'edge' | ok(glass-popover-basic open) effect 01 
+NOEFFECT GlassPopoverContent.side | 'top' | 'bottom' |  
+same GlassPopoverContent.align | 'start' | 'center' | 'end' | ok(glass-popover-basic open) effect 101 
+same GlassPopoverContent.sideOffset | number | ok(glass-popover-basic open) effect 111 
+same GlassPopoverContent.className | string | ok(glass-popover-basic open) effect 10 
+skip GlassPopoverTitle./ GlassPopoverDescription | className
+same GlassPopoverClose.variant | 'quiet' | 'solid' | ok(glass-popover-basic open) effect 01 
+time 39s

@@ -1,0 +1,36 @@
+### phone-input
+DIFF GlassPhoneInput.value | string | ok(glass-phone-input-form) effect 11
+   LATER {"$":"nth","n":1}: +1 -1
+      now   input autocomplete=tel dir=ltr name= placeholder=000 00 00 00 required= type=tel value=555 12 34 5 {404,85,189,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=555 12 34 5
+      fresh input autocomplete=tel dir=ltr name= placeholder=000 00 00 00 required= type=tel value= {404,85,189,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+   LATER {"$":"nth","n":0}: +1 -1
+      now   input autocomplete=tel dir=ltr name= placeholder=000 00 00 00 required= type=tel value=555 12 34 5 {404,85,189,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=555 12 34 5
+      fresh input autocomplete=tel dir=ltr name= placeholder=000 00 00 00 required= type=tel value= {404,85,189,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassPhoneInput.defaultValue | string | ok(glass-phone-input-basic) effect 11 
+skip GlassPhoneInput.onValueChange | (value: string, details: { country: string; complete: boolean }) => void
+NOEFFECT GlassPhoneInput.defaultCountry | string |  
+skip GlassPhoneInput.onCountryChange | (country: string) => void
+DIFF GlassPhoneInput.countries | string[] | ok(glass-phone-input-basic pressed) effect 0000001
+   LATER back: +1 -1
+      now   div aria-selected=true data-selected= role=option tabindex=-1 {297,478,306,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=true data-selected= role=option tabindex=-1 {297,478,306,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) } 
+same GlassPhoneInput.locale | string | ok(glass-phone-input-basic) effect 0011 
+same GlassPhoneInput.countryLabel | string | ok(glass-phone-input-basic) effect 10 
+same GlassPhoneInput.searchLabel | string | ok(glass-phone-input-basic pressed) effect 10 
+NOEFFECT GlassPhoneInput.incompleteLabel | string |  
+NOEFFECT GlassPhoneInput.empty | ReactNode |  
+NOEFFECT GlassPhoneInput.announcement | (change) => string | null |  
+same GlassPhoneInput.placeholder | string | ok(glass-phone-input-basic) effect 10 
+same GlassPhoneInput.size | 'sm' | 'md' | 'lg' | ok(glass-phone-input-basic) effect 110 
+same GlassPhoneInput.disabled | boolean | ok(glass-phone-input-basic) effect 10 
+same GlassPhoneInput.readOnly | boolean | ok(glass-phone-input-basic) effect 10 
+same GlassPhoneInput.required | boolean | ok(glass-phone-input-basic) effect 10 
+NOEFFECT GlassPhoneInput.name | string |  
+same GlassPhoneInput.form | string | ok(glass-phone-input-basic) effect 10 
+NOEFFECT GlassPhoneInput.shake | boolean |  
+NOEFFECT GlassPhoneInput.tempo | 'default' | 'quick' |  
+NOEFFECT GlassPhoneInput.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassPhoneInput.className | string | ok(glass-phone-input-basic) effect 11 
+NOEFFECT GlassPhoneInput.inputClassName | string |  
+skip GlassPhoneInput.… | input props
+time 57s
