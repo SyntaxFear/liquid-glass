@@ -51,6 +51,7 @@ import { EASE, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, u
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassSpinner } from './glass-spinner'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createTreeController } from '@ui-sdk/react/tree'
 
@@ -705,7 +706,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
       onPointerDown={press}
       onKeyDownCapture={keys}
       // No GlassScrollArea and no fade: the glass of the row in the hand lies in this box, and a mask would fade it at the edge where a drag scrolls.
-      className={`min-h-0 scroll-py-1.5 overflow-x-clip overflow-y-auto overscroll-contain rounded-[inherit] outline-none data-dragging:cursor-grabbing data-dragging:[&_[data-tree-row]]:cursor-grabbing ${items.length ? 'flex-1 p-1.5' : ''}`}
+      className={`min-h-0 scroll-py-1.5 overflow-x-clip overflow-y-auto overscroll-contain rounded-[inherit] outline-none ${NO_BARS} data-dragging:cursor-grabbing data-dragging:[&_[data-tree-row]]:cursor-grabbing ${items.length ? 'flex-1 p-1.5' : ''}`}
     >
       <div ref={sheet} className="relative isolate">
         {items.map(node)}
@@ -739,6 +740,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
     return (
       <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
         {rows}
+        <GlassScrollBar />
         {nothing}
         {spoken}
       </GlassCard>
@@ -747,6 +749,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
   return (
     <GlassPanel className={`flex flex-col ${width} ${className}`}>
       {rows}
+      <GlassScrollBar />
       {nothing}
       {spoken}
     </GlassPanel>
