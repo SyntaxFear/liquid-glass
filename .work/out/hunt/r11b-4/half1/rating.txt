@@ -1,0 +1,3 @@
+### rating
+same GlassRating.value | number | null | ok(glass-rating-basic) effect 111 
+time 5s
