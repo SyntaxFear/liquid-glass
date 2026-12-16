@@ -84,6 +84,17 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 The scrolling is the browser's own: the wheel, the finger, the keys, the momentum. A wheel over a strip goes on moving the page. `className` is the box, its size and its corners; `contentClassName` is what is scrolled, its room and its gap. The fade is a mask, so it needs no colour of the page behind it; it opens with the first pixels of the scroll, and what the browser brings into sight comes to rest clear of it.
 
+## Your own box
+
+A box that already scrolls gets the same bar with `GlassScrollBar`, written right after it; `NO_BARS` puts the browser's own out of sight. Every list, menu, panel and text field of the kit has it. For a box that scrolls sideways, `axis="x"`.
+
+```tsx
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
+
+<div className={`max-h-72 overflow-y-auto ${NO_BARS}`}>…</div>
+<GlassScrollBar />
+```
+
 ## Examples
 
 ### A strip with buttons

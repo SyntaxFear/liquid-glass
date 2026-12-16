@@ -6,6 +6,7 @@
 
 ```tsx
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const PARTS = [
   { title: 'Getting there', text: ['The night train leaves Tbilisi at nine and is by the sea before breakfast. Take the lower berth: the window is yours in the morning.', 'By car it is five hours, six with the stop for bread in Surami, which nobody has ever managed to skip.'] },
@@ -23,31 +24,34 @@ const PARTS = [
 export default function Demo() {
   // A page, with the pill over its text
   return (
-    <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20]">
-      <div className="flex gap-8">
-        <div className="min-w-0 flex-1">
-          <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
-          <article id="batumi" className="pt-2 pb-10 sm:pt-6 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
-            {PARTS.map(({ title, level = 2, text }) => {
-              const Heading = level === 2 ? 'h2' : 'h3'
-              return (
-                <section key={title} className="mb-6">
-                  <Heading className={`scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 dark:text-white ${level === 2 ? 'text-xl leading-7' : 'text-[17px] leading-6'}`}>
-                    {title}
-                  </Heading>
-                  {text.map((line) => (
-                    <p key={line} className="mt-2">
-                      {line}
-                    </p>
-                  ))}
-                </section>
-              )
-            })}
-          </article>
+    <>
+      <div className={`h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <div className="flex gap-8">
+          <div className="min-w-0 flex-1">
+            <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
+            <article id="batumi" className="pt-2 pb-10 sm:pt-6 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+              {PARTS.map(({ title, level = 2, text }) => {
+                const Heading = level === 2 ? 'h2' : 'h3'
+                return (
+                  <section key={title} className="mb-6">
+                    <Heading className={`scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 dark:text-white ${level === 2 ? 'text-xl leading-7' : 'text-[17px] leading-6'}`}>
+                      {title}
+                    </Heading>
+                    {text.map((line) => (
+                      <p key={line} className="mt-2">
+                        {line}
+                      </p>
+                    ))}
+                  </section>
+                )
+              })}
+            </article>
+          </div>
+          <GlassTableOfContents from="#batumi" hash={false} className="w-44 max-sm:hidden" />
         </div>
-        <GlassTableOfContents from="#batumi" hash={false} className="w-44 max-sm:hidden" />
       </div>
-    </div>
+      <GlassScrollBar />
+    </>
   )
 }
 ```
@@ -99,6 +103,7 @@ A press goes there smoothly, stops where the heading's `scroll-margin-top` says,
 
 ```tsx
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const STEPS = [
   { title: 'The dough', text: 'Flour, water, salt and a spoon of yoghurt. Knead it for ten minutes, until it stops arguing, and leave it under a cloth for an hour.', tone: 'bg-amber-200 dark:bg-amber-900' },
@@ -114,18 +119,21 @@ const STEPS = [
 export default function Demo() {
   // A page, with the pill over its text
   return (
-    <div className="h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20]">
-      <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
-      <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
-        {STEPS.map(({ title, text, tone }) => (
-          <section key={title} className="mb-8">
-            <h2 className="scroll-mt-20 text-xl leading-7 font-semibold text-neutral-900 dark:text-white">{title}</h2>
-            <div aria-hidden className={`mt-3 h-28 rounded-2xl ${tone}`} />
-            <p className="mt-3">{text}</p>
-          </section>
-        ))}
-      </article>
-    </div>
+    <>
+      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
+        <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+          {STEPS.map(({ title, text, tone }) => (
+            <section key={title} className="mb-8">
+              <h2 className="scroll-mt-20 text-xl leading-7 font-semibold text-neutral-900 dark:text-white">{title}</h2>
+              <div aria-hidden className={`mt-3 h-28 rounded-2xl ${tone}`} />
+              <p className="mt-3">{text}</p>
+            </section>
+          ))}
+        </article>
+      </div>
+      <GlassScrollBar />
+    </>
   )
 }
 ```
@@ -137,6 +145,7 @@ The pill keeps its width whatever the heading, so it is calm while the page goes
 ```tsx
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const DAYS = ['Tbilisi', 'Mtskheta', 'Gori', 'Kutaisi', 'Mestia', 'Ushguli', 'Zugdidi', 'Batumi', 'Akhaltsikhe', 'Vardzia', 'Borjomi', 'Telavi']
 const HOURS = ['Morning', 'Evening']
@@ -151,7 +160,7 @@ const chapters = DAYS.flatMap((town, day) => [
 export default function Demo() {
   return (
     <GlassPanel className="h-96 w-full max-w-2xl overflow-clip">
-      <div className="flex h-full gap-6 overflow-y-auto overscroll-contain px-5 sm:gap-8 sm:px-7">
+      <div className={`flex h-full gap-6 overflow-y-auto overscroll-contain px-5 sm:gap-8 sm:px-7 ${NO_BARS}`}>
         <article id="itinerary" className="min-w-0 flex-1 pt-6 pb-10">
           {chapters.map(({ id, label, level }, i) => {
             const Heading = level === 2 ? 'h2' : 'h3'
@@ -172,6 +181,7 @@ export default function Demo() {
         </article>
         <GlassTableOfContents items={chapters} from="#itinerary" label="The trip" progress size="sm" hash={false} className="max-h-[21rem] w-36 sm:w-44" />
       </div>
+      <GlassScrollBar />
     </GlassPanel>
   )
 }
