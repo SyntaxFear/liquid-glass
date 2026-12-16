@@ -1052,9 +1052,9 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       // (All but clear, and there for the glass: about what the page is under the dark. It takes its tone from the colour it stands on.)
       className={`group/stage absolute inset-0 overflow-hidden bg-neutral-700/1 text-white dark:bg-neutral-950/1 ${quiet ? 'cursor-none' : ''}`}
     >
-      {/* (Nothing to be seen. UI SDK takes the dialog away once whatever moves in it is done, and does not know of the flight, which is the engine's: this goes on until that is at rest, and is then ended.) kit-ok: two seconds are the most a slow machine is given. */}
+      {/* (Nothing to be seen. UI SDK takes the dialog away once whatever moves in it is done, and does not know of the flight, which is the engine's: this goes on until that is at rest, and is then ended.) Two seconds are the most a slow machine is given. */}
       <span ref={wait} aria-hidden className="pointer-events-none absolute size-0 transition-opacity duration-2000 group-data-[ending-style]/lightbox:opacity-0 motion-reduce:transition-none" />
-      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. (Under reduced motion there is no flight: 200 and 150, with the picture.) */}
+      {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. (Under reduced motion there is no flight: 200 and 150, with the picture.) */}
       <div ref={shade} data-glass-skip="" className="absolute inset-0 bg-[rgb(0_0_0/calc(var(--glass-lightbox-dim)*var(--glass-lightbox-left,1)))] backdrop-blur-xl transition-opacity duration-300 ease-out group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0 motion-reduce:duration-200 motion-reduce:group-data-[ending-style]/lightbox:duration-150" />
       <div ref={track} className={`absolute inset-0 touch-none motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:ease-out motion-reduce:group-data-[ending-style]/lightbox:duration-150 motion-reduce:group-data-[ending-style]/lightbox:opacity-0 motion-reduce:group-data-[starting-style]/lightbox:opacity-0 ${near && !quiet ? 'cursor-grab in-data-[held]:cursor-grabbing' : ''}`}>
         {[...shown].map(([at, one]) => (
@@ -1078,7 +1078,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
         {strip && count > 1 && (
           <div className={`${BAR} inset-x-0 bottom-0 justify-center pb-[max(1rem,env(safe-area-inset-bottom))] group-data-[near]/stage:opacity-0 [@media(max-height:30rem)]:hidden ${fade}`}>
             <div ref={row} data-lightbox-strip="" className="relative flex max-w-full gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none]">
-              {/* kit-ok: each button is a picture, with nothing of a button's to be seen. */}
+              {/* Each button is a picture, with nothing of a button's to be seen. */}
               {items.map(({ id, src, thumbnail = src, alt }, i) => (
                 <button
                   key={id}
@@ -1204,7 +1204,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
   useLayoutEffect(() => () => shelf.take(id), [shelf, id])
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-2xl'
   return (
-    // kit-ok: the button is the picture itself, with its own corners.
+    // The button is the picture itself, with its own corners.
     <button
       ref={hold}
       type="button"

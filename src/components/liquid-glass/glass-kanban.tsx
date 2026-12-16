@@ -113,7 +113,7 @@ const SNAPS = '@max-[480px]/kanban:snap-x @max-[480px]/kanban:snap-mandatory'
 const WIDTH = 'w-[min(280px,calc(100cqw-3rem))]'
 const COLUMN = 'rounded-[20px] bg-current/5'
 /** The column's corners less the room around the cards. */
-// kit-ok: a plate is no fill of the text's colour: under the pointer it has more of its own cover
+// A plate is no fill of the text's colour: under the pointer it has more of its own cover
 const CARD = `${ROW_CORNERS} ${PLATE} ${INK} hover:bg-white/80 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:hover:bg-white/80 [[data-glass-tone=dark]_&]:hover:bg-white/15`
 
 /** Which column the card in the hand comes from, and which it is over. */
