@@ -1,0 +1,32 @@
+### emoji-picker
+skip GlassEmojiPicker.onEmojiSelect | (emoji: string, { name }) => void
+same GlassEmojiPicker.skinTone | 0 | 1 | 2 | 3 | 4 | 5 | ok(glass-emoji-picker-basic open) effect 011111 
+same GlassEmojiPicker.defaultSkinTone | 0 | 1 | 2 | 3 | 4 | 5 | ok(glass-emoji-picker-basic open) effect 011111 
+skip GlassEmojiPicker.onSkinToneChange | 0 | 1 | 2 | 3 | 4 | 5
+skip GlassEmojiPicker.storageKey | string | null
+DIFF GlassEmojiPicker.frequent | string[] | ok(glass-emoji-picker-basic open) effect 0000001
+   LATER back: +2 -2
+      now   button aria-current=true aria-label=Frequently used tabindex=-1 type=button {175,517,28,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-current=true aria-label=Frequently used tabindex=0 type=button {175,517,28,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassEmojiPicker.labels | Partial<GlassEmojiLabels> | ok(glass-emoji-picker-basic open) effect 1 
+skip GlassEmojiPicker.children | ReactNode
+same GlassEmojiPicker.asChild | boolean | ok(glass-emoji-picker-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassEmojiPicker.size | 'sm' | 'md' | 'lg' | ok(glass-emoji-picker-basic open) effect 110 
+NOEFFECT GlassEmojiPicker.closeOnSelect | boolean |  
+same GlassEmojiPicker.open | boolean | ok(glass-emoji-picker-basic open) effect 01 
+same GlassEmojiPicker.defaultOpen | boolean | ok(glass-emoji-picker-basic open) effect 01 
+skip GlassEmojiPicker.onOpenChange | (open) => void
+NOEFFECT GlassEmojiPicker.side | 'top' | 'bottom' |  
+skip GlassEmojiPicker.finalFocus | UI SDK Popover
+same GlassEmojiPicker.disabled | boolean | ok(glass-emoji-picker-basic open) effect 10 
+NOEFFECT GlassEmojiPicker.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassEmojiPicker.tempo | 'default' | 'quick' |  
+same GlassEmojiPicker.className | string | ok(glass-emoji-picker-basic open) effect 10 
+same GlassReactionBar.value | string | null | ok(glass-emoji-picker-reactions open) effect 111 
+NOEFFECT GlassReactionBar.defaultValue | string | null |  
+skip GlassReactionBar.onValueChange | string | null
+same GlassReactionBar.emojis | string[] | ok(glass-emoji-picker-reactions open) effect 0000001 
+same GlassReactionBar.more | boolean | ok(glass-emoji-picker-reactions open) effect 01 
+same GlassReactionBar.size | 'sm' | 'md' | 'lg' | ok(glass-emoji-picker-reactions open) effect 110 
+time 12s

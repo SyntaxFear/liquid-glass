@@ -1,0 +1,24 @@
+### field
+same GlassField.name | string | ok(glass-field-basic) effect 11 
+same GlassField.orientation | 'vertical' | 'horizontal' | ok(glass-field-basic) effect 01 
+same GlassField.invalid | boolean | ok(glass-field-basic) effect 10 
+same GlassField.disabled | boolean | ok(glass-field-basic) effect 10 
+same GlassFieldLabel.optional | ReactNode | ok(glass-field-basic) effect 111 
+DIFF GlassFieldError.match | ValidityKey | boolean | ok(glass-field-basic) effect 10
+   LATER true: +1 -1
+      now   TEXT FirstnameEnteryourfirstname.Enteryourfirstname.MiddlenameOptionalEmailTheboardingpassgoeshere.Enteryouremailaddress.Enteryouremailaddress.ContinueEnterawholeemailaddress.
+      fresh TEXT FirstnameEnteryourfirstname.Enteryourfirstname.MiddlenameOptionalEmailTheboardingpassgoeshere.Enteryouremailaddress.Enteryouremailaddress.Continue
+   LATER false: +1 -1
+      now   TEXT FirstnameMiddlenameOptionalEmailTheboardingpassgoeshere.ContinueEnterawholeemailaddress.
+      fresh TEXT FirstnameMiddlenameOptionalEmailTheboardingpassgoeshere.Continue
+   LATER back: +1 -1
+      now   TEXT FirstnameMiddlenameOptionalEmailTheboardingpassgoeshere.ContinueEnterawholeemailaddress.
+      fresh TEXT FirstnameMiddlenameOptionalEmailTheboardingpassgoeshere.Continue 
+NOEFFECT GlassFieldError.hideAfter | number |  
+skip GlassFieldError.onShownChange | (shown: boolean) => void
+same GlassFieldset.disabled | boolean | ok(glass-field-group) effect 10 
+skip GlassField.GlassFieldHint | p props
+skip GlassField.GlassFieldsetLegend | legend props
+skip GlassField.GlassFieldRow | div props
+same GlassField.className | string | ok(glass-field-basic) effect 10 
+time 10s

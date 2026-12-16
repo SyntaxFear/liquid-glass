@@ -1,0 +1,320 @@
+### file-upload
+DIFF GlassFileUpload.accept | string | string[] | ok(glass-file-upload-basic) effect 1111111
+   LATER {"$":"dropfirst"}: +15 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/5ac83c14-7cdc-4208-8e9f-e8ae9e377116 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/937d8603-26a4-4220-9c31-a0c98e8f98b7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"droplast"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/5ac83c14-7cdc-4208-8e9f-e8ae9e377116 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/28f63a9b-3215-47f6-b517-82d00ad19f63 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/5ac83c14-7cdc-4208-8e9f-e8ae9e377116 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/a5ed21b7-af6c-4bff-8e72-6993edfe2afc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/5ac83c14-7cdc-4208-8e9f-e8ae9e377116 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/1d2a550b-b66a-4539-8e17-2194e7d94ef2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +7 -7
+      now   img alt= src=blob:http://127.0.0.1:35425/a5bf1f2e-e615-4ff9-85ec-7d65493460b2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/a3b84d3a-1101-4363-bfd1-fd9284161ae8 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER []: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/a5bf1f2e-e615-4ff9-85ec-7d65493460b2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/dccbb1b9-e3de-4f6b-a843-ed28e92b7543 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/a5bf1f2e-e615-4ff9-85ec-7d65493460b2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/07abc846-d36b-41ce-b1e6-75014b80b572 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+   ERR PAGE was.map is not a function
+DIFF GlassFileUpload.multiple | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/dd37a09b-b7e0-4da8-8fee-9d8cb6678032 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/22e94036-455d-4c70-992e-3d2f45d92507 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER false: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/dd37a09b-b7e0-4da8-8fee-9d8cb6678032 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/0acd28af-7b30-4a6a-8fea-20a001388f00 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/dd37a09b-b7e0-4da8-8fee-9d8cb6678032 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/bd3d0b93-5719-451a-ab38-50129ef04d1c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.maxFiles | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +13 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/915dadc5-a92f-464b-87e1-81c77970151c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/09ee5c56-5228-4de6-aa69-302d73dad9db {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/915dadc5-a92f-464b-87e1-81c77970151c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/7195405a-73b2-42d8-ae39-6c442dd35c93 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/915dadc5-a92f-464b-87e1-81c77970151c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/7a616016-afb4-48aa-b35f-45b38f834afb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/915dadc5-a92f-464b-87e1-81c77970151c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/4400ccb5-6635-4f22-9a8e-e7be70622f57 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.minSize | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +15 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/4bf8c521-8a4a-4f1f-826e-55a32725522f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/ef57d8ba-14eb-4d8a-a98c-1b05922c9727 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/4bf8c521-8a4a-4f1f-826e-55a32725522f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/68202822-9cb8-4b30-a2ef-48a893894b0a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/4bf8c521-8a4a-4f1f-826e-55a32725522f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/0e8196d4-4266-4309-bc08-cf210fb8ff5e {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/4bf8c521-8a4a-4f1f-826e-55a32725522f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/bdb57365-45fc-4ac6-947b-0e134d46f9dd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.maxSize | number | ok(glass-file-upload-basic) effect 111
+   LATER 1: +16 -16
+      now   img alt= src=blob:http://127.0.0.1:35425/0db7b9bd-8906-4a60-9b4b-f89e53baa748 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/cd8be1f8-95d0-4488-9dae-d56d4fd20242 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 3: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/0db7b9bd-8906-4a60-9b4b-f89e53baa748 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/f1589f7f-2cfe-4fea-9952-765d0e3ae03a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER 200: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/0db7b9bd-8906-4a60-9b4b-f89e53baa748 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/61599bdf-9e67-40d8-8dfd-c48078e1a5ba {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/0db7b9bd-8906-4a60-9b4b-f89e53baa748 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/cea5c977-1ecd-4ec2-a923-dfbcf2cc4c8c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.validate | (file: File) => string | null | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +13 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/cec6af3e-c91d-4124-a3fd-f99e47cb27a2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/9321275b-6d39-431a-873a-36d22cfc7441 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/cec6af3e-c91d-4124-a3fd-f99e47cb27a2 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/2e11401e-0d1d-415b-a94d-56c2fe68ad38 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.name | string | ok(glass-file-upload-basic) effect 11
+   LATER "zz": +15 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/92c3c6f5-402c-44c0-b2ab-77adc18fa358 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/390de208-053f-4f87-af3d-c42379fcb91d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/92c3c6f5-402c-44c0-b2ab-77adc18fa358 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/1403aeef-13c5-44da-b9aa-efc11f3a507b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/92c3c6f5-402c-44c0-b2ab-77adc18fa358 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/bbdec827-d442-4502-b8e0-e119580a770f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.variant | 'well' | 'button' | 'avatar' | ok(glass-file-upload-basic) effect 111
+   LATER "well": +15 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/33a3239e-de2b-4dba-9ed8-afcc375b391b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/c99356ad-99a5-40fa-9177-a65e97647dbd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "button": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/33a3239e-de2b-4dba-9ed8-afcc375b391b {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/7bdc7d57-d185-4da3-9b03-ed508ba17010 {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "avatar": +2 -4
+      now   img alt= src=blob:http://127.0.0.1:35425/fa6ebcd7-ee0e-4427-9242-47bb2bbd73a5 {408,118,86,86 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/a42f06bd-7433-4289-9569-e53cae591c63 {408,118,86,86 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:35425/5bc7fb7a-37b3-4c76-8657-6730a8fa7490 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:35425/ae40b36f-99f6-43a3-b6cd-a943dfbe8bc4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.size | 'sm' | 'md' | 'lg' | ok(glass-file-upload-basic) effect 111
+   LATER "sm": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6d92fef6-638a-497d-a5ac-15cd9fbce20c {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/edc1ee19-c2ec-4b84-909f-430765145a6d {272,150,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "md": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6d92fef6-638a-497d-a5ac-15cd9fbce20c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/a27cb44d-3816-4349-88bf-26c1425a64f4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "lg": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6d92fef6-638a-497d-a5ac-15cd9fbce20c {272,306,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/87db5c59-4a9d-41bf-a5d7-b0ab56b22ea4 {272,306,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6d92fef6-638a-497d-a5ac-15cd9fbce20c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/d3b36458-90b6-40fc-9c6c-2000a16eeddc {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.hint | ReactNode | ok(glass-file-upload-basic) effect 111
+   LATER "Zebra": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f8d98906-c0f9-4c38-9c64-747878832346 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/f4ef741e-927b-4bc5-9c5c-cdbbcafe8b78 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"node"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f8d98906-c0f9-4c38-9c64-747878832346 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/93fed684-9721-487f-8a51-c22f570d030d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f8d98906-c0f9-4c38-9c64-747878832346 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/d1426722-95dd-45b9-b825-79eeb82a2bc3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f8d98906-c0f9-4c38-9c64-747878832346 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/5436c7bd-3902-4b22-8a5b-fca9614a703a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.icon | ReactNode | ok(glass-file-upload-basic) effect 11
+   LATER {"$":"svg"}: +16 -16
+      now   img alt= src=blob:http://127.0.0.1:43045/f6114967-40fb-402e-b07e-18509b883bec {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/7dec6a76-6246-4d7d-9636-b7df6c0b15cd {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f6114967-40fb-402e-b07e-18509b883bec {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/c972d43c-67a7-45cf-86cf-301ef9d82b63 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/f6114967-40fb-402e-b07e-18509b883bec {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/0ef5b9ca-06e4-4cb8-8c77-2a0f92f3920d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.src | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +16 -16
+      now   img alt= src=blob:http://127.0.0.1:43045/33b9eefb-39ed-4fd3-82a9-618d4414ce4c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/9d53260d-9994-4a0d-94ba-a07e23c1f33d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/33b9eefb-39ed-4fd3-82a9-618d4414ce4c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/dc4d305d-2fa8-4cae-b9d3-63554f2c1cea {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/33b9eefb-39ed-4fd3-82a9-618d4414ce4c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/5e1bc218-e62f-48a2-8c7e-12559e791600 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.list | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +13 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/3674c159-4392-4b79-95c1-0996ce6daa4f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/f218702d-e04a-4acf-bf20-f82acd4b9c39 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/b953e37e-e981-49e0-8b64-44b32e89a349 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/1b892080-5a59-4b01-99b3-e7ff2cd735cf {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.dropTarget | 'element' | 'document' | ok(glass-file-upload-basic) effect 11
+   LATER "element": +12 -14
+      now   img alt= src=blob:http://127.0.0.1:43045/6fb54c9e-c55f-4a90-94e8-3fb8b4b94575 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/cdbf914b-5933-4e64-a055-a28fc3615cc8 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "document": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6fb54c9e-c55f-4a90-94e8-3fb8b4b94575 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/d992a98e-1744-4400-a28b-eb7743f81bd1 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/6fb54c9e-c55f-4a90-94e8-3fb8b4b94575 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/0d3f548e-9a52-4fc0-bd05-e227e2f65418 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.shake | boolean | ok(glass-file-upload-basic) effect 11
+   LATER true: +15 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/cb3d6f42-3b53-4b26-92b0-52ddda2ed4bb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/9ffde2fd-c0c6-4c5e-8038-7e11681cf720 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER false: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/cb3d6f42-3b53-4b26-92b0-52ddda2ed4bb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/bf45f218-7ae8-4ef2-992d-20cc71e5aa5a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/cb3d6f42-3b53-4b26-92b0-52ddda2ed4bb {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/2d0c5cbc-3422-4085-90c2-9404020149f4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.surface | 'hybrid' | 'liquid' | 'frosted' | ok(glass-file-upload-basic) effect 111
+   LATER "hybrid": +16 -16
+      now   img alt= src=blob:http://127.0.0.1:43045/93507805-f95d-47f3-a03a-023b21f6b3e9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/6912076a-dfd0-435a-921c-f672e4b5e36b {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "liquid": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/93507805-f95d-47f3-a03a-023b21f6b3e9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/0a5cb4d6-8a8c-44f7-84b0-00fbff131191 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "frosted": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/93507805-f95d-47f3-a03a-023b21f6b3e9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/4f351946-d875-456a-a6f5-cd6487a16bae {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/93507805-f95d-47f3-a03a-023b21f6b3e9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/2e1fb110-1cf4-4fed-af12-7339cc9a0f21 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.locale | string | ok(glass-file-upload-basic) effect 1111
+   LATER "tr": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/bf47378b-c53d-40b7-8d8d-3a36b444c5f3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/f8490fbb-bc4a-4abe-9a55-70d12eb5bc0a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ka": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/bf47378b-c53d-40b7-8d8d-3a36b444c5f3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/3bd14102-0a6f-4551-823c-6e3ebcc6f559 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ar-EG": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/bf47378b-c53d-40b7-8d8d-3a36b444c5f3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/73d473b4-194d-4901-86b6-89c3e86a4b40 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER "ja": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/bf47378b-c53d-40b7-8d8d-3a36b444c5f3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/da96bf74-4567-4d51-baa4-b3c505311e90 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/bf47378b-c53d-40b7-8d8d-3a36b444c5f3 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/98c192e9-d8df-4e83-a794-00580f0f7f58 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.dropLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/89ec2b65-187c-492a-85c8-619570c2bdaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/166ca181-8505-4a52-8ac4-f9ddd12052f9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/89ec2b65-187c-492a-85c8-619570c2bdaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/306e7347-6b80-411b-9da1-be9cf1f79fd8 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/89ec2b65-187c-492a-85c8-619570c2bdaa {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/a17eb2e4-ecab-46e0-9268-fb7901fc9990 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.refuseLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/e0edd21a-2387-45f7-9cc1-efac0845ccf6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/3b7f2ff4-f933-467b-81ce-1cccbfd6a1c8 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/e0edd21a-2387-45f7-9cc1-efac0845ccf6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/2bc36ef2-b48a-487d-a025-81f55aee7f77 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:43045/e0edd21a-2387-45f7-9cc1-efac0845ccf6 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:43045/9093bf32-9f5c-4f1c-a89e-c3414e3ded3c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.rejectLabel | (file: File, reason: string) => string | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +13 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/1b9969a0-62d8-4c74-96b1-31336ea16c3e {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/997ab694-14b7-4b4f-be28-da2ac34ac537 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/1b9969a0-62d8-4c74-96b1-31336ea16c3e {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/92ada56b-66af-4ae7-8063-ae921be27b96 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.rejectedLabel | (count: number) => string | ok(glass-file-upload-basic) effect 1
+   LATER {"$":"fn"}: +15 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/498e6cf6-67ca-4a42-b49b-49777a62abed {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/a16adb29-f45b-4c81-98e6-e027018ce7be {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/498e6cf6-67ca-4a42-b49b-49777a62abed {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/0df7113d-ba53-45be-a9e5-24733255b231 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.closeLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/333a483f-6203-4925-b2ed-efdee75824a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/f1a2b32a-3a92-4e9e-9db1-770df7984db4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/333a483f-6203-4925-b2ed-efdee75824a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/251dd482-5eb6-437c-a93f-61071ac492d4 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/333a483f-6203-4925-b2ed-efdee75824a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/77a53ebc-8950-45a5-ac5f-fde323067677 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.waitingLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/e5bf7da5-3297-471e-afd9-e1a1dee830ae {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/ee3cd7ed-459e-44ff-8855-c6a3b089f459 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/e5bf7da5-3297-471e-afd9-e1a1dee830ae {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/621c853f-db78-479d-ac8c-8690bf97370a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/e5bf7da5-3297-471e-afd9-e1a1dee830ae {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/c1f5890d-a471-4754-b66a-4a1160085783 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.uploadingLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/db7324df-ae5b-43f4-8836-53e60ede8610 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/4fa35388-2df6-4eaa-86a8-d02a625efdf9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/db7324df-ae5b-43f4-8836-53e60ede8610 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/b8fa33f5-f77e-467e-b5c8-cf2478e3fa62 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/db7324df-ae5b-43f4-8836-53e60ede8610 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/1c1a9e62-ab6a-419a-b0a3-07c3c146bf4d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.uploadedLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +15 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/688080f0-786c-43ac-a6fc-284622a7e998 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/9b7c15df-ffa4-4d2f-a1ac-1266c42f688c {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/688080f0-786c-43ac-a6fc-284622a7e998 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/c0c1271b-3673-4a79-aaf7-f71bd0fa66d0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/688080f0-786c-43ac-a6fc-284622a7e998 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/1f9c5b3d-3ebc-4e39-b189-fec3d266c08a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.errorLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +15 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/d9f43ba7-bd68-405b-a340-54d5d59c2652 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/aebd248c-bc64-4cc5-88bd-fdee2c1edbe9 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/d9f43ba7-bd68-405b-a340-54d5d59c2652 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/d96a06f5-bef3-44a9-afd4-df2fc11b7035 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/d9f43ba7-bd68-405b-a340-54d5d59c2652 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/62807708-5e83-49f9-8e42-2bbb92f74965 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.retryLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +16 -16
+      now   img alt= src=blob:http://127.0.0.1:41779/bbb6e283-eb49-4ce2-aa86-61791db2f3af {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/18ddd4e6-85b1-45f5-bf54-62c53cdef582 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/bbb6e283-eb49-4ce2-aa86-61791db2f3af {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/ddd11c82-31a7-42fd-965e-f3af33dfe66f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/bbb6e283-eb49-4ce2-aa86-61791db2f3af {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/2ef243d9-265e-42f9-8279-df5e6dfb437d {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.cancelLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +13 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/f043bd90-5a30-4373-b619-09d8c21d489f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/a5f87384-3abd-43d2-938c-7e422b0fcc57 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/f043bd90-5a30-4373-b619-09d8c21d489f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/a2a20098-a044-4590-a08c-38844ef03528 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/f043bd90-5a30-4373-b619-09d8c21d489f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/a1771fd9-1241-4a51-9c11-8db9a4627fff {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+DIFF GlassFileUpload.removeLabel | string | ok(glass-file-upload-basic) effect 11
+   LATER "Zebra": +15 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/83deaccc-b0da-4fee-aa0a-4246118463a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/224387a8-fa34-4749-8235-466443db37d0 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/83deaccc-b0da-4fee-aa0a-4246118463a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/0583cbce-b910-42f0-93e0-2600cbc4232a {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+   LATER back: +11 -17
+      now   img alt= src=blob:http://127.0.0.1:41779/83deaccc-b0da-4fee-aa0a-4246118463a7 {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) }
+      fresh img alt= src=blob:http://127.0.0.1:41779/38497723-1548-4ac4-8f39-14f45c850f3f {272,242,40,40 1 oklch(0.488 0.243 264.376) rgba(0, 0, 0, 0) } 
+time 125s
