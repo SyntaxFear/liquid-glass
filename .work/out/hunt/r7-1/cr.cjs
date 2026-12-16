@@ -1,0 +1,3 @@
+const { page } = require('../r6-1/util.cjs')
+module.exports = async ({ browser, url }) => { const p = await page(browser, url, 'cr', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await p.waitForTimeout(600)
+ console.log(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[data-box]')].map((b) => { const r = b.getBoundingClientRect(), o = b.querySelector('ol').getBoundingClientRect(); return `${b.dataset.box}: place ${Math.round(r.width)}, trail ${Math.round(o.width)}, out ${Math.max(0, Math.round(o.right - r.right))}` }).concat('page ' + document.documentElement.scrollWidth + ' of 390')), null, 1)); await p.screenshot({ path: __dirname + '/crumbs-' + process.argv[2] + '.png' }) }
