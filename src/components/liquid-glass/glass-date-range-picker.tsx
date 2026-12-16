@@ -36,6 +36,7 @@ import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
+import { GlassScrollBar } from './glass-scroll-bar'
 
 /** The first day and the last, both in it. */
 export type GlassDateRange = [first: string, last: string]
@@ -333,6 +334,7 @@ export function GlassDateRangePicker({
           <div data-glass-list="" className={INSIDE}>
             {parts}
           </div>
+          <GlassScrollBar />
         </DatePickerContent>
       )}
     </DatePicker>

@@ -42,6 +42,7 @@ import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { FIELD_BOX, Glyph, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 /** A press that chooses at once: `value` is a day, or says one from the day it is. */
 export type GlassDatePreset = { label: ReactNode; value: string | ((today: string) => string) }
@@ -185,7 +186,7 @@ export const PANE = {
   className: `group/glass flex max-h-[max(var(--available-height),15rem)] flex-col rounded-[32px] ${SURFACE_INK}`,
 } as const
 /** What stands on it: as wide as the calendar (more presets than fit go on a second line), and it scrolls where the window has less room than it is tall, as on a phone in a dialog. */
-export const INSIDE = 'min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3'
+export const INSIDE = `min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`
 /**
  * UI SDK's date parts tell the form around them nothing of a change: it is told here, of what the
  * visitor types or chooses. (Not of what your code sets or a reset puts back, as with every control.)
@@ -383,6 +384,7 @@ export function GlassDatePicker({
             </div>
           </div>
         </div>
+        <GlassScrollBar />
       </DatePickerContent>
     </DatePicker>
   )

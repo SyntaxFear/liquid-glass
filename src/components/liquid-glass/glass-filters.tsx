@@ -52,6 +52,7 @@ import { FIELD_BOX, FIELD_TEXT, Glyph, INK, QUIET, SURFACE_INK, softButton, useV
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassFilterOperator = 'contains' | 'not-contains' | 'starts-with' | 'is' | 'is-not' | 'over' | 'under' | 'before' | 'after' | 'between' | 'empty' | 'not-empty'
 
@@ -501,7 +502,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
         <span aria-hidden className="pointer-events-none absolute -top-6 -left-6 size-12 [translate:var(--transform-origin)]">
           <GlassPopupAnchor popup={popup} bare />
         </span>
-        <div data-glass-list="" className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain rounded-[inherit] p-3">
+        <div data-glass-list="" className={`flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`}>
           <div className="flex h-8 shrink-0 items-center gap-2 ps-2">
             <PopoverTitle className="truncate text-[15px] font-semibold">{field.label}</PopoverTitle>
             {several ? (
@@ -522,6 +523,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
             {!isBare(operator) && <Editor field={field} operator={operator} value={value} onValue={(next) => onFilter({ ...filter, value: next })} onDone={() => onOpen(false)} locale={locale} labels={labels} />}
           </div>
         </div>
+        <GlassScrollBar />
       </PopoverContent>
     </Popover>
   )

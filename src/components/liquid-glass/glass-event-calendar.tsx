@@ -61,6 +61,7 @@ import { DOWN, PICTURE, RISE, SCROLL, START, drive, pull, raise, scrollersOf, st
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassTabs } from './glass-tabs'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassEventCalendarView = 'day' | 'week' | 'month' | 'agenda'
 
@@ -1159,13 +1160,14 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
         finalFocus={() => opener() ?? all(root.current, '[data-event-stop]').find((el) => el.dataset.eventStop === tab)}
         render={<GlassCard {...SURFACE_CARD} className={`group/glass max-h-(--available-height) w-72 max-w-[calc(100vw-1rem)] rounded-[26px] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP}`} />}
       >
-        <div ref={inside} className={`overflow-y-auto overscroll-contain rounded-[inherit] p-4 [scrollbar-width:none] ${listed === null ? 'max-h-[inherit]' : 'max-h-[min(24rem,var(--available-height))]'}`}>
+        <div ref={inside} className={`overflow-y-auto overscroll-contain rounded-[inherit] p-4 ${NO_BARS} ${listed === null ? 'max-h-[inherit]' : 'max-h-[min(24rem,var(--available-height))]'}`}>
           {details ? (
             (renderEvent?.(details.event) ?? <Details {...details} />)
           ) : listed === null ? null : (
             <DayList day={listed} items={items.filter(({ span }) => isOn(span, listed)).sort(byLabel)} open={(value) => void control.open({ payload: `e:${value}` })} />
           )}
         </div>
+        <GlassScrollBar />
       </PopoverContent>
     </Popover>
   )
@@ -1347,72 +1349,76 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
   const y = (at: number) => `calc((${at - low} / 60) * var(--hour))`
   const lines = Array.from({ length: Math.ceil((high - low) / 60) }, (_, i) => Math.ceil(low / 60) * 60 + i * 60).filter((at) => at < high)
   return (
-    // (A box that scrolls is a tab stop of its own in Firefox.)
-    <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className="absolute inset-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none] [scrollbar-width:none]" style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
-      <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE}`}>
-        <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
-          <span className={`absolute -inset-4 ${FROST_STUCK}`} />
-        </span>
-        <div role="row" className="flex h-[62px]">
-          <span className={`${GUTTER} shrink-0`} />
-          <div className="relative min-w-0 flex-1">
-            <CalendarPage key={week} place={weekPlace} left={left.heads}>
-              <Heads days={Array.from({ length: 7 }, (_, i) => week + i * DAY)} chosen={one ? days[0] : null} today={today} press={one ? (day) => setDate(dayAt(day)) : openDay && ((day) => openDay(dayAt(day)))} />
-            </CalendarPage>
-          </div>
-        </div>
-        {tall > 0 && (
-          <div role="row" className={`flex transition-[height] ${EASE}`} style={{ height: tall }}>
-            <span className={`${GUTTER} shrink-0 pt-2 pe-2 text-end text-xs leading-3.5 wrap-break-word hyphens-auto ${QUIET}`}>{labels.allDay}</span>
+    <>
+      {/* (A box that scrolls is a tab stop of its own in Firefox.) */}
+      <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className={`absolute inset-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none] ${NO_BARS}`} style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
+        <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE}`}>
+          <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
+            <span className={`absolute -inset-4 ${FROST_STUCK}`} />
+          </span>
+          <div role="row" className="flex h-[62px]">
+            <span className={`${GUTTER} shrink-0`} />
             <div className="relative min-w-0 flex-1">
-              <CalendarPage key={`${place.far} ${place.when}`} place={place} left={left.long}>
-                <div data-glass-weeks="" className="flex h-full">
-                  {days.map((day, i) => (
-                    <div key={day} role="gridcell" aria-label={`${formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })}, ${labels.allDay}`} data-event-day={day} className={`relative min-w-0 flex-1 ${i ? `border-s ${RULE}` : ''}`}>
-                      {make && tab === slotId(day, -1) && <Slot day={day} at={-1} make={() => make({ day, minute: null })} className="inset-x-0.5 inset-y-0.5" />}
-                      <Bars {...{ row, i, tab, movable, isRoom, isHidden, held }} days={days.length} head={2} ends />
-                    </div>
-                  ))}
-                </div>
+              <CalendarPage key={week} place={weekPlace} left={left.heads}>
+                <Heads days={Array.from({ length: 7 }, (_, i) => week + i * DAY)} chosen={one ? days[0] : null} today={today} press={one ? (day) => setDate(dayAt(day)) : openDay && ((day) => openDay(dayAt(day)))} />
               </CalendarPage>
             </div>
           </div>
-        )}
-      </div>
-      <div role="row" data-event-body="" className="relative flex" style={{ height: `calc(${(high - low) / 60} * var(--hour))` }}>
-        <div aria-hidden className={`relative ${GUTTER} shrink-0 text-xs leading-4 tabular-nums`}>
-          {lines.map((at) => at > low && !(seen && Math.abs(at - minute) < 14) && <span key={at} className={`absolute end-2 -translate-y-1/2 whitespace-nowrap ${QUIET}`} style={{ top: y(at) }}>{clock.hour(at)}</span>)}
-          {seen && <span className={`absolute end-2 -translate-y-1/2 font-semibold whitespace-nowrap ${TONE.red.text}`} style={{ top: y(minute) }}>{clock.bare(minute)}</span>}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          {lines.map((at) => at > low && <span key={at} aria-hidden className={`absolute inset-x-0 border-t ${RULE}`} style={{ top: y(at) }} />)}
-          <CalendarPage key={`${place.far} ${place.when}`} place={place} left={left.hours}>
-            <div data-glass-weeks="" className="flex h-full">
-              {days.map((day, i) => (
-                <div key={day} role="gridcell" aria-label={formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })} data-event-day={day} data-event-hours="" className={`relative min-w-0 flex-1 ${i ? `border-s ${RULE}` : ''}`}>
-                  {/* (A strip at the end stays free, to press for a new one.) */}
-                  <div className="absolute inset-y-0 start-0.5 end-1.5">
-                    {[...columns[i], ...(source && isOn(source.span, day) ? [source] : [])].map((block) => {
-                      if (block !== source && isRoom(block)) return <span key="room" data-event-room="" className={ROOM} style={boxed(block.box, low, block.place)} />
-                      const { event, span, box, place: at } = block
-                      const id = block === source ? '' : eventId(day, event.value)
-                      return <HourEvent key={event.value} event={event} id={id} from={span.from} to={span.to} start={low} top={box.from} height={box.to - box.from} {...at} tab={tab === id} hidden={block === source ? 'source' : isHidden(block) && 'lands'} end={movable && !event.locked && span.to <= day + DAY} />
-                    })}
-                    {make && tab?.startsWith(`${day} `) && Number(tab.split(' ')[1]) >= 0 && <SlotAt key={tab} day={day} at={Number(tab.split(' ')[1])} low={low} make={make} />}
+          {tall > 0 && (
+            <div role="row" className={`flex transition-[height] ${EASE}`} style={{ height: tall }}>
+              <span className={`${GUTTER} shrink-0 pt-2 pe-2 text-end text-xs leading-3.5 wrap-break-word hyphens-auto ${QUIET}`}>{labels.allDay}</span>
+              <div className="relative min-w-0 flex-1">
+                <CalendarPage key={`${place.far} ${place.when}`} place={place} left={left.long}>
+                  <div data-glass-weeks="" className="flex h-full">
+                    {days.map((day, i) => (
+                      <div key={day} role="gridcell" aria-label={`${formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })}, ${labels.allDay}`} data-event-day={day} className={`relative min-w-0 flex-1 ${i ? `border-s ${RULE}` : ''}`}>
+                        {make && tab === slotId(day, -1) && <Slot day={day} at={-1} make={() => make({ day, minute: null })} className="inset-x-0.5 inset-y-0.5" />}
+                        <Bars {...{ row, i, tab, movable, isRoom, isHidden, held }} days={days.length} head={2} ends />
+                      </div>
+                    ))}
                   </div>
-                  {day === today && nowIn && (
-                    <span aria-hidden className="pointer-events-none absolute inset-x-0 z-20 -translate-y-1/2" style={{ top: y(minute) }}>
-                      <span className={`block h-0.5 ${TONE.red.solid}`} />
-                      <span className={`absolute start-0 top-1/2 size-2 -translate-y-1/2 rounded-full ltr:-translate-x-1/2 rtl:translate-x-1/2 ${narrow || one ? 'ltr:translate-x-0! rtl:translate-x-0!' : ''} ${TONE.red.solid}`} />
-                    </span>
-                  )}
-                </div>
-              ))}
+                </CalendarPage>
+              </div>
             </div>
-          </CalendarPage>
+          )}
+        </div>
+        <div role="row" data-event-body="" className="relative flex" style={{ height: `calc(${(high - low) / 60} * var(--hour))` }}>
+          <div aria-hidden className={`relative ${GUTTER} shrink-0 text-xs leading-4 tabular-nums`}>
+            {lines.map((at) => at > low && !(seen && Math.abs(at - minute) < 14) && <span key={at} className={`absolute end-2 -translate-y-1/2 whitespace-nowrap ${QUIET}`} style={{ top: y(at) }}>{clock.hour(at)}</span>)}
+            {seen && <span className={`absolute end-2 -translate-y-1/2 font-semibold whitespace-nowrap ${TONE.red.text}`} style={{ top: y(minute) }}>{clock.bare(minute)}</span>}
+          </div>
+          <div className="relative min-w-0 flex-1">
+            {lines.map((at) => at > low && <span key={at} aria-hidden className={`absolute inset-x-0 border-t ${RULE}`} style={{ top: y(at) }} />)}
+            <CalendarPage key={`${place.far} ${place.when}`} place={place} left={left.hours}>
+              <div data-glass-weeks="" className="flex h-full">
+                {days.map((day, i) => (
+                  <div key={day} role="gridcell" aria-label={formatDate(dayAt(day), locale, { weekday: 'long', day: 'numeric', month: 'long' })} data-event-day={day} data-event-hours="" className={`relative min-w-0 flex-1 ${i ? `border-s ${RULE}` : ''}`}>
+                    {/* (A strip at the end stays free, to press for a new one.) */}
+                    <div className="absolute inset-y-0 start-0.5 end-1.5">
+                      {[...columns[i], ...(source && isOn(source.span, day) ? [source] : [])].map((block) => {
+                        if (block !== source && isRoom(block)) return <span key="room" data-event-room="" className={ROOM} style={boxed(block.box, low, block.place)} />
+                        const { event, span, box, place: at } = block
+                        const id = block === source ? '' : eventId(day, event.value)
+                        return <HourEvent key={event.value} event={event} id={id} from={span.from} to={span.to} start={low} top={box.from} height={box.to - box.from} {...at} tab={tab === id} hidden={block === source ? 'source' : isHidden(block) && 'lands'} end={movable && !event.locked && span.to <= day + DAY} />
+                      })}
+                      {make && tab?.startsWith(`${day} `) && Number(tab.split(' ')[1]) >= 0 && <SlotAt key={tab} day={day} at={Number(tab.split(' ')[1])} low={low} make={make} />}
+                    </div>
+                    {day === today && nowIn && (
+                      <span aria-hidden className="pointer-events-none absolute inset-x-0 z-20 -translate-y-1/2" style={{ top: y(minute) }}>
+                        <span className={`block h-0.5 ${TONE.red.solid}`} />
+                        <span className={`absolute start-0 top-1/2 size-2 -translate-y-1/2 rounded-full ltr:-translate-x-1/2 rtl:translate-x-1/2 ${narrow || one ? 'ltr:translate-x-0! rtl:translate-x-0!' : ''} ${TONE.red.solid}`} />
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CalendarPage>
+          </div>
         </div>
       </div>
-    </div>
+      {/* (Over the head that stays.) */}
+      <GlassScrollBar className="z-40!" />
+    </>
   )
 }
 
