@@ -42,6 +42,7 @@ import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLi
 import { FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { GlassScrollBar } from './glass-scroll-bar'
 
 export { createNavigationMenuController } from '@ui-sdk/react/navigation-menu'
 
@@ -287,6 +288,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
         <div data-glass-list="" className="relative">
           {inside}
         </div>
+        <GlassScrollBar />
       </NavigationMenuContent>
       {/* (Read by a browser without scripts alone, and never written by React in a page.) */}
       <noscript>
