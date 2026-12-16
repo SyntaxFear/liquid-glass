@@ -1273,6 +1273,8 @@ function Bars<T extends GlassEventCalendarEvent>({ row, i, days, head, tab, mova
 }
 
 /** The chosen day is white once the disc is under it. (And has its colour itself when that has come to rest, as anything that reads the page expects.) */
+// The kit's blue for words, a shade lighter in the dark: it stands on a frost over whatever the page has there.
+const TODAY = 'font-semibold! text-blue-700 dark:text-blue-300 in-data-[glass-tone=light]:text-blue-700! in-data-[glass-tone=dark]:text-blue-300!'
 const ON_DISC = `${PICKED} font-semibold! [transition:color_.1s_.1s,background-color_0s_.6s,scale_.15s]! motion-reduce:transition-none!`
 
 /** The names and the numbers of seven days: a press opens the day. In a day's view the chosen one lies on a disc that travels, as Calendar's does. */
@@ -1291,7 +1293,7 @@ function Heads({ days, chosen, today, press }: { days: number[]; chosen: number 
       {days.map((day) => {
         const name = formatDate(dayAt(day), locale, { weekday: weekdaysOf(locale) })
         const number = formatDate(dayAt(day), locale, { day: 'numeric' }).replace(/[^\p{N}]/gu, '')
-        const look = `text-[15px]! tabular-nums ${day === chosen ? ON_DISC : day === today ? `font-semibold! ${TONE.blue.text}` : 'font-medium!'}`
+        const look = `text-[15px]! tabular-nums ${day === chosen ? ON_DISC : day === today ? TODAY : 'font-medium!'}`
         return (
           <div key={day} role="columnheader" aria-current={day === today ? 'date' : undefined} className="flex flex-col items-center pt-1.5">
             <span aria-hidden={press ? true : undefined} className={`h-4.5 text-xs leading-4 font-medium ${QUIET}`}>
@@ -1438,7 +1440,7 @@ function Month<T extends GlassEventCalendarEvent>({ days, rows, tab, today, mova
                   const date = dayAt(day)
                   const long = formatDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })
                   const number = formatDate(date, locale, { day: 'numeric' }).replace(/[^\p{N}]/gu, '')
-                  const look = `absolute! start-0.5 top-px z-10 tabular-nums ${day === today ? `font-semibold! ${TONE.blue.text}` : ''}`
+                  const look = `absolute! start-0.5 top-px z-10 tabular-nums ${day === today ? TODAY : ''}`
                   const dim = date.startsWith(month) || day === today ? 'opacity-100!' : ''
                   const open = openDay && (() => openDay(date))
                   return (
