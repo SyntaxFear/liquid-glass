@@ -12,6 +12,7 @@ import { DocLink, exactActive } from '../links'
 import { UI } from '../ui'
 import { LANDING } from './copy'
 import { SITE_NAME } from './nav'
+import { Liquid, LiquidHome } from './liquid.tsx'
 import { h2, page } from './parts'
 
 /**
@@ -42,10 +43,17 @@ export function Closing() {
     await loaded
     window.setTimeout(() => router.navigate(docs), 520)
   }
+  // The liquid swells as the slide is pulled.
+  const drive = () => {
+    const pulled = (Number(slide.current?.querySelector('[data-glass-value]')?.getAttribute('data-glass-value')) || 0) / 100
+    return { size: 1 + 0.28 * pulled, wild: 0.5 * pulled }
+  }
   return (
-    <section className="flex min-h-[86svh] flex-col items-center justify-center overflow-hidden px-5 py-32 text-center">
-      <h2 className={`${h2} rise`}>{t.title}</h2>
-      <div ref={slide} className="mt-14 flex w-full justify-center">
+    <section className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden px-5 py-24 text-center">
+      <Liquid drive={drive} className="-z-10" />
+      <h2 className={h2}>{t.title}</h2>
+      <LiquidHome className="my-4 h-[42svh] min-h-[260px] w-full max-w-[680px]" />
+      <div ref={slide} className="flex w-full justify-center">
         {/* Room for the thumb's shadow: the page leans in around this box, not around the track alone.
             It reaches as far as the held thumb's glass does (about 80 px to the sides, 110 px below
             at this size): smaller, and the leaning page cuts the shadow off where the slide ends. */}

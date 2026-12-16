@@ -13396,6 +13396,25 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.6',
+    date: '2026-12-25',
+    title: 'A new home page with one living drop of liquid.',
+    changes: [
+      {
+        kind: 'improved',
+        text: 'The home page is new from top to bottom: a plain page with one drop of liquid glass running through it. Pull it, tap it, and shape it with the kit\'s own controls. Every component is in one list, live, and found by saying what you need; and the words are for everyone, with or without code.',
+      },
+      {
+        kind: 'improved',
+        text: 'Choosing another component, tool or question there pours it in: a ring of liquid glass opens from where you pressed, bends the old one, and leaves the new one behind it, while the page glides to its new height.',
+      },
+      {
+        kind: 'improved',
+        text: 'The home page is lighter on phones: its liquid is made as it comes near, takes fewer pixels and rests when it is out of sight, and a control you turn renders nothing but itself.',
+      },
+    ],
+  },
+  {
     version: '4.30.5',
     date: '2026-12-25',
     title: 'The site and the docs are in English only.',

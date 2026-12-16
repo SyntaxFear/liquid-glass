@@ -7,6 +7,7 @@
 //   virtual:docs/releases       the changelog
 //   virtual:docs/table          where the two above are
 //   virtual:docs/prompt/<slug>  the prompt of a component for a coding agent (`prompt`), and what it asks for (`task`)
+//   virtual:docs/needs          what each component is for: the landing page finds one by it
 //   virtual:docs/entries        how to get at the table: it is long, and the landing page needs it only once a link is reached for
 //   virtual:docs/tiles          the demo of each component, for the page of all of them
 // In the browser entries, table and tiles are lazy imports. On the server they are all there: nothing is
@@ -17,7 +18,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 import { shownDemo } from './shown'
-import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteReleases } from '../src/docs/site-data'
+import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteNeeds, siteReleases } from '../src/docs/site-data'
 
 const ROOT = join(import.meta.dirname, '..')
 const NAME = 'virtual:docs/'
@@ -73,6 +74,8 @@ export function docsData(): Plugin {
           return pageModule(slug)
         case 'prompt':
           return Object.entries(sitePrompt(slug)).map(([k, v]) => `export const ${k} = ${json(v)}`).join('\n')
+        case 'needs':
+          return `export const needs = ${json(siteNeeds())}`
         case 'releases':
           return `export const releases = ${json(siteReleases())}`
         case 'table':

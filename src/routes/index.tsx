@@ -4,8 +4,9 @@ import { useEffect } from 'react'
 import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, canonical, shareMeta } from '#/site/config'
 import { Agents } from '#/site/landing/agents'
 import { Closing } from '#/site/landing/foot'
-import { Hero } from '#/site/landing/hero'
-import { Details, Feel, Questions, Screens, Shelf, Start, Statement } from '#/site/landing/sections'
+import { Opening } from '#/site/landing/opening'
+import { Pieces } from '#/site/landing/pieces'
+import { Details, Questions, Start, What } from '#/site/landing/sections'
 import { fileLinks } from '#/site/pages'
 import { UI } from '#/site/ui'
 
@@ -58,11 +59,9 @@ function Home() {
   }, [])
   return (
     <main id="content" className="overflow-x-clip">
-      <Hero />
-      <Statement />
-      <Feel />
-      <Screens />
-      <Shelf />
+      <Opening />
+      <What />
+      <Pieces />
       <Agents />
       <Details />
       <Start />
