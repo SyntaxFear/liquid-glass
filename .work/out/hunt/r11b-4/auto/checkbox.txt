@@ -1,0 +1,14 @@
+### checkbox
+same Checkbox.checked | boolean | ok(checkbox) effect 11 
+skip Checkbox.onChange | (checked: boolean) => void
+same Checkbox.label | string | ok(checkbox) effect 11 
+same Checkbox.description | string | ok(checkbox) effect 10 
+same Checkbox.name | string | ok(checkbox) effect 10 
+same Checkbox.required | boolean | ok(checkbox) effect 10 
+NOEFFECT Checkbox.shape | 'rounded' | 'circle' |  
+same Checkbox.size | 'sm' | 'md' | 'lg' | ok(checkbox) effect 101 
+same Checkbox.color | string | ok(checkbox) effect 11 
+NOEFFECT Checkbox.theme | 'light' | 'dark' |  
+same Checkbox.disabled | boolean | ok(checkbox) effect 10 
+NOEFFECT Checkbox.swell | number |  
+time 24s

@@ -1,0 +1,36 @@
+### combobox
+DIFF GlassCombobox.options | { value; label; description?; icon?; group?; keywords?; disa | ok(glass-combobox-custom) effect 0000111
+   LATER {"$":"one"}: +5 -1
+      now   svg  {323,68,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh input aria-autocomplete=list aria-expanded=false aria-label=Kind of expense autocomplete=off placeholder=Kind of expense role=combobox type=text value=hotel {323,57,180,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=hotel
+   LATER []: +5 -1
+      now   svg  {323,68,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh input aria-autocomplete=list aria-expanded=false aria-label=Kind of expense autocomplete=off placeholder=Kind of expense role=combobox type=text value=hotel {323,57,180,38  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=hotel 
+same GlassCombobox.loadOptions | (query: string, signal: AbortSignal) => Promise<Option[]> | ok(glass-combobox-async) effect 0011100 
+   ERR PAGE was is not iterable || PAGE was.map is not a function
+same GlassCombobox.value | string | null | ok(glass-combobox-basic) effect 110 
+same GlassCombobox.defaultValue | string | null | ok(glass-combobox-basic) effect 110 
+skip GlassCombobox.onValueChange | (value: string | null) => void
+NOEFFECT GlassCombobox.allowCustom | boolean |  
+NOEFFECT GlassCombobox.customLabel | (text: string) => string |  
+same GlassCombobox.start | ReactNode | ok(glass-combobox-basic) effect 110 
+same GlassCombobox.clearable | boolean | ok(glass-combobox-basic) effect 01 
+same GlassCombobox.clearLabel | string | ok(glass-combobox-basic) effect 11 
+NOEFFECT GlassCombobox.empty | ReactNode |  
+NOEFFECT GlassCombobox.loadingLabel | string |  
+NOEFFECT GlassCombobox.errorLabel | string |  
+NOEFFECT GlassCombobox.retryLabel | string |  
+NOEFFECT GlassCombobox.announcement | (change) => string | null |  
+same GlassCombobox.size | 'sm' | 'md' | 'lg' | ok(glass-combobox-basic) effect 110 
+same GlassCombobox.disabled | boolean | ok(glass-combobox-basic) effect 10 
+same GlassCombobox.readOnly | boolean | ok(glass-combobox-basic) effect 10 
+same GlassCombobox.required | boolean | ok(glass-combobox-basic) effect 10 
+NOEFFECT GlassCombobox.name | string |  
+NOEFFECT GlassCombobox.form | string |  
+NOEFFECT GlassCombobox.shake | boolean |  
+NOEFFECT GlassCombobox.tempo | 'default' | 'quick' |  
+NOEFFECT GlassCombobox.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassCombobox.className | string | ok(glass-combobox-basic) effect 10 
+NOEFFECT GlassCombobox.inputClassName | string |  
+skip GlassCombobox.… | input props
+time 114s

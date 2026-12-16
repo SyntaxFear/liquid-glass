@@ -1,0 +1,18 @@
+### color-picker
+DIFF GlassColorPicker.value | string | ok(glass-color-picker-form open) effect 11
+   LATER {"$":"nth","n":1}: +12 -12
+      now   div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=11.0672 aria-valuetext=11%, 99% role=slider tabindex=0 {587,164,26,26 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=100 aria-valuetext=100%, 100% role=slider tabindex=0 {783,163,26,26 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"nth","n":0}: +12 -12
+      now   div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=11.0672 aria-valuetext=11%, 99% role=slider tabindex=0 {587,164,26,26 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=100 aria-valuetext=100%, 100% role=slider tabindex=0 {783,163,26,26 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassColorPicker.format | 'hex' | 'rgb' | 'hsl' | ok(glass-color-picker-basic open) effect 011
+   LATER "rgb": +3 -3
+      now   input aria-label=Color autocomplete=off dir=ltr value=#6155F5 {367,461,126,40  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=#6155F5
+      fresh input aria-label=Color autocomplete=off dir=ltr value=97 85 245 {367,461,126,40  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=97 85 245
+   LATER "hsl": +4 -4
+      now   input aria-label=Color autocomplete=off dir=ltr value=#6155F5 {367,461,126,40  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=#6155F5
+      fresh input aria-label=Color autocomplete=off dir=ltr value=245 89% 65% {367,461,126,40  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=245 89% 65% 
+same GlassColorPicker.areaLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.open | boolean | ok(glass-color-picker-basic open) effect 01 
+time 22s

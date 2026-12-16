@@ -1,0 +1,28 @@
+### code-block
+same GlassCodeBlock.code | string | ok(glass-code-block-basic) effect 11 
+same GlassCodeBlock.lang | string | ok(glass-code-block-tabs) effect 11 
+same GlassCodeBlock.title | ReactNode | ok(glass-code-block-basic) effect 111 
+same GlassCodeBlock.files | { name, code, lang? }[] | ok(glass-code-block-tabs) effect 1111011 
+same GlassCodeBlock.value | string | ok(glass-code-block-tabs) effect 11 
+NOEFFECT GlassCodeBlock.defaultValue | string |  
+skip GlassCodeBlock.onValueChange | (name: string) => void
+NOEFFECT GlassCodeBlock.lineNumbers | boolean | number |  
+same GlassCodeBlock.marks | string | number[] | ok(glass-code-block-basic) effect 1111111 
+   ERR PAGE was.map is not a function
+same GlassCodeBlock.diff | boolean | ok(glass-code-block-basic) effect 10 
+same GlassCodeBlock.wrap | boolean | ok(glass-code-block-fold) effect 01 
+same GlassCodeBlock.maxLines | number | ok(glass-code-block-basic) effect 110 
+same GlassCodeBlock.copy | boolean | ok(glass-code-block-basic) effect 01 
+same GlassCodeBlock.size | 'sm' | 'md' | 'lg' | ok(glass-code-block-basic) effect 101 
+same GlassCodeBlock.variant | 'panel' | 'bare' | ok(glass-code-block-basic) effect 01 
+same GlassCodeBlock.highlight | (code, lang) => GlassCodeToken[][] | ok(glass-code-block-basic) effect 0000001 
+   ERR PAGE highlight is not a function
+NOEFFECT GlassCodeBlock.label | string |  
+same GlassCodeBlock.filesLabel | string | ok(glass-code-block-tabs) effect 10 
+same GlassCodeBlock.copyLabel | string | ok(glass-code-block-basic) effect 10 
+same GlassCodeBlock.moreLabel | (lines: number) => string | ok(glass-code-block-fold) effect 1 
+NOEFFECT GlassCodeBlock.lessLabel | string |  
+same GlassCodeBlock.className | string | ok(glass-code-block-basic) effect 11 
+skip GlassCodeBlock.GlassInlineCode | code props
+skip GlassCodeBlock.… | div props
+time 72s
