@@ -1,0 +1,4 @@
+module.exports=async({open,ok})=>{
+ const p=await open('glass-zz-sheets',{reduced:true});await p.evaluate(()=>{window.L=[];new MutationObserver(ms=>{for(const m of ms)if(m.target.getAttribute?.('role')==='dialog')L.push([m.attributeName,m.target.style.translate,m.target.hasAttribute('data-open'),m.target.hasAttribute('data-closed'),m.target.style.getPropertyValue('--glass-sheet-held')])}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['style','data-open','data-closed']})})
+ await p.getByRole('button',{name:'step bottom'}).click();await p.waitForTimeout(1500);const a=await p.evaluate(()=>{const d=document.querySelector('[role=dialog]');const o=L.splice(0);return[o,d.outerHTML.slice(0,200),d.getAttribute('style'),[...d.attributes].map(x=>x.name).join(' ')]});console.log(JSON.stringify(a,null,1).slice(0,3000));await p.keyboard.press('Escape');await p.waitForTimeout(700);console.log(JSON.stringify(await p.evaluate(()=>L)))
+}
