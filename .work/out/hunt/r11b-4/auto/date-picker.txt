@@ -1,0 +1,38 @@
+### date-picker
+NOEFFECT GlassDatePicker.value | string | null |  
+NOEFFECT GlassDatePicker.defaultValue | string | null |  
+skip GlassDatePicker.onValueChange | (value: string | null) => void
+same GlassDatePicker.withTime | boolean | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.defaultTime | string | ok(glass-date-picker-time open) effect 11 
+same GlassDatePicker.hourCycle | 12 | 24 | ok(glass-date-picker-time open) effect 01 
+same GlassDatePicker.presets | { label, value }[] | ok(glass-date-picker-basic open) effect 1111111 
+same GlassDatePicker.min | string | ok(glass-date-picker-time open) effect 11 
+NOEFFECT GlassDatePicker.max | string |  
+skip GlassDatePicker.unavailable | DateMatchers
+NOEFFECT GlassDatePicker.name | string |  
+same GlassDatePicker.required | boolean | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.disabled | string | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.readOnly | boolean | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.form | boolean | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.size | 'sm' | 'md' | 'lg' | ok(glass-date-picker-basic open) effect 110 
+same GlassDatePicker.open | boolean | ok(glass-date-picker-basic open) effect 01 
+same GlassDatePicker.defaultOpen | boolean | ok(glass-date-picker-basic open) effect 01 
+skip GlassDatePicker.onOpenChange | boolean
+skip GlassDatePicker.marks | as Calendar
+skip GlassDatePicker.weekNumbers | as Calendar
+skip GlassDatePicker.weekStartsOn | as Calendar
+skip GlassDatePicker.showOutsideDays | as Calendar
+same GlassDatePicker.locale | string | ok(glass-date-picker-basic open) effect 1111 
+same GlassDatePicker.today | string | ok(glass-date-picker-basic open) effect 10 
+   ERR PAGE "Zebra" is not an ISO date (YYYY-MM-DD).
+same GlassDatePicker.timeZone | string | ok(glass-date-picker-basic open) effect 10 
+   ERR PAGE Invalid time zone specified: Zebra
+same GlassDatePicker.chooseLabel | string | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.todayLabel | string | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.clearLabel | string | ok(glass-date-picker-basic open) effect 10 
+same GlassDatePicker.timeLabel | string | ok(glass-date-picker-time open) effect 10 
+NOEFFECT GlassDatePicker.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassDatePicker.tempo | 'default' | 'quick' |  
+same GlassDatePicker.className | string | ok(glass-date-picker-basic open) effect 10 
+skip GlassDatePicker.… | div props
+time 99s

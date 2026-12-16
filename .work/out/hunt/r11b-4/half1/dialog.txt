@@ -1,0 +1,7 @@
+### dialog
+same GlassDialog.open | boolean | ok(glass-dialog-basic open) effect 01 
+DIFF GlassDialogContent.inline | boolean | ok(glass-dialog-basic open) effect 10
+   LATER true: +7 -7
+      now   div data-open= role=presentation {0,0,900,1200 1 rgb(11, 11, 12) oklab(0 0 0 / 0.3) }
+      fresh div data-open= role=presentation {162,56,576,352 1 rgb(11, 11, 12) oklab(0 0 0 / 0.3) } 
+time 10s

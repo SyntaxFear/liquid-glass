@@ -1,0 +1,29 @@
+### copy-button
+same GlassCopyButton.value | string | (() => string | Promise<string>) | ok(glass-copy-button-places) effect 11 
+same GlassCopyButton.variant | 'glass' | 'soft' | 'text' | ok(glass-copy-button-basic) effect 011 
+DIFF GlassCopyButton.label | string | ok(glass-copy-button-basic) effect 11
+   LATER "Zebra": +2 -1
+      now   span aria-hidden=true {412,190,43,19 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Zebra
+   LATER {"$":"undef"}: +2 -1
+      now   span aria-hidden=true {414,190,38,19 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Copy
+   LATER back: +4 -3
+      now   button aria-label=Copy link data-state=idle type=button {348,176,144,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh button aria-label=Copy link data-state=idle type=button {348,176,143,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v= 
+same GlassCopyButton.copiedLabel | string | ok(glass-copy-button-places) effect 10 
+NOEFFECT GlassCopyButton.errorLabel | string |  
+same GlassCopyButton.iconOnly | boolean | ok(glass-copy-button-basic) effect 11 
+skip GlassCopyButton.children | ReactNode
+same GlassCopyButton.size | 'sm' | 'md' | 'lg' | ok(glass-copy-button-basic) effect 110 
+NOEFFECT GlassCopyButton.resetAfter | number |  
+skip GlassCopyButton.onCopied | (text: string) => void
+skip GlassCopyButton.onCopyError | (error: unknown) => void
+same GlassCopyButton.material | 'clear' | 'tinted' | ok(glass-copy-button-basic) effect 01 
+NOEFFECT GlassCopyButton.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassCopyButton.tint | number |  
+NOEFFECT GlassCopyButton.pull | boolean |  
+NOEFFECT GlassCopyButton.tempo | 'default' | 'quick' |  
+same GlassCopyButton.className | string | ok(glass-copy-button-basic) effect 10 
+skip GlassCopyButton.… | button props
+time 43s

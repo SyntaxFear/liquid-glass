@@ -1,0 +1,17 @@
+### compare-slider
+same GlassCompareSlider.before | ReactNode | ok(glass-compare-slider-basic) effect 111 
+same GlassCompareSlider.after | ReactNode | ok(glass-compare-slider-basic) effect 111 
+same GlassCompareSlider.value | number | ok(glass-compare-slider-basic) effect 11 
+same GlassCompareSlider.defaultValue | number | ok(glass-compare-slider-basic) effect 11 
+skip GlassCompareSlider.onValueChange | (value: number) => void
+skip GlassCompareSlider.onValueCommit | (value: number) => void
+same GlassCompareSlider.orientation | 'horizontal' | 'vertical' | ok(glass-compare-slider-basic) effect 01 
+NOEFFECT GlassCompareSlider.follow | boolean |  
+NOEFFECT GlassCompareSlider.nudge | boolean |  
+NOEFFECT GlassCompareSlider.live | boolean |  
+same GlassCompareSlider.beforeLabel | ReactNode | ok(glass-compare-slider-basic) effect 111 
+same GlassCompareSlider.afterLabel | ReactNode | ok(glass-compare-slider-basic) effect 111 
+same GlassCompareSlider.label | string | ok(glass-compare-slider-basic) effect 10 
+same GlassCompareSlider.disabled | boolean | ok(glass-compare-slider-basic) effect 10 
+same GlassCompareSlider.className | string | ok(glass-compare-slider-basic) effect 11 
+time 19s

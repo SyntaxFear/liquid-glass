@@ -1,0 +1,12 @@
+### context-menu
+NOEFFECT GlassContextMenu.tempo | 'default' | 'quick' |  
+skip GlassContextMenu.… | UI SDK Menu
+same GlassContextMenuTrigger.asChild | boolean | ok(glass-context-menu-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassContextMenuTrigger.disabled | boolean | ok(glass-context-menu-basic) effect 10 
+same GlassContextMenuTrigger.className | string | ok(glass-context-menu-basic) effect 11 
+NOEFFECT GlassContextMenuContent.aria-label | string |  
+NOEFFECT GlassContextMenuContent.sideOffset | number |  
+NOEFFECT GlassContextMenuContent.className | string |  
+skip GlassMenuItem.… | Menu
+time 15s

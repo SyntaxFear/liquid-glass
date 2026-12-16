@@ -1,0 +1,54 @@
+### data-table
+same GlassDataTable.columns | GlassDataTableColumn<Row>[] | ok(glass-data-table-basic) effect 1111011 
+   ERR Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. customer
+same GlassDataTable.data | Row[] | ok(glass-data-table-basic) effect 1111011 
+NOEFFECT GlassDataTable.rowId | (row, index) => string |  
+same GlassDataTable.sort | { id: string; desc: boolean }[] | ok(glass-data-table-basic) effect 11 
+   ERR PAGE sort.flatMap is not a function
+same GlassDataTable.defaultSort | { id: string; desc: boolean }[] | ok(glass-data-table-basic) effect 11 
+   ERR PAGE sort.flatMap is not a function
+skip GlassDataTable.onSortChange | { id: string; desc: boolean }[]
+same GlassDataTable.filterable | boolean | ok(glass-data-table-basic) effect 01 
+same GlassDataTable.filter | string | ok(glass-data-table-basic) effect 11 
+same GlassDataTable.defaultFilter | string | ok(glass-data-table-basic) effect 11 
+skip GlassDataTable.onFilterChange | string
+same GlassDataTable.selectable | boolean | ok(glass-data-table-basic) effect 01 
+same GlassDataTable.selected | string[] | ok(glass-data-table-basic) effect 10 
+same GlassDataTable.defaultSelected | string[] | ok(glass-data-table-basic) effect 10 
+skip GlassDataTable.onSelectedChange | string[]
+same GlassDataTable.selectionActions | (ids, clear) => ReactNode | ok(glass-data-table-basic) effect 110 
+   ERR PAGE selectionActions is not a function
+same GlassDataTable.pageSize | number | ok(glass-data-table-basic) effect 111 
+same GlassDataTable.page | number | ok(glass-data-table-basic) effect 11 
+same GlassDataTable.defaultPage | number | ok(glass-data-table-basic) effect 11 
+skip GlassDataTable.onPageChange | number
+NOEFFECT GlassDataTable.hiddenColumns | string[] |  
+NOEFFECT GlassDataTable.defaultHiddenColumns | string[] |  
+skip GlassDataTable.onHiddenColumnsChange | string[]
+same GlassDataTable.detail | (row) => ReactNode | ok(glass-data-table-basic) effect 110 
+same GlassDataTable.resizable | boolean | ok(glass-data-table-basic) effect 10 
+skip GlassDataTable.onColumnResize | (id, width) => void
+same GlassDataTable.loading | boolean | ok(glass-data-table-basic) effect 10 
+NOEFFECT GlassDataTable.empty | ReactNode |  
+same GlassDataTable.manual | boolean | ok(glass-data-table-basic) effect 10 
+DIFF GlassDataTable.total | number | ok(glass-data-table-server) effect 001
+   LATER 200: +29 -70
+      now   table aria-label=Weather stations role=table {115,109,670,264 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh table aria-busy=true aria-label=Weather stations role=table {115,109,670,264 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +47 -69
+      now   table aria-label=Weather stations role=table {115,109,670,264 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh table aria-busy=true aria-label=Weather stations role=table {115,109,670,264 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassDataTable.toolbar | ReactNode | ok(glass-data-table-basic) effect 110 
+same GlassDataTable.labels | Partial<GlassDataTableLabels> | ok(glass-data-table-basic) effect 1 
+NOEFFECT GlassDataTable.locale | string |  
+same GlassDataTable.className | string | ok(glass-data-table-basic) effect 10 
+skip GlassDataTable.… | GlassTable
+skip GlassDataTable.column accessor | keyof Row | (row) => unknown
+NOEFFECT GlassDataTable.column header | string |  
+NOEFFECT GlassDataTable.column cell | (row) => ReactNode |  
+NOEFFECT GlassDataTable.column sortable | boolean | (a, b) => number |  
+NOEFFECT GlassDataTable.column align | 'start' | 'center' | 'end' |  
+NOEFFECT GlassDataTable.column width | number |  
+NOEFFECT GlassDataTable.column hideable | boolean |  
+NOEFFECT GlassDataTable.column id | string |  
+time 67s

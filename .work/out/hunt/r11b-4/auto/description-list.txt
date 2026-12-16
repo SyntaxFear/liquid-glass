@@ -1,0 +1,15 @@
+### description-list
+same GlassDescriptionList.columns | 1 | 2 | 3 | ok(glass-description-list-basic) effect 011 
+same GlassDescriptionList.layout | 'beside' | 'above' | ok(glass-description-list-basic) effect 01 
+same GlassDescriptionList.variant | 'panel' | 'bare' | ok(glass-description-list-basic) effect 01 
+same GlassDescriptionList.size | 'sm' | 'md' | 'lg' | ok(glass-description-list-basic) effect 101 
+NOEFFECT GlassDescriptionList.empty | ReactNode |  
+same GlassDescriptionList.emptyLabel | string | ok(glass-description-list-basic) effect 10 
+same GlassDescriptionList.className | string | ok(glass-description-list-basic) effect 11 
+same GlassDescriptionItem.label | ReactNode | ok(glass-description-list-basic) effect 111 
+same GlassDescriptionItem.copy | boolean | string | ok(glass-description-list-basic) effect 11 
+same GlassDescriptionItem.copyLabel | string | ok(glass-description-list-basic) effect 10 
+same GlassDescriptionItem.action | ReactNode | ok(glass-description-list-basic) effect 110 
+same GlassDescriptionItem.wide | boolean | ok(glass-description-list-columns) effect 11 
+skip GlassDescriptionList.… | dl
+time 31s

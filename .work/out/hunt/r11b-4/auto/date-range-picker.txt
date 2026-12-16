@@ -1,0 +1,35 @@
+### date-range-picker
+skip GlassDateRangePicker.value | [string, string] | null
+skip GlassDateRangePicker.defaultValue | [string, string] | null
+skip GlassDateRangePicker.onValueChange | (value: [string, string] | null) => void
+same GlassDateRangePicker.presets | { label, value }[] | ok(glass-date-range-picker-basic open) effect 0000001 
+same GlassDateRangePicker.minDays | number | ok(glass-date-range-picker-presets open) effect 001 
+same GlassDateRangePicker.maxDays | number | ok(glass-date-range-picker-presets open) effect 110 
+DIFF GlassDateRangePicker.min | string | ok(glass-date-range-picker-presets open) effect 10
+   LATER "Zebra": +96 -96
+      now   button aria-expanded=false type=button {354,165,163,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-expanded=false type=button {364,165,142,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassDateRangePicker.max | string | ok(glass-date-range-picker-basic open) effect 10 
+   ERR PAGE "Zebra-01" is not an ISO date (YYYY-MM-DD).
+skip GlassDateRangePicker.unavailable | DateMatchers
+NOEFFECT GlassDateRangePicker.allowUnavailable | boolean |  
+same GlassDateRangePicker.nights | boolean | (nights: number) => string | ok(glass-date-range-picker-presets open) effect 10 
+same GlassDateRangePicker.months | number | ok(glass-date-range-picker-basic open) effect 11 
+NOEFFECT GlassDateRangePicker.name | string |  
+NOEFFECT GlassDateRangePicker.startName | string |  
+NOEFFECT GlassDateRangePicker.endName | string |  
+same GlassDateRangePicker.required | boolean | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.disabled | string | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.readOnly | boolean | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.form | boolean | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.size | 'sm' | 'md' | 'lg' | ok(glass-date-range-picker-basic open) effect 110 
+same GlassDateRangePicker.open | boolean | ok(glass-date-range-picker-basic open) effect 01 
+same GlassDateRangePicker.defaultOpen | boolean | ok(glass-date-range-picker-basic open) effect 01 
+skip GlassDateRangePicker.onOpenChange | boolean
+NOEFFECT GlassDateRangePicker.startLabel | string |  
+NOEFFECT GlassDateRangePicker.endLabel | string |  
+same GlassDateRangePicker.chooseLabel | string | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.clearLabel | string | ok(glass-date-range-picker-basic open) effect 10 
+same GlassDateRangePicker.className | string | ok(glass-date-range-picker-basic open) effect 11 
+skip GlassDateRangePicker.… | as Date Picker
+time 114s
