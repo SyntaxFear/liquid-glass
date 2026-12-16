@@ -17,14 +17,17 @@ export const setMood = (change: Partial<Mood>) => {
   mood = { ...mood, ...change }
   listeners.forEach((tell) => tell())
 }
-export const useMood = () => useSyncExternalStore(heard, () => mood, () => FIRST)
+/** One thing of it: what reads only the hue is not rendered for the shape. */
+export const useMood = <K extends keyof Mood>(what: K) => useSyncExternalStore(heard, () => mood[what], () => FIRST[what])
+/** All of it, just now, for what is drawn and not rendered. */
+export const moodNow = () => mood
 const splashes = new Set<() => void>()
 /** Every body on the screen splashes. */
 export const splash = () => splashes.forEach((go) => go())
 
 /** Where the body belongs: as large as this box allows. `shape`: its own, or the visitor's. It can be taken there. */
 export function LiquidHome({ shape, className, ...rest }: { shape?: Shape } & ComponentProps<'div'>) {
-  const { hue } = useMood()
+  const hue = useMood('hue')
   const [, blue, , pink, light] = colours(hue).map(css)
   return (
     <div data-liquid={shape ?? 'mood'} aria-hidden className={cn('grid touch-pan-y place-items-center select-none', className)} {...rest}>
@@ -52,12 +55,39 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
   useEffect(() => {
     const el = canvas.current!
     const stage = el.parentElement!.parentElement!
+    // (Made as it comes near, not all with the page: a shader takes a phone a while to put together.)
+    let end: (() => void) | undefined
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        end = start(el, stage)
+      },
+      { rootMargin: '60%' },
+    )
+    near.observe(el)
+    return () => {
+      near.disconnect()
+      end?.()
+    }
+  }, [glass])
+  useEffect(() => void redraw.current(), [night])
+
+  const start = (el: HTMLCanvasElement, stage: HTMLElement) => {
     const liquid = createLiquid(el)
-    if (!liquid) {
+    const none = () => {
+      cancelAnimationFrame(raf)
       setFlat(true)
       stage.dataset.flat = ''
+    }
+    let raf = 0
+    if (!liquid) {
+      none()
       return () => void delete stage.dataset.flat
     }
+    const coarse = matchMedia('(pointer: coarse)').matches
+    // (A phone has three pixels to a px, and a body this soft shows no more of them than one and a half.)
+    if (coarse) liquid.sharp = 1.5
     const homes = [...stage.querySelectorAll<HTMLElement>('[data-liquid]')]
     let last: { el: HTMLElement; top: number } | undefined
     /** Where the body belongs just now, in the canvas's own px. */
@@ -75,23 +105,61 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
     }
     const set = () => ({ ...mood, wild: Math.min(1, mood.wild + (now.current.drive?.().wild ?? 0)) })
 
-    let [raf, before, seen, count, slow, usual] = [0, 0, false, 0, 0, 16]
+    let [before, seen, count, slow, usual] = [0, false, 0, 0, 16]
+    /** How long a frame took before it was given fewer pixels, and how many it had; 0: it does not help here, so it is left alone. */
+    let [was, had, tries] = [0, 0, true]
+    const drawn = { x: 0, y: 0 }
+    let held: { id: number; x: number; y: number; at: number } | null = null
     const frame = (at: number) => {
       raf = requestAnimationFrame(frame)
       const took = at - before
+      const to = home()
+      // Sixty times a second is enough for it on a screen that shows twice that, unless it has to go along with a scroll or a hand.
+      if (took < 12 && !held && to.y === drawn.y && to.x === drawn.x) return
       before = at
-      liquid.step(Math.min(took, 100) / 1000, home(), set(), now.current.night)
+      drawn.x = to.x
+      drawn.y = to.y
+      // (A stage may still show a strip of itself when its body has long gone out of sight.)
+      const top = el.getBoundingClientRect().top + to.y
+      if (top + to.r * 2.2 < 0 || top - to.r * 2.2 > innerHeight) return
+      if (!liquid.step(Math.min(took, 100) / 1000, to, set(), now.current.night)) {
+        if (liquid.failed) none()
+        return
+      }
+      el.style.opacity = '1'
       // A machine that cannot keep up gets fewer pixels, not fewer frames: the body is soft enough for it.
       if (took < 120) usual += (took - usual) * 0.08
       slow = usual > 21 ? slow + 1 : 0
-      if (slow > 30 && liquid.sharp > 0.8) {
-        liquid.sharp = Math.max(0.8, Math.min(liquid.sharp, devicePixelRatio) * 0.8)
+      if (slow > 40 && tries) {
         slow = 0
+        if (was && usual > was * 0.9) {
+          // (Fewer did not help: a phone that saves its battery shows thirty a second whatever is drawn.)
+          liquid.sharp = had
+          tries = false
+        } else if (liquid.sharp > 0.8) {
+          ;[was, had] = [usual, was ? had : liquid.sharp]
+          liquid.sharp = Math.max(0.8, Math.min(liquid.sharp, devicePixelRatio) * 0.75)
+        } else tries = false
       }
-      if (glass && ++count % (usual > 21 ? 8 : 2) === 0) stage.dispatchEvent(new Event('scroll'))
+      if (glass && ++count % (usual > 21 ? 8 : coarse ? 3 : 2) === 0 && under(to, el)) stage.dispatchEvent(new Event('scroll'))
+    }
+    /** Whether any glass lies over the body: only then has it something new to show. */
+    const under = (to: Home, on: HTMLElement) => {
+      const box = on.getBoundingClientRect()
+      const far = to.r * 1.35
+      const [x, y] = [box.left + to.x, box.top + to.y]
+      return [...stage.querySelectorAll('[data-glass-host]')].some((host) => {
+        const r = host.getBoundingClientRect()
+        return r.right > x - far && r.left < x + far && r.bottom > y - far && r.top < y + far && r.bottom > 0 && r.top < innerHeight
+      })
     }
     const rest = () => {
-      liquid.rest(home(), set(), now.current.night)
+      if (!liquid.rest(home(), set(), now.current.night)) {
+        if (liquid.failed) none()
+        else raf = requestAnimationFrame(rest)
+        return
+      }
+      el.style.opacity = '1'
       if (glass) stage.dispatchEvent(new Event('scroll'))
     }
     const quiet = matchMedia('(prefers-reduced-motion: reduce)')
@@ -103,11 +171,10 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
       before = performance.now()
       raf = requestAnimationFrame(frame)
     }
-    redraw.current = () => seen && quiet.matches && rest()
+    redraw.current = () => seen && quiet.matches && (cancelAnimationFrame(raf), rest())
     const io = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting
       run()
-      el.style.opacity = '1'
     })
     io.observe(el)
     const size = new ResizeObserver(() => redraw.current())
@@ -122,7 +189,6 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
     splashes.add(go)
 
     // The hand: near it, a drop comes to it; taken, it is pulled out of the body; a tap splashes.
-    let held: { id: number; x: number; y: number; at: number } | null = null
     const place = (event: PointerEvent) => {
       const box = el.getBoundingClientRect()
       return { x: event.clientX - box.left, y: event.clientY - box.top }
@@ -158,6 +224,7 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
     stage.addEventListener('pointercancel', up)
     stage.addEventListener('pointerleave', gone)
     return () => {
+      delete stage.dataset.flat
       cancelAnimationFrame(raf)
       io.disconnect()
       size.disconnect()
@@ -172,8 +239,7 @@ export function Liquid({ className, dark, glass = false, drive }: { className?: 
       stage.removeEventListener('pointercancel', up)
       stage.removeEventListener('pointerleave', gone)
     }
-  }, [glass])
-  useEffect(() => void redraw.current(), [night])
+  }
 
   return (
     <div aria-hidden className={cn('pointer-events-none absolute inset-0', className)}>

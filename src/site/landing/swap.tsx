@@ -4,8 +4,8 @@ import { getGlassEngine } from '@/components/liquid-glass/engine'
 import { followGlass } from '@/components/liquid-glass/glass-layer'
 import { cn } from '@/lib/utils'
 
-import { useMood } from './liquid.tsx'
-import { EDGE, pour, type Pour } from './pour'
+import { moodNow } from './liquid.tsx'
+import { EDGE, pour, warmPour, type Pour } from './pour'
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Where it is not poured: the old goes, the new comes, and the height goes over on a spring that never passes its place. */
@@ -28,7 +28,6 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
   const last = useRef(children)
   const now = layers.at(-1)!
   const [busy, setBusy] = useState(false)
-  const { hue } = useMood()
   const waits = now.at !== at
   if (waits && !busy) setLayers([{ ...now, node: last.current }, { id: now.id + 1, at, node: null }])
   useLayoutEffect(() => {
@@ -47,7 +46,22 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
     const el = box.current!
     const size = new ResizeObserver(() => void (seen.current = el.offsetHeight))
     size.observe(el)
-    return () => size.disconnect()
+    // The shader is put together while nothing else goes on, once the place is near: not at the first press.
+    let idle = 0
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        if (!still()) idle = window.setTimeout(warmPour, 600)
+      },
+      { rootMargin: '30%' },
+    )
+    near.observe(el)
+    return () => {
+      size.disconnect()
+      near.disconnect()
+      clearTimeout(idle)
+    }
   }, [])
 
   useLayoutEffect(() => {
@@ -80,7 +94,7 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
       running.current =
         quiet || !old || shown < 0.9
           ? null
-          : pour(el, old, next, hue, () => {
+          : pour(el, old, next, moodNow().hue, () => {
               running.current = null
               drop()
               setBusy(false)
@@ -93,7 +107,8 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
       if (!poured) next.animate({ opacity: [0, 1] }, { ...IN, easing: 'ease-out', fill: 'backwards' })
       if (gone) gone.onfinish = drop
       if (quiet || !seen.current) return rest()
-      followGlass(document.body)
+      // (The glass below is measured only where it is moved at all.)
+      if (Math.abs(next.offsetHeight - seen.current) > 1) followGlass(document.body)
       let x = seen.current
       let since = 0
       const step = (dt: number) => {
@@ -110,7 +125,8 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
         const there = Math.abs(x - goal) < 0.4 && Math.abs(speed.current) < 4
         // (What has just come may still find its size: it is followed for a moment.)
         if (there && since > 0.5 && !running.current) return rest(), false
-        el.style.height = `${there ? goal : x.toFixed(2)}px`
+        const to = `${there ? goal : x.toFixed(2)}px`
+        if (el.style.height !== to) el.style.height = to
         return true
       }
       const engine = getGlassEngine()

@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon, Search01Icon } from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
 import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
@@ -35,17 +35,14 @@ const getKnown = () =>
 /** The piece that is there at first. */
 const FIRST = 'date-reel'
 
-/** Every piece there is: found by what it is needed for, or in the list, and at work beside it. */
-export function Pieces() {
+/** The whole list, rendered again only for another choice or another find, never for a letter typed. */
+const List = memo(function List({ onChoose, ...rest }: Pick<ComponentProps<typeof GlassListbox>, 'options' | 'empty'> & { value: string; onChoose: (slug: string | null) => void }) {
+  return <GlassListbox aria-label={LANDING.pieces.list} {...rest} onValueChange={onChoose} className="h-[640px]" />
+})
+
+/** The piece at work. What is chosen is told at once in the list; what is shown changes when the new piece is there. */
+const Shown = memo(function Shown({ at, near, known }: { at: string; near: boolean; known: Known | null }) {
   const t = LANDING.pieces
-  const [ref, near] = useNear<HTMLDivElement>()
-  const list = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(FIRST)
-  const [need, setNeed] = useState('')
-  const [found, setFound] = useState<string[] | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [known, setKnown] = useState<Known | null>(null)
-  // What is chosen is told at once; what is shown changes when the new piece is there.
   const [shown, setShown] = useState(at)
   const piece = pageBySlug(shown)!
   useEffect(() => {
@@ -57,7 +54,40 @@ export function Pieces() {
       live = false
     }
   }, [at, near])
+  return (
+    <article data-piece={shown} className="min-w-0">
+      <p role="status" className="sr-only">
+        {shown !== FIRST && piece.title}
+      </p>
+      <Swap at={shown}>
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+          <div className="min-w-0">
+            <h3 className="text-[30px] leading-tight font-semibold tracking-[-0.035em] text-foreground sm:text-[36px]">{piece.title}</h3>
+            <p className="mt-1.5 min-h-[3em] max-w-[46ch] text-[17px] leading-[1.5] text-pretty text-muted-foreground sm:min-h-[1.5em]">{known?.says.get(shown)?.signature}</p>
+          </div>
+          <DocLink page={piece} className={cn(more, 'mt-2')}>
+            {t.open}
+            <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4" />
+          </DocLink>
+        </div>
+        <div className="@container flex min-h-[560px] items-center justify-center py-8">
+          <LiveDemo slug={shown} on={near} />
+        </div>
+      </Swap>
+    </article>
+  )
+})
 
+/** Every piece there is: found by what it is needed for, or in the list, and at work beside it. */
+export function Pieces() {
+  const t = LANDING.pieces
+  const [ref, near] = useNear<HTMLDivElement>()
+  const list = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(FIRST)
+  const [need, setNeed] = useState('')
+  const [found, setFound] = useState<string[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [known, setKnown] = useState<Known | null>(null)
   useEffect(() => {
     if (near) getKnown().then(setKnown, () => {})
   }, [near])
@@ -101,12 +131,12 @@ export function Pieces() {
     () => (found ? found.map((slug) => ({ value: slug, label: pageBySlug(slug)!.title })) : KINDS.flatMap((k) => k.pages.map((p) => ({ value: p.slug, label: p.title, group: k.title })))),
     [found],
   )
-  const choose = (slug: string | null) => slug && setAt(slug)
-  const nothing = (
+  const choose = useCallback((slug: string | null) => void (slug && setAt(slug)), [])
+  const nothing = useMemo(() => (
     <GlassEmptyState size="sm" kind="search" title={t.none} actions={<GlassEmptyStateAction onClick={() => setNeed('')}>{t.clear}</GlassEmptyStateAction>}>
       {t.noneText}
     </GlassEmptyState>
-  )
+  ), [t])
   return (
     <section id="components" className={section}>
       <Heading title={t.title(CATALOG.length)} text={t.lead} />
@@ -132,6 +162,7 @@ export function Pieces() {
             {t.ideas.map(([name, slug]) => (
               <GlassSoftButton
                 key={slug}
+                onPointerEnter={() => void loadDemo(slug).catch(() => {})}
                 onClick={() => {
                   setNeed('')
                   setAt(slug)
@@ -143,13 +174,12 @@ export function Pieces() {
           </div>
           <p role="status" className="min-h-6 text-center text-[15px] text-muted-foreground">
             {failed ? t.failed : found?.length ? t.found(found.length) : null}
-            <span className="sr-only">{shown !== FIRST && ` ${piece.title}`}</span>
           </p>
         </div>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-12">
           <div ref={list} className="hidden lg:block">
-            <GlassListbox aria-label={t.list} options={options} value={at} onValueChange={choose} empty={nothing} className="h-[640px]" />
+            <List options={options} value={at} onChoose={choose} empty={nothing} />
           </div>
           <div className="lg:hidden">
             {found?.length === 0 ? (
@@ -174,25 +204,7 @@ export function Pieces() {
               </GlassNativeSelect>
             )}
           </div>
-          <article data-piece={shown} className="min-w-0">
-            <Swap at={shown}>
-            <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-              <div className="min-w-0">
-                <h3 className="text-[30px] leading-tight font-semibold tracking-[-0.035em] text-foreground sm:text-[36px]">
-                  {piece.title}
-                </h3>
-                <p className="mt-1.5 min-h-[3em] max-w-[46ch] text-[17px] leading-[1.5] text-pretty text-muted-foreground sm:min-h-[1.5em]">{known?.says.get(shown)?.signature}</p>
-              </div>
-              <DocLink page={piece} className={cn(more, 'mt-2')}>
-                {t.open}
-                <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4" />
-              </DocLink>
-            </div>
-            <div className="@container flex min-h-[560px] items-center justify-center py-8">
-              <LiveDemo slug={shown} on={near} />
-            </div>
-            </Swap>
-          </article>
+          <Shown at={at} near={near} known={known} />
         </div>
         <p className="mt-10 text-center">
           <Link to="/docs/$slug" params={{ slug: 'components' }} className={more}>
