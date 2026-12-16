@@ -13408,6 +13408,10 @@ const EVERY_RELEASE: Release[] = [
         kind: 'improved',
         text: 'Choosing another component, tool or question there pours it in: a ring of liquid glass opens from where you pressed, bends the old one, and leaves the new one behind it, while the page glides to its new height.',
       },
+      {
+        kind: 'improved',
+        text: 'The home page is lighter on phones: its liquid is made as it comes near, takes fewer pixels and rests when it is out of sight, and a control you turn renders nothing but itself.',
+      },
     ],
   },
   {
