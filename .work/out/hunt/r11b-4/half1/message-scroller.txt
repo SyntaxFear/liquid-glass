@@ -1,0 +1,13 @@
+### message-scroller
+same GlassMessageScroller.aria-label | string | ok(glass-message-scroller-basic) effect 11 
+NOEFFECT GlassMessageScroller.aria-labelledby | string |  
+NOEFFECT GlassMessageScroller.newLabel | (count: number) => string |  
+NOEFFECT GlassMessageScroller.jumpLabel | string |  
+NOEFFECT GlassMessageScroller.loadingLabel | string |  
+same GlassMessageScroller.edges | 'fade' | 'blur' | 'line' | 'none' | ok(glass-message-scroller-basic) effect 0010 
+DIFF GlassMessageScroller.className | string | ok(glass-message-scroller-basic) effect 11
+   LATER back: +41 -2
+      now   div aria-label=Trip to Svaneti aria-live=off role=log {227,-997,446,1416 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Trip to Svaneti aria-live=off role=log {227,-285,446,704 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassMessageScroller.contentClassName | string | ok(glass-message-scroller-basic) effect 10 
+time 22s

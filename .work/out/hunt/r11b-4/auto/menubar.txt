@@ -1,0 +1,26 @@
+### menubar
+same GlassMenubar.size | 'sm' | 'md' | 'lg' | ok(glass-menubar-basic open) effect 101 
+   ERR React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. defaultOpen defaultopen
+same GlassMenubar.aria-label | string | ok(glass-menubar-basic open) effect 11 
+NOEFFECT GlassMenubar.menuLabel | string |  
+same GlassMenubar.disabled | boolean | ok(glass-menubar-basic open) effect 10 
+   ERR React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. defaultOpen defaultopen
+NOEFFECT GlassMenubar.loop | boolean |  
+skip GlassMenubar.controller | MenubarController
+NOEFFECT GlassMenubar.tempo | 'default' | 'quick' |  
+NOEFFECT GlassMenubar.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassMenubar.className | string | ok(glass-menubar-basic open) effect 01 
+DIFF GlassMenubarMenu.open | boolean | ok(glass-menubar-basic open) effect 10
+   LATER true: +1 -1
+      now   div aria-label=Itinerary aria-orientation=horizontal data-open= data-orientation=horizontal role=menubar {334,96,233,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=Itinerary aria-orientation=horizontal data-orientation=horizontal role=menubar {334,96,233,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER false: +2 -2
+      now   button aria-expanded=false aria-haspopup=menu role=menuitem tabindex=-1 type=button {338,100,52,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-expanded=false aria-haspopup=menu role=menuitem tabindex=0 type=button {338,100,52,32 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassMenubarMenu.defaultOpen | boolean | ok(glass-menubar-basic open) effect 10 
+skip GlassMenubarMenu.onOpenChange | (open: boolean) => void
+same GlassMenubarTrigger.disabled | boolean | ok(glass-menubar-basic open) effect 10 
+skip GlassMenubarTrigger.children | ReactNode
+same GlassMenubarContent.className | string | ok(glass-menubar-basic pressed) effect 10 
+skip GlassMenuItem.… | Menu
+time 50s
