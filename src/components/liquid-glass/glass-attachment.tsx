@@ -315,7 +315,12 @@ export function GlassAttachment({
   return <div {...frame}>{inside}</div>
 }
 
-export function GlassAttachmentGroup({ children, layout = 'wrap', size = 'md', lightbox = true, className = '', ...rest }: GlassAttachmentGroupProps) {
+export function GlassAttachmentGroup(props: GlassAttachmentGroupProps) {
+  // (With a viewer around it or without, it is another row: the arrow keys are bound to it anew.)
+  return <AttachmentRow key={`${props.lightbox !== false}`} {...props} />
+}
+
+function AttachmentRow({ children, layout = 'wrap', size = 'md', lightbox = true, className = '', ...rest }: GlassAttachmentGroupProps) {
   const row = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const strip = layout === 'strip'

@@ -268,7 +268,7 @@ export function GlassSheetDescription({ className = '', ref, ...rest }: { classN
 export function GlassSheetBody({ className = '', ...rest }: { className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'className'>) {
   return (
     <>
-      <div className={`-mx-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] ${NO_BARS} ${className}`} {...rest} />
+      <div className={`-mx-[22px] -my-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] py-1.5 ${NO_BARS} ${className}`} {...rest} />
       <GlassScrollBar />
     </>
   )
