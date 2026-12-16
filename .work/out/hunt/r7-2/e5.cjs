@@ -1,0 +1,3 @@
+module.exports = async ({ open }) => { const p = await open('nulls', { nogl: true, width: 1100, height: 900, wait: 2500 }); const seen = new Set()
+  const look = (n) => p.evaluate(() => [...document.querySelectorAll('[data-c]')].map((c) => [c.dataset.c, c.querySelector('[data-crash]')?.textContent, [...c.querySelectorAll('input:not([type=hidden]),select,textarea')].map((e) => e.value).join('|').slice(0, 40)])).then((x) => x.forEach(([a, b, v]) => { if (b) { if (!seen.has(a)) console.log(n, a, b); seen.add(a) } else if (process.env.V) console.log(n, a, v) }))
+  await look('step 0'); for (const i of [1, 2]) { await p.getByText('go', { exact: true }).click(); await p.waitForTimeout(1200); await look('step ' + i) } }
