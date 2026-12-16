@@ -1,0 +1,10 @@
+module.exports=async({open,browser,url})=>{const fs=require('fs');const C=fs.readFileSync(__dirname+'/clock.js','utf8')
+ const go=async(d,o={})=>{const c=await browser.newContext({viewport:{width:900,height:700},colorScheme:'dark',reducedMotion:o.reduced?'reduce':'no-preference'});await c.addInitScript(C);const p=await c.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>console.log('PE',e.message.slice(0,200)));p.on('console',m=>m.type()==='error'&&console.log('CE',m.text().slice(0,200)));await p.goto(`${url}index.html?d=${d}&theme=dark`);await p.waitForSelector('[data-stage] > *',{state:'attached',timeout:45000});await p.waitForTimeout(1200);return p}
+ for(const d of ['glass-popover-basic','glass-button-clear','glass-tooltip-basic']){let t0=Date.now();const p=await go(d);const b=p.locator('[data-stage] button').first();const bb=await b.boundingBox();console.log(d,'load',Date.now()-t0);t0=Date.now()
+  await p.evaluate(()=>{__hold();window.__b=document.querySelector('[data-stage] button');__watch=()=>{const r=__b.getBoundingClientRect();const q=document.querySelector('[data-glass-popup],[role=dialog],[role=tooltip]');const s=q&&q.getBoundingClientRect();return [r.width.toFixed(1),r.height.toFixed(1),q?`${s.width.toFixed(0)}x${s.height.toFixed(0)}/${(+getComputedStyle(q).opacity).toFixed(2)}`:'-'].join(' ')}})
+  const dump=async(n)=>{const r=await p.evaluate(()=>{const o=[__rows.slice(),__log.slice()];__rows.length=0;__mark();return o});console.log('--',n,Date.now()-t0,'ms');t0=Date.now();let last='';console.log(r[0].filter(([,s])=>s!==last&&((last=s),1)).map(([a,s])=>a+':'+s).join(' ; ').slice(0,2500));for(const l of r[1].slice(0,12))console.log('  ',JSON.stringify(l).slice(0,300))}
+  await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.evaluate(()=>__tick(700));await dump('hover')
+  await p.mouse.down();await p.evaluate(()=>__tick(500));await dump('press')
+  await p.mouse.up();await p.evaluate(()=>__tick(1200));await dump('up')
+  await p.keyboard.press('Escape');await p.evaluate(()=>__tick(900));await dump('esc')
+  await p.context().close()}}
