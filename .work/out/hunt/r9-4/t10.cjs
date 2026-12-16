@@ -1,0 +1,5 @@
+const {run,D}=require('./h.cjs')
+const lib=require('/home/user/liquid-glass/.work/tools/lib.cjs')
+run(async({each,browser})=>{
+ for(const site of [1])await each('glass-lightbox-video',{},async(h,q)=>{await h.press(h.p.locator('[data-stage] button').first(),1800);await h.p.keyboard.press('Escape');const t0=Date.now();const l=[];for(let i=0;i<12;i++){const s=await h.p.evaluate(()=>{const d=document.querySelector('[role=dialog]');if(!d)return null;const vis=e=>e.getBoundingClientRect();return{an:document.getAnimations().map(a=>(a.animationName||a.transitionProperty||'wa')+':'+a.playState+':'+(a.effect.target?.className?.baseVal??a.effect.target?.className??'').toString().slice(0,40)+':'+a.effect.getTiming().duration).slice(0,8),im:[...d.querySelectorAll('img,svg[role=img]')].map(e=>e.tagName+(vis(e).x|0)+','+(vis(e).width|0)+','+getComputedStyle(e).opacity),dim:getComputedStyle(d).opacity}});l.push([Date.now()-t0,s]);if(i<6)await h.shot('v'+i);await h.wait(120)}l.forEach(x=>console.log(JSON.stringify(x)))})
+})
