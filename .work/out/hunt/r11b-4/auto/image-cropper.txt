@@ -1,0 +1,40 @@
+### image-cropper
+same GlassImageCropper.src | string | Blob | ok(glass-image-cropper-basic) effect 11 
+same GlassImageCropper.alt | string | ok(glass-image-cropper-basic) effect 11 
+DIFF GlassImageCropper.aspect | number | 'free' | ok(glass-image-cropper-basic) effect 111
+   LATER back: +7 -9
+      now   div aria-label=Crop aria-roledescription=crop area aria-valuemax=0 aria-valuemin=0 aria-valuenow=0 aria-valuetext=1600 by 8 pixels, at 0, 596 role=slider tabindex=0 {282,225,336,2 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Crop aria-roledescription=crop area aria-valuemax=0 aria-valuemin=0 aria-valuenow=0 aria-valuetext=1600 by 1200 pixels, at 0, 0 role=slider tabindex=0 {282,100,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } 
+DIFF GlassImageCropper.shape | 'rect' | 'round' | ok(glass-image-cropper-basic) effect 01
+   LATER back: +11 -11
+      now   img alt= src=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D% {255,80,389,292 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh img alt= src=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D% {282,100,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } 
+skip GlassImageCropper.ref getCropped | ({ type?, quality?, width? }) => Promise<File>
+skip GlassImageCropper.crop | { x, y, width, height, rotation?, flipX?, flipY? }
+skip GlassImageCropper.defaultCrop | { x, y, width, height, rotation?, flipX?, flipY? }
+skip GlassImageCropper.onCropChange | (crop, details) => void
+same GlassImageCropper.maxZoom | number | ok(glass-image-cropper-basic) effect 111 
+NOEFFECT GlassImageCropper.minWidth | number |  
+same GlassImageCropper.controls | boolean | ok(glass-image-cropper-basic) effect 01 
+skip GlassImageCropper.controller | ImageCropperController
+same GlassImageCropper.disabled | boolean | ok(glass-image-cropper-basic) effect 10 
+same GlassImageCropper.cropLabel | string | ok(glass-image-cropper-basic) effect 10 
+same GlassImageCropper.zoomLabel | string | ok(glass-image-cropper-basic) effect 10 
+same GlassImageCropper.rotateLabel | string | ok(glass-image-cropper-basic) effect 10 
+same GlassImageCropper.flipLabel | string | ok(glass-image-cropper-basic) effect 10 
+same GlassImageCropper.edgeLabel | (edge: 'top' | 'right' | 'bottom' | 'left') => string | ok(glass-image-cropper-basic) effect 1 
+DIFF GlassImageCropper.positionLabel | (crop) => string | ok(glass-image-cropper-basic) effect 1
+   LATER {"$":"fn"}: +1 -1
+      now   div aria-label=Crop aria-roledescription=crop area aria-valuemax=0 aria-valuemin=0 aria-valuenow=0 aria-valuetext=Zebra  role=slider tabindex=0 {282,100,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Crop aria-roledescription=crop area aria-valuemax=0 aria-valuemin=0 aria-valuenow=0 aria-valuetext=1600 by 1200 pixels, at 0, 0 role=slider tabindex=0 {282,100,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } 
+DIFF GlassImageCropper.loadingLabel | string | ok(glass-image-cropper-basic pressed) effect 10
+   LATER "Zebra": +26 -0
+      now   img alt= src=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D% {282,100,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh - 
+NOEFFECT GlassImageCropper.errorLabel | string |  
+DIFF GlassImageCropper.className | string | ok(glass-image-cropper-basic) effect 10
+   LATER "opacity-50 w-[210px] bg-pink-500": +11 -4
+      now   img alt= src=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D% {428,184,336,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh span  {420,134,24,4 1 rgb(255, 255, 255) rgb(255, 255, 255) } 
+same GlassImageCropper.stageClassName | string | ok(glass-image-cropper-basic) effect 10 
+time 39s

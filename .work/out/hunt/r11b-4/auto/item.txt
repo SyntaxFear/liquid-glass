@@ -1,0 +1,22 @@
+### item
+same GlassItem.title | ReactNode | ok(glass-item-basic) effect 111 
+same GlassItem.description | ReactNode | ok(glass-item-basic) effect 111 
+same GlassItem.media | ReactNode | ok(glass-item-basic) effect 11 
+same GlassItem.meta | ReactNode | ok(glass-item-basic) effect 111 
+same GlassItem.actions | ReactNode | ok(glass-item-basic) effect 110 
+same GlassItem.href | string | ok(glass-item-basic) effect 10 
+skip GlassItem.onClick | (event) => void
+same GlassItem.asChild | boolean | ok(glass-item-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+skip GlassItem.children | ReactNode
+same GlassItem.size | 'sm' | 'md' | 'lg' | ok(glass-item-basic) effect 101 
+same GlassItem.selected | boolean | ok(glass-item-basic) effect 10 
+same GlassItem.disabled | boolean | ok(glass-item-basic) effect 10 
+same GlassItem.swipeActions | { label, icon, onSelect, tone?, removes?, disabled? }[] | ok(glass-item-basic) effect 1111011 
+same GlassItem.moreLabel | string | ok(glass-item-basic) effect 10 
+same GlassItem.className | string | ok(glass-item-card) effect 10 
+same GlassItemGroup.variant | 'panel' | 'bare' | ok(glass-item-basic) effect 01 
+same GlassItemGroup.size | 'sm' | 'md' | 'lg' | ok(glass-item-basic) effect 101 
+skip GlassItem.GlassItemAction | button props
+skip GlassItem.… | div
+time 44s

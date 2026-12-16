@@ -1,0 +1,28 @@
+### listbox
+DIFF GlassListbox.options | { value; label; description?; icon?; trailing?; group?; disa | ok(glass-listbox-basic) effect 1111111
+   LATER {"$":"reverse"}: +28 -29
+      now   span aria-hidden=true {328,442,244,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span aria-hidden=true {328,316,244,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) } 
+same GlassListbox.multiple | boolean | ok(glass-listbox-basic) effect 10 
+same GlassListbox.value | string | null, or string[] | ok(glass-listbox-basic) effect 101 
+same GlassListbox.defaultValue | string | null, or string[] | ok(glass-listbox-basic) effect 101 
+skip GlassListbox.onValueChange | (value) => void
+NOEFFECT GlassListbox.activation | 'automatic' | 'manual' |  
+same GlassListbox.size | 'sm' | 'md' | 'lg' | ok(glass-listbox-basic) effect 101 
+DIFF GlassListbox.variant | 'plain' | 'glass' | ok(glass-listbox-basic) effect 01
+   LATER "glass": +1 -2
+      now   div aria-selected=true data-selected= role=option tabindex=0 {329,91,242,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span aria-hidden=true {329,91,242,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER back: +1 -2
+      now   div aria-selected=true data-selected= role=option tabindex=0 {328,90,244,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span aria-hidden=true {328,90,244,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) } 
+same GlassListbox.marks | 'fill' | 'check' | ok(glass-listbox-basic) effect 01 
+NOEFFECT GlassListbox.empty | ReactNode |  
+same GlassListbox.disabled | boolean | ok(glass-listbox-basic) effect 10 
+same GlassListbox.readOnly | boolean | ok(glass-listbox-basic) effect 10 
+same GlassListbox.required | boolean | ok(glass-listbox-basic) effect 10 
+NOEFFECT GlassListbox.name | string |  
+NOEFFECT GlassListbox.form | string |  
+same GlassListbox.className | string | ok(glass-listbox-basic) effect 11 
+skip GlassListbox.… | div props
+time 2s

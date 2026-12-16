@@ -1,0 +1,3 @@
+### kanban
+same GlassKanban.columns | { value; label; limit? }[] | ok(glass-kanban-basic) effect 1111111 
+time 6s
