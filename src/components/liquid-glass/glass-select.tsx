@@ -36,6 +36,7 @@ import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSelectOption = {
   value: string
@@ -141,20 +142,23 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
     else runs.push({ group: o.group, from: search ? i + 1 : i, options: [o] })
   })
   const list = (
-    <SelectList ref={rowInSight} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none${search ? ' overscroll-contain' : ''}`}>
-      {runs.map(({ group, from, options }) =>
-        group ? (
-          <SelectGroup key={`${group} ${options[0].value}`}>
-            <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none">
-              {group}
-            </SelectGroupLabel>
-            {options.map((o, i) => item(o, from + i))}
-          </SelectGroup>
-        ) : (
-          options.map((o, i) => item(o, from + i))
-        ),
-      )}
-    </SelectList>
+    <>
+      <SelectList ref={rowInSight} className={`max-h-72 overflow-y-auto [overflow-anchor:none] rounded-[18px] outline-none ${NO_BARS}${search ? ' overscroll-contain' : ''}`}>
+        {runs.map(({ group, from, options }) =>
+          group ? (
+            <SelectGroup key={`${group} ${options[0].value}`}>
+              <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none">
+                {group}
+              </SelectGroupLabel>
+              {options.map((o, i) => item(o, from + i))}
+            </SelectGroup>
+          ) : (
+            options.map((o, i) => item(o, from + i))
+          ),
+        )}
+      </SelectList>
+      <GlassScrollBar />
+    </>
   )
 
   return (

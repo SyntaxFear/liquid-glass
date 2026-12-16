@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 function Table({ className, containerClassName, ...props }: React.ComponentProps<'table'> & { containerClassName?: string }) {
   return (
-    <div data-slot="table-container" className={cn('relative w-full overflow-x-auto rounded-xl border border-border', containerClassName)}>
+    <div data-slot="table-container" className={cn('thin-bar relative w-full overflow-x-auto rounded-xl border border-border', containerClassName)}>
       <table data-slot="table" className={cn('w-full caption-bottom text-left text-ui', className)} {...props} />
     </div>
   )

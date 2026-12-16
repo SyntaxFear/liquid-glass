@@ -40,6 +40,7 @@ import { Glyph, LIST_ROWS, QUIET, ROW_CORNERS, useValue } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { SORTABLE_CSS, createSortable, type Sortable, type SortableDoes, type SortableHow, type SortableLayout, type SortablePlace } from './glass-sortable'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSortableListSize = 'sm' | 'md' | 'lg'
 
@@ -405,11 +406,12 @@ function SortableRows<T extends GlassSortableItem>({
           onClick?.(event)
           sortable.click(name, event)
         }}
-        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? 'overflow-x-auto overscroll-x-contain' : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : 'overflow-y-auto overscroll-contain'}` : 'shrink-0'} ${listClassName}`}
+        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? `overflow-x-auto overscroll-x-contain ${NO_BARS}` : ''} ${tall ? `min-h-0! flex-1 ${layout === 'horizontal' ? '' : `overflow-y-auto overscroll-contain ${NO_BARS}`}` : 'shrink-0'} ${listClassName}`}
         {...rest}
       >
         {items.map(row)}
       </ul>
+      {(tall || layout === 'horizontal') && <GlassScrollBar axis={layout === 'horizontal' ? 'x' : 'y'} />}
       {!items.length && !!empty && (
         // (One line, as tall as the row it waits for. GlassEmptyState would bring packages along, and this needs none.)
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center text-sm transition-opacity duration-150 peer-has-[>[data-sortable-room]]:opacity-0">

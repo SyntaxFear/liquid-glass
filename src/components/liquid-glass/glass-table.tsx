@@ -32,6 +32,7 @@ import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, use
 
 import { GlassPanel } from './glass-panel'
 import { FROST_STUCK } from './glass-parts'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassTableDensity = 'compact' | 'default' | 'relaxed'
 
@@ -241,7 +242,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
   // (A px of room on the pane, or what stays and what is chosen would cover its rim.)
   const inside = (
     <div ref={fade} className={`relative flex min-h-0 flex-col overflow-clip rounded-[inherit] ${variant === 'panel' ? 'border border-transparent' : ''}`}>
-      <div ref={box} {...region} className="relative isolate min-h-0 overflow-auto overscroll-x-contain rounded-[inherit] outline-none">
+      <div ref={box} {...region} className={`relative isolate min-h-0 overflow-auto overscroll-x-contain rounded-[inherit] outline-none ${NO_BARS}`}>
         {/* (As wide as the table when that is wider than its place, so what stays has the whole of it to stay in.) */}
         <div className={`grid w-fit min-w-full rounded-[inherit] ${stack ? STACK.room : ''}`}>
           <Table.Provider value={shape}>
@@ -264,11 +265,18 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       {stays && <span ref={ends} aria-hidden data-glass-skip="" className={`${SIDE} end-0 rounded-e-[inherit] [mask-image:linear-gradient(to_right,transparent,#000)] rtl:[mask-image:linear-gradient(to_left,transparent,#000)]`} />}
     </div>
   )
+  // (Outside what fades at its sides, and over the frosts.)
+  const bars = (
+    <>
+      <GlassScrollBar of={box} className="z-8!" />
+      <GlassScrollBar of={box} axis="x" className="z-8!" />
+    </>
+  )
   // (The focus of the box is drawn over all of it, inside the rim: on the box itself its own mask and frosts would cover it.)
   const look = "relative flex min-h-0 flex-1 flex-col rounded-[inherit] has-[>*>:focus-visible]:after:pointer-events-none has-[>*>:focus-visible]:after:absolute has-[>*>:focus-visible]:after:inset-px has-[>*>:focus-visible]:after:z-8 has-[>*>:focus-visible]:after:rounded-[inherit] has-[>*>:focus-visible]:after:outline-2 has-[>*>:focus-visible]:after:-outline-offset-2 has-[>*>:focus-visible]:after:outline-solid has-[>*>:focus-visible]:after:outline-[#3291FF] has-[>*>:focus-visible]:after:content-['']"
   return (
     <div className={`@container/table flex min-w-0 flex-col ${has('w') ? '' : 'w-full'} ${has('rounded') ? '' : variant === 'panel' ? 'rounded-[20px]' : 'rounded-[inherit]'} ${className}`}>
-      {variant === 'panel' ? <GlassPanel className={look}>{inside}</GlassPanel> : <div className={look}>{inside}</div>}
+      {variant === 'panel' ? <GlassPanel className={look}>{inside}{bars}</GlassPanel> : <div className={look}>{inside}{bars}</div>}
     </div>
   )
 }
