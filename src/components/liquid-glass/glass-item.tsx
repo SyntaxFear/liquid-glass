@@ -379,7 +379,7 @@ export function GlassItem({
     )
   } else if (onClick) {
     main = (
-      // kit-ok: it is the title itself, whose press is spread under the row; a soft button would be a second shape on it
+      // It is the title itself, whose press is spread under the row; a soft button would be a second shape on it
       <button type="button" disabled={disabled} aria-pressed={selected} onClick={onClick} {...pressed}>
         {title}
       </button>
@@ -459,7 +459,7 @@ export function GlassItem({
           {swipeActions.map((action, i) => {
             const tone = TONE[action.tone ?? 'neutral']
             return (
-              // kit-ok: it grows out of the row's edge, as wide as the finger leaves it, in the colour of what it does
+              // It grows out of the row's edge, as wide as the finger leaves it, in the colour of what it does
               <button
                 key={i}
                 type="button"
@@ -470,7 +470,7 @@ export function GlassItem({
                 // Drawn far enough, the first has all the room and its full colour: let go, it runs.
                 className={`relative grid min-w-0 flex-1 basis-0 cursor-pointer place-items-center overflow-clip rounded-full transition-[flex-grow,opacity,scale] ${EASE} motion-safe:active:scale-[0.97] disabled:opacity-40 [&_svg]:relative [&_svg]:size-[18px] [&_svg]:shrink-0 ${(action.tone ?? 'neutral') === 'neutral' ? 'bg-current/10' : tone.wash} ${tone.text} ${FOCUS_INSIDE} ${i ? 'group-data-ready/tray:grow-0 group-data-ready/tray:opacity-0' : ''}`}
               >
-                {/* kit-ok: TONE.neutral's solid (white on a dark ground), by the tone of the glass and not the page's */}
+                {/* TONE.neutral's solid (white on a dark ground), by the tone of the glass and not the page's */}
                 {!i && <span aria-hidden className={`absolute inset-0 opacity-0 transition-opacity duration-150 group-data-ready/tray:opacity-100 ${tone.solid} ${(action.tone ?? 'neutral') === 'neutral' ? '[[data-glass-tone=light]_&]:bg-neutral-900 [[data-glass-tone=dark]_&]:bg-white' : ''}`} />}
                 <span className={`relative grid transition-[color] duration-150 ${i ? '' : `group-data-ready/tray:text-white ${(action.tone ?? 'neutral') === 'neutral' ? 'dark:group-data-ready/tray:text-neutral-900 [[data-glass-tone=light]_&]:group-data-ready/tray:text-white [[data-glass-tone=dark]_&]:group-data-ready/tray:text-neutral-900' : ''}`}`}>{action.icon}</span>
               </button>
