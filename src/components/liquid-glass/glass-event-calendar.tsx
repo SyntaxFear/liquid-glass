@@ -52,6 +52,7 @@ import { GlassCard } from './glass-card'
 import { dayOf, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
+import { GlassSwap } from './glass-layer'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, softButton, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
@@ -1658,8 +1659,8 @@ export function GlassEventCalendar<T extends GlassEventCalendarEvent = GlassEven
     <div ref={root} className={`@container/events flex w-full min-w-0 flex-col gap-3 ${INK} ${has('h-|max-h-|size-|flex-1') ? '' : 'h-[38rem]'} ${className.includes('[--hour:') ? '' : '[--hour:3.25rem]'} ${here ? '' : 'invisible'} ${className}`} {...rest}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         {/* The arrows are buttons: this is what is read out as the days go by. */}
-        <h2 aria-live={here ? 'polite' : undefined} className="me-auto truncate px-1 text-xl leading-10 font-semibold tracking-tight">
-          {title}
+        <h2 aria-live={here ? 'polite' : undefined} className="relative me-auto truncate px-1 text-xl leading-10 font-semibold tracking-tight">
+          <GlassSwap>{title}</GlassSwap>
         </h2>
         <GlassButtonGroup aria-label={title}>
           <GlassButtonGroupItem aria-label={labels.previous} onClick={() => setDate(turned(date, shown, -1))} className="w-8 px-0!">
