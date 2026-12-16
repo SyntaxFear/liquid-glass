@@ -4,8 +4,11 @@ import { getGlassEngine } from '@/components/liquid-glass/engine'
 import { followGlass } from '@/components/liquid-glass/glass-layer'
 import { cn } from '@/lib/utils'
 
+import { useMood } from './liquid.tsx'
+import { EDGE, pour, type Pour } from './pour'
+
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-/** The old goes, the new comes, and the height goes over on a spring that never passes its place. */
+/** Where it is not poured: the old goes, the new comes, and the height goes over on a spring that never passes its place. */
 const OUT = 160
 const IN = { duration: 320, delay: 70 }
 const PACE = 13
@@ -13,17 +16,28 @@ const PACE = 13
 type Layer = { id: number; at: string; node: ReactNode }
 
 /**
- * A place whose content is another at once: a tab's panel, the piece that is shown. The old one fades
- * out where it stood while the new one fades in, and the place goes over to its new height softly, so
- * that nothing under it jumps. `at` says which content it is. Changed again on the way, it goes on
- * from what is seen. Reduced motion: it fades, and the height is there at once.
+ * A place whose content is another at once: a tab's panel, the piece that is shown. The new one is
+ * poured over the old by a ring of liquid glass that opens from the press (`pour.ts`), while the place
+ * goes over to its new height softly, so that nothing under it jumps. `at` says which content it is.
+ * Changed again on the way, the ring hurries out and the last one that was asked for is poured next.
+ * Where it cannot be poured, the two fade through each other, and go on from what is seen. Reduced
+ * motion: they fade, and the height is there at once.
  */
 export function Swap({ at, children, className, layerClassName }: { at: string; children: ReactNode; className?: string; layerClassName?: string }) {
   const [layers, setLayers] = useState<Layer[]>([{ id: 0, at, node: null }])
   const last = useRef(children)
   const now = layers.at(-1)!
-  if (now.at !== at) setLayers([{ ...now, node: last.current }, { id: now.id + 1, at, node: null }])
-  useLayoutEffect(() => void (last.current = children))
+  const [busy, setBusy] = useState(false)
+  const { hue } = useMood()
+  const waits = now.at !== at
+  if (waits && !busy) setLayers([{ ...now, node: last.current }, { id: now.id + 1, at, node: null }])
+  useLayoutEffect(() => {
+    if (!waits) last.current = children
+  })
+  const running = useRef<Pour>(null)
+  useEffect(() => {
+    if (waits) running.current?.hurry()
+  }, [waits])
 
   const box = useRef<HTMLDivElement>(null)
   const seen = useRef(0)
@@ -42,15 +56,17 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
       return
     }
     const el = box.current!
-    const [old, next] = [el.children.length > 1 ? (el.children[0] as HTMLElement) : null, el.lastElementChild as HTMLElement]
+    const [next, old] = [...el.querySelectorAll<HTMLElement>(':scope > [data-layer]')].reverse()
     const quiet = still()
+    // (From here on: what has not been seen yet is not to be poured over.)
+    if (!quiet) setBusy(true)
     let live = true
     let raf = 0
     if (!quiet && seen.current) {
       el.style.height = `${seen.current}px`
       el.style.overflow = 'clip'
       // (Room for what glass draws past its edge: only what is under the place is kept clear.)
-      el.style.overflowClipMargin = '24px'
+      el.style.overflowClipMargin = `${EDGE}px`
     }
     next.style.opacity = '0'
     const shown = old ? Number(getComputedStyle(old).opacity) : 0
@@ -60,11 +76,22 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
     }
     const go = () => {
       if (!live) return
+      const drop = () => live && setLayers((all) => all.slice(-1))
+      running.current =
+        quiet || !old || shown < 0.9
+          ? null
+          : pour(el, old, next, hue, () => {
+              running.current = null
+              drop()
+              setBusy(false)
+            })
+      if (!running.current) setBusy(false)
+      const poured = !!running.current
       old?.getAnimations().forEach((a) => a.cancel())
-      const gone = old?.animate({ opacity: [shown, 0] }, { duration: OUT, easing: 'ease-out', fill: 'forwards' })
+      const gone = poured ? null : old?.animate({ opacity: [shown, 0] }, { duration: OUT, easing: 'ease-out', fill: 'forwards' })
       next.style.opacity = ''
-      next.animate({ opacity: [0, 1] }, { ...IN, easing: 'ease-out', fill: 'backwards' })
-      if (gone) gone.onfinish = () => live && setLayers((all) => all.slice(-1))
+      if (!poured) next.animate({ opacity: [0, 1] }, { ...IN, easing: 'ease-out', fill: 'backwards' })
+      if (gone) gone.onfinish = drop
       if (quiet || !seen.current) return rest()
       followGlass(document.body)
       let x = seen.current
@@ -82,7 +109,7 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
         speed.current = (speed.current - PACE * push) * fade
         const there = Math.abs(x - goal) < 0.4 && Math.abs(speed.current) < 4
         // (What has just come may still find its size: it is followed for a moment.)
-        if (there && since > 0.5) return rest(), false
+        if (there && since > 0.5 && !running.current) return rest(), false
         el.style.height = `${there ? goal : x.toFixed(2)}px`
         return true
       }
@@ -100,16 +127,19 @@ export function Swap({ at, children, className, layerClassName }: { at: string; 
     return () => {
       live = false
       cancelAnimationFrame(raf)
+      running.current?.stop()
+      running.current = null
     }
   }, [now.id])
 
+  // (`data-glass-skip`: the glass in the new one is not to show the old one through it.)
   return (
     <div ref={box} className={cn('relative', className)}>
       {layers.map((layer) => {
         const leaves = layer !== now
         return (
-          <div key={layer.id} inert={leaves} aria-hidden={leaves || undefined} data-left={leaves ? '' : undefined} className={cn(leaves && 'pointer-events-none absolute inset-x-0 top-0', layerClassName)}>
-            {leaves ? layer.node : children}
+          <div key={layer.id} data-layer="" inert={leaves} aria-hidden={leaves || undefined} data-glass-skip={leaves ? '' : undefined} data-left={leaves ? '' : undefined} className={cn(leaves && 'pointer-events-none absolute inset-x-0 top-0', layerClassName)}>
+            {leaves ? layer.node : waits ? last.current : children}
           </div>
         )
       })}
