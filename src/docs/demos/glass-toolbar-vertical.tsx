@@ -16,7 +16,7 @@ export default function Demo() {
   const [colour, setColour] = useState<keyof typeof COLOURS>('Coral')
   const [turn, setTurn] = useState(0)
   const [grid, setGrid] = useState(true)
-  // kit-ok: a board, under the bar
+  // A board, under the bar
   return (
     <div className="relative flex h-80 w-full max-w-lg items-center justify-center overflow-hidden rounded-[20px] border border-black/10 bg-white dark:border-white/12 dark:bg-[#1c1d20]">
       {grid && (
