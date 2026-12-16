@@ -1,0 +1,5 @@
+const {run}=require('./h.cjs')
+run(async({each})=>{
+ for(const q of [{},{dir:'rtl'},{dir:'rtl',reduced:true}])await each('misc-timeline',q,async h=>{for(let i=0;i<5;i++){const r=await h.p.evaluate(()=>{const l=[...document.querySelectorAll('li')].map(e=>e.getBoundingClientRect());const s=[...document.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+5&&/auto|scroll/.test(getComputedStyle(e).overflowX)).map(e=>e.scrollLeft|0);const b=document.querySelector('[data-stage]').firstElementChild.getBoundingClientRect();return{x:l.map(r=>r.x|0),s,b:[b.x|0,b.right|0]}});console.log(i,r);await h.p.getByText('go').click({force:true,position:{x:5,y:20}});await h.wait(1300)}await h.shot('tl'+(q.dir||''))})
+ await each('misc-slide',{dir:'rtl'},async h=>{await h.shot('slide');const b=await h.p.evaluate(()=>{const r=document.querySelector('[data-stage]').firstElementChild.getBoundingClientRect();return[r.x,r.y,r.width,r.height]});await h.drag({x:b[0]+34,y:b[1]+b[3]/2},b[2],0,{steps:20});await h.wait(500);console.log(await h.p.evaluate(()=>window.log))})
+})
