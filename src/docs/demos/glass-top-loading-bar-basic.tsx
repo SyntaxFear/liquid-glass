@@ -21,7 +21,7 @@ export default function Demo() {
   const [page, setPage] = useState(pages[0])
   useEffect(() => void bar.track(load(pages[0])), [])
   return (
-    // kit-ok: a page
+    // A page
     <div className="relative w-full max-w-md overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassTopLoadingBar controller={bar} className="absolute" />
       <div aria-hidden className="relative h-36 overflow-hidden" style={{ background: page.sky }}>
