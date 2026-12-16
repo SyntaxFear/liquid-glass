@@ -35,7 +35,7 @@ export default function Demo() {
     setLetters(letters.length === chosen.length ? LETTERS : letters.filter((letter) => !chosen.includes(letter.id)))
     setChosen([])
   }
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <ul aria-label="Letters">
@@ -133,13 +133,13 @@ const PHOTOS = [
 export default function Demo() {
   const [chosen, setChosen] = useState<string[]>(['Dunes'])
   const many = chosen.length > 1
-  // kit-ok: a page, which goes by under the bar
+  // A page, which goes by under the bar
   return (
     <div className="h-96 w-full max-w-xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white p-3 dark:border-white/12 dark:bg-[#1c1d20]">
       <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {PHOTOS.map(({ name, sky, land }) => {
           const on = chosen.includes(name)
-          // kit-ok: a picture that is pressed, and no button on it
+          // A picture that is pressed, and no button on it
           return (
             <button
               key={name}
