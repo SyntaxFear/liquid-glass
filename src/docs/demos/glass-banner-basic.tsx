@@ -17,7 +17,7 @@ const trains = [
 export default function Demo() {
   const [open, setOpen] = useState(true)
   return (
-    // kit-ok: a page
+    // A page
     <div className="w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <div className="h-96 overflow-y-auto" tabIndex={0} role="group" aria-label="The page">
         <GlassBanner open={open} onOpenChange={setOpen} dismissible action={<GlassBannerAction>Timetable</GlassBannerAction>}>

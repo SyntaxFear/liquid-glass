@@ -433,7 +433,7 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
             const n = first + row + column
             const off = n < least || n > most
             return (
-              // kit-ok: a cell of a grid that is picked, as a day is: a day's grey and blue, 40 px
+              // A cell of a grid that is picked, as a day is: a day's grey and blue, 40 px
               <button
                 key={n}
                 type="button"
