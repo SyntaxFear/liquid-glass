@@ -42,6 +42,7 @@ import { FOCUS_INSIDE, Glyph, LIST_SURFACE, PICKED, useValue } from './glass-par
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 /** A press that chooses at once: `value` is a time, or says one from the time it is. */
 export type GlassTimePreset = { label: ReactNode; value: string | ((now: string) => string) }
@@ -187,34 +188,37 @@ function Times({ value, now, times, clock, label, onTake }: PaneProps & { times:
   const first = chosen ? times.filter((time) => time <= chosen).length - 1 : times.findIndex((time) => now !== null && time >= now)
   const start = Math.max(0, first)
   return (
-    <Listbox<string>
-      ref={list}
-      aria-label={label}
-      activation="manual"
-      // (The chosen one pressed again shuts the list too.)
-      deselectable
-      value={chosen !== null && times.includes(chosen) ? chosen : null}
-      onValueChange={(next) => onTake(next ?? chosen ?? times[start])}
-      // (Rows that rise as they come in are no reason to scroll: `overflow-anchor`.)
-      className="relative max-h-72 min-h-0 overflow-y-auto overscroll-contain rounded-[18px] outline-none [overflow-anchor:none]"
-    >
-      {times.map((time, i) => (
-        <ListboxItem
-          key={time}
-          value={time}
-          label={clock.short(time)}
-          {...{ [FIRST]: i === start ? '' : undefined }}
-          // (The first row in sight is the first to come in.)
-          style={placed(Math.max(0, i - start + 3))}
-          // One row is marked at a time, the pointer's or the keys', as in Select. (A list that scrolls under a still pointer does not count as a move.)
-          onPointerMove={(event) => event.pointerType === 'mouse' && (event.movementX || event.movementY) && event.currentTarget.focus({ preventScroll: true })}
-          className={`${LIST_ROW} tabular-nums`}
-        >
-          {clock.text(time)}
-          <ListCheck />
-        </ListboxItem>
-      ))}
-    </Listbox>
+    <>
+      <Listbox<string>
+        ref={list}
+        aria-label={label}
+        activation="manual"
+        // (The chosen one pressed again shuts the list too.)
+        deselectable
+        value={chosen !== null && times.includes(chosen) ? chosen : null}
+        onValueChange={(next) => onTake(next ?? chosen ?? times[start])}
+        // (Rows that rise as they come in are no reason to scroll: `overflow-anchor`.)
+        className={`relative max-h-72 min-h-0 overflow-y-auto overscroll-contain rounded-[18px] outline-none [overflow-anchor:none] ${NO_BARS}`}
+      >
+        {times.map((time, i) => (
+          <ListboxItem
+            key={time}
+            value={time}
+            label={clock.short(time)}
+            {...{ [FIRST]: i === start ? '' : undefined }}
+            // (The first row in sight is the first to come in.)
+            style={placed(Math.max(0, i - start + 3))}
+            // One row is marked at a time, the pointer's or the keys', as in Select. (A list that scrolls under a still pointer does not count as a move.)
+            onPointerMove={(event) => event.pointerType === 'mouse' && (event.movementX || event.movementY) && event.currentTarget.focus({ preventScroll: true })}
+            className={`${LIST_ROW} tabular-nums`}
+          >
+            {clock.text(time)}
+            <ListCheck />
+          </ListboxItem>
+        ))}
+      </Listbox>
+      <GlassScrollBar />
+    </>
   )
 }
 
