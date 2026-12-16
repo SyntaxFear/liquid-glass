@@ -1,0 +1,23 @@
+### accordion
+NOEFFECT GlassAccordion.tempo | 'default' | 'quick' |  
+same GlassAccordion.variant | 'pills' | 'tiles' | ok(glass-accordion-basic) effect 01 
+same GlassAccordion.value | string[] | ok(glass-accordion-basic) effect 10 
+same GlassAccordion.defaultValue | string[] | ok(glass-accordion-basic) effect 10 
+skip GlassAccordion.onValueChange | (value: string[], details) => void
+NOEFFECT GlassAccordion.multiple | boolean |  
+same GlassAccordion.collapsible | boolean | ok(glass-accordion-tiles) effect 01 
+same GlassAccordion.disabled | boolean | ok(glass-accordion-basic) effect 10 
+NOEFFECT GlassAccordion.bounce | boolean |  
+same GlassAccordion.tint | number | ok(glass-accordion-basic) effect 111 
+NOEFFECT GlassAccordion.blur | number |  
+skip GlassAccordion.optics | GlassOptics
+NOEFFECT GlassAccordion.keepMounted | boolean |  
+same GlassAccordion.hiddenUntilFound | boolean | ok(glass-accordion-basic) effect 10 
+skip GlassAccordion.controller | AccordionController
+same GlassAccordionList.className | string | ok(glass-accordion-basic) effect 10 
+same GlassAccordionItem.value | string | ok(glass-accordion-tiles) effect 11 
+same GlassAccordionItem.className | string | ok(glass-accordion-basic) effect 10 
+NOEFFECT GlassAccordionTrigger./ GlassAccordionContent className | string |  
+skip GlassAccordionPrevious./ Next | button props
+skip GlassAccordionPrevious.Close | button props
+time 1s

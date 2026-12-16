@@ -1,0 +1,16 @@
+### aspect-ratio
+same GlassAspectRatio.ratio | number | string | ok(glass-aspect-ratio-basic) effect 111 
+NOEFFECT GlassAspectRatio.fit | 'cover' | 'contain' |  
+NOEFFECT GlassAspectRatio.position | string |  
+same GlassAspectRatio.caption | ReactNode | ok(glass-aspect-ratio-basic) effect 111 
+same GlassAspectRatio.className | string | ok(glass-aspect-ratio-basic) effect 11 
+DIFF GlassImage.src | string | ok(glass-aspect-ratio-basic) effect 11
+   LATER "Zebra": +0 -1
+      now   -
+      fresh span  {226,56,448,299 1 rgb(11, 11, 12) rgb(246, 179, 139) } 
+same GlassImage.alt | string | ok(glass-aspect-ratio-basic) effect 11 
+NOEFFECT GlassImage.placeholder | string |  
+same GlassImage.errorLabel | string | ok(glass-aspect-ratio-loading) effect 10 
+NOEFFECT GlassImage.className | string |  
+skip GlassImage.… | img props
+time 14s

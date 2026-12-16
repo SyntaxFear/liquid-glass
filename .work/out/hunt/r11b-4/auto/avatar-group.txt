@@ -1,0 +1,11 @@
+### avatar-group
+skip GlassAvatarGroup.children | GlassAvatar[]
+same GlassAvatarGroup.max | number | ok(glass-avatar-group-basic) effect 110 
+same GlassAvatarGroup.total | number | ok(glass-avatar-group-basic) effect 111 
+same GlassAvatarGroup.size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | ok(glass-avatar-group-basic) effect 111011 
+same GlassAvatarGroup.shape | 'circle' | 'rounded' | ok(glass-avatar-group-more) effect 01 
+NOEFFECT GlassAvatarGroup.spread | boolean |  
+skip GlassAvatarGroup.onMoreClick | (event) => void
+same GlassAvatarGroup.moreLabel | (count: number) => string | ok(glass-avatar-group-basic) effect 1 
+same GlassAvatarGroup.className | string | ok(glass-avatar-group-basic) effect 10 
+time 20s
