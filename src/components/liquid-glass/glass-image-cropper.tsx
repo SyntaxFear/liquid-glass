@@ -746,6 +746,8 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
     <div data-glass-stage="" data-theme="dark" className={`relative bg-[#1c1d20] text-white ${has('rounded') ? '' : 'rounded-[28px]'} ${stageClassName}`}>
       <ImageCropperViewport
         ref={stage}
+        data-drawer-no-drag=""
+        data-carousel-no-drag=""
         onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {
           // (Ours, in place of UI SDK's own, which stops at the picture's edge.)
           event.preventDefault()

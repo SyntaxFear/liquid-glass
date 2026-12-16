@@ -98,6 +98,8 @@ export function GlassTabs<T extends string>({
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? stacked[size] : 'rounded-full'
   return (
     <SegmentedControl<T>
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       aria-label={aria['aria-label']}
       value={value}
       onValueChange={(next) => {

@@ -433,6 +433,8 @@ export function GlassSignaturePad({
         role="img"
         aria-label={drawn.length ? labels.signed : labels.unsigned}
         aria-hidden={types || undefined}
+        data-drawer-no-drag=""
+        data-carousel-no-drag=""
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={(event) => lift(event, true)}
