@@ -591,7 +591,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
             {done ? (
               <div className={`${look} py-1.5`}>{line}</div>
             ) : (
-              // kit-ok: a row of two lines that is pressed, as a menu's
+              // A row of two lines that is pressed, as a menu's
               <button type="button" data-glass-item="" onClick={() => go(one.id, true)} className={`${look} cursor-pointer py-2 transition-[background-color] duration-150 hover:bg-current/10 ${FOCUS_INSIDE}`}>
                 {line}
               </button>
@@ -624,7 +624,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
               <div aria-hidden className="flex items-center gap-4 px-[22px] pt-4.5">
                 <span className="flex flex-1 gap-1">
                   {questions.map((one, i) => (
-                    // kit-ok: one segment for each question, which Progress has not: it is one tube
+                    // One segment for each question, which Progress has not: it is one tube
                     <span key={one.id} className={`h-1 min-w-0 flex-1 rounded-full transition-[background-color] duration-150 ${i <= index ? 'bg-[#0088ff] dark:bg-[#0091ff]' : 'bg-current/15'}`} />
                   ))}
                 </span>

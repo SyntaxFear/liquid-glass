@@ -180,7 +180,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
   const axis = isVertical(side) ? 'vertical' : 'horizontal'
   const grabs = grabber ?? axis === 'vertical'
 
-  // kit-ok: a mark and not a fill: at 15% nobody would find what to pull by.
+  // A mark and not a fill: at 15% nobody would find what to pull by.
   const bar = 'block h-[5px] w-9 rounded-full bg-current/25'
   // At the edge the pane is pulled by: the inner one.
   const at = side === 'top' ? 'bottom-0' : 'top-0'
