@@ -73,7 +73,7 @@ const CELL: Record<GlassInputSize, { width: string; height: string; corners: str
 const DROP = { y: -10, scale: 0.6, ms: 600, gap: 35 }
 /** Right: how long (ms) after each other the cells turn green and light up. */
 const WAVE = 80
-// kit-ok: a caret's own blink
+// A caret's own blink
 const CARET = '@keyframes glass-otp-caret{50%{opacity:0}}'
 
 /** The cells the caret is at: one, or all that are selected. */
