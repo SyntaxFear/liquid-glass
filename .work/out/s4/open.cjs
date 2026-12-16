@@ -1,0 +1,3 @@
+const T=process.env.TAG
+module.exports=async({open})=>{for(const theme of ['light','dark'])for(const [x,act] of [['mine&x=fields',(p)=>p.getByRole('combobox').first().click()],['glass-dropdown-menu-basic',(p)=>p.locator('[data-stage] button[aria-haspopup]').first().click()],['glass-select-basic',(p)=>p.getByRole('combobox').first().click()]]){
+ let p=await open(x,{width:780,height:620,theme});await act(p);await p.waitForFunction(()=>document.querySelector('[data-glass-arrived]'),null,{timeout:30000});await p.mouse.move(2,2);await p.waitForTimeout(6000);await p.screenshot({path:`${__dirname}/same-${T}/z${x.replace(/\W/g,'')}-${theme}.png`});await p.context().close()}}
