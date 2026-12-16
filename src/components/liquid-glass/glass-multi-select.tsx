@@ -249,7 +249,7 @@ export function GlassMultiSelect<V extends string = string>({
               {marked ? label(mark) : gone !== null && !values.includes(gone) ? removed(label(gone)) : ''}
             </span>
           </ComboboxChips>
-          <FieldChevron />
+          <FieldChevron readOnly={readOnly} />
         </GlassInputGroup>
       </GlassFieldList>
     </Combobox>

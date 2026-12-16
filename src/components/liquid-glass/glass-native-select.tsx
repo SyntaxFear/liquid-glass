@@ -32,7 +32,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Component
 
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer } from './glass-layer'
-import { Glyph } from './glass-parts'
+import { AUTOFILL, Glyph } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassNativeSelectOption<V extends string = string> = {
@@ -70,9 +70,9 @@ export type GlassNativeSelectProps<V extends string = string> = {
 
 /** The room after the words, with the chevron in it, and how far from the end that stands. */
 const ENDS: Record<GlassInputSize, { room: string; chevron: string }> = {
-  sm: { room: 'pe-8', chevron: 'end-2.5 size-3.5' },
-  md: { room: 'pe-9', chevron: 'end-3 size-4' },
-  lg: { room: 'pe-10', chevron: 'end-3.5 size-4' },
+  sm: { room: 'pe-9', chevron: 'end-3 size-4' },
+  md: { room: 'pe-10', chevron: 'end-4 size-4' },
+  lg: { room: 'pe-11', chevron: 'end-4.5 size-4' },
 }
 
 const Options = ({ options }: { options: GlassNativeSelectOption[] }) => {
@@ -179,7 +179,7 @@ export function GlassNativeSelect<V extends string = string>({
       }}
       style={{ paddingInlineStart: s.pad }}
       // The system's own list. It takes the select's colours on some systems, where white words on glass would be white on white.
-      className={`h-full w-full min-w-0 cursor-pointer appearance-none truncate rounded-[inherit] bg-transparent font-medium outline-none has-[[data-placeholder]:checked]:font-normal has-[[data-placeholder]:checked]:text-current/50 disabled:cursor-not-allowed disabled:opacity-100 [&_:is(option,optgroup)]:bg-white [&_:is(option,optgroup)]:text-neutral-900 dark:[&_:is(option,optgroup)]:bg-neutral-900 dark:[&_:is(option,optgroup)]:text-white ${ENDS[size].room}`}
+      className={`h-full w-full min-w-0 cursor-pointer appearance-none truncate rounded-[inherit] bg-transparent font-medium outline-none has-[[data-placeholder]:checked]:font-normal has-[[data-placeholder]:checked]:text-current/50 disabled:cursor-not-allowed disabled:opacity-100 ${AUTOFILL} [&_:is(option,optgroup)]:bg-white [&_:is(option,optgroup)]:text-neutral-900 dark:[&_:is(option,optgroup)]:bg-neutral-900 dark:[&_:is(option,optgroup)]:text-white ${ENDS[size].room}`}
     >
       {placeholder !== undefined && (
         <option value="" data-placeholder="" disabled={rest.required} hidden={rest.required}>
