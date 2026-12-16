@@ -1,0 +1,44 @@
+--- a/src/components/liquid-glass/glass-action-bar.tsx	2026-12-25 02:29:41.696851110 +0000
++++ b/src/components/liquid-glass/glass-action-bar.tsx	2026-12-25 08:12:08.936264171 +0000
+@@ -121,7 +121,8 @@
+   const enter = (event: FocusEvent<HTMLDivElement>) => {
+     onFocus?.(event)
+     let el = event.relatedTarget as Element | null
+-    if (!el || place.current?.contains(el)) return
++    // (Out of a question or a list that was opened from here it only comes back.)
++    if (!el || place.current?.contains(el) || el.closest('dialog,[role=dialog],[role=alertdialog],[popover]')?.contains(place.current) === false) return
+     from.current = []
+     for (; el; el = el.parentElement) from.current.push(el)
+   }
+--- a/src/components/liquid-glass/glass-data-table.tsx	2026-12-25 02:35:23.580871433 +0000
++++ b/src/components/liquid-glass/glass-data-table.tsx	2026-12-25 08:32:26.834153815 +0000
+@@ -504,7 +504,7 @@
+       onDoubleClick={reset}
+       onKeyDown={key}
+       // (Under the hand it is only thicker: blue is the focus alone.)
+-      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] active:after:w-0.5 pointer-coarse:w-6 ${className}`}
++      className={`absolute inset-y-0 end-0 w-3 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2.5 after:end-0 after:w-px after:rounded-full after:bg-current/15 after:transition-[background-color,width] after:duration-150 hover:after:w-0.5 focus-visible:after:w-0.5 focus-visible:after:bg-[#3291FF] forced-colors:focus-visible:after:bg-[Highlight] active:after:w-0.5 pointer-coarse:w-6 ${className}`}
+     />
+   )
+ }
+--- a/src/components/liquid-glass/glass-date-picker.tsx	2026-12-25 02:29:41.700851111 +0000
++++ b/src/components/liquid-glass/glass-date-picker.tsx	2026-12-25 08:32:26.834546815 +0000
+@@ -150,7 +150,7 @@
+               }}
+             />
+           )}
+-          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
++          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] forced-colors:focus:bg-[Highlight] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
+         />
+       </span>
+     )
+--- a/src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-25 04:35:38.174538108 +0000
++++ b/src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-25 08:32:26.833777936 +0000
+@@ -347,6 +347,7 @@
+             id={`${id}-${index}-${i}`}
+             aria-label={one.name}
+             aria-selected={i === at}
++            data-glass-highlight={i === at ? '' : undefined}
+             data-glass-pick=""
+             data-cell={`${index} ${i}`}
+             className="grid size-9 cursor-pointer place-items-center rounded-[14px] select-none aria-selected:bg-current/10 [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-[0.97] motion-safe:aria-selected:not-active:[&>span]:scale-115"
