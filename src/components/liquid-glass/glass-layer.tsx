@@ -329,6 +329,10 @@ ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
 @layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
+/* The colour of the words on clear glass, as a value, for a field the browser has filled in: its own words are painted black (AUTOFILL in glass-parts.tsx). */
+:where([data-glass-host]){--glass-ink:initial}
+[data-glass-tone=light]{--glass-ink:#171717}
+[data-glass-tone=dark]{--glass-ink:#fff}
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

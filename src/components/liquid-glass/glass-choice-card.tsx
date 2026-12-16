@@ -33,7 +33,7 @@ import { useRadioCap } from './controls/RadioGroup'
 import { GlassCard } from './glass-card'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
@@ -164,6 +164,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
   const edge = useRef<HTMLSpanElement>(null)
   useImperativeHandle(ref, () => group.current as HTMLDivElement, [])
   useEdge(group, edge)
+  useInputShake(group, true)
   const context = useMemo(() => ({ multiple: !!multiple, glass: variant === 'glass' }), [multiple, variant])
   const columns = /(^|\s)!?grid-cols-/.test(className) ? '' : 'grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]'
   const gap = /(^|\s)!?gap-/.test(className) ? '' : 'gap-3'

@@ -93,7 +93,16 @@ export const FROST_STUCK =
 
 /** A field on a surface that has opened (a search over a list, a colour's code, a time): a soft capsule, since the surface is the glass. With an icon before it, `ps-3.5`; the input in it is `FIELD_TEXT`. */
 export const FIELD_BOX = 'flex h-10 w-full min-w-0 items-center gap-2 rounded-full bg-current/5 px-4'
-export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm'
+export const FIELD_TEXT = 'min-w-0 flex-1 bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-sm autofill:[transition:background-color_999999s_step-end,color_999999s_step-end] autofill:caret-(--glass-ink) autofill:[-webkit-text-fill-color:var(--glass-ink)]'
+
+/**
+ * For whatever a browser may fill in (a name, a card, a code). It paints what it has filled: a pale blue ground,
+ * a hard box in the round field of glass, and black letters, whatever is behind them. A page cannot say otherwise,
+ * but a transition goes over it: these two hold the ground and the colour there were, for as long as a page is
+ * open. So held, the letters would not follow the glass any more as it turns dark or light: on glass with a tone
+ * they and the caret take its colour by value (`--glass-ink`, in glass-layer.tsx).
+ */
+export const AUTOFILL = 'autofill:[transition:background-color_999999s_step-end,color_999999s_step-end] autofill:caret-(--glass-ink) autofill:[-webkit-text-fill-color:var(--glass-ink)]'
 
 /** Toast's white disc: opaque, since it lies on pictures, with a hair of shadow; light or dark by the page, and by the glass around it. */
 export const DISC =
@@ -147,6 +156,66 @@ export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matche
  * 250 ms (Search's quick opening). It never swings: it goes there many times a day, or a minute.
  */
 export const SETTLE = { omega: Math.sqrt(545), zeta: 1 }
+
+// ── A value that fails its check ─────────────────────────────────────────────
+
+/**
+ * The shake of a value that fails its check: these steps of `translateX` (px) in this long (ms),
+ * each step on this curve (motion's easeIn). Lué Studio's numbers: do not tune them casually.
+ */
+export const INPUT_SHAKE = { x: [0, -2, 2, -2, 2, 0], ms: 200, ease: 'cubic-bezier(.42,0,1,1)' }
+
+/**
+ * Starts an animation on the frame it was asked for, as motion does (its time counts from that
+ * frame's start), not on the next one, where Web Animations would begin it: a frame sooner.
+ */
+export function startNow(animation: Animation) {
+  const time = document.timeline.currentTime
+  if (time !== null) animation.startTime = time
+  return animation
+}
+
+/**
+ * A value that fails its check shakes the field (INPUT_SHAKE): on a submit (`invalid`, also
+ * when it comes again for the same value) and when it is marked invalid. The two come together
+ * on a first submit: the second is let go if the shake has only just begun.
+ * Inside UI SDK's Field the whole Field shakes, its label and its message with the field, as the
+ * card around Lué's field does; alone, the field.
+ */
+export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolean) {
+  useEffect(() => {
+    const glass = host.current
+    const el = glass?.closest<HTMLElement>('[data-slot="field"]') ?? glass
+    if (!el || !glass || !shake) return
+    let running: Animation | undefined
+    const play = () => {
+      if (still()) return
+      if (running?.playState === 'running' && Number(running.currentTime ?? 0) < 60) return
+      running?.cancel()
+      running = startNow(
+        el.animate(
+          INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })),
+          { duration: INPUT_SHAKE.ms },
+        ),
+      )
+    }
+    // (Heard on the glass: the input in it may be put in anew, with a `key`, or come later.)
+    const wrong = () => !!glass.querySelector('[aria-invalid="true"]')
+    let was = wrong()
+    const watch = new MutationObserver(() => {
+      const now = wrong()
+      if (now && !was) play()
+      was = now
+    })
+    watch.observe(glass, { subtree: true, childList: true, attributeFilter: ['aria-invalid'] })
+    glass.addEventListener('invalid', play, true)
+    return () => {
+      watch.disconnect()
+      glass.removeEventListener('invalid', play, true)
+      running?.cancel()
+    }
+  }, [host, shake])
+}
 
 // ── Colours ─────────────────────────────────────────────────────────────────
 

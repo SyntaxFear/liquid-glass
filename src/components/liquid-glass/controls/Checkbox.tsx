@@ -10,6 +10,7 @@ import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens, type GlassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
+import { INK, QUIET, useInputShake } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
 export type CheckboxProps = {
@@ -25,6 +26,8 @@ export type CheckboxProps = {
   disabled?: boolean
   /** Submits with the form around it under this name while checked. */
   name?: string
+  /** The form around it is not sent until it is checked; it says so and shakes. Default false. */
+  required?: boolean
   /** Lens swell while pressed. */
   swell?: number
 }
@@ -180,35 +183,39 @@ export function Checkbox({
   size = 'md',
   disabled = false,
   name,
+  required,
   swell = 1.18,
 }: CheckboxProps) {
   const id = useId()
-  const [on, setOn] = useSyncedState(checked, onChange)
+  const root = useRef<HTMLDivElement>(null)
+  const [on, setOn] = useSyncedState(checked, onChange, root)
+  useInputShake(root, true)
   const box = boxSizes[size]
   const pressedRef = useRef(false)
   const canvas = useCheckCap({ box, radius: shape === 'circle' ? BOX / 2 : ROUND, on, pressed: () => pressedRef.current, swell, color })
 
   return (
-    <div data-theme={theme} className="inline-flex items-start gap-3">
+    <div ref={root} data-theme={theme} className="inline-flex items-start gap-3">
       <CheckboxControl
         id={id}
         checked={on}
         onCheckedChange={(next) => setOn(next === true)}
         disabled={disabled}
         name={name}
+        required={required}
         onPointerDown={() => (pressedRef.current = true)}
         onPointerUp={() => (pressedRef.current = false)}
         onPointerLeave={() => (pressedRef.current = false)}
         onPointerCancel={() => (pressedRef.current = false)}
-        className={`relative shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+        className={`peer/box relative shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
         style={{ width: box, height: box, borderRadius: shape === 'circle' ? box / 2 : box * 0.3 }}
       >
         {canvas}
       </CheckboxControl>
       {label && (
-        <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40" style={{ minHeight: box }}>
-          <span className="text-[13px] leading-5 font-medium text-neutral-900 dark:text-white">{label}</span>
-          {description && <span className="text-[12px] text-neutral-500">{description}</span>}
+        <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40" style={{ minHeight: box }}>
+          <span className={`text-[13px] leading-5 font-medium ${INK}`}>{label}</span>
+          {description && <span className={`text-[12px] ${QUIET}`}>{description}</span>}
         </label>
       )}
     </div>
