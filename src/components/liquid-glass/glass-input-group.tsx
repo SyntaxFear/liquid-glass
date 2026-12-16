@@ -50,6 +50,7 @@ import { LINE, softButton } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createInputController } from '@ui-sdk/react/input'
 
@@ -181,10 +182,11 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
         autoResize
         rows={rows}
         disabled={disabled || group.disabled}
-        className={`block w-full resize-none ${INPUT_TEXT} ${className}`}
+        className={`block w-full resize-none ${NO_BARS} ${INPUT_TEXT} ${className}`}
         style={{ minHeight: `${rows}lh`, maxHeight: `${Math.max(rows, maxRows)}lh`, ...style }}
         {...rest}
       />
+      <GlassScrollBar />
     </div>
   )
 }
