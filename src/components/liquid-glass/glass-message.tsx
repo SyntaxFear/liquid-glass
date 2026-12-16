@@ -35,11 +35,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
+import { useComings } from './glass-chip'
 import { GlassCounter } from './glass-counter'
 import { GlassReactionBar } from './glass-emoji-picker'
-import { GlassSwap } from './glass-layer'
+import { GlassStyles, GlassSwap } from './glass-layer'
 import { FROST_PILL, GlassMarkerAction } from './glass-marker'
-import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SPRING, TONE } from './glass-parts'
+import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SLIDE, SPRING, TONE, still } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 import { GlassProse } from './glass-typography'
@@ -383,7 +384,8 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
   const came = useRef(lands)
   // (The drum of a digit is a dozen elements, and there may be a thousand messages: it has them once somebody comes to press it.)
   const [near, setNear] = useState(false)
-  useEffect(() => {
+  // (Before the page is drawn, or it would be there for a frame before it lands.)
+  useLayoutEffect(() => {
     if (!came.current) return
     came.current = false
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -409,6 +411,54 @@ function Reaction({ emoji, count = 1, mine = false, label, lands, onReact }: Gla
     <TooltipTrigger controller={tips} payload={label} ref={pill as RefObject<HTMLButtonElement>} {...own} render={({ 'aria-describedby': _, type, ...props }) => createElement(what, onReact ? { type, ...props } : props)}>
       {face}
     </TooltipTrigger>
+  )
+}
+
+/** The row of them: the ones that stay move up as one comes or goes. Its room opens for the first that comes later, and closes as the last one goes. */
+function Reactions({ list, lands, me, plain, onReact }: { list: readonly GlassMessageReaction[]; lands: boolean; me: boolean; plain: boolean; onReact?: (emoji: string) => void }) {
+  const some = list.length > 0
+  const [there, setThere] = useState(some)
+  if (some && !there) setThere(true)
+  return there ? <ReactionRow {...{ list, lands, me, plain, onReact }} onGone={() => setThere(false)} /> : null
+}
+
+function ReactionRow({ list, lands, me, plain, onReact, onGone }: Parameters<typeof Reactions>[0] & { onGone: () => void }) {
+  const row = useRef<HTMLDivElement>(null)
+  const came = useRef(lands)
+  const some = list.length > 0
+  useComings(row, true)
+  useLayoutEffect(() => {
+    const el = row.current
+    // (One of them is one line.)
+    const room = [{ height: '0px', marginTop: '0px', marginBottom: '0px' }, { height: '24px' }]
+    if (some) {
+      if (came.current && el && !still()) el.animate(room, SLIDE)
+      came.current = false
+      return
+    }
+    // (Its last one is still in it, on its way out: `useComings`.)
+    const run = el?.animate(still() ? { height: ['24px', '24px'] } : room.reverse(), { ...SLIDE, duration: 150, fill: 'forwards' })
+    run?.finished.then(onGone, () => {})
+    return () => run?.cancel()
+  }, [some]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    // (As wide as the message whoever it is from, so that those that stay are not moved by its edge.)
+    <div ref={row} className={`pointer-events-none relative z-1 flex w-full flex-wrap gap-1 px-2.5 *:pointer-events-auto ${me ? 'justify-end' : ''} ${plain ? '' : '-mt-1.5 mb-1'}`}>
+      {list.map((one) => (
+        <Reaction key={one.emoji} {...one} lands={lands} onReact={onReact} />
+      ))}
+    </div>
+  )
+}
+
+/** What is said of its way, in the place of something else said before (`comes`): it rises in, as a label that changes. */
+function Word({ comes, children, ...rest }: { comes: boolean } & HTMLAttributes<HTMLSpanElement>) {
+  const [came] = useState(comes)
+  return (
+    <span data-glass-in={came ? '' : undefined} {...rest}>
+      {came && <GlassStyles />}
+      {children}
+    </span>
   )
 }
 
@@ -598,26 +648,20 @@ export function GlassMessage({
           )}
         </div>
         <div className={`row-start-3 flex min-w-0 flex-col ${s.main} ${s.items}`}>
-          {!!reactions?.length && (
-            <div className={`relative z-1 flex max-w-full flex-wrap gap-1 px-2.5 ${plain ? '' : '-mt-1.5 mb-1'}`}>
-              {reactions.map((one) => (
-                <Reaction key={one.emoji} {...one} lands={settled.current} onReact={onReact} />
-              ))}
-            </div>
-          )}
+          <Reactions list={reactions ?? []} lands={settled.current} me={me} plain={plain} onReact={onReact} />
           {(time || status) && !streaming && (
             <div data-glass-message-meta="" data-glass-keep={status === 'failed' ? '' : undefined} className={`flex-wrap items-center gap-x-1 text-xs leading-5 tabular-nums ${plain ? '' : 'px-3.5'} ${QUIET}`}>
               {status === 'failed' ? (
-                <span role="alert" className={`flex items-center gap-1 font-medium ${TONE.red.text}`}>
+                <Word comes={settled.current} role="alert" className={`flex items-center gap-1 font-medium ${TONE.red.text}`}>
                   <Glyph name="error" className="size-3.5" />
                   {words.failed}
-                </span>
+                </Word>
               ) : (
                 <>
                   {status && (
-                    <span className="font-medium">
+                    <Word comes={settled.current} className="inline-block font-medium">
                       <GlassSwap>{words[status]}</GlassSwap>
-                    </span>
+                    </Word>
                   )}
                   {time && <span>{time}</span>}
                 </>
