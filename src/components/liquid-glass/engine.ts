@@ -1002,6 +1002,8 @@ export const smooth = (a: number, b: number, v: number) => {
 export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`
 
+/** A wash, less than half there: what is under it shows more than it does. */
+const isFaint = (c: string) => /(rgba\(.*,|\/)\s*0?\.[0-4]\d*\)$/.test(c)
 const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
 /**
@@ -1022,7 +1024,8 @@ const groundOf = (el: Element | null): { by: Element | null; color: string } => 
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
     const color = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(color)) {
+    // (5% of white on a dark card is no white ground: the glass on it is told by the card.)
+    if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !isFaint(color))) {
       // (A class further out may colour this one: `.dark` on a section around it.)
       for (let out = a.parentElement; out; out = out.parentElement) watchGround?.(out)
       return { by: a, color }
