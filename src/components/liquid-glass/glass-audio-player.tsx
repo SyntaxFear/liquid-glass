@@ -33,7 +33,6 @@ import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } f
 import { useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
-import { GlassSwap } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
 import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, type GlassTone } from './glass-parts'
@@ -300,7 +299,7 @@ function Speed({ speeds, rate, label, dark, say, onRate }: { speeds: number[]; r
   const next = speeds[(speeds.indexOf(rate) + 1) % speeds.length]
   return (
     // Black at 12% on a blue bubble: white at 10% would leave its white words at 3.8:1
-    <GlassSoftButton size="sm" dir="ltr" aria-label={`${label}, ${say(rate)}`} onClick={() => onRate(next)} className={`min-w-10 tabular-nums ${dark ? 'bg-black/12! hover:bg-black/20!' : ''}`}>
+    <GlassSoftButton size="sm" dir="ltr" aria-label={`${label}, ${say(rate)}`} onClick={() => onRate(next)} className={`min-w-[50px] tabular-nums ${dark ? 'bg-black/12! hover:bg-black/20!' : ''}`}>
       {say(rate)}
     </GlassSoftButton>
   )
@@ -421,9 +420,7 @@ export function GlassAudioPlayer({
       onClick={toggle}
       className={`${tone === 'current' ? '' : `opacity-100! hover:brightness-95 disabled:opacity-40! dark:hover:brightness-110 ${TONE[tone].solid}`} ${card ? '[&_svg]:size-6!' : '[&_svg]:size-5!'}`}
     >
-      <GlassSwap>
-        {media.waiting ? <GlassSpinner key="waits" size={card ? 'md' : 'sm'} label="" /> : media.playing ? <Glyph key="pause" name="pause" /> : <Glyph key="play" name="play" className="translate-x-[4%]" />}
-      </GlassSwap>
+      {media.waiting ? <GlassSpinner key="waits" size={card ? 'md' : 'sm'} label="" /> : media.playing ? <Glyph key="pause" name="pause" /> : <Glyph key="play" name="play" className="translate-x-[4%]" />}
     </GlassSoftButton>
   )
   const bars = dead ? (
