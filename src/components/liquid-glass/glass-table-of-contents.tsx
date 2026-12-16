@@ -357,7 +357,7 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
 }
 
 /** How much of the text has been read. */
-// kit-ok: no GlassProgressCircle: at 16 px it is smaller than the smallest of those, and a CSS variable moves it on every scroll without a render
+// No GlassProgressCircle: at 16 px it is smaller than the smallest of those, and a CSS variable moves it on every scroll without a render
 function Ring() {
   const circle = { cx: 8, cy: 8, r: 6.5, fill: 'none', strokeWidth: 2.5 }
   return (

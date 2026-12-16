@@ -57,7 +57,7 @@ export type GlassToggleProps = {
 
 /** The colour of what is pressed, and the words on it (4.5:1 on each): GlassToggleGroup's too. */
 export const TOGGLE_TONE: Record<GlassTone, { fill: string; ink: string }> = {
-  // kit-ok: neutral is the page's own black or white, solid as the other tones are.
+  // Neutral is the page's own black or white, solid as the other tones are.
   neutral: { fill: 'bg-neutral-900 dark:bg-white', ink: 'data-pressed:text-white! dark:data-pressed:text-neutral-900!' },
   blue: { fill: PICKED, ink: 'data-pressed:text-white!' },
   green: { fill: 'bg-[#34c759] dark:bg-[#30d158]', ink: 'data-pressed:text-neutral-950!' },
