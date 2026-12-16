@@ -84,7 +84,7 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
           </span>
         ) : (
           <span aria-hidden className={`relative ${s.dot}`}>
-            {/* kit-ok: the ring is what the part is, two seconds on Tailwind's own curve */}
+            {/* The ring is what the part is, two seconds on Tailwind's own curve */}
             {pulse && (
               <span className="absolute inset-0 opacity-60 motion-safe:animate-ping motion-safe:[animation-duration:2s] motion-reduce:scale-[1.8] motion-reduce:opacity-40">
                 <span className={`block size-full ${shape.className} ${COLOUR[tone]}`} style={shape.style} />
