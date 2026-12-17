@@ -1,0 +1,3 @@
+module.exports = async ({ open }) => { for(const v of ['x','c','cr']){ const h = await open('cal', {pg:v}); const f=()=>h.p.evaluate(()=>document.activeElement.getAttribute('aria-label')??document.activeElement.tagName); await h.p.locator('td[tabindex="0"]').first().focus(); const o=[await f()]; for(const k of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowDown','ArrowDown','ArrowDown','ArrowDown','ArrowDown','PageDown','PageDown','PageUp','Shift+PageDown','Enter']){await h.p.keyboard.press(k);await h.wait(350);o.push(k+' '+await f())} console.log(v,o.join(' | '),'\n  errs',h.errs.length);
+ // fast
+ for(let i=0;i<12;i++){await h.p.keyboard.press('ArrowDown');await h.wait(30)} await h.wait(600); console.log('  fast 12 down',await f()); await h.close() } }
