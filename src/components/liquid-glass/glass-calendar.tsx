@@ -100,10 +100,10 @@ export type GlassCalendarProps<Mode extends CalendarMode = 'single'> = {
 
 /**
  * A day is 40 px, 44 on a phone (as large as fits on a narrow one), and the weeks stand 4 px apart.
- * `--week` is the column of their numbers, `--page` the names of the days and six weeks, `--way` the way the days go.
+ * `--week` is the column of their numbers, `--page` the names of the days and six weeks (with no space after the last), `--way` the way the days go.
  */
 const SIZE =
-  '[--day:min(2.75rem,calc((100vw-5rem-var(--week))/7))] [--page:calc(1.5rem+(var(--day)+0.25rem)*6)] [--way:1] sm:[--day:2.5rem] rtl:[--way:-1]'
+  '[--day:min(2.75rem,calc((100vw-5rem-var(--week))/7))] [--page:calc(1.25rem+(var(--day)+0.25rem)*6)] [--way:1] sm:[--day:2.5rem] rtl:[--way:-1]'
 /** How the disc and the band go from day to day: the spring of Tabs' lens (`SPRINGS.slide` in engine.ts) as a CSS timing function. */
 const TRAVEL =
   'transition-[translate,scale,opacity] duration-[600ms] ease-[linear(0,0.071,0.229,0.412,0.586,0.732,0.844,0.924,0.976,1.007,1.023,1.028,1.027,1.023,1.018,1.013,1.009,1.005,1.003,1.001,1)] motion-reduce:transition-none'

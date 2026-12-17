@@ -55,8 +55,9 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassSwap } from './glass-layer'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, OPENED_ROOM, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
@@ -392,7 +393,7 @@ function ValueField({ color, format: first, locked, disabled, onTake, valueLabel
         className="w-[68px] gap-1! px-0! disabled:opacity-100!"
       >
         <GlassSwap>{format.toUpperCase()}</GlassSwap>
-        <Glyph name="chevrons-up-down" className="size-3.5! opacity-60" />
+        <Glyph name="chevrons-up-down" className="size-4! opacity-60" />
       </GlassSoftButton>
     </div>
   )
@@ -409,7 +410,7 @@ const TURN = ['[--glass-i:0] in-data-[side=top]:[--glass-i:3]', '[--glass-i:1] i
 
 type MixerProps = Required<Pick<Shared, 'alpha' | 'format' | 'areaLabel' | 'hueLabel' | 'alphaLabel' | 'valueLabel' | 'formatLabel' | 'pickLabel' | 'swatchesLabel'>> & Pick<Shared, 'swatches'> & { state: ColorPickerState; onTake: (color: Color) => void }
 
-function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel }: MixerProps) {
+function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel, className = '' }: MixerProps & { className?: string }) {
   const pipette = usePipette()
   const locked = state.disabled || state.readOnly
   // (The drops stand where UI SDK has them, which knows more than the value does: the hue of a grey. A parent that refuses the change has its own colour shown.)
@@ -417,7 +418,7 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
   const [hue, saturation, brightness] = channels(color, 'hsv')
   const percent = (n: number) => `${Math.round(n)}%`
   return (
-    <div data-glass-list="" className={`flex flex-col gap-3 ${state.disabled ? 'opacity-40' : ''}`}>
+    <div data-glass-list="" className={`flex flex-col gap-3 ${state.disabled ? 'opacity-40' : ''} ${className}`}>
       <div data-glass-part="" className={TURN[0]}>
         <Well kind="area" x={saturation / 100} y={brightness / 100} tint={formatColor({ space: 'hsv', coords: [hue, 100, 100], alpha: 1 }, 'hex')} locked={locked} label={areaLabel} text={`${percent(saturation)}, ${percent(brightness)}`} />
       </div>
@@ -537,9 +538,11 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
               </>
             )}
           </PopoverTrigger>
-          <PopoverContent data-glass-popup="" data-glass-skip="" aria-label={name} sideOffset={12} className={`group/glass w-68 rounded-[32px] p-3 ${SURFACE_INK}`}>
+          <PopoverContent data-glass-popup="" data-glass-skip="" aria-label={name} align={showValue ? 'start' : 'center'} sideOffset={12} className={`group/glass flex w-68 max-w-[calc(100vw-1rem)] flex-col rounded-[32px] ${OPENED_ROOM} ${SURFACE_INK}`}>
             <GlassPopupSurface popup={popup} />
-            <Mixer state={state} {...mixer} />
+            {/* (With less room than it is tall it scrolls, as Date Picker's pane.) */}
+            <Mixer state={state} {...mixer} className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3 *:shrink-0 ${NO_BARS}`} />
+            <GlassScrollBar />
           </PopoverContent>
         </Popover>
       )}

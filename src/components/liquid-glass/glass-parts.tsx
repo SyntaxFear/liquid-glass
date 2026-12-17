@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { Children, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -108,6 +108,29 @@ export const ROW =
   'relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-current/10 [&_svg]:size-4 [&_svg]:shrink-0'
 /** The surface those rows lie on: `<GlassCard {...SURFACE_CARD} className={LIST_SURFACE} />`, or a GlassPopupSurface. */
 export const LIST_SURFACE = 'min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+
+/**
+ * How tall what has opened may be: as tall as the room UI SDK finds beside its control, past which its list scrolls.
+ * With less than four rows of it (in a window under 480 px, less than what is always there on one side of a control)
+ * it opens on the other side.
+ */
+export const OPENED_ROOM = 'max-h-[max(var(--available-height),min(11rem,50dvh-4rem))]'
+
+/** The bare words of a row in an element of their own, which are cut where the row is as wide as the window lets it be: words that lie in the row itself could not be. */
+export const cutWords = (children: ReactNode) => {
+  const parts: ReactNode[] = []
+  let words = ''
+  const close = () => {
+    if (words.trim()) parts.push(<span key={`words-${parts.length}`} className="min-w-0 truncate">{words}</span>)
+    words = ''
+  }
+  for (const part of Children.toArray(children)) {
+    if (typeof part === 'string' || typeof part === 'number') words += part
+    else close(), parts.push(part)
+  }
+  close()
+  return parts
+}
 
 /** The words on a surface that has opened, dark or light by the tone of its glass, where it is not a list of those rows (a date picker's pane, a question). */
 export const SURFACE_INK = 'text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
