@@ -10,6 +10,8 @@ import { Slider, SliderThumb, SliderTrack, type NumberFormat } from '@ui-sdk/rea
 import { useEffect, useRef, type PointerEvent } from 'react'
 
 import { GlassCounter } from '../glass-counter'
+import { usePageLocale } from '../glass-dates'
+import { OFF_AROUND } from '../glass-parts'
 import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
@@ -40,6 +42,8 @@ export type RangeSliderProps = {
   buffered?: number
   /** How a screen reader says the value: `Intl.NumberFormat` options, or a function of the value. */
   format?: NumberFormat
+  /** The language of the value. Default: the page's. */
+  locale?: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
   startIcon?: IconName | 'none'
   endIcon?: IconName | 'none'
@@ -83,6 +87,7 @@ export function RangeSlider({
   trackColor,
   buffered,
   format,
+  locale: ownLocale,
   size = 'md',
   startIcon = 'none',
   endIcon = 'none',
@@ -99,6 +104,7 @@ export function RangeSlider({
   pressBounce = 1 - PRESS.zeta,
 }: RangeSliderProps) {
   const root = useRef<HTMLDivElement>(null)
+  const locale = usePageLocale(ownLocale)
   const [current, setCurrent] = useSyncedState(value, onChange, root)
   const [areaRef, { width: areaW }] = useElementSize<HTMLDivElement>()
 
@@ -235,8 +241,8 @@ export function RangeSlider({
       {(label || showValue) && (
         // (On glass the words take the glass's own colour.) (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
         <div className={`flex items-center justify-between px-1 text-[13px] font-medium ${label === null ? 'group-data-[orientation=vertical]/field:-mt-7' : ''}`}>
-          {label !== null && <FieldLabel className={`text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit! ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
-          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'} in-data-[glass-tone]:text-current/70! text-neutral-600 dark:text-neutral-400`} />}
+          {label !== null && <FieldLabel className={`text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit! ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</FieldLabel>}
+          {showValue && <GlassCounter value={current} locales={locale} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : OFF_AROUND} in-data-[glass-tone]:text-current/70! text-neutral-600 dark:text-neutral-400`} />}
         </div>
       )}
       <Slider
@@ -249,6 +255,7 @@ export function RangeSlider({
         largeStep={(max - min) / 10}
         name={name}
         format={format}
+        locale={locale}
         disabled={disabled}
         className="flex items-center gap-4 text-neutral-500 data-[disabled]:opacity-40"
       >
