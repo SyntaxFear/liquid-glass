@@ -31,7 +31,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, POP, SURFACE_INK, TONE, useValue } from './glass-parts'
+import { Glyph, POP, SURFACE_INK, TONE, useAsOpen, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -89,11 +89,11 @@ const TOO_SOON = 400
 
 export function GlassPopconfirm({
   children,
-  title,
-  description,
-  confirmLabel = 'Confirm',
+  title: titleNow,
+  description: descriptionNow,
+  confirmLabel: confirmNow = 'Confirm',
   cancelLabel = 'Cancel',
-  tone = 'blue',
+  tone: toneNow = 'blue',
   onConfirm,
   pendingLabel = 'Loading',
   errorLabel = 'That did not work. Try again.',
@@ -113,6 +113,8 @@ export function GlassPopconfirm({
   // (It comes from the side it opens to: down out of the button, or up.)
   const popup = useGlassPopup({ opening: 'morph', from: side === 'top' ? 'bottom' : 'top', tempo, surface })
   const [open, setOpen] = useValue(given, defaultOpen, onOpenChange)
+  // (On its way out it asks what it asked. How it went is not held: its spinner has to stop.)
+  const { title, description, confirmLabel, tone } = useAsOpen(open, { title: titleNow, description: descriptionNow, confirmLabel: confirmNow, tone: toneNow })
   const [state, setState] = useState<'asked' | 'busy' | 'done' | 'failed'>('asked')
   const asked = useRef(0)
   // (What React has not drawn yet counts too: two presses in one frame are one.)
