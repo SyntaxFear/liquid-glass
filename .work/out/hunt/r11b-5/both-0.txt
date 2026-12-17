@@ -1,0 +1,34 @@
+ok   glass-toggle-basic 1  
+ok   glass-button-clear 1  
+ok   glass-copy-button-basic 1  
+ok   radio-group 1  
+LOOK glass-phone-input-basic 2 
+   combobox Country: Türkiye +90: still open after tap beside 1 
+LOOK glass-native-select-basic 1 
+   SELECT Choose a cityLisbonO: ring after finger over mouse: SELECT "Choose a cityLisbo" - 
+ok   glass-form-basic 3  
+ok   glass-rating-basic 1  
+ok   glass-search-basic 2  
+ok   glass-date-reel-basic 2  
+ok   glass-emoji-picker-basic 1  
+ok   glass-tooltip-basic 1  
+ok   glass-menubar-basic 1  
+LOOK glass-lightbox-basic 1 
+   BUTTON : still open after tap beside 1 
+ok   glass-file-upload-basic 3  
+ok   glass-tab-bar-basic 1  
+ok   glass-breadcrumb-basic 1  
+ok   glass-action-bar-basic 2  
+ok   glass-card-basic 0  
+ok   glass-spinner-basic 1  
+ok   glass-badge-basic 0  
+ok   glass-separator-basic 1  
+ok   glass-banner-basic 2  
+ok   glass-item-basic 1  
+ok   glass-sortable-list-basic 1  
+ok   glass-stat-basic 1  
+ok   glass-typography-basic 1  
+ok   glass-marquee-basic 1  
+ok   glass-message-basic 2  
+ok   glass-prompt-input-basic 3  
+ALL PASS

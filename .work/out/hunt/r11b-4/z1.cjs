@@ -1,0 +1,38 @@
+// the sizes the docs name, measured
+module.exports = async ({ open }) => {
+  const p = await open('', { width: 1200 }); await p.evaluate(async () => { window.GEN = { make: () => null }; await load('Gen'); mount(null) }); await p.waitForTimeout(300)
+  const O = `['a','b','c'].map((v) => ({ value: v, id: v, label: 'Row ' + v, name: 'Row ' + v, title: 'Row ' + v, icon: h('svg', { viewBox: '0 0 24 24' }) }))`
+  const run = async (n, make, sel, want, sizes = ['sm', 'md', 'lg'], prop = 'size') => { const got = []; for (const z of sizes) { try { const r = await p.evaluate(async ([make, sel, z, prop]) => { const h = window.h, K = window.K; window.GEN = { make: new Function('K', 'h', 'z', `return (${make})`).bind(null, window.K, h, z) }; window.mount(null); await new Promise((r) => setTimeout(r, 260)); const root = document.querySelector('[data-stage] > div'); const e = sel ? root.querySelector(sel) ?? document.querySelector(sel) : root.children[1]; if (!e) return 'none'; const b = e.getBoundingClientRect(), f = getComputedStyle(e).fontSize; const v = (x) => Math.round(x * 10) / 10; return `${v(b.width)}x${v(b.height)}/${parseFloat(f)}` }, [make, sel, z, prop]); got.push(r) } catch (e) { got.push('ERR ' + e.message.slice(0, 90)) } } console.log(n.padEnd(26), 'docs', String(want).padEnd(26), 'got', got.join('  ')) }
+  const o = O, S = (c, x = '', kids = '') => `h(K.${c}, { size: z, 'aria-label': 'x'${x ? ', ' + x : ''} }${kids ? ', ' + kids : ''})`
+  await run('button group', S('GlassButtonGroup', '', `h(K.GlassButtonGroupItem, null, 'One')`), '', '32 40 48 h')
+  await run('toggle', S('GlassToggle', '', `'Pin'`), '', '32 40 48 64 h', ['sm', 'md', 'lg', 'xl'])
+  await run('toggle group item', S('GlassToggleGroup', '', `h(K.GlassToggleGroupItem, { value: 'a' }, 'One')`), 'button', '28 32 40 h')
+  await run('split', S('GlassSplitButton', `actions: ${o}`), '', '32 40 48 h')
+  await run('copy glass', S('GlassCopyButton', `value: 'x'`), '', '32 40 48 h'); await run('copy soft', S('GlassCopyButton', `value: 'x', variant: 'soft'`), 'button:not(#before)', '28 32 40 h')
+  await run('navigation menu', S('GlassNavigationMenu', '', `h(K.GlassNavigationMenuItem, null, h(K.GlassNavigationMenuLink, { href: '#' }, 'One'))`), '', '32 40 48 h')
+  await run('tabs segment', S('GlassTabs', `options: ${o}, value: 'a'`), '[role=radio]', '28 32 40 h')
+  await run('tab bar icon', S('GlassTabBar', `items: ${o}`), '[role=tab] svg', '28 px', ['md']); await run('tab bar tab', S('GlassTabBar', `items: ${o}`), '[role=tab]', '86 w', ['md'])
+  await run('stepper well', S('GlassStepper', `steps: ${o}`), 'li canvas, li [class*=rounded-full]', '24 28 36')
+  await run('number input', S('GlassNumberInput', 'defaultValue: 5'), '', '32 40 48 h'); await run('password', S('GlassPasswordInput'), '', '32 40 48 h'); await run('phone', S('GlassPhoneInput'), '', '32 40 48 h'); await run('tags', S('GlassTagsInput'), '', '32 40 48 h')
+  await run('combobox', S('GlassCombobox', `options: ${o}`), '', '32 40 48 h'); await run('multi', S('GlassMultiSelect', `options: ${o}`), '', '32 40 48 h')
+  await run('date', S('GlassDatePicker'), '', '32 40 48 h'); await run('date range', S('GlassDateRangePicker'), '', '32 40 48 h'); await run('time', S('GlassTimePicker'), '', '32 40 48 h')
+  await run('switch track', S('Switch'), '[role=switch]', '22 28 36 h'); await run('checkbox', S('Checkbox'), '[role=checkbox]', '18 22 28'); await run('radio', S('RadioGroup', `options: ${o}`), '[role=radio]', '18 22 28')
+  await run('listbox row', S('GlassListbox', `options: ${o}`), '[role=option]', '32 40 48 h'); await run('listbox 2 lines', S('GlassListbox', `options: ${o}.map((x) => ({ ...x, description: 'more' }))`), '[role=option]', '44 52 60 h')
+  await run('tree row', S('GlassTreeView', `items: ${o}`), '[role=treeitem]', '32 40 48 h')
+  await run('slider', `h('div', { className: 'w-full' }, ${S('RangeSlider')})`, 'div div', '448 w most; 8 12 18 26', ['sm', 'md', 'lg', 'xl'])
+  await run('emoji button', S('GlassEmojiPicker'), 'button:not(#before)', '32 40 48'); await run('reaction bar', S('GlassReactionBar'), '', '32 40 48 h')
+  await run('menubar', S('GlassMenubar', '', `h(K.GlassMenubarMenu, null, h(K.GlassMenubarTrigger, null, 'File'), h(K.GlassMenubarContent, null, h(K.GlassMenuItem, null, 'x')))`), '', '32 40 48 h')
+  await run('progress', `h('div', { className: 'w-full' }, ${S('Progress', 'value: 40')})`, '[role=progressbar]', '6 10 16 h, 448 w'); await run('circle', S('GlassProgressCircle', 'value: 40'), '', '20 32 48 96', ['xs', 'sm', 'md', 'lg'])
+  await run('spinner', S('GlassSpinner'), '', '12 16 20 24 32', ['xs', 'sm', 'md', 'lg', 'xl']); await run('spinner drop', S('GlassSpinner', `variant: 'drop'`), '', '32 48 64 80 96', ['xs', 'sm', 'md', 'lg', 'xl'])
+  await run('skeleton circle', `h(K.GlassSkeleton, { shape: z })`, '', '40 / full x 96', ['circle', 'block'])
+  await run('filters button', S('GlassFilters', `fields: ${o}`), 'button:not(#before)', '28 32 40 h')
+  await run('item', S('GlassItem', `title: 'One'`), '', '40 48 56 h'); await run('item 2 lines', S('GlassItem', `title: 'One', description: 'two'`), '', '48 56 64 h')
+  await run('description list', S('GlassDescriptionList', '', `h(K.GlassDescriptionItem, { label: 'A' }, 'b')`), 'dt', '36 44 52 row'); await run('timeline title', S('GlassTimeline', `items: ${o}`), 'li svg', '13 15 17; 24 32 40')
+  await run('stat', S('GlassStat', `value: 12, label: 'A'`), 'dd span', '20 28 40 font'); await run('ticker until', S('GlassNumberTicker', `until: Date.now() + 9e7`), '', 'cells 56 64 80')
+  await run('avatar', S('GlassAvatar', `name: 'Ana Beridze'`), '', '20 24 32 40 56 80', ['xs', 'sm', 'md', 'lg', 'xl', '2xl'])
+  await run('prose', S('GlassProse', '', `h('p', null, 'x')`), 'p', '14 16 18 font'); await run('heading', S('GlassHeading', '', `'x'`), '', '17 20 24 32 44', ['sm', 'md', 'lg', 'xl', '2xl']); await run('heading level', `h(K.GlassHeading, { level: z }, 'x')`, '', '32 24 20 17 17 17', [1, 2, 3, 4, 5, 6]); await run('text', S('GlassText', '', `'x'`), '', '13 15 17 font')
+  await run('code', S('GlassCodeBlock', `code: 'x'`), 'code', '12 13 14 font'); await run('qr', S('GlassQrCode', `value: 'x'`), '', '128 192 256')
+  await run('attachment tile', S('GlassAttachment', `file: { name: 'a.png', type: 'image/png', size: 9 }`), '', '48 64 128'); await run('attachment row', S('GlassAttachment', `file: { name: 'a.pdf', type: 'application/pdf', size: 9 }`), '', '48 64 64 h')
+  await run('prompt chips', S('GlassPromptSuggestions', `suggestions: ['one'], onSelect() {}`), 'button:not(#before)', '24 28 32 h'); await run('otp cell', S('GlassOtpInput'), '[data-otp-cell], [data-slot*=cell], [class*=cell]', '36x44 44x52 52x60')
+  if (p.errs.length) console.log([...new Set(p.errs)].slice(0, 6))
+}
