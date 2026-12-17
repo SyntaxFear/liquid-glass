@@ -522,7 +522,7 @@ export function GlassToolbarToggleGroup<V extends string = string, Multiple exte
 /** In one body a tool answers the pointer with a fill of its own. (In a small body the whole of it does, as Button Group's.) */
 // Button Group's glass answers as one, which in a long bar would not say which tool the pointer is on
 const FILL = `${PRESS} hover:bg-current/10 active:bg-current/15`
-const RED = 'text-red-600 dark:text-red-300 [[data-glass-tone=dark]_&]:text-red-300 [[data-glass-tone=light]_&]:text-red-600'
+const RED = 'text-red-600 dark:text-red-400 [[data-glass-tone=dark]_&]:text-red-400 [[data-glass-tone=light]_&]:text-red-600'
 
 type Hint = { label: string; shortcut?: string }
 /** One tooltip for all the tools of the bar: it says the name and the keys of the one that was reached last. */
