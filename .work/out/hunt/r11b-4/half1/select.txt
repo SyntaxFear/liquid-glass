@@ -1,0 +1,9 @@
+### select
+DIFF GlassSelect.options | { value: string; label: ReactNode; disabled?: boolean; group | ok(glass-select-search) effect 0000100
+   LATER {"$":"one"}: +1 -1
+      now   TEXT CityZebra3
+      fresh TEXT Cityİzmir
+   LATER []: +1 -1
+      now   TEXT CityZebra3
+      fresh TEXT Cityİzmir 
+time 12s

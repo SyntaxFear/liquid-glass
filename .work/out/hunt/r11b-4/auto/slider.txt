@@ -1,0 +1,31 @@
+### slider
+same RangeSlider.value | number | ok(range-slider) effect 11 
+skip RangeSlider.onChange | (value: number) => void
+same RangeSlider.min | number | ok(range-slider) effect 011 
+same RangeSlider.max | number | ok(range-slider) effect 111 
+same RangeSlider.step | number | ok(range-slider) effect 11 
+same RangeSlider.label | string | ok(range-slider) effect 11 
+same RangeSlider.ariaLabel | string | ok(range-slider) effect 10 
+same RangeSlider.disabled | boolean | ok(range-slider) effect 10 
+NOEFFECT RangeSlider.name | string |  
+same RangeSlider.showValue | boolean | ok(range-slider) effect 01 
+same RangeSlider.size | 'sm' | 'md' | 'lg' | 'xl' | ok(range-slider) effect 1011 
+skip RangeSlider.startIcon | IconName | 'none'
+skip RangeSlider.endIcon | IconName | 'none'
+same RangeSlider.color | string | ok(range-slider) effect 11 
+same RangeSlider.theme | 'light' | 'dark' | ok(range-slider) effect 01 
+NOEFFECT RangeSlider.restFrost | number |  
+NOEFFECT RangeSlider.lensScale | number |  
+NOEFFECT RangeSlider.refraction | number |  
+NOEFFECT RangeSlider.dispersion | number |  
+NOEFFECT RangeSlider.rimIntensity | number |  
+NOEFFECT RangeSlider.magnification | number |  
+NOEFFECT RangeSlider.motionStretch | number |  
+NOEFFECT RangeSlider.motionSmoothing | number |  
+NOEFFECT RangeSlider.pressSpeed | number |  
+NOEFFECT RangeSlider.pressBounce | number |  
+same RangeSlider.trackColor | string | ok(range-slider) effect 11 
+NOEFFECT RangeSlider.buffered | number |  
+same RangeSlider.format | Intl.NumberFormatOptions | ((value: number) => string) | ok(range-slider) effect 11 
+same RangeSlider.locale | string | ok(range-slider) effect 0010 
+time 64s

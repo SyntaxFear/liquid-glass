@@ -1,0 +1,22 @@
+### slide-to-confirm
+NOEFFECT GlassSlideToConfirm.pendingLabel | string |  
+DIFF GlassSlideToConfirm.successLabel | string | ok(glass-slide-to-confirm-mirror) effect 11
+   LATER "Zebra": +1 -1
+      now   TEXT Timetowakeup18:19Snooze
+      fresh TEXT Timetowakeup18:18Snooze
+   LATER {"$":"undef"}: +1 -1
+      now   TEXT Timetowakeup18:19Snooze
+      fresh TEXT Timetowakeup18:18Snooze 
+NOEFFECT GlassSlideToConfirm.errorLabel | string |  
+NOEFFECT GlassSlideToConfirm.threshold | number |  
+NOEFFECT GlassSlideToConfirm.resetAfter | number |  
+NOEFFECT GlassSlideToConfirm.hint | boolean |  
+NOEFFECT GlassSlideToConfirm.shimmer | boolean |  
+same GlassSlideToConfirm.icon | ReactNode | ok(glass-slide-to-confirm-mirror) effect 11 
+same GlassSlideToConfirm.size | 'sm' | 'md' | 'lg' | 'xl' | ok(glass-slide-to-confirm-mirror) effect 1110 
+NOEFFECT GlassSlideToConfirm.fillClassName | string |  
+NOEFFECT GlassSlideToConfirm.fill | boolean |  
+NOEFFECT GlassSlideToConfirm.mirror | boolean |  
+same GlassSlideToConfirm.disabled | boolean | ok(glass-slide-to-confirm-mirror) effect 10 
+same GlassSlideToConfirm.className | string | ok(glass-slide-to-confirm-mirror) effect 10 
+time 32s

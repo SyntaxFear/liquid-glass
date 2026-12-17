@@ -1,0 +1,16 @@
+### signature-pad
+skip GlassSignaturePad.value | GlassSignature | null
+skip GlassSignaturePad.defaultValue | GlassSignature | null
+skip GlassSignaturePad.onValueChange | GlassSignature | null
+NOEFFECT GlassSignaturePad.name | string |  
+NOEFFECT GlassSignaturePad.form | string |  
+NOEFFECT GlassSignaturePad.required | boolean |  
+same GlassSignaturePad.disabled | boolean | ok(glass-signature-pad-basic) effect 10 
+same GlassSignaturePad.readOnly | boolean | ok(glass-signature-pad-basic) effect 10 
+same GlassSignaturePad.typing | boolean | ok(glass-signature-pad-basic) effect 01 
+NOEFFECT GlassSignaturePad.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassSignaturePad.labels | Partial<GlassSignaturePadLabels> | ok(glass-signature-pad-basic) effect 1 
+same GlassSignaturePad.className | string | ok(glass-signature-pad-basic) effect 10 
+NOEFFECT GlassSignaturePad.signatureToPng | (signature, { scale, color, background }?) => string |  
+NOEFFECT GlassSignaturePad.signatureToSvg | (signature, { color }?) => string |  
+time 31s
