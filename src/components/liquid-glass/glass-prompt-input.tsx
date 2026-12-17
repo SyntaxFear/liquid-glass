@@ -604,7 +604,7 @@ export function GlassPromptInput<Result = unknown>({
         </GlassSoftButton>
       </div>
       <span aria-hidden className={`pointer-events-none absolute inset-1.5 flex items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-[#0088ff]/60 bg-[#0088ff]/8 font-medium opacity-0 transition-opacity duration-150 group-data-[drops]/prompt:opacity-100 ${TONE.blue.text}`}>
-        <Glyph name="plus" strokeWidth={2.4} />
+        <Glyph name="plus" />
         {labels.drop}
       </span>
     </GlassInputGroup>

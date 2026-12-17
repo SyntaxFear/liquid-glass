@@ -674,7 +674,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
                 aria-busy={busy || undefined}
                 // (The second click of a double one on Next is not a press on what has come in its place.)
                 onClick={(event: MouseEvent) => (step === null && event.detail > 1) || next()}
-                className="min-w-24 aria-busy:cursor-default! aria-busy:opacity-100!"
+                className="min-w-24 aria-busy:cursor-progress! aria-busy:opacity-100!"
               >
                 <span className="grid place-items-center *:col-start-1 *:row-start-1">
                   <span className={`transition-opacity duration-150 ${busy ? 'opacity-0' : ''}`}>

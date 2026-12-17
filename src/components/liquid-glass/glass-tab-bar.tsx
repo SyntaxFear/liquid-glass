@@ -455,6 +455,10 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
   }, [index])
 }
 
+/** The chosen tab's blue, by the page and, once the bar's glass is there, by the tone of that. (Not while the lens is on its way, when the tab has the bar's own words.) */
+const ACCENT =
+  'text-[color:var(--tab-bar-accent,#0055b3)] dark:text-[color:var(--tab-bar-accent,#7ac0ff)] [[data-glass-tone=light]:not([data-glass-moving])>&]:text-[color:var(--tab-bar-accent,#0055b3)] [[data-glass-tone=dark]:not([data-glass-moving])>&]:text-[color:var(--tab-bar-accent,#7ac0ff)]'
+
 function Bar<T extends string>({ items, value, surface, tint, blur, optics, live = false, 'aria-label': label }: Pick<GlassTabBarProps<T>, 'items' | 'surface' | 'tint' | 'blur' | 'optics' | 'live' | 'aria-label'> & { value: T | null }) {
   const host = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
@@ -478,7 +482,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
         ref={pill}
         aria-hidden
         data-glass-highlight=""
-        className={`pointer-events-none absolute inset-y-1 w-[var(--tab-bar-pill)] rounded-full bg-black/[0.075] text-[color:var(--tab-bar-accent,#0055b3)] ${glass !== 'liquid' ? 'dark:bg-black/[0.34]' : 'dark:bg-white/[0.12]'} dark:text-[color:var(--tab-bar-accent,#7ac0ff)] ${index < 0 ? 'hidden' : ''}`}
+        className={`pointer-events-none absolute inset-y-1 w-[var(--tab-bar-pill)] rounded-full bg-black/[0.075] [[data-glass-tone=light]>&]:bg-black/[0.075] ${glass !== 'liquid' ? 'dark:bg-black/[0.34] [[data-glass-tone=dark]>&]:bg-black/[0.34]' : 'dark:bg-white/[0.12] [[data-glass-tone=dark]>&]:bg-white/[0.12]'} ${ACCENT} ${index < 0 ? 'hidden' : ''}`}
         style={{ insetInlineStart: `calc(${ROW_IN - PILL_OVER}px + ${Math.max(0, index)} * ${column})`, ['--tab-bar-pill' as string]: `calc(${column} + ${2 * PILL_OVER}px)` }}
       />
       {items.map((item) => (
@@ -487,7 +491,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
           value={item.value}
           disabled={item.disabled}
           className={`relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-full px-0.5 pt-px text-[10px] leading-3 font-semibold tracking-[.01em] outline-none focus-visible:ring-2 [[data-glass-pointed]_&]:ring-0 focus-visible:ring-[#3291FF] focus-visible:ring-inset data-disabled:cursor-default data-disabled:opacity-40 ${
-            item.value === value ? 'text-[color:var(--tab-bar-accent,#0055b3)] dark:text-[color:var(--tab-bar-accent,#7ac0ff)] [[data-glass-moving]_&]:text-inherit' : ''
+            item.value === value ? `${ACCENT} [[data-glass-moving]_&]:text-inherit` : ''
           }`}
         >
           <span aria-hidden className="grid size-7 shrink-0 place-items-center [&>*]:size-full">
