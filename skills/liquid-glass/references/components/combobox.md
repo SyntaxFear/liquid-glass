@@ -16,7 +16,7 @@ const airports = [
   { value: 'BCN', label: 'Barcelona', description: 'BCN, El Prat' },
   { value: 'CPH', label: 'Copenhagen', description: 'CPH, Kastrup' },
   { value: 'DUB', label: 'Dublin', description: 'DUB, Collinstown' },
-  { value: 'IST', label: 'İstanbul', description: 'IST, Arnavutköy' },
+  { value: 'HEL', label: 'Helsinki', description: 'HEL, Vantaa' },
   { value: 'LIS', label: 'Lisbon', description: 'LIS, Humberto Delgado' },
   { value: 'OSL', label: 'Oslo', description: 'OSL, Gardermoen' },
   { value: 'TBS', label: 'Tbilisi', description: 'TBS, Shota Rustaveli' },

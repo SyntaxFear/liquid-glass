@@ -14,7 +14,7 @@ const PARTS = [
   { title: 'Getting there', text: ['The night train leaves Tbilisi at nine and is by the sea before breakfast. Take the lower berth: the window is yours in the morning.', 'By car it is five hours, six with the stop for bread in Surami, which nobody has ever managed to skip.'] },
   { title: 'Where to sleep', text: ['Two parts of town, and they have little to do with each other. Choose by the hour you get up.'] },
   { title: 'In the old town', level: 3, text: ['Wooden balconies, cats, a bakery under every second window. It is quiet by eleven and awake by six.', 'Ask for a room at the back. The front ones look at the square, and the square looks back.'] },
-  { title: 'By the sea', level: 3, text: ['New towers with lifts and a view to Turkey. The beach is stones, so bring shoes you can swim in.'] },
+  { title: 'By the sea', level: 3, text: ['New towers with lifts and a view of the open sea. The beach is stones, so bring shoes you can swim in.'] },
   { title: 'What to eat', text: ['A boat of bread with an egg in it, once. After that, fish: the market behind the port fries what you buy for a few coins.', 'The sour plum sauce goes with everything, coffee aside.'] },
   { title: 'When it rains', text: ['It will. The botanical garden is better in the rain, the cable car is not, and the museum of stones is warm.'] },
 ]

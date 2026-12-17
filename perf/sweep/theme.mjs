@@ -7,7 +7,7 @@
 import { sleep } from '../lib/cdp.mjs'
 
 /** The header's own theme button (the phone menu has one too, but only while it is open), by its label in either language (`ui.ts`). */
-export const BUTTON = `document.querySelector('header button[aria-label="Toggle theme"], header button[aria-label="Temayı değiştir"]')`
+export const BUTTON = `document.querySelector('header button[aria-label="Toggle theme"]')`
 
 /** The button's middle, in CSS px of the viewport. */
 export const CENTER = `(() => { const b = ${BUTTON}.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } })()`

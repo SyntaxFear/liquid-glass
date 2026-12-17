@@ -4,7 +4,7 @@ import { GlassTuner } from '#/site/glass-tuner'
 
 // Development only: GlassCard's glass on sliders. Not linked, not prerendered, and a 404 in
 // production builds. Remove it once the tuned values are the card's defaults.
-export const Route = createFileRoute('/{-$locale}/tune')({
+export const Route = createFileRoute('/tune')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -13,6 +13,5 @@ export const Route = createFileRoute('/{-$locale}/tune')({
 })
 
 function TunePage() {
-  const { locale } = Route.useRouteContext()
-  return <GlassTuner locale={locale} />
+  return <GlassTuner />
 }

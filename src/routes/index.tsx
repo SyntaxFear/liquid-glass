@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
-import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, shareMeta } from '#/site/i18n'
+import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, canonical, shareMeta } from '#/site/config'
 import { Agents } from '#/site/landing/agents'
 import { Closing } from '#/site/landing/foot'
 import { Hero } from '#/site/landing/hero'
@@ -9,20 +9,19 @@ import { Details, Feel, Questions, Screens, Shelf, Start, Statement } from '#/si
 import { fileLinks } from '#/site/pages'
 import { UI } from '#/site/ui'
 
-export const Route = createFileRoute('/{-$locale}/')({
-  head: ({ params }) => {
-    const locale = localeFromParam(params.locale) ?? 'en'
-    const t = UI[locale].hero
+export const Route = createFileRoute('/')({
+  head: () => {
+    const t = UI.hero
     return {
       meta: [
-        { title: locale === 'tr' ? 'Liquid Glass UI — React için cam bileşenleri' : 'Liquid Glass UI — glass components for React' },
+        { title: 'Liquid Glass UI — glass components for React' },
         { name: 'description', content: t.search },
         { property: 'og:title', content: 'Liquid Glass UI' },
         { property: 'og:description', content: t.search },
-        ...shareMeta('/', locale),
+        ...shareMeta('/'),
         { 'script:ld+json': siteData(t.search) },
       ],
-      links: [...alternateLinks('/', locale), ...fileLinks('route/{-$locale}/index')],
+      links: [canonical('/'), ...fileLinks('route/index')],
     }
   },
   component: Home,
@@ -32,7 +31,7 @@ export const Route = createFileRoute('/{-$locale}/')({
 const siteData = (description: string) => ({
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Liquid Glass UI', alternateName: ['Liquid Glass', 'LiquidGlass'], inLanguage: ['en', 'tr'] },
+    { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Liquid Glass UI', alternateName: ['Liquid Glass', 'LiquidGlass'], inLanguage: 'en' },
     {
       '@type': 'SoftwareSourceCode',
       name: 'Liquid Glass UI',
@@ -47,7 +46,6 @@ const siteData = (description: string) => ({
 })
 
 function Home() {
-  const { locale } = Route.useRouteContext()
   // The way in plays once per session; afterwards (and on the way back) the page is just there.
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -60,16 +58,16 @@ function Home() {
   }, [])
   return (
     <main id="content" className="overflow-x-clip">
-      <Hero locale={locale} />
-      <Statement locale={locale} />
-      <Feel locale={locale} />
-      <Screens locale={locale} />
-      <Shelf locale={locale} />
-      <Agents locale={locale} />
-      <Details locale={locale} />
-      <Start locale={locale} />
-      <Questions locale={locale} />
-      <Closing locale={locale} />
+      <Hero />
+      <Statement />
+      <Feel />
+      <Screens />
+      <Shelf />
+      <Agents />
+      <Details />
+      <Start />
+      <Questions />
+      <Closing />
     </main>
   )
 }

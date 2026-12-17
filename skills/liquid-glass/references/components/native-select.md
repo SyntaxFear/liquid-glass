@@ -95,7 +95,7 @@ import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select
   <GlassFieldLabel>Country</GlassFieldLabel>
   <GlassNativeSelect placeholder="Choose a country" required>
     <option value="ge">Georgia</option>
-    <option value="tr">Türkiye</option>
+    <option value="pt">Portugal</option>
   </GlassNativeSelect>
 </GlassField>
 ```

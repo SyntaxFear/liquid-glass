@@ -12,7 +12,7 @@ const COHESION_DEFAULTS = { ...COHESION }
 // Development only (a 404 in production): cohesion, buttons melting into each other as they come
 // near (COHESION in engine.ts). Drag the loose glass towards the round one, as in Liquid Glass
 // Studio, or hold a button in a row and pull it towards its neighbour.
-export const Route = createFileRoute('/{-$locale}/cohesion-lab')({
+export const Route = createFileRoute('/cohesion-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -53,43 +53,36 @@ if (import.meta.env.DEV && typeof window !== 'undefined' && window.location.sear
   }
 }
 
-type Locale = 'en' | 'tr'
 type Values = Omit<typeof COHESION, 'on'>
-type Knob = { key: keyof Values; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
+type Knob = { key: keyof Values; min: number; max: number; step: number; label: string; hint: string; }
 
-// Each knob: its range and what it does, in both languages.
+// Each knob: its range and what it does.
 const KNOBS: Knob[] = [
   {
     key: 'reach',
     min: 0,
     max: 1.2,
     step: 0.01,
-    en: 'Reach (× height)',
-    tr: 'Erim (× yükseklik)',
-    hintEn: 'How soft the bridge is, as a share of the shorter glass’s height. They begin to melt once the gap between them is under it, and join once it is under half of it',
-    hintTr: 'Köprünün yumuşaklığı, kısa camın yüksekliğine oranla. Aradaki boşluk bunun altına inince kaynaşmaya başlarlar, yarısının altına inince birleşirler',
+    label: 'Reach (× height)',
+    hint: 'How soft the bridge is, as a share of the shorter glass’s height. They begin to melt once the gap between them is under it, and join once it is under half of it',
   },
-  { key: 'reachMin', min: 0, max: 40, step: 1, en: 'At least (px)', tr: 'En az (px)', hintEn: 'The softness is never under this', hintTr: 'Yumuşaklık bunun altına inmez' },
-  { key: 'reachMax', min: 0, max: 80, step: 1, en: 'At most (px)', tr: 'En çok (px)', hintEn: 'The softness is never over this', hintTr: 'Yumuşaklık bunu aşmaz' },
+  { key: 'reachMin', min: 0, max: 40, step: 1, label: 'At least (px)', hint: 'The softness is never under this' },
+  { key: 'reachMax', min: 0, max: 80, step: 1, label: 'At most (px)', hint: 'The softness is never over this' },
   {
     key: 'light',
     min: 0,
     max: 1,
     step: 0.01,
-    en: 'Light into the other',
-    tr: 'Komşuya geçen ışık',
-    hintEn: 'How much of the light of a press on one glass runs on into the glass it has melted into: 0 keeps each light to its own glass, 1 lights both as one body',
-    hintTr: 'Bir camdaki basışın ışığının kaynaştığı cama ne kadar geçtiği: 0 her ışığı kendi camında tutar, 1 ikisini tek gövde gibi aydınlatır',
+    label: 'Light into the other',
+    hint: 'How much of the light of a press on one glass runs on into the glass it has melted into: 0 keeps each light to its own glass, 1 lights both as one body',
   },
   {
     key: 'lightFade',
     min: 0.05,
     max: 4,
     step: 0.05,
-    en: 'Light fade (× half height)',
-    tr: 'Işığın sönmesi (× yarı yükseklik)',
-    hintEn: 'How far that light runs into the other glass from where they meet before it is down to a third: low = only near the bridge, high = the whole body',
-    hintTr: 'O ışığın, buluştukları yerden öteki camın içine üçte birine inene kadar ne kadar ilerlediği: düşük = yalnız köprünün yanı, yüksek = bütün gövde',
+    label: 'Light fade (× half height)',
+    hint: 'How far that light runs into the other glass from where they meet before it is down to a third: low = only near the bridge, high = the whole body',
   },
 ]
 
@@ -97,49 +90,29 @@ const KNOBS: Knob[] = [
 const defaults = (): Values => ({ reach: COHESION_DEFAULTS.reach, reachMin: COHESION_DEFAULTS.reachMin, reachMax: COHESION_DEFAULTS.reachMax, light: COHESION_DEFAULTS.light, lightFade: COHESION_DEFAULTS.lightFade })
 
 const COPY = {
-  en: {
-    title: 'Cohesion',
-    note: 'Drag the loose glass towards the round one, or hold a button in a row and pull it towards its neighbour. Held, a button that has melted into another lights it too. Changes apply at once.',
-    on: 'Melt into each other',
-    copy: 'Copy all values',
-    copied: 'Copied',
-    reset: 'Reset',
-    drag: 'Drag me',
-    round: 'Still',
-    add: 'Add',
-    wide: 'Hold and pull',
-    record: 'Record',
-    save: 'Save',
-    share: 'Share',
-    delete: 'Delete',
-    up: 'Up',
-    down: 'Down',
-  },
-  tr: {
-    title: 'Kohezyon',
-    note: 'Serbest camı yuvarlak olana doğru sürükle ya da sıradaki bir butonu basılı tutup komşusuna doğru çek. Başka bir cama kaynaşmış buton basılı tutulunca onu da aydınlatır. Değişiklikler anında uygulanır.',
-    on: 'Birbirine kaynaşsın',
-    copy: 'Tüm değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    drag: 'Sürükle',
-    round: 'Sabit',
-    add: 'Ekle',
-    wide: 'Basılı tut, çek',
-    record: 'Kaydet',
-    save: 'Kaydet',
-    share: 'Paylaş',
-    delete: 'Sil',
-    up: 'Yukarı',
-    down: 'Aşağı',
-  },
+  title: 'Cohesion',
+  note: 'Drag the loose glass towards the round one, or hold a button in a row and pull it towards its neighbour. Held, a button that has melted into another lights it too. Changes apply at once.',
+  on: 'Melt into each other',
+  copy: 'Copy all values',
+  copied: 'Copied',
+  reset: 'Reset',
+  drag: 'Drag me',
+  round: 'Still',
+  add: 'Add',
+  wide: 'Hold and pull',
+  record: 'Record',
+  save: 'Save',
+  share: 'Share',
+  delete: 'Delete',
+  up: 'Up',
+  down: 'Down',
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
 const STORE = 'glass-cohesion-tuning-2'
 
-function Tuner({ locale }: { locale: Locale }) {
-  const t = COPY[locale]
+function Tuner() {
+  const t = COPY
   const [values, setValues] = useState<Values>(defaults)
   const [on, setOn] = useState(true)
   const [copied, setCopied] = useState(false)
@@ -202,13 +175,13 @@ function Tuner({ locale }: { locale: Locale }) {
         <span>{t.on}</span>
       </label>
       {KNOBS.map((k) => (
-        <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+        <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
           <span className="flex items-baseline justify-between">
-            <span>{locale === 'tr' ? k.tr : k.en}</span>
+            <span>{k.label}</span>
             <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[k.key]}</span>
           </span>
           <input type="range" min={k.min} max={k.max} step={k.step} value={values[k.key]} onChange={(e) => setValues((v) => ({ ...v, [k.key]: Number(e.target.value) }))} className="w-full" />
-          <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+          <span className="text-micro text-muted-foreground">{k.hint}</span>
         </label>
       ))}
       <textarea readOnly value={text} rows={6} onFocus={(e) => e.currentTarget.select()} className="rounded-md border border-border bg-background p-2 font-mono text-micro" />
@@ -294,8 +267,7 @@ function Loose({ label }: { label: string }) {
 }
 
 function CohesionLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
 
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center gap-16 overflow-hidden bg-stage px-4 pt-28 pb-16 md:pr-80">
@@ -351,7 +323,7 @@ function CohesionLab() {
           </GlassButton>
         </div>
       </section>
-      <Tuner locale={locale} />
+      <Tuner />
     </main>
   )
 }

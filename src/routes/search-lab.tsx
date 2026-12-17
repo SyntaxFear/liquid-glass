@@ -12,7 +12,7 @@ import { GlassSearch, SEARCH, type GlassSearchLayer } from '@/components/liquid-
 // glass on a slider. The droplets' budding is the engine's (BUD and SPRINGS.bud* in engine.ts),
 // the field's own timing is SEARCH in glass-search.tsx, and the glass is GlassOptics. A Button
 // and a Card stand under it in the kit's own glass, on the same backdrop, to compare with.
-export const Route = createFileRoute('/{-$locale}/search-lab')({
+export const Route = createFileRoute('/search-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -59,7 +59,6 @@ if (pumped) {
   }
 }
 
-type Locale = 'en' | 'tr'
 
 // The kit's own values, kept apart from what the sliders change.
 const KIT = {
@@ -125,97 +124,92 @@ const defaults = () => ({
 type Values = ReturnType<typeof defaults>
 type Key = keyof Values
 
-type Knob = { key: Key; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
-type Group = { id: string; en: string; tr: string; knobs: Knob[] }
+type Knob = { key: Key; min: number; max: number; step: number; label: string; hint: string; }
+type Group = { id: string; label: string; knobs: Knob[] }
 
-const k = (key: Key, min: number, max: number, step: number, en: string, tr: string, hintEn: string, hintTr: string): Knob => ({ key, min, max, step, en, tr, hintEn, hintTr })
+const k = (key: Key, min: number, max: number, step: number, label: string, hint: string): Knob => ({ key, min, max, step, label, hint })
 
-// Each knob: its range and what it does, in both languages.
+// Each knob: its range and what it does.
 const GROUPS: Group[] = [
   {
     id: 'bud',
-    en: 'Budding (BUD)',
-    tr: 'Tomurcuklanma (BUD)',
+    label: 'Budding (BUD)',
     knobs: [
-      k('bud.wait', 0, 1, 0.005, 'Wait (s)', 'Bekleme (sn)', 'The body pulls back for this long before the first droplet shows', 'İlk damla görünmeden önce gövdenin geri çekildiği süre'),
-      k('bud.lead', 0, 0.5, 0.005, 'Lead of the first (s)', 'İlk damlanın öncülüğü (sn)', 'The other droplets start this much after the first', 'Diğer damlalar ilkinden bu kadar sonra başlar'),
-      k('bud.stagger', 0, 0.2, 0.0005, 'Stagger (s)', 'Sıra aralığı (sn)', 'Among the others, each starts this much after the one before', 'Diğerleri arasında her biri öncekinden bu kadar sonra başlar'),
-      k('bud.from', 0, 1, 0.01, 'Start (0–1)', 'Başlangıç (0–1)', 'Where the others start from, between the first droplet’s place (0) and their own (1). The first always swells in its own place', 'Diğerlerinin nereden başladığı: ilk damlanın yeri (0) ile kendi yerleri (1) arasında. İlk damla hep kendi yerinde şişer'),
-      k('bud.seed', 0.05, 1, 0.01, 'Size coming out (×)', 'Çıkış boyu (×)', 'A droplet’s size as it leaves the body’s end', 'Damlanın gövdenin ucundan çıkarkenki boyu'),
-      k('bud.grown', 0.05, 1, 0.01, 'Full size at (0–1)', 'Tam boya varış (0–1)', 'How far along its way the first droplet is full size: low = it grows before it travels', 'İlk damlanın yolunun neresinde tam boya ulaştığı: düşük = yol almadan büyür'),
-      k('bud.grownStep', 0, 0.3, 0.01, 'Later for each next', 'Sonrakiler için gecikme', 'Each droplet after the first is full size this much further along', 'İlkinden sonraki her damla bu kadar daha ileride tam boya ulaşır'),
-      k('bud.overshoot', 0, 0.3, 0.01, 'Overshoot room', 'Aşma payı', 'The furthest a droplet may swing past its place (× its way there)', 'Damlanın yerini en fazla ne kadar aşabileceği (× yolu)'),
-      k('bud.softness', 0, 1, 0.01, 'Bridge softness (× height)', 'Köprü yumuşaklığı (× yükseklik)', 'How gooey the neck between a droplet and what it buds from is', 'Damla ile koptuğu şey arasındaki boynun ne kadar yapışkan olduğu'),
+      k('bud.wait', 0, 1, 0.005, 'Wait (s)', 'The body pulls back for this long before the first droplet shows'),
+      k('bud.lead', 0, 0.5, 0.005, 'Lead of the first (s)', 'The other droplets start this much after the first'),
+      k('bud.stagger', 0, 0.2, 0.0005, 'Stagger (s)', 'Among the others, each starts this much after the one before'),
+      k('bud.from', 0, 1, 0.01, 'Start (0–1)', 'Where the others start from, between the first droplet’s place (0) and their own (1). The first always swells in its own place'),
+      k('bud.seed', 0.05, 1, 0.01, 'Size coming out (×)', 'A droplet’s size as it leaves the body’s end'),
+      k('bud.grown', 0.05, 1, 0.01, 'Full size at (0–1)', 'How far along its way the first droplet is full size: low = it grows before it travels'),
+      k('bud.grownStep', 0, 0.3, 0.01, 'Later for each next', 'Each droplet after the first is full size this much further along'),
+      k('bud.overshoot', 0, 0.3, 0.01, 'Overshoot room', 'The furthest a droplet may swing past its place (× its way there)'),
+      k('bud.softness', 0, 1, 0.01, 'Bridge softness (× height)', 'How gooey the neck between a droplet and what it buds from is'),
     ],
   },
   {
     id: 'springs',
-    en: 'Springs',
-    tr: 'Yaylar',
+    label: 'Springs',
     knobs: [
-      k('body.omega', 2, 40, 0.5, 'Body: speed', 'Gövde: hız', 'The body pulling back (rad/s)', 'Gövdenin geri çekilişi (rad/sn)'),
-      k('body.zeta', 0.2, 1.5, 0.01, 'Body: damping', 'Gövde: sönüm', 'Under 1 it pulls back too far and returns', '1’in altında fazla çekilir ve geri gelir'),
-      k('out.omega', 2, 40, 0.5, 'Droplet out: speed', 'Damla çıkış: hız', 'A droplet on its way to its place (rad/s)', 'Damlanın yerine gidişi (rad/sn)'),
-      k('out.zeta', 0.2, 1.5, 0.01, 'Droplet out: damping', 'Damla çıkış: sönüm', 'Under 1 it swings past its place; 1 or more lands without a bounce', '1’in altında yerini aşar; 1 ve üstü sekmeden konar'),
-      k('in.omega', 2, 60, 0.5, 'Back in: speed', 'Geri erime: hız', 'Everything going back in (rad/s)', 'Her şeyin geri erimesi (rad/sn)'),
-      k('in.zeta', 0.2, 1.5, 0.01, 'Back in: damping', 'Geri erime: sönüm', 'Under 1 the body wobbles as it closes', '1’in altında gövde kapanırken sallanır'),
+      k('body.omega', 2, 40, 0.5, 'Body: speed', 'The body pulling back (rad/s)'),
+      k('body.zeta', 0.2, 1.5, 0.01, 'Body: damping', 'Under 1 it pulls back too far and returns'),
+      k('out.omega', 2, 40, 0.5, 'Droplet out: speed', 'A droplet on its way to its place (rad/s)'),
+      k('out.zeta', 0.2, 1.5, 0.01, 'Droplet out: damping', 'Under 1 it swings past its place; 1 or more lands without a bounce'),
+      k('in.omega', 2, 60, 0.5, 'Back in: speed', 'Everything going back in (rad/s)'),
+      k('in.zeta', 0.2, 1.5, 0.01, 'Back in: damping', 'Under 1 the body wobbles as it closes'),
     ],
   },
   {
     id: 'panel',
-    en: 'Opening and shutting (SEARCH)',
-    tr: 'Açılış ve kapanış (SEARCH)',
+    label: 'Opening and shutting (SEARCH)',
     knobs: [
-      k('open.mass', 0.1, 10, 0.1, 'Opening: mass', 'Açılış: kütle', 'How heavy the field is as it grows into its results: heavier starts and stops slower, and swings past its place unless the damping holds it', 'Alanın sonuçlarına büyürken ne kadar ağır olduğu: ağır olan geç kalkar, geç durur ve sönüm tutmazsa yerini aşar'),
-      k('open.stiffness', 20, 1200, 10, 'Opening: stiffness', 'Açılış: sertlik', 'How hard it is pulled to its full height', 'Tam boyuna ne kadar güçlü çekildiği'),
-      k('open.damping', 1, 200, 1, 'Opening: damping', 'Açılış: sönüm', 'What calms it: low = it bounces, high = it creeps', 'Onu yatıştıran: düşük = sekiyor, yüksek = sürünüyor'),
-      k('close.mass', 0.1, 10, 0.1, 'Shutting: mass', 'Kapanış: kütle', 'How heavy the glass is as it shuts over the results', 'Camın sonuçların üstüne kapanırken ne kadar ağır olduğu'),
-      k('close.stiffness', 20, 1200, 10, 'Shutting: stiffness', 'Kapanış: sertlik', 'How hard it is pulled shut', 'Kapanmaya ne kadar güçlü çekildiği'),
-      k('close.damping', 1, 200, 1, 'Shutting: damping', 'Kapanış: sönüm', 'What calms it: low = it bounces on the field, high = it creeps shut', 'Onu yatıştıran: düşük = alanın üstünde sekiyor, yüksek = sürünerek kapanıyor'),
+      k('open.mass', 0.1, 10, 0.1, 'Opening: mass', 'How heavy the field is as it grows into its results: heavier starts and stops slower, and swings past its place unless the damping holds it'),
+      k('open.stiffness', 20, 1200, 10, 'Opening: stiffness', 'How hard it is pulled to its full height'),
+      k('open.damping', 1, 200, 1, 'Opening: damping', 'What calms it: low = it bounces, high = it creeps'),
+      k('close.mass', 0.1, 10, 0.1, 'Shutting: mass', 'How heavy the glass is as it shuts over the results'),
+      k('close.stiffness', 20, 1200, 10, 'Shutting: stiffness', 'How hard it is pulled shut'),
+      k('close.damping', 1, 200, 1, 'Shutting: damping', 'What calms it: low = it bounces on the field, high = it creeps shut'),
     ],
   },
   {
     id: 'field',
-    en: 'Field (SEARCH)',
-    tr: 'Alan (SEARCH)',
+    label: 'Field (SEARCH)',
     knobs: [
-      k('field.layersAfter', 0, 6000, 50, 'Layers after (ms)', 'Katmanların çıkışı (ms)', 'How long the empty field waits before its layers bud off (the `layersAfter` prop)', 'Boş alanın katmanlarını salmadan önce beklediği süre (`layersAfter` prop’u)'),
-      k('field.gap', 0, 24, 1, 'Gap (px)', 'Boşluk (px)', 'Between droplets, and between the field and the first one', 'Damlalar arasında ve alan ile ilk damla arasında'),
-      k('field.bodyMin', 40, 320, 4, 'Field keeps (px)', 'Alanın kalanı (px)', 'The least the field keeps of itself: fewer droplets come out of a narrow one', 'Alanın kendinden en az bıraktığı: dar alandan daha az damla çıkar'),
-      k('field.meltMs', 0, 1000, 10, 'Melt first (ms)', 'Önce eri (ms)', 'Typed in while the droplets are out, the field opens this much later', 'Damlalar dışarıdayken yazılırsa alan bu kadar geç açılır'),
-      k('field.rowMs', 0, 2000, 10, 'Text room, out (ms)', 'Yazı alanı, çıkış (ms)', 'How long the text’s own room takes to follow the field’s end as the droplets come out', 'Damlalar çıkarken yazının yerinin alanın ucunu izleme süresi'),
-      k('field.rowBackMs', 0, 2000, 10, 'Text room, back (ms)', 'Yazı alanı, dönüş (ms)', 'The same as the droplets go back in', 'Aynısı, damlalar geri erirken'),
-      k('field.iconFrom', 0, 0.98, 0.01, 'Icon shows at (0–1)', 'İkonun belirişi (0–1)', 'An icon rides with its droplet and begins to show once the droplet is this far out', 'İkon damlasıyla birlikte gider; damla bu kadar yol alınca belirmeye başlar'),
-      k('field.iconTo', 0.02, 1, 0.01, 'Icon sharp at (0–1)', 'İkonun netleşmesi (0–1)', 'The icon is sharp once its droplet is this far out', 'Damla bu kadar yol alınca ikon netleşmiş olur'),
-      k('field.iconScale', 0, 1, 0.01, 'Icon size coming in (×)', 'İkonun geliş boyu (×)', 'The icon grows from its own centre, from this share of its size, as it fades up', 'İkon belirirken kendi merkezinden, boyunun bu kadarından büyür'),
-      k('field.iconBlur', 0, 20, 0.5, 'Icon blur (px)', 'İkon bulanıklığı (px)', 'The blur an icon comes out of', 'İkonun içinden çıktığı bulanıklık'),
-      k('field.flowSpeed', 5, 200, 1, 'Flowing text (px/s)', 'Akan yazı (px/sn)', 'How fast a placeholder too long for the field flows through it (tick Long placeholder to see it)', 'Alana sığmayan yer tutucunun içinden akma hızı (görmek için Uzun yer tutucu’yu işaretle)'),
-      k('field.flowGap', 0, 160, 2, 'Flowing text gap (px)', 'Akan yazı boşluğu (px)', 'The space between the end of the text and its next copy', 'Yazının sonu ile sonraki kopyası arasındaki boşluk'),
-      k('field.arriveMs', 0, 2000, 10, 'Arrival (ms)', 'Geliş (ms)', 'How long the field takes to come in (the `arrive` prop; press Arrive)', 'Alanın ekrana geliş süresi (`arrive` prop’u; Geliş’e bas)'),
-      k('field.arriveScale', 1, 1.4, 0.01, 'Arrival size (×)', 'Geliş boyu (×)', 'How much larger the field is as it comes in', 'Alanın gelirken ne kadar büyük olduğu'),
+      k('field.layersAfter', 0, 6000, 50, 'Layers after (ms)', 'How long the empty field waits before its layers bud off (the `layersAfter` prop)'),
+      k('field.gap', 0, 24, 1, 'Gap (px)', 'Between droplets, and between the field and the first one'),
+      k('field.bodyMin', 40, 320, 4, 'Field keeps (px)', 'The least the field keeps of itself: fewer droplets come out of a narrow one'),
+      k('field.meltMs', 0, 1000, 10, 'Melt first (ms)', 'Typed in while the droplets are out, the field opens this much later'),
+      k('field.rowMs', 0, 2000, 10, 'Text room, out (ms)', 'How long the text’s own room takes to follow the field’s end as the droplets come out'),
+      k('field.rowBackMs', 0, 2000, 10, 'Text room, back (ms)', 'The same as the droplets go back in'),
+      k('field.iconFrom', 0, 0.98, 0.01, 'Icon shows at (0–1)', 'An icon rides with its droplet and begins to show once the droplet is this far out'),
+      k('field.iconTo', 0.02, 1, 0.01, 'Icon sharp at (0–1)', 'The icon is sharp once its droplet is this far out'),
+      k('field.iconScale', 0, 1, 0.01, 'Icon size coming in (×)', 'The icon grows from its own centre, from this share of its size, as it fades up'),
+      k('field.iconBlur', 0, 20, 0.5, 'Icon blur (px)', 'The blur an icon comes out of'),
+      k('field.flowSpeed', 5, 200, 1, 'Flowing text (px/s)', 'How fast a placeholder too long for the field flows through it (tick Long placeholder to see it)'),
+      k('field.flowGap', 0, 160, 2, 'Flowing text gap (px)', 'The space between the end of the text and its next copy'),
+      k('field.arriveMs', 0, 2000, 10, 'Arrival (ms)', 'How long the field takes to come in (the `arrive` prop; press Arrive)'),
+      k('field.arriveScale', 1, 1.4, 0.01, 'Arrival size (×)', 'How much larger the field is as it comes in'),
     ],
   },
   {
     id: 'glass',
-    en: 'Glass',
-    tr: 'Cam',
+    label: 'Glass',
     knobs: [
-      k('glass.tint', 0, 1, 0.01, 'Tint', 'Ton', 'How much tint covers the backdrop', 'Arka planı ne kadar ton örttüğü'),
-      k('glass.blur', 0, 40, 0.5, 'Frost (px)', 'Buz (px)', 'How much the backdrop is frosted', 'Arka planın ne kadar buzlandığı'),
-      k('glass.outlineAlpha', 0, 1, 0.01, 'Outline (light glass)', 'Dış çizgi (açık cam)', 'Opacity of the black hairline on the very edge of the glass, on light glass', 'Camın en dış kenarındaki siyah ince çizginin açık camdaki opaklığı'),
-      k('glass.outlineAlphaDark', 0, 1, 0.01, 'Outline (dark glass)', 'Dış çizgi (koyu cam)', 'The same hairline on dark glass', 'Aynı çizginin koyu camdaki opaklığı'),
-      k('glass.outlineWidth', 0, 3, 0.05, 'Outline width (px)', 'Dış çizgi kalınlığı (px)', 'Width of that hairline; the light line lies just inside it', 'O çizginin kalınlığı; açık çizgi hemen içinde durur'),
-      k('glass.borderAlpha', 0, 1, 0.01, 'Rim line (light glass)', 'Kenar çizgisi (açık cam)', 'Opacity of the white line just inside the rim, on light glass', 'Kenarın hemen içindeki beyaz çizginin açık camdaki opaklığı'),
-      k('glass.borderAlphaDark', 0, 1, 0.01, 'Rim line (dark glass)', 'Kenar çizgisi (koyu cam)', 'The same line on dark glass', 'Aynı çizginin koyu camdaki opaklığı'),
-      k('glass.borderWidth', 0, 4, 0.1, 'Rim line width (px)', 'Kenar çizgisi kalınlığı (px)', 'Width of that line', 'O çizginin kalınlığı'),
-      k('glass.shadow', 0, 4, 0.01, 'Drop shadow', 'Gölge', '× the shadow under the glass', '× camın altındaki gölge'),
-      k('glass.shadowSoftness', 0.1, 10, 0.01, 'Shadow softness', 'Gölge yumuşaklığı', '× how soft that shadow is', '× o gölgenin yumuşaklığı'),
-      k('glass.shadowOffset', 0, 4, 0.01, 'Shadow offset', 'Gölge kayması', '× how far below the glass it falls', '× camın ne kadar altına düştüğü'),
-      k('glass.refraction', 0, 3, 0.05, 'Bend', 'Bükme', '× the bend at the rim', '× kenardaki bükme'),
-      k('glass.light', 0, 2, 0.05, 'Face light', 'Yüzey ışığı', 'The light on the face of the glass: inner shading, the reflection across the top and the warm caustic. 0 = a flat frosted face. The rim does not depend on it', 'Camın yüzeyindeki ışık: iç gölgelendirme, üstteki yansıma ve sıcak parıltı. 0 = düz, buzlu bir yüzey. Kenar buna bağlı değil'),
-      k('glass.rim', 0, 3, 0.05, 'Rim light', 'Kenar ışığı', '× the bright line on the rim, which leans towards the pointer as it moves around the glass', '× kenardaki parlak çizgi; imleç camın etrafında gezdikçe ona doğru yatar'),
-      k('glass.mirror', 0, 2, 0.05, 'Rim mirror', 'Kenar yansıması', '× what the rim mirrors of the page around it: a colourful neighbour shows on the rim that faces it', '× kenarın etrafındaki sayfadan yansıttığı: renkli bir komşu, ona bakan kenarda görünür'),
-      k('glass.saturation', 0, 2, 0.05, 'Saturation', 'Doygunluk', 'Of what shows through the glass', 'Camın ardından görünenin'),
+      k('glass.tint', 0, 1, 0.01, 'Tint', 'How much tint covers the backdrop'),
+      k('glass.blur', 0, 40, 0.5, 'Frost (px)', 'How much the backdrop is frosted'),
+      k('glass.outlineAlpha', 0, 1, 0.01, 'Outline (light glass)', 'Opacity of the black hairline on the very edge of the glass, on light glass'),
+      k('glass.outlineAlphaDark', 0, 1, 0.01, 'Outline (dark glass)', 'The same hairline on dark glass'),
+      k('glass.outlineWidth', 0, 3, 0.05, 'Outline width (px)', 'Width of that hairline; the light line lies just inside it'),
+      k('glass.borderAlpha', 0, 1, 0.01, 'Rim line (light glass)', 'Opacity of the white line just inside the rim, on light glass'),
+      k('glass.borderAlphaDark', 0, 1, 0.01, 'Rim line (dark glass)', 'The same line on dark glass'),
+      k('glass.borderWidth', 0, 4, 0.1, 'Rim line width (px)', 'Width of that line'),
+      k('glass.shadow', 0, 4, 0.01, 'Drop shadow', '× the shadow under the glass'),
+      k('glass.shadowSoftness', 0.1, 10, 0.01, 'Shadow softness', '× how soft that shadow is'),
+      k('glass.shadowOffset', 0, 4, 0.01, 'Shadow offset', '× how far below the glass it falls'),
+      k('glass.refraction', 0, 3, 0.05, 'Bend', '× the bend at the rim'),
+      k('glass.light', 0, 2, 0.05, 'Face light', 'The light on the face of the glass: inner shading, the reflection across the top and the warm caustic. 0 = a flat frosted face. The rim does not depend on it'),
+      k('glass.rim', 0, 3, 0.05, 'Rim light', '× the bright line on the rim, which leans towards the pointer as it moves around the glass'),
+      k('glass.mirror', 0, 2, 0.05, 'Rim mirror', '× what the rim mirrors of the page around it: a colourful neighbour shows on the rim that faces it'),
+      k('glass.saturation', 0, 2, 0.05, 'Saturation', 'Of what shows through the glass'),
     ],
   },
 ]
@@ -225,52 +219,27 @@ const BACKS = ['grid', 'split', 'scene'] as const
 type Back = (typeof BACKS)[number]
 
 const COPY = {
-  en: {
-    title: 'Search',
-    note: 'Click the field and wait: its layers bud off. Type to melt them back and open the results. Changes apply at once; Replay lets the layers out again, Arrive brings the field in again.',
-    copy: 'Copy all values',
-    copied: 'Copied',
-    reset: 'Reset',
-    replay: 'Replay',
-    arrive: 'Arrive',
-    speed: 'Speed',
-    back: 'Behind it',
-    backs: { scene: 'SVG', split: 'Page', grid: 'Grid' },
-    label: 'Search',
-    placeholder: 'Search',
-    long: 'Long placeholder',
-    longPlaceholder: 'Search apps, files, people and actions, all at once',
-    empty: 'No results',
-    compare: 'The kit’s own glass, to compare with',
-    button: 'Button',
-    card: 'Card',
-    cardText: 'Frosted, with a white line on its rim and no light of its own.',
-    layers: { apps: 'Apps', files: 'Files', people: 'People', actions: 'Actions' },
-    page: ['Droplet count follows the width: four at most, enough left to type in', 'A thin light line on the rim', 'Behind the glass, a page of text to frost', 'Half of it dark and half of it light'],
-  },
-  tr: {
-    title: 'Search',
-    note: 'Alana tıkla ve bekle: katmanları damla damla ayrılır. Yazınca geri erirler ve sonuçlar açılır. Değişiklikler anında uygulanır; Tekrarla katmanları yeniden salar, Geliş alanı ekrana yeniden getirir.',
-    copy: 'Tüm değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    replay: 'Tekrarla',
-    arrive: 'Geliş',
-    speed: 'Hız',
-    back: 'Arkasında',
-    backs: { scene: 'SVG', split: 'Sayfa', grid: 'Izgara' },
-    label: 'Ara',
-    placeholder: 'Ara',
-    long: 'Uzun yer tutucu',
-    longPlaceholder: 'Uygulamalarda, dosyalarda, kişilerde ve eylemlerde aynı anda ara',
-    empty: 'Sonuç yok',
-    compare: 'Kıyas için kitin kendi camı',
-    button: 'Button',
-    card: 'Card',
-    cardText: 'Buzlu; kenarında beyaz bir çizgi var, kendi ışığı yok.',
-    layers: { apps: 'Uygulamalar', files: 'Dosyalar', people: 'Kişiler', actions: 'Eylemler' },
-    page: ['Damla sayısı genişliğe göre: en fazla dört, yazmaya yer kalacak kadar', 'Kenarda ince açık bir çizgi', 'Camın arkasında, buzlanacak bir sayfa yazı', 'Yarısı koyu, yarısı açık'],
-  },
+  title: 'Search',
+  note: 'Click the field and wait: its layers bud off. Type to melt them back and open the results. Changes apply at once; Replay lets the layers out again, Arrive brings the field in again.',
+  copy: 'Copy all values',
+  copied: 'Copied',
+  reset: 'Reset',
+  replay: 'Replay',
+  arrive: 'Arrive',
+  speed: 'Speed',
+  back: 'Behind it',
+  backs: { scene: 'SVG', split: 'Page', grid: 'Grid' },
+  label: 'Search',
+  placeholder: 'Search',
+  long: 'Long placeholder',
+  longPlaceholder: 'Search apps, files, people and actions, all at once',
+  empty: 'No results',
+  compare: 'The kit’s own glass, to compare with',
+  button: 'Button',
+  card: 'Card',
+  cardText: 'Frosted, with a white line on its rim and no light of its own.',
+  layers: { apps: 'Apps', files: 'Files', people: 'People', actions: 'Actions' },
+  page: ['Droplet count follows the width: four at most, enough left to type in', 'A thin light line on the rim', 'Behind the glass, a page of text to frost', 'Half of it dark and half of it light'],
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
@@ -278,8 +247,8 @@ const STORE = 'glass-search-tuning-22'
 
 const files = ['Friday khutbah notes.md', 'Hajj checklist.pdf', 'Nawawi forty hadith.pdf', 'Ramadan plan.md', 'Sirah reading list.md', 'Zakat sheet.xlsx']
 
-function layersOf(locale: Locale): GlassSearchLayer[] {
-  const t = COPY[locale].layers
+function layersOf(): GlassSearchLayer[] {
+  const t = COPY.layers
   return [
     { value: 'apps', label: t.apps, icon: <HugeiconsIcon icon={LayoutGridIcon} />, items: ['Calendar', 'Maps', 'Notes', 'Prayer times', 'Qibla', 'Quran'].map((label) => ({ value: label, label })) },
     {
@@ -347,8 +316,7 @@ function Grid() {
 }
 
 function SearchLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [values, setValues] = useState<Values>(defaults)
   const [rate, setRate] = useState(1)
   const [back, setBack] = useState<Back>('grid')
@@ -358,7 +326,7 @@ function SearchLab() {
   // A placeholder too long for the field, to see it flow.
   const [long, setLong] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
-  const layers = useMemo(() => layersOf(locale), [locale])
+  const layers = useMemo(() => layersOf(), [])
 
   // Values survive a reload, so tuning can go on across sessions.
   useEffect(() => {
@@ -572,16 +540,16 @@ function SearchLab() {
         </label>
         {GROUPS.map((group, g) => (
           <details key={group.id} open={g === 0} className="border-t border-border pt-3">
-            <summary className="cursor-pointer text-body-sm font-semibold select-none">{locale === 'tr' ? group.tr : group.en}</summary>
+            <summary className="cursor-pointer text-body-sm font-semibold select-none">{group.label}</summary>
             <div className="mt-3 flex flex-col gap-3">
               {group.knobs.map((knob) => (
-                <label key={knob.key} className="flex flex-col gap-1" title={locale === 'tr' ? knob.hintTr : knob.hintEn}>
+                <label key={knob.key} className="flex flex-col gap-1" title={knob.hint}>
                   <span className="flex items-baseline justify-between gap-2">
-                    <span>{locale === 'tr' ? knob.tr : knob.en}</span>
+                    <span>{knob.label}</span>
                     <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[knob.key]}</span>
                   </span>
                   <input type="range" min={knob.min} max={knob.max} step={knob.step} value={values[knob.key]} onChange={(e) => setValues((before) => ({ ...before, [knob.key]: Number(e.target.value) }))} className="w-full" />
-                  <span className="text-micro text-muted-foreground">{locale === 'tr' ? knob.hintTr : knob.hintEn}</span>
+                  <span className="text-micro text-muted-foreground">{knob.hint}</span>
                 </label>
               ))}
             </div>

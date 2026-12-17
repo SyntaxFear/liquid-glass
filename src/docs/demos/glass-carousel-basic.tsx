@@ -1,13 +1,5 @@
 import { GlassCarousel, GlassCarouselControls, GlassCarouselIndicators, GlassCarouselItem, GlassCarouselPlay, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
 
-/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
-const Say = ({ en, tr }: { en: string; tr: string }) => (
-  <>
-    <span className="[&:lang(tr)]:hidden">{en}</span>
-    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
-  </>
-)
-
 // What every slide shows: the same slice of watermelon, in flat colour, drawn with plain boxes
 // and circles. Only what is behind it changes from slide to slide: the wall, the table, the plate.
 const Watermelon = ({ wall, table, plate }: { wall: string; table: string; plate: string }) => (
@@ -62,10 +54,10 @@ export default function Demo() {
                 </div>
                 <div className="grid gap-y-px px-1">
                   <h4 className="truncate text-[13px] leading-[1.1] font-medium text-neutral-900 dark:text-white">
-                    <Say en="Watermelon" tr="Karpuz" />
+                    Watermelon
                   </h4>
                   <p className="truncate text-xs leading-[1.4] text-neutral-500 dark:text-neutral-400">
-                    <Say en="Not just a fruit" tr="Sadece bir meyve değil" />
+                    Not just a fruit
                   </p>
                 </div>
               </article>

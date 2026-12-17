@@ -12,7 +12,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { CATALOG, KINDS } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
-import { PACKAGE_MANAGERS, installCommand, localeParam, type Locale } from '../i18n'
+import { PACKAGE_MANAGERS, installCommand } from '../config'
 import { DocLink } from '../links'
 import { turnTheme, useTheme, warmTheme } from '../theme'
 import { LANDING } from './copy'
@@ -24,8 +24,8 @@ const Arrow = () => <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className
 
 // ── What the glass is, in a few lines that light up as they are read ──
 
-export function Statement({ locale }: { locale: Locale }) {
-  const words = LANDING[locale].statement.split(' ')
+export function Statement() {
+  const words = LANDING.statement.split(' ')
   return (
     <section className="py-32 sm:py-52">
       <p className="read mx-auto max-w-[60rem] px-6 text-[clamp(30px,4.3vw,58px)] leading-[1.14] font-semibold tracking-[-0.035em] text-foreground">
@@ -68,8 +68,8 @@ function FeelTile({ slug, words: [title, text], className }: { slug: string; wor
   )
 }
 
-export function Feel({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].feel
+export function Feel() {
+  const t = LANDING.feel
   return (
     <section className={section}>
       <Heading title={t.title} text={t.lead} />
@@ -106,8 +106,8 @@ export function Pick({ label, value, onChange, options, className = 'sm:hidden',
   )
 }
 
-export function Screens({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].screens
+export function Screens() {
+  const t = LANDING.screens
   const [at, setAt] = useState(SCREENS[0])
   const [ref, near] = useNear<HTMLDivElement>()
   return (
@@ -131,8 +131,8 @@ export function Screens({ locale }: { locale: Locale }) {
 /** These show what they do only with room around them. */
 const WIDE = new Set(['carousel', 'navbar', 'navigation-menu', 'sidebar', 'table-of-contents', 'table', 'data-table', 'kanban', 'event-calendar', 'resizable-panels', 'stepper', 'chart', 'timeline', 'rich-text-editor'])
 
-export function Shelf({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].set
+export function Shelf() {
+  const t = LANDING.set
   const [id, setId] = useState(KINDS[0].id)
   const kind = KINDS.find((k) => k.id === id)!
   const [ref, near] = useNear<HTMLDivElement>()
@@ -171,7 +171,7 @@ export function Shelf({ locale }: { locale: Locale }) {
     const el = row.current!
     el.scrollBy({ left: by * Math.max(320, el.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
-  const options = KINDS.map((k) => ({ value: k.id, label: k.title[locale] }))
+  const options = KINDS.map((k) => ({ value: k.id, label: k.title }))
 
   return (
     <section id="components" className={section}>
@@ -199,7 +199,7 @@ export function Shelf({ locale }: { locale: Locale }) {
           ref={row}
           key={id}
           tabIndex={0}
-          aria-label={kind.title[locale]}
+          aria-label={kind.title}
           className="no-bar mt-10 flex min-h-[600px] snap-x snap-proximity scroll-px-[max(20px,calc((100vw-1176px)/2))] gap-4 overflow-x-auto overscroll-x-contain px-[max(20px,calc((100vw-1176px)/2))] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-5"
         >
           {kind.pages.map((p) => (
@@ -208,8 +208,8 @@ export function Shelf({ locale }: { locale: Locale }) {
                 <div className="flex min-h-[480px] w-full flex-1 items-center justify-center px-5 pt-10 pb-4 has-[>div>[data-bleed]]:px-0 sm:px-7">
                   <LiveDemo slug={p.slug} on={seen.has(p.slug)} />
                 </div>
-                <DocLink page={p} locale={locale} aria-label={`${t.open}: ${p.title[locale]}`} className="group flex items-center justify-between px-7 pt-3 pb-6 text-[19px] font-semibold tracking-[-0.02em] text-foreground">
-                  {p.title[locale]}
+                <DocLink page={p} aria-label={`${t.open}: ${p.title}`} className="group flex items-center justify-between px-7 pt-3 pb-6 text-[19px] font-semibold tracking-[-0.02em] text-foreground">
+                  {p.title}
                   <span className="grid size-9 place-items-center rounded-full bg-foreground/[0.06] transition-colors duration-150 group-hover:bg-foreground/[0.11]">
                     <Arrow />
                   </span>
@@ -219,7 +219,7 @@ export function Shelf({ locale }: { locale: Locale }) {
           ))}
         </ul>
         <div className={cn(page, 'mt-7 flex items-center justify-between gap-4')}>
-          <Link to="/{-$locale}/docs/$slug" params={{ locale: localeParam(locale), slug: 'components' }} className={more}>
+          <Link to="/docs/$slug" params={{ slug: 'components' }} className={more}>
             {t.all}
             <Arrow />
           </Link>
@@ -237,8 +237,8 @@ export function Shelf({ locale }: { locale: Locale }) {
 
 const DETAILS = { keyboard: CommandIcon, theme: Moon02Icon, motion: SlowWindsIcon, fallback: SquareDashedIcon, rest: PauseIcon, yours: Folder01Icon }
 
-export function Details({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].details
+export function Details() {
+  const t = LANDING.details
   const [theme] = useTheme()
   const control = useRef<HTMLDivElement>(null)
   return (
@@ -277,9 +277,9 @@ const OWN = `<GlassButton
   Save
 </GlassButton>`
 
-export function Start({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].start
-  const copy = LANDING[locale].agents.copy
+export function Start() {
+  const t = LANDING.start
+  const copy = LANDING.agents.copy
   const blocks = [
     <GlassCodeBlock key="install" lang="bash" wrap copyLabel={copy} filesLabel={t.steps[0][0]} defaultValue="npm" files={PACKAGE_MANAGERS.map((name) => ({ name, code: `$ ${installCommand('button', name)}` }))} />,
     <GlassCodeBlock key="use" lang="tsx" title="save.tsx" copyLabel={copy} code={USE} />,
@@ -305,7 +305,7 @@ export function Start({ locale }: { locale: Locale }) {
         ))}
       </ol>
       <p className="mt-16 text-center">
-        <Link to="/{-$locale}/docs/$slug" params={{ locale: localeParam(locale), slug: 'installation' }} className={more}>
+        <Link to="/docs/$slug" params={{ slug: 'installation' }} className={more}>
           {t.guide}
           <Arrow />
         </Link>
@@ -316,8 +316,8 @@ export function Start({ locale }: { locale: Locale }) {
 
 // ── Questions ──
 
-export function Questions({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].questions
+export function Questions() {
+  const t = LANDING.questions
   return (
     <section className={section}>
       <Heading title={t.title} />

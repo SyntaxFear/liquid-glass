@@ -13,25 +13,25 @@ const GLOW_DEFAULTS = { ...GLOW }
 
 // The light a press lets in, on a morphing control (MORPH_GLOW). It is saved apart from
 // /select-lab's: tuning it here leaves Select's light alone.
-const GLOW_KNOBS: { key: keyof typeof GLOW; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }[] = [
-  { key: 'amount', min: 0, max: 6, step: 0.05, en: 'Strength', tr: 'Güç', hintEn: 'How much one press brightens the glass', hintTr: 'Tek basışın camı ne kadar parlattığı' },
-  { key: 'stack', min: 1, max: 6, step: 0.5, en: 'Presses that add up', tr: 'Biriken basış', hintEn: 'Quick presses add up, to this many at most', hintTr: 'Art arda basışlar en fazla bu kadar birikir' },
-  { key: 'reach', min: 0.1, max: 3, step: 0.05, en: 'Reach', tr: 'Yarıçap', hintEn: 'Size of the light at first (× the button\'s height)', hintTr: 'Işığın baştaki boyu (× buton yüksekliği)' },
-  { key: 'spread', min: 0, max: 3, step: 0.05, en: 'Spread', tr: 'Yayılma', hintEn: 'How much wider it gets as it fades (× the height)', hintTr: 'Sönerken ne kadar genişlediği (× yükseklik)' },
-  { key: 'spreadSpeed', min: 1, max: 30, step: 0.5, en: 'Spread speed', tr: 'Yayılma hızı', hintEn: 'How fast it widens', hintTr: 'Genişleme hızı' },
-  { key: 'hold', min: 0, max: 1, step: 0.01, en: 'Hold (s)', tr: 'Tutma (sn)', hintEn: 'A quick tap stays lit at least this long', hintTr: 'Hızlı bir dokunuş en az bu kadar yanık kalır' },
-  { key: 'riseSpeed', min: 2, max: 60, step: 1, en: 'Rise speed', tr: 'Yanma hızı', hintEn: 'How fast the light comes up', hintTr: 'Işığın yanma hızı' },
-  { key: 'fadeSpeed', min: 1, max: 30, step: 0.5, en: 'Fade speed', tr: 'Sönme hızı', hintEn: 'How fast a press fades (lower = a longer tail)', hintTr: 'Basışın sönme hızı (düştükçe kuyruk uzar)' },
-  { key: 'cover', min: 0, max: 2, step: 0.05, en: 'Opening: cover', tr: 'Açılış: kaplama', hintEn: 'The opening light ends this wide (× the card\'s diagonal); 0 keeps it at the press', hintTr: 'Açılış ışığının vardığı genişlik (× kartın köşegeni); 0 basılan yerde tutar' },
-  { key: 'coverUntil', min: 0, max: 1, step: 0.01, en: 'Opening: lets go at', tr: 'Açılış: bırakma noktası', hintEn: 'The light stays on until the card is this far open', hintTr: 'Işık, kart bu kadar açılana dek yanık kalır' },
-  { key: 'coverFadeSpeed', min: 1, max: 40, step: 0.5, en: 'Opening: fade speed', tr: 'Açılış: sönme hızı', hintEn: 'How fast the opening light fades (higher = a shorter flash)', hintTr: 'Açılış ışığının sönme hızı (yükseldikçe daha kısa parlar)' },
-  { key: 'halo', min: 0, max: 1, step: 0.05, en: 'Spill past the card', tr: 'Kartın dışına taşma', hintEn: 'How much light shows outside the card\'s edge (0 = none)', hintTr: 'Kartın kenarının dışında görünen ışık (0 = yok)' },
+const GLOW_KNOBS: { key: keyof typeof GLOW; min: number; max: number; step: number; label: string; hint: string; }[] = [
+  { key: 'amount', min: 0, max: 6, step: 0.05, label: 'Strength', hint: 'How much one press brightens the glass' },
+  { key: 'stack', min: 1, max: 6, step: 0.5, label: 'Presses that add up', hint: 'Quick presses add up, to this many at most' },
+  { key: 'reach', min: 0.1, max: 3, step: 0.05, label: 'Reach', hint: 'Size of the light at first (× the button\'s height)' },
+  { key: 'spread', min: 0, max: 3, step: 0.05, label: 'Spread', hint: 'How much wider it gets as it fades (× the height)' },
+  { key: 'spreadSpeed', min: 1, max: 30, step: 0.5, label: 'Spread speed', hint: 'How fast it widens' },
+  { key: 'hold', min: 0, max: 1, step: 0.01, label: 'Hold (s)', hint: 'A quick tap stays lit at least this long' },
+  { key: 'riseSpeed', min: 2, max: 60, step: 1, label: 'Rise speed', hint: 'How fast the light comes up' },
+  { key: 'fadeSpeed', min: 1, max: 30, step: 0.5, label: 'Fade speed', hint: 'How fast a press fades (lower = a longer tail)' },
+  { key: 'cover', min: 0, max: 2, step: 0.05, label: 'Opening: cover', hint: 'The opening light ends this wide (× the card\'s diagonal); 0 keeps it at the press' },
+  { key: 'coverUntil', min: 0, max: 1, step: 0.01, label: 'Opening: lets go at', hint: 'The light stays on until the card is this far open' },
+  { key: 'coverFadeSpeed', min: 1, max: 40, step: 0.5, label: 'Opening: fade speed', hint: 'How fast the opening light fades (higher = a shorter flash)' },
+  { key: 'halo', min: 0, max: 1, step: 0.05, label: 'Spill past the card', hint: 'How much light shows outside the card\'s edge (0 = none)' },
 ]
 
 // Development only (a 404 in production): the arrival of a morphing surface (GlassPopup with
 // `opening: 'morph'`), on a Popover. The button, the card and the light are Select's own and are
 // tuned in /select-lab; here only the motion is.
-export const Route = createFileRoute('/{-$locale}/popover-lab')({
+export const Route = createFileRoute('/popover-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -78,24 +78,13 @@ if (pumped) {
 }
 
 const COPY = {
-  en: {
-    trigger: 'Remind me',
-    title: 'Remind me',
-    description: 'We will send one notification, then leave you alone.',
-    times: ['In an hour', 'Tonight at 8', 'Tomorrow morning'],
-    menu: 'Options',
-    actions: ['Rename', 'Duplicate', 'Share'],
-    remove: 'Delete',
-  },
-  tr: {
-    trigger: 'Hatırlat',
-    title: 'Hatırlat',
-    description: 'Tek bir bildirim göndeririz, sonra seni rahat bırakırız.',
-    times: ['Bir saat sonra', 'Bu akşam 8\'de', 'Yarın sabah'],
-    menu: 'Seçenekler',
-    actions: ['Yeniden adlandır', 'Çoğalt', 'Paylaş'],
-    remove: 'Sil',
-  },
+  trigger: 'Remind me',
+  title: 'Remind me',
+  description: 'We will send one notification, then leave you alone.',
+  times: ['In an hour', 'Tonight at 8', 'Tomorrow morning'],
+  menu: 'Options',
+  actions: ['Rename', 'Duplicate', 'Share'],
+  remove: 'Delete',
 }
 
 const ICONS = [AlarmClockIcon, MoonIcon, SunriseIcon]
@@ -103,130 +92,94 @@ const ACTION_ICONS = [PencilIcon, CopyIcon, Share08Icon]
 
 type Key = keyof typeof MORPH
 
-// Each knob: its range and what it does, in both languages.
-type Knob = { key: Key; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
+// Each knob: its range and what it does.
+type Knob = { key: Key; min: number; max: number; step: number; label: string; hint: string; }
 
 // Its weight: how it is thrown as it comes out.
 const WEIGHT_KNOBS: Knob[] = [
-  { key: 'weight', min: 0.3, max: 8, step: 0.1, en: 'Weight', tr: 'Ağırlık', hintEn: 'Heavier: thrown less, swings slower', hintTr: 'Ağırlaştıkça daha az savrulur, daha yavaş sallanır' },
-  { key: 'throw', min: 0, max: 80, step: 1, en: 'Throw down (px)', tr: 'Aşağı savrulma (px)', hintEn: 'How far down the button is thrown at the press (0 = not at all)', hintTr: 'Butonun basışta ne kadar aşağı savrulduğu (0 = hiç)' },
-  { key: 'kick', min: 0, max: 40, step: 0.5, en: 'Throw strength', tr: 'Savrulma darbesi', hintEn: 'How hard it is thrown', hintTr: 'Savrulmanın gücü' },
-  { key: 'openDelay', min: 0, max: 0.6, step: 0.01, en: 'Opens after (s)', tr: 'Açılış gecikmesi (sn)', hintEn: 'The button is thrown first; the surface comes out this long after the press', hintTr: 'Önce buton savrulur; yüzey basıştan bu kadar sonra çıkar' },
-  { key: 'swingSpeed', min: 2, max: 40, step: 0.5, en: 'Swing speed', tr: 'Sallantı hızı', hintEn: 'How fast it comes back', hintTr: 'Geri gelme hızı' },
-  { key: 'swingDamping', min: 0.05, max: 1, step: 0.01, en: 'Settling', tr: 'Sönümleme', hintEn: 'Below 1 it swings to and fro before it rests; higher dies out sooner', hintTr: '1 altında oturmadan önce gidip gelir; yükseldikçe daha çabuk durur' },
+  { key: 'weight', min: 0.3, max: 8, step: 0.1, label: 'Weight', hint: 'Heavier: thrown less, swings slower' },
+  { key: 'throw', min: 0, max: 80, step: 1, label: 'Throw down (px)', hint: 'How far down the button is thrown at the press (0 = not at all)' },
+  { key: 'kick', min: 0, max: 40, step: 0.5, label: 'Throw strength', hint: 'How hard it is thrown' },
+  { key: 'openDelay', min: 0, max: 0.6, step: 0.01, label: 'Opens after (s)', hint: 'The button is thrown first; the surface comes out this long after the press' },
+  { key: 'swingSpeed', min: 2, max: 40, step: 0.5, label: 'Swing speed', hint: 'How fast it comes back' },
+  { key: 'swingDamping', min: 0.05, max: 1, step: 0.01, label: 'Settling', hint: 'Below 1 it swings to and fro before it rests; higher dies out sooner' },
 ]
 
 // Its shape as it grows.
 const SHAPE_KNOBS: Knob[] = [
-  { key: 'seed', min: 0, max: 1, step: 0.05, en: 'Starts as', tr: 'Başlangıç şekli', hintEn: '0: a circle in the button\'s middle. 1: the button\'s own shape', hintTr: '0: butonun ortasında bir daire. 1: butonun kendi şekli' },
-  { key: 'cornersFrom', min: 0, max: 0.95, step: 0.01, en: 'Round until', tr: 'Yuvarlak kalma', hintEn: 'It stays fully round until the follow is this far; its own corners come after', hintTr: 'Takip bu noktaya gelene dek tam yuvarlak kalır; köşeleri sonra gelir' },
-  { key: 'pinch', min: 0, max: 1.5, step: 0.05, en: 'Pinch', tr: 'Büzülme', hintEn: 'How much thinner the glass gets while the long side runs ahead (0 = none)', hintTr: 'Uzun kenar öndeyken camın ne kadar inceldiği (0 = yok)' },
+  { key: 'seed', min: 0, max: 1, step: 0.05, label: 'Starts as', hint: '0: a circle in the button\'s middle. 1: the button\'s own shape' },
+  { key: 'cornersFrom', min: 0, max: 0.95, step: 0.01, label: 'Round until', hint: 'It stays fully round until the follow is this far; its own corners come after' },
+  { key: 'pinch', min: 0, max: 1.5, step: 0.05, label: 'Pinch', hint: 'How much thinner the glass gets while the long side runs ahead (0 = none)' },
 ]
 
 // The card's way into place.
 const DROP_KNOBS: Knob[] = [
-  { key: 'drop', min: -200, max: 200, step: 5, en: 'Drops from (px)', tr: 'Düşüş mesafesi (px)', hintEn: 'As it grows the card is carried this far above its place, then comes down into it (negative: from below; 0 = it does not drop)', hintTr: 'Kart büyürken yerinin bu kadar üstüne taşınır, sonra yerine iner (eksi: aşağıdan gelir; 0 = düşmez)' },
-  { key: 'dropDelay', min: 0, max: 0.8, step: 0.01, en: 'Drops after (s)', tr: 'Düşüş gecikmesi (sn)', hintEn: 'How long after the press it starts coming down', hintTr: 'Basıştan ne kadar sonra inmeye başladığı' },
-  { key: 'dropSpeed', min: 2, max: 40, step: 0.5, en: 'Drop speed', tr: 'Düşüş hızı', hintEn: 'How fast it comes down', hintTr: 'İniş hızı' },
-  { key: 'dropDamping', min: 0.3, max: 1, step: 0.01, en: 'Drop settling', tr: 'Düşüş sönümü', hintEn: 'Below 1 it lands past its place and comes back', hintTr: '1 altında yerini aşıp geri gelir' },
+  { key: 'drop', min: -200, max: 200, step: 5, label: 'Drops from (px)', hint: 'As it grows the card is carried this far above its place, then comes down into it (negative: from below; 0 = it does not drop)' },
+  { key: 'dropDelay', min: 0, max: 0.8, step: 0.01, label: 'Drops after (s)', hint: 'How long after the press it starts coming down' },
+  { key: 'dropSpeed', min: 2, max: 40, step: 0.5, label: 'Drop speed', hint: 'How fast it comes down' },
+  { key: 'dropDamping', min: 0.3, max: 1, step: 0.01, label: 'Drop settling', hint: 'Below 1 it lands past its place and comes back' },
 ]
 
 // Closing as a motion of its own (MORPH.closeSoft).
-const CLOSE_SOFT_KNOB: Knob = { key: 'closeSpeed', min: 4, max: 40, step: 0.5, en: 'Soft close: speed', tr: 'Yumuşak kapanış: hız', hintEn: 'How fast the surface goes back in; it slows down as it lands', hintTr: 'Yüzeyin geri girme hızı; yerine yaklaşırken yavaşlar' }
-const CLOSE_FADE_KNOB: Knob = { key: 'closeFade', min: 0.02, max: 0.6, step: 0.01, en: 'Soft close: content gone in (s)', tr: 'Yumuşak kapanış: içerik sönmesi (sn)', hintEn: 'The content fades out this fast, ahead of the glass (lower = sooner)', hintTr: 'İçerik camdan önce, bu sürede saydamlaşır (düştükçe daha çabuk)' }
-const CLOSE_GLOW_KNOB: Knob = { key: 'closeGlowReach', min: 0.3, max: 3, step: 0.05, en: 'Soft close: light on the button', tr: 'Yumuşak kapanış: butondaki ışık', hintEn: 'How wide a choice\'s light is once it is on the button (× the button\'s height)', hintTr: 'Seçimin ışığının butona vardığındaki genişliği (× buton yüksekliği)' }
-const CLOSE_KICK_KNOB: Knob = { key: 'closeKick', min: 0, max: 1.5, step: 0.05, en: 'Button\'s answer', tr: 'Butonun tepkisi', hintEn: 'How hard the button is thrown once the surface is back in (0 = it stays still)', hintTr: 'Yüzey geri girince butonun ne kadar savrulduğu (0 = yerinde kalır)' }
+const CLOSE_SOFT_KNOB: Knob = { key: 'closeSpeed', min: 4, max: 40, step: 0.5, label: 'Soft close: speed', hint: 'How fast the surface goes back in; it slows down as it lands' }
+const CLOSE_FADE_KNOB: Knob = { key: 'closeFade', min: 0.02, max: 0.6, step: 0.01, label: 'Soft close: content gone in (s)', hint: 'The content fades out this fast, ahead of the glass (lower = sooner)' }
+const CLOSE_GLOW_KNOB: Knob = { key: 'closeGlowReach', min: 0.3, max: 3, step: 0.05, label: 'Soft close: light on the button', hint: 'How wide a choice\'s light is once it is on the button (× the button\'s height)' }
+const CLOSE_KICK_KNOB: Knob = { key: 'closeKick', min: 0, max: 1.5, step: 0.05, label: 'Button\'s answer', hint: 'How hard the button is thrown once the surface is back in (0 = it stays still)' }
 
-const GOOEY_KNOB: Knob = { key: 'softness', min: 0, max: 40, step: 1, en: 'Gooey: softness (px)', tr: 'Gooey: yumuşaklık (px)', hintEn: 'How far the surface and the button melt into each other where they meet', hintTr: 'Yüzey ile butonun birleştikleri yerde birbirine ne kadar eridiği' }
+const GOOEY_KNOB: Knob = { key: 'softness', min: 0, max: 40, step: 1, label: 'Gooey: softness (px)', hint: 'How far the surface and the button melt into each other where they meet' }
 
 const KNOBS: Knob[] = [
-  { key: 'openSpeed', min: 4, max: 40, step: 0.5, en: 'Growth speed', tr: 'Büyüme hızı', hintEn: 'How fast the long side grows', hintTr: 'Uzun kenarın büyüme hızı' },
-  { key: 'openDamping', min: 0.3, max: 1, step: 0.01, en: 'Growth settling', tr: 'Büyüme sönümü', hintEn: 'Below 1 it lands past the surface and comes back', hintTr: '1 altında yüzeyi aşıp geri gelir' },
-  { key: 'crossSpeed', min: 4, max: 40, step: 0.5, en: 'Other side: speed', tr: 'Diğer kenar: hız', hintEn: 'How fast the other side follows', hintTr: 'Diğer kenarın takip hızı' },
-  { key: 'crossDamping', min: 0.3, max: 1, step: 0.01, en: 'Other side: settling', tr: 'Diğer kenar: sönüm', hintEn: 'Lower: it swings wider before it rests', hintTr: 'Düştükçe oturmadan önce daha çok açılır' },
-  { key: 'calmSpeed', min: 2, max: 30, step: 0.5, en: 'Follow speed', tr: 'Takip hızı', hintEn: 'Corners, frost and focus follow at this speed, with no bounce', hintTr: 'Köşeler, buz ve netlik bu hızla, sekmeden takip eder' },
-  { key: 'frostFrom', min: 0, max: 0.95, step: 0.01, en: 'Button gives way: from', tr: 'Buton camı: başlangıç', hintEn: 'The button\'s clear glass starts turning into the card here (0–1 of the follow)', hintTr: 'Butonun berrak camı karta burada dönmeye başlar (takibin 0–1\'i)' },
-  { key: 'frostTo', min: 0.05, max: 1, step: 0.01, en: 'Button gives way: to', tr: 'Buton camı: bitiş', hintEn: '...and is all card by here', hintTr: '...ve burada tamamen kart olur' },
-  { key: 'labelOut', min: 0.02, max: 1, step: 0.01, en: 'Label gone at', tr: 'Etiketin kaybolması', hintEn: 'The button\'s label is gone once the surface is this far out', hintTr: 'Yüzey bu kadar çıkınca butonun etiketi kaybolmuş olur' },
-  { key: 'labelBlur', min: 0, max: 12, step: 0.5, en: 'Label blur (px)', tr: 'Etiket bulanıklığı (px)', hintEn: 'How soft the label gets as it goes', hintTr: 'Etiketin giderken ne kadar yumuşadığı' },
-  { key: 'contentFade', min: 0.02, max: 1, step: 0.01, en: 'Content fade', tr: 'İçerik opaklığı', hintEn: 'The content fades in with the follow and is fully visible at this point (lower = sooner)', hintTr: 'İçerik takiple birlikte belirir ve bu noktada tamamen görünür (düştükçe daha erken)' },
-  { key: 'contentBlur', min: 0, max: 16, step: 0.5, en: 'Content blur (px)', tr: 'İçerik bulanıklığı (px)', hintEn: 'How soft the content starts; it sharpens with the follow', hintTr: 'İçeriğin baştaki yumuşaklığı; takiple netleşir' },
-  { key: 'zoom', min: 0, max: 1, step: 0.05, en: 'Content zoom', tr: 'İçerik ölçeği', hintEn: '1: the content is as small as the glass is. 0: full size from the start, only cut to the glass', hintTr: '1: içerik cam kadar küçük başlar. 0: baştan tam boy, yalnızca cama göre kesilir' },
-  { key: 'closeDelay', min: 0, max: 0.6, step: 0.01, en: 'Closes after (s)', tr: 'Kapanış gecikmesi (sn)', hintEn: 'Asked to close, the surface stays as it is this long before it goes back in', hintTr: 'Kapanması istenince yüzey geri girmeden önce bu kadar bekler' },
-  { key: 'closePace', min: 0.5, max: 6, step: 0.1, en: 'Close pace', tr: 'Kapanış temposu', hintEn: 'Closing plays the opening backwards, this many times faster', hintTr: 'Kapanış, açılışı bu kat hızla tersine oynatır' },
+  { key: 'openSpeed', min: 4, max: 40, step: 0.5, label: 'Growth speed', hint: 'How fast the long side grows' },
+  { key: 'openDamping', min: 0.3, max: 1, step: 0.01, label: 'Growth settling', hint: 'Below 1 it lands past the surface and comes back' },
+  { key: 'crossSpeed', min: 4, max: 40, step: 0.5, label: 'Other side: speed', hint: 'How fast the other side follows' },
+  { key: 'crossDamping', min: 0.3, max: 1, step: 0.01, label: 'Other side: settling', hint: 'Lower: it swings wider before it rests' },
+  { key: 'calmSpeed', min: 2, max: 30, step: 0.5, label: 'Follow speed', hint: 'Corners, frost and focus follow at this speed, with no bounce' },
+  { key: 'frostFrom', min: 0, max: 0.95, step: 0.01, label: 'Button gives way: from', hint: 'The button\'s clear glass starts turning into the card here (0–1 of the follow)' },
+  { key: 'frostTo', min: 0.05, max: 1, step: 0.01, label: 'Button gives way: to', hint: '...and is all card by here' },
+  { key: 'labelOut', min: 0.02, max: 1, step: 0.01, label: 'Label gone at', hint: 'The button\'s label is gone once the surface is this far out' },
+  { key: 'labelBlur', min: 0, max: 12, step: 0.5, label: 'Label blur (px)', hint: 'How soft the label gets as it goes' },
+  { key: 'contentFade', min: 0.02, max: 1, step: 0.01, label: 'Content fade', hint: 'The content fades in with the follow and is fully visible at this point (lower = sooner)' },
+  { key: 'contentBlur', min: 0, max: 16, step: 0.5, label: 'Content blur (px)', hint: 'How soft the content starts; it sharpens with the follow' },
+  { key: 'zoom', min: 0, max: 1, step: 0.05, label: 'Content zoom', hint: '1: the content is as small as the glass is. 0: full size from the start, only cut to the glass' },
+  { key: 'closeDelay', min: 0, max: 0.6, step: 0.01, label: 'Closes after (s)', hint: 'Asked to close, the surface stays as it is this long before it goes back in' },
+  { key: 'closePace', min: 0.5, max: 6, step: 0.1, label: 'Close pace', hint: 'Closing plays the opening backwards, this many times faster' },
 ]
 
 const RATES = [1, 0.5, 0.25, 0.1]
 
 const PANEL = {
-  en: {
-    play: 'Playback',
-    playNote: 'Slow the glass down to see the arrival frame by frame, or let it open and close by itself while you move the sliders.',
-    speed: 'Speed',
-    loop: 'Open and close by itself',
-    options: 'How it opens',
-    subject: 'Component',
-    popover: 'Popover',
-    menu: 'Options',
-    from: 'Comes from',
-    top: 'Above',
-    bottom: 'Below',
-    fromNote: 'The `from` prop. Above: the button is thrown down and the card comes down into place. Below: the other way up, the card comes up into place. Popover starts from below, the menu from above.',
-    place: 'Opens',
-    center: 'In the middle',
-    edge: 'From the edge',
-    gooey: 'Gooey',
-    gooeyNote: 'Off: the surface and the button are two clean shapes. On: they melt into each other where they meet.',
-    weight: 'Weight',
-    weightNote: 'The press throws the button a little way down; then the surface opens out of it, towards its middle.',
-    shape: 'Shape',
-    content: 'Card drop',
-    contentNote: 'The card comes down into its place from above, softly, a moment after the press.',
-    glow: 'Light (glow)',
-    glowNote: 'The light a press lets in: it grows with the card until it covers it, then fades. Select\'s own light; the same values move in /select-lab.',
-    close: 'Closing',
-    closeNote: 'Off: the opening is played backwards, so it starts slowly and hits the button at full speed. On: the surface goes back in on a spring of its own and slows down as it lands; the button is not thrown and does not light up.',
-    closeSoft: 'Soft close',
-    title: 'Arrival',
-    note: 'Changes apply at once: open the popover to see them. The button, the card and the light are Select\'s own; tune those in /select-lab.',
-    copy: 'Copy values',
-    copied: 'Copied',
-    reset: 'Reset',
-  },
-  tr: {
-    play: 'Oynatma',
-    playNote: 'Gelişi kare kare görmek için camı yavaşlat ya da sürgüleri oynatırken kendi kendine açılıp kapanmasına izin ver.',
-    speed: 'Hız',
-    loop: 'Kendi kendine aç kapa',
-    options: 'Nasıl açılır',
-    subject: 'Bileşen',
-    popover: 'Popover',
-    menu: 'Options',
-    from: 'Geliş yönü',
-    top: 'Yukarıdan',
-    bottom: 'Aşağıdan',
-    fromNote: '`from` prop\'u. Yukarıdan: buton aşağı savrulur, kart yukarıdan yerine iner. Aşağıdan: tersi, buton yukarı savrulur, kart aşağıdan yerine çıkar. Popover aşağıdan, menü yukarıdan başlar.',
-    place: 'Açılış yeri',
-    center: 'Tam ortada',
-    edge: 'Kenardan',
-    gooey: 'Gooey',
-    gooeyNote: 'Kapalı: yüzey ve buton iki temiz şekildir. Açık: birleştikleri yerde birbirine erir.',
-    weight: 'Ağırlık',
-    weightNote: 'Basış butonu hafifçe aşağı savurur; ardından yüzey butondan çıkıp ortasına doğru açılır.',
-    shape: 'Şekil',
-    content: 'Kartın düşüşü',
-    contentNote: 'Kart, basıştan bir an sonra yukarıdan yumuşakça yerine iner.',
-    glow: 'Işık (glow)',
-    glowNote: 'Basışın cama saldığı ışık: kartla birlikte büyüyüp onu kaplar, sonra söner. Select\'in kendi ışığıdır; aynı değerler /select-lab\'de de değişir.',
-    close: 'Kapanış',
-    closeNote: 'Kapalı: açılış tersine oynar; yavaş başlar, butona en yüksek hızda çarpar. Açık: yüzey kendi yayıyla geri girer ve yerine yaklaşırken yavaşlar; buton savrulmaz, ışık da yanmaz.',
-    closeSoft: 'Yumuşak kapanış',
-    title: 'Geliş',
-    note: 'Değişiklikler anında uygulanır: görmek için popover\'ı aç. Buton, kart ve ışık Select\'in kendisidir; onları /select-lab\'de ayarla.',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-  },
+  play: 'Playback',
+  playNote: 'Slow the glass down to see the arrival frame by frame, or let it open and close by itself while you move the sliders.',
+  speed: 'Speed',
+  loop: 'Open and close by itself',
+  options: 'How it opens',
+  subject: 'Component',
+  popover: 'Popover',
+  menu: 'Options',
+  from: 'Comes from',
+  top: 'Above',
+  bottom: 'Below',
+  fromNote: 'The `from` prop. Above: the button is thrown down and the card comes down into place. Below: the other way up, the card comes up into place. Popover starts from below, the menu from above.',
+  place: 'Opens',
+  center: 'In the middle',
+  edge: 'From the edge',
+  gooey: 'Gooey',
+  gooeyNote: 'Off: the surface and the button are two clean shapes. On: they melt into each other where they meet.',
+  weight: 'Weight',
+  weightNote: 'The press throws the button a little way down; then the surface opens out of it, towards its middle.',
+  shape: 'Shape',
+  content: 'Card drop',
+  contentNote: 'The card comes down into its place from above, softly, a moment after the press.',
+  glow: 'Light (glow)',
+  glowNote: 'The light a press lets in: it grows with the card until it covers it, then fades. Select\'s own light; the same values move in /select-lab.',
+  close: 'Closing',
+  closeNote: 'Off: the opening is played backwards, so it starts slowly and hits the button at full speed. On: the surface goes back in on a spring of its own and slows down as it lands; the button is not thrown and does not light up.',
+  closeSoft: 'Soft close',
+  title: 'Arrival',
+  note: 'Changes apply at once: open the popover to see them. The button, the card and the light are Select\'s own; tune those in /select-lab.',
+  copy: 'Copy values',
+  copied: 'Copied',
+  reset: 'Reset',
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
@@ -273,7 +226,6 @@ function useSaved<T extends string>(key: string, choices: readonly T[], initial:
 }
 
 type TunerProps = {
-  locale: 'en' | 'tr'
   rate: number
   setRate: (rate: number) => void
   loop: boolean
@@ -286,8 +238,8 @@ type TunerProps = {
   setSubject: (subject: Subject) => void
 }
 
-function Tuner({ locale, rate, setRate, loop, setLoop, place, setPlace, from, setFrom, subject, setSubject }: TunerProps) {
-  const t = PANEL[locale]
+function Tuner({ rate, setRate, loop, setLoop, place, setPlace, from, setFrom, subject, setSubject }: TunerProps) {
+  const t = PANEL
   const [values, setValues] = useState({ ...MORPH_DEFAULTS })
   const [glow, setGlow] = useState({ ...GLOW_DEFAULTS })
   const [copied, setCopied] = useState(false)
@@ -333,13 +285,13 @@ function Tuner({ locale, rate, setRate, loop, setLoop, place, setPlace, from, se
   const set = (key: Key, value: number) => setValues((v) => ({ ...v, [key]: value }))
   const sliders = (knobs: Knob[]) =>
     knobs.map((k) => (
-      <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+      <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
         <span className="flex items-baseline justify-between">
-          <span>{locale === 'tr' ? k.tr : k.en}</span>
+          <span>{k.label}</span>
           <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[k.key]}</span>
         </span>
         <input type="range" min={k.min} max={k.max} step={k.step} value={values[k.key]} onChange={(e) => set(k.key, Number(e.target.value))} className="w-full" />
-        <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+        <span className="text-micro text-muted-foreground">{k.hint}</span>
       </label>
     ))
   const choice = (on: boolean) => `press rounded-md px-2 py-1 text-caption ${on ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-accent'}`
@@ -442,13 +394,13 @@ function Tuner({ locale, rate, setRate, loop, setLoop, place, setPlace, from, se
       </div>
       <p className="text-caption text-muted-foreground">{t.glowNote}</p>
       {GLOW_KNOBS.map((k) => (
-        <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+        <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
           <span className="flex items-baseline justify-between">
-            <span>{locale === 'tr' ? k.tr : k.en}</span>
+            <span>{k.label}</span>
             <span className="font-mono text-caption text-muted-foreground tabular-nums">{glow[k.key]}</span>
           </span>
           <input type="range" min={k.min} max={k.max} step={k.step} value={glow[k.key]} onChange={(e) => setGlow((v) => ({ ...v, [k.key]: Number(e.target.value) }))} className="w-full" />
-          <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+          <span className="text-micro text-muted-foreground">{k.hint}</span>
         </label>
       ))}
       <hr className="border-border" />
@@ -492,8 +444,7 @@ const fade = (col: number, row: number) => {
 }
 
 function PopoverLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [open, setOpen] = useState(false)
   const [rate, setRate] = useState(1)
   const [loop, setLoop] = useState(false)
@@ -590,7 +541,7 @@ function PopoverLab() {
       </GlassPopover>
       )}
       <Tuner
-        locale={locale}
+       
         rate={rate}
         setRate={setRate}
         loop={loop}

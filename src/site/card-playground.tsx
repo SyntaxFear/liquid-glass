@@ -6,7 +6,6 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { GlassCard, type GlassCardProps } from '@/components/liquid-glass/glass-card'
 
 import { CodeBlock } from './code'
-import type { Locale } from './i18n'
 import { useTheme, type Theme } from './theme'
 
 // The Card page's playground: its two glasses side by side, and what a caller can say about them
@@ -14,52 +13,27 @@ import { useTheme, type Theme } from './theme'
 // is what is on the stage. Behind the cards lies the grid of the demos, in plain DOM.
 
 const COPY = {
-  en: {
-    label: 'Card playground',
-    preview: 'Preview',
-    code: 'Code',
-    stage: 'Page',
-    light: 'Light',
-    dark: 'Dark',
-    amount: 'Tint',
-    clear: 'Clear',
-    default: 'Default',
-    tinted: 'Tinted',
-    adaptive: 'Adaptive',
-    on: 'On',
-    off: 'Off',
-    tint: 'Colour',
-    strength: 'Strength',
-    regular: 'Regular',
-    strong: 'Strong',
-    reset: 'Reset',
-    frosted: 'Frosted',
-    sharp: 'Clear',
-    colours: ['Red', 'Orange', 'Green', 'Blue', 'Purple', 'Pink', 'Ink'],
-  },
-  tr: {
-    label: 'Card oyun alanı',
-    preview: 'Önizleme',
-    code: 'Kod',
-    stage: 'Sayfa',
-    light: 'Açık',
-    dark: 'Koyu',
-    amount: 'Ton',
-    clear: 'Şeffaf',
-    default: 'Varsayılan',
-    tinted: 'Yoğun',
-    adaptive: 'Uyum',
-    on: 'Açık',
-    off: 'Kapalı',
-    tint: 'Renk',
-    strength: 'Renk gücü',
-    regular: 'Normal',
-    strong: 'Güçlü',
-    reset: 'Sıfırla',
-    frosted: 'Buzlu',
-    sharp: 'Berrak',
-    colours: ['Kırmızı', 'Turuncu', 'Yeşil', 'Mavi', 'Mor', 'Pembe', 'Siyah'],
-  },
+  label: 'Card playground',
+  preview: 'Preview',
+  code: 'Code',
+  stage: 'Page',
+  light: 'Light',
+  dark: 'Dark',
+  amount: 'Tint',
+  clear: 'Clear',
+  default: 'Default',
+  tinted: 'Tinted',
+  adaptive: 'Adaptive',
+  on: 'On',
+  off: 'Off',
+  tint: 'Colour',
+  strength: 'Strength',
+  regular: 'Regular',
+  strong: 'Strong',
+  reset: 'Reset',
+  frosted: 'Frosted',
+  sharp: 'Clear',
+  colours: ['Red', 'Orange', 'Green', 'Blue', 'Purple', 'Pink', 'Ink'],
 }
 
 const COLOURS = ['#ff3b30', '#ff9500', '#34c759', '#0088ff', '#af52de', '#ff2d55', '#111111']
@@ -120,8 +94,8 @@ function Choice<T extends string>({ label, value, onChange, options }: { label: 
   )
 }
 
-export function CardPlayground({ locale }: { locale: Locale }) {
-  const t = COPY[locale]
+export function CardPlayground() {
+  const t = COPY
   const [theme] = useTheme()
   // The page's own theme until you pick one.
   const [picked, setPicked] = useState<Theme | null>(null)
@@ -181,7 +155,7 @@ ${written('surface="clear"')}`
         </div>
       </TabsContent>
       <TabsContent value="code">
-        <CodeBlock code={code} locale={locale} bare />
+        <CodeBlock code={code} bare />
       </TabsContent>
       <div className="divide-y divide-border border-t border-border">
         <Row label={t.amount}>

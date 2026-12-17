@@ -6,7 +6,7 @@
 
 **Buttons, menus, calendars, chats and more for your website, made of real liquid glass.**
 
-[**See it live**](https://liquidglasskit.vercel.app) · [All components](https://liquidglasskit.vercel.app/docs/components) · [Docs](https://liquidglasskit.vercel.app/docs) · [Türkçe](https://liquidglasskit.vercel.app/tr)
+[**See it live**](https://liquidglasskit.vercel.app) · [All components](https://liquidglasskit.vercel.app/docs/components) · [Docs](https://liquidglasskit.vercel.app/docs)
 
 </div>
 

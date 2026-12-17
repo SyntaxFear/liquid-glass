@@ -221,7 +221,7 @@ const Lens = () => (
   </svg>
 )
 
-// Letters compare without case or accents (ç = c, İ = i), so "sik" finds "Şikâyet".
+// Letters compare without case or accents (é = e, ã = a), so "sao" finds "São Paulo".
 const fold = (text: string) =>
   text
     .normalize('NFKD')
