@@ -318,7 +318,7 @@ function Face() {
   const { count, words } = useContext(Shown)
   return (
     <GlassReveal keep shown={count > 0} word={<span className="tabular-nums">{words}</span>}>
-      <Glyph name="arrow-down" strokeWidth={2.4} />
+      <Glyph name="arrow-down" />
     </GlassReveal>
   )
 }

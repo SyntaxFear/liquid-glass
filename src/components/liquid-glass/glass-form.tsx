@@ -318,7 +318,7 @@ export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending',
         aria-busy={pending || undefined}
         // (Pending it keeps the focus, and a press does nothing.)
         onClick={(event, details) => (pending ? event.preventDefault() : onClick?.(event, details))}
-        className={`${colour} aria-busy:cursor-default ${className}`}
+        className={`${colour} ${className}`}
         {...rest}
       >
         <Words idle={children} pending={pendingLabel} sent={successLabel} />
