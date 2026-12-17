@@ -23,7 +23,7 @@
 
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack, SliderValue, createSliderController, type NumberFormat } from '@ui-sdk/react/slider'
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 
 import { scaleOptics } from './controls/glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
@@ -79,7 +79,7 @@ export type GlassKnobProps = {
   'aria-describedby'?: string
   /** On the whole of it: its place. */
   className?: string
-}
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'color' | 'defaultValue' | 'onChange'>
 
 // ── The numbers ─────────────────────────────────────────────────────────────
 
@@ -253,6 +253,8 @@ export function GlassKnob({
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
   className = '',
+  style,
+  ...others
 }: GlassKnobProps) {
   const { disc, box, text, label: words } = SIZES[size]
   const [control] = useState(() => createSliderController<number>())
@@ -401,6 +403,7 @@ export function GlassKnob({
   const dots = marks.map(partOf).filter((part) => part >= 0 && part <= 1)
   const knob = (
     <Slider<number>
+      {...(label === undefined ? others : undefined)}
       controller={control}
       // (NaN is no value.)
       value={value !== undefined && Number.isNaN(value) ? min : value}
@@ -423,7 +426,7 @@ export function GlassKnob({
       name={name}
       form={form}
       className={`shrink-0 data-[disabled]:opacity-40 ${label === undefined ? className : ''}`}
-      style={{ width: box, height: box }}
+      style={{ ...(label === undefined ? style : undefined), width: box, height: box }}
     >
       {({ value: at }) => (
         <SliderTrack
@@ -456,7 +459,7 @@ export function GlassKnob({
   if (label === undefined) return knob
   return (
     // (In a field of yours it has none of its own, which would keep that one's name from it.)
-    <Field disabled={disabled} className={`inline-flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
+    <Field {...others} style={style} disabled={disabled} className={`inline-flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
       {knob}
       <FieldLabel className={`font-medium select-none data-[disabled]:opacity-40 ${INK} ${words}`}>{label}</FieldLabel>
     </Field>
