@@ -471,3 +471,9 @@ details > summary::-webkit-details-marker {
     filter: none;
   }
 }
+
+/* The site's own boxes that scroll: a thin bar in the colour of the lines, on nothing. (Those of the kit have GlassScrollBar.) */
+@utility thin-bar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, currentColor 30%, transparent) transparent;
+}
