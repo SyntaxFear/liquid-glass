@@ -36,3 +36,10 @@ Each was shown to fail on fd97f33 and to pass after the repair; cases at the end
 - R11-3.1 done for Message, Alert, Accordion (what carries `w-full` right inside).
 - R11-4.1 done for Time Picker, Date Picker, Date Reel. Date Range Picker has no time and is not affected.
 - R11-5.1 done, Event Calendar, Tree View and Item's swipe too. .2 and .3 not judged.
+
+# The second half (r11b-1 to r11b-5), 25 December, and what became of it
+Each case below failed on b4941ac and passes now (end of `r9-2/ways.cjs`); picture 165.
+- A, done: unseen words and fields far down in a scrolling box made the page itself longer (Action Button, Counter, Number Ticker, Split and Copy Button, Combobox, Multi Select, Phone, Tags); a Message with words and a bar shrank to the bar; an Action Button in a Tooltip lost its action; Navigation Menu lost the focus to the first word; a drag on a Slider, Switch, Knob, Signature Pad, tabs or handle also moved the Sheet or the Carousel around it; glass on a wash under 50 % took the wash's tone; a pen's tap on a menu over its button ran the item that came up under it; Carousel lost its slide when the device was turned.
+- B, done: long labels (Switch, Checkbox, Radio), Calendar's warning, Table's `variant` and Attachment's `lightbox` changed while there, Accordion tiles' and Sheet's cut rings, Escape on the editor's tools, Pagination beside something else (0 px, then words in two lines), Compare Slider under a pen, Tour when turned.
+- LEFT: Rating under a finger still moves a Sheet; Attachment's tooltip over a field takes the press; the first ring's top 4 px in Accordion tiles; a `w-fit` Field squeezed by a long text.
+- Not reached, for round 12: see `.work/HUNT12.md`.
