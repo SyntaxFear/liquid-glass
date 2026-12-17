@@ -1,0 +1,6 @@
+glass-floating-action-button-basic	BUTTON Add	idle 0/0	pictures 12	23 ms	longest 4	draws 68	up 12	frames 12	longest 337	dom 231	draw 26
+glass-listbox-basic	option Inbox12	idle 0/0	pictures 14	31 ms	longest 5	draws 14	up 14	frames 14	longest 267	dom 12	draw 28
+glass-popover-basic	BUTTON Remind meRemin	idle 0/0	pictures 6	129 ms	longest 35	draws 21	up 6	frames 20	longest 410	dom 83	draw 62
+glass-toolbar-basic	BUTTON Style: Body	idle 0/0	pictures 4	85 ms	longest 34	draws 52	up 4	frames 25	longest 404	dom 120	draw 153
+glass-aspect-ratio-basic	no control	idle 0/0
+glass-qr-code-basic	no control	idle 0/0

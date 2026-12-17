@@ -1,0 +1,6 @@
+glass-split-button-basic	BUTTON Other ways to 	idle 0/0	pictures 11	147 ms	longest 42	draws 30	up 11	frames 17	longest 442	dom 20	draw 49
+glass-multi-select-basic	BUTTON Remove	idle 0/0	pictures 20	440 ms	longest 50	draws 51	up 20	frames 77	longest 306	dom 308	draw 43
+glass-sheet-basic	BUTTON Share	idle 0/0	pictures 13	266 ms	longest 60	draws 37	up 21	frames 31	longest 764	dom 36	draw 25
+glass-stepper-basic	BUTTON 1AddressComple	idle 0/0	pictures 0	0 ms	longest 0	draws 193	up 236	frames 134	longest 124	dom 185	draw 48
+glass-resizable-panels-basic	option Lena FischerTw	idle 0/0	pictures 14	28 ms	longest 4	draws 42	up 14	frames 14	longest 294	dom 11	draw 34
+glass-kbd-basic	no control	idle 0/0
