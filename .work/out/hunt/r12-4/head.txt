@@ -1,0 +1,11 @@
+// open, page, step … kept by a parent that takes it, is late, or refuses.  F=name
+module.exports = async (x) => { const { T } = require('./gen.cjs').kit(x)
+  const O = `[{ value: 'a', label: 'Ann' }, { value: 'b', label: 'Ben' }, { value: 'c', label: 'Cem' }]`
+  const keep = (k) => `${k}: undefined`
+  // name, props, body, state(page) , steps
+  const run = async (name, props, on, body, read, steps, m) => { for (const how of (process.env.HOWS || 'late,refuse').split(',')) await T(name + ' ' + how, `(on) => ({ p: { ${props}, ${on.map(([h, k]) => `${h}: (v, ...a) => window.keep('${k}')(v)`).join(', ')} }, make: (K, h, p) => ${body} })`, async (p, s) => {
+    await p.evaluate((h) => { window.HOW = h }, how); s('0', await read(p))
+    for (const [n, act] of steps) { let e = ''; try { await act(p) } catch (x) { e = 'FAIL ' + x.message.slice(0, 80) } await p.waitForTimeout(150); const a = await read(p); await p.waitForTimeout(850); const b = await read(p); s(n, e, String(a) === String(b) ? b : `${a}  ->  ${b}`, await p.logs(), 'focus ' + await p.foc()) } }, m) }
+  const click = (sel, n = 0) => (p) => p.locator(sel).nth(n).click({ timeout: 2000 }), key = (k) => (p) => p.keyboard.press(k)
+  const acc = (p) => p.acc()
+  const btn = `[data-stage] button:not(#before):not(#after)`
