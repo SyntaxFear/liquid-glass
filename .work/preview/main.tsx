@@ -5,30 +5,27 @@ import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { localeFromParam, localeParam, type Locale } from '@/site/i18n'
+import { Opening } from '@/site/landing/opening'
+import { Pieces } from '@/site/landing/pieces'
+import { Details, Questions, Start, What } from '@/site/landing/sections'
 import { Agents } from '@/site/landing/agents'
 import { Closing, LandingFoot } from '@/site/landing/foot'
-import { Hero } from '@/site/landing/hero'
 import { LandingNav } from '@/site/landing/nav'
-import { Details, Feel, Questions, Screens, Shelf, Start, Statement } from '@/site/landing/sections'
 
-// The landing page without the rest of the site. (Its order is that of routes/{-$locale}/index.tsx.)
+// The landing page without the rest of the site. (Its order is that of routes/index.tsx.)
 const Root = createRootRoute({ component: Outlet })
-const useLocale = (): Locale => localeFromParam(Local.useParams().locale) ?? 'en'
 
 const Local = createRoute({
   getParentRoute: () => Root,
-  path: '/{-$locale}',
+  id: 'local',
   component: function Layout() {
-    const locale = useLocale()
-    useEffect(() => void (document.documentElement.lang = locale), [locale])
     return (
       <div className="flex min-h-dvh flex-col bg-background text-foreground">
-        <LandingNav locale={locale} />
+        <LandingNav />
         <div className="flex-1">
           <Outlet />
         </div>
-        <LandingFoot locale={locale} />
+        <LandingFoot />
       </div>
     )
   },
@@ -38,15 +35,14 @@ const Home = createRoute({
   getParentRoute: () => Local,
   path: '/',
   component: function Page() {
-    const locale = useLocale()
     useEffect(() => {
       const id = setTimeout(() => document.documentElement.setAttribute('data-entered', ''), 2800)
       return () => clearTimeout(id)
     }, [])
     return (
       <main id="content" className="overflow-x-clip">
-        {[Hero, Statement, Feel, Screens, Shelf, Agents, Details, Start, Questions, Closing].map((Section, i) => (
-          <Section key={i} locale={locale} />
+        {[Opening, What, Pieces, Agents, Details, Start, Questions, Closing].map((Section, i) => (
+          <Section key={i} />
         ))}
       </main>
     )
@@ -55,14 +51,13 @@ const Home = createRoute({
 
 /** Where a link leaves the page: the preview has no docs. */
 function Elsewhere() {
-  const locale = useLocale()
   return (
     <main id="content" className="flex min-h-[80svh] flex-col items-center justify-center gap-6 px-5 text-center">
-      <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.05] font-semibold tracking-[-0.04em]">{locale === 'tr' ? 'Burada dokümanlar açılır.' : 'The docs open here.'}</h1>
-      <p className="max-w-[30rem] text-[17px] text-muted-foreground">{locale === 'tr' ? 'Bu önizlemede yalnızca ana sayfa var.' : 'This preview has the home page only.'}</p>
+      <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.05] font-semibold tracking-[-0.04em]">The docs open here.</h1>
+      <p className="max-w-[30rem] text-[17px] text-muted-foreground">This preview has the home page only.</p>
       <GlassButton asChild size="lg">
-        <Link to="/{-$locale}" params={{ locale: localeParam(locale) }}>
-          {locale === 'tr' ? 'Ana sayfaya dön' : 'Back to the home page'}
+        <Link to="/">
+          Back to the home page
         </Link>
       </GlassButton>
     </main>
