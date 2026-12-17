@@ -1,0 +1,21 @@
+// What is carried by hand in a Sheet: does the pane go along? hand = mouse | finger (held 350 ms first)
+module.exports = async ({ open, ok }) => {
+  const C = [['kanban', 'bottom', 'Book the ferry', 0, 130], ['kanban', 'right', 'Book the ferry', 160, 20], ['calendar', 'bottom', '[data-event-value=r]', 0, 100], ['early', 'bottom', '[data-event-value=r]', 0, 100], ['early', 'right', '[data-event-value=r]', 90, 20], ['early', 'bottom', 'EMPTY', 0, 90], ['edges', 'right', '[class*=cursor-col-resize]', 60, 0], ['item', 'right', 'Row one', -90, 0], ['sortable', 'right', 'One', 40, 130], ['sortable', 'bottom', 'One', 0, 130], ['handles', 'bottom', '[data-sortable-handle]', 0, 130], ['tree', 'bottom', 'One', 0, 100], ['reel', 'bottom', '[role=dialog] [data-slot]:has(input)', 0, 90], ['color', 'bottom', '[data-slot=color-picker-area]', 0, 60], ['table', 'right', '[data-resize]', 60, 0], ['panels', 'right', '[role=separator]', 100, 0], ['sidebar', 'right', '[class*=cursor-ew-resize]', 90, 0]].filter(([n]) => !process.env.TH || process.env.TH.split(',').includes(n))
+  for (const touch of (process.env.HAND || 'mouse,finger').split(',').map((h) => h === 'finger')) for (const [n, side, s, dx, dy] of C) try {
+    const p = await open('Pull', { at: `${side}|${n}`, nogl: true, touch, width: touch ? 900 : 1100, height: 800, wait: 1500 })
+    const l = s === 'EMPTY' ? p.locator('[data-event-value=r]').first() : /^\[/.test(s) ? p.locator(s).first() : p.getByText(s, { exact: true }).first(); if (!(await l.count())) { console.log(n, 'none'); await p.context().close(); continue }
+    const b = await l.boundingBox(), a = { x: b.x + b.width / 2, y: b.y + Math.min(b.height / 2, 20) }; if (s === 'EMPTY') a.y = b.y + b.height + 40; const at = () => p.evaluate(() => { const d = document.querySelector('[role=dialog]')?.getBoundingClientRect(); return d ? [Math.round(d.x), Math.round(d.y)] : null }), was = await at()
+    const c = await p.context().newCDPSession(p), T = (type, x, y) => touch ? c.send('Input.dispatchTouchEvent', { type: { d: 'touchStart', m: 'touchMove', u: 'touchEnd' }[type], touchPoints: type === 'u' ? [] : [{ x, y }] }) : type === 'd' ? p.mouse.move(x, y).then(() => p.mouse.down()) : type === 'm' ? p.mouse.move(x, y) : p.mouse.up()
+    await T('d', a.x, a.y); await p.waitForTimeout(touch ? 380 : 60); for (let k = 1; k <= 20; k++) { await T('m', a.x + dx * k / 20, a.y + dy * k / 20); await p.waitForTimeout(16) } await p.waitForTimeout(150)
+    const held = await at(), lifted = await p.evaluate(() => document.querySelectorAll('[data-lifted],[popover]:popover-open,[data-event-room]').length); await T('u', 0, 0); await p.waitForTimeout(1100); const end = await at(), order = await p.evaluate(() => window.order ?? window.cards?.map((c) => c.value + c.column[1]).join())
+    const fine = held && end && held.join() === was.join(); ok(`${n} in a ${side} sheet, ${touch ? 'finger' : 'mouse'}: the pane stays`, fine, `${was} | held ${held} | after ${end} lifted ${lifted} order ${order}`); await p.context().close()
+  } catch (e) { console.log('!!', n, touch, e.message.split('\n')[0]) }
+}
+
+/** SCROLL: a finger that sets off at once from a row still scrolls the sheet's body. */
+const pull = module.exports
+module.exports = async (o) => { if (!process.env.SCROLL) return pull(o)
+  const p = await o.open('Pull', { at: 'bottom|long', nogl: true, touch: true, width: 400, height: 800, wait: 1500 }), b = await p.getByText('Row 5', { exact: true }).boundingBox(), c = await p.context().newCDPSession(p)
+  const y = () => p.evaluate(() => [Math.round(document.querySelector('[role=dialog]').getBoundingClientRect().y), Math.max(...[...document.querySelectorAll('[role=dialog] *')].map((e) => Math.round(e.scrollTop)))].join()), was = await y()
+  const go = async (d) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: b.y }] }); for (let k = 1; k <= 12; k++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: b.y + d * k / 12 }] }); await p.waitForTimeout(16) } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(1200); return y() }
+  console.log('scroll: was', was, 'up 200:', await go(-200), 'down 150:', await go(150)); await p.context().close() }
