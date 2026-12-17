@@ -197,9 +197,11 @@ npm install @hugeicons/core-free-icons @hugeicons/react
 
 When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
 
+On a phone the names give way inside their track. In a CSS grid of your own give the tabs `className="min-w-0"`, or the grid `grid-cols-1`: a grid is otherwise as wide as what is in it.
+
 ## Your own markup
 
-Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs:
+Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs (`import { GlassLens } from '@/components/liquid-glass/glass-lens'`):
 
 - The container is `relative isolate` and `<GlassLens value={value} />` is its first child.
 - Options carry `role="radio"` or `role="tab"` (Radix Tabs works as is)

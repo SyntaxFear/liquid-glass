@@ -83,7 +83,7 @@ export default function Demo() {
 | `name` | `string` | — | Submits the value under this name with the form around it. |
 | `showValue` | `boolean` | `true` | Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px. |
-| `startIcon / endIcon` | `IconName \| 'none'` | `'none'` | Icons at either end of the track. |
+| `startIcon / endIcon` | `IconName \| 'none'` | `'none'` | Icons at either end of the track: `sun`, `moon`, `plus`, `minus`, `check`, `close`, `search`, `arrow-right`, `chevron-down`, `settings`, `bell`, `volume`, `sparkle`. |
 | `color` | `string` | `'#3291FF'` | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable. |
 | `theme` | `'light' \| 'dark'` | — | Overrides the page theme for this slider. |
 | `restFrost` | `number` | `1` | The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass. |
