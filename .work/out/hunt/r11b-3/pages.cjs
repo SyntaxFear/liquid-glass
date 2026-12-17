@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('Pages', { nogl: true, width: 700, height: 520, wait: 1500 }); await p.screenshot({ path: `pages-${process.env.N}.png` }); console.log(await p.evaluate(() => [...document.querySelectorAll('nav[aria-label=Pagination]')].map((e) => Math.round(e.getBoundingClientRect().width)).join())) }
