@@ -1,0 +1,16 @@
+// @ts-nocheck
+import { Signup } from './signup'
+import { Shop } from './shop'
+import { Settings } from './settings'
+import { Book } from './book'
+import { Chat } from './chat'
+import { Edit } from './edit'
+import { Words } from './words'
+import { Gone } from './gone'
+import { Count } from './count'
+import { Pay } from './pay'
+import { Upload } from './upload'
+import { Undo } from './undo'
+import { Links } from './links'
+import { Chosen } from './chosen'
+export const SCENES = { chosen: Chosen, links: Links, pay: Pay, upload: Upload, undo: Undo, count: Count, gone: Gone, words: Words, signup: Signup, shop: Shop, settings: Settings, book: Book, chat: Chat, edit: Edit }
