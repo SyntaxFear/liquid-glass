@@ -47,8 +47,8 @@ import { GlassChip, useComings, type GlassChipSize } from './glass-chip'
 import { GlassContextMenuContent } from './glass-context-menu'
 import { usePageLocale } from './glass-dates'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
-import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
-import { FIELD_BOX, FIELD_TEXT, Glyph, INK, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
+import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, type SoftSize } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -324,7 +324,7 @@ function Options({ field, value, onValue, labels }: EditorProps & { field: Glass
           <input type="text" aria-label={labels.search} placeholder={labels.search} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={keys} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" className={FIELD_TEXT} />
         </label>
       )}
-      <GlassListbox multiple activation="manual" aria-label={field.label} options={found} value={chosen} onValueChange={onValue} empty={labels.none} className={LIST} />
+      <GlassListbox multiple activation="manual" aria-label={field.label} options={found} value={chosen} onValueChange={onValue} empty={labels.none} marks="check" className={LIST} />
     </div>
   )
 }
@@ -349,6 +349,7 @@ function Editor({ field, operator, locale, ...props }: EditorProps & { field: Gl
           onValue(next === 'yes')
           onDone()
         }}
+        marks="check"
         className={LIST}
       />
     )
@@ -489,7 +490,7 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
         collisionPadding={8}
         initialFocus={input}
         finalFocus={() => (draft ? add : what.current ? what : how).current}
-        className={`group/glass flex max-h-[max(var(--available-height),11rem)] flex-col ${SURFACE_INK} ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
+        className={`group/glass flex ${OPENED_ROOM} flex-col ${SURFACE_INK} ${field.type === 'date' ? '' : 'w-72 max-w-[calc(100vw-1rem)]'} ${field.type === 'options' || field.type === 'boolean' ? 'rounded-[26px]' : 'rounded-[32px]'}`}
         onKeyDown={(event) => {
           // (Not the Enter of a form around it.)
           if (event.key !== 'Enter' || event.defaultPrevented || isComposing(event) || !(event.target instanceof HTMLInputElement)) return
@@ -503,8 +504,8 @@ function Condition({ field, filter, draft, open, onOpen, onFilter, onRemove, add
           <GlassPopupAnchor popup={popup} bare />
         </span>
         <div data-glass-list="" className={`flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`}>
-          <div className="flex h-8 shrink-0 items-center gap-2 ps-2">
-            <PopoverTitle className="truncate text-[15px] font-semibold">{field.label}</PopoverTitle>
+          <div className="flex h-8 shrink-0 items-center gap-2 ps-3.5">
+            <PopoverTitle className="truncate text-base font-semibold tracking-tight">{field.label}</PopoverTitle>
             {several ? (
               <GlassMenu>
                 <GlassMenuTrigger asChild>
@@ -655,7 +656,7 @@ export function GlassFilters<Row>({
               <Glyph name="plus" />
               {labels.add}
             </GlassMenuTrigger>
-            <GlassMenuContent className={MENU_SCROLLS}>
+            <GlassMenuContent>
               {plain.map((field) => (
                 <GlassMenuItem key={field.id} onSelect={() => start(field)}>
                   {field.icon}

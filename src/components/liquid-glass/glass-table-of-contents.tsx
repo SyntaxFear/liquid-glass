@@ -466,7 +466,7 @@ export function GlassTableOfContents({
         {label}
         {progress && <Ring />}
       </p>
-      {/(^|\s)!?(max-)?h-/.test(className) ? <GlassScrollArea className="min-h-0 *:overscroll-contain">{list}</GlassScrollArea> : list}
+      {/(^|\s)!?(max-)?h-/.test(className) ? <GlassScrollArea className="min-h-0">{list}</GlassScrollArea> : list}
     </nav>
   )
 }

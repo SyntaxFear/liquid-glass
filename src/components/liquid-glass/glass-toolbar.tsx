@@ -43,7 +43,7 @@ import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, type GlassLayerProps } from './glass-layer'
-import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, MENU_SCROLLS } from './glass-menu'
+import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
 import { Glyph, PRESS, useValue, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -707,7 +707,7 @@ function Opener({ label, icon, showLabel = !icon, disabled = false, className = 
   return (
     <GlassMenu surface={surface} tempo={tempo} {...more}>
       <Alone>{tool}</Alone>
-      <GlassMenuContent side={vertical ? 'end' : 'bottom'} align={more ? 'end' : 'start'} sideOffset={8 + (whole ? 0 : pad)} alignOffset={whole ? 0 : -pad} className={MENU_SCROLLS}>
+      <GlassMenuContent side={vertical ? 'end' : 'bottom'} align={more ? 'end' : 'start'} sideOffset={8 + pad} alignOffset={-pad}>
         {children}
       </GlassMenuContent>
     </GlassMenu>

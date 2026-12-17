@@ -787,7 +787,7 @@ export function GlassPromptModel<V extends string>({ models, value, defaultValue
           <Anchor />
         </GlassInputGroupButton>
       </GlassMenuTrigger>
-      <GlassMenuContent side="top" align="end" aria-label={label} className="max-w-[calc(100vw-1rem)]">
+      <GlassMenuContent side="top" align="end" aria-label={label}>
         <GlassMenuRadioGroup value={model?.value} onValueChange={(next) => setChosen(next as V)}>
           {models.map((one) => (
             <GlassMenuRadioItem key={one.value} value={one.value} disabled={one.disabled} className={`data-[disabled]:opacity-40 ${one.description ? 'h-13!' : ''}`}>

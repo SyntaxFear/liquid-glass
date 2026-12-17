@@ -36,7 +36,7 @@ export default function Demo() {
             value={event.label}
             onChange={(e) => change(event.value, { label: e.target.value })}
             onFocus={(e) => e.target.select()}
-            className="h-10 rounded-full bg-current/10 px-4 text-base font-medium outline-none"
+            className="h-10 rounded-full bg-current/5 px-4 text-base font-medium outline-none"
           />
           <div role="group" aria-label="Colour" className="flex gap-1">
             {tones.map(({ value, color }) => (
