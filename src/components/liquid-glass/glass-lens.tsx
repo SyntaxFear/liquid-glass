@@ -153,6 +153,7 @@ export function paintOptions(
           ctx.textAlign = 'left'
           ctx.textBaseline = 'alphabetic'
           const rtl = st.direction === 'rtl'
+          ctx.direction = rtl ? 'rtl' : 'ltr'
           const most = room ? (rtl ? m.right - room.left : room.right - m.left) : Infinity
           let text = own
           if (m.width > most + 1) {

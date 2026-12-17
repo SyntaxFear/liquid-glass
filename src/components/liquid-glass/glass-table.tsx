@@ -337,7 +337,7 @@ export function GlassTableRow({ selected, className = '', ...rest }: GlassTableR
       aria-selected={selected}
       data-selected={selected ? '' : undefined}
       // (Only the row under the pointer eases into its wash: a hundred that are chosen at once would each be worked out again on every frame.)
-      className={`bg-(--glass-table-wash) hover:transition-[background-color] hover:duration-150 [--glass-table-wash:transparent] data-selected:[--glass-table-wash:color-mix(in_srgb,currentColor_10%,transparent)] ${stack ? STACK.row : ''} [tbody>&]:not-data-selected:hover:[--glass-table-wash:color-mix(in_srgb,currentColor_10%,transparent)] [tbody>&]:data-selected:hover:[--glass-table-wash:color-mix(in_srgb,currentColor_15%,transparent)] ${className}`}
+      className={`bg-(--glass-table-wash) data-selected:forced-colors:outline-2 data-selected:forced-colors:outline-solid data-selected:forced-colors:-outline-offset-2 data-selected:forced-colors:outline-[Highlight] hover:transition-[background-color] hover:duration-150 [--glass-table-wash:transparent] data-selected:[--glass-table-wash:color-mix(in_srgb,currentColor_10%,transparent)] ${stack ? STACK.row : ''} [tbody>&]:not-data-selected:hover:[--glass-table-wash:color-mix(in_srgb,currentColor_10%,transparent)] [tbody>&]:data-selected:hover:[--glass-table-wash:color-mix(in_srgb,currentColor_15%,transparent)] ${className}`}
       {...rest}
     />
   )

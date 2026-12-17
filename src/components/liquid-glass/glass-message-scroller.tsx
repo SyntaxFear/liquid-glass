@@ -366,6 +366,8 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   /** The message the box is on its way to, by a key. */
   let going: HTMLElement | undefined
   let strayed = false
+  /** Whether the focus is being given by `goTo`, which sees to the scrolling itself. */
+  let coming = false
   /** UI SDK lets go of the end, and of its way there, for a turn of the wheel upwards, or a key nobody has taken: there is no other word for it. */
   const letGo = () => void box.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }))
   const bring = (one: HTMLElement) => {
@@ -382,7 +384,9 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   }
   const goTo = (one: HTMLElement | undefined) => {
     if (!one) return
+    coming = true
     one.focus({ preventScroll: true })
+    coming = false
     if (one === messages.at(-1)) toEnd()
     else bring(one)
   }
@@ -459,8 +463,16 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   on(list, 'focusin', (event) => {
     clearTimeout(left)
     held = true
-    const one = (event.target as Element).closest<HTMLElement>(MESSAGE)
+    const el = event.target as HTMLElement
+    const one = el.closest<HTMLElement>(MESSAGE)
     if (one && one !== current) stop(one)
+    // (By Tab to what stands further up, a link or a reaction: the end is let go, or it would keep what has the focus out of sight.)
+    if (isWithEnd() && !coming && !pressed && !fingers && el.matches(':focus-visible') && (box.scrollTop < was - 1 || el.getBoundingClientRect().top < top())) {
+      letGo()
+      stopped()
+      move()
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    }
   })
   on(
     list,

@@ -320,7 +320,7 @@ function Inside({
   }, [asks, loaded.items, here, status, query])
   const data = useMemo(() => toData(items, pages, found), [items, pages, found])
   const first = useMemo(() => {
-    const last = recent.flatMap((value) => find(items, value)?.item ?? NONE)
+    const last = [...new Set(recent)].flatMap((value) => find(items, value)?.item ?? NONE)
     if (!last.length) return undefined
     return toData([...last.map((item) => ({ ...item, group: recentLabel })), ...items.filter((item) => !last.includes(item))], null, NONE)
   }, [items, recent, recentLabel])

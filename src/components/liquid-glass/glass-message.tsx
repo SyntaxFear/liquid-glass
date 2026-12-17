@@ -677,7 +677,7 @@ export function GlassMessage({
                 </div>
               ) : (
                 // (As wide as its words. What is as wide as its place, a Progress or a video, would be nothing in it: it is given a line of 20 rem.)
-                <div data-glass-message-bubble="" className={`max-w-full px-3.5 py-2 ${has('w') ? '' : 'w-fit has-[>div>.peer>.w-full]:before:block has-[>div>.peer>.w-full]:before:h-0 has-[>div>.peer>.w-full]:before:w-80 has-[>div>.peer>.w-full]:before:max-w-full'} ${has('bg') ? '' : s.fill} ${bubbleClassName}`}>
+                <div data-glass-message-bubble="" data-glass-tone={from === 'me' && !has('bg') ? 'dark' : undefined} className={`max-w-full px-3.5 py-2 ${has('w') ? '' : 'w-fit has-[>div>.peer>.w-full]:before:block has-[>div>.peer>.w-full]:before:h-0 has-[>div>.peer>.w-full]:before:w-80 has-[>div>.peer>.w-full]:before:max-w-full'} ${has('bg') ? '' : s.fill} ${bubbleClassName}`}>
                   <div className="relative">
                     <div {...content} className="peer whitespace-pre-wrap wrap-anywhere" />
                     {waits}
