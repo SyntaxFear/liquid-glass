@@ -1,0 +1,11 @@
+### table
+DIFF GlassTable.variant | 'panel' | 'bare' | ok(glass-table-basic) effect 01
+   LATER "bare": +0 -1
+      now   -
+      fresh div aria-label=Bookings role=region tabindex=0 {114,56,672,352 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +0 -1
+      now   -
+      fresh div aria-label=Bookings role=region tabindex=0 {115,57,670,350 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTable.stickyColumn | boolean | ok(glass-table-columns) effect 01 
+same GlassTable.className | string | ok(glass-table-basic) effect 11 
+time 11s

@@ -1,0 +1,31 @@
+### tab-bar
+DIFF GlassTabBar.items | { value, label, icon, disabled? }[] | ok(glass-tab-bar-basic) effect 1111111
+   LATER {"$":"droplast"}: +17 -17
+      now   span aria-hidden=true {403,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+      fresh span aria-hidden=true {317,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+   LATER {"$":"reverse"}: +15 -15
+      now   span aria-hidden=true {446,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+      fresh span aria-hidden=true {274,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+   LATER {"$":"grow"}: +17 -17
+      now   span aria-hidden=true {317,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+      fresh span aria-hidden=true {231,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+   LATER {"$":"relabel"}: +17 -17
+      now   span aria-hidden=true {360,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+      fresh span aria-hidden=true {274,205,94,54 1 rgb(0, 85, 179) oklab(0 0 0 / 0.075) }
+   LATER []: +2 -1
+      now   div data-orientation=horizontal data-selected= role=tabpanel tabindex=-1 {450,232,1,1 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh TEXT  
+same GlassTabBar.value | string | ok(glass-tab-bar-basic) effect 10 
+same GlassTabBar.defaultValue | string | ok(glass-tab-bar-basic) effect 10 
+skip GlassTabBar.onValueChange | (value) => void
+same GlassTabBar.aria-label | string | ok(glass-tab-bar-basic) effect 11 
+NOEFFECT GlassTabBar.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassTabBar.tint | number |  
+NOEFFECT GlassTabBar.blur | number |  
+NOEFFECT GlassTabBar.live | boolean |  
+skip GlassTabBar.optics | GlassOptics
+same GlassTabBar.className | string | ok(glass-tab-bar-basic) effect 10 
+skip GlassTabBar.style | CSSProperties
+same GlassTabBarPanel.value | string | ok(glass-tab-bar-basic) effect 11 
+NOEFFECT GlassTabBarPanel.keepMounted | boolean |  
+time 28s

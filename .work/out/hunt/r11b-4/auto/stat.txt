@@ -1,0 +1,22 @@
+### stat
+same GlassStat.label | ReactNode | ok(glass-stat-basic) effect 111 
+same GlassStat.value | number | null | ok(glass-stat-basic) effect 111 
+same GlassStat.format | NumberFormatOptions | (value) => string | ok(glass-stat-basic) effect 11 
+same GlassStat.change | number | null | ok(glass-stat-basic) effect 111 
+same GlassStat.changeFormat | NumberFormatOptions | (value) => string | ok(glass-stat-basic) effect 11 
+same GlassStat.goodWhen | 'up' | 'down' | ok(glass-stat-basic) effect 11 
+same GlassStat.note | ReactNode | ok(glass-stat-basic) effect 111 
+same GlassStat.icon | ReactNode | ok(glass-stat-basic) effect 10 
+same GlassStat.chart | ReactNode | ok(glass-stat-basic) effect 111 
+same GlassStat.size | 'sm' | 'md' | 'lg' | ok(glass-stat-sizes) effect 111 
+same GlassStat.variant | 'plain' | 'glass' | ok(glass-stat-sizes) effect 01 
+same GlassStat.locale | string | ok(glass-stat-basic) effect 1010 
+same GlassStat.upLabel | string | ok(glass-stat-basic) effect 10 
+same GlassStat.downLabel | string | ok(glass-stat-basic) effect 10 
+same GlassStat.sameLabel | string | ok(glass-stat-sizes) effect 10 
+same GlassStat.emptyLabel | string | ok(glass-stat-sizes) effect 10 
+same GlassStatGroup.columns | 1 | 2 | 3 | 4 | ok(glass-stat-basic) effect 1101 
+same GlassStatGroup.size | 'sm' | 'md' | 'lg' | ok(glass-stat-basic) effect 101 
+same GlassStatGroup.variant | 'plain' | 'glass' | ok(glass-stat-basic) effect 01 
+NOEFFECT GlassStat.className | string |  
+time 59s

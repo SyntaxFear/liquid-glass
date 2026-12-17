@@ -1,0 +1,74 @@
+### spinner
+DIFF GlassSpinner.variant | 'strokes' | 'drop' | ok(glass-spinner-basic) effect 11
+   LATER "strokes": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "drop": +7 -7
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {530,80,64,64 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSpinner.size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | ok(glass-spinner-basic) effect 11111
+   LATER "xs": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {582,106,12,12 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "sm": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {578,104,16,16 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "md": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "lg": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {570,100,24,24 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "xl": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {562,96,32,32 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSpinner.label | string | ok(glass-spinner-basic) effect 11
+   LATER "Zebra": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSpinner.showLabel | boolean | ok(glass-spinner-basic) effect 11
+   LATER true: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {425,92,169,40 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSpinner.delay | number | ok(glass-spinner-basic) effect 111
+   LATER 0: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassSpinner.className | string | ok(glass-spinner-basic) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.5 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +7 -19
+      now   svg aria-hidden=true {574,102,20,20 1 oklch(0.448 0.119 151.328) rgba(0, 0, 0, 0) }
+      fresh span role=status {574,102,20,20 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+time 34s

@@ -1,0 +1,16 @@
+### stepper
+same GlassStepper.steps | { value, label, description?, done?, error?, disabled? }[] | ok(glass-stepper-basic) effect 1111111 
+same GlassStepper.value | string | ok(glass-stepper-basic) effect 11 
+NOEFFECT GlassStepper.defaultValue | string |  
+skip GlassStepper.onValueChange | (value) => void
+same GlassStepper.orientation | 'horizontal' | 'vertical' | ok(glass-stepper-basic) effect 01 
+same GlassStepper.linear | boolean | ok(glass-stepper-basic) effect 01 
+same GlassStepper.size | 'sm' | 'md' | 'lg' | ok(glass-stepper-basic) effect 101 
+same GlassStepper.color | string | ok(glass-stepper-basic) effect 11 
+same GlassStepper.doneLabel | string | ok(glass-stepper-basic) effect 10 
+same GlassStepper.errorLabel | string | ok(glass-stepper-status) effect 10 
+same GlassStepperPanel.value | string | ok(glass-stepper-vertical) effect 11 
+NOEFFECT GlassStepperPanel.keepMounted | boolean |  
+skip GlassStepper.GlassStepperNext | GlassButton props
+skip GlassStepper.GlassStepperPrevious | GlassButton props
+time 31s

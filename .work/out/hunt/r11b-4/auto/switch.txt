@@ -1,0 +1,16 @@
+### switch
+same Switch.checked | boolean | ok(switch) effect 01 
+skip Switch.onChange | (checked: boolean) => void
+same Switch.label | string | ok(switch) effect 10 
+same Switch.description | string | ok(switch) effect 11 
+same Switch.name | string | ok(switch) effect 10 
+same Switch.required | boolean | ok(switch) effect 10 
+same Switch.labelSide | 'left' | 'right' | ok(switch) effect 10 
+same Switch.size | 'sm' | 'md' | 'lg' | ok(switch) effect 101 
+same Switch.color | string | ok(switch) effect 11 
+same Switch.theme | 'light' | 'dark' | ok(switch) effect 01 
+same Switch.disabled | boolean | ok(switch) effect 10 
+NOEFFECT Switch.lensScale | number |  
+NOEFFECT Switch.refraction | number |  
+NOEFFECT Switch.knobBounce | number |  
+time 30s
