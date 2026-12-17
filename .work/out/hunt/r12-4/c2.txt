@@ -1,0 +1,170 @@
+# fab late
+   0 button"New"
+   open  button"New"  ->  button"New"{expanded=true} menu"New" none"One" menuitem"One" none"Two" menuitem"Two" ["open=true"] focus button#[|New|New]
+   again  button"New"{expanded=true} menu"New" none"One" menuitem"One" none"Two" menuitem"Two"  ->  button"New" ["open=false"] focus button#[|New|New]
+   open  button"New"  ->  button"New"{expanded=true} menu"New" none"One" menuitem"One" none"Two" menuitem"Two" ["open=true"] focus button#[|New|New]
+   esc  button"New"{expanded=true} menu"New" none"One" menuitem"One" none"Two" menuitem"Two"  ->  button"New" ["open=false"] focus button#[|New|New]
+# fab refuse
+   0 button"New"
+   open  button"New" ["open=true"] focus button#[|New|New]
+   again  button"New" ["open=true"] focus button#[|New|New]
+   open  button"New" ["open=true"] focus button#[|New|New]
+   esc  button"New" [] focus button#[|New|New]
+# menubar late
+   0 menubar"M"
+   open  menubar"M"  ->  menubar"M" menuitem"File"{expanded=true} menu"One" menuitem"One" ["open=true"] focus div#ui-sdk-_r_1_-c[menu||One]
+   to edit  menubar"M" menuitem"File"{expanded=true} menu"One" menuitem"One"  ->  menubar"M" menuitem"Edit"{expanded=true} menu"Two" menuitem"Two" ["open=false"] focus div#ui-sdk-_r_3_-c[menu||Two]
+   esc  menubar"M" [] focus button#ui-sdk-_r_3_-t[menuitem||Edit]
+   open  menubar"M"  ->  menubar"M" menuitem"File"{expanded=true} menu"One" menuitem"One" ["open=true"] focus div#ui-sdk-_r_1_-c[menu||One]
+   choose  menubar"M" menuitem"File"{expanded=true} menu"One" menuitem"One"  ->  menubar"M" ["sel","open=false"] focus button#ui-sdk-_r_1_-t[menuitem||File]
+# menubar refuse
+   0 menubar"M"
+   open  menubar"M" ["open=true"] focus button#ui-sdk-_r_1_-t[menuitem||File]
+   to edit  menubar"M" [] focus button#ui-sdk-_r_1_-t[menuitem||File]
+   esc  menubar"M" [] focus button#ui-sdk-_r_1_-t[menuitem||File]
+   open  menubar"M" ["open=true"] focus button#ui-sdk-_r_1_-t[menuitem||File]
+   choose FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for locator('[ menubar"M" [] focus button#ui-sdk-_r_1_-t[menuitem||File]
+# dialog late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus input#[|in|]
+   answer  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut  ->  OPEN ["open=true"] focus input#[|in|]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# dialog refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# sheet late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus button#[||Done]
+   answer  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut  ->  OPEN ["open=true"] focus button#[||Done]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# sheet refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# popover late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus button#[||inner]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ OPEN [] focus button#[||inner]
+   open  OPEN [] focus button#[||inner]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   press after  shut [] focus button#after[||after]
+# popover refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   answer  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||GoGo]
+   press after  shut [] focus button#after[||after]
+# popconfirm late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus button#[||Cancel]
+   answer  OPEN  ->  shut ["yes","open=false"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   open  shut  ->  OPEN ["open=true"] focus button#[||Cancel]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   press after  shut [] focus button#after[||after]
+# popconfirm refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[||GoGo]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||GoGo]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||GoGo]
+   press after  shut [] focus button#after[||after]
+# dropdown late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus div#ui-sdk-_r_0_-c[menu||One]
+   answer  OPEN  ->  shut ["sel","open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut  ->  OPEN ["open=true"] focus div#ui-sdk-_r_0_-c[menu||One]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# dropdown refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# menu late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus div#ui-sdk-_r_0_-c[menu||One]
+   answer  OPEN  ->  shut ["sel","open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut  ->  OPEN ["open=true"] focus div#ui-sdk-_r_0_-c[menu||One]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# menu refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[||Go]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+   press after  shut [] focus button#after[||after]
+# emoji late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus input#[combobox|Search emoji|]
+   answer  OPEN  ->  shut ["👍","open=false"] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   open  shut  ->  OPEN ["open=true"] focus input#[combobox|Search emoji|]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   press after  shut [] focus button#after[||after]
+# emoji refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   open  shut ["open=true"] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   esc  shut [] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+   press after  shut [] focus button#after[||after]
+# date late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus td#[gridcell|Friday, October 16, 2026|16]
+   answer  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_1_-t[|Choose a date, Sunday, September 27, 2026|]
+   open  shut  ->  OPEN ["open=true"] focus td#[gridcell|Sunday, September 27, 2026|27]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_1_-t[|Choose a date, Sunday, September 27, 2026|]
+   press after  shut [] focus button#after[||after]
+# date refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_1_-t[|Choose a date, Friday, October 16, 2026|]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ shut [] focus button#ui-sdk-_r_1_-t[|Choose a date, Friday, October 16, 2026|]
+   open  shut ["open=true"] focus button#ui-sdk-_r_1_-t[|Choose a date, Friday, October 16, 2026|]
+   esc  shut [] focus button#ui-sdk-_r_1_-t[|Choose a date, Friday, October 16, 2026|]
+   press after  shut [] focus button#after[||after]
+# colour late
+   0 shut
+   open  shut  ->  OPEN ["open=true"] focus div#[slider|Saturation and brightness|]
+   answer  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   open  shut  ->  OPEN ["open=true"] focus div#[slider|Saturation and brightness|]
+   esc  OPEN  ->  shut ["open=false"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   press after  shut [] focus button#after[||after]
+# colour refuse
+   0 shut
+   open  shut ["open=true"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   answer  shut ["open=true"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   open  shut ["open=true"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   esc  shut [] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   press after  shut [] focus button#after[||after]
