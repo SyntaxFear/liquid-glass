@@ -51,7 +51,6 @@ import { GlassFieldList, toItems, type GlassFieldListParts, type GlassFieldOptio
 import { cutFileName } from './glass-file'
 import { useSending } from './glass-file-upload'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea, type GlassInputGroupButtonProps } from './glass-input-group'
-import { GlassSwap } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
 import { Glyph, TONE, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -592,15 +591,13 @@ export function GlassPromptInput<Result = unknown>({
           // (The blue of a tool that is on: two of them would stand in one row.)
           className={`group-has-[textarea:disabled]/glass:opacity-100! aria-busy:opacity-100! ${stops ? '' : 'bg-[#1e6ef4]!'}`}
         >
-          <GlassSwap>
-            {stops ? (
-              <span key="stop" aria-hidden className="block size-3 rounded-[3px] bg-current" />
-            ) : running ? (
-              <GlassSpinner key="busy" size="md" label="" />
-            ) : (
-              <Glyph key="send" name="arrow-up" className="size-5!" strokeWidth={2.2} />
-            )}
-          </GlassSwap>
+          {stops ? (
+            <span key="stop" aria-hidden className="block size-3 rounded-[3px] bg-current" />
+          ) : running ? (
+            <GlassSpinner key="busy" size="md" label="" />
+          ) : (
+            <Glyph key="send" name="arrow-up" className="size-5!" strokeWidth={2.2} />
+          )}
         </GlassSoftButton>
       </div>
       <span aria-hidden className={`pointer-events-none absolute inset-1.5 flex items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-[#0088ff]/60 bg-[#0088ff]/8 font-medium opacity-0 transition-opacity duration-150 group-data-[drops]/prompt:opacity-100 ${TONE.blue.text}`}>
