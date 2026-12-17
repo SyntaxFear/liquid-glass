@@ -228,7 +228,7 @@ export function GlassScrollArea({
           >
             {/* (The strip is reached with the keyboard by itself: a button that goes away under the focus would only be in the way. A press leaves the focus where it was.) */}
             <GlassButton size="md" tabIndex={-1} aria-label={way < 0 ? previousLabel : nextLabel} className={`pointer-events-auto ${BUTTON_SQUARE.md}`} onMouseDown={(event) => event.preventDefault()} onClick={() => go(way)}>
-              <Glyph name={way < 0 ? 'chevron-left' : 'chevron-right'} strokeWidth={2.4} />
+              <Glyph name={way < 0 ? 'chevron-left' : 'chevron-right'} />
             </GlassButton>
           </span>
         ))}
