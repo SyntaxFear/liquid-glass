@@ -37,7 +37,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassLayer } from './glass-layer'
-import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, MENU_SCROLLS, type GlassMenuContentProps } from './glass-menu'
+import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
 import { FOCUS_INSIDE, Glyph, SETTLE } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, useGlassPopup, type GlassPopup, type GlassTrip } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -233,7 +233,7 @@ export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabl
               {menuLabel}
               <Glyph name="chevron-down" className="opacity-60" />
             </GlassMenuTrigger>
-            <GlassMenuContent className={MENU_SCROLLS}>{children}</GlassMenuContent>
+            <GlassMenuContent>{children}</GlassMenuContent>
           </GlassMenu>
         ) : (
           <Menubar
@@ -328,7 +328,7 @@ export function GlassMenubarContent({ className = '', ...rest }: GlassMenubarCon
   const popup = useContext(GlassPopupContext)
   if (folded) return <GlassMenuSubContent className={className}>{rest.children}</GlassMenuSubContent>
   const { pad } = MENUBAR_SIZES[size]
-  return <GlassMenuContent sideOffset={8 + pad} alignOffset={-pad} className={`${MENU_SCROLLS} ${className}`} behind={popup && <Arrival popup={popup} />} {...rest} />
+  return <GlassMenuContent sideOffset={8 + pad} alignOffset={-pad} className={className} behind={popup && <Arrival popup={popup} />} {...rest} />
 }
 
 export default GlassMenubar
