@@ -38,6 +38,7 @@ import { rowInSight } from './glass-select'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { matched } from './glass-matched'
 
@@ -346,11 +347,12 @@ export function GlassFieldList({
             <GlassPopupSurface popup={popup} />
             <Held open={state.open} onSide={setHeld}>
               {header}
-              <List ref={rowInSight} className="max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none">
+              <List ref={rowInSight} className={`max-h-72 min-h-0 overflow-y-auto [overflow-anchor:none] overscroll-contain rounded-[18px] outline-none ${NO_BARS}`}>
                 {first}
                 {rows(state)}
                 {last}
               </List>
+              <GlassScrollBar />
               {state.status === 'loading' && (
                 <div className="flex h-10 shrink-0 items-center gap-2.5 px-3.5 opacity-60 transition-opacity duration-150 delay-150 starting:opacity-0">
                   <GlassSpinner size="sm" label="" />

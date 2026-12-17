@@ -62,6 +62,7 @@ import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 /** 0: as it comes, yellow. 1 to 5: from the lightest skin to the darkest, Unicode's own five. */
 export type GlassSkinTone = 0 | 1 | 2 | 3 | 4 | 5
@@ -627,7 +628,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
           if (one) pick(one)
         }}
         data-glass-part=""
-        className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none [scrollbar-width:thin] ${TURN[1]}`}
+        className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
           {rows.slice(from, to).map((row, i) => (
@@ -636,6 +637,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
         </div>
         {searching && !count && <GlassEmptyState size="sm" kind="search" role={undefined} title={labels.empty} className="absolute inset-0" />}
       </div>
+      <GlassScrollBar />
       <span role="status" className="sr-only">
         {searching ? (count ? labels.found(count) : labels.empty) : ''}
       </span>

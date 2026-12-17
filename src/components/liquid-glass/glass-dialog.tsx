@@ -222,7 +222,7 @@ export function GlassDialogTrigger({ children, asChild = false, className, mater
 /**
  * The pane, in the middle of the page (of its frame with `inline`), and the dim behind it.
  * 28rem wide at most (20rem for an alert); it is never a scroll box itself (the glass is drawn a little past its
- * edge), so long content scrolls in an element of its own inside (`min-h-0 overflow-y-auto`).
+ * edge), so long content scrolls in an element of its own inside (`min-h-0 overflow-y-auto`, with a GlassScrollBar after it).
  */
 export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, onKeyDown, onFocus, ...rest }: GlassDialogContentProps) {
   const modal = useContext(Modal)
