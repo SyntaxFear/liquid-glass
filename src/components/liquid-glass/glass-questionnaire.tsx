@@ -49,6 +49,7 @@ import { FOCUS_INSIDE, Glyph, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassQuestionOption = {
   /** What the answer becomes. */
@@ -231,17 +232,20 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
 
   if (question.type === 'text') {
     return (
-      <Textarea
-        {...named}
-        autoResize
-        rows={3}
-        placeholder={question.placeholder}
-        value={draft.words}
-        onValueChange={(words) => onDraft({ ...draft, words })}
-        enterKeyHint="next"
-        className="block w-full resize-none rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none placeholder:text-current/60 focus:bg-current/10 sm:text-[15px]"
-        style={{ minHeight: 'calc(3lh + 22px)', maxHeight: 'calc(8lh + 22px)' }}
-      />
+      <>
+        <Textarea
+          {...named}
+          autoResize
+          rows={3}
+          placeholder={question.placeholder}
+          value={draft.words}
+          onValueChange={(words) => onDraft({ ...draft, words })}
+          enterKeyHint="next"
+          className={`block w-full resize-none ${NO_BARS} rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none placeholder:text-current/60 focus:bg-current/10 sm:text-[15px]`}
+          style={{ minHeight: 'calc(3lh + 22px)', maxHeight: 'calc(8lh + 22px)' }}
+        />
+        <GlassScrollBar />
+      </>
     )
   }
 
