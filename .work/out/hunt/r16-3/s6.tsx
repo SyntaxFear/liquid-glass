@@ -1,0 +1,41 @@
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassSpinner } from '@/components/liquid-glass/glass-spinner'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
+import { GlassRating } from '@/components/liquid-glass/glass-rating'
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+import { GlassKbd } from '@/components/liquid-glass/glass-kbd'
+import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
+import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
+import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
+import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
+import { GlassStepper } from '@/components/liquid-glass/glass-stepper'
+import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+import { GlassQrCode } from '@/components/liquid-glass/glass-qr-code'
+import { GlassAlertAction } from '@/components/liquid-glass/glass-alert'
+import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
+import { GlassEmojiPicker, GlassReactionBar } from '@/components/liquid-glass/glass-emoji-picker'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
+import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
+import { GlassPasswordInput } from '@/components/liquid-glass/glass-password-input'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+import { GlassDatePicker } from '@/components/liquid-glass/glass-date-picker'
+import { GlassDateRangePicker } from '@/components/liquid-glass/glass-date-range-picker'
+import { GlassStatusDot } from '@/components/liquid-glass/glass-status-dot'
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+;(window as any).log = []
+const o = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], n = () => {}
+const M: Record<string, [string[], (s: any) => any]> = {
+  tabs: [['sm', 'md', 'lg'], (s) => <GlassTabs aria-label="t" size={s} value="a" onValueChange={n} options={o} />], toggle: [['sm', 'md', 'lg', 'xl'], (s) => <GlassToggle size={s}>T</GlassToggle>], chip: [['sm', 'md', 'lg'], (s) => <GlassChip size={s}>C</GlassChip>], avatar: [['xs', 'sm', 'md', 'lg', 'xl', '2xl'], (s) => <GlassAvatar size={s} name="A B" />], spinner: [['xs', 'sm', 'md', 'lg', 'xl'], (s) => <GlassSpinner size={s} />], drop: [['xs', 'sm', 'md', 'lg', 'xl'], (s) => <GlassSpinner variant="drop" size={s} />], circle: [['xs', 'sm', 'md', 'lg'], (s) => <GlassProgressCircle size={s} value={40} aria-label="x" />], rating: [['sm', 'md', 'lg'], (s) => <GlassRating size={s} aria-label="r" />], knob: [['sm', 'md', 'lg'], (s) => <GlassKnob size={s} aria-label="k" />], kbd: [['sm', 'md'], (s) => <GlassKbd size={s} keys="k" />], pagination: [['sm', 'md', 'lg'], (s) => <GlassPagination size={s} pages={5} />], crumb: [['sm', 'md', 'lg'], (s) => <GlassBreadcrumb variant="glass" size={s}><GlassBreadcrumbItem>A</GlassBreadcrumbItem></GlassBreadcrumb>], split: [['sm', 'md', 'lg'], (s) => <GlassSplitButton size={s} actions={o} />], slide: [['sm', 'md', 'lg', 'xl'], (s) => <GlassSlideToConfirm size={s} onConfirm={n}>S</GlassSlideToConfirm>], copy: [['sm', 'md', 'lg'], (s) => <GlassCopyButton size={s} value="a" />], copysoft: [['sm', 'md', 'lg'], (s) => <GlassCopyButton variant="soft" size={s} value="a" />], ticker: [['sm', 'md', 'lg'], (s) => <GlassNumberTicker size={s} until="2030-01-01" units={['hours', 'minutes']} />], qr: [['sm', 'md', 'lg'], (s) => <GlassQrCode size={s} value="a" />], alertact: [['sm', 'md', 'lg', 'xl'], (s) => <GlassAlertAction size={s}>A</GlassAlertAction>], desc: [['sm', 'md', 'lg'], (s) => <GlassDescriptionList size={s}><GlassDescriptionItem label="a">b</GlassDescriptionItem></GlassDescriptionList>], voice: [['sm', 'md', 'lg'], (s) => <GlassVoiceInput size={s} onSend={n} />], emoji: [['sm', 'md', 'lg'], (s) => <GlassEmojiPicker size={s} aria-label="e" />], react: [['sm', 'md', 'lg'], (s) => <GlassReactionBar size={s} />], multi: [['sm', 'md', 'lg'], (s) => <GlassMultiSelect size={s} aria-label="m" options={o} />], tags: [['sm', 'md', 'lg'], (s) => <GlassTagsInput size={s} aria-label="g" />], phone: [['sm', 'md', 'lg'], (s) => <GlassPhoneInput size={s} aria-label="p" />], pass: [['sm', 'md', 'lg'], (s) => <GlassPasswordInput size={s} aria-label="w" />], num: [['sm', 'md', 'lg'], (s) => <GlassNumberInput size={s} aria-label="n" />], date: [['sm', 'md', 'lg'], (s) => <GlassDatePicker size={s} aria-label="d" />], range: [['sm', 'md', 'lg'], (s) => <GlassDateRangePicker size={s} aria-label="d" />], dot: [['sm', 'md', 'lg'], (s) => <GlassStatusDot size={s} label="x" />], stepper: [['sm', 'md', 'lg'], (s) => <GlassStepper size={s} steps={o} aria-label="s" />], slider: [['sm', 'md', 'lg', 'xl'], (s) => <RangeSlider size={s} label="" ariaLabel="v" />], radio: [['sm', 'md', 'lg'], (s) => <RadioGroup size={s} options={o} ariaLabel="q" />], sw: [['sm', 'md', 'lg'], (s) => <Switch size={s} />], check: [['sm', 'md', 'lg'], (s) => <Checkbox size={s} />], prog: [['sm', 'md', 'lg'], (s) => <Progress size={s} label="p" value={40} />],
+  themed: [['light', 'dark'], (t) => <div className="flex gap-3"><RangeSlider theme={t} label="Themed" /><RadioGroup theme={t} options={o} label="q" color="#e11" /><Switch theme={t} checked color="#e11" labelSide="left" /><Checkbox theme={t} color="green" shape="circle" /><Progress theme={t} value={30} label="P" color="#e11" /></div>],
+}
+export function Sizes() { return <div className="p-6 grid grid-cols-1 gap-3">{Object.entries(M).map(([k, [l, f]]) => <div key={k} id={k} className="flex flex-wrap items-start gap-3">{l.map((s) => <div key={s} className={/slide|prog|desc|pagin|step|crumb|range|sw|check/.test(k) ? 'w-72' : ''}>{f(s)}</div>)}</div>)}</div> }
