@@ -40,6 +40,7 @@ import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTabs } from './glass-tabs'
 import { ProseStyles } from './glass-typography'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type { GlassCodeKind, GlassCodeLang, GlassCodeToken } from './glass-code-tokens'
 
@@ -291,7 +292,7 @@ export function GlassCodeBlock({
           ref={box}
           dir="ltr"
           {...(scrolls ? { tabIndex: 0, role: 'region', ...(named ? { 'aria-labelledby': `${id}-title` } : { 'aria-label': file?.name ?? label }) } : {})}
-          className={`min-h-0 min-w-0 flex-1 overscroll-x-contain text-start font-mono outline-none [tab-size:2] ${wrap ? 'overflow-y-auto whitespace-pre-wrap wrap-anywhere' : 'overflow-auto whitespace-pre'} ${s.text} ${s.room} ${folds ? 'pb-0' : ''}`}
+          className={`min-h-0 min-w-0 flex-1 overscroll-x-contain text-start font-mono outline-none [tab-size:2] ${NO_BARS} ${wrap ? 'overflow-y-auto whitespace-pre-wrap wrap-anywhere' : 'overflow-auto whitespace-pre'} ${s.text} ${s.room} ${folds ? 'pb-0' : ''}`}
         >
           <code className={`grid font-[inherit] ${wrap ? 'grid-cols-[minmax(0,1fr)]' : 'w-fit min-w-full'}`}>
             {folds ? (
@@ -311,6 +312,8 @@ export function GlassCodeBlock({
             )}
           </code>
         </pre>
+        <GlassScrollBar />
+        <GlassScrollBar axis="x" />
         {/* (At the end of the code's lines, whichever way the page runs.) */}
         {beside && <span className={`absolute right-3 flex ${s.button}`}>{button}</span>}
       </div>
