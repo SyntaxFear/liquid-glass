@@ -1,0 +1,3 @@
+// at rest: pictures of the page and draws in each of ten seconds, nobody touching it
+const init = require('fs').readFileSync(__dirname + '/work.cjs', 'utf8').match(/const init = (.*)/)[1]
+module.exports = async ({ open, wait }) => { for (const d of process.env.D.split(',')) { const h = await open(d, { width: 1000, height: 800, gl: true, init: eval(init) }); await h.p.evaluate(() => { const e = document.querySelector('[data-stage]'); scrollTo(0, scrollY + e.getBoundingClientRect().top - 150) }); const o = []; for (let i = 0; i < 9; i++) { await wait(1000); o.push(await h.p.evaluate(() => { const r = (window.DD ?? []).length + '/' + N.draw; window.DD = []; N.draw = 0; return r })) } console.log(d, o.join(' ')); await h.close() } }
