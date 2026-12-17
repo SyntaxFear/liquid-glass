@@ -329,7 +329,7 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 | `GlassDropdownMenuContent sideOffset` | `number` | `12` | The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself. |
 | `GlassDropdownMenuItem onSelect` | `(event) => unknown` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs. |
 | `GlassDropdownMenuItem destructive` | `boolean` | `false` | Paints the item red, for Delete. |
-| `GlassDropdownMenuItem disabled` | `boolean` | `false` | Dimmed and skipped by the keyboard. |
+| `GlassDropdownMenuItem disabled` | `boolean` | `false` | Dimmed. The arrow keys still reach it, so that a screen reader finds it; pressing it does nothing. |
 | `GlassDropdownMenuSeparator` | `className` | — | A hairline between items. |
 
 ## Accessibility
