@@ -828,6 +828,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
         lift()
       }
       if (!hand) return
+      move.stopPropagation()
       hand.pointer = at
       if (!hand.went && far > START.mouse) {
         hand.went = true
@@ -835,6 +836,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
       }
       run()
     })
+    window.addEventListener('touchmove', (move) => mine() && (move.cancelable && move.preventDefault(), move.stopPropagation()), { signal, capture: true, passive: false })
     on('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
       if (mine()) drop()

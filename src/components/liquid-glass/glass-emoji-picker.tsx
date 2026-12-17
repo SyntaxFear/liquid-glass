@@ -849,6 +849,8 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
     <GlassButtonGroup
       size={size}
       aria-label={words.react}
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       {...rest}
       onPointerMove={(event) => {
         onPointerMove?.(event)

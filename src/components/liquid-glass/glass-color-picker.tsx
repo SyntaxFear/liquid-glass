@@ -321,11 +321,11 @@ const Well = memo(function Well({ kind, x, y = 0.5, tint = '', locked, label, te
       {/* UI SDK reads the pointer against its own box (which it makes `relative`): as wide as the colours go, and pressed as far as the well. */}
       <div className={`absolute ${kind === 'area' ? 'inset-[13px]' : 'inset-x-[13px] inset-y-0'}`}>
         {kind === 'area' ? (
-          <ColorPickerArea onPointerDown={hold} className={`before:-inset-[13px] ${HIT}`}>
+          <ColorPickerArea data-drawer-no-drag="" data-carousel-no-drag="" onPointerDown={hold} className={`before:-inset-[13px] ${HIT}`}>
             <ColorPickerAreaThumb {...thumb} className={drop} />
           </ColorPickerArea>
         ) : (
-          <ColorPickerSlider channel={kind} onPointerDown={hold} className={`before:-inset-x-[13px] before:-inset-y-2 ${HIT}`}>
+          <ColorPickerSlider channel={kind} data-drawer-no-drag="" data-carousel-no-drag="" onPointerDown={hold} className={`before:-inset-x-[13px] before:-inset-y-2 ${HIT}`}>
             <ColorPickerSliderThumb {...thumb} className={`top-1/2 ${drop}`} />
           </ColorPickerSlider>
         )}

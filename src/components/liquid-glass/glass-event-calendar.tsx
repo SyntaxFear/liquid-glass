@@ -719,10 +719,12 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
       }
       const h = hand.current
       if (!h) return
+      move.stopPropagation()
       h.pointer = now
       h.went ||= far > START.mouse
       run()
     })
+    window.addEventListener('touchmove', (move) => mine() && (move.cancelable && move.preventDefault(), move.stopPropagation()), { signal, capture: true, passive: false })
     on('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
       if (hand.current?.went) hand.current.pointer = { x: up.clientX, y: up.clientY }

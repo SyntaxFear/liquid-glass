@@ -492,6 +492,8 @@ function Edge({ label, className, width, least, begin, move, end, reset }: { lab
       aria-valuemin={least}
       aria-valuemax={9999}
       onFocus={begin}
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       onPointerDown={down}
       onPointerMove={(event) => {
         const held = drag.current
