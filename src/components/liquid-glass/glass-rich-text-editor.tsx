@@ -420,7 +420,7 @@ function Address({ onDone }: { onDone: () => void }) {
           event.preventDefault()
           apply()
         }}
-        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] outline-none placeholder:text-current/60 sm:w-60 sm:text-sm"
+        className="h-8 w-52 min-w-0 bg-transparent px-3 text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:w-60 sm:text-sm"
       />
       <GlassSoftButton variant="bare" iconOnly aria-label={labels.apply} onClick={apply}>
         <Glyph name="check" />

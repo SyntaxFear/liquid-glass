@@ -45,7 +45,7 @@ import { CheckWell, RadioWell } from './glass-choice-card'
 import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, PICKED, TONE } from './glass-parts'
+import { AUTOFILL, FOCUS_INSIDE, Glyph, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -241,7 +241,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
           value={draft.words}
           onValueChange={(words) => onDraft({ ...draft, words })}
           enterKeyHint="next"
-          className={`block w-full resize-none ${NO_BARS} rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none placeholder:text-current/60 focus:bg-current/10 sm:text-[15px]`}
+          className={`block w-full resize-none ${NO_BARS} rounded-[22px] bg-current/5 px-4 py-[11px] text-[16px] leading-[22px] transition-[background-color] duration-150 outline-none font-medium placeholder:font-normal placeholder:text-current/60 focus:bg-current/10 sm:text-[15px] ${AUTOFILL}`}
           style={{ minHeight: 'calc(3lh + 22px)', maxHeight: 'calc(8lh + 22px)' }}
         />
         <GlassScrollBar />
@@ -363,7 +363,7 @@ function Ask({ id, question, draft, labels, onDraft, onPress }: AskProps) {
             onChange={(event) => onDraft({ ...draft, words: event.target.value, other: true, picked: several ? draft.picked : [] })}
             onClick={() => draft.other || onDraft({ ...draft, other: true, picked: several ? draft.picked : [] })}
             enterKeyHint="next"
-            className="-my-[11px] min-w-0 flex-1 cursor-text bg-transparent text-[16px] font-medium outline-none placeholder:text-current/70 sm:text-[15px]"
+            className={`-my-[11px] min-w-0 flex-1 cursor-text bg-transparent text-[16px] font-medium outline-none placeholder:font-normal placeholder:text-current/60 sm:text-[15px] ${AUTOFILL}`}
           />
         ))}
     </Group>
