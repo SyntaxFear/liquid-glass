@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroupText } from './glass-button-group'
 import { GlassCounter } from './glass-counter'
-import { Glyph } from './glass-parts'
+import { Glyph, useAsOpen } from './glass-parts'
 import { GlassToolbar, GlassToolbarButton, type GlassToolbarProps, type GlassToolbarSize } from './glass-toolbar'
 
 export type GlassActionBarProps = {
@@ -112,9 +112,8 @@ export function GlassActionBar({
   useRise(bar, there)
 
   // (On its way out it says what it said.)
-  const said = useRef({ count, children })
-  if (open) said.current = { count, children }
-  const words = selectedLabel(said.current.count)
+  const said = useAsOpen(open, { count, children })
+  const words = selectedLabel(said.count)
   const [, before = '', figure, after = ''] = /^(\D*)(\d+)(\D*)$/.exec(words) ?? []
 
   /** Where the focus was before it came in here, and all that is around that. */
@@ -187,7 +186,7 @@ export function GlassActionBar({
                   words
                 )}
               </GlassButtonGroupText>
-              {said.current.children}
+              {said.children}
               {onClear && <GlassToolbarButton priority={Infinity} label={clearLabel} icon={<Glyph name="close" />} onSelect={onClear} />}
             </GlassToolbar>
           </div>
