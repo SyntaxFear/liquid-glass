@@ -726,7 +726,8 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
         {children}
       </video>
       {/* (An element of its own, not the video's: the glass can read this one.) */}
-      {poster && !started && <img src={poster} alt="" draggable={false} className="absolute inset-0 size-full object-contain" />}
+      {/* (One that does not come leaves the black there, not the browser's torn page.) */}
+      {poster && !started && <img key={poster} src={poster} alt="" draggable={false} onError={(event) => (event.currentTarget.hidden = true)} className="absolute inset-0 size-full object-contain" />}
 
       <div data-video-stage="" onClick={onPress} onDoubleClick={() => pointer.current.type !== 'touch' && can.full && toggleFull()} className="absolute inset-0 touch-manipulation">
         {!media.failed && (
