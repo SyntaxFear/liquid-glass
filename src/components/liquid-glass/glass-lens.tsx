@@ -101,7 +101,7 @@ export function paintOptions(
   } catch {
     // Not a language tag: the default locale's rules apply.
   }
-  const walk = (el: Element) => {
+  const walk = (el: Element, room?: { left: number; right: number }) => {
     if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight')) return
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
@@ -131,8 +131,10 @@ export function paintOptions(
         back.stroke()
       }
     }
+    // (A name that is cut on the page is cut under the lens too.)
+    if (st.textOverflow === 'ellipsis') room = { left: r.left + parseFloat(st.paddingLeft), right: r.right - parseFloat(st.paddingRight) }
     for (const n of el.childNodes) {
-      if (n instanceof Element) walk(n)
+      if (n instanceof Element) walk(n, room)
       else if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
         const range = document.createRange()
         range.selectNodeContents(n)
@@ -141,6 +143,7 @@ export function paintOptions(
         // Labels are drawn as the page shows them (`uppercase` tabs).
         const raw = n.textContent.trim()
         const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
+        const own = text
         for (const [ctx, color] of [
           [back, through(st.color)],
           [front, selectedColor],
@@ -149,9 +152,17 @@ export function paintOptions(
           ctx.letterSpacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing
           ctx.textAlign = 'left'
           ctx.textBaseline = 'alphabetic'
+          const rtl = st.direction === 'rtl'
+          const most = room ? (rtl ? m.right - room.left : room.right - m.left) : Infinity
+          let text = own
+          if (m.width > most + 1) {
+            const letters = [...own]
+            while (letters.length && ctx.measureText(letters.join('') + '…').width > most) letters.pop()
+            text = letters.join('') + '…'
+          }
           const mt = ctx.measureText(text)
           ctx.fillStyle = color
-          ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          ctx.fillText(text, (rtl && text !== own ? m.right - mt.width : m.left) - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
         }
       }
     }
