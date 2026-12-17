@@ -106,13 +106,14 @@ export function RangeSlider({
 }: RangeSliderProps) {
   const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
-  const [current, setCurrent] = useSyncedState(value, onChange, root)
+  // (A value that is no number, 0 / 0, is the start: the spring would never come back from it.)
+  const [current, setCurrent] = useSyncedState(Number.isNaN(value) ? min : value, onChange, root)
   const [areaRef, { width: areaW }] = useElementSize<HTMLDivElement>()
 
   const unit = trackHeights[size] / TRACK
   const length = Math.max(areaW / unit, 1)
   const areaH = REST.h * unit + 8
-  const partOf = (at: number) => (max > min ? saturate((at - min) / (max - min)) : 0)
+  const partOf = (at: number) => (max > min ? saturate((at - min) / (max - min)) || 0 : 0)
   const fraction = partOf(current)
 
   const sim = useRef({ value: { x: fraction, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring, stretch: 0, pressed: false })
