@@ -1,0 +1,496 @@
+### progress-circle GlassProgressCircle
+Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. Four sizes, from one that stands in a line of text to one of its own; several rings can lie one in another.
+note: What a screen reader hears comes from UI SDK's Progress, so Progress Circle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The track, the colours, the tube and the spring are those of Progress. The fill ends in a round cap; close to full it keeps a small gap, so that 97% does not look like 100%. While nobody knows how far the work is (`indeterminate`) a stretch of colour runs round, and once there is a value it runs on to the top and the fill begins there.
+p: `rings` go from the outside in and lie under one pane of glass, a disc with a hole in it. Each has a name for a screen reader; for the eye, write beside them which is which. `children` stand in the middle.
+p: `xs` and `sm` are plain SVG with no glass, so a list may have hundreds. `segments` parts the ring for work that goes in steps. With `celebrate` a full ring gets a check; one that is full from the start has it at once, without the motion.
+  value | number | 0 | How far the work has come, from 0 to `max`.
+  max | number | 100 | The value when it is done.
+  indeterminate | boolean | false | Under way, but how far is unknown: a stretch of colour runs round.
+  rings | { label, value, max?, color? }[] |  | Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red.
+  segments | number | 1 | The ring in this many pieces, for work that goes in steps: up to ten at `xs`, twenty at `md` and `lg`. With more it is whole.
+  size | 'xs' | 'sm' | 'md' | 'lg' | 'md' | 20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle.
+  label | ReactNode |  | Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`.
+  children | ReactNode |  | What stands in the middle in place of the value: an icon, a word.
+  showValue | boolean | true | The value in the middle, on drums that roll to it (GlassCounter).
+  format | NumberFormatOptions | (value) => string |  | How the value is written, in the middle and for a screen reader. By default as a percentage.
+  locale | string |  | The language of the figure. By default the page's.
+  celebrate | boolean | false | Once it is full, a check draws itself in the middle.
+  color | string | '#3291FF' | The filled part: a hex, `rgb()` or named colour, not a CSS variable.
+  tube | boolean | true | The glass tube at `md` and `lg`; `false` leaves the plain ring.
+--a11y
+ * A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.
+ * Colour alone does not tell rings apart: write beside them what each is.
+ * With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.
+### top-loading-bar GlassTopLoadingBar
+The thin line along the top of the window while a page is on its way. It sets off at once, slows down as the wait grows, and runs out when the page is there, with a bead of clear glass at its head.
+p: Nobody knows how long a page takes, so on its own the line slows down towards nine tenths of the way and waits there. Work that is over within 120 ms (`delay`) shows nothing. Several at a time are counted and the line runs out after the last; something new that begins while it runs out carries it on from where it is.
+p: `bar.set` takes a share from 0 to 1 and never goes back. The bar stands at the top of the window by itself; `className="absolute"` puts it at the top of a box that is `relative`, and `top-14` under a header of yours.
+  loading | boolean | false | The same with a boolean: it runs for as long as this is true.
+  delay | number | 120 | Work that is over sooner than this (ms) shows nothing.
+  color | string |  | The colour of the line, any CSS colour; the bead takes a little of it. By default the kit's blue.
+  label | string | 'Loading' | What a screen reader calls it.
+  createLoadingBar() start | () => void |  | Something has begun. Every `start` has a `done` of its own.
+  createLoadingBar() done | (all?: boolean) => void |  | One of them is over; the line runs out with the last. `done(true)` ends all of them, for a router that says `start` twice and `done` once.
+  createLoadingBar() set | (progress: number) => void |  | How far it has come, from 0 to 1, where that is known.
+  createLoadingBar() track | (promise) => promise |  | Counts a promise until it settles, either way, and gives it back.
+  createLoadingBar() get / subscribe | () => { busy, progress } / (change) => () => void |  | What is under way, and being told when that changes: for a bar or a cursor of your own.
+--a11y
+ * A `progressbar` that is there only while it shows. It says a number only where you gave one with `set`: a guess is not told as a fact.
+ * It does not say that the new page is there. Move the focus to its heading, or change the document's title, as your router does.
+ * With reduced motion nothing travels: the line is there from side to side, breathes in opacity and fades. Without WebGL2 the bead is a plain frosted one.
+### spinner GlassSpinner
+Work of unknown length, small: eight strokes that fade round in the colour of the text beside them. For the one large wait of a page, a droplet of glass that runs round a ring.
+p: The strokes are CSS alone and take the colour of the text around them, so a text colour class colours them. They turn on a layer of their own and keep turning while the page is busy. With a `delay` nothing shows, and nothing is said, for work that is quicker than that; the room is kept, so nothing moves when it does.
+p: The droplet is the kit's glass: it bends the ring and the page under it, slows down and gathers at the top, and stretches with its own speed on the way round. It is drawn on every frame while it is on screen, so a page has one.
+  variant | 'strokes' | 'drop' | 'strokes' | Eight strokes, for a line of text, a field or a row; or a droplet of glass on a ring, for one large wait.
+  size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'md' | Strokes of 12, 16, 20, 24 or 32 px; the droplet's ring is 32, 48, 64, 80 or 96 px.
+  label | string | 'Loading' | What a screen reader says. An empty string leaves it out, where the words are on the page already.
+  showLabel | boolean | false | Shows the label: beside the strokes, under the ring.
+  delay | number | 0 | How long it waits before it shows, in ms.
+--a11y
+ * A `status` that says its label once it shows. Say what is being waited for: "Looking for flights" tells more than "Loading".
+ * With reduced motion nothing turns or runs: the strokes and the droplet stand still and breathe in opacity.
+### skeleton GlassSkeleton
+The shape of what is on its way: lines as tall as the text they stand for, a circle for a face, a block for a picture. One soft light crosses all of them together, and what comes takes their place without moving the page.
+p: A line is one line of the text around it, so a skeleton with a `text-sm` is as tall as the small text that will stand there. With `loading` and children it is the place itself: what comes fades in over 200 ms as the skeleton fades out from under it. The children are not rendered before that, so they may count on what has come. `className` belongs to the place and stays; to give one bar a width of its own, put a skeleton in `fallback`.
+p: The light belongs to the window, not to a bar: every bar shows the piece of it that is over the bar, and one that is added later joins in step. It moves by `transform` alone, so it goes on while the page is busy.
+  shape | 'text' | 'circle' | 'block' | 'text' | Lines of text; a circle of 40 px, or your `size-*`; or a block as wide as its place and 96 px tall, or your `h-*`.
+  lines | number | 1 | How many lines of text. The last of several is 60% long.
+  loading | boolean | true | Whether it is still on its way.
+  children | ReactNode |  | What is coming. It is rendered once `loading` is false.
+  fallback | ReactNode |  | A skeleton of your own in place of the shape: other GlassSkeletons, laid out as what is coming.
+  label | string | 'Loading' | What a screen reader says while it loads. The same words are said once, however many skeletons have them; an empty string leaves them out.
+--a11y
+ * The bars are hidden from a screen reader; one `status` says the label for all of them. Say what is coming where you can: "Loading the trip".
+ * Its place is `aria-busy` while it loads. In a table or a list of yours, put `aria-busy` on that and give the skeletons `label=""` if it has words of its own.
+ * With reduced motion there is no light: the bars are steady, and what comes still fades in.
+### data-table GlassDataTable
+A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.
+note: The filter field, the column menu and the pages are Input, Menu and Pagination, built on UI SDK, so Data Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No table library is used.
+p: It is as plain as Table until you ask for more, one prop each. A press on a column's name sorts by it, a second turns the order round, a third lets go; with Shift the column is added to those the rows are sorted by already. Numbers and dates go by size, text by the alphabet of `locale`, and what is empty stands last either way. Rows that change places slide there in 250 ms.
+p: With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.
+p: `detail` is what a row opens on. With `resizable` the line at the end of a column's name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.
+p: With `manual` nothing is sorted, filtered or cut here. Ask your server from `onSortChange`, `onFilterChange` and `onPageChange`, and give the table one page of rows, the `total` and `loading`. A new order or a new filter asks for page 1 by itself.
+p: The whole has a height here, and the rows scroll in it under the header and beside the first column. No row holds any glass: the checkboxes are plain copies of Checkbox, and only the rows in sight are moved when the order changes. For thousands of rows give a `pageSize`: every row of a page is in the document.
+  columns | GlassDataTableColumn<Row>[] |  | The columns, in order (below). Keep the array the same between renders, outside the component or in `useMemo`.
+  data | Row[] |  | The rows.
+  rowId | (row, index) => string | row.id | What tells a row from the others for good. Without an `id`, its place in `data`.
+  sort / defaultSort / onSortChange | { id: string; desc: boolean }[] |  | What the rows are sorted by, the first thing first.
+  filterable | boolean | false | A field over the table: only rows that have every word in it, in a column that shows, stay. It looks at the values, not at what `cell` makes of them.
+  filter / defaultFilter / onFilterChange | string |  | What is written in it.
+  selectable | boolean | false | A checkbox before each row and one in the header. Shift takes every row from the last one pressed.
+  selected / defaultSelected / onSelectedChange | string[] |  | The ids of the chosen rows.
+  selectionActions | (ids, clear) => ReactNode |  | What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`.
+  pageSize | number |  | How many rows a page holds. Without it they are all on one.
+  page / defaultPage / onPageChange | number | 1 | The page that shows. A new order or filter goes back to 1.
+  hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange | string[] |  | The ids of the columns that are hidden.
+  detail | (row) => ReactNode |  | What a row opens on, under it. It gives every row a button.
+  resizable | boolean | false | The columns can be made wider and narrower by their edge.
+  onColumnResize | (id, width) => void |  | Runs when one has been, with its new width in px.
+  loading | boolean | false | The rows are on their way: skeletons where there are none yet; those that are there step back.
+  empty | ReactNode |  | Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`.
+  manual | boolean | false | The rows come sorted, filtered and cut to one page already, by your server.
+  total | number |  | With `manual`: how many rows there are on all pages.
+  toolbar | ReactNode |  | Controls of your own, between the filter and the column menu. Where they leave the filter less than 160 px, it has a line of its own.
+  labels | Partial<GlassDataTableLabels> |  | The table's own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.
+  locale | string |  | The language whose alphabet sorts text. By default the page's.
+  column accessor | keyof Row | (row) => unknown |  | What its cells hold. Sorting and the filter go by it.
+  column header | string |  | Its name, over the column, in the menu and beside the value in a card.
+  column cell | (row) => ReactNode |  | How a cell shows it. By default the value as text, a `Date` as its day in UTC.
+  column sortable | boolean | (a, b) => number | false | The rows can be sorted by it, by the value or in an order of your own.
+  column align | 'start' | 'center' | 'end' | 'start' | `end` is for figures: they stand digit under digit.
+  column width | number |  | How wide it is at first, in px.
+  column hideable | boolean | false | It can be hidden in the column menu, which is there as soon as one column can.
+  column id | string |  | What `sort` and `hiddenColumns` call it. By default the accessor's name, or the header.
+--a11y
+ * A real table. A column's name is a button, and `aria-sort` says which one the rows are sorted by; with Shift, Enter and Space add a column too.
+ * Every checkbox and every button that opens a row is named after its row, by what the first cell says.
+ * A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.
+ * A column's edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.
+ * With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.
+### filters GlassFilters
+Conditions that narrow a list, built one after another into a row that reads as a sentence: “Status is Open and Total is over $50”. Press a part of it to change it.
+note: What opens (its place, its focus, Escape and the ARIA) and the number field come from UI SDK's Popover, Menu and Number Input, so Filters needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: Choose a field and its chip comes at once, with the pane open on it. What you write counts from the first letter, so the rows follow while the pane is still there. A condition that has no value yet is not told to you, and one that is left without a value goes again. Enter, Escape or a press outside shuts the pane.
+p: In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits; where the new operator wants another one and the pane is shut without it, the condition is what it was. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.
+p: The value is plain data, so a view is only a list of conditions, and one can be kept as JSON or in the address of the page. New objects on every render are fine: a chip is known again by what it says.
+p: `operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.
+p: On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.
+  fields | GlassFilterField<Row>[] |  | What can be looked at (below).
+  value / defaultValue / onValueChange | { field, operator, value }[] | [] | The conditions. You are told of those that are whole, on every change.
+  match / defaultMatch / onMatchChange | 'all' | 'any' | 'all' | Whether a row must pass every condition or one of them.
+  results | number |  | How many rows are left. It stands at the end of the row and is read out as it changes.
+  total | number |  | Out of how many.
+  size | 'sm' | 'md' | 'lg' | 'md' | 28, 32 or 40 px tall: the button, the chips and the words.
+  disabled | boolean | false | Nothing in it can be pressed.
+  labels | Partial<GlassFiltersLabels> |  | Its own words in your language: `add`, `filters`, `clear`, `remove`, `and`, `or`, `all`, `any`, `yes`, `no`, `value`, `from`, `to`, `search`, `none`, `results`, and `operators`, one for each.
+  locale | string |  | The language numbers and dates are written in. By default the page's.
+  field id | string |  | What a condition calls it, and the name of the row's own field it looks at.
+  field label | string |  | Its name, in the menu and in the chip.
+  field type | 'text' | 'number' | 'options' | 'date' | 'boolean' | 'text' | What the pane holds, and the ways to compare.
+  field icon | ReactNode |  | Before the name.
+  field accessor | (row) => unknown |  | What `applyFilters` compares, where it is not the row's field of that name. A list passes when one of its values does.
+  field operators | GlassFilterOperator[] |  | The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type.
+  field options | GlassListboxOption[] |  | With `options`: what can be chosen, one or several.
+  field format / step | Intl.NumberFormatOptions / number | — / 1 | With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices.
+  field min / max | string |  | With `date`: the first and the last day that can be chosen.
+  applyFilters | (rows, value, fields, match?) => rows |  | The rows that pass, in their order. Capitals and accents make no difference; with no condition you get the same array back.
+--a11y
+ * The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.
+ * Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.
+ * The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; a new one that is given up gives it to + Filter.
+ * A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.
+### item GlassItem
+One row of anything: a setting, a file, a person. What it is, a line about it, and what can be done with it, under a swipe or in a menu.
+note: The menu behind the three dots is a GlassMenu, so Item needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such row, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: With `href` the row is a link, with `onClick` a button, with neither it is only read. For a router, put `asChild` and give it the empty link: `<GlassItem asChild title="Ana"><Link to="/ana" /></GlassItem>`. The title is what is pressed, spread under the whole row, so what stands in `actions` keeps a press of its own.
+p: `swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: the row stays as it is while you ask or a server answers, and folds as your list loses it, if that is within two or three seconds, or of the Promise you returned. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles; one that fails brings the row back, and the error is still yours to catch. Where you ask first, write `removes: false`, and the row waits for the answer.
+p: Words wrap. For rows of one height give the text one line: `description={<span className="block truncate">…</span>}`.
+p: `variant="bare"` puts nothing under the rows: they lie on the card around them. The rows have no glass of their own: a press lights the card where it lands.
+p: A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.
+  title | ReactNode |  | What it is: the name of the row.
+  description | ReactNode |  | A quieter line under the title.
+  media | ReactNode |  | Before the words: an icon, a GlassAvatar, a GlassFileThumb.
+  meta | ReactNode |  | At the end, quiet: a time, a size, the value of a setting.
+  actions | ReactNode |  | Controls at the end with a press of their own.
+  href | string |  | Where the row leads: it is a link. `target` and `rel` go with it.
+  onClick | (event) => void |  | Runs when the row is pressed; without `href` it is a button.
+  asChild | boolean | false | Puts the press on the single child element, empty (a router's link).
+  children | ReactNode |  | Under the words: a bar, a row of chips. With `asChild`, the element that is pressed.
+  size | 'sm' | 'md' | 'lg' | 'md' | Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's.
+  selected | boolean |  | It is the one chosen: a soft fill, and a screen reader says so of a link or a button.
+  disabled | boolean | false | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable.
+  swipeActions | { label, icon, onSelect, tone?, removes?, disabled? }[] |  | What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise.
+  moreLabel | string | 'More' | What a screen reader says for the menu's button, before the title.
+  GlassItemGroup variant | 'panel' | 'bare' | 'panel' | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+  GlassItemGroup size | 'sm' | 'md' | 'lg' | 'md' | The size of its rows, where they give none.
+  GlassItemAction | button props |  | A small button for `actions`: a soft pill, or your own element with `asChild`.
+--a11y
+ * A group is a list: give it an `aria-label`, or `aria-labelledby` with the heading over it.
+ * The link or the button is named by the title alone, and described by the description and the meta. Actions are stops of their own.
+ * Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.
+ * When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.
+ * With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the panel and the menu are plain frosted ones.
+### description-list GlassDescriptionList
+Names and their values: an order, a booking, a profile. In one, two or three columns, by the room there is.
+note: The button that copies is GlassCopyButton, so Description List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. It goes by the width of the place, not of the window, and works before the script does.
+p: `copy` puts a button at the end of the value: `true` copies its text, a string copies that. A value that is `null` or empty is the dash of the list (`empty`) and has no button.
+p: An item with `wide` has the whole row, for a note or an address. Values may be anything: a chip, a link, a row of avatars.
+p: A GlassEditableText in place of the text is written where it stands, and no row grows. What changes somewhere else has a button of yours in `action`. On a card of glass the list is `bare`.
+  columns | 1 | 2 | 3 | 1 | The most columns there are: two from 480 px of room, three from 720.
+  layout | 'beside' | 'above' |  | Where the names stand. Default: beside in one column, above in more.
+  variant | 'panel' | 'bare' | 'panel' | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+  size | 'sm' | 'md' | 'lg' | 'md' | Rows of 36, 44 or 52 px where the names stand beside; the text goes along.
+  empty | ReactNode | '–' | What stands for a value that is not there.
+  emptyLabel | string | 'None' | What a screen reader says for it.
+  GlassDescriptionItem label | ReactNode |  | The name of the value.
+  GlassDescriptionItem copy | boolean | string | false | A button that copies the value: `true` for one that is text, or the text to copy.
+  GlassDescriptionItem copyLabel | string | 'Copy' | What that button is called, before the name of the value.
+  GlassDescriptionItem action | ReactNode |  | At the end of the value: a button of yours, such as Change.
+  GlassDescriptionItem wide | boolean | false | It has the whole row in a list of more than one column.
+--a11y
+ * A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.
+ * The dash is not read as a dash: a screen reader says `emptyLabel`.
+ * Each copy button is named with its value: "Copy Booking".
+### timeline GlassTimeline
+What happened, in order, along a line: a dot, an icon or a face for every event, and the time as people say it.
+p: `time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is in a tooltip under the pointer. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
+p: One event may be `active`: it is filled, the ones before it have been, and the ones after it step back. The line is drawn to it once, when it comes into view, and goes on from there when another one is.
+p: The first event is the oldest. For a list with the newest on top say `reversed`: the line then comes up from the end.
+p: `groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.
+p: `orientation="horizontal"` sets the events in a row. Where it does not fit it scrolls, fades out at the side where there is more, and brings the active event into sight.
+p: `alternate` lets the events change sides in a place at least 640 px wide. It goes by the width of the place, not of the window.
+  items | GlassTimelineEvent[] |  | The events, in order: `{ id, title, time?, timeLabel?, icon?, tone?, active?, body? }`.
+  GlassTimelineEvent time | string | number | Date |  | When. A day alone (`2026-12-24`) has no hour.
+  GlassTimelineEvent timeLabel | ReactNode |  | What stands there in place of the time in words.
+  GlassTimelineEvent icon | ReactNode |  | An icon or a GlassAvatar in place of the dot.
+  GlassTimelineEvent tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' |  | The colour of the dot, or of the disc behind the icon.
+  GlassTimelineEvent active | boolean | false | Where it all stands now. One at most.
+  GlassTimelineEvent body | ReactNode |  | More about it, under the title.
+  orientation | 'vertical' | 'horizontal' | 'vertical' | One under another, or side by side in a row that scrolls.
+  reversed | boolean | false | The newest is first.
+  alternate | boolean | false | The events change sides from 640 px on (down a column only).
+  groupByDay | boolean | false | Under the name of their day: Today, Yesterday, the date (down a column only).
+  size | 'sm' | 'md' | 'lg' | 'md' | Names of 13, 15 or 17 px, with discs of 24, 32 or 40.
+  onLoadMore | () => unknown |  | There is more: a button under the list asks for it, and waits for a Promise with a spinner in the place of its words.
+  loadMoreLabel | string | 'Load more' | What that button says.
+  locale | string |  | The language of the times. Default: the page's (`<html lang>`).
+--a11y
+ * An ordered list, with a `<time>` in each event; by day, a list of lists named by their days. Give it an `aria-label`.
+ * Tab reaches the list once, at the active event; ↑ and ↓ (← and → in a row) go from event to event, Home and End to the ends. Links and buttons in the events stay stops of their own.
+ * The active event is announced as the current step. Say in words what else a colour or an icon says.
+ * When the button for more goes, the first event it brought has the focus.
+ * With reduced motion the line is simply there. It needs no WebGL2.
+### stat GlassStat
+One figure that matters: what it is, how much, and which way it goes. Its digits roll to a new value, an arrow says up or down, and the colour says whether that is good.
+p: A group puts them one to four across, by the room it has itself and not by the window, with hairlines only between them: about 150 px for each, and more for a long figure. Figures too long for one row stand two across, or one under the other. `change` is a share, 0.12 for 12%; write something else with `changeFormat`. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+p: `variant="glass"` lays the whole group on one GlassCard, for over a picture. Coloured words would not read over every picture, so there good and bad is a disc behind the arrow.
+p: One that stands alone is a list of its own. `format` may be a function, a `value` of `null` is a dash that a screen reader hears as "No data", and a change that rounds to nothing is no change.
+  label | ReactNode |  | What the figure is of.
+  value | number | null |  | The figure, on drums that roll to it (GlassCounter). `null`: there is none yet.
+  format | NumberFormatOptions | (value) => string |  | How it is written.
+  change | number | null |  | How far it has moved: 0.12 for 12% up, -0.05 for 5% down.
+  changeFormat | NumberFormatOptions | (value) => string |  | How the change is written, without its sign, which the arrow says. By default a percentage with one decimal at most.
+  goodWhen | 'up' | 'down' | 'up' | Which way is good news, and green.
+  note | ReactNode |  | After the change, what it is on: "from last month".
+  icon | ReactNode |  | Before the label.
+  chart | ReactNode |  | Beside the figure, or under it where there is no room: a GlassSparkline.
+  size | 'sm' | 'md' | 'lg' | 'md' | The figure at 20, 28 or 40 px. In a group, the group's.
+  variant | 'plain' | 'glass' | 'plain' | `glass`: on a GlassCard. In a group, the group's.
+  locale | string |  | The language of the numbers. By default the page's.
+  upLabel / downLabel / sameLabel | string | 'Up' / 'Down' / 'No change' | What a screen reader says for the arrow.
+  emptyLabel | string | 'No data' | What it says where there is no figure.
+  GlassStatGroup columns | 1 | 2 | 3 | 4 |  | The most that stand side by side, where there is room. By default by how many there are, so that none is left alone in a row where it can be helped.
+  GlassStatGroup size / variant | 'sm' | 'md' | 'lg' / 'plain' | 'glass' |  | For all of them; `glass` is one card.
+--a11y
+ * A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.
+ * The change is read in words, "Up 12.4% from last month", and never told by colour alone.
+### number-ticker GlassNumberTicker
+A number that moves by itself. It counts up as it comes into view, each digit on a drum of its own, or down to a day, in cells of days, hours, minutes and seconds.
+p: It counts once, when half of it is in view. Each digit goes straight to its place, the first setting off first, all of it in `duration`. It has the room of its final width from the start, and its size, weight and colour are those of the text around it. A new `value` later on rolls from where it stands; a new `key` has it count from the beginning. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`), which the language of the page is read with; the install command adds them.
+p: The units are named in the page's language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.
+p: In Next.js with Cache Components, put this example in a `<Suspense>`: it reads the clock (`Date.now()`) as it renders. A fixed `until` needs none.
+p: `format` takes the options of `Intl.NumberFormat`, or a function; `compact` writes €1.3M. `prefix` and `suffix` stand still beside the number.
+  value | number |  | The number it counts to.
+  from | number | 0 | Where it begins; larger than `value`, it counts down, and gives up the room of its extra digits as it sets off.
+  duration | number | 1800 | How long it takes, from the first digit setting off to the last standing still (ms); about a second at the least.
+  format | NumberFormatOptions | (value) => string |  | How the number is written.
+  compact | boolean | false | Short: 12.5K for 12,480.
+  prefix / suffix | ReactNode |  | Before and after the number, and still.
+  until | Date | number | string |  | In place of `value`: the time it counts down to. A string without a zone is by the visitor's own clock.
+  units | ('days' | 'hours' | 'minutes' | 'seconds')[] |  | With `until`: which cells there are. By default all four.
+  size | 'sm' | 'md' | 'lg' | 'md' | With `until`: cells 56, 64 or 80 px wide, and more for a long name.
+  variant | 'plain' | 'glass' | 'plain' | With `until`: a small plate for each cell, or all of them on one card of glass.
+  onEnd | () => void |  | Runs once, when the drums stand still or the time has come.
+  locale | string |  | The language of the number and the units. By default the page's.
+--a11y
+ * A screen reader hears the final number, once: the drums are hidden from it.
+ * With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.
+ * Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.
+### card GlassCard
+A card made of glass, frosted or clear. Your content sits on it, and the glass answers what lies behind so the text stays readable.
+## Playground
+p: Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.
+p: By default the card is `frosted`: what lies behind it is blurred and drawn towards white, or towards black on a dark page. `tintAmount` gives more or less of that. `surface="clear"` has no frost at all: the page shows sharp, bends at the rim and parts into its colours there. Both answer what is behind them. Over text, frosted glass evens out and casts a deeper shadow; clear glass darkens and blurs a little over bright or busy content, and the card's text turns light or dark to match (`data-glass-tone`). `adaptive={false}` turns that off. `tintColor` colours either glass, as strongly as the colour is opaque. The two materials, their numbers and the way they adapt are ported from the open-source `unzoid/liquid-glass` (MIT). `surface="liquid"` is the kit's own card, with `tint`, `blur` and `optics` to tune it. The card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. For an opaque card, use `material="tinted"` with a `bg-*` class.
+## Under content of the page: GlassPanel
+p: A card floats; a panel lies on the page. Put a table, a list, a board or a form on the `GlassPanel` that comes with Card: frosted enough to read rows of text through, with one thin line and hardly a shadow. Take one panel however many rows are on it, and `GlassSoftButton` for what is pressed in a row. In another glass, a dialog, a card or a panel, it has no pane of its own and is a quiet fill. It is never the box that scrolls, or its glass would scroll away: put a `GlassScrollArea`, or a box of yours, in it. One that is very large, over 2400 px long or 3 million px², keeps the CSS frost that every panel has until its glass draws.
+  children | ReactNode |  | The card's content.
+  material | 'clear' | 'tinted' | 'clear' | Clear bends what is behind; tinted uses the background colour.
+  tintAmount | 'clear' | 'default' | 'tinted' | number | 'default' | `frosted` only: how much of the material there is, from 0 (`clear`) to 1 (`tinted`).
+  tintColor | string |  | `frosted` and `clear`: colours the glass. Any CSS colour; its opacity is the strength (`#0088ff40` a little, `#0088ffb3` a lot).
+  adaptive | boolean | true | `frosted` and `clear`: the glass answers what is behind it, so your text stays readable.
+  live | boolean | false | Repaint the backdrop every frame, for content that moves behind the card.
+  slack | number | { x?, y?, fixedWidth? } | 0 | For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes.
+  GlassPanel live | boolean | false | Repaint what is behind it on every frame, for something that moves there.
+  GlassPanel slack | number | { x?, y?, fixedWidth? } | 0 | For a panel that moves or folds while the page stands still: how much wider than itself, in px, it pictures the page.
+--a11y
+ * A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).
+ * The glass canvas is `aria-hidden`; only your content is read.
+ * Content that moves behind it should respect reduced motion: the rows above stop.
+### avatar GlassAvatar
+A person or a team as a small round picture. Without a picture, their initials on a colour that is always theirs; without a name, a figure.
+note: Whether the picture is on its way, there or missing is UI SDK's Avatar, so Avatar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The picture fades in over 200 ms once it is there. The initials wait 300 ms for it, so a picture that comes at once never shows them first, and one that cannot be loaded leaves them. The colour behind them is one of eight, picked by the name: the same person has the same colour on every page. Avatars are plain, with a line inside their edge, so a list of hundreds costs nothing.
+p: What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut out of the picture, not on a white ring: the page shows between the two, whatever its colour.
+p: With `variant="glass"` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
+  name | string |  | Who or what it is: the initials, the colour behind them and what a screen reader says. Without it, a figure.
+  src | string |  | The picture. Until it is there, and where it cannot be loaded, the initials stand in for it.
+  size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'md' | 20, 24, 32, 40, 56 or 80 px. Under 32 px there is one initial.
+  shape | 'circle' | 'rounded' | 'circle' | A circle for a person; a square with round corners for a team, a place or an app.
+  status | 'online' | 'away' | 'busy' | 'offline' |  | A dot on the edge. Each has a form of its own besides its colour: a disc, a crescent, a bar across it, a ring.
+  statusLabel | string | 'Online'… | What a screen reader says for the status. Write it in the page's language.
+  badge | ReactNode |  | A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot's corner, or the one above where there is a dot.
+  badgeLabel | string |  | What a screen reader says for the badge.
+  color | string |  | The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name.
+  variant | 'plain' | 'glass' | 'plain' | `glass`: a rim of clear glass round the picture, for one large avatar, not for a list.
+  imageProps | img props |  | On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…
+  children | ReactNode |  | In place of the initials: an icon, an emoji, letters of your own.
+--a11y
+ * It is one image with one name: the person, the status and the badge (`Ana Beridze, Online`). Without a name it is left out.
+ * Beside the name in print, give it `aria-hidden`, or the name is read twice.
+ * The initials are white at 4.7:1 on every one of the eight colours, and the four states differ in form, not only in colour.
+### avatar-group GlassAvatarGroup
+The people of one thing in a row, each a little under the one before. Point at one and the row spreads apart around it, with its name over it.
+note: The names are shown by Tooltip, on UI SDK's Tooltip, so Avatar Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The one you point at stays where it is and rises by 2 px, and the others make room on the kit's spring; the notches move with them and are never a frame behind. The row takes no room on the page for that: it goes over what stands beside it for as long as it is open. The names share one tooltip, made when the row is first reached, so a table full of groups has no glass in it.
+p: `onMoreClick` makes the number a button. `size` and `shape` are those of every avatar in the row. `spread={false}` keeps the row together where there is no room beside it; the names still come.
+  children | GlassAvatar[] |  | The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar's `name`, or that label.
+  max | number |  | How many are shown; the rest are a number after them. By default all.
+  total | number |  | How many there are in all, where you hand over only the first few.
+  size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'md' | The size of them all, as Avatar's.
+  shape | 'circle' | 'rounded' | 'circle' | The shape of them all.
+  spread | boolean | true | The row spreads apart under the pointer and the keyboard.
+  onMoreClick | (event) => void |  | Makes the number a button.
+  moreLabel | (count: number) => string | `5 more` | What a screen reader says for the number. Write it in the page's language.
+--a11y
+ * A list with a name: give it an `aria-label`. Each avatar is read with its name and status, and the number as "5 more".
+ * The row is one tab stop. The arrow keys, Home and End move along it, and turn round in a right-to-left page.
+ * On a touch screen a tap shows the name, and the row stays as it is.
+ * With reduced motion nothing moves; the names still come.
+### typography GlassTypography
+Text as it should read: an article out of Markdown or a CMS on one rhythm, and the single parts of a page that is written by hand.
+p: `GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.
+p: A class of yours on any element inside it wins, without `!`. What is glass is left alone, and so is everything in an element with the class `not-prose`; Code Block brings that itself. The parts have the colour of the text around them, so they are right on the page, on a panel and on a card of glass.
+p: A table wider than the text scrolls in its place. For one with a caption, a header that stays or rows that become cards, map `table` to GlassTable in your Markdown renderer, and `pre` to GlassCodeBlock.
+p: A heading's `level` says what it is on the page and `size` how large it is. `lines` cuts a text after so many lines, `truncate` after one. A mark goes from line to line in one stroke.
+  GlassProse size | 'sm' | 'md' | 'lg' | 'md' | Text of 14, 16 or 18 px, and everything with it.
+  GlassProse asChild | boolean | false | Sets the text in your own element, an `<article>`, instead of a `<div>` around it.
+  GlassHeading level | 1 – 6 | 2 | What it is: `h1` to `h6`.
+  GlassHeading size | 'sm' | 'md' | 'lg' | 'xl' | '2xl' |  | 17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on.
+  GlassText size | 'sm' | 'md' | 'lg' | 'md' | 13, 15 or 17 px.
+  GlassText tone | 'neutral' | 'quiet' | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | The colour of the text around it, a step back from it, or a colour of the kit.
+  GlassText truncate | boolean | false | One line, cut at its end.
+  GlassText lines | number |  | This many lines at most.
+  GlassText asChild | boolean | false | On your own element instead of a `<p>`.
+  GlassBlockquote by | ReactNode |  | Who said it, or where it stands: a quiet line under it.
+  GlassBlockquote cite | string |  | The address it was taken from, for machines.
+  GlassMark tone | 'yellow' | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'yellow' | The colour of the pen.
+  GlassLink tone | 'blue' | 'neutral' | 'blue' | `neutral` is the colour of the text around it.
+  GlassLink asChild | boolean | false | On a router's link instead of an `<a>`.
+--a11y
+ * The elements are what they say: headings, a `<blockquote>` in a `<figure>` with its source, a `<mark>`. Keep the levels of headings in order, whatever their size.
+ * A link in a text has a line at rest: colour is never the only sign. The full one comes with the keyboard's focus as with the pointer.
+ * Few screen readers say that a text is marked. What must not be missed belongs in the words.
+ * With reduced motion the stroke and the line are simply there. No WebGL2 is needed, and without a script the marks are drawn from the start.
+### code-block GlassCodeBlock
+Code to read and to copy: coloured, numbered, with the lines that matter marked, a tab for each file, and a change shown line by line.
+note: The tabs are GlassTabs and the button that copies is GlassCopyButton, so Code Block needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The colours come from a small reader of the kit's own, for `tsx`, `ts`, `js`, `json`, `css`, `html` and `bash`: no package, and the code is coloured in the page your server sends. For another language or a theme give `highlight`, which gets the code and the language and returns the lines, each its runs of letters: `highlight={(code, lang) => shiki.codeToTokensBase(code, { lang, theme }).map((line) => line.map((t) => ({ text: t.content, style: { color: t.color } })))}`, with that function kept the same between renders.
+p: A line that is too long scrolls and fades out at the side where there is more; `wrap` lets it break. With `maxLines` the rest is folded away under a button that says how many lines there are, and is copied all the same.
+p: In a shell a line that begins with `$ ` is a command. The sign is drawn, not written: it can be neither marked nor copied. Lines without one are what the command said, quiet, and the button leaves them out. Keep `value` yourself to have one choice for all the blocks of a page.
+p: `diff` reads the first letter of every line: `+`, `-` or a space. The rest is coloured in its own language, and the button copies the code as it is after the change. `lang="diff"` is a patch as such, and is copied whole.
+  code | string |  | The code. An empty line at its start and what is empty at its end are left out.
+  lang | string | 'text' | The language: `tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`, or any that `highlight` knows.
+  title | ReactNode |  | Over the code: the file's name.
+  files | { name, code, lang? }[] |  | Several pieces with a tab each, in place of `code`.
+  value | string |  | The name of the file that is shown, when it is yours to keep.
+  defaultValue | string |  | The one shown at first. Default: the first.
+  onValueChange | (name: string) => void |  | Runs with the name of the file whose tab is pressed.
+  lineNumbers | boolean | number | false | Numbers before the lines, or the number of the first.
+  marks | string | number[] |  | The lines to look at: `"2,5-7"`. They count as `lineNumbers` does.
+  diff | boolean | false | Each line begins with `+`, `-` or a space.
+  wrap | boolean | false | Long lines break, and do not scroll.
+  maxLines | number |  | More lines than this are folded away under a button.
+  copy | boolean | true | A button that copies the code.
+  size | 'sm' | 'md' | 'lg' | 'md' | Letters of 12, 13 or 14 px.
+  variant | 'panel' | 'bare' | 'panel' | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+  highlight | (code, lang) => GlassCodeToken[][] |  | Reads the code in place of the kit's own: lines of `{ text, kind?, className?, style? }`.
+  label | string | 'Code' | What a screen reader calls code that scrolls and has no title.
+  filesLabel | string | 'File' | What it calls the row of tabs.
+  copyLabel | string | 'Copy code' | What the button that copies is called.
+  moreLabel | (lines: number) => string |  | What the button under a folded block says. Default: `Show all 48 lines`.
+  lessLabel | string | 'Show less' | What it says once it is open.
+  GlassInlineCode | code props |  | A word of code in a sentence, as the prose has it.
+--a11y
+ * Code that scrolls is a stop for Tab, moves with the arrow keys and has a name: its title, the name of its file, or `label`.
+ * Added and removed lines are `<ins>` and `<del>`, and have a sign besides their ground; a marked line has a bar at its start.
+ * Every colour is 4.5:1 on the panel and on a marked, an added and a removed line, on either page.
+ * Code runs from left to right on a page that runs the other way too.
+ * With reduced motion it unfolds at once; without WebGL2 only the tabs look another way.
+### qr-code GlassQrCode
+A link for a phone's camera. Its squares run together like drops of ink, a mark of yours can stand in the middle, and whatever colours you give it, a camera reads it.
+p: It is always dark on light, on a dark page too, with the four squares of quiet around it that the standard asks for. A `color` that is too pale for a camera is drawn darker, a `background` that is too dark lighter, both only as far as it takes: 4.5:1 for any pair. The code is made by the kit's own encoder, `encodeQr` in `glass-qr-encoder.ts`, which has no React in it and runs on a server too. The button needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds them.
+p: With a `mark` the code takes its highest level, where three tenths of it may be missing. The mark stands in a hole that uses up two thirds of that at the most, counted for the very bytes it covers, so some is left for a thumb or a scratch. Give it an icon or a small picture: it takes the colour of the code, and what is larger than the hole is cut.
+p: The code follows each letter. The longer the text, the more squares there are, and the closer a phone has to come. `saveQrCode` saves what the visitor sees, with its colours and its mark: a PNG at least 1024 px wide, or an SVG that stays sharp at any size. It returns a promise, so a GlassButton is busy until the file is there.
+  value | string |  | What the code says: a link, or any other text, up to 2953 bytes at `L`. Without one its place is kept.
+  size | 'sm' | 'md' | 'lg' | 'md' | 128, 192 or 256 px wide. A `w-*` of yours replaces it.
+  level | 'L' | 'M' | 'Q' | 'H' | 'M' | How much of it may be lost and it is still read: about 7, 15, 25 or 30%. It has more where that costs no squares.
+  mark | ReactNode |  | Something in the middle: an icon or a small picture. The level is then always `H`.
+  color | string | black | The colour of the code, in any CSS colour. Too pale, it is drawn darker.
+  background | string | white | What it lies on. Too dark, it is drawn lighter.
+  label | string | 'QR code' | Its accessible name. Say what it leads to, in the page's language.
+  download | string |  | The name of a file: gives it a button that saves it, as a picture, or for print where the name ends in `.svg`.
+  downloadLabel | string | 'Download' | What that button says.
+  errorLabel | string | 'Too long for a QR code' | What stands in its place when no code holds the text.
+  saveQrCode | (element, file?) => Promise<void> | —, 'qr-code.png' | Saves the code drawn in this element. In the browser only.
+--a11y
+ * To a screen reader it is an image with the name you give it (`label`). It does not read the link out: write that beside it, as a link.
+ * It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.
+ * With reduced motion it fades in, and nothing in it moves. Without WebGL2 only the button changes: it is a plain frosted one.
+### marquee GlassMarquee
+A row that runs without end: logos, quotes, the news of the day. It slows down under the pointer, can be stopped with a button, and can be taken by hand and thrown.
+p: Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page's own thread; the kit's engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.
+p: With `draggable` it follows the hand, glides on when it is thrown, either way, and falls back into its own pace. A drag is no press on what lies under it. On a touch screen a finger that goes up or down still scrolls the page. Two rows want one button: keep `paused` yourself and leave out theirs with `pauseLabel={null}`.
+p: `orientation="vertical"` runs up, or down with `direction="end"`. It needs a height: 20rem unless `className` says otherwise. What stands in it can be links: Tab goes to each of them once, the column stands still, and the one that has the focus comes clear of the fade.
+  children | ReactNode |  | What runs, each thing once.
+  speed | number | 40 | How fast, in px a second.
+  direction | 'start' | 'end' | 'start' | Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text.
+  orientation | 'horizontal' | 'vertical' | 'horizontal' | A row or a column.
+  draggable | boolean | false | It can be taken by hand and thrown.
+  edges | 'fade' | 'none' | 'fade' | Its two ends: they fade, or are cut.
+  paused / defaultPaused | boolean | false | Whether it stands: yours to keep, or what it starts with.
+  onPausedChange | (paused: boolean) => void |  | Runs when its button is pressed. The pointer and the focus only hold it.
+  pauseLabel / playLabel | string | null / string | 'Pause' / 'Play' | The accessible name of the button, in the page's language. `null` leaves it out: then bring one of your own.
+  contentClassName | string |  | On what runs: the gap (`gap-10` by default) and how things line up (`items-*`).
+  aria-label / aria-labelledby | string |  | Names it for a screen reader: it is then a region.
+--a11y
+ * What moves by itself for more than five seconds needs a way to stop it (WCAG 2.2.2), and a finger cannot rest on it as a pointer does: so the button is always there.
+ * It is read once and tabbed through once. The repeats are hidden from a screen reader and are no stops of Tab, but a press on one of them counts.
+ * With reduced motion it is a row that stands still and scrolls, once and without the button: a Scroll Area. Without WebGL2 it starts and stops at once.
+### accordion GlassAccordion
+A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.
+p: Closed, every item is a pill as wide as its label; a label with no room for one line takes two, or more, and its pill is as tall. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
+p: A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.
+p: The pills wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.
+## Tiles
+p: `variant="tiles"` is the accordion for questions and answers. Its items are the accordion's own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.
+## More than one open
+p: One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
+## Content the page can find
+p: Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
+  variant | 'pills' | 'tiles' | 'pills' | Pills that each open into a card, or a block of tiles that part to let one open.
+  value / defaultValue / onValueChange | string[] / string[] / (value: string[], details) => void |  | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.
+  multiple | boolean | false | Whether several items can be open at once.
+  collapsible | boolean | true | Whether the open item can close. `false` keeps one open.
+  disabled | boolean | false | Stops every item from opening or closing. On `GlassAccordionItem`: that item.
+  bounce | boolean | true | Tiles: whether the height goes a little past its size before it settles.
+  keepMounted / hiddenUntilFound | boolean | false | Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item.
+  GlassAccordionItem value | string |  | Names the item in the accordion's `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes.
+  GlassAccordionPrevious / Next / Close | button props |  | Pills: the kit's own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon.
+--a11y
+ * Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.
+ * Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.
+ * Tiles: Tab moves from question to question; Enter and Space open and close.
+ * Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
+ * With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
+### aspect-ratio GlassAspectRatio
+A frame that keeps its shape for a picture, a video or a map, before that is there too, so the page never jumps. It can have a caption at its foot, on a strip of frosted glass.
+note: What is said of a picture that does not come is an Empty State, so Aspect Ratio needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The frame is as wide as its place and `ratio` gives the height. Its one child fills it: an `<img>`, a `<video>`, an `<iframe>`, your router's image, or `GlassImage`, which also does the waiting. `className` can bring a width, corners, or a shape for each size of the page (`aspect-square sm:aspect-video`), which then takes the place of `ratio`. The caption is a glass of its own: right for a picture or two, not for a wall of them.
+p: `placeholder` is what waits: a colour, or the address of a tiny copy of the picture, which is shown out of focus. Without one it is a Skeleton. The picture fades in over that in 200 ms, and one that was there already does not. One that does not come says so and shows its `alt`. Leave `src` out while you do not know it yet.
+p: `position` is the part that stays in sight when a frame is narrower than its picture; `fit="contain"` shows all of it, with a quiet ground on both sides.
+  GlassAspectRatio ratio | number | string | 16 / 9 | The width for each 1 of height: `3 / 2`, `1`, or as CSS writes it (`"4 / 5"`).
+  GlassAspectRatio fit | 'cover' | 'contain' | 'cover' | Cuts what is over, or shows all of it.
+  GlassAspectRatio position | string | 'center' | Which part stays in sight, as CSS writes `object-position`.
+  GlassAspectRatio caption | ReactNode |  | Words at the foot, on a strip of frosted glass. The frame is then a `figure`.
+  GlassImage src / alt | string |  | The picture, and what it shows. `alt` is always given; `""` for one that says nothing.
+  GlassImage placeholder | string |  | What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton.
+  GlassImage errorLabel | string | 'Not loaded' | What is said when it does not come. Write it in the page's language.
+--a11y
+ * A picture that has not come, or never does, keeps its `alt`. What waits for it is not read out.
+ * With a caption it is a `figure` with a `figcaption`. The caption adds to the `alt`; do not say the same twice.
+ * Without a script the picture is simply there. Nothing travels, so with reduced motion it is the same; without WebGL2 the strip is a plain frosted panel.
+### compare-slider GlassCompareSlider
+Two versions of a picture, one under the other, parted by a line that is moved by a round lens of clear glass.
+note: The keys and the ARIA come from UI SDK's Slider, so Compare Slider needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: Drag the lens, or anywhere on the picture: the line goes after the hand. Each side is cut at the line and never laid out again, so what is in it does not move. Before and After stand in their corners and fade as the line comes near them. The first time it is seen the lens gives one small swing, to say that it can be moved; `nudge={false}` leaves it still.
+p: `before` and `after` take anything that is only looked at: they get the same box. With `follow` the line goes with a pointer that is over it, with nothing pressed; a finger drags it as before.
+p: `value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.
+  before / after | ReactNode |  | The two versions: pictures, videos, or anything that is only looked at. `before` is on the side where the text starts, or on top.
+  value / defaultValue | number | 50 | How much of `before` shows, from 0 to 100, when it is yours to keep, or at first.
+  onValueChange | (value: number) => void |  | Called with the new value, all the while it moves.
+  onValueCommit | (value: number) => void |  | Called once with the value it is left at.
+  orientation | 'horizontal' | 'vertical' | 'horizontal' | Side by side, or one over the other.
+  follow | boolean | false | The line goes with a pointer that is only over it.
+  nudge | boolean | true | The small swing the first time it is seen.
+  live | boolean | false | What moves under the lens moves in it too: for videos. It is then drawn on every frame.
+  beforeLabel / afterLabel | ReactNode | 'Before' / 'After' | The words in the two corners; `null` for none.
+  label | string | 'Compare' | What a screen reader says for the lens.
+  disabled | boolean | false | It cannot be moved.
+--a11y
+ * A native range input does the work, so nothing needs a drag: the arrow keys go a step, Page Up and Page Down ten, Home and End to the ends. It is read as a percentage of `before`.
+ * Both versions are in the page for a screen reader: give each picture an `alt` that says how it differs.
+ * On a touch screen the page still scrolls under a finger that goes the other way.
+ * With reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens is a frosted disc.

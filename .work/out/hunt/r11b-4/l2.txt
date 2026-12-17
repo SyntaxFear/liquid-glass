@@ -1,0 +1,517 @@
+### multi-select GlassMultiSelect
+A field that collects several values out of a list. Each one becomes a chip before the caret, and when a line is full the glass grows down by another.
+p: It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. An option whose whole name is written is taken as the field is left. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.
+p: `max` stops at a number: the other rows dim and the list says why, in the words of `maxLabel`. `summary` keeps the field one line tall for good, with a count in place of the chips: use it where a field that grows would push the page about.
+  options | { value; label; description?; icon?; group?; keywords?; disabled? }[] |  | The choices, in order, as on Combobox. An option's icon stands in its chip too.
+  loadOptions | (query: string, signal: AbortSignal) => Promise<Option[]> |  | Fetches the choices for what is typed, as on Combobox.
+  value | string[] |  | The chosen values (controlled), in the order they were chosen.
+  defaultValue | string[] |  | The values chosen at first, when the field keeps them itself.
+  onValueChange | (value: string[]) => void |  | Called with the new values.
+  selectAll | boolean | false | A row over the options that takes them all, or those that match, and gives them back.
+  selectAllLabel | string | 'Select all' | The words of that row.
+  max | number |  | How many can be chosen at most.
+  maxLabel | (max: number) => string | 'No more than …' | What the list says once they are.
+  summary | boolean | ((count: number) => string) | false | One line of text in place of the chips. `true` says `3 selected`; a function says it in your words.
+  removeLabel | string | 'Remove' | What a screen reader says for a chip's button, before the chip's own words.
+  empty | ReactNode | 'No results' | Shown when nothing matches.
+  loadingLabel | string | 'Loading' | Beside the spinner while options are fetched.
+  errorLabel | string | 'Could not load' | What the list says when fetching them failed.
+  retryLabel | string | 'Retry' | The button that asks again.
+  announcement | (change) => string | null |  | What a screen reader hears as the list changes and a chip goes, in your language; UI SDK's own option. Default its English words.
+  placeholder | string |  | Shown while nothing is chosen.
+  size | 'sm' | 'md' | 'lg' | 'md' | One line is 32, 40 or 48 px tall, as Input; the chips follow.
+  disabled | boolean | false | Dimmed and not interactive.
+  readOnly | boolean | false | It keeps its values and does not open.
+  required | boolean | false | The form is not sent without a value.
+  name | string |  | Submits each value under this name; a GlassField's `name` does it too.
+  form | string |  | The id of a form elsewhere on the page.
+  shake | boolean | true | Shake from side to side when the value fails its check, as Input does.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * A combobox whose `listbox` takes several, named by a GlassField's label or an `aria-label`; each row says whether it is taken.
+ * ↓ and ↑ move through the list, Enter takes the highlighted row or gives it back, Escape shuts the list. ← from the start of the field goes to the chips, where Delete removes the one it is on; in right-to-left text it is →.
+ * The field is one tab stop however many chips it holds. The chip that Backspace marks is announced before it goes.
+ * With reduced motion the glass has its new line at once and chips come and go where they stand; without WebGL2 it is a plain frosted field and list.
+### listbox GlassListbox
+A list of choices that is always in view: the folders of a sidebar, the two panes of a picker. A flat highlight lies on the chosen row and slides to the next one.
+p: It rests on one glass panel, however many rows there are. The highlight is one flat element that slides to the row you choose, a few pixels past it, and settles; held down, an arrow key has it hurry after the choice. Options of one `group` stand under its name, which stays in sight while they scroll by: give the list a height, `h-80` or `max-h-80`.
+p: With `multiple` it works as a file list does: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it, and rows next to each other are one shape. On a touch screen a tap adds and takes away. For a list to tick, `activation="manual"` does that with every press, and the arrow keys only move.
+p: `variant="glass"` is for a list that lies over something: a pane of the glass that everything opening over the page is made of.
+  options | { value; label; description?; icon?; trailing?; group?; disabled? }[] |  | The choices, in order. `trailing` is quiet text at the row's end: a count, a date.
+  multiple | boolean | false | Several can be chosen: the value is then an array.
+  value | string | null, or string[] |  | What is chosen (controlled). `null`: nothing.
+  defaultValue | string | null, or string[] |  | What is chosen at first, when the list keeps it itself.
+  onValueChange | (value) => void |  | Called with the new value.
+  activation | 'automatic' | 'manual' | 'automatic' | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.
+  size | 'sm' | 'md' | 'lg' | 'md' | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.
+  variant | 'plain' | 'glass' | 'plain' | A glass panel that lies on the page, or a pane that floats over what is behind it.
+  marks | 'fill' | 'check' | 'fill' | How a chosen row is told: its ground, or a check at its end, as in the lists that open.
+  empty | ReactNode | 'Nothing here' | Shown while there are no options.
+  disabled | boolean | false | Dimmed and not interactive.
+  readOnly | boolean | false | It can be moved through and not changed.
+  required | boolean | false | The form is not sent without a value.
+  name | string |  | Submits the value, or each of them, under this name; a GlassField's `name` does it too.
+  form | string |  | The id of a form elsewhere on the page.
+--a11y
+ * The WAI-ARIA listbox pattern: a `listbox` of `option`s in named groups. Name it with an `aria-label` or a GlassField's label.
+ * One tab stop. Arrow keys, Home, End, Page Up and Page Down move, typing goes to the option that begins so, and disabled ones are skipped. With `multiple`, Shift with an arrow key reaches on and ⌘A or Ctrl+A takes all.
+ * What `trailing` holds is only read: put nothing to press in a row.
+### tree-view GlassTreeView
+Things inside things: the folders of a project, the parts of an outline. Folders open by height under a chevron that turns, and a flat highlight slides to the row you choose.
+p: An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens it, and its chevron only opens it. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.
+p: With `onMove` a row can be dragged; on a touch screen it is held first. A line says where it would land, a ring that it goes into a folder, and a shut folder opens if you wait over it. The items stay yours: `moveTreeItem` and `renameTreeItem` hand them back changed. One row moves at a time, with all that is in it.
+p: `multiple` with `checkboxes`: a folder's box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others.
+p: `loadChildren` runs the first time an empty folder opens. Give its items back and the tree keeps them, or put them in `items` yourself (do that where they can also be moved or renamed). If it fails, the row says so and the next press tries again.
+  items | { value; label; icon?; openIcon?; trailing?; children?; disabled? }[] |  | The items, in order, each with what is in it. `openIcon` takes the icon's place while the folder is open; `trailing` is quiet text at the row's end.
+  multiple | boolean | false | Several can be chosen: the value is then an array.
+  checkboxes | boolean | false | With `multiple`: a box to tick before each item.
+  value | string | null, or string[] |  | What is chosen (controlled). `null`: nothing.
+  defaultValue | string | null, or string[] |  | What is chosen at first, when the tree keeps it itself.
+  onValueChange | (value) => void |  | Called with the new value.
+  activation | 'automatic' | 'manual' | 'automatic' | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.
+  expanded / defaultExpanded / onExpandedChange | string[] / string[] / (expanded) => void |  | The folders that are open: yours to control, or only at first.
+  loadChildren | (value, { signal }) => Promise<items | void> |  | Fetches what is in an empty folder, the first time it opens. `signal` aborts if it is shut again meanwhile.
+  onMove | (value, { parent, index }) => void |  | Lets the rows be moved, and is called with where one is to go: into which folder (`null`: none), and its place there.
+  onRename | (value, label) => void |  | Lets the items be renamed with F2, and is called with the new name.
+  renaming / onRenamingChange | string | null / (value) => void |  | The item whose name is being written, to begin it from a menu or a button of yours.
+  size | 'sm' | 'md' | 'lg' | 'sm' | Rows of 32, 40 or 48 px.
+  variant | 'plain' | 'glass' | 'plain' | A glass panel that lies on the page, or a pane that floats over what is behind it.
+  empty | ReactNode | 'Nothing here' | Shown in an open folder with nothing in it, and in a tree with no items.
+  disabled | boolean | false | Dimmed and not interactive.
+  renameLabel / errorLabel | string | 'Name' / 'Not loaded' | The accessible name of the field a name is written in, and the words beside a folder that could not be fetched.
+  moveLabel | (label, { parent, position, total }) => string | 'Storm, 2 of 5 in The crossing' | What a screen reader hears once an item has moved.
+  announcement | ({ type, value, label }) => string | null |  | What a screen reader hears when a folder opens, shuts, loads or fails to: a few English words by default.
+--a11y
+ * The WAI-ARIA tree pattern: each item says its level, its place, and whether it is open and chosen or ticked. Name the tree with an `aria-label`.
+ * One tab stop. Up and down go from row to row, right opens a folder and then goes into it, left shuts it or goes out; Home, End, typing the first letters, and `*` to open all beside it. Space ticks a box.
+ * What can be dragged can be moved with Alt and Shift and the arrow keys: up and down among its own and past them, left out of the folder, right into the one above. F2 renames; Enter keeps the name and Escape does not.
+ * A touch screen has no F2, and not everyone can drag: offer both in a menu too, with `renaming` and `moveTreeItem`.
+ * With reduced motion folders open at once and no row or highlight travels. Without WebGL2 the glass is a plain frosted panel.
+### slider RangeSlider
+A range slider with a glass thumb: a small pill at rest that opens into a wide lens while you hold it.
+note: Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.
+p: Drag the glass, or press the track to bring it there. While held, the pill swells into a clear lens that bends the track and the fill beneath it, and squashes and stretches with its speed; released, it springs back to the small pill.
+p: `color` is the filled part of the track; without it the slider is the kit's blue. The thumb stays white at rest and clear glass while held.
+  value | number | 50 | Current value.
+  onChange | (value: number) => void |  | Called with the new value. Keep it and hand it back: what you do not take is not shown.
+  min / max / step | number | 0 / 100 / 1 | The range and its step.
+  label | string | 'Volume' | Label above the track; an empty string hides it.
+  ariaLabel | string |  | Its name for a screen reader where none is shown (`label=""`).
+  disabled | boolean | false | It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.
+  name | string |  | Submits the value under this name with the form around it.
+  showValue | boolean | true | Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.
+  size | 'sm' | 'md' | 'lg' | 'xl' | 'md' | Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px.
+  startIcon / endIcon | IconName | 'none' | 'none' | Icons at either end of the track.
+  color | string | '#3291FF' | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.
+  theme | 'light' | 'dark' |  | Overrides the page theme for this slider.
+  restFrost | number | 1 | The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass.
+  lensScale | number | 1 | Size of the lens while held: 1 is the full lens, down to 0.57, where it is no taller than the thumb at rest. Its optics shrink with it.
+  refraction | number | 37 | How far the lens bends what lies beneath.
+  dispersion / rimIntensity / magnification | number | 0.12 / 0.55 / 0 | Colour fringing, rim light and zoom of the lens.
+  motionStretch / motionSmoothing | number | 3 / 30 | Squash and stretch with speed; how tightly the glass follows.
+  pressSpeed / pressBounce | number | 16 / 0.4 | The spring that opens and closes the lens.
+  trackColor | string |  | Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit's grey.
+  buffered | number |  | A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`.
+  format | Intl.NumberFormatOptions | ((value: number) => string) |  | How a screen reader says the value: `Intl.NumberFormat` options, or your own words ("1 minute 20 seconds" for 80).
+  locale | string |  | The language of the value. By default the page's.
+--a11y
+ * A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.
+ * The `label` names the input.
+ * With reduced motion the glass follows without springs.
+### emoji-picker GlassEmojiPicker
+Every emoji, in a pane that swells out of a button: write what you look for, or turn the pages. And six of them in one pill of glass, to answer a message with.
+note: The pane (its place, its focus, Escape, ARIA) is UI SDK's Popover, so Emoji Picker needs `@ui-sdk/core` and `@ui-sdk/react`; the search and the grid are the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The names of the emoji come with it, about 24 kB compressed; the emoji themselves are the visitor's system's, and one it cannot draw is not shown.
+p: What is taken often stands first the next time. That, and the skin tone, are kept in the visitor's browser under `storageKey`; `null` keeps nothing. The search finds an emoji by its English name, by what people call it (`tada`, `+1`) and a flag by its country's two letters.
+p: The six together are as long as at rest: the one under the pointer grows, the others make room, and the glass holds still. Under a finger, slide along them and lift it over the one you want. One from the + takes the last place.
+p: GlassEmojiPanel is the same pane, always open in the page. To put the picker on a button of your own, in a toolbar say, use `asChild`; `closeOnSelect={false}` keeps it open for several.
+  onEmojiSelect | (emoji: string, { name }) => void |  | Called with the emoji that was taken, in the chosen skin tone, and its English name.
+  skinTone / defaultSkinTone / onSkinToneChange | 0 | 1 | 2 | 3 | 4 | 5 | 0 | The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first.
+  storageKey | string | null | 'glass-emoji' | Where the browser keeps what was taken and the skin tone; pickers with the same one share them.
+  frequent | string[] |  | What stands first until enough has been taken.
+  labels | Partial<GlassEmojiLabels> |  | Every word it brings itself, for a page in another language. The names and search words of the emoji are English.
+  children | ReactNode |  | What the button shows: the emoji that was chosen, say. Default a smiling face.
+  asChild | boolean | false | Puts the picker on your own button. The pane then comes in as a tooltip does.
+  size | 'sm' | 'md' | 'lg' | 'md' | The button: 32, 40 or 48 px.
+  closeOnSelect | boolean | true | Closes once an emoji is taken.
+  open / defaultOpen / onOpenChange | boolean / boolean / (open) => void |  | Whether the pane is open: yours to control, or only at first.
+  side | 'top' | 'bottom' | 'bottom' | The side of the button it opens on; it takes the other one where there is no room.
+  finalFocus | UI SDK Popover |  | Where the focus goes as it closes (an element, a selector, a function). Default the button.
+  disabled | boolean | false | The button is dimmed and opens nothing.
+  GlassReactionBar value / defaultValue / onValueChange | string | null |  | The emoji that is chosen; the same one pressed again gives `null`.
+  GlassReactionBar emojis | string[] | 👍 ❤️ 😂 😮 😢 🙏 | The ones it offers.
+  GlassReactionBar more | boolean | true | The + at the end, which opens the picker.
+  GlassReactionBar size | 'sm' | 'md' | 'lg' | 'lg' | 32, 40 or 48 px tall, as Button Group.
+--a11y
+ * The focus stays in the search field, a `combobox` with a grid. Down goes into the emoji; from there the arrow keys move through them, Home and End to the ends of a row (with ⌘ or Ctrl to the first and the last), Page Up and Page Down by what is in sight, and Enter takes one.
+ * Each is read by its name, and how many a search has found is announced. The first Escape empties the search, the second shuts the pane and the focus returns to the button.
+ * Only the rows in sight are on the page; the grid says how many there are and which one you are on.
+ * The reactions are one toolbar with one tab stop, each a button that says whether it is pressed. The one with the focus swells as the one under the pointer does.
+ * On a touch screen the pane opens without the keyboard: press the search for it.
+### calendar GlassCalendar
+A month of days on a pane of glass. Choose one, several, or a range from one day to another: what is chosen lies under a blue disc that travels to the next day, and a range is a band that stretches between two of them.
+p: A day is a plain string, `"2026-10-16"`, and never a `Date`: nothing in it can move by a day between a server and a browser, or on the night the clocks change. `addDays`, `addMonths`, `daysBetween`, `formatDate` and the rest of `@ui-sdk/react/date` take and give such strings, and `glass-dates.ts` adds the day it is (`useToday`) and the number of a week.
+p: Press the title for the months of the year, and again for the years. It always shows six weeks, so it keeps its size from month to month. The names, the order of the week and its first day are those of the page's language.
+p: The band is the whole range as it would be, on every move of the pointer or the arrow keys; it goes back to the first day where `minDays`, `maxDays` or a day that is taken does not allow it. Escape drops a range that has only begun, and a press on a day it cannot reach begins another.
+p: Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glass out: glass never lies on glass. `GlassCalendarMonths` is the same calendar without a root, for a picker of your own on UI SDK's Calendar or Date Picker.
+  mode | 'single' | 'multiple' | 'range' | 'single' | How many days are chosen: one, any number, or from one to another.
+  value | string | string[] | [string, string] | null |  | What is chosen, by `mode`: a day, a list of days, or the first and the last.
+  defaultValue | as value |  | What it starts with, when it keeps its own value.
+  onValueChange | (value, details) => void |  | Called with the new value; a range changes once both its ends are chosen. `details.cancel()` keeps the old one.
+  months | number | 1 | How many months stand side by side. On a phone they stand one under the other.
+  month / defaultMonth / onMonthChange | string |  | The first month shown, `"2026-10"`. By default the chosen day's, else today's.
+  min / max | string |  | The first and the last day that can be chosen. The months stop there.
+  unavailable | DateMatchers |  | Days that cannot be chosen: a day, `{ from, to }`, `{ weekday: [0, 6] }`, a function of the day, or a list of these.
+  minDays / maxDays | number |  | How long a range may be, both ends counted.
+  marks | { date, tone?, label? }[] |  | Dots under days, three to a day at most. `label` is read out after the date.
+  weekNumbers | boolean | false | The ISO number of each week, before it.
+  locale | string |  | The language of the names and the order of the week. By default the page's. Where its short day names are whole words (Arabic, Persian, Thai), the days stand as letters.
+  weekStartsOn | number |  | The first day of the week, 0 for Sunday. By default the language's.
+  showOutsideDays | boolean | true | The days of the months before and after, at the edges.
+  today / timeZone | string |  | The day with the dot, or the time zone that says which it is. By default the visitor's own.
+  disabled / readOnly | boolean | false | Nothing can be chosen; read-only, the days can still be walked with the keys.
+  variant | 'glass' | 'plain' | 'glass' | On a pane of glass, or with nothing under it, for a surface of your own.
+  previousLabel | string | 'Previous' | The accessible name of the arrow that goes back, by a month, a year or twelve years.
+  nextLabel | string | 'Next' | The accessible name of the arrow that goes on.
+  weekLabel | (week: number) => string | Week 42 | The accessible name of a week's number.
+  header | boolean | true | The title and the arrows over the days. Without them something of yours turns the months.
+--a11y
+ * Each month is a grid with one stop of the Tab key. The arrow keys move by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month and with Shift by a year; Enter or Space chooses.
+ * The months and the years behind the title are grids too, with the same keys. Escape goes back to the days.
+ * A day is read with its weekday, month and year, then what its marks say; a day that cannot be chosen is said to be so and can still be reached.
+### date-picker GlassDatePicker
+A date in a form. Type it part by part, in the order of the page's language, or press the button at the field's end and the calendar swells out of the field.
+p: In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+p: The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.
+p: A date that fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow` (before `min`, after `max`), and `customError` for a day in `unavailable`.
+  value | string | null |  | The date, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`. `null` is none.
+  defaultValue | string | null | null | What it starts with when it keeps its own value, and goes back to when its form resets.
+  onValueChange | (value: string | null) => void |  | Called with a whole date, or `null` when there is none.
+  withTime | boolean | false | Also a time, after the date and on a row under the calendar, which then stays open.
+  defaultTime | string | '09:00' | The time a day chosen in the calendar has until another is typed.
+  hourCycle | 12 | 24 |  | A 12 or 24 hour clock. By default the language's.
+  presets | { label, value }[] |  | Buttons over the calendar that choose at once. `value` is a day, or a function that is given today and returns one.
+  min / max | string |  | The earliest and the latest date, with a time or without. A day chosen in the calendar gets a time within them.
+  unavailable | DateMatchers |  | Days that cannot be chosen, as on Calendar. One that is typed is refused.
+  name | string |  | The form gets the value under this name. By default the name of the Field around it.
+  required / disabled / readOnly / form | boolean / string |  | As on a native input.
+  size | 'sm' | 'md' | 'lg' | 'md' | Input's sizes: 32, 40 or 48 px tall.
+  open / defaultOpen / onOpenChange | boolean |  | Whether the calendar is open.
+  marks / weekNumbers / weekStartsOn / showOutsideDays | as Calendar |  | Calendar's, for the months inside.
+  locale | string |  | The language of the names and the order of the parts. By default the page's.
+  today / timeZone | string |  | Today, or the time zone that says which day it is. By default the visitor's own.
+  chooseLabel | string | 'Choose a date' | The accessible name of the calendar and, with the chosen date after it, of its button.
+  todayLabel / clearLabel / timeLabel | string | 'Today' / 'Clear' / 'Time' | The words under the calendar. `previousLabel`, `nextLabel` and `weekLabel` are Calendar's.
+--a11y
+ * The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.
+ * Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to its button.
+ * A whole written date can be pasted, in the page's language too ("16 October 2026").
+ * With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.
+### date-range-picker GlassDateRangePicker
+From one day to another, in one field. Type both dates, or open two months side by side: press the first day and a band stretches from it to the pointer until the last one is pressed.
+p: In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+p: The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was.
+p: A preset says its range from the day it is, so it is right tomorrow too; one that breaks a rule (`min`, `max`, `minDays`, `maxDays`, a day that is taken) is turned off. Where `max` is today, its month is the last of those shown.
+p: The form gets both days: under `startName` and `endName`, or one after the other under `name`. Under 640 px there is one month, and on a phone it comes up in a Sheet.
+  value | [string, string] | null |  | The first day and the last, both in the range. `null` is none.
+  defaultValue | [string, string] | null | null | What it starts with when it keeps its own value, and goes back to when its form resets.
+  onValueChange | (value: [string, string] | null) => void |  | Called once the range is whole, and with `null` when it no longer is.
+  presets | { label, value }[] |  | Buttons over the calendar that choose at once. `value` is a range, or a function that is given today and returns one.
+  minDays / maxDays | number |  | The fewest and the most days, both ends counted: two nights are 3.
+  min / max | string |  | The earliest and the latest day.
+  unavailable | DateMatchers |  | Days that are taken, as on Calendar. No range goes over them.
+  allowUnavailable | boolean | false | Lets a range go over such days; its ends still cannot be on one.
+  nights | boolean | (nights: number) => string | false | Counts the nights under the calendar: `4 nights`, or what your function says.
+  months | number | 2 | How many months stand side by side from 640 px on.
+  name | string |  | The form gets both days under this name. By default the name of the Field around it.
+  startName / endName | string |  | A name for each of the two instead.
+  required / disabled / readOnly / form | boolean / string |  | As on a native input.
+  size | 'sm' | 'md' | 'lg' | 'md' | Input's sizes: 32, 40 or 48 px tall.
+  open / defaultOpen / onOpenChange | boolean |  | Whether the calendar is open.
+  startLabel / endLabel | string | 'First day' / 'Last day' | The accessible names of the two dates.
+  chooseLabel | string | 'Choose the dates' | The name of the calendar, the title of the sheet on a phone and, with the range after it, the name of the button.
+  clearLabel | string | 'Clear' | The button that takes the range away. The calendar stays open for the next.
+--a11y
+ * The field is a group with the label's name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker. The typing goes on from the first date to the last by itself.
+ * In the calendar Enter begins the range, the arrow keys stretch it over the months, and Enter ends it. Escape drops one that has only begun, and pressed again shuts the calendar.
+ * The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.
+ * With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.
+### time-picker GlassTimePicker
+A time in a form. Type it part by part, or press the clock at the field's end and a list of times swells out of the field, open at the one you have or the next to come.
+p: The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language's: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed, on a 12 hour clock as on a 24 hour one too: 1430 is 02:30 PM. While a time is only half typed the value is `null`.
+p: With `variant="columns"` the hours, the minutes and the two halves of the day stand side by side, and each press or arrow key is in the field at once. The columns come to rest on whole rows, open with what is chosen in sight, and stay open until a press outside, Enter or Escape. `presets` stand over them, or over the list, and choose and shut in one press.
+p: The list goes from `min` to `max`, and in columns what lies outside them is off. A time that is typed and fails its check shakes the field, as in Input, and a `GlassFieldError` says why: `valueMissing`, `badInput` (half typed), `rangeUnderflow` and `rangeOverflow`.
+  value | string | null |  | The time, `"14:30"`, or `"14:30:15"` with `withSeconds`. `null` is none.
+  defaultValue | string | null | null | What it starts with when it keeps its own value, and goes back to when its form resets.
+  onValueChange | (value: string | null) => void |  | Called with a whole time, or `null` when there is none.
+  variant | 'list' | 'columns' | 'list' | What opens: a list of times, or columns of hours and minutes.
+  step | number | 30, 5 in columns | The minutes from one row to the next, counted from `min` in a list.
+  min / max | string |  | The earliest and the latest time, on the same day.
+  withSeconds | boolean | false | Also seconds: typed, and in a column of their own, five apart.
+  hourCycle | 12 | 24 |  | A 12 or 24 hour clock. By default the language's.
+  presets | { label, value }[] |  | Buttons over the list that choose at once. `value` is a time, or a function that is given the time it is and returns one.
+  name | string |  | The form gets the value under this name. By default the name of the Field around it.
+  required / disabled / readOnly / form | boolean / string |  | As on a native input.
+  size | 'sm' | 'md' | 'lg' | 'md' | Input's sizes: 32, 40 or 48 px tall.
+  open / defaultOpen / onOpenChange | boolean |  | Whether the list is open.
+  locale | string |  | The language whose clock it shows. By default the page's.
+  chooseLabel | string | 'Choose a time' | The accessible name of what opens and, with the chosen time after it, of its button.
+  clearLabel | ReactNode | 'Clear' | The button under the list that takes the time away. There is none where a time is `required`.
+  hourLabel / minuteLabel / secondLabel / periodLabel | string | 'Hour' / 'Minute' / 'Second' / 'AM/PM' | The accessible names of the columns.
+--a11y
+ * The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.
+ * Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.
+ * Each column is a listbox of its own: up and down choose as they go, a typed number too (9 is 09), left and right change column, Enter is done.
+### menu GlassMenu
+A menu its button grows into: the button's own glass is thrown towards where the menu lies, below, above or beside it, swells into it and settles, and shrinks back into the button to close. With submenus, checkbox and radio items, groups and shortcuts.
+p: The button's glass is the menu. Pressed, its outline is thrown towards the menu as a pill and swells into it: the edge that faces the menu runs ahead on a spring of its own and the size follows on another, so the edge by the button is carried along behind the body, the glass lands a little past the menu and comes back to it, and only then takes the menu's own corners. The button's label goes at once, and the items come into focus under the glass a little larger than they are and settle to their size. The opening was measured frame by frame on a recording of a native context menu and is played over this menu's own time (`MENU` in `engine.ts`). While the menu is out the button is not there: it has become the menu. Closing, the glass shrinks back into the button, box to box, and a close turned round half way carries on from where it is, at the speed it has. The trigger wears Button's clear glass, so it needs something behind it to bend.
+## On any side
+p: `side` on `GlassMenuContent` says where the menu lies (`bottom`, `top`, `left`, `right`) and `align` how it lines up with the button (`start`, `center`, `end`). The glass finds its own way there, and the menu flips to the other side when there is no room.
+## Options, groups and shortcuts
+p: `GlassMenuCheckboxItem` is an option that stays on or off, and `GlassMenuRadioItem`s in a `GlassMenuRadioGroup` share one value. Both keep the menu open, so several can be set in one visit; where one choice is all the menu is for, `closeOnSelect` on its items closes it. `GlassMenuGroup` with a `GlassMenuLabel` names a set of items. An item with a `shortcut` shows its keys through `GlassMenuShortcut`.
+## Submenus
+p: Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. On a phone, where neither side has room for it, it hangs under its row instead, as far to the side as the screen lets it. The menu at the top of the page has one.
+## Out of a button group
+p: Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one of the group's items with `asChild`. The whole group's glass is then the one that grows into the menu, and the menu takes its colour.
+## The motion on your own popup
+p: Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control's first child and `GlassPopupSurface` as the content's. Wrap the content's children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.
+p: A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.
+  open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void |  | On `GlassMenu`: control the menu yourself, or let it keep its own state.
+  GlassMenuTrigger asChild | boolean | false | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu.
+  GlassMenuContent side | 'bottom' | 'top' | 'left' | 'right' | 'bottom' | Where the menu lies against its button. It flips when there is no room.
+  GlassMenuContent align | 'start' | 'center' | 'end' | 'start' | How the menu lines up with the button along that side.
+  GlassMenuContent sideOffset | number | 8 | The gap between the button and the menu, in px.
+  GlassMenuItem onSelect | (event) => unknown |  | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.
+  GlassMenuItem destructive / disabled | boolean | false | `destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it.
+  GlassMenuItem asChild | boolean | false | Puts the item on your own element: a link, a router's `<Link>`.
+  GlassMenuItem shortcut | string |  | The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them.
+  GlassMenuCheckboxItem value | string |  | Names the option (required).
+  GlassMenuCheckboxItem checked / defaultChecked / onCheckedChange | boolean / boolean / (checked: boolean) => void |  | The option's state, yours or its own. A check shows at its end while it is on.
+  GlassMenuRadioGroup value / defaultValue / onValueChange | string / string / (value: string) => void |  | The one value its `GlassMenuRadioItem`s share; each item carries its own `value`.
+  GlassMenuGroup / GlassMenuLabel | children |  | A set of items and its quiet heading.
+  GlassMenuSub / GlassMenuSubTrigger / GlassMenuSubContent | children |  | A submenu, the row that opens it and its card. `GlassMenuSubContent` takes `side`, `align` and `sideOffset` too.
+--a11y
+ * A button with `aria-haspopup` that opens a `menu` of `menuitem`, `menuitemcheckbox` and `menuitemradio` rows (the WAI-ARIA menu button pattern).
+ * Arrow keys, Home and End move through the items, typing a letter jumps to a match, Enter or Space runs the item. The right arrow opens a submenu and the left arrow closes it. Escape closes the menu and returns focus to the button.
+ * The button is hidden while the menu is out, and still there for the keyboard and for screen readers: focus returns to it on close.
+ * An icon-only button needs an `aria-label`.
+### context-menu GlassContextMenu
+The menu of the thing under the pointer. Press it with the right button, or press and hold, and the glass grows out of that very point into Menu's own list.
+p: It is Menu, asked for somewhere else. The glass starts as nothing at the point that was pressed, is thrown down (or up, where there is no room below) and swells into the menu on the same spring that takes Menu out of its button; closing, it shrinks back into the point. Press another point while it is out and it comes again from there. What stands in it are Menu's own parts: items, checkboxes, radios, groups, submenus and shortcuts. While the menu is out a soft wash lies on what it is about.
+p: With `asChild` the trigger is your own element, here the row itself, so the keyboard finds the menu from the button in it that has the focus. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
+  GlassContextMenuTrigger asChild | boolean | false | Puts it on your own element (a row, a card, a link) instead of a `div` around it.
+  GlassContextMenuTrigger disabled | boolean | false | The browser's own menu shows there instead.
+  GlassContextMenuContent aria-label | string | 'Context menu' | Names the menu for a screen reader: the name of what it is about is the best one.
+  GlassContextMenuContent sideOffset | number | 4 | The gap between the point and the menu, in px.
+--a11y
+ * Shift+F10 or the menu key opens it on what has the focus, with the first item focused. Put it on something that takes the focus (`asChild` on a button or a link), or give the area a `tabIndex={0}` and a name. A Mac has no such key: what the menu holds must be somewhere else too.
+ * Inside, the keys are Menu's: arrows, Home and End, typing to an item, Enter or Space, Escape. Focus goes back to where it was.
+ * A finger presses and holds. While it does, the text under it is not selected.
+ * Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.
+### menubar GlassMenubar
+File, Edit, View along the top of an app: words in one body of glass. Open one, move along the bar, and the glass of the menu goes with you, as large as each menu it comes to.
+p: A menu grows out of its word as Menu does out of its button, and opens on the press, so one can press, move to a command and let go. Along the bar nothing closes and opens: the glass is one surface, which goes from the box of one menu to that of the next within 250 ms and never past it, with the new rows riding on it. Turned round half way, it goes on from where it is. The keyboard changes menus at once. What stands in the menus are Menu's own parts.
+p: The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.
+## From the keyboard
+p: Desktop apps put the focus on the bar with F10. A controller does it.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Button Group.
+  aria-label | string | 'Main menu' | Names the bar for a screen reader.
+  menuLabel | string | 'Menu' | The word of the one menu it folds into.
+  disabled | boolean | false | Stops every menu from opening. The words can still be reached.
+  loop | boolean | true | Whether the arrow keys go round from the last menu to the first.
+  GlassMenubarMenu open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void |  | Control one menu yourself, or let it keep its own state.
+  GlassMenubarTrigger disabled | boolean | false | Dims the word and keeps its menu shut.
+  GlassMenubarTrigger children | ReactNode |  | The word, or an icon with an `aria-label`.
+--a11y
+ * The WAI-ARIA menubar pattern: one tab stop, ← and → (turned round where the text runs right to left), Home, End and typing move along the words; ↓, Enter or Space open a menu on its first item, ↑ on its last.
+ * In a menu, ← and → go on to the menu beside it, or into and out of a submenu. Escape closes it and puts the focus back on its word.
+ * A disabled word can be reached and read, and does not open.
+ * Folded, it is a button that opens a menu, as Menu is. With reduced motion nothing travels; without WebGL2 it is a plain frosted bar and lists.
+### popover GlassPopover
+A small surface its button unfolds into, right where the button is: the button lets go of its label, its glass grows over it into the popover and settles, and closing folds it back.
+p: The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
+## Your own surface
+p: The motion is `GlassPopup`'s second way out, and it is not tied to a popover. For a surface of your own, `useGlassPopup({ opening: 'morph' })` turns any control into what it opens (a menu, say); the surface should lie over its control, so give its content a negative `sideOffset`, the control's height:
+ * What rides the glass is the element marked `data-glass-list` (or `role="menu"` / `role="listbox"`) inside the content: wrap your content in one.
+ * The control keeps its place while the surface is out, with its label hidden: it is the surface now.
+ * The surface takes its corners from the content's own `rounded-*` class.
+  open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void |  | On `GlassPopover`: control the popover yourself, or let it keep its own state.
+  modal | boolean | 'trap-focus' | false | `false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert.
+  from | 'bottom' | 'top' | 'bottom' | On `GlassPopover`: which way the popover comes into place. `bottom`: the button is thrown up and the popover comes up from below. `top`: the button is thrown down and it comes down from above.
+  GlassPopoverContent over | 'center' | 'edge' | 'center' | Where it lies over the button: around it, the button in its middle, or from the button's own edge.
+  GlassPopoverContent side / align | 'top' | 'bottom' / 'start' | 'center' | 'end' | 'bottom' / 'center' | `side`, with `over="edge"`: which way it grows from the button (down or up); it flips when there is no room. `align`: how it lines up with the button.
+  GlassPopoverContent sideOffset | number |  | Place it yourself. Left out, the popover lies over the button as `over` says.
+  GlassPopoverClose variant | 'quiet' | 'solid' | 'quiet' | A soft button in the popover's own tone, or the main action. It closes the popover; `onClick` runs as it does. With `type="submit"` it submits the form around it instead, and a `<form method="dialog">` closes the popover once it is valid.
+--a11y
+ * A button with `aria-expanded` that opens a `dialog` named by its title.
+ * Focus moves into the popover as it opens. Escape, a press outside, focus leaving and every Close part close it, and focus returns to the button. It stays open under a dialog or a sheet that is opened from in it.
+ * An icon-only button needs an `aria-label`.
+### tooltip GlassTooltip
+A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.
+p: The words come out of the control on Dialog's spring, from 92% of their size to a little past it, then settled, and leave in 150 ms. Once one is open, the next along the row is there at once, with no motion, so a toolbar reads as one tooltip that follows the pointer. The pane is the glass of every surface that opens over the page.
+p: `side` is where it opens; it flips when there is no room. With `toggleable` a press opens it too, for an info button on a touch screen.
+  GlassTooltip delay | number | 600 | How long the pointer rests on the control before it opens (ms). Keyboard focus opens it at once.
+  GlassTooltip type | 'label' | 'description' |  | Whether it names the control or adds to its name. By default it names one that has no name of its own.
+  GlassTooltip shortcut | string |  | The keys that do the same, like `mod+k`: `GlassTooltipShortcut` shows them. It does not bind them.
+  GlassTooltip toggleable | boolean | false | A press on the control opens and closes it.
+  GlassTooltipTrigger asChild | boolean | false | Puts it on your own element instead of a GlassButton.
+  GlassTooltipContent side | 'top' | 'right' | 'bottom' | 'left' | 'top' | The side it opens on.
+  GlassTooltipContent align | 'start' | 'center' | 'end' | 'center' | How it lines up with the control along that side.
+  GlassTooltipContent sideOffset | number | 10 | The gap to the control, in px: it clears a button that swells.
+--a11y
+ * It opens on keyboard focus, closes with Escape, and stays while the pointer is on it.
+ * It names or describes its control for a screen reader; give an icon button an `aria-label` as well.
+ * With reduced motion it only fades, and without WebGL2 it is a plain frosted panel.
+### sheet GlassSheet
+A pane of glass pulled in from an edge of the screen while the page dims and waits. Drag it and it follows; throw it, and it goes.
+p: The pane is Dialog's: its glass, its corners, its title and its buttons, 8 px in from the edges of the screen. It travels on the kit's press spring, damped so it lands about 1% past its place. Under the finger it moves as it is dragged and resists past its place; let go of near the edge, or thrown, it leaves, and the dim goes with it. What is long goes in a `GlassSheetBody`, which scrolls; at its top, pulling on moves the sheet. In a long form it goes around the fields, with the footer after it: a GlassForm, or a form of yours that is a column (`flex flex-col`), directly in the pane then keeps its buttons in sight.
+p: `snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them.
+  GlassSheet side | 'bottom' | 'top' | 'left' | 'right' | 'start' | 'end' | 'bottom' | The edge it comes from.
+  GlassSheet snapPoints | (number | string)[] |  | Places it can rest, from its edge: a share of the screen up to 1, px, or `"content"`.
+  GlassSheet open / defaultOpen / onOpenChange | UI SDK Drawer |  | As on Dialog. The reason is `swipe` when it was dragged out.
+  GlassSheet dismissible | boolean | true | Whether Escape, a press outside and a throw can close it.
+  GlassSheet modal | boolean | 'trap-focus' | true | `false` leaves the page as it is and usable beside the sheet.
+  GlassSheet driver | 'pointer' | 'scroll-snap' | 'auto' | 'pointer' | What moves it. `pointer` is the same motion on every device.
+  GlassSheetContent grabber | boolean | top and bottom | The bar at the edge that says the pane can be pulled.
+  GlassSheetContent grabberLabel | string | 'Resize' | The grabber's name where it is a button (`snapPoints`). Write it in the page's language.
+  GlassSheetContent dim | number | 0.3 | How dark the page goes behind it (0–1).
+  GlassSheetTrigger asChild | boolean | false | Puts it on your own element instead of a GlassButton.
+  GlassSheetClose variant | 'quiet' | 'solid' | 'destructive' | 'quiet' | Dialog's buttons: Cancel, the main action, an answer that destroys something.
+  GlassSheetClose type / value / action | 'submit' / string / () => unknown |  | `type="submit"` submits the form around it; a `<form method="dialog">` closes the sheet once it is valid, a GlassForm leaves that to its `onSubmit`. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the sheet open, and the button pending, until it settles.
+--a11y
+ * A `dialog` named by its title: the page behind is inert, focus moves in, stays in, and goes back to the button after.
+ * Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.
+ * With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.
+ * With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.
+### floating-window GlassFloatingWindow
+A small window that stays over the page while you go on working in it: drag it, throw it to a corner, pull its edges, or fold it into a pill.
+p: It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it glides on and stops 16 px from the edge of the screen, or, with `snap`, goes to the nearest corner. The minus folds it into a pill in its own corner. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.
+p: On a screen (or, with `inline`, in a box) under 480 px wide it stands at the foot, as a Sheet does: pull it down and it folds. The pills then lie side by side under what is open.
+p: `snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.
+p: With `inline` a window stays inside the positioned box around it: an editor's canvas, an app preview. Clip that box (`overflow-clip`), since the glass is drawn a little past the window's edge.
+  title | ReactNode |  | What it is, in a word or two: it names the window and its pill.
+  icon | ReactNode |  | An icon before the title.
+  open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void | defaultOpen: true | Whether it is there. It is closed with its button or Escape.
+  minimized / defaultMinimized / onMinimizedChange | boolean / boolean / (minimized: boolean) => void | false | Whether it is folded into its pill.
+  corner | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'bottom-end' | Where it stands at first.
+  snap | boolean | false | Let go of, it goes to the nearest corner.
+  resizable | boolean | true | Whether its edges can be pulled.
+  width / height | number | 320 / auto | Its size at first, in px. Without a height it is as tall as what it holds.
+  minWidth / minHeight | number | 220 / 140 | The smallest it can be pulled, in px.
+  storageKey | string |  | Remembers its place, its size and whether it is folded, in this browser, under this name.
+  inline | boolean | false | Keeps it inside the positioned box around it instead of over the page.
+  moveLabel / moveHint | string | 'Move' / 'Arrow keys move it…' | What a screen reader says for the title bar: before the title, and how to move it by keys.
+  minimizeLabel / closeLabel | string | 'Minimize' / 'Close' | The names of the two buttons, in the page's language.
+  bodyClassName | string |  | On what holds your content: its padding.
+--a11y
+ * A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.
+ * The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.
+ * Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it. A `<form method="dialog">` in the window closes it once it is valid.
+### lightbox GlassLightbox
+Pictures looked at closely. The thumbnail itself flies up to the middle of the screen while the page goes dark and out of focus behind it; put back, it flies home.
+note: The top layer, the inert page, the focus and Escape come from UI SDK's Dialog, so Lightbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The pictures stand anywhere inside GlassLightbox, in a layout of your own, and are browsed in the order of the page. Swipe or press an arrow for the next one; two fingers, the wheel or a double press zoom, and past the edge or the last zoom the picture gives a little and comes back. Pull it down, press beside it or press Escape, and it flies home, to the thumbnail of the picture you went on to, which is brought into view. The controls are buttons of clear glass over the picture; they go after three seconds in which nothing moves.
+p: With `thumbnail` the page only loads the small file, and the large one is fetched once it is opened: the small one flies up and stands in for it until then. Give the large picture's `width` and `height` when the thumbnail is cut to another shape.
+p: `actions` stand beside the button that closes it, each a `GlassLightboxAction`; a function is given the picture that is open. A thumbnail can be anything with an `<img>` in it (`children`), and a picture with no place on the page (`className="hidden"`) is still part of the set.
+p: `video` is a `<video>` or a player of yours: it takes the picture's place once that has landed, and the picture is its still. Its own controls stay its own: a swipe begins anywhere but in the 72 px at its foot (Firefox keeps every press on a native player to itself: there the buttons and the keys go on).
+  GlassLightbox open / defaultOpen / onOpenChange | boolean / boolean / (open, details) => void |  | As on Dialog. The reason is `swipe` when the picture was pulled down.
+  GlassLightbox index / defaultIndex / onIndexChange | number / number / (index: number) => void | 0 | Which picture is open, in the order of the page.
+  GlassLightbox actions | ReactNode | (({ src, alt, index }) => ReactNode) |  | Beside the button that closes it: GlassLightboxActions.
+  GlassLightbox strip | boolean | true | The row of thumbnails at the foot, where there is more than one picture.
+  GlassLightbox maxZoom | number | 4 | How far it zooms in: 1 is the whole picture on the screen.
+  GlassLightbox dim | number | 0.72 | How dark the page goes (0–1). White words stand on it: keep it over 0.6.
+  GlassLightbox label | string | 'Pictures' | What a screen reader says for the whole of it.
+  GlassLightbox countLabel | (position: number, count: number) => string |  | Which one of them it is, shown at the top and read out. Default `2 of 6`.
+  GlassLightbox closeLabel / previousLabel / nextLabel | string | 'Close' / 'Previous' / 'Next' | The names of the buttons, in the page's language.
+  GlassLightbox loadingLabel / errorLabel | string | 'Loading' / 'This picture cannot be shown' | While a large picture is on its way, and in place of one that cannot be shown, on the page too.
+  GlassLightboxImage src | string |  | The picture, as large as you have it.
+  GlassLightboxImage alt | string |  | What it shows. The thumbnail is a button of this name.
+  GlassLightboxImage thumbnail | string | src | A smaller file for the page.
+  GlassLightboxImage caption | ReactNode |  | A line or two under the open picture. A long one scrolls.
+  GlassLightboxImage width / height | number |  | The large picture's own size: its shape, before it has arrived.
+  GlassLightboxImage video | ReactNode |  | A `<video>` or a player that takes the picture's place. It is not zoomed.
+  GlassLightboxImage children | ReactNode |  | What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it.
+  GlassLightboxAction label | string |  | Its name. The rest is GlassButton's: `onClick`, `asChild` for a link, `icon`.
+--a11y
+ * A `dialog`: the page behind it is inert, the focus stays in it and goes back to the thumbnail of the picture that was open last. Each new picture is read out with its number.
+ * Everything a hand does has a key: ← and → (turned round where the text runs right to left), Home and End, + and − to zoom, 0 for the whole of it. Zoomed in, the arrow keys move the picture, and Page Up and Page Down go on.
+ * The controls never go from under the keyboard or the pointer, and a tap brings them back.
+ * With reduced motion pictures fade in and out where they stand. Without WebGL2 the buttons are frosted and CSS moves the picture.
+### tour GlassTour
+A walk through a new screen. The page dims except for a window over the one thing being shown, and a card of glass beside it says what it is. Next, and both travel to the next thing.
+note: The card's behaviour (the top layer, the focus, Escape and the ARIA) comes from UI SDK's Dialog, so Tour needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: A `target` is a selector, a ref or a function; a step without one stands in the middle of the screen. The window takes the target's own corners, a little larger, and what is out of sight is scrolled into view on the way, in the page and in whatever box it lies in. A target that is not on the page, or is hidden on this screen, is passed over and not counted. The card stands under the target or on the `side` you name, goes to another side where there is no room, and stays with its target through a scroll or a new size of the window.
+p: With `storageKey` the tour opens by itself the first time and never again in that browser once it was finished or skipped; a new name shows a new tour. One that found none of its targets does not count as seen: render it once they are on the page. Without it, open it yourself with `open` and `onOpenChange`.
+p: With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.
+  steps | GlassTourStep[] |  | The steps, in order.
+  GlassTourStep target | string | RefObject | () => Element |  | What the step is about. Left out, the card stands in the middle of the screen.
+  GlassTourStep title | ReactNode |  | What it is, in a few words.
+  GlassTourStep content | ReactNode |  | What it is good for, in a sentence or two.
+  GlassTourStep side | 'top' | 'right' | 'bottom' | 'left' | 'bottom' | The side of the target the card stands on. Where there is no room it goes to another.
+  GlassTourStep align | 'start' | 'center' | 'end' | 'center' | How the card lines up with the target along that side.
+  GlassTourStep interactive | boolean | false | The target can be used while it is shown.
+  GlassTourStep padding | number | 8 | The room between the target and the edge of the window, in px.
+  open / defaultOpen / onOpenChange | boolean / (open) => void |  | Whether it runs, when that is yours to keep, or once the page is there; and the change.
+  step / defaultStep / onStepChange | number / (step) => void | 0 | Which step it is at, from 0, or the one it begins with; and the change.
+  storageKey | string |  | Opens it by itself the first time, and remembers under this name, in this browser, that it was seen.
+  onFinish | () => void |  | Runs when the last step is done, and not when the tour is skipped.
+  dim | number | 0.4 | How dark the page goes around the window, 0–1. On a dark page 0.6.
+  nextLabel / previousLabel / skipLabel / doneLabel | string | 'Next' / 'Back' / 'Skip' / 'Done' | What the buttons say. Write them in the page's language.
+  countLabel | (step, steps) => string | '2 of 5' | What a screen reader says for the dots; past five steps it is written in their place.
+--a11y
+ * A modal dialog named by its title. The focus goes to Next and stays there from step to step, while each new step is said; at the end it is back where it was.
+ * → and ← go on and back (turned round where the text runs right to left), Escape skips the tour. In a field inside the card the arrows move the caret.
+ * On an `interactive` step Tab goes from the card into the target and back.
+ * With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.
+### toast GlassToaster
+News that arrives on the page: the page leans in towards the place where a toast is about to stand, the toast comes up out of it, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; press the pile and it opens into a list under a header of glass buttons that shows less or clears it. Each toast is swiped away.
+p: Place `GlassToaster` once and call `toast()` from anywhere; it returns the toast's id. As a toast arrives, the page around where it will stand is drawn in towards that place for a third of a second, softening in a ring around it. Half way through, the toast comes up out of it: it fades up as it grows from 80%, lands a little past its size and settles, on the spring Dialog's pane rises on. Then the page lets go and one crest runs outwards, leaving it flat. The toast wears the glass of every surface that opens over the page (Dialog's pane, a Popover, a Menu): a 60% tint, a 10 px frost and a rim that bends the page it covers, and its text follows the tone of the glass.
+p: The stack stands at the top right of the screen unless you place it elsewhere (`side`, `align`). Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px under it. It looks the same wherever it stands, the newest on top and the rest under it: at the bottom of the screen the stack stands on its place, so the newest is lifted by the ones under it. Press the pile, or move the keyboard's focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list's name (`title`) and two small glass buttons. The header's row only frosts the page behind it, with the toasts' own blur: no tint, no line, no bend and no edge. The frost has nowhere it begins: it grows from nothing well past the row to twice the toasts' blur under the name, so the name reads over whatever the list covers and no card stands behind it. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it. However a toast is closed, it goes where it stands, as a notification does: within a seventh of a second what it says blurs away and the glass fades as it grows a little, so the page shows sharp through it before it has gone. A swiped one goes the same way on its way off to the side.
+## Types and promises
+p: `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the toast's type: it brings its own icon, and decides how the toast is announced (an error interrupts, the others wait for a pause). `toast.promise()` shows a loading toast and turns the same toast into the result when the promise settles; each message is a string, or options with a description and an action. A loading toast stays until it is updated or dismissed.
+## Actions
+p: An `action` is a soft pill at the end of the toast, like Undo; with an `href` it is a link. Pressing it runs `onAction` and closes the toast, and a Promise returned from it keeps the toast open and the button pending until it settles. A `cancel` is a second button, plain text beside the action, that only dismisses (`GlassToastClose` in a toast you render yourself). `onDismiss` tells you why a toast is closing (`timeout`, `swipe`, `close-press`, `escape-key`, `action`), and `dismissible: false` takes the swipe, Escape and the corner button away for a toast that has to be answered with its own button.
+## A toast of your own
+p: The toaster's children render each toast. `GlassToast` is the pane of glass; put `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` and `GlassToastClose` in it, and anything of yours beside them. Empty, each part shows the text of the toast it is in. `icon` replaces the type's icon with an avatar or an app's mark, and whatever else a toast needs travels in `data`. `side` and `align` place the stack: `top` or `bottom`, and `start`, `center` or `end`; the page leans in wherever it stands.
+## The page leaning in
+p: The lean is `gatherPage()`, in `glass-gather.ts`, and it is ported from the page effect of glimm (glimm.dev, MIT): the gather that reads the page further out around a point, the ring of blur around it, and the crest and trough of the ripple are its, with its numbers, but for the ring, which is wider for a toast: 40 px of blur where glimm has 16 (Sweep's lean keeps 16). glimm moves the page itself, which takes HTML-in-Canvas (Chrome 157 and later). This moves a picture of the page, painted by the kit's own `dom-snapshot`, so it runs wherever WebGL2 does. The picture is of the field around the toast alone and is taken once (again every 120 ms only while something in it moves by itself), and it shows only where it moves the page: everywhere else, and before and after, the page under it is the page. A scroll or a resize lets go at once. It carries no colour band of its own.
+  toast(message, options) / toast(options) | (…) => string |  | Shows a toast and returns its id. `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the type; `toast.promise(promise, { loading, success, error })` follows a promise; `toast.update(id, options)` changes one and `toast.dismiss(id?)` closes one, or all.
+  title / description | ReactNode |  | On a toast: the main message, and more detail under it.
+  duration | number | 5000 | On a toast, or in `createToaster({ duration })`: how long it shows, in ms. `Infinity` keeps it until it is dismissed. Timers wait while the pointer or focus is in the stack, and while the page is hidden.
+  action | { label, onAction?, href?, dismiss? } |  | On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link.
+  cancel / dismissible / onDismiss | { label, onCancel? } / boolean / (details) => void |  | On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it.
+  id / type / priority / data | string / ToastType / 'polite' | 'assertive' / unknown |  | On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering.
+  GlassToaster side / align | 'top' | 'bottom' / 'start' | 'center' | 'end' | 'top' / 'end' | Where the stack stands: the top right corner by default. On either side the newest is on top and the rest show under it. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.
+  GlassToaster gather | boolean | true | The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still.
+  GlassToaster maxVisible / expanded | number / boolean | 3 / false | How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less).
+  GlassToaster title / labels | ReactNode / { less?: string; clear?: string; close?: string } | — / { less: 'Show less', clear: 'Clear', close: 'Close' } | The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons and the name of the cross on a toast's corner (`close`), in the page's language.
+  GlassToaster offset | number | 16 | How far the stack keeps from the edges of the screen, in px.
+  GlassToaster toaster | Toaster |  | From `createToaster()`: a second queue, for a second toaster with its own toasts.
+  GlassToaster shortcut / aria-label | string | null / string | 'F6' / 'Notifications' | The key that moves focus into the stack and back (`null` turns it off), and the name of the region: set it in the page's language.
+  GlassToaster children | (toast, item) => ReactNode |  | Renders each toast, with `GlassToast` and its parts. Left out, a toast shows its icon, title, description, cancel button and action.
+  GlassToast icon | ReactNode |  | What stands before the text, in place of the type's icon. `null`: nothing.
+  GlassToastAction onAction / dismiss | (event, details) => unknown / boolean |  | The action's button. `onAction` runs in place of the toast's own; `dismiss={false}` keeps the toast open after it.
+  GlassToastClose action | () => unknown |  | A text button that closes the toast. Its `action` runs first; a Promise from it keeps the toast open until it settles.
+--a11y
+ * Every toast is announced once through a live region, without taking focus: politely, and an error at once. Keep messages short, and give one that has to stay `duration: Infinity`.
+ * While it has toasts the stack is a landmark named Notifications: set `aria-label` in the page's language.
+ * F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard's focus comes in; Tab goes through the header's buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.
+ * The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.
+ * With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.
+### progress Progress
+A progress bar inside a clear glass tube. Its fill springs to each new value, and while there is none yet a stretch of colour runs through the tube.
+p: Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Slider; the install command adds it at the exact version this was built on.
+  value | number | 0 | How far the work has come, from 0 to `max`.
+  max | number | 100 | The value when it is done.
+  indeterminate | boolean | false | Under way, but how far is unknown: a stretch of colour runs through the tube.
+  label | string |  | Names the bar, over its start. Without one, name the bar with `ariaLabel`.
+  ariaLabel | string |  | The bar's name for a screen reader where there is no `label`.
+  showValue | boolean | true | The percentage over its end, on drums that roll to it.
+  locale | string |  | The language of the percentage. By default the page's.
+  size | 'sm' | 'md' | 'lg' | 'md' | Track height 6, 10 or 16 px. It is as wide as its container, up to 448 px.
+  color | string | '#3291FF' | The filled part: a hex, `rgb()` or named colour, not a CSS variable.
+  tube | boolean | true | The glass tube around the track; `false` leaves the track alone.
+  fillBounce | number | 0.15 | How far the fill runs past its value before it settles (0 = not at all).
+  theme | 'light' | 'dark' |  | Overrides the page's theme for this one.
+--a11y
+ * A `progressbar` named by its label, that reads its percentage; indeterminate, it says it has none.
+ * With reduced motion the fill takes its value at once and the running stretch stands still in the middle.

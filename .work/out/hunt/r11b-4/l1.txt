@@ -1,0 +1,571 @@
+### copy-button GlassCopyButton
+Copies a text and says so on itself: its two sheets give way to a check that draws itself in, and two seconds later they are back.
+note: The glass one is a GlassButton, so Copy Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: The button has room for both words from the start, so nothing beside it moves. A `value` can be a function that is called on the press, and may return a promise: a spinner shows if it takes more than a moment. On a page without https, where the browser has no clipboard for you, it copies in the old way.
+p: Inside something that is glass or a panel already, take `soft`: a GlassSoftButton, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.
+  value | string | (() => string | Promise<string>) |  | The text to copy, or a function that gives it when the button is pressed.
+  variant | 'glass' | 'soft' | 'text' | 'glass' | On the page, inside another surface, or the text itself.
+  label | string | 'Copy' | What it says, and its name.
+  copiedLabel | string | 'Copied' | What it says once the text is copied.
+  errorLabel | string | 'Not copied' | What it says when it could not be.
+  iconOnly | boolean | false | The icon alone, in a square; the labels are for a screen reader then.
+  children | ReactNode |  | With `text`: the words to show, when they are not the value.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it.
+  resetAfter | number | 2000 | How long it says so (ms). `0` stays.
+  onCopied | (text: string) => void |  | Runs with the text once it is copied.
+  onCopyError | (error: unknown) => void |  | Runs with the reason when it could not be.
+  material | 'clear' | 'tinted' | 'clear' | With `glass`: `tinted` takes the colour of your own `bg-*` class.
+  pull | boolean | true | With `glass`: held and dragged, it follows the pointer a little way.
+--a11y
+ * A native button whose name stays `label`. What has happened is said once, politely, by a status beside it.
+ * With `text` it is a `span` with the role and the keys of a button, so that a long text wraps with the sentence; its name is the label and the text: "Copy NX-4821".
+ * Give each its own label where several stand on a page: "Copy link", "Copy code".
+ * With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.
+### navbar GlassNavbar
+The bar at the top of a site: its name, its links and what one comes to do, in one floating pill of glass that the page goes by under. Scrolled, it gives back 8 px and frosts more.
+note: The sheet that holds the links on a phone is UI SDK's Drawer, so Navbar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.
+p: What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.
+p: Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.
+p: `variant="bar"` is a strip from side to side. With `hideOnScroll` it leaves the page to the reader on the way down and is back at the first scroll up, when Tab reaches it, and for as long as something of it is open.
+  variant | 'pill' | 'bar' | 'pill' | A pill that floats 12 px from the edges, or a strip from side to side.
+  hideOnScroll | boolean | false | It goes out of the way while the page is scrolled down, and is back on the way up.
+  skipTo | string | null | '#main' | Where the link past the bar goes, its first stop for Tab. `null` leaves it out.
+  skipLabel | string | 'Skip to content' | The words of that link. Write them in the page's language.
+  GlassNavbarBrand href | string | '/' | Where the name goes.
+  GlassNavbarLinks aria-label | string | 'Main' | What a screen reader calls the links.
+  GlassNavbarLinks menuLabel / closeLabel | string | 'Menu' / 'Close' | The name of the button and of its sheet, and of the cross in it.
+  GlassNavbarLink current | boolean | false | It is the page one is on: it lies under the highlight.
+  GlassNavbarAction variant | 'quiet' | 'solid' | 'quiet' | A soft fill, or the one thing the site is for. An icon alone takes `px-0` and an `aria-label`.
+  GlassNavbarBrand / Link / Action asChild | boolean | false | Puts it on your own element (a router's link). Its class and its `onClick` stay.
+--a11y
+ * A `<header>` with a named `<nav>` and a list of links; the current one is `aria-current="page"`.
+ * The first stop for Tab is a link past the bar, seen when it is reached; it puts the focus on the page's content.
+ * The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.
+ * With reduced motion it changes its size at once, the highlight jumps, and out of the way it only fades. Without WebGL2 it is a plain frosted bar.
+### navigation-menu GlassNavigationMenu
+The links of a site, with a panel of glass behind some of them. Move along the bar and the panels do not close and open: one surface goes with you, and is as large as each of them on the way.
+p: The first panel grows out of its word, as Menubar's menus do. From there on the glass is one surface: its place and its size each run on a spring, within 250 ms and never past the next box, while what is on it crosses, the old going 12 px one way and the new coming from the other. Turned round half way, it goes on from where it is. The keyboard changes panels at once.
+p: A panel is a grid as wide as you say (20rem by default): rows of links, a card, or anything of yours. Without a script the words are still links, and a word with a panel opens it under the pointer or with Tab, by CSS alone.
+p: In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar's travelling highlight, and where the words have no room its panels are lists in the bar's sheet, each under its word. Nothing is written twice.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Menubar. In a Navbar its words are that bar's.
+  aria-label | string | 'Main' | What a screen reader calls the links.
+  value / defaultValue | string | null |  | Which panel is open, by the `value` of its item: yours to keep, or what it starts with. `null`: none.
+  onValueChange | (value: string | null, details) => void |  | Runs when a panel opens, changes or closes, with the reason. `details.cancel()` stops it.
+  delay / closeDelay | number | 50 / 50 | How long the pointer rests on a word before its panel opens, and how long it may be away before it closes, in ms.
+  openOnHover | boolean | true | `false`: panels open with a press alone.
+  menuLabel / closeLabel | string | 'Menu' / 'Close' | In a Navbar: the name of the button that brings the sheet, and of the cross in it.
+  GlassNavigationMenuItem value | string |  | What `value` calls it.
+  GlassNavigationMenuTrigger disabled | boolean | false | Dims the word and keeps its panel shut.
+  GlassNavigationMenuContent align | 'start' | 'center' | 'end' | 'start' | How it lines up with its word. In a Navbar `center`. It stays inside the screen whatever it is.
+  GlassNavigationMenuLink icon / description | ReactNode |  | In a panel: an icon before its name, and a line of text under it.
+  GlassNavigationMenuLink current | boolean | false | It is the page one is on.
+  GlassNavigationMenuCard media | ReactNode |  | What the card shows over its name: a picture, some shapes. It has `description` and `current` as a link has.
+  GlassNavigationMenuLink / Card asChild | boolean | false | Puts it on your own element (a router's link). Its class and its `onClick` stay.
+--a11y
+ * A named `<nav>` with a list: a word with a panel is a button with `aria-expanded`, the others are links. They are places, so nothing in it is a `menu`.
+ * ← and → (turned round where the text runs right to left), Home and End go along the words. Enter or Space open a panel, ↓ goes into it, and Tab goes through it and on to the next word. Escape closes it and puts the focus back.
+ * The pointer may go straight from a word to a link in its panel, across other words, and the panel stays. A press keeps it open until the next one; on a touch screen a press is all it takes.
+ * With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.
+### sidebar GlassSidebar
+The navigation of an app, down its side: links in groups, with counts and links under them. It folds to a strip of icons that keep their place, and on a phone it is a sheet.
+note: The sheet on a phone, the names beside the icons and ⌘B are UI SDK's Drawer, Tooltip and Shortcuts, so Sidebar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: It goes from 256 to 64 px in 250 ms. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.
+p: The parts have the names of shadcn/ui's Sidebar with `Glass` before them, so an app moves over by its imports. Two things are different: the page one is on is `current` and not `isActive`, and groups and items fold by themselves with `collapsible`.
+p: By default it is a GlassPanel along the edge of the page, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
+## From your own code
+  GlassSidebarProvider open / defaultOpen | boolean | true | Whether it is open: yours to keep, or what it starts with when this browser remembers nothing.
+  GlassSidebarProvider onOpenChange | (open: boolean) => void |  | Runs when it folds and unfolds.
+  GlassSidebarProvider storageKey | string | null | 'glass-sidebar' | The name it is remembered under in this browser. `null` remembers nothing, and where `open` is yours nothing is read.
+  GlassSidebarProvider shortcut | string | null | 'mod+b' | The keys that fold it. Not in a text that is being edited, where ⌘B is bold.
+  side | 'start' | 'end' | 'start' | The side of the page it stands on, and its sheet comes from. Two sidebars on one page want a provider each.
+  variant | 'plain' | 'glass' | 'plain' | A panel along the edge of the page, or a card that floats 12 px from the edges.
+  label | string | 'Sidebar' | What a screen reader calls the sheet on a phone.
+  GlassSidebarHeader / Content / Footer | div props |  | What stays at the top, the links that scroll (a `<nav>`: name it with `aria-label`), and what stays at the foot.
+  GlassSidebarInset | main props |  | The page beside it, a `<main>`.
+  GlassSidebarGroup / MenuItem collapsible | boolean | false | A group folds under its label, and an item under its row.
+  GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void | true / false | Whether it is open: at first a group is, and an item is not.
+  GlassSidebarMenuButton href | string |  | Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it.
+  GlassSidebarMenuButton current | boolean | false | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. A button without `href` that is a place says it too, `current={page === 'inbox'}`: a press then puts the phone's sheet away, as a link does.
+  GlassSidebarMenuButton size | 'md' | 'lg' | 'md' | 40 px, or 48 for an avatar and two lines. In the sheet 44 and 48.
+  GlassSidebarMenuButton disabled | boolean | false | It cannot be pressed, and is dimmed. The sub-links' button takes it too.
+  GlassSidebarMenuButton target / rel | string |  | Of its link, as on an `<a>`.
+  GlassSidebarMenuButton tooltip | string |  | Its name beside the folded sidebar. Default: the text of the row.
+  GlassSidebarMenuButton toggleLabel | string | 'Toggle' | Said before the row's name for the button that folds an item whose row is a link.
+  GlassSidebarMenuButton / MenuSubButton asChild | boolean | false | Puts it on your own element (a router's link). Its class and its handlers stay.
+  GlassSidebarMenuBadge | span props |  | A count at the end of the row, which rolls when it is given as a number; a dot on the icon when the sidebar is folded.
+  GlassSidebarMenuSub / MenuSubItem / MenuSubButton | ul / li / a props |  | The links under an item, in line with its name.
+  GlassSidebarTrigger label / asChild | string / boolean | 'Toggle sidebar' / false | The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay. In a GlassNavbar it goes in GlassNavbarActions, as a `size="lg" variant="bare" iconOnly` one with your icon.
+  GlassSidebarRail label | string | 'Toggle sidebar' | The strip along its inner edge, to press or drag, and its name (aria-label). Put it last.
+--a11y
+ * A named `<nav>` of plain lists: Tab goes from link to link, and the current one is `aria-current="page"`.
+ * What folds has a button with `aria-expanded`. A link that has links under it has that button beside it, so the link still goes to its page. When the focus is in what folds, it goes to that button's row.
+ * Folded, the names are still read: they are only out of sight. The rail is for the pointer; the trigger and ⌘B do the same.
+ * On a phone it is a `dialog`, with rows of 44 px. With reduced motion nothing slides; without WebGL2 the glass is a plain frosted panel.
+### tab-bar GlassTabBar
+A floating bar of glass for the main sections of an app.
+## Motion
+p: Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.
+p: The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat's Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source. The glass, its light, rim and shadow, is this kit's own.
+## Placing it
+p: The panels come before the bar in the page, and `className` places the bar: pinned to the bottom of the window, or `absolute` in a frame of your own. Each tab asks for 86 px and they share less evenly, so five fill a phone. Leave the last row of a panel room to scroll clear of the bar.
+  items | { value, label, icon, disabled? }[] |  | The sections, in order. Icons are drawn at 28 px.
+  value | string |  | Selected section (controlled).
+  defaultValue | string | items[0].value | Where to start when the bar keeps its own value.
+  onValueChange | (value) => void |  | Called with the new value, when the press is let go.
+  aria-label | string |  | Required: names the bar for screen readers.
+  live | boolean | false | Read the page on every frame, for something that moves behind the bar by itself.
+  className / style | string / CSSProperties |  | Places and sizes the bar. `--tab-bar-accent` is the selected tab's colour (default: a deep blue, light on a dark page, that reads on the glass).
+  GlassTabBarPanel value | string |  | The section this content belongs to.
+  GlassTabBarPanel keepMounted | boolean | true | Keeps the section's state while another is shown.
+--a11y
+ * Tabs pattern: one tab stop, the arrow keys, Home and End move the selection, and each tab names its panel.
+ * Every tab has a visible word; its icon is hidden from screen readers.
+ * With reduced motion, or without WebGL2, the selection simply jumps.
+### tabs GlassTabs
+A segmented control whose selection travels as a glass lens.
+p: `orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.
+p: When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
+## Your own markup
+p: Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs:
+ * The container is `relative isolate` and `<GlassLens value={value} />` is its first child.
+ * Options carry `role="radio"` or `role="tab"` (Radix Tabs works as is)
+ * The selected option contains the resting highlight, marked `data-glass-highlight`. Its background colour is the lens colour and its corners are the lens corners: `rounded-full` travels as a pill, `rounded-lg` as a rounded rectangle.
+ * Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
+ * Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
+p: Where the page has text behind the track, the track covers it and the labels turn a shade stronger, so the options read. A `bg-*` class of your own on the track turns that off.
+  options | { value, label, icon?, aria-label? }[] |  | The segments.
+  value | string | null |  | Selected value (controlled).
+  onValueChange | (value) => void |  | Called with the new value.
+  aria-label | string |  | Required: names the group for screen readers.
+  name | string |  | Submits the selected value under this name with the form around it.
+  size | 'sm' | 'md' | 'lg' | 'md' | Segment height 28, 32 or 40 px.
+  orientation | 'horizontal' | 'vertical' | 'horizontal' | Side by side or stacked.
+  highlightClassName | string | 'bg-white dark:bg-neutral-700' | Classes of the resting pill; its background is the lens colour.
+  GlassLens value | string | number | null |  | Your own markup: the selected value; any change moves the lens.
+  GlassLens orientation | 'horizontal' | 'vertical' |  | Drag axis. Omit to follow `aria-orientation` or the options' layout.
+  GlassLens options | string | '[role="radio"], [role="tab"]' | CSS selector of the options, where they are neither radios nor tabs.
+  GlassLens disabled | boolean | false | No lens; the highlight simply jumps.
+--a11y
+ * Radiogroup pattern: one tab stop, arrow keys move the selection.
+ * Icon-only options take an `aria-label` each.
+ * With reduced motion the pill simply jumps.
+### stepper GlassStepper
+The steps of a longer task, and where in it you are. Go on, and a check draws itself in the step you leave while a tube fills up to the next one.
+p: Every step before the current one is done, and a done step can be pressed to go back to it; those ahead are reached with Next, unless `linear={false}`. Where it is not so simple, a step says so itself with `done`, `error` or `disabled`. The `onClick` of `GlassStepperNext` runs first: return `false`, or a Promise of it, and the step stays. On the last step it runs alone, so that is the place to finish. Next and Back are GlassButtons, which need UI SDK (`@ui-sdk/core` and `@ui-sdk/react`); the install command adds it at the exact version this was built on.
+p: With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.
+p: With a `value` and no `onValueChange` nothing can be pressed: it shows how far an order has come. An `error` turns the step's well red.
+  steps | { value, label, description?, done?, error?, disabled? }[] |  | The steps, in order. `done` overrules "every step before the current one", `error` asks to look at it again, and a `disabled` step is passed over.
+  value / defaultValue | string |  | The current step, or the one it starts on (the first by default).
+  onValueChange | (value) => void |  | Called with the step that was pressed, or gone to with Next and Back. With a `value` and without it, nothing can be pressed.
+  orientation | 'horizontal' | 'vertical' | 'horizontal' | Side by side, or under each other with each step's panel under it.
+  linear | boolean | true | The steps ahead cannot be pressed: they are reached with Next.
+  size | 'sm' | 'md' | 'lg' | 'md' | Wells of 24, 28 or 36 px.
+  color | string | '#1e6ef4' | The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable.
+  doneLabel | string | 'Completed' | Read out after the name of a done step.
+  errorLabel | string | 'Needs attention' | Read out after the name of a step with an `error`.
+  GlassStepperPanel value | string |  | The step it belongs to: it shows while that one is current. Side by side, it begins 24 px under the steps (a `pt-*` of yours replaces it).
+  GlassStepperPanel keepMounted | boolean | true | Keeps it in the page while another step is current, with what was written in it.
+  GlassStepperNext | GlassButton props |  | On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form. Apple's blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it.
+  GlassStepperPrevious | GlassButton props |  | Back to the step before. Says Back unless you write something else in it.
+--a11y
+ * An ordered list, named with `aria-label`; the current step is marked `aria-current="step"`, and a done one says so after its name.
+ * A step that can be pressed is a button in the Tab order; the others are not stops. The new step's name is read out when it changes, Next and Back keep the focus at their ends, and inside a panel they hand it to the panel that opens.
+ * In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.
+ * With reduced motion the check, the fill and the panels are there at once. Without WebGL2 the wells and the tube are plain CSS.
+### command GlassCommand
+The whole app from the keyboard. Under ⌘K a pane of glass falls in with the caret in its field; what you type sorts through the commands, and the pane is as tall as what is left.
+p: The pane is Dialog's, and falls 32 px into its place on Dialog's spring, so that the line under its field lies a third of the way down the screen; on a phone it stands at the top, clear of the keyboard. Its height follows the list. Typing matches the letters of a name in order, with others between them ("ntr" finds New trip), and the letters that match stand out; the second line, the group and the `keywords` are matched as they are written. Escape steps back one thing at a time: the text, the page, the pane.
+p: The same keys open it and close it, and what you put inside `GlassCommandDialog` opens it too: a phone has no ⌘K. Keep the values that `onAction` brings and hand them back as `recent`, and those commands stand on top the next time. A command that returns a Promise stays, busy, until it settles; then the pane goes. The `shortcut` of a command runs it while the pane is closed as well, and one that has a page opens the palette on that page.
+p: A command with `items` opens a page of its own, which slides in; Backspace in the empty field, Escape or the button with its name goes back, to what was typed before. With `loadItems(query, signal)` the page is fetched when it opens and again as you type; `signal` is aborted when the text changes, so hand it to `fetch`. Until the answer is there the pane keeps its height, and what still matches of the last answer stays. On the palette itself, `loadItems` adds commands after your own for what is typed on the first page.
+## From your own code
+p: A controller drives it from outside: open a page, empty the field, run what is highlighted.
+  items | GlassCommandItem[] |  | The commands, in order. Those with the same `group`, next to each other, stand under its name.
+  GlassCommandItem value / label | string / string |  | What names the command (no two share one, on any page), and the name that is shown.
+  GlassCommandItem description / icon / keywords | string / ReactNode / string[] |  | A second, quieter line; an icon or a `sm` Avatar; more words it is found by.
+  GlassCommandItem group | string |  | The heading it stands under.
+  GlassCommandItem shortcut | string |  | Keys that run it, like `mod+shift+l`, written at its end as a Kbd.
+  GlassCommandItem onSelect | () => unknown |  | Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. To ask in a dialog, return none: `() => void ask()`.
+  GlassCommandItem items / loadItems | GlassCommandItem[] / (query, signal) => Promise<GlassCommandItem[]> |  | A page of its own: its commands, or a function that fetches them.
+  GlassCommandItem placeholder | string |  | The words in the empty field on its page.
+  GlassCommandItem disabled | boolean | false | Dimmed, and passed over by the keys.
+  loadItems | (query: string, signal: AbortSignal) => Promise<GlassCommandItem[]> |  | More commands for what is typed on the first page, after your own.
+  recent | string[] |  | The values of the commands run last, newest first: on top while nothing is typed.
+  recentLabel | string | 'Recent' | The heading over them.
+  onAction | (item: GlassCommandItem) => unknown |  | Runs after a command's own `onSelect`, with the command. A Promise keeps it busy too.
+  label | string | 'Commands' | The accessible name of the palette and its field.
+  placeholder | string | 'Search commands' | The words in the empty field.
+  query / defaultQuery / onQueryChange | string / string / (query: string) => void |  | What is typed: yours to keep, or only to begin with.
+  pages / defaultPages / onPagesChange | string[] / string[] / (pages: string[]) => void |  | The pages that are open, each by its command's `value`.
+  empty | ReactNode | 'No results' | Shown when nothing matches.
+  announcement | (change) => string | null |  | What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+  loadingLabel | string | 'Loading' | Beside the spinner while commands are fetched.
+  errorLabel | string | 'Could not load' | What it says when fetching them failed.
+  retryLabel | string | 'Retry' | The button that asks again. Enter does it too.
+  footer | ReactNode |  | What stands under the list in place of the keys; `null` for nothing. The keys are not shown on a touch screen.
+  keyLabels | { move?; run?; back?; close? } |  | The words beside the keys, in your language: `Move`, `Run`, `Back`, `Close`.
+  GlassCommandDialog shortcut | string | null | 'mod+k' | The keys that open it and close it from anywhere; `null` for none.
+  GlassCommandDialog children | ReactNode |  | What opens it beside the keys: a `GlassDialogTrigger`.
+  GlassCommandDialog open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void |  | Open it yourself, or let it keep its own state.
+  GlassCommandDialog dim | number | 0.3 | How dark the page goes behind it, 0–1.
+--a11y
+ * A `combobox` over a `listbox` that is always open: the caret stays in the field while ↑, ↓, Page Up and Page Down move the highlight, and Enter runs it. Disabled commands are skipped.
+ * How many commands are left, and that nothing matches, is announced once typing pauses. A shortcut is said through `aria-keyshortcuts`; the caps are only drawn.
+ * In the dialog the page behind is inert, focus starts in the field and goes back to where it was.
+ * With reduced motion the pane only fades, a page does not slide and the height changes at once. Without WebGL2 it is a plain frosted panel.
+### search GlassSearch
+A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
+p: Left empty under focus or the pointer for two seconds, the field pulls its end back and its layers come out of it as one string of droplets: small at first, growing as they spread, the nearest pinching off where it belongs, then each of the others letting go of the next. Their icons ride with them and, in order, fade up, grow from their centre and clear out of a blur as they land. Type, and the droplets melt back in one quick motion, the best match completes what you typed, and the field grows down into its results; empty it and the glass shuts over them from below, softly, on a spring with some weight. It is one body of glass from start to end, shaded for the height it has at rest, with a hairline of dark on its very edge. Its face is frosted and takes only a little of the kit's light; its rim keeps the light, which leans towards the pointer as it moves around the field, and its shadow is Card's. The glass is clear, so it needs something behind it to bend.
+## Layers
+p: A layer is a kind of thing to look in. Give it `items` when you have them up front: typing ranks them (the start of the label first, then the start of a word, then anywhere, then `keywords`), without case or accents. Give it `search` when the answer takes a while: it is called with what was typed and aborted when that changes, and what it resolves with joins the list when it arrives. Layers that answered line up as chips above the results. Press a droplet or a chip and the field looks in that layer alone; it shows in the field, and Backspace in the empty field lets it go. Up to four layers bud off as droplets, as many as leave the field at least 120px to type in; any others show only as chips.
+  layers | GlassSearchLayer[] |  | What the field looks in, in order: `{ value, label, icon, items?, search? }`.
+  layers[].items | { value: string; label: string; description?: string; icon?: ReactNode; keywords?: string[]; disabled?: boolean }[] |  | Results known up front. Typing ranks them.
+  layers[].search | (query: string, signal: AbortSignal) => Promise<GlassSearchItem[]> |  | Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again.
+  label | string |  | The field's accessible name.
+  placeholder | string |  | Shown while the field is empty. One too long for the field flows through it without end, as a marquee does.
+  onAction | (item, layer) => unknown |  | Called when a result is chosen (Enter or a press). Return a promise to keep the result pending. Success clears the field unless you have started another search.
+  onQueryChange | (query: string) => void |  | Called with the text as it changes.
+  defaultLayer | string | null | null | The layer the field looks in alone at first. `null` = every layer.
+  onLayerChange | (layer: string | null) => void |  | Called when one layer is chosen or let go.
+  layersAfter | number | 2000 | How long the empty field waits, under focus or the pointer, before its layers bud off (ms).
+  arrive | boolean | false | Play the field's arrival when it mounts: it comes in a little large, out of a blur. For a field that is summoned, in a dialog or on a shortcut.
+  empty | ReactNode | 'No results' | Shown when nothing matches. Write it in the page's language.
+  announcement | (change) => string | null |  | What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+  limit | number | 50 | The most results listed at once.
+  material | 'clear' | 'tinted' | 'clear' | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.
+--a11y
+ * A `combobox` text field that controls a `listbox` (UI SDK's Command): focus stays in the field while the arrow keys move the highlight, and result counts are announced after typing pauses.
+ * Enter runs the highlighted result. Tab or the right arrow at the end of the text takes the completion. Escape empties the field, then lets the chosen layer go; Backspace in the empty field does the same.
+ * Droplets and chips are buttons named by their layer's `label`. The droplets leave the tab order while they are melted in.
+ * With reduced motion the droplets and the results appear at once, with no budding or growth.
+### form GlassForm
+A form that knows what is wrong with it and says so once. It takes you to the first field that fails, waits while it is sent, and puts what the server answers under the field it is about.
+note: The browser checks and collects the values; when a message shows and where the focus goes come from UI SDK's Field, so Form needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: `onSubmit` runs only when every check has passed. It gets the values as a plain object: a string or a `File` for each name, an array where a name comes more than once, and the button that was pressed if it has a `name`. Return a Promise and the form is pending until it settles: the fields are inert and a second submit does nothing. Return `{ name: message }`, or reject with it, and each message stands under the `GlassField` of that name, the first one with the focus, unless the user has gone on to another part of the page; a new value takes its message away. A message for any other name stands in `GlassFormMessage`. Anything else that is thrown goes to `onSubmitError`, and `GlassFormMessage` says that it did not work.
+p: A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.
+p: Reset puts the first value back in every field, in Switch, Checkbox, Radio Group and Slider too. One whose value you keep yourself stays as you say: set it in `onReset`.
+  GlassForm onSubmit | (values, event) => void | { name: message } | Promise |  | Runs with the values once every check has passed. Left out, the form is the browser's own (`action`, `method`).
+  GlassForm onSubmitError | (error: unknown) => void |  | Called with what `onSubmit` threw or rejected with, when that was not `{ name: message }`.
+  GlassForm summary | ReactNode |  | A heading: with it, what is wrong is also listed over the fields.
+  GlassFormSubmit children | string | 'Submit' | What the button says at rest.
+  GlassFormSubmit pendingLabel | string | 'Sending' | What it says while the form is being sent. Write it in the page's language.
+  GlassFormSubmit successLabel | string | 'Sent' | What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start.
+  GlassFormReset | GlassButton props |  | Puts the first values back. Off while the form is being sent.
+  GlassFormMessage sent | ReactNode |  | The line once the form was sent.
+  GlassFormMessage failed | ReactNode | 'That did not work. Try again.' | The line when it could not be sent and nothing else says why. Write it in the page's language.
+  GlassFormMessage children | ReactNode |  | A line of your own, in place of the form's.
+  GlassFormMessage tone | 'red' | 'green' | 'red' | The colour of your own line: red is read out at once, green when there is a pause.
+--a11y
+ * A failed submit moves the focus to the first field that is wrong, whose message describes it. The summary is not announced as well: it is a group of buttons named by its heading.
+ * While it is sent the form and its button are `aria-busy`, the fields are `inert` and the focus waits on the button; `pendingLabel` and `successLabel` are read out.
+ * `GlassFormMessage` is an `alert` when something went wrong and a `status` when it was sent.
+ * With reduced motion nothing shakes and the labels fade; without WebGL2 the buttons are plain ones.
+### field GlassField
+The words around one control: its name, a hint, and the message when its check fails, tied to it for a press and for a screen reader.
+p: The field finds the control in it by itself: Input, Textarea, Input Group, Number Input, Select, Date Reel, Switch, Checkbox, Radio Group, Slider or a plain `<input>`. Over a field of glass the words line up with the text in it; over a control with no body they begin where it does. The message is `GlassInputError`'s pill, with its motion, but here it stays until the value is right, and what is below moves down for it, so in a long form every message can be read.
+p: With a form library the verdict and the words are yours: hand both over, leave `match` out, and put `noValidate` on the form. Other words while the message shows come in as another message. An empty value is `''` for a text, `[]` for a list and `null` for a choice; a `null` from your server empties a text or a list too, while `undefined` leaves the value to the control.
+p: react-hook-form takes the focus to a wrong field through its `ref`, which a Radio Group, a Select or a Date Picker has none of for it. In a long form say it yourself, with this as the second argument of `handleSubmit`. GlassForm does it by itself.
+p: `orientation="horizontal"` puts the label and the hint at the start and the control at the end, level with each other.
+p: A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.
+  GlassField name | string |  | The name the control submits under, and the one a Form's messages find the field by.
+  GlassField orientation | 'vertical' | 'horizontal' | 'vertical' | The label over the control, or the words at the start and the control at the end.
+  GlassField invalid | boolean |  | Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser's checks show once a submit has failed.
+  GlassField disabled | boolean | false | Turns the control off and dims the words.
+  GlassFieldLabel optional | ReactNode |  | A quiet word after the label, for a field that may be left empty. Write it in the page's language.
+  GlassFieldError match | ValidityKey | boolean |  | When this message shows: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, which then shows for as long as there are words in it, whatever `invalid` says, or left out for any problem.
+  GlassFieldError hideAfter | number | 0 | How long the message stays (ms); `0` keeps it while the value is wrong.
+  GlassFieldError onShownChange | (shown: boolean) => void |  | Called as the message comes in and as it starts to go.
+  GlassFieldset disabled | boolean | false | Turns off every control in the group.
+  GlassFieldHint | p props |  | Describes its field; right in a `GlassFieldset`, the group.
+  GlassFieldsetLegend | legend props |  | The group's name.
+  GlassFieldRow | div props |  | Fields side by side; two of them stand one under the other where the row is under 480 px.
+--a11y
+ * The label names the control and a press on it goes there; the hint and the message describe it.
+ * A failed check marks the control `aria-invalid` and moves the focus to the first one that is wrong. The pill is a picture of the message, hidden from screen readers; the message itself stays while the value is wrong.
+ * A group is a native `<fieldset>` named by its legend.
+ * With reduced motion the message fades in where it stands, its room is there at once and nothing shakes.
+### number-input GlassNumberInput
+A number with a minus and a plus at its two ends, in one field of glass. Step it and the figure rolls the way it goes; press the figure and it is a plain field to write in.
+p: Press a button, or hold it and the number runs until you let go or the range ends. The figure is Slider's counter: its drums turn the way the value went, and a new step catches them where they are. Press the figure, or reach it with Tab, and it is a plain field with a caret; leave it, and what was written is read, put on a step and between `min` and `max`. A step past either end gives the field a small nudge, Input's shake at half its width, once for each press.
+p: `format` takes the options of `Intl.NumberFormat`: a currency, a unit, a percent (a fraction: 15% is `0.15`). Typing accepts the same format or the bare number, and the form gets the number as it is. `layout="stacked"` puts both buttons at the end, for a column of figures; on a phone the two wide buttons of `split` are easier to press.
+  value / defaultValue / onValueChange | number | null |  | The number, `null` for an empty field: yours to control, or the one it starts with; and the change, with its reason (`increment-press`, `step-key`, `input-change`…).
+  onValueCommit | (value, details) => void |  | Runs once an interaction has ended: a button or a key let go, a written number taken. For saving.
+  min / max | number |  | The ends of the range. A written number past them is put back to the nearest.
+  step | number | 1 | How far one step goes (0.01 for a percent).
+  largeStep | number | 10 steps | How far Page Up, Page Down and Shift with an arrow key or a button go.
+  smallStep | number | a tenth of a step | How far Alt with an arrow key goes.
+  format | Intl.NumberFormatOptions |  | How the number is written: `{ style: 'currency', currency: 'EUR' }`, a unit, a percent.
+  locale | string |  | The language it is written in. Default: the page's.
+  wheel | boolean | true | The wheel steps it, only while the field has the focus.
+  layout | 'split' | 'stacked' | 'split' | Minus and plus at the two ends, or two chevrons at the end.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Input.
+  decrementLabel | string | 'Decrease' | The minus's accessible name. Write it in the page's language.
+  incrementLabel | string | 'Increase' | The plus's accessible name.
+  name / form | string |  | Submits the number as it is, `1234.5`, never as it is written.
+  disabled / readOnly / required | boolean | false | As on a native input.
+  material / surface / shake | GlassInputGroup props |  | The glass, and the shake of a value that fails its check, as on Input Group.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down by ten, Home and End go to the ends of the range.
+ * The buttons are named, and out of the tab order: the keys do the same from the field. At an end the button says it is unavailable.
+ * The drums are a picture of the number, hidden from screen readers; the field holds the number itself.
+ * With reduced motion the new number is simply there and the field does not nudge; without WebGL2 it is a plain frosted field.
+### password-input GlassPasswordInput
+A password in a field of glass, with an eye at its end. Press it and the dots turn into letters, one after another; for a new password a meter and a list of rules stand under it.
+p: The field changes once, as the eye is pressed; what turns is a picture over it, which no script on the page can read. Pressed again on the way, it turns back from where it is. The password is hidden again when the form is sent and when the page is left. While Caps Lock is on, the field says so. Pasting is always allowed.
+p: Each of the `rules` is ticked as it is met. A password that breaks one is not sent: the field shakes, and the rules that are left turn red. Ask for length before anything else.
+p: `strength` puts a meter under the field: four steps and a word. `scorePassword` is a rule of thumb: it counts how much there is to guess, and gives little for common words, years and runs like `4321`. It has no list of leaked passwords. Give `score` a function of a library such as zxcvbn if you want one, and check on your server either way.
+  strength | boolean | false | A meter under the field: four steps and a word.
+  score | (password: string) => number | scorePassword | How strong a password is, from 1 to 4; 0 for nothing to say.
+  strengthLabels | [string, string, string, string] | ['Weak', 'Fair', 'Good', 'Strong'] | The words of the four steps. Write them in the page's language.
+  strengthLabel | string | 'Password strength' | What a screen reader calls the meter.
+  rules | { label: string; test: RegExp | ((password: string) => boolean) }[] |  | What a password must have, as a list that is ticked while it is written. One that breaks a rule is not sent.
+  metLabel | string | 'met' | What a screen reader says after a rule that is met.
+  unmetLabel | string | 'not met' | And after one that is not.
+  toggleLabel | string | 'Show password' | The eye's accessible name. That it is pressed says the rest.
+  capsLockLabel | string | 'Caps Lock is on' | What the field says while Caps Lock is on; in a narrow field only its mark is seen.
+  value / defaultValue / onValueChange | UI SDK Password Input |  | The password, for a controlled field, or the one it starts with; and the change, with its reason.
+  visible / defaultVisible / onVisibleChange | boolean |  | Whether it is shown: yours to control, or as it starts; and the change, with its reason (`toggle-press`, `form-submit`…).
+  autoComplete | string | 'current-password' | For password managers. With `strength` or `rules` it is `new-password`.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Input.
+  shake | boolean | true | Shake from side to side when the password fails its check, as Input does.
+  name / form | string |  | The password is sent with the form under this name; a GlassField's `name` does it too.
+  disabled / readOnly / required | boolean | false | As on a native input. One that is read-only can still be shown.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * One native password field, named by a GlassField's label or an `aria-label`. The eye is a button that stays pressed while the password is shown; Space or Enter on it leaves the focus there.
+ * The rules describe the field, each with whether it is met. The word of the meter is said once the typing pauses.
+ * Colour is never the only sign: the meter has a word, a rule its tick.
+ * With reduced motion the letters are simply there; without WebGL2 it is a plain frosted field.
+### phone-input GlassPhoneInput
+A telephone number from anywhere, in one field of glass. The country is a button at its start, the number is grouped as it is written there, and what you get is one text: `+995555123456`.
+note: It checks how long a number is, not whether there is such a number. It knows the dial code and the length of the numbers of 245 countries and territories, from a small table in `glass-phone-data.ts`; there is no libphonenumber in it. A number of the right length may belong to nobody.
+p: Spaces, brackets and dashes may be written or not. The 0 that is dialled at home may stay while you write; it goes when the field is left. A number that begins with + or 00 says its country itself: once its code is whole, the code goes into the button. Where countries share a code (+1, +7, +44, +39…) the first digits tell them apart, unless the country was chosen by hand. `onValueChange` gives the number as far as it is written, with its `country` and whether it is `complete`.
+p: A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system's emoji: Windows has none and shows the two letters of the country.
+  value | string |  | The number as E.164 has it (`+995555123456`), when it is yours to keep; an empty text for none.
+  defaultValue | string | '' | The number at first, when the field keeps it itself.
+  onValueChange | (value: string, details: { country: string; complete: boolean }) => void |  | Called with the number as far as it is written, its country and whether it is as long as that country's numbers are.
+  defaultCountry | string | 'US' | The country it begins with, by its ISO code. Give the visitor's, if you know it; it may come late. Without one it is the first of `countries` where the US is not among them.
+  onCountryChange | (country: string) => void |  | Called with the ISO code when the country changes: chosen, or read off the number.
+  countries | string[] |  | Only these countries, by their ISO codes. Default all.
+  locale | string |  | The language of the countries' names, which are the browser's own. Default: the page's.
+  countryLabel | string | 'Country' | What a screen reader says before the country on its button. Write it in the page's language.
+  searchLabel | string | 'Search countries' | The placeholder and the name of the search over the list.
+  incompleteLabel | string | 'Enter a complete phone number.' | What the browser says of a number that is too short or too long, where no GlassFieldError does.
+  empty | ReactNode | 'No results' | Shown when no country matches.
+  announcement | (change) => string | null |  | What a screen reader hears as the list is searched, in your language; UI SDK's own option.
+  placeholder | string |  | Default: the shape of a number of the country, in noughts.
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Input.
+  disabled / readOnly / required | boolean | false | As on a native input.
+  name / form | string |  | The number is sent with the form under this name, with its plus and code; a GlassField's `name` does it too.
+  shake | boolean | true | Shake from side to side when the number fails its check, as Input does.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * A native `tel` field with the telephone keyboard and `autocomplete="tel"`, named by a GlassField's label or an `aria-label`. The button before it says the country and its code.
+ * Enter, Space, ↓ or ↑ on the button opens the list at the country there is, with the caret in the search. A country is found by its name in the page's language or in English, by its code or by its two letters. Once it is chosen the caret is in the number; Escape goes back to the button.
+ * The caret stays beside the digit it was at while the spaces move, and Backspace at a space takes the digit before it.
+ * A number reads from the left in every language, also where the page reads from the right. With reduced motion the list only fades; without WebGL2 field and list are plain frosted ones.
+### otp-input GlassOtpInput
+A one-time code, with a cell of glass for each of its characters. A digit drops into its cell while the lit rim moves on to the next; a code that is right sends a light across them all.
+p: `onComplete` runs when the last cell is filled, whoever filled it: a hand, a paste, or the phone that read the message. A paste may have spaces and dashes in it. `invalid` turns the cells red, shakes them and takes the whole code, so that the next digit begins a new one; `success` turns them green, from the first to the last. Say either in words too: colour alone does not reach everybody.
+p: `pattern` says which characters are taken: `digits`, `letters`, `alphanumeric` or an expression for one of them. `groups` puts a dash between the cells that stand apart. In a form a code that is not whole holds it back, and a GlassField's error turns the cells red as `invalid` does. For anything that is not sent in a message, turn the autofill off with `autoComplete="off"`.
+  length | number | 6 | How many characters the code has, 4 to 8. With `groups`, as many as they say.
+  groups | number[] |  | How many cells stand together, with a dash between: `[3, 3]`.
+  onComplete | (code: string) => void |  | Called with the whole code when the last cell is filled.
+  invalid | boolean | false | The code is wrong: red, shaken, and taken as a whole. A GlassField's `invalid` does it too.
+  success | boolean | false | The code is right: green, and a light runs across.
+  mask | boolean | false | Dots in place of the characters, for a PIN. Not a password field: the input holds the text as it is.
+  pattern | 'digits' | 'letters' | 'alphanumeric' | RegExp | 'digits' | Which characters are taken; anything else is left out.
+  value / defaultValue / onValueChange | string |  | The code, for a controlled field, or the one it starts with; and the change, with its reason.
+  size | 'sm' | 'md' | 'lg' | 'md' | The cells are 36 × 44, 44 × 52 or 52 × 60 px. Where there is no room they get narrower.
+  autoComplete | string | 'one-time-code' | Has the phone offer the code out of its message.
+  inputMode | string |  | The keyboard of a touch screen. Default: numbers for digits, letters otherwise.
+  disabled / readOnly / required | boolean | false | As on a native input.
+  name / form | string |  | The code is sent with the form under this name; a GlassField's `name` does it too.
+  shake | boolean | true | Shake from side to side when the code fails its check, as Input does.
+  cellClassName | string |  | On each cell: a size or corners of your own.
+  id / autoFocus / aria-* | input props |  | Go to the input. Every other prop goes to the row.
+--a11y
+ * To a screen reader it is one text field, named by a GlassField's label or an `aria-label`; the cells are only a picture of it.
+ * ← and → go from cell to cell, Home and End to the ends, and a digit takes the place of the one it is on. Backspace empties cells from the last. A press on a filled cell goes to it.
+ * A code reads from the left in every language, also where the page reads from the right.
+ * With reduced motion digits and the lit rim are there at once, and no light runs; without WebGL2 the cells are plain frosted ones.
+### tags-input GlassTagsInput
+A field that turns words into chips as they are written. A comma or Enter ends one, a pasted list becomes as many, and a press on a chip lets you write in it where it stands.
+p: What is still in the field when it is left becomes a chip too, so nothing that was written is lost. Capitals do not make another word: `Night` is there already if `night` is. In the empty field Backspace takes back the last one in two presses, as in Multi Select: the first turns its chip blue, the second removes it. The glass grows by a line when one is full. In a form each word is sent under `name`.
+p: `validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.
+p: With `suggestions` a list opens out of the field while something in it matches. Enter takes what is written; ↓ goes into the list first. A word that is written as one of them takes its spelling, and what is taken is no longer offered.
+  value | string[] |  | The words (controlled), in their order.
+  defaultValue | string[] |  | The words at first, when the field keeps them itself.
+  onValueChange | (value: string[]) => void |  | Called with the new words.
+  suggestions | string[] |  | Words to choose from in a list; any other word is taken too.
+  validate | (tag: string) => string | null | undefined |  | Returns what is wrong with a word, or nothing when it is right.
+  max | number |  | How many there can be at most.
+  maxLabel | (max: number) => string | 'No more than …' | What the field says once they are there.
+  duplicateLabel | (tag: string) => string | '… is already there' | What a screen reader says of a word that is there already.
+  editLabel | string | 'Edit' | What a screen reader says for a chip, before its word.
+  removeLabel | string | 'Remove' | And for its remove button.
+  announcement | (change) => string | null |  | What a screen reader hears as the list changes and a chip goes, in your language; UI SDK's own option. Default its English words.
+  placeholder | string |  | Shown while there is no word.
+  size | 'sm' | 'md' | 'lg' | 'md' | One line is 32, 40 or 48 px tall, as Input; the chips follow.
+  disabled | boolean | false | Dimmed and not interactive.
+  readOnly | boolean | false | It keeps its words: none is written, changed or removed.
+  required | boolean | false | The form is not sent without a word.
+  name | string |  | Submits each word under this name; a GlassField's `name` does it too.
+  form | string |  | The id of a form elsewhere on the page.
+  shake | boolean | true | Shake from side to side when a word is refused, as Input does.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * A text field named by a GlassField's label or an `aria-label`; with `suggestions` it is a combobox. It is one tab stop however many chips it holds.
+ * ← from the start of the field goes to the chips; in right-to-left text it is →. Enter there writes in one, Delete removes it, Escape goes back to the field.
+ * In a chip, Enter or a comma keeps what is written, Escape puts back what was there, and one that is emptied goes.
+ * The chip that Backspace marks, a word that is there already and one that goes are said. With reduced motion chips come and go where they stand, and one that would nod only turns blue; without WebGL2 it is a plain frosted field.
+### image-cropper GlassImageCropper
+A picture moved and zoomed under a frame of clear glass. What lies outside the frame goes dark and out of focus; what lies in it is the file you get.
+note: The state (the crop, in the picture's own pixels), the keys and the ARIA come from UI SDK's Image Cropper, so Image Cropper needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta, this part of it is marked experimental, and its API may still change.
+p: Drag the picture, zoom it with two fingers, the wheel or the slider, and turn or mirror it with the two buttons. In a page the wheel zooms once the cropper has the focus (a press in it is enough), or with Ctrl or Cmd held; until then the page scrolls. In a Dialog it always zooms. Past its edge it follows you less and less, up to half a frame, and comes back when it is let go, so the frame is never left empty. A grid of thirds is there while something moves. `src` is a File as File Upload hands it over, or an address; a picture from another site has to allow it to be read (CORS), or no browser lets it be cut.
+p: `aspect` is the frame's width over its height. With `free` its sides and corners can be pulled; let go, and the frame fills the stage again with the same part of the picture in it. `getCropped` writes a file of its own, as wide as you ask.
+p: File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.
+  src | string | Blob |  | The picture: a File, a Blob or an address.
+  alt | string |  | What it shows, for a screen reader.
+  aspect | number | 'free' | 'free' | The frame's width over its height (`1`, `4 / 3`, `16 / 9`), or `free`. A round one is always 1.
+  shape | 'rect' | 'round' | 'rect' | `round` for an avatar.
+  ref getCropped | ({ type?, quality?, width? }) => Promise<File> |  | What is in the frame, as a file: `type` is `image/png` by default, `width` as many pixels as the picture has there. A round one is clear at its corners, except as a JPEG, which keeps the square.
+  crop / defaultCrop | { x, y, width, height, rotation?, flipX?, flipY? } |  | The crop in the picture's own pixels, when it is yours to keep, or the one it starts with. Default: as much of the picture as the frame can hold.
+  onCropChange | (crop, details) => void |  | Runs with the crop on every step it changes by, and once the picture is there.
+  maxZoom | number | 4 | How far it zooms in: 1 is the most of the picture that the frame can hold.
+  minWidth | number | 1 | The fewest pixels of the picture that may fill the frame's width, so a small one is not blown up.
+  controls | boolean | true | The slider and the two buttons at the foot of the stage.
+  disabled | boolean | false | Nothing can be changed.
+  cropLabel / zoomLabel / rotateLabel / flipLabel | string | 'Crop' / 'Zoom' / 'Rotate' / 'Flip' | What a screen reader says for the frame, the slider and the two buttons, which show theirs in a tooltip too.
+  edgeLabel | (edge: 'top' | 'right' | 'bottom' | 'left') => string |  | The same for the sides of a free frame. Default `Top edge`…
+  positionLabel | (crop) => string |  | What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`.
+  loadingLabel / errorLabel | string | 'Loading' / 'This picture cannot be shown' | While the picture is on its way, and in place of one that cannot be shown.
+  stageClassName | string |  | On the stage: its height (`aspect-square` by default, less in a low window; or `h-80`, `aspect-video`) and its corners (`rounded-*`).
+--a11y
+ * The frame is a slider named `Crop`: the arrow keys move the picture under it (with Shift ten times as far), + and − zoom, R turns, Shift and R turns back. It says how large the crop is and where.
+ * Each side of a free frame is a slider of its own, moved by the arrow keys; the corners are only a shortcut for the pointer.
+ * Escape in the middle of a drag puts everything back, and leaves the dialog around it open.
+ * With reduced motion everything is in its new place at once; without WebGL2 the frame is a plain pale rim.
+### signature-pad GlassSignaturePad
+A name written by hand, on a sheet of frosted glass with a line to sign on. The ink is thick where the hand is slow and thin where it is quick.
+note: The Field around it (its label, its errors, whether it is off) is UI SDK's, so Signature Pad needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is its own: no drawing library is used.
+p: Sign with a finger, a pen or a mouse. The width of the line follows the speed of the hand, and the pressure of a pen that knows it; between its points it is drawn as curves, so it has no corners. ⌘ or Ctrl with Z does what Undo does. “Type instead” is for whoever cannot draw or has only a keyboard: the name is written in a script the system has, and what was drawn is there again on the way back.
+p: In a Field it has a label and errors, as every field has, and the form gets it under the Field's name. The picture is cut to the ink, on nothing, and twice the size it had on the screen. The ink on a dark page is white; in the picture it is always black.
+p: The value is plain data: the strokes and the size of the pad they were drawn on, or the typed name. A pad of another size shows it on its own line, smaller where it has to be, and so does this one when the window changes. `signatureToSvg` gives one path that stays sharp at any size; a typed name is a text in it, so for its very letters take `signatureToPng`.
+  value / defaultValue / onValueChange | GlassSignature | null | null | The signature: `{ width, height, strokes }`, or `{ text }` for a typed name. You are told after each stroke, letter, Undo and Clear.
+  name | string |  | The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it.
+  form | string |  | The id of a form elsewhere on the page.
+  required | boolean | false | The form is not sent without it.
+  disabled | boolean | false | Nothing can be done with it, and it is not sent.
+  readOnly | boolean | false | It is shown and not changed: no buttons, and no × on the line.
+  typing | boolean | true | Whether a name can be typed in place of drawing. Without it, whoever cannot draw needs another way to sign.
+  labels | Partial<GlassSignaturePadLabels> |  | Its own words in your language: `pad`, `hint`, `signed`, `unsigned`, `undo`, `clear`, `type`, `draw`, `name`.
+  signatureToPng | (signature, { scale, color, background }?) => string | 2, #000000, — | A PNG in a data URL, cut to the ink; an empty text without one. In the browser only.
+  signatureToSvg | (signature, { color }?) => string | #000000 | The same as an SVG. In the browser only.
+--a11y
+ * Nobody has to draw: “Type instead” comes first with Tab and leads to a text field, and either way the form gets a picture.
+ * The pad is a group with the name of its Field or your `aria-label`, and says whether it is signed.
+ * Undo and Clear are there only while there is something to take away; when they go, the focus stays on the pad.
+ * A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.
+ * With reduced motion, and without WebGL2, strokes are gone at once; without WebGL2 the sheet is a plain frosted one.
+### switch Switch
+An on/off toggle whose knob swells into a clear lens while it crosses the track.
+p: Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.
+p: `color` is the track while on; without it the switch is the kit's blue. The knob stays white. Without `onChange` a switch keeps its own state, starting from `checked`.
+  checked | boolean | false | On or off.
+  onChange | (checked: boolean) => void |  | Called with the new state. Keep it and hand it back: what you do not take is not shown.
+  label | string | 'Notifications' | Text beside the switch; an empty string leaves the switch alone.
+  description | string |  | A second, quieter line under the label.
+  name | string |  | Submits with the form around it under this name.
+  required | boolean | false | The form is not sent until it is on; it says so and shakes.
+  labelSide | 'left' | 'right' | 'right' | Which side the label sits on.
+  size | 'sm' | 'md' | 'lg' | 'md' | Track height 22, 28 or 36 px.
+  color | string | '#3291FF' | The track while on: a hex, `rgb()` or named colour, not a CSS variable.
+  theme | 'light' | 'dark' |  | Overrides the page theme for this switch.
+  disabled | boolean | false | Dimmed and not interactive.
+  lensScale | number | 1.55 | Size of the travelling lens relative to the resting knob.
+  refraction / knobBounce | number | 26 / 0.3 | How far the lens bends the track; how much the knob overshoots.
+--a11y
+ * A `<button role="switch">` with `aria-checked`: Space and Enter flip it.
+ * The `label` is a real `<label>` tied to the button.
+ * With reduced motion the knob simply jumps.
+### checkbox Checkbox
+A checkbox under a cap of clear glass: the box and its mark are always seen through the lens.
+p: The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.
+p: `color` is the box while checked; without it the checkbox is the kit's blue. The mark stays white.
+  checked | boolean | true | Checked or not.
+  onChange | (checked: boolean) => void |  | Called with the new state. Keep it and hand it back: what you do not take is not shown.
+  label | string | 'Remember this device' | Text beside the box; an empty string leaves the box alone.
+  description | string |  | A second, quieter line under the label.
+  name | string |  | Submits with the form around it under this name.
+  required | boolean | false | The form is not sent until it is checked; it says so and shakes.
+  shape | 'rounded' | 'circle' | 'rounded' | A rounded square or a circle.
+  size | 'sm' | 'md' | 'lg' | 'md' | Box size 18, 22 or 28 px.
+  color | string | '#3291FF' | The box while checked: a hex, `rgb()` or named colour, not a CSS variable.
+  theme | 'light' | 'dark' |  | Overrides the page theme for this checkbox.
+  disabled | boolean | false | Dimmed and not interactive.
+  swell | number | 1.18 | How much the cap grows while pressed.
+--a11y
+ * A `<button role="checkbox">` with `aria-checked`: Space toggles it.
+ * The `label` is a real `<label>` tied to the button.
+ * With reduced motion the mark and the cap change without springs.
+### radio-group RadioGroup
+One answer out of a few, all of them in view. Each option is a round well under a cap of clear glass; choose one and its dot grows in as the last one's goes.
+p: Needs UI SDK (`@ui-sdk/core` and `@ui-sdk/react`), like Checkbox; the install command adds it at the exact version this was built on.
+p: Short answers stand side by side with `direction="horizontal"`. `color` is the chosen one's well; the dot stays white.
+  options | { value, label, description?, disabled? }[] |  | The answers, in reading order.
+  value | string | the first option | The value of the chosen answer; one that no answer has (`""`) chooses none.
+  onChange | (value: string) => void |  | Called with the new value. Keep it and hand it back: what you do not take is not shown.
+  label | string |  | Names the group, over its answers. Without one, name the group with `ariaLabel`.
+  ariaLabel | string |  | The group's name for a screen reader where there is no `label`.
+  direction | 'vertical' | 'horizontal' | 'vertical' | One under the other, or side by side.
+  size | 'sm' | 'md' | 'lg' | 'md' | Well size 18, 22 or 28 px, as Checkbox's.
+  color | string | '#3291FF' | The well of the chosen answer: a hex, `rgb()` or named colour, not a CSS variable.
+  name | string |  | Submits the value with the form around it under this name.
+  required | boolean | false | The form is not sent until an answer is chosen; it says so and shakes. Begin with `value=""`, or the first one is.
+  disabled | boolean | false | Blocks every answer; an option's own `disabled` blocks that one.
+  swell | number | 1.18 | How far the cap swells while pressed.
+  theme | 'light' | 'dark' |  | Overrides the page's theme for this one.
+--a11y
+ * A `radiogroup` named by its label, with one tab stop; the arrow keys move between the answers and choose.
+ * Each answer is a radio named by its text and described by its second line; pressing the text chooses it too.
+ * With reduced motion the dot is simply there, and without WebGL2 the wells are plain CSS.
+### combobox GlassCombobox
+A field you type in to find one value in a long list. The list swells out of the field's glass, narrows as you write, and the letters that match stand out.
+p: The glass, the text and the sizes are Input's, and so is the clear button, a droplet that pinches off the field's end while there is text. The list is Select's: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser's language. An option whose whole name is written is chosen as the field is left, and so is one the browser fills in by its name or its value. Any other text goes back to the last choice.
+p: `loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.
+p: With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. What the browser fills in is taken the same way. The icon of what is chosen stands in the field.
+## Your own field with a list
+p: What opens the list out of a field ships with it: `GlassFieldList` goes around a `GlassInputGroup`, inside UI SDK's Combobox, and `useFieldOptions` turns options, or a function that fetches them, into what the two take.
+ * `first` and `last` are rows of your own among the options (UI SDK's select-all and create parts, with the class `LIST_ROW`); `header` and `footer` stand still over and under them.
+ * `parts` puts it on another list of UI SDK's: Select, for a button in the field that opens it, or TriggerMenu, for @ and / in a text.
+ * `side="top"` opens it over the field, for a box at the bottom of the screen.
+  options | { value; label; description?; icon?; group?; keywords?; disabled? }[] |  | The choices, in order. Those with the same `group`, next to each other, stand under its name.
+  loadOptions | (query: string, signal: AbortSignal) => Promise<Option[]> |  | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`.
+  value | string | null |  | The chosen value (controlled). `null`: none.
+  defaultValue | string | null |  | The value chosen at first, when the field keeps it itself.
+  onValueChange | (value: string | null) => void |  | Called with the new value, `null` when it is cleared.
+  allowCustom | boolean | false | A row at the end takes the text as it is, when no option has that name. With `loadOptions` it waits for the answer first: a name that is there is chosen.
+  customLabel | (text: string) => string | 'Add “…”' | The words of that row.
+  start | ReactNode |  | An icon before the text. The chosen option's own takes its place.
+  clearable | boolean | true | A clear button that pinches off the field's end while there is text.
+  clearLabel | string | 'Clear' | The clear button's accessible name.
+  empty | ReactNode | 'No results' | Shown when nothing matches.
+  loadingLabel | string | 'Loading' | Beside the spinner while options are fetched.
+  errorLabel | string | 'Could not load' | What the list says when fetching them failed.
+  retryLabel | string | 'Retry' | The button that asks again.
+  announcement | (change) => string | null |  | What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+  size | 'sm' | 'md' | 'lg' | 'md' | 32, 40 or 48 px tall, as Input.
+  disabled | boolean | false | Dimmed and not interactive.
+  readOnly | boolean | false | It keeps its value and does not open.
+  required | boolean | false | The form is not sent without a value.
+  name | string |  | Submits the value under this name; a GlassField's `name` does it too.
+  form | string |  | The id of a form elsewhere on the page.
+  shake | boolean | true | Shake from side to side when the value fails its check, as Input does.
+  inputClassName | string |  | On the native input inside.
+--a11y
+ * The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField's label or an `aria-label`.
+ * ↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted option, Escape shuts the list and puts the last choice back, Tab moves on. Disabled options are skipped.
+ * How many options are left, that nothing matches, and that fetching failed are announced; after a failure, Enter asks again.
+ * With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.
