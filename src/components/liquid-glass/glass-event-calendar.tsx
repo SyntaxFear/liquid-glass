@@ -53,7 +53,7 @@ import { dayOf, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, softButton, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, TRACED, softButton, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
@@ -291,7 +291,7 @@ const barOf = (tone: GlassTone = 'blue') => (tone === 'neutral' ? 'bg-current' :
 /** What is on an event: the bar and the words, on a wash of its tone. `lines` is what its name may take; without them all is on one line. `full`: both its times, on two lines where one is too short, and none where not even one of them fits. (A finger is on the button, not on words that may change under it: a touch goes with its element.) */
 function Face({ event, time = [], lines = 0, snug = false, full = false, plain = false, cut = '' }: { event: GlassEventCalendarEvent; time?: string[]; lines?: number; snug?: boolean; full?: boolean; plain?: boolean; cut?: string }) {
   return (
-    <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1.5 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? '' : washOf(event.tone)}`}>
+    <span className={`pointer-events-none flex size-full gap-1.5 overflow-hidden rounded-[inherit] px-1.5 font-medium ${snug ? 'py-0.5' : 'py-1'} ${cut} ${plain ? '' : `${washOf(event.tone)} ${TRACED}`}`}>
       {/* (Cut off at the side it came in from, it has no beginning here.) */}
       <span className={`w-[3px] shrink-0 rounded-full ${barOf(event.tone)} ${cut.includes('rounded-s') ? 'invisible' : ''}`} />
       {/* (`dir`: a name in the other script than the page's is cut at its end, too, and not at its beginning.) */}

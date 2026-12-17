@@ -41,6 +41,7 @@ import { Children, createContext, useContext, useEffect, useMemo, useRef, type B
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
+import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
 
 export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
@@ -162,10 +163,11 @@ const taken = () => {
  * Gives the focus back in Safari. UI SDK gives it back to the trigger, or to what had it; but a
  * dialog that your own `open` or a controller opens has no trigger, and Safari gives a button that
  * is pressed no focus. Then it goes back to that button, as in every other browser. For the content
- * of every dialog of the kit: `seen` hears the focus come in.
+ * of every dialog of the kit: `seen` hears the focus come in. (Under each of them the page is dimmed to its last px.)
  */
 export function useOpener() {
   const from = useRef<{ pane?: Element; button: HTMLElement | null }>({ button: null })
+  useFullWindow()
   useEffect(() => {
     addEventListener('click', press, true)
     addEventListener('focusin', taken)
