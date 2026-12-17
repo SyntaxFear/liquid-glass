@@ -1,0 +1,10 @@
+// Forced colours: does each Tab stop in the nested dialog show the focus?
+module.exports = async ({ open, browser }) => { const nc = browser.newContext.bind(browser); browser.newContext = (o) => nc({ ...o, ...(process.env.FC === '0' ? {} : { forcedColors: 'active' }) })
+  const p = await open('Nest', { nogl: true, width: 1000, height: 1000, reduced: true, theme: process.env.TH || 'dark' }), w = (ms) => p.waitForTimeout(ms), key = async (k, ms = 60) => { await p.keyboard.press(k); await w(ms) }
+  const all = await p.evaluate(() => names), [i, n] = (process.env.PART || '0/1').split('/').map(Number); const skip = /spinner|skeleton|marquee|video|sweep|top-loading/
+  for (const id of all.filter((x, k) => k % n === i && !skip.test(x)).filter((x) => !process.env.IDS || process.env.IDS.split(',').includes(x))) try {
+    await p.evaluate((x) => { show(null); show(x) }, id); await w(80); await p.focus('#t1'); await key('Enter', 350); await p.focus('#t2'); await key('Enter', 450); await p.focus('#before'); const out = []; let k = 0
+    for (; k < 14; k++) { await key('Tab', 260); const b = await p.evaluate(() => { const e = document.activeElement; if (!e.closest('#thing')) return null; let q = e; while (q && q.getBoundingClientRect().width < 12) q = q.parentElement; const r = q.getBoundingClientRect(); return { x: Math.max(0, r.left - 14), y: Math.max(0, r.top - 14), width: r.width + 28, height: r.height + 28, n: e.tagName + ':' + (e.getAttribute('role') || '') + ':' + (e.getAttribute('aria-label') || e.innerText || '').slice(0, 25) } })
+      if (!b) break; const { n: nm, ...clip } = b; if (clip.y > 990) continue; const a = await p.screenshot({ clip }); await p.evaluate(() => { window.was = document.activeElement; was.blur() }); await w(260); const c = await p.screenshot({ clip }); if (a.equals(c)) out.push('NO MARK ' + nm); await p.evaluate(() => was.focus({ focusVisible: true })); await w(40) }
+    console.log(id, k, out.join(' | '))
+  } catch (e) { console.log('THREW', id, e.message.slice(0, 150)) } }
