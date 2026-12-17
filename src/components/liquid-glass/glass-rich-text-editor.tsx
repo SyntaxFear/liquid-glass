@@ -660,7 +660,8 @@ export function GlassRichTextEditor({
   )
   /** The form's field has the text as it is now. */
   const send = () => {
-    if (sent.current) sent.current.value = editor.html()
+    // (A list or a heading with no word in it is nothing written.)
+    if (sent.current) sent.current.value = /^(?:<[^>]*>)*$/.test(editor.html()) ? '' : editor.html()
   }
   /** The text is what your value says. */
   const follow = () => {

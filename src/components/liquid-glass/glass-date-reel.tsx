@@ -401,8 +401,12 @@ export function GlassDateReel({
   )
   const [start] = useState(() => (value === undefined && defaultValue === undefined ? within(nowValue(mode, minuteStep), min, max) : defaultValue))
   // Another mode is another field (its `key`), which would begin at `start` again: what was chosen goes over to it.
-  const [was, setWas] = useState<{ mode: GlassDateReelMode; ctl: typeof ctl; left?: string | null }>({ mode, ctl })
-  if (was.mode !== mode || was.ctl !== ctl) setWas({ mode, ctl, left: value === undefined && was.mode !== mode && was.mode !== 'time' && mode !== 'time' ? was.ctl.getValue() : undefined })
+  const [was, setWas] = useState<{ mode: GlassDateReelMode; ctl: typeof ctl; left?: string | null; time?: string }>({ mode, ctl })
+  if (was.mode !== mode || was.ctl !== ctl) {
+    // (A day alone has no hour: the one it had is kept for when it is asked for again.)
+    const had = was.ctl.getValue(), time = had?.slice(10) || was.time
+    setWas({ mode, ctl, time, left: value === undefined && was.mode !== mode && was.mode !== 'time' && mode !== 'time' ? had && mode === 'datetime' ? had.slice(0, 10) + (time ?? '') : had : undefined })
+  }
   const segmentsRef = useRef<DateInputSegmentData[]>([])
   const root = useRef<HTMLDivElement>(null)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
