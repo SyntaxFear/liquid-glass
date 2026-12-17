@@ -1,0 +1,5 @@
+module.exports = async ({ open }) => { for (const theme of ['dark', 'light']) for (const fc of [true, false]) { const h = await open('chosen', { fc, theme, width: 1000, height: 400 }); await h.p.getByRole('button', { name: 'Letter c' }).first().click(); await h.p.mouse.move(5, 390); await h.p.evaluate(() => document.activeElement.blur()); await h.wait(900); await h.shot(`ch${process.env.PATCH ? 'p' : ''}-${theme}-${fc ? 'fc' : 'n'}`); await h.close() }
+  if (process.env.PATCH) return
+  let h = await open('glass-search-basic', { reduced: true }); await h.keys('Tab:2500 Tab:300 Tab*2:300 Shift+Tab*4:200 "n":1200 ArrowDown:300 Tab:300 Tab:300 Shift+Tab*2:300 Enter:900 Tab'); await h.close()
+  h = await open('glass-command-fetched', { reduced: true }); await h.keys('Tab*2 Enter:900 "an":1500 ArrowDown:300 Enter:900 Tab'); await h.close()
+  h = await open('glass-command-basic', { reduced: true }); await h.keys('Tab "th":600 ArrowDown Enter:700 Backspace:600 Tab*2'); console.log(h.errs); await h.close() }
