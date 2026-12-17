@@ -1,0 +1,15 @@
+module.exports=async({open})=>{
+ const at=async(q,app,f)=>{const p=await open(app+q,{nogl:true,width:1100,height:1000,wait:900});p.setDefaultTimeout(4000);try{await f(p,(n)=>p.waitForTimeout(n))}catch(e){console.log('STEP',app,q,e.message.split('\n').slice(0,3).join(' '))}await p.context().close()}
+ // every control refused: what stands, what the form would send
+ for(const q of ['&no=1&lag=300','&no=1&lag=300&poll=150'])await at(q,'Record_',async(p,w)=>{
+  const read=()=>p.evaluate(()=>[...new FormData(document.querySelector('form'))].map(x=>x.join('=')).join(' ')+' | '+['switch','checkbox','radio','option'].map(r=>[...document.querySelectorAll(`form [role=${r}],form input[type=${r}]`)].map(e=>+(e.ariaChecked==='true'||e.ariaSelected==='true'||e.checked===true)).join('')).join(' ')+' '+document.querySelector('[aria-pressed]')?.ariaPressed)
+  const was=await read();console.log('was',was)
+  const ways={sw:()=>p.getByRole('switch').click(),chk:()=>p.getByRole('checkbox',{name:'ok'}).click(),radio:()=>p.getByRole('radio',{name:'Beta',exact:true}).first().click(),vol:async()=>{await p.getByRole('slider').first().focus();await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowRight')},
+   stars:async()=>{const b=await p.locator('[aria-label=stars]').first().boundingBox();await p.mouse.click(b.x+b.width-10,b.y+b.height/2);await p.mouse.move(2,2)},pin:()=>p.getByRole('button',{name:'pin'}).click(),tagAdd:async()=>{await p.getByLabel('tags').first().click();await p.keyboard.type('sun');await p.keyboard.press('Enter')},
+   tab:()=>p.getByRole('radio',{name:'Gamma',exact:true}).last().click(),list:()=>p.getByRole('option',{name:'Gamma'}).click(),num:()=>p.getByRole('button',{name:'Increase'}).click(),numType:async()=>{await p.getByLabel('num').first().fill('77');await p.keyboard.press('Tab')},
+   kind:async()=>{await p.getByRole('combobox',{name:'kind'}).click();await w(800);await p.locator('[data-glass-popup] [role=option]:visible',{hasText:'Beta'}).click()},day:async()=>{await p.getByRole('spinbutton').first().focus();await p.keyboard.press('ArrowUp')},card:()=>p.getByText('c Beta').click(),name:async()=>{await p.getByText('Mina').first().click();await p.keyboard.type('X');await p.keyboard.press('Enter')},
+   many:async()=>{await p.getByRole('combobox',{name:'many'}).click();await w(800);await p.locator('[data-glass-popup] [role=option]:visible',{hasText:'Beta'}).click();await w(100);await p.keyboard.press('Escape')}}
+  for(const k in ways){try{await p.evaluate(()=>{refused=0});await ways[k]();await w(120);const mid=await read();await w(1500);const now=await read(),r=await p.evaluate(()=>refused);console.log(now===was?'ok ':'BAD',k,'refused',r,'moved',mid!==was,now===was?'':now)}catch(e){console.log('STEP',k,e.message.split('\n').slice(0,2).join(' '))}}
+  await p.evaluate(()=>document.activeElement.blur());await w(400);console.log('text',await p.evaluate(()=>[...document.querySelectorAll('form input:not([type=hidden])')].map(i=>(i.ariaLabel??i.name)+':'+i.value).join(' ')));await p.screenshot({path:'rec.png'})
+ })
+}
