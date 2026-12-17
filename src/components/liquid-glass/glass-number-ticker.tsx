@@ -89,7 +89,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
     return () => watch.disconnect()
   }, [seen])
 
-  const written = typeof format === 'function' ? format : new Intl.NumberFormat(locale, { ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : {}), ...format }).format
+  const written = typeof format === 'function' ? format : new Intl.NumberFormat(locale, { signDisplay: 'negative' as 'auto', ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : {}), ...format }).format
   const write = (number: number) => (Number.isNaN(number) ? '–' : written(number))
   const last = write(value)
   // Nothing is noughts in every place, so that its unit, its sign and its decimals stand from the start.

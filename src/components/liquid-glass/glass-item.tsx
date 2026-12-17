@@ -498,7 +498,8 @@ export function GlassItem({
         if (el.isConnected) return
         if (el.contains(had) && next) handOn(next, had)
         // (Agreed to in a dialog: that gives the focus back to a menu that is gone, so the next row's has it.)
-        const back = () => had !== document.body && document.activeElement === document.body && next?.isConnected && handOn(next, null)
+        const lost = () => document.activeElement === document.body || (!had?.closest('[data-glass-toast]') && !!document.activeElement?.closest('[data-glass-toast]'))
+        const back = () => had !== document.body && lost() && next?.isConnected && handOn(next, null)
         const place = places.find((one) => !one.el.isConnected)
         if (folds && place && foldAway(el, place, back)) {
           // (Still drawn aside, it goes on shutting as it folds.)
