@@ -1,0 +1,5 @@
+module.exports = async ({ open }) => { for (const pg of ['page', 'sheet', 'pageown', 'sheetown']) for (const by of ['mouse', 'keys']) { const h = await open('gone', { width: 1280, height: 800, pg }), p = h.p
+  if (pg.includes('sheet')) { await p.getByRole('button', { name: 'Bag' }).click(); await h.wait(900) }
+  const b = p.getByRole('button', { name: /^More/ }), out = []
+  for (let i = 0; i < 2; i++) { if (by === 'mouse') { await b.nth(1).click(); await h.wait(700); await p.getByRole('menuitem', { name: 'Remove' }).click(); await p.mouse.move(700, 700) } else { await b.nth(1).focus(); await p.keyboard.press('Enter'); await h.wait(500); await p.keyboard.press('Enter') } await h.wait(1200); out.push(await p.evaluate(() => { const a = document.activeElement; return (a.closest('[data-slot=toast]') ? 'IN TOAST ' : '') + a.tagName + ':' + (a.getAttribute('aria-label') ?? a.innerText).slice(0, 14).replace(/\n/g, '|') + '/' + (a.closest('[role=listitem],li,[data-slot=item]')?.innerText ?? '').slice(0, 6) })) }
+  await h.wait(8000); out.push('toasts after 8 s: ' + await p.locator('[data-slot=toast]').count()); console.log(pg, by, out); await h.close() } }
