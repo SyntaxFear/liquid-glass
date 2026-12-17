@@ -1,0 +1,15 @@
+### tabs
+same GlassTabs.options | { value, label, icon?, aria-label? }[] | ok(glass-tabs-basic) effect 1111111 
+same GlassTabs.value | string | null | ok(glass-tabs-basic) effect 011 
+skip GlassTabs.onValueChange | (value) => void
+same GlassTabs.aria-label | string | ok(glass-tabs-basic) effect 11 
+same GlassTabs.name | string | ok(glass-tabs-basic) effect 10 
+same GlassTabs.size | 'sm' | 'md' | 'lg' | ok(glass-tabs-basic) effect 110 
+same GlassTabs.surface | 'hybrid' | 'liquid' | 'frosted' | ok(glass-tabs-basic) effect 010 
+same GlassTabs.orientation | 'horizontal' | 'vertical' | ok(glass-tabs-basic) effect 01 
+same GlassTabs.highlightClassName | string | ok(glass-tabs-basic) effect 10 
+nodemo GlassLens.value |
+nodemo GlassLens.orientation |
+nodemo GlassLens.options |
+nodemo GlassLens.disabled |
+time 23s

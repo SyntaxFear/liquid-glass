@@ -1,0 +1,26 @@
+### tags-input
+same GlassTagsInput.value | string[] | ok(glass-tags-input-basic) effect 11 
+same GlassTagsInput.defaultValue | string[] | ok(glass-tags-input-basic) effect 11 
+skip GlassTagsInput.onValueChange | (value: string[]) => void
+same GlassTagsInput.suggestions | string[] | ok(glass-tags-input-basic) effect 0000001 
+NOEFFECT GlassTagsInput.validate | (tag: string) => string | null | undefined |  
+same GlassTagsInput.max | number | ok(glass-tags-input-basic) effect 110 
+NOEFFECT GlassTagsInput.maxLabel | (max: number) => string |  
+NOEFFECT GlassTagsInput.duplicateLabel | (tag: string) => string |  
+same GlassTagsInput.editLabel | string | ok(glass-tags-input-basic) effect 10 
+same GlassTagsInput.removeLabel | string | ok(glass-tags-input-basic) effect 10 
+NOEFFECT GlassTagsInput.announcement | (change) => string | null |  
+NOEFFECT GlassTagsInput.placeholder | string |  
+same GlassTagsInput.size | 'sm' | 'md' | 'lg' | ok(glass-tags-input-basic) effect 101 
+same GlassTagsInput.disabled | boolean | ok(glass-tags-input-basic) effect 10 
+same GlassTagsInput.readOnly | boolean | ok(glass-tags-input-basic) effect 10 
+same GlassTagsInput.required | boolean | ok(glass-tags-input-basic) effect 10 
+NOEFFECT GlassTagsInput.name | string |  
+NOEFFECT GlassTagsInput.form | string |  
+NOEFFECT GlassTagsInput.shake | boolean |  
+NOEFFECT GlassTagsInput.tempo | 'default' | 'quick' |  
+NOEFFECT GlassTagsInput.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassTagsInput.className | string | ok(glass-tags-input-basic) effect 11 
+NOEFFECT GlassTagsInput.inputClassName | string |  
+skip GlassTagsInput.… | input props
+time 47s
