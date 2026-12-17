@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const h = await open('s', { gl: true, width: 1000, height: 640 }); await h.wait(5000); await h.shot('sc-' + process.argv[2]); console.log(await h.p.evaluate(() => [...document.querySelectorAll('[data-glass-host]')].map((e) => e.dataset.glassTone).join(' '))); await h.close() }
