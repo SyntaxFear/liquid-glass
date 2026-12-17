@@ -1,0 +1,198 @@
+### trace
+DIFF GlassTrace.steps | GlassTraceStep[] | ok(glass-trace-basic) effect 1111111
+   LATER {"$":"dropfirst"}: +4 -4
+      now   button aria-expanded=true data-open= type=button {226,108,100,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-expanded=true data-open= type=button {226,108,78,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+   LATER {"$":"droplast"}: +13 -7
+      now   div data-open= {226,108,448,58 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,38 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +41 -30
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,202 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +33 -17
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +13 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +7 -7
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,38 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.running | boolean | ok(glass-trace-basic) effect 11
+   LATER true: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +33 -15
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-expanded=false type=button {226,108,61,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.duration | number | ok(glass-trace-basic) effect 111
+   LATER 1: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 200: +34 -18
+      now   button aria-expanded=false type=button {226,108,129,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.open | boolean | ok(glass-trace-basic) effect 11
+   LATER true: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +34 -15
+      now   button aria-expanded=false type=button {226,108,156,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-expanded=false type=button {226,108,205,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+skip GlassTrace.onOpenChange | (open) => void
+same GlassTrace.defaultOpen | boolean | ok(glass-trace-basic) effect 11 
+DIFF GlassTrace.locale | string | ok(glass-trace-basic) effect 1111
+   LATER "tr": +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "ka": +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "ar-EG": +34 -18
+      now   button aria-expanded=false type=button {226,108,125,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "ja": +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.labels | Partial<GlassTraceLabels> | ok(glass-trace-basic) effect 1
+   LATER {"$":"labels","v":{"working":false,"worked":true,"steps":tru: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.step title | ReactNode | ok(glass-trace-basic) effect 111
+   LATER "Zebra": +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"node"}: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step title
+DIFF GlassTrace.step kind | 'think' | 'search' | 'read' | 'tool' | ok(glass-trace-basic) effect 1111
+   LATER "think": +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "search": +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "read": +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "tool": +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step kind
+DIFF GlassTrace.icon | ReactNode | ok(glass-trace-basic) effect 11
+   LATER {"$":"svg"}: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTrace.step status | 'running' | 'done' | 'failed' | ok(glass-trace-basic) effect 111
+   LATER "running": +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "done": +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "failed": +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step status
+DIFF GlassTrace.step duration | number | ok(glass-trace-basic) effect 111
+   LATER 1: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 200: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step duration
+DIFF GlassTrace.step detail | ReactNode | ok(glass-trace-basic) effect 111
+   LATER "Zebra": +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"node"}: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step detail
+DIFF GlassTrace.step sources | GlassSource[] | ok(glass-trace-basic) effect 1111111
+   LATER {"$":"dropfirst"}: +17 -15
+      now   div data-open= {226,108,448,94 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"droplast"}: +36 -18
+      now   div data-open= {226,108,448,200 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -18
+      now   button aria-expanded=false type=button {226,108,116,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh div data-open= {226,108,448,112 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+   ERR Invalid attribute name: `%s` step sources
+same GlassCitations.sources | GlassSource[] | ok(glass-trace-citations) effect 1111111 
+same GlassCitation.n | number | ok(glass-trace-citations) effect 111 
+same GlassCitation.label | string | ok(glass-trace-citations) effect 10 
+same GlassTraceSources.sources | GlassSource[] | ok(glass-trace-citations) effect 0000001 
+same GlassTraceSources.max | number | ok(glass-trace-citations) effect 001 
+NOEFFECT GlassTraceSources.moreLabel | (count) => string |  
+same GlassTraceSources.label | string | ok(glass-trace-citations) effect 10 
+time 52s

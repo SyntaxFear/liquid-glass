@@ -1,0 +1,46 @@
+### tour
+DIFF GlassTour.steps | GlassTourStep[] | ok(glass-tour-basic open) effect 1111111
+   LATER {"$":"dropfirst"}: +10 -9
+      now   div aria-modal=true data-open= role=dialog tabindex=-1 {274,515,352,171 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-modal=true data-open= role=dialog tabindex=-1 {159,164,352,171 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER {"$":"droplast"}: +2 -1
+      now   span  {389,644,6,6 0.4 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh TEXT TripsNewtripMineOnfootFullKazbekonfootAnaBeridze9JunWineinKakhetiMateoSilva12JunTbilisitoBatumiYukiTanaka20JunSvanetitowersKwameMensah1JulSkiinGudauriIngridDahl14DecShowmearoundThisisyourseasonEverytripyoulead,inoneplace.Fourthingsareworthknowing.Skip1of3Next
+   LATER {"$":"reverse"}: +9 -9
+      now   div aria-modal=true data-open= role=dialog tabindex=-1 {274,515,352,171 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-modal=true data-open= role=dialog tabindex=-1 {314,124,352,171 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER {"$":"grow"}: +1 -2
+      now   TEXT TripsNewtripMineOnfootFullKazbekonfootAnaBeridze9JunWineinKakhetiMateoSilva12JunTbilisitoBatumiYukiTanaka20JunSvanetitowersKwameMensah1JulSkiinGudauriIngridDahl14DecShowmearoundThisisyourseasonEverytripyoulead,inoneplace.Fourthingsareworthknowing.Skip1of4Next
+      fresh span  {401,644,6,6 0.4 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"one"}: +7 -2
+      now   button type=button {289,623,48,48 0.7 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button type=button {533,623,78,48 1 rgb(255, 255, 255) rgb(0, 136, 255) } v= 
+skip GlassTourStep.target | string | RefObject | () => Element
+nodemo GlassTourStep.title |
+nodemo GlassTourStep.content |
+nodemo GlassTourStep.side |
+nodemo GlassTourStep.align |
+nodemo GlassTourStep.interactive |
+nodemo GlassTourStep.padding |
+same GlassTour.open | boolean | ok(glass-tour-basic open) effect 01 
+skip GlassTour.defaultOpen | (open) => void
+skip GlassTour.onOpenChange | boolean
+DIFF GlassTour.step | number | ok(glass-tour-basic open) effect 11
+   LATER 2: +1 -1
+      now   TEXT TripsNewtripMineOnfootFullKazbekonfootAnaBeridze9JunWineinKakhetiMateoSilva12JunTbilisitoBatumiYukiTanaka20JunSvanetitowersKwameMensah1JulSkiinGudauriIngridDahl14DecShowmearoundThefaronesarebelowThelistisintheorderofthedays.Itgoesonforaslongasyouhavetrips.Skip3of4BackNext3of4.Thefaronesarebelow.Thelistisintheorderofthedays.Itgoesonforaslongasyouhavetrips.
+      fresh TEXT TripsNewtripMineOnfootFullKazbekonfootAnaBeridze9JunWineinKakhetiMateoSilva12JunTbilisitoBatumiYukiTanaka20JunSvanetitowersKwameMensah1JulSkiinGudauriIngridDahl14DecShowmearoundThefaronesarebelowThelistisintheorderofthedays.Itgoesonforaslongasyouhavetrips.Skip3of4BackNext
+   LATER 3: +26 -26
+      now   ul aria-label=Trips role=list {230,80,440,252 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh ul aria-label=Trips role=list {230,156,440,252 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassTour.defaultStep | (step) => void
+skip GlassTour.onStepChange | number
+skip GlassTour.storageKey | string
+skip GlassTour.onFinish | () => void
+same GlassTour.dim | number | ok(glass-tour-basic open) effect 111 
+same GlassTour.nextLabel | string | ok(glass-tour-basic open) effect 10 
+NOEFFECT GlassTour.previousLabel | string |  
+same GlassTour.skipLabel | string | ok(glass-tour-basic open) effect 10 
+same GlassTour.doneLabel | string | ok(glass-tour-interactive open) effect 10 
+same GlassTour.countLabel | (step, steps) => string | ok(glass-tour-basic open) effect 1 
+same GlassTour.className | string | ok(glass-tour-basic open) effect 10 
+time 23s

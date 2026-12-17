@@ -1,0 +1,18 @@
+### toolbar
+DIFF GlassToolbar.variant | 'glass' | 'plain' | ok(glass-toolbar-basic) effect 01
+   LATER back: +48 -48
+      now   div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {213,287,475,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {217,287,467,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+same GlassToolbar.size | 'sm' | 'md' | 'lg' | ok(glass-toolbar-basic) effect 101 
+same GlassToolbar.orientation | 'horizontal' | 'vertical' | ok(glass-toolbar-basic) effect 01 
+same GlassToolbarButton.icon | ReactNode | ok(glass-toolbar-basic) effect 11 
+DIFF GlassToolbarButton.showLabel | boolean | ok(glass-toolbar-basic) effect 10
+   LATER false: +31 -48
+      now   div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {269,287,362,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {217,287,467,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER back: +31 -48
+      now   div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {269,287,362,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=Text aria-orientation=horizontal data-orientation=horizontal role=toolbar {217,287,467,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+same GlassToolbarSelect.options | { value, label, icon?, disabled? }[] | ok(glass-toolbar-basic) effect 0100111 
+same GlassToolbarSelect.value | string | null | ok(glass-toolbar-basic) effect 111 
+time 27s
