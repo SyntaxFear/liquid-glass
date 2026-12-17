@@ -350,7 +350,7 @@ function List({ items, reading, size, onGo, glass = false }: ListProps) {
   return (
     <div ref={list} className="relative">
       <span aria-hidden className={`absolute inset-y-0 start-0 w-0.5 rounded-full ${LINE}`} />
-      <span ref={bar} aria-hidden className="absolute inset-y-0 start-0 w-0.5 bg-[#0088ff] opacity-0 transition-[clip-path,opacity] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff]" />
+      <span ref={bar} aria-hidden className="absolute inset-y-0 start-0 w-0.5 bg-[#0088ff] forced-colors:bg-[Highlight]! opacity-0 transition-[clip-path,opacity] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none dark:bg-[#0091ff]" />
       {branch(tree, 0)}
     </div>
   )

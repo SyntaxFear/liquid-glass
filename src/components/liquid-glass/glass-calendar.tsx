@@ -47,7 +47,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { clamp } from './engine'
 import { GlassCard } from './glass-card'
 import { usePageLocale, useToday, weekNumber, weekdaysOf } from './glass-dates'
-import { FOCUS, Glyph, PICKED, QUIET_ON_GLASS, TONE, softButton, type GlassTone } from './glass-parts'
+import { FOCUS, FRAMED, Glyph, PICKED, QUIET_ON_GLASS, TONE, softButton, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -287,7 +287,7 @@ function Under({ weeks, mode }: { weeks: CalendarGridState['weeks']; mode: Calen
           const b = Math.max(a, clamp(to - week * 7, 0, 7))
           return (
             <span key={week} className={`absolute inset-x-0 h-(--day) overflow-hidden rounded-full ${TRAVEL}`} style={{ top: `calc((var(--day) + 0.25rem) * ${week})`, translate: `calc(var(--day) * ${b - 7} * var(--way))` }}>
-              <span className={`block h-full rounded-full ${TONE.blue.wash} ${TRAVEL}`} style={{ translate: `calc(var(--day) * ${a - b + 7} * var(--way))` }} />
+              <span className={`block h-full rounded-full ${TONE.blue.wash} ${FRAMED} ${TRAVEL}`} style={{ translate: `calc(var(--day) * ${a - b + 7} * var(--way))` }} />
             </span>
           )
         })}

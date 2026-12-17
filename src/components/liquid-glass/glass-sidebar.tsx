@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -487,7 +487,7 @@ function Mark({ on, tall }: { on: boolean; tall: string }) {
   useLayoutEffect(() => {
     if (on) arrive(mark.current)
   }, [on, arrive])
-  return <span ref={mark} aria-hidden data-sidebar-mark="" className={`pointer-events-none absolute inset-x-0 top-0 ${ROW_CORNERS} bg-current/10 ${tall} ${on ? '' : 'opacity-0'}`} />
+  return <span ref={mark} aria-hidden data-sidebar-mark="" className={`pointer-events-none absolute inset-x-0 top-0 ${ROW_CORNERS} ${FRAMED} bg-current/10 ${tall} ${on ? '' : 'opacity-0'}`} />
 }
 
 /** Heights: 40 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
