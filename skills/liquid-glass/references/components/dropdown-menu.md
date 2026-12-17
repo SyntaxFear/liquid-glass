@@ -200,7 +200,7 @@ Wrap one group and the content in the menu, and put the trigger on one of the gr
 <GlassDropdownMenu over="center">
   <GlassButtonGroup>
     <GlassDropdownMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassDropdownMenuTrigger>
   </GlassButtonGroup>
   <GlassDropdownMenuContent>

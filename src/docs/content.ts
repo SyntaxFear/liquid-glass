@@ -7360,7 +7360,7 @@ const [cards, setCards] = useState([
         title: 'toolbar.tsx',
         code: `<GlassButtonGroup aria-label="Message">
   <GlassButtonGroup>
-    <GlassButtonGroupItem aria-label="Back" className="px-0"><ArrowLeft /></GlassButtonGroupItem>
+    <GlassButtonGroupItem aria-label="Back" className="px-0!"><ArrowLeft /></GlassButtonGroupItem>
   </GlassButtonGroup>
   <GlassButtonGroup>
     <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
@@ -7400,7 +7400,7 @@ const [cards, setCards] = useState([
       { type: 'demo', id: 'glass-button-group-vertical', title: 'Vertical' },
       {
         type: 'p',
-        text: '`orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0` to keep them square and give each an `aria-label`.',
+        text: '`orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0!` to keep them square and give each an `aria-label`.',
       },
             { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
@@ -8173,7 +8173,7 @@ const [align, setAlign] = useState<string | null>('left')
         code: `<GlassDropdownMenu over="center">
   <GlassButtonGroup>
     <GlassDropdownMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassDropdownMenuTrigger>
   </GlassButtonGroup>
   <GlassDropdownMenuContent>
@@ -8430,7 +8430,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         code: `<GlassMenu>
   <GlassButtonGroup>
     <GlassMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassMenuTrigger>
   </GlassButtonGroup>
   <GlassMenuContent align="end">
@@ -13400,6 +13400,51 @@ const EVERY_RELEASE: Release[] = [
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: '`stack={false}` keeps three short answers in one row, as it says.',
+      },
+      {
+        kind: 'fixed',
+        page: 'event-calendar',
+        text: 'A pull on a `locked` event no longer makes a new one where it is let go.',
+      },
+      {
+        kind: 'fixed',
+        page: 'popover',
+        text: 'It is as wide as the Calendar in it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: 'A name beside a quiet line in a label is no longer cut into letters, and a padding of yours on a tile\'s answer counts whole.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message-scroller',
+        text: 'Tab to a link or a reaction further up a chat brings it into sight.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: 'What stands in a blue bubble, a bar or a switch, has light words.',
+      },
+      {
+        kind: 'fixed',
+        page: 'item',
+        text: 'With forced colours the chosen row has a frame. A chosen row of a Table too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'command',
+        text: 'A command that was run twice stands once under Recent.',
+      },
+      {
+        kind: 'fixed',
+        page: 'lightbox',
+        text: 'A thumbnail of your own is a button named by `alt`.',
+      },
       {
         kind: 'fixed',
         page: 'date-reel',
