@@ -1,0 +1,6 @@
+range-slider	no control	idle 0/0
+glass-choice-card-basic	radio 	idle 0/0	pictures 40	94 ms	longest 8	draws 100	up 112	frames 20	longest 185	dom 171	draw 11
+glass-hover-card-basic	A Ana	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 158	longest 28	dom -1	draw -1
+glass-progress-circle-basic	BUTTON Upload	idle 0/0	pictures 17	60 ms	longest 9	draws 258	up 265	frames 128	longest 84	dom 31	draw 9
+glass-data-table-basic	BUTTON Columns	idle 0/0	pictures 18	182 ms	longest 34	draws 60	up 18	frames 8	longest 686	dom 346	draw 9
+glass-marker-basic	BUTTON Say hello	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 22	dom -1	draw -1

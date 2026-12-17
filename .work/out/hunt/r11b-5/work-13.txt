@@ -1,0 +1,6 @@
+switch	switch 	idle 0/0	pictures 0	0 ms	longest 0	draws 69	up 138	frames 158	longest 42	dom 116	draw 11
+glass-time-picker-basic	BUTTON Choose a time	idle 0/0	pictures 5	125 ms	longest 41	draws 32	up 5	frames 18	longest 807	dom 38	draw 59
+glass-command-dialog	BUTTON Search command	idle 0/0	pictures 18	83 ms	longest 37	draws 45	up 18	frames 39	longest 567	dom 33	draw 13
+progress	BUTTON Upload	idle 0/0	pictures 17	37 ms	longest 5	draws 190	up 201	frames 96	longest 82	dom 34	draw 8
+glass-table-basic	region Bookings	idle 0/0	pictures 13	24 ms	longest 4	draws 26	up 13	frames 13	longest 277	dom -1	draw 28
+glass-message-scroller-basic	article KMKwame Mensah	idle 0/0	pictures 4	27 ms	longest 8	draws 13	up 4	frames 143	longest 51	dom 493	draw 16

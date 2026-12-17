@@ -1,0 +1,6 @@
+radio-group	radio 	idle 0/0	pictures 0	0 ms	longest 0	draws 107	up 176	frames 158	longest 54	dom 16	draw 22
+glass-date-reel-basic	spinbutton month	idle 0/0	pictures 0	0 ms	longest 0	draws 45	up 0	frames 107	longest 134	dom 8	draw 58
+glass-menubar-basic	menuitem File	idle 0/0	pictures 19	382 ms	longest 37	draws 49	up 19	frames 25	longest 535	dom 267	draw 322
+glass-banner-basic	group The page	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 23	dom -1	draw -1
+glass-item-basic	BUTTON More	idle 0/0	pictures 3	84 ms	longest 38	draws 20	up 3	frames 10	longest 10739	dom 216	draw 235
+glass-message-basic	article NBNino Beridze	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 23	dom -1	draw -1
