@@ -566,10 +566,10 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
   latest.current = onChange
   const set = useCallback(
     (next: T) => {
-      if (!controlled) setOwn(next)
+      setOwn(next)
       latest.current?.(next)
     },
-    [controlled],
+    [],
   )
   return [controlled ? value : own, set] as const
 }
