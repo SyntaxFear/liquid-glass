@@ -1,0 +1,2 @@
+const T = (process.env.PATCH ? '-fix' : process.env.OLD ? '-old' : '')
+module.exports = async ({ open }) => { for (const at of ['menu', 'sheet', 'over', 'static']) { const p = await open('Bar', { at, width: 390, height: 640, wait: 5000 }); if (at === 'menu' || at === 'sheet') { await p.getByRole('button', { name: 'More' }).click(); await p.waitForTimeout(5000) } await p.screenshot({ path: `${__dirname}/bar-${at}${T}.png` }); await p.context().close() } }
