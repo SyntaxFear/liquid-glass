@@ -33,7 +33,7 @@ export const FOCUS_INSIDE = 'outline-none focus-visible:outline-2 focus-visible:
 // ── Lines and fills ─────────────────────────────────────────────────────────
 
 /** A hairline drawn as an element, on the page or on glass. */
-export const LINE = 'bg-current/15'
+export const LINE = 'bg-current/15 forced-colors:bg-[CanvasText]'
 /** The edge of a plain panel or a cell. */
 export const EDGE = 'border-black/10 dark:border-white/15'
 /** The soft fill of a quiet control that lies on a surface. */
@@ -165,12 +165,21 @@ export const TONE: Record<GlassTone, { solid: string; text: string; wash: string
   red: { solid: 'bg-[#ff383c] text-white dark:bg-[#ff4245]', text: 'text-red-700 dark:text-red-300 in-data-[glass-tone=light]:text-red-700! in-data-[glass-tone=dark]:text-red-300!', wash: 'bg-[#ff383c]/12 dark:bg-[#ff4245]/18' },
 }
 
+/**
+ * Where the system has its own few colours (a high contrast theme) no fill of ours is seen: what is chosen has a frame
+ * in its colour for that instead, round words that stay as they are, and a bar or a dot takes the colour itself.
+ */
+export const FRAMED = 'forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
+export const FILLED = 'forced-colors:bg-[Highlight]!'
+/** (And the track under a bar has a line.) */
+export const TRACED = 'forced-colors:outline-1 forced-colors:outline-solid forced-colors:-outline-offset-1'
+
 /** A small thing that is picked (a filter that is on, a day, a page), with white words of 13 px or so on it: this blue carries them at 4.5:1, which the system's own does not. */
-export const PICKED = 'bg-[#1e6ef4] text-white'
+export const PICKED = `bg-[#1e6ef4] text-white ${FRAMED}`
 /** The red that carries them, for the same: a tone that is on, a banner, a fall. */
-export const PICKED_RED = 'bg-[#df2530] text-white'
+export const PICKED_RED = `bg-[#df2530] text-white ${FRAMED}`
 /** And the green. */
-export const PICKED_GREEN = 'bg-[#168529] text-white'
+export const PICKED_GREEN = `bg-[#168529] text-white ${FRAMED}`
 
 // ── Glyphs ──────────────────────────────────────────────────────────────────
 
