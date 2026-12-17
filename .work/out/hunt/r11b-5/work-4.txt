@@ -1,0 +1,6 @@
+glass-toggle-basic	BUTTON Pin	idle 0/58	pictures 27	351 ms	longest 33	draws 158	up 27	frames 76	longest 167	dom 88	draw 32
+glass-native-select-basic	SELECT Choose a cityL	idle 0/0	pictures 7	99 ms	longest 30	draws 25	up 7	frames 130	longest 145	dom 3	draw 114
+glass-emoji-picker-basic	BUTTON Icon of the pr	idle 0/0	pictures 6	136 ms	longest 39	draws 28	up 6	frames 16	longest 748	dom 23	draw 15
+glass-breadcrumb-basic	A Trips	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 25	dom -1	draw -1
+glass-separator-basic	BUTTON Reserve	idle 0/0	pictures 3	13 ms	longest 8	draws 99	up 3	frames 144	longest 56	dom 44	draw 19
+glass-typography-basic	A the timetable	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 158	longest 26	dom -1	draw -1

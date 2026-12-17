@@ -1,0 +1,6 @@
+glass-button-group-basic	BUTTON More	idle 0/71	pictures 17	493 ms	longest 52	draws 48	up 17	frames 10	longest 842	dom 33	draw 96
+glass-tags-input-basic	BUTTON Edit harbour	idle 0/0	pictures 21	328 ms	longest 52	draws 48	up 21	frames 55	longest 249	dom 214	draw 19
+glass-signature-pad-basic	BUTTON Type instead	idle 0/0	pictures 19	528 ms	longest 54	draws 21	up 19	frames 21	longest 383	dom 326	draw 32
+glass-sidebar-basic	A Harbour	idle 0/0	pictures 0	0 ms	longest 0	draws 17	up 0	frames 9	longest 450	dom -1	draw 7
+glass-carousel-vertical	tab Slide 1	idle 25/26	pictures 68	607 ms	longest 27	draws 159	up 68	frames 22	longest 278	dom 131	draw 16
+glass-timeline-basic	listitem On the way2 ho	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 158	longest 23	dom -1	draw -1

@@ -1,0 +1,6 @@
+glass-input-group-basic	INPUT Link to the bo	idle 0/0	pictures 6	74 ms	longest 17	draws 23	up 6	frames 133	longest 56	dom -1	draw 20
+glass-knob-basic	no control	idle 0/0
+glass-tour-basic	BUTTON New trip	idle 0/0	pictures 10	15 ms	longest 3	draws 20	up 10	frames 10	longest 355	dom -1	draw 25
+glass-skeleton-basic	BUTTON Load again	idle 0/0	pictures 20	73 ms	longest 13	draws 20	up 20	frames 10	longest 460	dom 446	draw 16
+glass-kanban-basic	BUTTON Fold To do	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 86	dom 173	draw -1
+glass-voice-input-basic	INPUT Message	idle 0/0	pictures 7	55 ms	longest 10	draws 38	up 7	frames 137	longest 50	dom -1	draw 11

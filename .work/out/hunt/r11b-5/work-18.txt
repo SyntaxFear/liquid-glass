@@ -1,0 +1,6 @@
+glass-number-input-basic	BUTTON One guest fewe	idle 0/0	pictures 16	195 ms	longest 18	draws 67	up 16	frames 127	longest 123	dom 62	draw 91
+glass-filters-basic	BUTTON Filter	idle 0/0	pictures 17	108 ms	longest 18	draws 58	up 17	frames 9	longest 586	dom 282	draw 24
+glass-floating-window-basic	BUTTON MoveShape	idle 0/0	pictures 0	0 ms	longest 0	draws 32	up 0	frames 16	longest 243	dom -1	draw 14
+glass-empty-state-basic	BUTTON Plan a trip	idle 0/0	pictures 3	11 ms	longest 5	draws 98	up 3	frames 154	longest 52	dom 38	draw 15
+glass-event-calendar-basic	BUTTON Mei is in Port	idle 0/0	pictures 8	85 ms	longest 68	draws 29	up 8	frames 7	longest 757	dom 61	draw 68
+glass-questionnaire-basic	radio 	idle 0/0	pictures 10	286 ms	longest 39	draws 64	up 54	frames 10	longest 551	dom 419	draw 14

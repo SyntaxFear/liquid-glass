@@ -1,0 +1,6 @@
+glass-slide-to-confirm-mirror	BUTTON Snooze	idle 16/15	pictures 15	126 ms	longest 26	draws 51	up 15	frames 105	longest 150	dom 2258	draw 29
+glass-select-basic	combobox Choose a speed	idle 0/0	pictures 13	228 ms	longest 28	draws 29	up 13	frames 16	longest 367	dom 54	draw 25
+glass-rich-text-editor-basic	BUTTON Bold	idle 2/50	pictures 31	807 ms	longest 74	draws 63	up 31	frames 10	longest 411	dom 322	draw 99
+glass-navigation-menu-basic	BUTTON Travel	idle 0/0	pictures 15	347 ms	longest 86	draws 26	up 15	frames 13	longest 342	dom 206	draw 35
+glass-collapsible-basic	BUTTON €420 in all	idle 0/0	pictures 15	22 ms	longest 4	draws 15	up 15	frames 15	longest 339	dom 312	draw 26
+glass-description-list-basic	BUTTON Copy Booking	idle 0/0	pictures 11	27 ms	longest 5	draws 11	up 11	frames 11	longest 383	dom 680	draw 31

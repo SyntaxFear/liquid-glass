@@ -1,0 +1,6 @@
+glass-password-input-basic	INPUT 	idle 0/0	pictures 8	161 ms	longest 34	draws 24	up 8	frames 128	longest 78	dom 23	draw 30
+glass-editable-text-basic	BUTTON Edit	idle 0/0	pictures 2	70 ms	longest 41	draws 1	up 4	frames 10	longest 176	dom 256	draw 469
+glass-tabs-basic	radio Day	idle 0/0	pictures 4	33 ms	longest 23	draws 6	up 5	frames 5	longest 4029	dom 273	draw 27
+glass-status-dot-basic	no control	idle 0/0
+glass-chart-basic	slider Nights booked 	idle 0/0	pictures 6	45 ms	longest 17	draws 84	up 6	frames 155	longest 122	dom -1	draw 12
+glass-trace-basic	BUTTON WorkingWorking	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 152	longest 83	dom 39	draw -1

@@ -1,0 +1,6 @@
+glass-toggle-group-basic	BUTTON Bold	idle 0/37	pictures 28	156 ms	longest 19	draws 147	up 28	frames 102	longest 139	dom 42	draw 17
+glass-combobox-basic	combobox 	idle 0/0	pictures 6	115 ms	longest 30	draws 30	up 6	frames 17	longest 553	dom 21	draw 31
+glass-dialog-basic	BUTTON Spring launch	idle 0/0	pictures 15	256 ms	longest 43	draws 18	up 15	frames 12	longest 452	dom 34	draw 18
+glass-pagination-basic	BUTTON Previous page	idle 0/47	pictures 7	111 ms	longest 28	draws 19	up 8	frames 4	longest 3897	dom 78	draw 19
+glass-scroll-area-basic	region ATAiko TanakaR	idle 0/0	pictures 10	27 ms	longest 5	draws 10	up 10	frames 10	longest 367	dom -1	draw 24
+glass-code-block-basic	BUTTON Copy code	idle 0/0	pictures 14	32 ms	longest 7	draws 28	up 14	frames 14	longest 253	dom 488	draw 29
