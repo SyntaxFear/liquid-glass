@@ -91,6 +91,7 @@ Markdown takes shape as it is typed: `# `, `## `, `- `, `1. ` and `> ` at the st
 
 ```tsx
 import { GlassRichTextEditor } from '@/components/liquid-glass/glass-rich-text-editor'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const report = `<h1>What we heard in spring</h1>
 <p>We spoke with <strong>24 people</strong> who run small kitchens, in Oslo, Accra and Osaka. Most of them plan the week on paper, and lose the paper by Wednesday.</p>
@@ -115,10 +116,13 @@ const report = `<h1>What we heard in spring</h1>
 // glass: it is there to be read. Press a tool, or write `1. ` or `> ` at the start of a line.
 export default function Demo() {
   return (
-    // A page, with glass over it.
-    <div className="h-[28rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20]">
-      <GlassRichTextEditor variant="plain" size="lg" aria-label="Report" defaultValue={report} placeholder="Start with what you found out" />
-    </div>
+    <>
+      {/* A page, with glass over it. */}
+      <div className={`h-[28rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 pt-3 pb-10 sm:px-12 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <GlassRichTextEditor variant="plain" size="lg" aria-label="Report" defaultValue={report} placeholder="Start with what you found out" />
+      </div>
+      <GlassScrollBar />
+    </>
   )
 }
 ```
