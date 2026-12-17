@@ -1,0 +1,20 @@
+### typography
+nodemo GlassProse.size |
+nodemo GlassProse.asChild |
+same GlassHeading.level | 1 – 6 | ok(glass-typography-parts) effect 111111 
+same GlassHeading.size | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | ok(glass-typography-parts) effect 11111 
+same GlassText.size | 'sm' | 'md' | 'lg' | ok(glass-typography-parts) effect 111 
+same GlassText.tone | 'neutral' | 'quiet' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-typography-parts) effect 111111 
+same GlassText.truncate | boolean | ok(glass-typography-parts) effect 10 
+same GlassText.lines | number | ok(glass-typography-parts) effect 111 
+same GlassText.asChild | boolean | ok(glass-typography-parts) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassBlockquote.by | ReactNode | ok(glass-typography-parts) effect 111 
+NOEFFECT GlassBlockquote.cite | string |  
+NOEFFECT GlassMark.tone | 'yellow' | 'neutral' | 'blue' | 'green' | 'orange' | 'red' |  
+same GlassLink.tone | 'blue' | 'neutral' | ok(glass-typography-basic) effect 01 
+same GlassLink.asChild | boolean | ok(glass-typography-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassTypography.className | string | ok(glass-typography-basic) effect 11 
+skip GlassTypography.… | native props
+time 36s
