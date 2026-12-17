@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const h = await open('count', { width: 760, height: 200, gl: true }); await h.wait(1500); await h.shot(process.env.PATCH ? 'p-after' : 'p-before'); await h.close() }
