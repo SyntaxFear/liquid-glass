@@ -4104,9 +4104,24 @@ function createEngine(): GlassEngine | null {
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
   let turned = -Infinity
-  const themeTurned = () => {
+  // Glass beside glass has it in its picture, and the first to be drawn anew has the other as it was in
+  // the old theme: once all have been drawn, those that stand near another look again.
+  let again: ReturnType<typeof setTimeout> | undefined
+  const lookBeside = () => {
+    clearTimeout(again)
+    again = setTimeout(() => {
+      const beside = MIRROR.reachMax
+      const all = [...views].flatMap((v) => (v.visible && hostOf(v) ? [{ v, host: hostOf(v)!, box: hostOf(v)!.getBoundingClientRect() }] : []))
+      for (const a of all)
+        if (all.some((b) => !a.host.contains(b.host) && !b.host.contains(a.host) && a.box.right + beside > b.box.left && a.box.left - beside < b.box.right && a.box.bottom + beside > b.box.top && a.box.top - beside < b.box.bottom)) a.v.dirty = true
+      wake()
+    }, 120)
+  }
+  const themeTurned = (changes?: unknown) => {
     turned = performance.now()
     invalidateAll()
+    // (Something else is written in the page's own `style` too often.)
+    if (!Array.isArray(changes) || changes.some((c: MutationRecord) => c.attributeName !== 'style')) lookBeside()
   }
   new MutationObserver(themeTurned).observe(document.documentElement, {
     attributes: true,
@@ -4130,6 +4145,7 @@ function createEngine(): GlassEngine | null {
       if (box.right + beside > at.left && box.left - beside < at.right && box.bottom + beside > at.top && box.top - beside < at.bottom) v.dirty = true
     }
     wake()
+    lookBeside()
   })
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
