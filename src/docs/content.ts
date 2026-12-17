@@ -12573,7 +12573,7 @@ page?.end()`,
         type: 'props',
         rows: [
           { name: 'mode', type: "'datetime' | 'date' | 'time'", default: "'datetime'", description: 'Which wheels: the date and the time, the date alone, or the time alone (on UI SDK\'s Time Input).' },
-          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: 'As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now.' },
+          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: 'As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now, or at the nearest that `min` and `max` allow.' },
           { name: 'min / max', type: 'string', description: 'The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).' },
           { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: 'Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.' },
           { name: 'hourCycle', type: '12 | 24', description: 'A 12 or 24 hour clock. Defaults to the locale\'s: 12 in American English, 24 in German.' },
@@ -13400,6 +13400,41 @@ const EVERY_RELEASE: Release[] = [
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: 'With a `min` or `max`, wheels nobody has set begin inside them: a birthday wheel that ends in 2008 no longer shows 2008 and sends this year.',
+      },
+      {
+        kind: 'fixed',
+        page: 'popover',
+        text: 'A number in a label (`{n} guests`) stands beside its word as written. In Dropdown Menu, Popconfirm, Sidebar and Navbar too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-picker',
+        text: 'A time that is added while the page is open (`withTime`) no longer takes the focus. Time Picker\'s seconds and Date Reel\'s `mode` neither.',
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: 'After the page turns dark, glass beside glass no longer keeps a bright edge.',
+      },
+      {
+        kind: 'fixed',
+        page: 'item',
+        text: 'A row removed with the keyboard in a Sheet gives the focus to the next row, not to the toast that says so.',
+      },
+      {
+        kind: 'fixed',
+        page: 'stat',
+        text: 'A loss that rounds to nothing has no minus. Number Ticker too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'emoji-picker',
+        text: 'On a phone held sideways its first emoji are in sight.',
+      },
       {
         kind: 'fixed',
         page: 'tabs',
