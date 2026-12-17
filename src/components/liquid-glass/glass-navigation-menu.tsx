@@ -364,6 +364,9 @@ export function GlassNavigationMenuLink({ children, icon, description, current =
   )
 }
 
+/** FOCUS_INSIDE over what fills the card: an outline of its own would lie under the picture. */
+const FOCUS_OVER = "outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:-outline-offset-2 focus-visible:after:outline-[#3291FF]"
+
 /** What the panel is proud of: a picture, a name and a line of text, as tall as the links beside it. */
 export function GlassNavigationMenuCard({ children, media, description, current = false, asChild = false, className = '', ...rest }: GlassNavigationMenuCardProps) {
   const { closeSheet } = useNavbar()
@@ -377,7 +380,7 @@ export function GlassNavigationMenuCard({ children, media, description, current 
     <Anchor
       current={current}
       asChild={asChild}
-      className={`flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/10 text-start transition-[background-color] duration-150 hover:bg-current/15 ${FOCUS_INSIDE} ${className}`}
+      className={`relative flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/10 text-start transition-[background-color] duration-150 hover:bg-current/15 ${FOCUS_OVER} ${className}`}
       inside={(words) => (
         <>
           <span className="relative block min-h-20 flex-1 overflow-clip">{media}</span>
