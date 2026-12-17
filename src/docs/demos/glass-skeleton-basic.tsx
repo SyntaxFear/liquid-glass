@@ -77,7 +77,7 @@ export default function Demo() {
           )}
         </GlassSkeleton>
       </GlassPanel>
-      <GlassButton onClick={() => setShown(null)}>Load again</GlassButton>
+      <GlassButton size="sm" onClick={() => setShown(null)}>Load again</GlassButton>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { Progress as ProgressControl, ProgressLabel, ProgressTrack } from '@ui-s
 import { useRef } from 'react'
 
 import { GlassCounter } from '../glass-counter'
+import { usePageLocale } from '../glass-dates'
 import { GlassStyles } from '../glass-layer'
 import { INK, QUIET } from '../glass-parts'
 import { drawTrack } from './glass/draw'
@@ -16,10 +17,10 @@ import { useGlassCanvas } from './glass/useGlassCanvas'
 import { useElementSize, type Theme } from './shared'
 
 export type ProgressProps = {
-  /** How far the task has come, from 0 to `max`. */
+  /** How far the task has come, from 0 to `max`. Default 0. */
   value?: number
   max?: number
-  /** Names the bar, over its start. An empty string leaves it out: name it with `ariaLabel` then. */
+  /** Names the bar, over its start. Without one, name it with `ariaLabel`. */
   label?: string
   ariaLabel?: string
   theme?: Theme
@@ -28,6 +29,8 @@ export type ProgressProps = {
   size?: 'sm' | 'md' | 'lg'
   /** The percentage over the bar's end, on drums that roll to it. */
   showValue?: boolean
+  /** The language of the percentage. Default: the page's. */
+  locale?: string
   /** Under way, but how far is unknown: a stretch of colour runs through the tube until there is a value. */
   indeterminate?: boolean
   /** Encase the track in a clear glass tube. */
@@ -51,18 +54,20 @@ const stretchAt = (t: number) => {
 }
 
 export function Progress({
-  value = 64,
+  value = 0,
   max = 100,
-  label = 'Uploading',
+  label = '',
   ariaLabel,
   theme,
   color,
   size = 'md',
   showValue = true,
+  locale: ownLocale,
   indeterminate = false,
   tube = true,
   fillBounce = 0.15,
 }: ProgressProps) {
+  const locale = usePageLocale(ownLocale)
   const fraction = max > 0 ? saturate(value / max) : 0
   const T = trackHeights[size]
   const unit = T / TRACK
@@ -130,14 +135,14 @@ export function Progress({
   })
 
   return (
-    <ProgressControl value={indeterminate ? null : fraction * 100} aria-label={label ? undefined : ariaLabel} data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
+    <ProgressControl value={indeterminate ? null : fraction * 100} locale={locale} aria-label={label ? undefined : ariaLabel} data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
       {(label || (showValue && !indeterminate)) && (
         <div className="flex items-center justify-between px-1 text-[13px] font-medium">
           {label ? <ProgressLabel className={INK}>{label}</ProgressLabel> : <span />}
           {/* (The bar itself is what a screen reader reads.) */}
           {showValue && !indeterminate && (
             <span aria-hidden className={`inline-flex ${QUIET}`}>
-              <GlassCounter value={fraction} format={{ style: 'percent', maximumFractionDigits: 0 }} follow />
+              <GlassCounter value={fraction} locales={locale} format={{ style: 'percent', maximumFractionDigits: 0 }} follow />
             </span>
           )}
         </div>

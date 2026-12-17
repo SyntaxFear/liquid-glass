@@ -8,17 +8,17 @@ import { Radio, RadioGroup as RadioGroupControl } from '@ui-sdk/react/radio'
 import { useId, useRef } from 'react'
 
 import { useGlassCap } from './Checkbox'
-import { INK, LABEL, QUIET, useInputShake } from '../glass-parts'
+import { INK, LABEL, OFF_AROUND, QUIET, useInputShake } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
 export type RadioOption = { value: string; label: string; description?: string; disabled?: boolean }
 
 export type RadioGroupProps = {
-  options?: RadioOption[]
+  options: RadioOption[]
   /** The value of the chosen option. Default: the first option's; one that no option has (`""`) chooses none. */
   value?: string
   onChange?: (value: string) => void
-  /** Names the group, over the options. An empty string leaves it out: name it with `ariaLabel` then. `null`: the GlassField around it names it. */
+  /** Names the group, over the options. Without one, name it with `ariaLabel`. `null`: the GlassField around it names it. */
   label?: string | null
   ariaLabel?: string
   theme?: Theme
@@ -34,12 +34,6 @@ export type RadioGroupProps = {
   /** Lens swell while pressed. */
   swell?: number
 }
-
-const defaultOptions: RadioOption[] = [
-  { value: 'auto', label: 'Automatic', description: 'Match the system setting' },
-  { value: 'light', label: 'Light', description: 'Bright frosted surfaces' },
-  { value: 'dark', label: 'Dark', description: 'Low-light glass' },
-]
 
 // Checkbox's sizes, so the two line up in one form.
 const wellSizes = { sm: 18, md: 22, lg: 28 }
@@ -103,10 +97,10 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
 }
 
 export function RadioGroup({
-  options = defaultOptions,
+  options,
   value,
   onChange,
-  label = 'Appearance',
+  label = '',
   ariaLabel,
   theme,
   color,
@@ -124,7 +118,7 @@ export function RadioGroup({
   const Frame = label === null ? 'div' : Field
   return (
     <Frame data-theme={theme} className="flex flex-col gap-3">
-      {label && <FieldLabel className={`${LABEL} ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
+      {label && <FieldLabel className={`${LABEL} ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</FieldLabel>}
       <RadioGroupControl
         ref={root}
         // (With none chosen, Tab still finds the first.)

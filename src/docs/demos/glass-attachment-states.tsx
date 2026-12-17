@@ -30,7 +30,7 @@ export default function Demo() {
       <GlassAttachment file={{ name: 'Tower at noon.jpg' }} src={tower} {...picture} onRetry={() => send(setPicture)} />
       <GlassAttachment file={{ name: 'The walk.gpx', size: 48_000 }} variant="tile" />
       <GlassAttachment file={{ name: 'Insurance.pdf', size: 860_000 }} status="uploading" progress={0.35} />
-      <GlassAttachment file={{ name: 'Who pays for what.xlsx', size: 48_000 }} failedLabel="No signal" {...table} onRetry={() => send(setTable)} />
+      <GlassAttachment file={{ name: 'Who pays for what.xlsx', size: 48_000 }} errorLabel="No signal" {...table} onRetry={() => send(setTable)} />
     </GlassAttachmentGroup>
   )
 }

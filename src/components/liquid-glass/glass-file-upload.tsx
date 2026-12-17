@@ -93,7 +93,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   /** On a row that is there. Default `Uploaded`. */
   uploadedLabel?: string
   /** On a row that failed, unless `upload` says why. Default `Could not be uploaded`. */
-  failedLabel?: string
+  errorLabel?: string
   /** The button that sends it again. Default `Retry`. */
   retryLabel?: string
   /** What a screen reader says for the button that stops a file on its way, before its name. Default `Cancel`. */
@@ -108,7 +108,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   Omit<FileInputOptions, 'debug' | 'id'> &
   Omit<ComponentProps<typeof FileInput>, keyof FileInputOptions | 'children' | 'className' | 'render'>
 
-type Words = Required<Pick<GlassFileUploadProps, 'waitingLabel' | 'uploadingLabel' | 'uploadedLabel' | 'failedLabel' | 'retryLabel' | 'cancelLabel' | 'removeLabel'>> & { locale?: string }
+type Words = Required<Pick<GlassFileUploadProps, 'waitingLabel' | 'uploadingLabel' | 'uploadedLabel' | 'errorLabel' | 'retryLabel' | 'cancelLabel' | 'removeLabel'>> & { locale?: string }
 
 /** The well, and the same sizes as a button and as a picture (px across). The line lies `inset` from the edge, and the badge with its middle on an avatar's. */
 const SIZE: Record<GlassFileUploadSize, { height: string; corners: string; well: string; inset: string; disc: string; title: string; avatar: number; camera: string; badge: string }> = {
@@ -392,10 +392,10 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 <GlassTooltip toggleable delay={200} onOpenChange={(open, details) => open && fits.current && fits.current.scrollWidth <= fits.current.clientWidth && details.cancel()}>
                   <GlassTooltipTrigger asChild>
                     <span ref={fits} data-glass-in="" dir="auto" className={`truncate ${TONE.red.text}`}>
-                      {job?.message ?? words.failedLabel}
+                      {job?.message ?? words.errorLabel}
                     </span>
                   </GlassTooltipTrigger>
-                  <GlassTooltipContent side="bottom" aria-hidden>{job?.message ?? words.failedLabel}</GlassTooltipContent>
+                  <GlassTooltipContent side="bottom" aria-hidden>{job?.message ?? words.errorLabel}</GlassTooltipContent>
                 </GlassTooltip>
               )}
             </div>
@@ -535,7 +535,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
   const id = useId()
   const moved = useRef<HTMLDivElement>(null)
   useLean(moved, over)
-  const { jobOf, retry } = useSending(files, upload, onUploaded, (file, sent) => announce(`${file.name}: ${sent ? words.uploadedLabel : words.failedLabel}`))
+  const { jobOf, retry } = useSending(files, upload, onUploaded, (file, sent) => announce(`${file.name}: ${sent ? words.uploadedLabel : words.errorLabel}`))
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(wellClassName)
@@ -549,7 +549,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
     const file = files.at(0)
     const job = file && jobOf(file)
     const failed = job?.state === 'failed'
-    const said = left ?? (failed ? (job.message ?? words.failedLabel) : hint)
+    const said = left ?? (failed ? (job.message ?? words.errorLabel) : hint)
     return (
       <>
         <Avatar {...{ size, file, src, job, words, look, glass, line, moved }} mark={mark ?? icon} plain={!mark} describedBy={said ? id : undefined} corners={has('rounded') ? '' : 'rounded-full'}>
@@ -719,7 +719,7 @@ export function GlassFileUpload<Result = unknown>({
   waitingLabel = 'Waiting',
   uploadingLabel = 'Uploading',
   uploadedLabel = 'Uploaded',
-  failedLabel = 'Could not be uploaded',
+  errorLabel = 'Could not be uploaded',
   retryLabel = 'Retry',
   cancelLabel = 'Cancel',
   removeLabel = 'Remove',
@@ -769,8 +769,8 @@ export function GlassFileUpload<Result = unknown>({
 
   // (One object for as long as it says the same: the rows are drawn again for a new one.)
   const words = useMemo<Words>(
-    () => ({ waitingLabel, uploadingLabel, uploadedLabel, failedLabel, retryLabel, cancelLabel, removeLabel, locale }),
-    [waitingLabel, uploadingLabel, uploadedLabel, failedLabel, retryLabel, cancelLabel, removeLabel, locale],
+    () => ({ waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale }),
+    [waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale],
   )
   const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : `max-w-full ${avatar ? 'w-48' : 'w-96'}`
   return (
