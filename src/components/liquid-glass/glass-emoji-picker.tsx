@@ -613,6 +613,8 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
       <div
         ref={grid}
         role="grid"
+        // (The search holds the focus and its keys: a browser makes a box that scrolls a tab stop, and there nothing would answer.)
+        tabIndex={-1}
         id={`${id}-grid`}
         aria-label={searching ? labels.found(count) : labels.open}
         aria-rowcount={rows.length}
@@ -628,7 +630,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
           if (one) pick(one)
         }}
         data-glass-part=""
-        className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none ${NO_BARS} ${TURN[1]}`}
+        className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
           {rows.slice(from, to).map((row, i) => (

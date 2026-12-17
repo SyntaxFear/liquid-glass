@@ -39,7 +39,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { isComposing } from '@ui-sdk/core'
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, createCommandController } from '@ui-sdk/react/command'
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, createCommandController, type CommandProps } from '@ui-sdk/react/command'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
@@ -92,6 +92,8 @@ export type GlassSearchProps = {
   arrive?: boolean
   /** Shown when nothing matches. */
   empty?: ReactNode
+  /** What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). */
+  announcement?: CommandProps['announcement']
   /** The most results listed at once. Default 50. */
   limit?: number
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the field's own `bg-*` class. */
@@ -249,6 +251,7 @@ export function GlassSearch({
   layersAfter = 2000,
   arrive = false,
   empty = 'No results',
+  announcement,
   limit = 50,
   material = 'clear',
   surface,
@@ -533,6 +536,7 @@ export function GlassSearch({
       // The layers are searched and ranked here: UI SDK keeps every result it is given.
       filter={false}
       status={loading ? 'loading' : 'idle'}
+      announcement={announcement}
       onAction={(value: string) => {
         const row = rows.find((r) => r.key === value)
         if (!row) return
@@ -652,7 +656,8 @@ export function GlassSearch({
                 ))}
               </div>
             )}
-            <CommandList className={`max-h-[min(20rem,60vh)] overflow-y-auto overscroll-contain outline-none ${NO_BARS} ${open && rows.length ? 'p-1.5' : ''}`}>
+            {/* (No tab stop: a browser makes one of a box that scrolls, and the keys are the field's.) */}
+            <CommandList tabIndex={-1} className={`max-h-[min(20rem,60vh)] overflow-y-auto overscroll-contain outline-none ${NO_BARS} ${open && rows.length ? 'p-1.5' : ''}`}>
               {open &&
                 rows.map((row) => (
                   <CommandItem key={row.key} value={row.key} label={row.item.label} disabled={row.item.disabled} data-glass-item="" className={rowClass}>

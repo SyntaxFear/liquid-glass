@@ -64,7 +64,7 @@ export default function Demo() {
         </GlassSidebarContent>
         <GlassSidebarFooter>
           <GlassSidebarMenuButton size="lg" tooltip="Ines Duarte">
-            <GlassAvatar name="Ines Duarte" className="size-8" />
+            <GlassAvatar name="Ines Duarte" className="size-8" aria-hidden />
             <span className="min-w-0 leading-[18px]">
               <span className="block truncate">Ines Duarte</span>
               <span className="block truncate text-xs font-normal opacity-70">Porto, day shift</span>

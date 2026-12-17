@@ -60,7 +60,9 @@ export default function Demo() {
         streaming={length < answer.length}
         actions={
           <>
-            <GlassCopyButton variant="soft" size="sm" iconOnly value={answer} />
+            <GlassMessageAction asChild label="Copy">
+              <GlassCopyButton variant="soft" size="sm" iconOnly value={answer} />
+            </GlassMessageAction>
             <GlassMessageAction label="Good answer">
               <HugeiconsIcon icon={ThumbsUpIcon} />
             </GlassMessageAction>
