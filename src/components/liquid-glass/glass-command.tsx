@@ -36,7 +36,7 @@
 
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
-import { Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandList, createCommandController, type CommandController, type CommandData } from '@ui-sdk/react/command'
+import { Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandList, createCommandController, type CommandController, type CommandData, type CommandProps } from '@ui-sdk/react/command'
 import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog'
 import { shortcuts, useShortcut } from '@ui-sdk/react/shortcuts'
 import { fuzzyScore, matchRanges } from '@ui-sdk/react/text-match'
@@ -97,6 +97,8 @@ type Palette = {
   onAction?: (item: GlassCommandItem) => unknown
   /** The accessible name of the palette and its field. Default `Commands`. */
   label?: string
+  /** What a screen reader hears as the list is searched, in your language; UI SDK's own option. Default its English words (`3 results`). */
+  announcement?: CommandProps['announcement']
   /** The words in the empty field. Default `Search commands`. */
   placeholder?: string
   /** What is typed, when it is yours to keep. */
@@ -443,7 +445,8 @@ function Inside({
         {/* (Cut to the page that opens: the one that leaves may be longer, and must not run over the line under it.) */}
         <div className="relative overflow-clip">
           <div ref={view} className="flex flex-col">
-            <CommandList className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
+            {/* (No tab stop: a browser makes one of a box that scrolls, and the keys are the field's.) */}
+            <CommandList tabIndex={-1} className={`max-h-[min(22rem,40dvh)] scroll-py-2 overflow-y-auto overscroll-contain outline-none not-empty:p-2 sm:max-h-[min(22rem,calc(67dvh-8rem))] ${NO_BARS}`}>
               {(state) =>
                 (state.items as Entry[]).map((entry) =>
                   'type' in entry ? (
