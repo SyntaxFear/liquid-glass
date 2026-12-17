@@ -1,0 +1,23 @@
+  [console] life warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+FAIL glass-dialog-basic lost 1 | mid {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":5,"dim":[],"hosts":1} Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read
+PASS glass-select-basic lost 1 | mid {"bare":[],"pop":2,"n":10,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":2,"n":10,"dim":[],"hosts":0} 
+PASS glass-sheet-basic lost 2 | mid {"bare":[],"pop":1,"n":7,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":7,"dim":[],"hosts":1} 
+PASS glass-popover-basic lost 1 | mid {"bare":[],"pop":1,"n":6,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":6,"dim":[],"hosts":0} 
+PASS glass-dropdown-menu-basic lost 1 | mid {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} 
+PASS glass-menubar-basic lost 1 | mid {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} 
+PASS glass-navigation-menu-basic lost 1 | mid {"bare":[],"pop":1,"n":1,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":1,"dim":[],"hosts":0} 
+PASS glass-accordion-basic lost 1 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} 
+PASS glass-toast-basic lost 2 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":3} 
+PASS glass-action-button-basic lost 2 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} 
+PASS glass-floating-action-button-basic lost 1 | mid {"bare":[],"pop":1,"n":5,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":5,"dim":[],"hosts":4} 
+PASS glass-combobox-basic lost 1 | mid {"bare":[],"pop":2,"n":22,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":2,"n":22,"dim":[],"hosts":0} 
+  [console] life warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [console] life warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+  [console] life warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+FAIL glass-lightbox-basic lost 1 | mid {"bare":[],"pop":1,"n":10,"dim":["BUTTON  0.00","BUTTON  0.00","BUTTON  0.00","BUTTON  0.00"],"hosts":0} | shut 0 [] | again {"bare":[],"pop":1,"n":10,"dim":["BUTTON  0.00","BUTTON  0.00","BUTTON  0.00","BUTTON  0.00"],"hosts":3} Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read
+PASS glass-tour-basic lost 1 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} 
+PASS glass-floating-window-basic lost 1 | mid {"bare":[],"pop":1,"n":10,"dim":[],"hosts":0} | shut 1 [] | again {"bare":[],"pop":1,"n":10,"dim":[],"hosts":0} 
+PASS glass-image-cropper-basic lost 1 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} 
+PASS glass-tabs-basic lost 1 | mid {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} | shut 0 [] | again {"bare":[],"pop":0,"n":0,"dim":[],"hosts":0} 
+PASS glass-search-basic lost 1 | mid {"bare":[],"pop":1,"n":1,"dim":[],"hosts":0} | shut 1 [] | again {"bare":[],"pop":1,"n":1,"dim":[],"hosts":0} 
+ALL PASS
