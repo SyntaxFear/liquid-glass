@@ -46,7 +46,7 @@ export type GlassDateReelProps = {
   mode?: GlassDateReelMode
   /** The value, as UI SDK's Date Input takes it: `"2026-12-10T09:00"`, `"2026-12-10"` or `"09:00"`. Pass it to control the picker. */
   value?: string | null
-  /** The value it starts with when uncontrolled. Left out, the reels start at now. */
+  /** The value it starts with when uncontrolled. Left out, the reels start at now, or at the nearest that `min` and `max` allow. */
   defaultValue?: string | null
   /** Runs once a reel has come to rest on a new entry, and on every change from the keyboard. */
   onValueChange?: DateInputProps['onValueChange']
@@ -117,6 +117,11 @@ export const DATE_REEL = {
 const SIDE = 5
 const NODES = SIDE * 2 + 1
 
+/** The nearest value `min` and `max` allow, each of which may be a day alone. (A year reel ends with them: past its end it would show another year than the value's.) */
+const within = (at: string, min?: string, max?: string) => {
+  const to = (end: string) => (end + at.slice(end.length)).slice(0, at.length)
+  return min && at < to(min) ? to(min) : max && at > to(max) ? to(max) : at
+}
 /** Calls `change` whenever the page's language (`<html lang>`) changes: a site that switches language without a reload. */
 const onPageLang = (change: () => void) => {
   const watch = new MutationObserver(change)
@@ -164,8 +169,7 @@ const index = (spec: Spec, value: number) => Math.round((value - spec.min) / spe
 const valueAt = (spec: Spec, i: number) => spec.min + (spec.cyclic ? mod(i, spec.count) : Math.max(0, Math.min(spec.count - 1, i))) * spec.step
 
 /** The ISO value for these segments with one of them changed (empty ones take now). */
-function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, change: Partial<Record<Type, number>>) {
-  const now = new Date()
+function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, change: Partial<Record<Type, number>>, now: Date) {
   const f: Partial<Record<Type, number>> = {}
   for (const s of segments) if (s.editable) f[s.type] = change[s.type] ?? s.value ?? undefined
   const has = (t: Type) => segments.some((s) => s.type === t)
@@ -201,6 +205,8 @@ class Reels {
   last = 0
   reduced = false
   commit: (type: Type, value: number) => void = () => {}
+  /** What a part that is still empty takes: now, within `min` and `max`. */
+  now = () => new Date()
   /** When a key last went down in a reel: a value that changes just after it is the key's. */
   keyAt = -Infinity
 
@@ -393,7 +399,7 @@ export function GlassDateReel({
     () => locale ?? (document.documentElement.lang || navigator.language),
     () => locale ?? 'en-US',
   )
-  const [start] = useState(() => (value === undefined && defaultValue === undefined ? nowValue(mode, minuteStep) : defaultValue))
+  const [start] = useState(() => (value === undefined && defaultValue === undefined ? within(nowValue(mode, minuteStep), min, max) : defaultValue))
   const segmentsRef = useRef<DateInputSegmentData[]>([])
   const root = useRef<HTMLDivElement>(null)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
@@ -409,8 +415,9 @@ export function GlassDateReel({
       return done
     },
   }
+  reels.now = () => (mode === 'time' ? new Date() : new Date(within(nowValue('datetime', 1), min, max)))
   reels.commit = (type, v) => {
-    reel.setValue(compose(segmentsRef.current, mode, { [type]: v }))
+    reel.setValue(compose(segmentsRef.current, mode, { [type]: v }, reels.now()))
   }
 
   useEffect(() => {
@@ -493,7 +500,7 @@ export function GlassDateReel({
       {mode === 'time' ? (
         <TimeInput {...(shared as ComponentProps<typeof TimeInput>)}>{render as never}</TimeInput>
       ) : (
-        <DateInput {...(shared as DateInputProps)} granularity={mode === 'date' ? 'day' : 'minute'} unavailable={unavailable}>
+        <DateInput key={mode} {...(shared as DateInputProps)} granularity={mode === 'date' ? 'day' : 'minute'} unavailable={unavailable}>
           {render as never}
         </DateInput>
       )}
@@ -786,7 +793,7 @@ function ReelColumn({
     if (to === null) return
     e.preventDefault()
     e.stopPropagation()
-    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }))
+    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }, reels.now()))
   }
   /** Takes a typed minute between two entries to the nearer one. */
   const onStep = () => {
