@@ -10,6 +10,7 @@ import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
 import { useGlassCanvas } from './glass/useGlassCanvas'
+import { INK, QUIET, useInputShake } from '../glass-parts'
 import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 
 export type SwitchProps = {
@@ -25,6 +26,8 @@ export type SwitchProps = {
   disabled?: boolean
   /** Submits with the form around it under this name while on. */
   name?: string
+  /** The form around it is not sent until it is on; it says so and shakes. Default false. */
+  required?: boolean
   /** Pressed lens size relative to the resting knob. */
   lensScale?: number
   refraction?: number
@@ -51,12 +54,15 @@ export function Switch({
   labelSide = 'right',
   disabled = false,
   name,
+  required,
   lensScale = 1.55,
   refraction = 26,
   knobBounce = 0.3,
 }: SwitchProps) {
   const id = useId()
-  const [on, setOn] = useSyncedState(checked, onChange)
+  const root = useRef<HTMLDivElement>(null)
+  const [on, setOn] = useSyncedState(checked, onChange, root)
+  useInputShake(root, true)
   const unit = heights[size] / TRACK.h
   const w = TRACK.w * unit
   const h = TRACK.h * unit
@@ -172,11 +178,12 @@ export function Switch({
       }}
       disabled={disabled}
       name={name}
+      required={required}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+      className={`peer/box relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
       <canvas
@@ -204,14 +211,14 @@ export function Switch({
     </SwitchControl>
   )
 
-  if (!label) return <span data-theme={theme} className="inline-flex">{control}</span>
+  if (!label) return <span ref={root} data-theme={theme} className="inline-flex">{control}</span>
 
   return (
-    <div data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
+    <div ref={root} data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
       {control}
-      <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-40">
-        <span className="text-[13px] font-medium text-neutral-900 dark:text-white">{label}</span>
-        {description && <span className="text-[12px] text-neutral-500">{description}</span>}
+      <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40">
+        <span className={`text-[13px] font-medium ${INK}`}>{label}</span>
+        {description && <span className={`text-[12px] ${QUIET}`}>{description}</span>}
       </label>
     </div>
   )

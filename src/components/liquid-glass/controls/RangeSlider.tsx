@@ -98,7 +98,8 @@ export function RangeSlider({
   pressSpeed = PRESS.omega,
   pressBounce = 1 - PRESS.zeta,
 }: RangeSliderProps) {
-  const [current, setCurrent] = useSyncedState(value, onChange)
+  const root = useRef<HTMLDivElement>(null)
+  const [current, setCurrent] = useSyncedState(value, onChange, root)
   const [areaRef, { width: areaW }] = useElementSize<HTMLDivElement>()
 
   const unit = trackHeights[size] / TRACK
@@ -235,10 +236,11 @@ export function RangeSlider({
         // (On glass the words take the glass's own colour.) (Named by a GlassField, the value goes up to that one's label, 28 px over the slider.)
         <div className={`flex items-center justify-between px-1 text-[13px] font-medium ${label === null ? 'group-data-[orientation=vertical]/field:-mt-7' : ''}`}>
           {label !== null && <FieldLabel className={`text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit! ${disabled ? 'opacity-40' : ''}`}>{label}</FieldLabel>}
-          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'} in-data-[glass-tone]:text-current/70! ${label === null ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-500'}`} />}
+          {showValue && <GlassCounter value={current} format={{ maximumFractionDigits: 20 }} follow className={`ms-auto ${disabled ? 'opacity-40' : 'group-data-[disabled]/field:opacity-40'} in-data-[glass-tone]:text-current/70! text-neutral-600 dark:text-neutral-400`} />}
         </div>
       )}
       <Slider
+        ref={root}
         value={current}
         onValueChange={(next) => setCurrent(next as number)}
         min={min}
