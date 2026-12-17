@@ -560,6 +560,8 @@ export const keep = (key: string) => {
 export function useValue<T>(value: T | undefined, initial: T, onChange?: (value: T) => void) {
   const [own, setOwn] = useState(initial)
   const controlled = value !== undefined
+  // (Yours until it is `undefined`: what is shown then stays, as UI SDK keeps it for the form.)
+  if (controlled && !Object.is(own, value)) setOwn(value)
   const latest = useRef(onChange)
   latest.current = onChange
   const set = useCallback(
