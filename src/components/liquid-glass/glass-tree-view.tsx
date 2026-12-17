@@ -414,17 +414,19 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
     (move) => {
       if (move.pointerId !== pointerId) return
       at = { x: move.clientX, y: move.clientY }
+      // (A Sheet or a Carousel around it goes by the same moves. A mouse means the row from the first of them.)
+      if (live || !touch) move.stopPropagation()
       if (live) return follow()
       if (Math.hypot(at.x - from.x, at.y - from.y) < (touch ? DRAG.from * 2 : DRAG.from)) return
       // A finger that moves before it has rested scrolls the page.
       if (touch) end(false)
       else begin()
     },
-    { signal },
+    { signal, capture: true },
   )
   window.addEventListener('pointerup', (up) => up.pointerId === pointerId && end(true), { signal })
   window.addEventListener('pointercancel', (gone) => gone.pointerId === pointerId && end(false), { signal })
-  window.addEventListener('touchmove', (move) => live && move.preventDefault(), { signal, passive: false })
+  window.addEventListener('touchmove', (move) => live && (move.cancelable && move.preventDefault(), move.stopPropagation()), { signal, capture: true, passive: false })
   window.addEventListener('contextmenu', (menu) => touch && live && menu.preventDefault(), { signal })
   window.addEventListener(
     'keydown',

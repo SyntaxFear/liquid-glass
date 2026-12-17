@@ -749,6 +749,8 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
     <button
       ref={rail}
       type="button"
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       // (For the pointer alone: the trigger is what the keyboard and a screen reader have.)
       tabIndex={-1}
       aria-hidden

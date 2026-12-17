@@ -232,6 +232,8 @@ export function GlassResizableHandle({ label = 'Resize', grabber = true, classNa
     <ResizableHandle
       aria-label={label}
       // (A line is taken hold of and not pressed: no light stays on the panel where the drag began.)
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       onPointerDown={(event) => {
         onPointerDown?.(event)
         getGlassEngine()?.dim(event.pointerId)
