@@ -1,4 +1,5 @@
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
+import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const PARTS = [
   { title: 'Getting there', text: ['The night train leaves Tbilisi at nine and is by the sea before breakfast. Take the lower berth: the window is yours in the morning.', 'By car it is five hours, six with the stop for bread in Surami, which nobody has ever managed to skip.'] },
@@ -16,30 +17,33 @@ const PARTS = [
 export default function Demo() {
   // A page, with the pill over its text
   return (
-    <div className="h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20]">
-      <div className="flex gap-8">
-        <div className="min-w-0 flex-1">
-          <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
-          <article id="batumi" className="pt-2 pb-10 sm:pt-6 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
-            {PARTS.map(({ title, level = 2, text }) => {
-              const Heading = level === 2 ? 'h2' : 'h3'
-              return (
-                <section key={title} className="mb-6">
-                  <Heading className={`scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 dark:text-white ${level === 2 ? 'text-xl leading-7' : 'text-[17px] leading-6'}`}>
-                    {title}
-                  </Heading>
-                  {text.map((line) => (
-                    <p key={line} className="mt-2">
-                      {line}
-                    </p>
-                  ))}
-                </section>
-              )
-            })}
-          </article>
+    <>
+      <div className={`h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+        <div className="flex gap-8">
+          <div className="min-w-0 flex-1">
+            <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
+            <article id="batumi" className="pt-2 pb-10 sm:pt-6 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
+              {PARTS.map(({ title, level = 2, text }) => {
+                const Heading = level === 2 ? 'h2' : 'h3'
+                return (
+                  <section key={title} className="mb-6">
+                    <Heading className={`scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 dark:text-white ${level === 2 ? 'text-xl leading-7' : 'text-[17px] leading-6'}`}>
+                      {title}
+                    </Heading>
+                    {text.map((line) => (
+                      <p key={line} className="mt-2">
+                        {line}
+                      </p>
+                    ))}
+                  </section>
+                )
+              })}
+            </article>
+          </div>
+          <GlassTableOfContents from="#batumi" hash={false} className="w-44 max-sm:hidden" />
         </div>
-        <GlassTableOfContents from="#batumi" hash={false} className="w-44 max-sm:hidden" />
       </div>
-    </div>
+      <GlassScrollBar />
+    </>
   )
 }
