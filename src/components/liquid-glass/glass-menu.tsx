@@ -177,7 +177,7 @@ export function GlassMenuItem({ children, asChild = false, shortcut, className =
   return (
     // (Not UI SDK's own `shortcut`: that one also writes the keys at the end by itself, in no style and beside the GlassMenuShortcut.)
     <Keys.Provider value={shortcut ? formatShortcut(shortcut, apple) : ''}>
-      <MenuItem render={own} aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut, apple) : undefined} className={`${ROW} data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
+      <MenuItem render={own} aria-keyshortcuts={shortcut ? ariaKeyshortcuts(shortcut, apple) : undefined} className={`${ROW} data-[destructive]:text-red-600 dark:data-[destructive]:text-red-400 group-data-[glass-tone=light]/glass:data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 ${className}`} {...rest}>
         {own ? own.props.children : children}
       </MenuItem>
     </Keys.Provider>
@@ -259,7 +259,7 @@ export function GlassMenuSubTrigger({ children, className = '', ...rest }: Glass
 
 /** The submenu: a card of the same glass beside its row. It fades in where it lies, and out again. */
 export function GlassMenuSubContent({ children, className = '', sideOffset = 14, alignOffset = -6, ...rest }: GlassMenuContentProps) {
-  const tone = 'data-[glass-tone=dark]:[&_[data-destructive]]:text-red-400'
+  const tone = 'data-[glass-tone=light]:[&_[data-destructive]]:text-red-600 data-[glass-tone=dark]:[&_[data-destructive]]:text-red-400'
   return (
     <MenuSubContent
       data-glass-skip=""

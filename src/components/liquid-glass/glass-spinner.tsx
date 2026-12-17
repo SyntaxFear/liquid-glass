@@ -18,7 +18,7 @@
 // droplet is the kit's engine. With reduced motion both stand still and breathe in opacity. Without
 // WebGL2 the droplet is a plain frosted one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
 import { drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
@@ -209,6 +209,18 @@ function Strokes({ size }: { size: number }) {
         <path key={i} d="M12 2.5v4.25" opacity={opacity} transform={`rotate(${-45 * i} 12 12)`} />
       ))}
     </svg>
+  )
+}
+
+/** On a GlassButton whose `onClick` may return a Promise: while that runs it keeps its strength, since it is the one at work and not one that is off. */
+export const AT_WORK = 'group/work aria-busy:opacity-100!'
+/** What such a button says: the spinner comes in the place of its words, which keep their room. (By CSS alone: the button knows by itself that a Promise is running.) */
+export function SpinnerOver({ children }: { children?: ReactNode }) {
+  return (
+    <span className="grid place-items-center gap-[inherit] *:col-start-1 *:row-start-1">
+      <span className="inline-flex items-center gap-[inherit] transition-opacity duration-150 group-aria-busy/work:opacity-0">{children}</span>
+      <GlassSpinner size="sm" label="" className="hidden! group-aria-busy/work:inline-flex!" />
+    </span>
   )
 }
 

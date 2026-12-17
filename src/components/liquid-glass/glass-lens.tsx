@@ -296,10 +296,13 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
       view.dirty = true
-      setTimeout(() => {
-        const el = root.querySelector('[data-glass-highlight]')?.parentElement
-        if (!active && el) selectedColor = getComputedStyle(el).color
-      }, 400)
+      readLater()
+    }
+    let reading = 0
+    /** The colours of the chosen option, once whatever changed them has faded in. */
+    const readLater = () => {
+      clearTimeout(reading)
+      reading = window.setTimeout(() => !active && measure(), 400)
     }
     let wasTraveling = false
     const start = () => {
@@ -685,6 +688,9 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
     syncOrientation()
     const mo = new MutationObserver(() => syncOrientation())
     mo.observe(root, { attributes: true, attributeFilter: ['aria-orientation', 'data-orientation'] })
+    // The words follow the tone of the glass, which is known only once that has drawn, and may turn: the lens would carry the colours of before.
+    const tones = new MutationObserver(readLater)
+    for (const el of [root, root.parentElement?.closest('[data-glass-host], [data-glass-popup]')]) if (el) tones.observe(el, { attributes: true, attributeFilter: ['data-glass-tone'] })
     // Text behind the track gets in the way of the options' own: the container says so (`data-glass-over-text`), and its owner's CSS covers more there.
     let looked = ''
     let looking = 0
@@ -728,6 +734,8 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
       root.removeAttribute('data-glass-over-text')
       ro.disconnect()
       mo.disconnect()
+      tones.disconnect()
+      clearTimeout(reading)
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('keydown', onKey, { capture: true })
       root.removeEventListener('dragstart', onDragStart)

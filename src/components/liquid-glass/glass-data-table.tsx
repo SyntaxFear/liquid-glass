@@ -383,7 +383,7 @@ function DataRow<Row>({ row, id, columns, selectable, selected, detail, open, cu
                     onClick={() => act.open(id)}
                     className="-mx-1.5 focus-visible:-outline-offset-2!"
                   >
-                    <Glyph name="chevron-down" strokeWidth={2.4} className={`size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
+                    <Glyph name="chevron-down" className={`size-3.5 transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
                   </GlassSoftButton>
                 )}
                 <span id={`${own}n`} className={`min-w-0 flex-1 ${cut ? 'truncate' : ''} ${column.align === 'end' ? 'text-end tabular-nums' : ''}`}>
@@ -762,7 +762,6 @@ export function GlassDataTable<Row>({
                             <span aria-hidden className="relative flex shrink-0 items-center">
                               <Glyph
                                 name="arrow-up"
-                                strokeWidth={2.4}
                                 className={`size-3.5 transition-[rotate,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${by ? '' : 'opacity-0 group-hover/sort:opacity-40 group-focus-visible/sort:opacity-40'} ${by?.desc ? 'rotate-180' : ''}`}
                               />
                               {sort.length > 1 && by && <span className={`absolute -mx-0.5 text-[10px] leading-3.5 font-semibold tabular-nums ${end ? 'end-full' : 'start-full'}`}>{place + 1}</span>}
