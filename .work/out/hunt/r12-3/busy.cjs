@@ -1,0 +1,4 @@
+// how long the page is held as each section is first reached, phone; and again after
+module.exports = async ({ open }) => { const h = await open('site', { gl: true, touch: !process.env.D }), p = h.p; await h.wait(3000)
+ await p.evaluate(() => { window.lt = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => lt.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: false }) })
+ for (const id of ['stats', 'slides', 'article', 'table', 'dark', 'faq', 'tint', 'foot', 'dark', 'dark']) { const t = Date.now(); await p.evaluate((id) => { lt.length = 0; const e = document.getElementById(id); scrollTo(0, e.getBoundingClientRect().top + scrollY - 110) }, id); await h.wait(4000); const l = await p.evaluate(() => lt.map((x) => x[1])); console.log(id.padEnd(8), 'long tasks', l.length, 'sum', l.reduce((a, b) => a + b, 0), 'max', Math.max(0, ...l), 'answer', Date.now() - t - 4000) } await h.close() }
