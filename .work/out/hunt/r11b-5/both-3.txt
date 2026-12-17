@@ -1,0 +1,34 @@
+ok   checkbox 1  
+ok   glass-floating-action-button-basic 1  
+ok   glass-slide-to-confirm-mirror 2  
+ok   glass-select-basic 1  
+ok   glass-password-input-basic 2  
+ok   glass-listbox-basic 1  
+ok   glass-field-basic 4  
+ok   glass-date-range-picker-basic 2  
+ok   glass-color-picker-basic 1  
+ok   glass-editable-text-basic 1  
+ok   glass-popover-basic 1  
+ok   glass-context-menu-basic 1  
+ok   glass-popconfirm-basic 1  
+ok   glass-rich-text-editor-basic 3  
+ok   glass-tabs-basic 1  
+ok   glass-alert-basic 1  
+ok   glass-navigation-menu-basic 2  
+ok   glass-status-dot-basic 0  
+ok   glass-top-loading-bar-basic 1  
+ok   glass-aspect-ratio-basic 0  
+ok   glass-collapsible-basic 1  
+ok   glass-toolbar-basic 3  
+LOOK glass-avatar-group-basic 1 
+   img Ana Beridze: tip stays, mouse gone 1 ; tip by finger 1 
+ok   glass-tree-view-basic 1  
+ok   glass-qr-code-basic 0  
+ok   glass-chart-basic 1  
+ok   glass-description-list-basic 1  
+ok   glass-audio-player-basic 1  
+ok   glass-trace-basic 1  
+LOOK glass-attachment-basic 2 
+   BUTTON A harbour in the eve: still open after tap beside 1
+   BUTTON Remove Harbour in th: opens: mouse resting 0, mouse away 1 
+ALL PASS

@@ -1,0 +1,35 @@
+ok   glass-button-group-basic 1  
+ok   glass-split-button-basic 1  
+ok   range-slider 0  
+ok   glass-textarea-basic 2  
+ok   glass-number-input-basic 2  
+ok   glass-tags-input-basic 3  
+ok   glass-multi-select-basic 3  
+ok   glass-date-picker-basic 2  
+ok   glass-choice-card-basic 1  
+ok   glass-signature-pad-basic 1  
+LOOK glass-sheet-basic 1 
+   BUTTON Share: still open after tap beside 1 
+ok   glass-menu-basic 1  
+ok   glass-hover-card-basic 1  
+LOOK glass-floating-window-basic 4 
+   BUTTON MoveShape: cards rest 1 tap 1 gone 1 second tap 0 
+ok   glass-filters-basic 5  
+ok   glass-stepper-basic 2  
+ok   glass-toast-basic 1  
+ok   glass-progress-circle-basic 1  
+ok   glass-empty-state-basic 1  
+ok   glass-resizable-panels-basic 1  
+ok   glass-sidebar-basic 6  
+ok   glass-avatar-basic 0  
+ok   glass-carousel-vertical 3  
+LOOK glass-event-calendar-basic 7 
+   BUTTON Previous: still open after tap beside 1
+   radio Day: still open after tap beside 1 
+ok   glass-kbd-basic 0  
+ok   glass-timeline-basic 1  
+ok   glass-video-player-basic 1  
+ok   glass-marker-basic 1  
+ok   glass-questionnaire-basic 3  
+ok   glass-data-table-basic 7  
+ALL PASS
