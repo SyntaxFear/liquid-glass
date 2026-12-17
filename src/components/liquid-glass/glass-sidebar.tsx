@@ -60,6 +60,7 @@ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 type Box = { children?: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
 
@@ -345,7 +346,12 @@ export function GlassSidebarFooter({ className = '', ...rest }: Box) {
 /** The links, a `<nav>` that scrolls when there are more than fit. Name it with `aria-label`. */
 // No GlassScrollArea: the nav is itself what scrolls and what your class is on, and folded, 64 px leave no room for a thumb
 export function GlassSidebarContent({ className = '', 'aria-label': label = 'Main', ...rest }: Box) {
-  return <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto overscroll-contain px-3 py-1 [scrollbar-width:thin] in-data-[sidebar-folded]:[scrollbar-width:none] ${className}`} {...rest} />
+  return (
+    <>
+      <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto overscroll-contain px-3 py-1 ${NO_BARS} ${className}`} {...rest} />
+      <GlassScrollBar className="in-data-[sidebar-folded]:hidden" />
+    </>
+  )
 }
 
 /** The page beside it, a `<main>`: it takes the room that is left. */

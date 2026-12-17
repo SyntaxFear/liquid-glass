@@ -38,6 +38,7 @@ import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { usePageBody } from './glass-parts'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController } from '@ui-sdk/react/drawer'
 
@@ -246,7 +247,12 @@ export function GlassSheetDescription({ className = '', ...rest }: { className?:
 
 /** What the sheet holds. It takes the room that is left and scrolls in it; at its top, pulling on moves the sheet. */
 export function GlassSheetBody({ className = '', ...rest }: { className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'className'>) {
-  return <div className={`-mx-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] ${className}`} {...rest} />
+  return (
+    <>
+      <div className={`-mx-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] ${NO_BARS} ${className}`} {...rest} />
+      <GlassScrollBar />
+    </>
+  )
 }
 
 /** The answers, at the end of the pane: Dialog's footer. Write them in the order of a row: Cancel first, the main action last. */
