@@ -5143,6 +5143,22 @@ const code = useRef<HTMLDivElement>(null)
           'Kaydırma tarayıcının kendisinindir: tekerlek, parmak, tuşlar, atalet. Bir şeridin üstündeki tekerlek sayfayı kaydırmayı sürdürür. `className` kutudur: boyutu ve köşeleri; `contentClassName` kayan şeydir: iç boşluğu ve aralığı. Solma bir maskedir, arkasındaki sayfanın rengine ihtiyaç duymaz; kaydırmanın ilk pikselleriyle açılır ve tarayıcının görünür kıldığı şey onun dışında durur.',
         ),
       },
+      h('Your own box', 'Kendi kutun'),
+      {
+        type: 'p',
+        text: t(
+          'A box that already scrolls gets the same bar with `GlassScrollBar`, written right after it; `NO_BARS` puts the browser\'s own out of sight. Every list, menu, panel and text field of the kit has it. For a box that scrolls sideways, `axis="x"`.',
+          'Zaten kayan bir kutu aynı tutamağı hemen arkasına yazılan `GlassScrollBar` ile alır; `NO_BARS` tarayıcınınkini gizler. Kitin bütün listelerinde, menülerinde, panellerinde ve metin alanlarında o var. Yana kayan bir kutu için `axis="x"`.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
+
+<div className={\`max-h-72 overflow-y-auto \${NO_BARS}\`}>…</div>
+<GlassScrollBar />`,
+      },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-scroll-area-strip', title: t('A strip with buttons', 'Butonlu bir şerit') },
       {
@@ -15061,6 +15077,14 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Button Group is exactly 32, 40 and 48 px tall, as every control in a row, and the shortcuts in a Menu are quieter.',
           'Button Group, yan yana duran her kontrol gibi tam 32, 40 ve 48 piksel boyunda; Menu\'deki kısayollar da daha sakin.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'scroll-area',
+        text: t(
+          'One scroll bar everywhere. The lists of Select, Combobox and Phone Input, menus, sheets, tables, code and long text fields showed the browser\'s own grey bar on a computer that always shows them, and lost its width. They have Scroll Area\'s thumb now, and so can a box of yours: GlassScrollBar.',
+          'Her yerde tek kaydırma çubuğu. Select, Combobox ve Phone Input listeleri, menüler, sheet\'ler, tablolar, kod ve uzun metin alanları, çubukları hep gösteren bilgisayarlarda tarayıcının gri çubuğunu gösteriyor ve onun kadar daralıyordu. Artık hepsinde Scroll Area\'nın tutamağı var; kendi kutun için de: GlassScrollBar.',
         ),
       },
     ],
