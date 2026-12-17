@@ -1,0 +1,33 @@
+PASS tree in a bottom sheet, mouse: the pane stays 294,575 | held 294,575 | after 294,575 lifted 2
+PASS sidebar in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 2
+FAIL tree in a bottom sheet, finger: the pane stays 194,575 | held 194,667 | after 194,575 lifted 2
+FAIL sidebar in a right sheet, finger: the pane stays 508,8 | held 590,8 | after 508,8 lifted 2
+2 FAILED
+==== PATCHED
+PASS kanban in a bottom sheet, mouse: the pane stays 294,395 | held 294,395 | after 294,395 lifted 4
+PASS kanban in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 4
+PASS calendar in a bottom sheet, mouse: the pane stays 294,299 | held 294,299 | after 294,299 lifted 4
+PASS early in a bottom sheet, mouse: the pane stays 294,299 | held 294,299 | after 294,299 lifted 4
+PASS early in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 4
+PASS early in a bottom sheet, mouse: the pane stays 294,299 | held 294,299 | after 294,299 lifted 4
+PASS edges in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 2
+FAIL item in a right sheet, mouse: the pane stays 708,8 | held 687,8 | after 708,8 lifted 2
+PASS sortable in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 2
+FAIL sortable in a bottom sheet, mouse: the pane stays 294,543 | held 294,669 | after null lifted 2
+handles none
+PASS tree in a bottom sheet, mouse: the pane stays 294,575 | held 294,575 | after 294,575 lifted 2
+PASS reel in a bottom sheet, mouse: the pane stays 294,473 | held 294,473 | after 294,473 lifted 2
+color none
+table none
+PASS panels in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 2
+PASS sidebar in a right sheet, mouse: the pane stays 708,8 | held 708,8 | after 708,8 lifted 2
+PASS kanban in a bottom sheet, finger: the pane stays 194,395 | held 194,395 | after 194,395 lifted 4
+PASS kanban in a right sheet, finger: the pane stays 508,8 | held 508,8 | after 508,8 lifted 4
+PASS calendar in a bottom sheet, finger: the pane stays 194,299 | held 194,299 | after 194,299 lifted 4
+PASS early in a bottom sheet, finger: the pane stays 194,299 | held 194,299 | after 194,299 lifted 4
+PASS early in a right sheet, finger: the pane stays 508,8 | held 508,8 | after 508,8 lifted 4
+PASS early in a bottom sheet, finger: the pane stays 194,299 | held 194,299 | after 194,299 lifted 4
+PASS edges in a right sheet, finger: the pane stays 508,8 | held 508,8 | after 508,8 lifted 2
+FAIL item in a right sheet, finger: the pane stays 508,8 | held 487,8 | after 508,8 lifted 2
+PASS sortable in a right sheet, finger: the pane stays 508,8 | held 508,8 | after 508,8 lifted 2
+FAIL sortable in a bottom sheet, finger: the pane stays 194,543 | held 194,665 | after 194,543 lifted 2
