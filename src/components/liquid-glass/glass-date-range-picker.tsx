@@ -27,12 +27,12 @@ import { daysBetween, formatDateRange, todayDate } from '@ui-sdk/react/date'
 import { DateInput, createDateInputController } from '@ui-sdk/react/date-input'
 import { DatePicker, DatePickerClear, DatePickerContent, DatePickerTrigger, createDatePickerController, type DateMatcher } from '@ui-sdk/react/date-picker'
 import { useFieldControl } from '@ui-sdk/react/field'
-import { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import { GlassCalendarMonths, monthToOpen } from './glass-calendar'
 import { useReset } from './controls/shared'
 import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
-import { usePageLocale, weekdaysOf } from './glass-dates'
+import { inFullYear, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
@@ -92,6 +92,56 @@ const useMedia = (query: string) =>
 type Ends = [string | null, string | null]
 const NONE: Ends = [null, null]
 const nightsOf = (count: number) => (count === 1 ? '1 night' : `${count} nights`)
+
+/**
+ * The typing goes on from the last part of the first date to the last date, as UI SDK has it from part to
+ * part (they are two inputs to it), and Backspace in the empty last date goes back.
+ */
+function useTypedOn(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const life = new AbortController()
+    const how = { signal: life.signal, capture: true }
+    const parts = (end: 0 | 1) => [...el.querySelectorAll<HTMLInputElement>(`[data-date-end="${end}"] input:not([type=hidden])`)]
+    // The part the typing has just come to: what separates the two dates may be typed there, and says nothing.
+    let come: EventTarget | null = null
+    // The part that has been written in since the focus came to it: only there does a separator end the date.
+    let written: EventTarget | null = null
+    const before = (event: InputEvent) => {
+      if (come === event.target && /^[\s/.,:\-–]$/.test(event.data ?? '')) event.preventDefault()
+      else come = null
+    }
+    const after = (event: InputEvent | CompositionEvent) => {
+      const part = event.target as HTMLInputElement
+      const first = parts(0)
+      if (/\d$/.test(event.data ?? '')) written = part
+      else if (written !== part || !/[\s/.,:\-–]$/.test(event.data ?? '')) return
+      if (part !== first.at(-1)) return
+      // (A moment later, when React has the date and the parts say it. One that is still being typed is short.)
+      queueMicrotask(() => {
+        if (document.activeElement !== part || first.some(({ value, dataset }) => value.length < (dataset.type === 'year' ? 4 : 2))) return
+        const [next] = parts(1)
+        next?.focus({ preventScroll: true })
+        come = next ?? null
+      })
+    }
+    const back = (event: globalThis.KeyboardEvent) => {
+      const part = event.target as HTMLInputElement
+      if (event.key !== 'Backspace' || event.altKey || event.ctrlKey || event.metaKey || part !== parts(1)[0] || part.value) return
+      event.preventDefault()
+      parts(0).at(-1)?.focus({ preventScroll: true })
+    }
+    el.addEventListener('beforeinput', before, how)
+    el.addEventListener('focusout', () => (come = written = null), how)
+    el.addEventListener('keydown', back, how)
+    // (On a phone a letter may only be known once it is in.)
+    el.addEventListener('beforeinput', after, { signal: life.signal })
+    el.addEventListener('input', after as EventListener, { signal: life.signal })
+    el.addEventListener('compositionend', after, { signal: life.signal })
+    return () => life.abort()
+  }, [root])
+}
 
 export function GlassDateRangePicker({
   value: given,
@@ -182,12 +232,22 @@ export function GlassDateRangePicker({
     setOpen(next)
   }
 
+  useTypedOn(root)
+
+  // One date typed alone is where the calendar opens.
+  useEffect(() => {
+    const begun = typed[0] ?? typed[1]
+    if (!open || value || !begun) return
+    picker.setMonth(monthToOpen(begun, shows, min, max))
+    picker.focus(begun)
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const input = (end: 0 | 1) => (
     <DateInput
       controller={fields[end]}
       value={ends[end]}
       onValueChange={(next, details) => {
-        type(end, next)
+        type(end, next && details.reason === 'input-change' ? inFullYear(next, (end === 1 && ends[0]) || min, max) : next)
         tellOf(root, details)
       }}
       min={(end === 1 && ends[0]) || min}
@@ -201,11 +261,12 @@ export function GlassDateRangePicker({
       name=""
       form={form}
       id={`${id}-${end}`}
+      data-date-end={end}
       aria-labelledby={`${id}-${end}-name`}
       onClick={toNearest}
       className={`${end === 0 ? '-ms-0.5' : 'flex-1'} ${SEGMENTS}`}
     >
-      {({ segments }) => <DateSegments segments={segments} locale={locale} />}
+      {({ segments }) => <DateSegments segments={segments} locale={locale} min={(end === 1 && ends[0]) || min} max={max} />}
     </DateInput>
   )
 
