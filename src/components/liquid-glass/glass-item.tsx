@@ -33,6 +33,7 @@
 import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
+import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, type GlassTone } from './glass-parts'
@@ -227,6 +228,8 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         // (The page scrolls, or it goes the way where there is nothing.)
         if (Math.abs(dy) >= Math.abs(dx) || (dx < 0 && !drag.at)) return void (drag = null)
         drag.moves = true
+        // (The ground of a chosen row may still be on its way in: `useGround`.)
+        box.style.overflow = ''
         drag.x = event.clientX
         spent = true
         el.setPointerCapture(event.pointerId)
@@ -291,6 +294,36 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
   }, [on, inside, row, tray])
 
   return { open, run }
+}
+
+/**
+ * The ground of the one chosen row comes from where the last one's was, as in Tree View and Sidebar. Where
+ * several are chosen each has its own at once. (A row that can be drawn aside is cut: not while its ground comes in.)
+ */
+function useGround(list: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    let on: HTMLElement | null = null
+    let slide: Animation | undefined
+    const look = (slides: boolean) => {
+      const chosen = [...el.querySelectorAll<HTMLElement>('[data-glass-item-row][data-selected]')].filter((row) => row.closest('ul') === el)
+      const mark = chosen.length === 1 ? chosen[0].querySelector<HTMLElement>('[data-glass-item-ground]') : null
+      if (mark && on && mark !== on && slides && on.isConnected && !still()) {
+        slide = slideMark(mark, on, slide)
+        const cut = mark.closest<HTMLElement>('[data-glass-item-cut]')
+        if (cut) {
+          cut.style.overflow = 'visible'
+          slide.onfinish = slide.oncancel = () => void (cut.style.overflow = '')
+        }
+      }
+      on = mark
+    }
+    look(false)
+    const watch = new MutationObserver((changes) => look(changes.some((change) => change.type === 'attributes')))
+    watch.observe(el, { subtree: true, childList: true, attributeFilter: ['data-selected'] })
+    return () => watch.disconnect()
+  }, [list])
 }
 
 /** The middle of the three dots, 24 px off the menu they open and 16 px in from its end: its glass grows out of there. (In the menu, so a row whose menu is closed has none.) */
@@ -387,11 +420,14 @@ export function GlassItem({
   }
 
   const dim = disabled ? 'opacity-40' : ''
+  // (A ground of yours takes its place. Every row that says whether it is chosen has one, for the next one's to come from.)
+  const ground = selected !== undefined && !/(^|\s)!?bg-/.test(className)
   // Your corners, or those that run inside the panel's; alone and on a card, a menu row's.
   const ends = group?.variant === 'panel' ? ROW_CORNERS : 'rounded-2xl'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : swipes ? 'rounded-[inherit]' : ends
   const content = (
     <>
+      {ground && <span aria-hidden data-glass-item-ground="" className={`pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-current/10 ${selected ? '' : 'opacity-0'}`} />}
       {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself.) */}
       {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center ${s.media} ${dim}`}>{media}</span>}
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
@@ -443,7 +479,7 @@ export function GlassItem({
       </div>
     </>
   )
-  const look = `relative flex items-center ${corners} ${s.row} ${selected && !/(^|\s)!?bg-/.test(className) ? 'bg-current/10' : ''} ${className}`
+  const look = `relative isolate flex items-center ${corners} ${s.row} ${className}`
   const Root = (group ? 'li' : 'div') as 'div'
   const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': group ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
   if (!swipes)
@@ -454,7 +490,7 @@ export function GlassItem({
     )
   return (
     <Root {...own} className={`${FOLD} ${ends}`}>
-      <div ref={inside} className="relative min-h-0 overflow-clip rounded-[inherit]">
+      <div ref={inside} data-glass-item-cut="" className="relative min-h-0 overflow-clip rounded-[inherit]">
         <div ref={tray} inert={!open} className="group/tray absolute inset-y-0 end-0 flex w-0 touch-pan-y touch-pinch-zoom flex-row-reverse gap-1.5 overflow-clip py-1.5 ps-1.5 pe-1.5 contain-strict">
           {swipeActions.map((action, i) => {
             const tone = TONE[action.tone ?? 'neutral']
@@ -488,11 +524,13 @@ export function GlassItem({
 /** Rows that belong together, a hairline between them from where their words start. Name it with an `aria-label` or by the heading over it. */
 export function GlassItemGroup({ children, variant = 'panel', size = 'md', className = '', style, ...rest }: GlassItemGroupProps) {
   const shape = useMemo(() => ({ size, variant }), [size, variant])
+  const rows = useRef<HTMLUListElement>(null)
+  useGround(rows)
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const width = has('w') ? '' : 'w-full'
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
-    <ul role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
+    <ul ref={rows} role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
       <Group.Provider value={shape}>{children}</Group.Provider>
     </ul>
   )
