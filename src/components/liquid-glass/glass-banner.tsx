@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, useWritten, type GlassTone } from './glass-parts'
+import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, useAsOpen, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
@@ -120,12 +120,12 @@ export function GlassBanner({
   action,
   messages,
   interval = 6000,
-  tone,
+  tone: toneNow,
   side = 'top',
   sticky = true,
   dismissible = false,
   storageKey,
-  open: given,
+  open: openNow,
   defaultOpen = true,
   onOpenChange,
   closeLabel = 'Close',
@@ -138,7 +138,7 @@ export function GlassBanner({
   const kept = useSyncExternalStore(never, () => isKept(storageKey), () => false)
   // (Closed is closed for this news: news with a key of its own begins anew.)
   const [own, setOwn] = useState({ key: storageKey, open: defaultOpen })
-  const open = given ?? (own.key === storageKey ? own.open : defaultOpen)
+  const open = openNow ?? (own.key === storageKey ? own.open : defaultOpen)
   const asked = useRef(false)
   const close = () => {
     asked.current = true
@@ -151,8 +151,10 @@ export function GlassBanner({
     asked.current = false
     if (storageKey) keep(storageKey)
   }, [open, storageKey])
-  const lines = messages ?? [{ text: children, action }]
-  const shown = open && !kept && lines.length > 0
+  const given = messages ?? [{ text: children, action }]
+  const shown = open && !kept && given.length > 0
+  // (On its way out it says what it said.)
+  const { lines, tone } = useAsOpen(shown, { lines: given, tone: toneNow })
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, shown)
   const written = useWritten()
