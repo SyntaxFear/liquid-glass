@@ -464,17 +464,22 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         className={`group/toaster [:where(&)]:fixed m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] ${ownWidth(className) ? noWider(className, 'max-w-[calc(100vw-2rem)]') : 'w-[min(22.5rem,calc(100vw-2rem))]'} overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
         {...rest}
       >
-        {children ??
-          ((item) => (
-            <GlassToast>
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
-                <GlassToastTitle />
-                <GlassToastDescription />
-              </div>
-              {item.cancel && <GlassToastClose action={item.cancel.onCancel}>{item.cancel.label}</GlassToastClose>}
-              <GlassToastAction />
-            </GlassToast>
-          ))}
+        {(item, state) => (
+          <Dismissible.Provider value={item.dismissible !== false}>
+            {children ? (
+              children(item, state)
+            ) : (
+              <GlassToast>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
+                  <GlassToastTitle />
+                  <GlassToastDescription />
+                </div>
+                {item.cancel && <GlassToastClose action={item.cancel.onCancel}>{item.cancel.label}</GlassToastClose>}
+                <GlassToastAction />
+              </GlassToast>
+            )}
+          </Dismissible.Provider>
+        )}
       </ToastRegion>
       {/* The list's header stands in the region itself, so the pointer on it is still on the stack: the toasts' timers wait. */}
       {region &&
@@ -783,12 +788,16 @@ export function GlassToastClose({ className = '', ...rest }: { className?: strin
   return <ToastClose data-glass-pick="" className={`${giveWay(className, `${BUTTON} px-2.5`)} -mx-1.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
 }
 
+/** Whether the toast around may be put away by hand (`dismissible`). */
+const Dismissible = createContext(true)
+
 /**
  * The close button in the toast's corner, as a notification has it: it shows while the pointer
  * is on the toast or the keyboard's focus is in it, and always where there is no pointer to hover with.
  * It is gone the moment the toast begins to leave.
  */
 function ToastCorner({ label }: { label: string }) {
+  if (!useContext(Dismissible)) return null
   return (
     <ToastClose
       aria-label={label}
