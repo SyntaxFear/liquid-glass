@@ -1,0 +1,16 @@
+const W = process.env.WHAT || 'bubble,pops,acc,chat'
+module.exports = async ({ open }) => {
+  if (W.includes('bubble')) for (const theme of ['light', 'dark']) { const p = await open('Bubble', { theme, width: 900, height: 1150, wait: 5000 }); await p.screenshot({ path: __dirname + `/bubble-${theme}.png` }); await p.context().close() }
+  if (W.includes('pops')) for (const width of [1000, 390, 320]) for (const at of ['one', 'title', 'two', 'week', 'field', 'tabs', 'reel', 'nest', 'wide']) {
+    const p = await open('Pops', { at, nogl: true, width, height: 800, wait: 500 }); await p.getByRole('button', { name: 'Open' }).first().click(); await p.waitForTimeout(700)
+    if (at === 'tabs') { await p.getByText('Custom').first().click(); await p.waitForTimeout(600) }
+    if (at === 'nest') { await p.getByRole('button', { name: 'inner' }).first().click(); await p.waitForTimeout(700) }
+    if (at === 'field') { console.log('  before', await p.evaluate(() => document.querySelector('[data-slot=popover-content]').offsetWidth)); await p.locator('[data-slot=popover-content] button').last().click(); await p.waitForTimeout(700) }
+    console.log(width, at, await p.evaluate(() => [...document.querySelectorAll('[data-slot=popover-content],[data-slot=calendar]')].map((e) => { const r = e.getBoundingClientRect(); return e.dataset.slot.slice(0, 7) + ':' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ' sw' + (e.scrollWidth - e.clientWidth) }).join(' | ')))
+    if (width !== 390 || at === 'two' || at === 'title') await p.screenshot({ path: __dirname + `/pop-${at}-${width}.png` }); await p.context().close() }
+  if (W.includes('acc')) for (const width of [600, 390, 320]) for (const at of ['', 'tiles']) { const p = await open('Acc', { at, nogl: true, width, height: 900, wait: 700 })
+    console.log(width, at, await p.evaluate(() => document.documentElement.scrollWidth + ' ' + [...document.querySelectorAll('button')].map((b) => { const r = document.createRange(); r.selectNodeContents(b); return Math.round(b.getBoundingClientRect().right - r.getBoundingClientRect().right) + '/' + Math.round(b.getBoundingClientRect().width) }).join(' '))); await p.screenshot({ path: __dirname + `/acc-${at}-${width}.png` }); await p.context().close() }
+  if (W.includes('chat')) for (const how of ['none', 'shift', 'tabs']) { const p = await open('Chat', { nogl: true, width: 500, height: 600 }); await p.click('#go'); await p.locator('#in').focus(); await p.waitForTimeout(4500)
+    const say = () => p.evaluate(() => { const b = [...document.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 5); return b && [Math.round(b.scrollHeight - b.clientHeight - b.scrollTop), b.scrollHeight, document.activeElement.tagName + ' ' + (document.activeElement.dataset.glassMessage ?? document.activeElement.textContent.slice(0, 20))].join() })
+    console.log(how, await say()); if (how !== 'none') for (let k = 0; k < (how === 'shift' ? 2 : 3); k++) { await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300); console.log('  ', await say()) } await p.waitForTimeout(3000); console.log('  later', await say()); await p.context().close() }
+}
