@@ -1,0 +1,4 @@
+// what touch gives no hint of, and pictures
+module.exports = async ({ open, wait }) => {
+  for (const [what, act] of [['lightbox', 'tap'], ['tour', 'tap'], ['sheet', 'tap'], ['sheetside', 'tap'], ['command', 'tap'], ['search', 'tap']]) { const h = await open('edge', { touch: true, width: 700, height: 320, pg: what + '~bl~box', gl: !!process.env.GL, theme: 'dark' }), { p } = h
+    try { const l = p.locator(what === 'search' ? '#here input' : '#here button').first(); await l.evaluate((e) => e.scrollIntoView({ block: 'end' })); await wait(300); await h.tap(l); await wait(1500); if (what === 'search') { await p.keyboard.type('a'); await wait(1200) } if (what === 'tour') for (let i = 0; i < 3; i++) { await h.shot('e-tour' + i); await h.tap(p.getByRole('button', { name: 'Next' })); await wait(1500) } await h.shot('e-' + what) } catch (e) { console.log(what, e.message.slice(0, 200)) } await h.close() } }
