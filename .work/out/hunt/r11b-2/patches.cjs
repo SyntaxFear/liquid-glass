@@ -1,0 +1,1 @@
+module.exports=[['glass-calendar.tsx','                    value={cell.date}\n                    data-glass-pick=""','                    value={cell.date}\n                    tabIndex={-1}\n                    data-glass-pick=""']]

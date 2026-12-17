@@ -1,0 +1,9 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const T=!!process.env.T,G=!!process.env.G,n=(G?'g':'')+(T?'f2p':'f2'); let h = await open('shop', {gl:G,theme:process.env.L?'light':'dark',touch:T,pg:'checkout&step=pay'}), { b, click, key, step, p } = mk(h); const tap=T?async(l)=>{await l.scrollIntoViewIfNeeded().catch(()=>{});await h.wait(250);await h.tap(l)}:click
+ const slide=async(f=1)=>{const s=p.getByRole('slider').last();await s.scrollIntoViewIfNeeded();const box=await p.locator('[data-glass-value]').last().boundingBox().catch(()=>null)??await s.boundingBox();const y=box.y+box.height/2,x=box.x+24,d=(box.width-40)*f;if(T)return h.flick({x,y},d,0,16,16);await p.mouse.move(x,y);await p.mouse.down();for(let i=1;i<=16;i++){await p.mouse.move(x+d*i/16,y);await h.wait(16)}await p.mouse.up()}
+ await step('slide while off',()=>slide()); await step('card',async()=>{await tap(p.getByPlaceholder('0000 0000 0000 0000'));await p.keyboard.type('4242424242424242')}); await step('agree',()=>tap(p.getByText(/I have read/))); await h.shot(n+'-1')
+ await step('half',()=>slide(.5)); await step('full',()=>slide()); await h.shot(n+'-2'); await h.wait(600); await h.shot(n+'-3'); await step('state',()=>{}); 
+ await step('shop',()=>tap(p.getByText('In the shop',{exact:true}))); await step('close alert',()=>tap(p.getByRole('button',{name:/dismiss|close/i}).last())); await h.shot(n+'-4'); await step('card again',()=>tap(p.getByText('By card',{exact:true}))); console.log('card',await p.getByPlaceholder('0000 0000 0000 0000').inputValue())
+ await step('pay',()=>slide()); await h.shot(n+'-5'); await h.wait(500); await h.shot(n+'-6'); await h.wait(1200); await step('done',()=>{}); await h.shot(n+'-7')
+ await step('look on',()=>tap(b('Go on looking'))); await h.wait(600); await h.shot(n+'-8'); await step('cart',()=>tap(p.getByRole('button',{name:/^Cart/}))); await h.shot(n+'-9')
+ console.log(h.errs.join('|')); await h.close() }
