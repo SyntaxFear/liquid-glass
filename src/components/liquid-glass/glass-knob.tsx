@@ -441,8 +441,9 @@ export function GlassKnob({
         >
           <Dial size={size} part={saturate(partOf(at as number))} dots={dots} hand={hand} wake={wake} color={color} />
           {showValue && (
+            // (Its colour is the page's and not the glass's around it: it stands on the disc, which is white or dark as the page is.)
             // (The slider itself is what a screen reader reads. Not an `<output>`: a form that resets puts plain text back in one, and the drums would be gone.)
-            <SliderValue aria-hidden render={<span />} className={`pointer-events-none relative leading-none font-semibold ${INK} ${text}`}>
+            <SliderValue aria-hidden render={<span />} className={`pointer-events-none relative leading-none font-semibold text-neutral-900 dark:text-white ${text}`}>
               {({ text }) => <GlassCounter value={at as number} text={text} follow className="block" />}
             </SliderValue>
           )}
@@ -455,7 +456,7 @@ export function GlassKnob({
   if (label === undefined) return knob
   return (
     // (In a field of yours it has none of its own, which would keep that one's name from it.)
-    <Field className={`inline-flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
+    <Field disabled={disabled} className={`inline-flex shrink-0 flex-col items-center gap-1.5 ${className}`}>
       {knob}
       <FieldLabel className={`font-medium select-none data-[disabled]:opacity-40 ${INK} ${words}`}>{label}</FieldLabel>
     </Field>
