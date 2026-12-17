@@ -45,7 +45,7 @@ import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigg
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
-import { SPRINGS, clamp, stepSpring, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { CALENDAR_TRAVEL, CalendarPage, GlassCalendar, type CalendarLeft, type GlassCalendarMark } from './glass-calendar'
 import { GlassCard } from './glass-card'
@@ -698,6 +698,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
         const span = drawnFrom(at, at, latest.current.step)
         begin('draw', 'pointer', { event: fresh(span), span }, at, from, null, 0)
       }
+      getGlassEngine()?.dim(event.pointerId)
       hush(touch)
     }
     const mine = () => hand.current?.by === 'pointer'

@@ -87,7 +87,7 @@ function groundOf(name: string) {
 /** The first letter of the first word and of the last; only the first where there is no room for two. */
 function initialsOf(name: string, one: boolean) {
   const letters = name.split(/\s+/).flatMap((word) => word.match(/[\p{L}\p{N}]\p{M}*/u)?.[0] ?? [])
-  const picked = letters.length > 1 && !one ? letters[0] + letters[letters.length - 1] : (letters[0] ?? '')
+  const picked = letters.length > 1 && !one ? letters[0] + (/\p{Script=Arabic}/u.test(letters[0]) ? '\u200c' : '') + letters[letters.length - 1] : (letters[0] ?? '')
   // (Georgian has no capitals in running text, and few fonts have the ones Unicode gives it.)
   return /\p{Script=Georgian}/u.test(picked) ? picked : picked.toUpperCase()
 }

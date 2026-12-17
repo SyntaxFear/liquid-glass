@@ -765,7 +765,7 @@ export function GlassAccordionTrigger({ children, className = '', ...rest }: Gla
     return (
       <AccordionHeader className="flex">
         <AccordionTrigger
-          className={`group/trigger flex flex-1 cursor-pointer select-none -mx-2.5 items-start justify-between gap-4 rounded-[10px] px-2.5 py-2.5 text-start text-base font-semibold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] data-[disabled]:cursor-not-allowed data-[disabled]:no-underline data-[disabled]:opacity-40 ${className}`}
+          className={`group/trigger flex flex-1 cursor-pointer select-none wrap-anywhere -mx-2.5 items-start justify-between gap-4 rounded-[10px] px-2.5 py-2.5 text-start text-base font-semibold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] data-[disabled]:cursor-not-allowed data-[disabled]:no-underline data-[disabled]:opacity-40 ${className}`}
           {...rest}
         >
           {children}
