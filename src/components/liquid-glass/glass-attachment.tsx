@@ -74,7 +74,7 @@ export type GlassAttachmentProps = {
   /** What a screen reader says for the ring, before the file's name. Default `Uploading`. */
   uploadingLabel?: string
   /** What it says when it failed; say why, if you know. Default `Could not be uploaded`. */
-  failedLabel?: string
+  errorLabel?: string
   /** The button that sends it again. Default `Retry`. */
   retryLabel?: string
   /** What a screen reader says for the cross, before the name. Default `Remove`. */
@@ -167,7 +167,7 @@ export function GlassAttachment({
   onRemove,
   onRetry,
   uploadingLabel = 'Uploading',
-  failedLabel = 'Could not be uploaded',
+  errorLabel = 'Could not be uploaded',
   retryLabel = 'Retry',
   removeLabel = 'Remove',
   locale: given,
@@ -219,7 +219,7 @@ export function GlassAttachment({
         <GlassFileName name={file.name} title={undefined} aria-hidden={still || undefined} className={`font-medium ${s.name}`} />
         {failed ? (
           <span className={`flex gap-2 whitespace-nowrap ${s.second}`}>
-            <span className={`truncate ${TONE.red.text}`}>{failedLabel}</span>
+            <span className={`truncate ${TONE.red.text}`}>{errorLabel}</span>
             {onRetry && (
               <GlassMarkerAction aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()}>
                 {retryLabel}
@@ -253,7 +253,7 @@ export function GlassAttachment({
     ...rest,
   }
   // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
-  const says = failed && tile ? `${file.name}: ${failedLabel}` : file.name
+  const says = failed && tile ? `${file.name}: ${errorLabel}` : file.name
   const named = (part: ReactElement<Record<string, unknown>>) => (
     <TooltipTrigger {...part.props} controller={tips} payload={says} render={({ 'aria-describedby': _, type: __, ...props }) => cloneElement(part, props)}>
       {part.props.children as ReactNode}
@@ -285,7 +285,7 @@ export function GlassAttachment({
           {onRetry ? (
             // (It is as large as the tile, and says what went wrong in its place.)
             named(
-              <GlassSoftButton variant="danger" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto starting:opacity-0 ${t.reach}`}>
+              <GlassSoftButton variant="destructive" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto starting:opacity-0 ${t.reach}`}>
                 <Glyph name="retry" strokeWidth={2.4} />
               </GlassSoftButton>,
             )
@@ -296,7 +296,7 @@ export function GlassAttachment({
       )}
       {/* (Once, when it happens. What is seen of it is words too, but in a row alone.) */}
       <span role="status" className="sr-only">
-        {failed ? `${cutFileName(file.name)}: ${failedLabel}` : ''}
+        {failed ? `${cutFileName(file.name)}: ${errorLabel}` : ''}
       </span>
       {onRemove && (
         // (22 px to see, 34 to press: on the corner, half out of it.)

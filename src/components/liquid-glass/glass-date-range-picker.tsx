@@ -133,6 +133,7 @@ export function GlassDateRangePicker({
   className = '',
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  onKeyDown,
   ...options
 }: GlassDateRangePickerProps) {
   const id = useId()
@@ -296,9 +297,10 @@ export function GlassDateRangePicker({
       today={today}
       fixedWeeks
       className={`max-w-full ${width} ${className}`}
-      onKeyDown={(event: KeyboardEvent) => {
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event)
         // As a browser's own date field opens.
-        if (!event.altKey || event.key !== 'ArrowDown' || open || disabled || readOnly) return
+        if (event.defaultPrevented || !event.altKey || event.key !== 'ArrowDown' || open || disabled || readOnly) return
         event.preventDefault()
         turnOpen(true)
       }}
