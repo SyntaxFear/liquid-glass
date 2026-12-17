@@ -442,7 +442,7 @@ export function GlassKnob({
           onBlur={(event) => delete event.currentTarget.dataset.byHand}
           className={`relative grid size-full cursor-grab touch-none place-items-center rounded-full select-none [-webkit-tap-highlight-color:transparent] active:cursor-grabbing data-[disabled]:cursor-not-allowed data-[readonly]:cursor-default not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]`}
         >
-          <Dial size={size} part={saturate(partOf(at as number))} dots={dots} hand={hand} wake={wake} color={color} />
+          <Dial size={size} part={saturate(partOf(at as number)) || 0} dots={dots} hand={hand} wake={wake} color={color} />
           {showValue && (
             // (Its colour is the page's and not the glass's around it: it stands on the disc, which is white or dark as the page is.)
             // (The slider itself is what a screen reader reads. Not an `<output>`: a form that resets puts plain text back in one, and the drums would be gone.)
