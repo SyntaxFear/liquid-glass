@@ -1,0 +1,30 @@
+const KB = { 844: 336, 640: 260, 664: 334 }
+exports.init = () => { const V = Object.getPrototypeOf(visualViewport), g = (k) => Object.getOwnPropertyDescriptor(V, k).get; const H = g('height'), O = g('offsetTop'); window.__kb = 0; window.__off = 0
+  Object.defineProperty(V, 'height', { get() { return H.call(this) - window.__kb } }); Object.defineProperty(V, 'offsetTop', { get() { return O.call(this) + window.__off } })
+  window.kb = async (k, first) => { window.__kb = k; if (first) { const b = document.activeElement.getBoundingClientRect(); window.__off = Math.max(0, Math.min(k, Math.round(b.bottom + 20 - (innerHeight - k)))) } if (!k) window.__off = 0; visualViewport.dispatchEvent(new Event('resize')); await new Promise((r) => setTimeout(r, 350)); if (!k) return
+    // as a browser does: the field in use is brought into sight, by the page where it is in it, else by moving what is seen
+    const e = document.activeElement, b = e.getBoundingClientRect(), over = Math.round(b.bottom + 20 - (innerHeight - k)); let f = e, fixed = false; while (f && f !== document.body) { if (getComputedStyle(f).position === 'fixed') fixed = true; f = f.parentElement }
+    let rest = over; for (let q = e.parentElement; q && over > 0; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowY) && q.scrollHeight > q.clientHeight) { const was = q.scrollTop; q.scrollTop += rest; rest -= q.scrollTop - was; await new Promise((r) => setTimeout(r, 100)); break }
+    if (rest <= 0) return; if (rest !== over) fixed = true
+    if (over > 0) { if (!fixed && document.scrollingElement.scrollHeight > innerHeight) scrollBy(0, over); else { window.__off = Math.min(k, window.__off + Math.max(0, rest - window.__off)); visualViewport.dispatchEvent(new Event('scroll')) } } } }
+exports.show = (k) => { document.getElementById('KB')?.remove(); const d = document.createElement('div'); d.id = 'KB'; d.popover = 'manual'; const off = visualViewport.offsetTop, h = innerHeight; d.style.cssText = `position:fixed;inset:auto 0 auto 0;margin:0;border:0;width:100%;max-width:none;top:${h - k + off}px;height:${k}px;background:#d1d3d9;z-index:2147483647;font:20px sans-serif;color:#555;text-align:center;padding-top:60px;pointer-events:none;box-sizing:border-box`; d.textContent = 'KEYBOARD'; document.body.append(d); d.showPopover() }
+exports.said = (k) => { const top = visualViewport.offsetTop, bottom = innerHeight - k + top, r = (e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom].map(Math.round).join('-') }, vis = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); const a = document.activeElement
+  const panes = [...document.querySelectorAll('[role=dialog],[role=listbox],[role=menu],[role=alertdialog],[data-glass-popup]')].filter(vis).map((e) => (e.getAttribute('role') ?? 'popup') + ' ' + r(e))
+  const under = [...document.querySelectorAll('[role=dialog] button,[role=dialog] input,[role=option]')].filter(vis).filter((e) => { const b = e.getBoundingClientRect(), m = (b.top + b.bottom) / 2; return b.height && (m > bottom || m < top) }).map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? e.name).slice(0, 12))
+  return `sees ${top}-${bottom} | focus ${a.tagName} ${r(a)} | ${panes.join(', ')} | out of sight ${under.length}: ${under.slice(0, 5).join(', ')}` }
+exports.KB = KB
+module.exports = Object.assign(async ({ open, wait }) => {
+  const re = new RegExp(process.env.ONLY || '.'), [W, H] = (process.env.S || '390x844').split('x').map(Number), k = KB[H], fs = require('fs')
+  const t = (sel, n = 0) => async (h) => h.tap(h.p.locator(sel).nth(n)), field = '[data-stage] input:not([type=hidden]):visible, [data-stage] textarea:visible, [data-stage] [contenteditable=true]:visible'
+  const S = { 'glass-dialog-basic': [t('[data-stage] button'), t('[role=dialog] input')], dialogForm: [t('[data-stage] button'), t('[role=dialog] input', 2)], sheetForm: [t('[data-stage] button'), t('[role=dialog] input', 2)], sheetLong: [t('[data-stage] button'), t('[role=dialog] input', 2)],
+    'glass-command-dialog': [t('[data-stage] button')], 'glass-command-basic': [t('[role=combobox]')], 'glass-combobox-basic': [t(field)], 'glass-multi-select-basic': [t(field)], 'glass-phone-input-basic': [t('[role=combobox]'), t('[role=dialog] input, [data-glass-popup] input, input[role=combobox]')], 'glass-tags-input-basic': [t(field)], 'glass-search-basic': [t(field)],
+    'glass-emoji-picker-basic': [t('[data-stage] button'), t('[role=dialog] input')], 'glass-popover-basic': [t('[data-stage] button'), t('[role=dialog] button')], 'glass-color-picker-basic': [t('[data-stage] button'), t('[role=dialog] input[aria-label]:not([type=range]):visible')], 'glass-message-scroller-basic': [t(field)], 'glass-prompt-input-basic': [t(field)], 'glass-textarea-message': [t(field)], 'glass-rich-text-editor-basic': [t(field)], 'glass-editable-text-basic': [t('[data-stage] button')], 'glass-filters-basic': [t('[data-stage] button >> text=Filter')], 'glass-otp-input-basic': [t(field)], 'glass-questionnaire-basic': [t(field)], 'glass-prompt-input-lists': [t(field)], 'glass-date-picker-basic': [t(field)] }
+  for (const [id, steps] of Object.entries(S)) if (re.test(id)) {
+    const h = await open(id, { touch: true, width: W, height: H, init: exports.init, theme: process.env.THEME }); try {
+      await h.p.evaluate(() => { const s = document.querySelector('[data-stage]').firstElementChild.getBoundingClientRect(); if (scrollY + s.top > 300) scrollTo(0, scrollY + s.top - 120) }); await wait(300)
+      for (const [i, s] of steps.entries()) { await s(h); await wait(900) }
+      await h.p.evaluate((k) => kb(k[0], k[1]), [k, !!process.env.PAN]); await wait(900)
+      console.log(`${id}: ${await h.p.evaluate(exports.said, k)} | opened ${(await h.menus()).join()}${h.errs.length ? ' ERR ' + h.errs : ''}`)
+      await h.p.evaluate(exports.show, k); await h.shot(`kb-${H}-${id}${process.env.TAG || ''}`)
+    } catch (e) { console.log(id, 'NOT', e.message.slice(0, 200)); await h.shot('kb-not-' + id) } await h.close() }
+}, exports)
