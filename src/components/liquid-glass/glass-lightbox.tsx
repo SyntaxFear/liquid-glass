@@ -35,6 +35,7 @@ import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-butto
 import { GlassEmptyState } from './glass-empty-state'
 import { FOCUS, Glyph, PRESS, still, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
+import { GlassScrollBar } from './glass-scroll-bar'
 
 /** The picture that is open, as `actions` is given it. */
 export type GlassLightboxPicture = { src: string; alt: string; index: number }
@@ -874,10 +875,11 @@ function SlideView({ stage, item, at, front, landed, strip, loadingLabel, errorL
         )}
       </div>
       {caption && (
-        <figcaption dir="auto" className="max-h-[20dvh] w-full max-w-xl shrink-0 cursor-auto touch-pan-y overflow-y-auto overscroll-contain px-6 text-center text-[15px] leading-6 text-pretty wrap-anywhere transition-opacity duration-200 select-text group-data-[near]/stage:opacity-0 group-data-[pulled]/stage:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0">
+        <figcaption dir="auto" className="max-h-[20dvh] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full max-w-xl shrink-0 cursor-auto touch-pan-y overflow-y-auto overscroll-contain px-6 text-center text-[15px] leading-6 text-pretty wrap-anywhere transition-opacity duration-200 select-text group-data-[near]/stage:opacity-0 group-data-[pulled]/stage:opacity-0 group-data-[ending-style]/lightbox:opacity-0 group-data-[starting-style]/lightbox:opacity-0">
           {caption}
         </figcaption>
       )}
+      {caption && <GlassScrollBar />}
     </figure>
   )
 }
