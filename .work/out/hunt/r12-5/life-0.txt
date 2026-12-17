@@ -1,0 +1,170 @@
+FAIL glass-split-button-basic click kept nodes 287
+FAIL glass-split-button-basic esc kept nodes 287
+FAIL radio-group plain kept nodes 27
+FAIL radio-group click kept nodes 27
+FAIL radio-group drag kept nodes 27
+FAIL radio-group esc kept nodes 27
+FAIL glass-number-input-basic plain kept nodes 308
+FAIL glass-number-input-basic click kept nodes 296
+FAIL glass-number-input-basic drag kept nodes 296
+FAIL glass-number-input-basic esc kept nodes 296
+FAIL glass-native-select-basic plain kept nodes 301
+FAIL glass-native-select-basic click kept nodes 301
+FAIL glass-native-select-basic drag kept nodes 301
+FAIL glass-native-select-basic esc kept nodes 301
+FAIL glass-date-picker-basic plain kept nodes 400
+FAIL glass-date-picker-basic click kept nodes 400
+FAIL glass-date-picker-basic drag kept nodes 400
+FAIL glass-date-picker-basic esc kept nodes 400
+FAIL glass-rating-basic plain kept nodes 56
+FAIL glass-rating-basic click kept nodes 56
+FAIL glass-rating-basic drag kept nodes 56
+FAIL glass-rating-basic esc kept nodes 56
+FAIL glass-signature-pad-basic click kept nodes 292
+FAIL glass-signature-pad-basic esc kept nodes 292
+FAIL glass-tooltip-basic click kept nodes 323
+FAIL glass-tooltip-basic esc kept nodes 323
+FAIL glass-hover-card-basic click listener body abort true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body auxclick false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body auxclick true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body beforetoggle true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body cancel true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body canplay true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body canplaythrough true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body click false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body click true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body close true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body contextmenu false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body contextmenu true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body copy false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body copy true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body cut false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body cut true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body drag false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body drag true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragend false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragenter false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragenter true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragexit false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragexit true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragleave false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragleave true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragover false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragover true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dragstart false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dragstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body drop false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body drop true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body durationchange true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body emptied true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body encrypted true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body ended true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body error true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body gotpointercapture false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body gotpointercapture true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body input false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body input true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body invalid true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body keydown false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body keydown true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body keypress false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body keypress true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body keyup false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body keyup true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body load true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body loadeddata true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body loadedmetadata true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body loadstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body lostpointercapture false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body lostpointercapture true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body mousedown false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body mousedown true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body mousemove false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body mousemove true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body mouseout false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body mouseout true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body mouseover false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body mouseover true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body mouseup false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body mouseup true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body paste false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body paste true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pause true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body play true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body playing true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointercancel false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointercancel true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointerdown false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointerdown true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointermove false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointermove true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointerout false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointerout true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointerover false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointerover true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body pointerup false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body pointerup true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body progress true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body ratechange true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body reset false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body reset true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body resize true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body seeked true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body seeking true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body stalled true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body submit false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body submit true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body suspend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body timeupdate true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body touchcancel false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body touchcancel true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body touchend false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body touchend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body touchstart false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:125) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body touchstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9417:74) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body volumechange true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body scroll true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body toggle true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body touchmove false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:125) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body touchmove true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9417:74) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body waiting true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body wheel false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:125) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body wheel true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9417:74) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body scrollend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body animationend false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body animationend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body animationiteration false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body animationiteration true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body animationstart false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body animationstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body dblclick false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body dblclick true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body focusin false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body focusin true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body focusout false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body focusout true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body transitionrun false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body transitionrun true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body transitionstart false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body transitionstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body transitioncancel false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body transitioncancel true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body transitionend false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body transitionend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body change false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body change true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body compositionend false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body compositionend true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body textInput false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body textInput true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body compositionstart false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body compositionstart true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     listener body compositionupdate false 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:222) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:85
+     listener body compositionupdate true 0->1     at addTrappedEventListener (index-BwmCUm_h.js:9420:25) |     at listenToNativeEvent (index-BwmCUm_h.js:9392:4) |     at index-BwmCUm_h.js:9398:146
+     kept nodes 279
+FAIL glass-hover-card-basic esc kept nodes 279
+FAIL glass-tab-bar-basic click kept nodes 316
+FAIL glass-tab-bar-basic esc kept nodes 316
+FAIL glass-stepper-basic click kept nodes 88
+FAIL glass-stepper-basic esc kept nodes 88
