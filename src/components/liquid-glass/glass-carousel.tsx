@@ -1106,7 +1106,10 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       <CarouselViewport
         ref={viewportRef}
         data-glass-carousel-window={drawn ? '' : undefined}
-        className={`pointer-events-auto relative min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${vertical ? 'h-full' : ''} ${className}`}
+        // (A browser makes a box that scrolls a tab stop where nothing in it is one.)
+        role="group"
+        aria-label="Slides"
+        className={`pointer-events-auto relative outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${vertical ? 'h-full' : ''} ${className}`}
         {...rest}
       >
         <CarouselContent ref={contentRef} className={`flex gap-4 select-none ${vertical ? `w-full flex-col ${ROOM_UPRIGHT}` : `w-max ${ROOM}`} ${contentClassName}`}>

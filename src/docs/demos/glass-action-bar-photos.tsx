@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
-import { Glyph } from '@/components/liquid-glass/glass-parts'
+import { FOCUS, Glyph } from '@/components/liquid-glass/glass-parts'
 import { GlassToolbarButton, GlassToolbarGroup, GlassToolbarMenu } from '@/components/liquid-glass/glass-toolbar'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
@@ -33,7 +33,7 @@ export default function Demo() {
         <div role="group" aria-label="Pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {PHOTOS.map(({ name, sky, land }) => {
             const on = chosen.includes(name)
-            // A picture that is pressed, and no button on it
+            // A picture that is pressed, and no button on it. Chosen, it has its edge inside: the ring outside is the keyboard's
             return (
               <button
                 key={name}
@@ -41,7 +41,7 @@ export default function Demo() {
                 aria-pressed={on}
                 aria-label={name}
                 onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
-                className="relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl outline-offset-2 outline-[#0088ff] focus-visible:outline-2 aria-pressed:outline-3 aria-pressed:outline-solid"
+                className={`relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl ${FOCUS} after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:inset-ring-[#0088ff] aria-pressed:after:inset-ring-3`}
                 style={{ background: sky }}
               >
                 <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
