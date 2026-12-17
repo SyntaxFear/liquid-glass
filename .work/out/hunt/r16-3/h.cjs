@@ -1,0 +1,3 @@
+module.exports=async({open,ok})=>{const {S,T}=require('./run.cjs')(open,ok)
+ await S('Sizes',async(p,say)=>{await T(p,800);for(const [k,v] of await p.evaluate(()=>[...document.querySelectorAll('#root > div > div')].map(r=>[r.id,[...r.children].map(c=>{const m=(e)=>{const q=e.getBoundingClientRect();return Math.round(q.width)+'x'+Math.round(q.height)};const h=c.querySelector('[data-glass-host]');const f=c.firstElementChild;return m(f)+(h?' h'+m(h):'')+' ['+[...c.querySelectorAll('svg,[role=radio],[role=switch],[role=checkbox]')].slice(0,2).map(m)+']'}).join(' ; ')])))console.log(k,v)})
+ for(const theme of ['dark','light'])await S('Sizes',async(p)=>{await p.waitForTimeout(6000);await p.screenshot({path:`sizes-${theme}.png`,fullPage:true})},{nogl:false,theme,height:1200})}
