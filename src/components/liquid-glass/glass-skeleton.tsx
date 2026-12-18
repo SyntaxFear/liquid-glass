@@ -21,7 +21,7 @@
 // came: every bar carries a piece of the same light, moved by the compositor alone.
 // A screen reader hears "Loading" (`label`) once, not once a bar. No packages: React alone. Under
 // reduced motion there is no light, and what comes still fades in.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
