@@ -9821,7 +9821,7 @@ import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
       { type: 'demo', id: 'glass-phone-input-form', title: 'A few countries, in a form' },
       {
         type: 'p',
-        text: 'A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system\'s emoji: Windows has none and shows the two letters of the country.',
+        text: 'A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code can be written but counts as not complete, so the form is not sent with it. The flags are the system\'s emoji: Windows has none and shows the two letters of the country.',
       },
       h('API reference'),
       {
