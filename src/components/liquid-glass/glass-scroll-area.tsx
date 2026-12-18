@@ -18,7 +18,7 @@
 // UI SDK's Scroll Area owns the behaviour (the thumb, the track, what is seen when, the tab stop) and
 // takes its props: `stickToEnd` for a chat, `controller` to scroll it from elsewhere. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion an arrow goes there at once. Without WebGL2 the
-// buttons are plain frosted ones. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// buttons are plain frosted ones. COPY VERBATIM. MIT, see LICENSE.
 
 import { ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from '@ui-sdk/react/scroll-area'
 import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
