@@ -167,7 +167,7 @@ const popup = useGlassPopup()
 - Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue.
 - The surface takes its corners from the content's own `rounded-*` class; leave about 12 px between it and the control for the neck.
 
-> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.
 
 ## API reference
 

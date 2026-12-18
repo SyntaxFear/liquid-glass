@@ -209,7 +209,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 
 ## Accessibility
 
-- The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall, enough for a finger.
+- The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall on a phone, enough for a finger, and 40 on a wider screen.
 - What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.
 - A screen reader reads all of a text in `GlassReadMore`, cut or not.
 - With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.

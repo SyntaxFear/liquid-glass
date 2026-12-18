@@ -365,6 +365,8 @@ function Weeks({ grid, mode, locale, marks, weekNumbers, weekLabel }: { grid: Ca
                   <CalendarDay
                     key={cell.date}
                     value={cell.date}
+                    // (UI SDK says which day the keys reach; without one of its own it warns each time the month turns.)
+                    tabIndex={-1}
                     data-glass-pick=""
                     aria-label={said.length ? [formatDate(cell.date, locale), ...said].join(', ') : undefined}
                     className={`${DAY} ${ON_DISC[look]} ${FOCUS}`}

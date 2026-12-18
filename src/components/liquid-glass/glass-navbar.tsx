@@ -37,7 +37,7 @@ import { Children, cloneElement, createContext, useCallback, useContext, useEffe
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { followGlass } from './glass-layer'
+import { followGlass, joined } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth, onlyChild } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
@@ -284,7 +284,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
         className="relative [transition:translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-away:not-has-[:focus-visible,[aria-expanded=true]]:-translate-y-[calc(100%+2.5rem)] motion-reduce:[transition:opacity_.15s_ease-out] motion-reduce:data-away:not-has-[:focus-visible,[aria-expanded=true]]:opacity-0"
       >
         {skipTo !== null && (
-          <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>
+          <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus-visible:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>
             {skipLabel}
           </a>
         )}
@@ -326,7 +326,7 @@ export function GlassNavbarBrand({ children, asChild = false, className = '', ..
     asChild,
     children,
     { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
-    (words) => Children.map(words, (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
+    (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
   )
 }
 

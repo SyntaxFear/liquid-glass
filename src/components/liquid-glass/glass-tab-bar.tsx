@@ -470,9 +470,12 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
   const column = `(100% - ${2 * ROW_IN}px) / ${items.length}`
   return (
     <TabsList
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       ref={host}
       aria-label={label}
       data-glass-host=""
+      data-glass-skip=""
       className="relative isolate flex h-[62px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
       style={{ padding: `4px ${ROW_IN}px` }}
     >

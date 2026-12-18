@@ -45,7 +45,7 @@ import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigg
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
-import { SPRINGS, clamp, stepSpring, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { CALENDAR_TRAVEL, CalendarPage, GlassCalendar, type CalendarLeft, type GlassCalendarMark } from './glass-calendar'
 import { GlassCard } from './glass-card'
@@ -698,6 +698,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
         const span = drawnFrom(at, at, latest.current.step)
         begin('draw', 'pointer', { event: fresh(span), span }, at, from, null, 0)
       }
+      getGlassEngine()?.dim(event.pointerId)
       hush(touch)
     }
     const mine = () => hand.current?.by === 'pointer'
@@ -719,10 +720,12 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
       }
       const h = hand.current
       if (!h) return
+      move.stopPropagation()
       h.pointer = now
       h.went ||= far > START.mouse
       run()
     })
+    window.addEventListener('touchmove', (move) => mine() && (move.cancelable && move.preventDefault(), move.stopPropagation()), { signal, capture: true, passive: false })
     on('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
       if (hand.current?.went) hand.current.pointer = { x: up.clientX, y: up.clientY }
@@ -1087,7 +1090,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   }
   const onPointerDown = (event: PointerEvent) => {
     // (A press that closes the details has done what it was for. A mouse has closed them already, a finger does it as it lifts.)
-    quiet.current = control.isOpen() || performance.now() - shut.current < 60 || !!root.current?.closest('fieldset')?.matches(':disabled')
+    quiet.current = !!(event.target as Element).closest('[data-event-value]') || control.isOpen() || performance.now() - shut.current < 60 || !!root.current?.closest('fieldset')?.matches(':disabled')
     if (!quiet.current || (event.target as Element).closest('[data-event-value]')) hand.press(event)
   }
   const onClick = (event: MouseEvent) => {

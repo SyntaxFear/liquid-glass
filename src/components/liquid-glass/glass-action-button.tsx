@@ -203,11 +203,12 @@ export function GlassActionButton({
   tint,
   className = '',
   type = 'button',
-  ...rest
+  ...props
 }: GlassActionButtonProps) {
   const s = sizes[size]
   // (A tint of yours is that of `liquid`.)
   const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
+  const { onClick: wrapped, ...rest } = props as typeof props & { onClick?: (event: MouseEvent<HTMLElement>) => void }
   const [state, setState] = useState<GlassActionState>('idle')
   // The last action failed: the idle label gives way to `errorLabel` until the next press.
   const [failed, setFailed] = useState(false)
@@ -263,6 +264,9 @@ export function GlassActionButton({
   const press = (event: MouseEvent<HTMLElement>) => {
     // (Pending, the Button refuses the press itself; done, it is refused here, a form's submit too.)
     if (state !== 'idle') return event.preventDefault()
+    // (What wraps it has a word too: a tooltip's trigger, `asChild`.)
+    wrapped?.(event)
+    if (event.defaultPrevented) return
     const host = event.currentTarget
     return new Promise<void>((done) => {
       release.current = done
@@ -323,6 +327,10 @@ export function GlassActionButton({
   const swollen = Math.max(entrance, touched ? CHECK : 0) + SUCCESS_WAIT
   return (
     <>
+      {/* (Beside the button, not in it: behind a dialog a live region stays alive, and a button around one could still take the focus. `fixed`: it lengthens nothing that scrolls.) */}
+      <span role="status" className="sr-only fixed!">
+        {state === 'pending' ? (pendingLabel ?? '') : state === 'success' ? (successLabel ?? '') : failed ? (errorLabel ?? '') : ''}
+      </span>
       <Button
         type={type}
         data-glass-host=""
@@ -373,10 +381,6 @@ export function GlassActionButton({
         </span>
         <span className="sr-only">{children}</span>
       </Button>
-      {/* (Beside the button, not in it: behind a dialog a live region stays alive, and a button around one could still take the focus.) */}
-      <span role="status" className="sr-only">
-        {state === 'pending' ? (pendingLabel ?? '') : state === 'success' ? (successLabel ?? '') : failed ? (errorLabel ?? '') : ''}
-      </span>
     </>
   )
 }

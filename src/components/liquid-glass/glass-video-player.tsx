@@ -691,7 +691,8 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
     else alone()
   }
 
-  const choices = speeds.length > 0 || captions.tracks.length > 0 || can.pip
+  // (Without them the menu holds only what has no room in the pill: where all has room there is none.)
+  const choices = speeds.length > 0 || captions.tracks.length > 1
   const icon = media.ended ? 'retry' : playing ? 'pause' : 'play'
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   return (
@@ -782,62 +783,60 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
               <Mark name="captions" />
             </Control>
           )}
-          {choices && (
-            <GlassMenu onOpenChange={(open) => setMenu(open && root.current ? { width: root.current.clientWidth, dir: getComputedStyle(root.current).direction } : null)}>
-              <Named tips={tips} label={words.options}>
-                <GlassMenuTrigger asChild aria-label={`${words.options}, ${clock.rate(media.rate)}`}>
-                  <GlassSoftButton size="lg" variant="bare" iconOnly className={`${CONTROL} ${speeds.length ? WORD : ''}`}>
-                    <Anchor />
-                    {speeds.length ? clock.rate(media.rate) : <Glyph name="more" className="size-5!" />}
-                  </GlassSoftButton>
-                </GlassMenuTrigger>
-              </Named>
-              <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12}>
-                {speeds.length > 0 && (
-                  <GlassMenuGroup>
-                    <GlassMenuLabel>{words.speed}</GlassMenuLabel>
-                    <GlassMenuRadioGroup value={String(media.rate)} onValueChange={(next) => setRate(video.current, Number(next))}>
-                      {speeds.map((speed) => (
-                        <GlassMenuRadioItem closeOnSelect key={speed} value={String(speed)}>
-                          {clock.rate(speed)}
-                        </GlassMenuRadioItem>
-                      ))}
-                    </GlassMenuRadioGroup>
-                  </GlassMenuGroup>
-                )}
-                {captions.tracks.length > 1 && (
-                  <GlassMenuGroup>
-                    <GlassMenuLabel>{words.captions}</GlassMenuLabel>
-                    {/* (UI SDK files the rows of a menu by their value: 1 is a speed already.) */}
-                    <GlassMenuRadioGroup value={`captions-${captions.at}`} onValueChange={(next) => captions.choose(Number(String(next).replace('captions-', '')))}>
-                      <GlassMenuRadioItem closeOnSelect value="captions--1">{words.captionsOff}</GlassMenuRadioItem>
-                      {captions.tracks.map((track, i) => (
-                        <GlassMenuRadioItem closeOnSelect key={i} value={`captions-${i}`}>
-                          {track.label || track.language}
-                        </GlassMenuRadioItem>
-                      ))}
-                    </GlassMenuRadioGroup>
-                  </GlassMenuGroup>
-                )}
-                {menu && menu.width < 640 && (
-                  <>
-                    <GlassMenuSeparator />
-                    {menu.width < 480 && captions.tracks.length === 1 && (
-                      <GlassMenuCheckboxItem closeOnSelect value="captions" checked={captions.at >= 0} onCheckedChange={captions.toggle}>
-                        {words.captions}
-                      </GlassMenuCheckboxItem>
-                    )}
-                    {menu.width < 480 && (
-                      <GlassMenuCheckboxItem closeOnSelect value="mute" checked={media.muted} onCheckedChange={toggleSound}>
-                        {words.mute}
-                      </GlassMenuCheckboxItem>
-                    )}
-                    {can.pip && <GlassMenuItem onSelect={togglePip}>{words.pictureInPicture}</GlassMenuItem>}
-                  </>
-                )}
-              </GlassMenuContent>
-            </GlassMenu>
-          )}
+          <GlassMenu onOpenChange={(open) => setMenu(open && root.current ? { width: root.current.clientWidth, dir: getComputedStyle(root.current).direction } : null)}>
+            <Named tips={tips} label={words.options}>
+              <GlassMenuTrigger asChild aria-label={speeds.length ? `${words.options}, ${clock.rate(media.rate)}` : words.options}>
+                <GlassSoftButton size="lg" variant="bare" iconOnly className={`${CONTROL} ${speeds.length ? WORD : ''} ${choices ? '' : can.pip ? '@min-[640px]:hidden' : '@min-[480px]:hidden'}`}>
+                  <Anchor />
+                  {speeds.length ? clock.rate(media.rate) : <Glyph name="more" className="size-5!" />}
+                </GlassSoftButton>
+              </GlassMenuTrigger>
+            </Named>
+            <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12}>
+              {speeds.length > 0 && (
+                <GlassMenuGroup>
+                  <GlassMenuLabel>{words.speed}</GlassMenuLabel>
+                  <GlassMenuRadioGroup value={String(media.rate)} onValueChange={(next) => setRate(video.current, Number(next))}>
+                    {speeds.map((speed) => (
+                      <GlassMenuRadioItem closeOnSelect key={speed} value={String(speed)}>
+                        {clock.rate(speed)}
+                      </GlassMenuRadioItem>
+                    ))}
+                  </GlassMenuRadioGroup>
+                </GlassMenuGroup>
+              )}
+              {captions.tracks.length > 1 && (
+                <GlassMenuGroup>
+                  <GlassMenuLabel>{words.captions}</GlassMenuLabel>
+                  {/* (UI SDK files the rows of a menu by their value: 1 is a speed already.) */}
+                  <GlassMenuRadioGroup value={`captions-${captions.at}`} onValueChange={(next) => captions.choose(Number(String(next).replace('captions-', '')))}>
+                    <GlassMenuRadioItem closeOnSelect value="captions--1">{words.captionsOff}</GlassMenuRadioItem>
+                    {captions.tracks.map((track, i) => (
+                      <GlassMenuRadioItem closeOnSelect key={i} value={`captions-${i}`}>
+                        {track.label || track.language}
+                      </GlassMenuRadioItem>
+                    ))}
+                  </GlassMenuRadioGroup>
+                </GlassMenuGroup>
+              )}
+              {menu && menu.width < 640 && (
+                <>
+                  {choices && <GlassMenuSeparator />}
+                  {menu.width < 480 && captions.tracks.length === 1 && (
+                    <GlassMenuCheckboxItem closeOnSelect value="captions" checked={captions.at >= 0} onCheckedChange={captions.toggle}>
+                      {words.captions}
+                    </GlassMenuCheckboxItem>
+                  )}
+                  {menu.width < 480 && (
+                    <GlassMenuCheckboxItem closeOnSelect value="mute" checked={media.muted} onCheckedChange={toggleSound}>
+                      {words.mute}
+                    </GlassMenuCheckboxItem>
+                  )}
+                  {can.pip && <GlassMenuItem onSelect={togglePip}>{words.pictureInPicture}</GlassMenuItem>}
+                </>
+              )}
+            </GlassMenuContent>
+          </GlassMenu>
           {can.pip && (
             <Control tips={tips} label={words.pictureInPicture} onClick={togglePip} className="@max-[640px]:hidden">
               <Mark name="pip" />

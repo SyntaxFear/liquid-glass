@@ -643,7 +643,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
       <span role="status" className="sr-only">
         {searching ? (count ? labels.found(count) : labels.empty) : ''}
       </span>
-      <div data-glass-part="" className={`flex shrink-0 flex-col gap-1 ${TURN[2]}`}>
+      <div data-glass-part="" className={`flex shrink-0 flex-col gap-1 [@media(max-height:26rem)]:hidden ${TURN[2]}`}>
         {/* (Under a finger nothing is pointed at before it is taken, and a low window has no room for it.) */}
         <div aria-hidden className="flex h-9 items-center gap-2.5 px-1.5 text-[13px] leading-4 font-medium pointer-coarse:hidden [@media(max-height:520px)]:hidden">
           {pointed ? (
@@ -849,6 +849,8 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
     <GlassButtonGroup
       size={size}
       aria-label={words.react}
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       {...rest}
       onPointerMove={(event) => {
         onPointerMove?.(event)

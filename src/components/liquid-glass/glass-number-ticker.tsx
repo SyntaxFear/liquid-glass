@@ -89,7 +89,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
     return () => watch.disconnect()
   }, [seen])
 
-  const written = typeof format === 'function' ? format : new Intl.NumberFormat(locale, { ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : {}), ...format }).format
+  const written = typeof format === 'function' ? format : new Intl.NumberFormat(locale, { signDisplay: 'negative' as 'auto', ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : {}), ...format }).format
   const write = (number: number) => (Number.isNaN(number) ? '–' : written(number))
   const last = write(value)
   // Nothing is noughts in every place, so that its unit, its sign and its decimals stand from the start.
@@ -112,7 +112,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
 
   return (
     <span ref={root} className={`inline-block whitespace-nowrap tabular-nums ${className}`} {...rest}>
-      <span className="sr-only">
+      <span className="sr-only fixed!">
         {prefix}
         {last}
         {suffix}
@@ -186,7 +186,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
   })
   const inside = (
     <>
-      <span className="sr-only">{left !== null && new Intl.ListFormat(locale, { type: 'unit' }).format(cells.map(({ said }) => said))}</span>
+      <span className="sr-only fixed!">{left !== null && new Intl.ListFormat(locale, { type: 'unit' }).format(cells.map(({ said }) => said))}</span>
       {cells.map(({ unit, name, digits }, i) => (
         <span
           key={unit}

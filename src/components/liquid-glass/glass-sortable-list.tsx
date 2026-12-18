@@ -302,6 +302,8 @@ export function GlassSortableHandle({ children, className = '', ...rest }: Glass
     <GlassSoftButton
       variant="bare"
       iconOnly
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       data-sortable-handle=""
       aria-label={name}
       aria-describedby={help}

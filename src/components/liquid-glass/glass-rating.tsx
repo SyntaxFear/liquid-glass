@@ -125,6 +125,8 @@ export function GlassRating({
   const given = Number.isNaN(givenValue) ? null : givenValue
   // (UI SDK keeps the score itself where it is not yours; this follows it, for the figures.)
   const [score, setScore] = useValue(given, defaultValue, onValueChange)
+  const [yours, setYours] = useState(false)
+  if (given !== undefined && !yours) setYours(true)
   // The score that was just taken away: the pointer is still on it, and the row is to show that it is gone.
   const [cleared, setCleared] = useState<number | null>(null)
   const row = useRef<HTMLDivElement>(null)
@@ -166,9 +168,11 @@ export function GlassRating({
 
   const rating = (
     <Rating
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       {...rest}
       ref={row}
-      value={given}
+      value={yours ? score : given}
       defaultValue={given === undefined ? defaultValue : undefined}
       onValueChange={choose}
       max={max}

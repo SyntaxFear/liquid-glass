@@ -312,7 +312,7 @@ Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one 
 <GlassMenu>
   <GlassButtonGroup>
     <GlassMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassMenuTrigger>
   </GlassButtonGroup>
   <GlassMenuContent align="end">
@@ -421,7 +421,7 @@ export default function Demo() {
 
 Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control's first child and `GlassPopupSurface` as the content's. Wrap the content's children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.
 
-> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.
 
 A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.
 
@@ -433,12 +433,12 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassMenu`: control the menu yourself, or let it keep its own state. |
 | `GlassMenuTrigger className` | `string` | — | The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`). |
-| `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu. |
+| `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours (a GlassSoftButton in a table's row), at whose edge the menu then swells. |
 | `GlassMenuContent side` | `'bottom' \| 'top' \| 'left' \| 'right'` | `'bottom'` | Where the menu lies against its button. It flips when there is no room. |
 | `GlassMenuContent align` | `'start' \| 'center' \| 'end'` | `'start'` | How the menu lines up with the button along that side. |
 | `GlassMenuContent sideOffset` | `number` | `8` | The gap between the button and the menu, in px. |
 | `GlassMenuItem onSelect` | `(event) => unknown` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs. |
-| `GlassMenuItem destructive / disabled` | `boolean` | `false` | `destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it. |
+| `GlassMenuItem destructive / disabled` | `boolean` | `false` | `destructive` paints the item red, for Delete. `disabled` dims it: the arrow keys still reach it, and pressing it does nothing. |
 | `GlassMenuItem asChild` | `boolean` | `false` | Puts the item on your own element: a link, a router's `<Link>`. |
 | `GlassMenuItem shortcut` | `string` | — | The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them. |
 | `GlassMenuCheckboxItem value` | `string` | — | Names the option (required). |

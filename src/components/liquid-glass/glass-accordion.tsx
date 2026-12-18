@@ -194,6 +194,9 @@ const FROST =
   'bg-white/(--glass-accordion-tint) text-neutral-900 ring-1 ring-black/8 backdrop-blur-(--glass-accordion-blur) backdrop-saturate-150 dark:bg-black/(--glass-accordion-tint) dark:text-white dark:ring-white/8 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 const HEADING = 'flex rounded-[inherit] group-data-[open]/item:absolute group-data-[open]/item:start-0 group-data-[open]/item:top-0'
 /** A label with no room for one line takes as many as it needs, and the pill is as tall. The label gets out of the way at once (and out of the tab order as it has gone), and returns only after the card has mostly shrunk back, so it never spills over the card. */
+/** Two things side by side in a label: each keeps its longest word whole, or the shorter one would be cut into letters. (A long word alone breaks.) */
+const PARTS = 'has-[>:not(svg)~:not(svg)]:wrap-break-word'
+const beside = (children: ReactNode) => (Array.isArray(children) && children.some((child) => typeof child === 'string' && child.trim()) ? ' has-[>:not(svg)]:wrap-break-word' : '')
 const LABEL =
   'flex min-h-14 origin-left cursor-pointer select-none items-center gap-3 rounded-[inherit] py-2.5 ps-3.5 pe-8 text-start text-base font-medium text-pretty wrap-anywhere outline-none transition-[opacity,scale,visibility] delay-[200ms,200ms,0s] duration-[300ms,300ms,0s] ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] group-data-[open]/item:invisible group-data-[open]/item:scale-90 group-data-[open]/item:opacity-0 group-data-[open]/item:delay-[0s,0s,150ms] group-data-[open]/item:duration-[150ms,150ms,0s] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 motion-reduce:group-data-[open]/item:scale-100 rtl:origin-right'
 const LABEL_QUICK =
@@ -765,7 +768,7 @@ export function GlassAccordionTrigger({ children, className = '', ...rest }: Gla
     return (
       <AccordionHeader className="flex">
         <AccordionTrigger
-          className={`group/trigger flex flex-1 cursor-pointer select-none -mx-2.5 items-start justify-between gap-4 rounded-[10px] px-2.5 py-2.5 text-left text-base font-semibold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] data-[disabled]:cursor-not-allowed data-[disabled]:no-underline data-[disabled]:opacity-40 ${className}`}
+          className={`group/trigger flex flex-1 cursor-pointer select-none wrap-anywhere ${PARTS}${beside(children)} -mx-2.5 items-start justify-between gap-4 rounded-[10px] px-2.5 py-2.5 text-start text-base font-semibold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] data-[disabled]:cursor-not-allowed data-[disabled]:no-underline data-[disabled]:opacity-40 ${className}`}
           {...rest}
         >
           {children}
@@ -786,7 +789,7 @@ export function GlassAccordionTrigger({ children, className = '', ...rest }: Gla
     )
   return (
     <AccordionHeader data-glass-accordion-heading="" className={HEADING}>
-      <AccordionTrigger className={`${glass?.quick ? LABEL_QUICK : LABEL} ${className}`} {...rest}>
+      <AccordionTrigger className={`${glass?.quick ? LABEL_QUICK : LABEL} ${PARTS}${beside(children)} ${className}`} {...rest}>
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none size-7 shrink-0">
           <circle cx="12" cy="12" r="10" />
           <path d="M8 12h8M12 8v8" />
@@ -807,7 +810,7 @@ export function GlassAccordionContent({ children, className = '', ...rest }: Gla
   if (glass?.variant === 'tiles')
     return (
       // (It stays to be seen until the spring has closed it: 0.7 s covers the bounce, 0.4 s when quick.)
-      <AccordionPanel data-glass-accordion-panel="" className={`group/panel overflow-hidden transition-[visibility] ${glass.quick ? 'duration-400' : 'duration-700'} data-[closed]:not-[[hidden=until-found]]:invisible motion-reduce:transition-none`} {...rest}>
+      <AccordionPanel data-glass-accordion-panel="" className={`group/panel -mx-3 px-3 overflow-hidden transition-[visibility] ${glass.quick ? 'duration-400' : 'duration-700'} data-[closed]:not-[[hidden=until-found]]:invisible motion-reduce:transition-none`} {...rest}>
         <div className={`pb-2.5 text-base leading-relaxed text-current/70 ${ANSWER} ${className}`}>{children}</div>
       </AccordionPanel>
     )

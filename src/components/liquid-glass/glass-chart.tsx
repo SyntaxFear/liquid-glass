@@ -1148,7 +1148,7 @@ export function GlassChart<Row extends object>({
                 ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}
@@ -1289,7 +1289,7 @@ export function GlassDonutChart({
               {now === null ? totalLabel : `${data[now].label} · ${parts(share(now))}`}
             </span>
           </div>
-          {stops.length > 0 && <div {...reading.props} aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-full select-none [-webkit-touch-callout:none] ${FOCUS}`} />}
+          {stops.length > 0 && <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-full select-none [-webkit-touch-callout:none] ${FOCUS}`} />}
           {read !== null && (
             <ReadingGlass
               ring

@@ -257,7 +257,8 @@ export function GlassDateRangePicker({
       locale={locale}
       disabled={disabled}
       readOnly={readOnly}
-      required={required}
+      // (One date asks for the other, or the form would go without the one that is seen.)
+      required={required || (!value && !!(typed[0] || typed[1])) || undefined}
       // (Half a range is not submitted: the picker below submits both, or none.)
       name=""
       form={form}

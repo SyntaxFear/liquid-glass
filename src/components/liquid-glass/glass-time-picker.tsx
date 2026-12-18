@@ -524,6 +524,8 @@ export function GlassTimePicker({
         <GlassPopupContext.Provider value={popup}>
           <GlassInputGroup size={size} surface={surface} disabled={disabled} data-time-field={id} className="w-full">
             <TimeInput
+              // (As in Date Picker: another field with other parts, or the seconds would bring the focus here.)
+              key={withSeconds ? 'seconds' : 'minutes'}
               controller={field}
               value={value}
               onValueChange={change}

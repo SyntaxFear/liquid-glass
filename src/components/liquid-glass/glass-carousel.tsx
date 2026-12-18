@@ -1025,8 +1025,8 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     grown.observe(content, { childList: true, subtree: true })
     // (An observer is told once as it starts to watch, of the size the slides are first pictured at: that one is nothing new.)
     const sizeOf = () => {
-      const r = viewport.getBoundingClientRect()
-      return `${r.width} ${r.height}`
+      // (As it is laid out: a pane on its way in is seen smaller, and no observer is told when it has grown.)
+      return `${viewport.clientWidth} ${viewport.clientHeight}`
     }
     let size = sizeOf()
     const sized = new ResizeObserver(() => {
@@ -1037,6 +1037,12 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       touch()
     })
     sized.observe(viewport)
+    // (Turned or resized, the browser scrolls to keep the slide in its place before UI SDK has measured anew: it is not told of that scroll, or it would glide to another.)
+    const turning = (event: Event) => {
+      if (event.target === viewport && sizeOf() !== size) event.stopPropagation()
+    }
+    const frameOf = viewport.parentElement
+    frameOf?.addEventListener('scroll', turning, { capture: true, passive: true })
     // What a slide shows is pictured for the glass: again when its text changes, when the theme
     // does (a class on the page, or the system) and once the fonts are in, if they were not when it was first pictured.
     const turned = () => {
@@ -1076,6 +1082,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
       moved.disconnect()
       grown.disconnect()
       sized.disconnect()
+      frameOf?.removeEventListener('scroll', turning, { capture: true })
       written.disconnect()
       dark.removeEventListener('change', turned)
       glass?.remove()

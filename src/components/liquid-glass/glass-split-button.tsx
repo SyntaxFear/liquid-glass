@@ -164,7 +164,7 @@ export function GlassSplitButton<V extends string = string>({
           </GlassDropdownMenuTrigger>
         )}
       </GlassButtonGroup>
-      <span role="status" className="sr-only">
+      <span role="status" className="sr-only fixed!">
         {busy ? pendingLabel : ''}
       </span>
       <GlassDropdownMenuContent anchor={`[data-glass-split="${id}"]`} side={side} align={align}>

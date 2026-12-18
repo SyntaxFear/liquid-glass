@@ -69,7 +69,7 @@ function RadioItem({ option, selected, disabled, well, color, swell }: ItemProps
   const canvas = useRadioCap({ box: well, on: selected, pressed: () => pressedRef.current, swell, color })
 
   return (
-    <div className="inline-flex items-start gap-3">
+    <div className="inline-flex max-w-full items-start gap-3">
       <Radio
         id={id}
         value={option.value}

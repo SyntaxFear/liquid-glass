@@ -1513,7 +1513,7 @@ One of them is chosen, and the total below follows it.`,
         type: 'p',
         text: 'Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.',
       },
-            { type: 'note', text: 'Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('A button on glass: GlassSoftButton'),
       {
         type: 'p',
@@ -1743,10 +1743,14 @@ const [view, setView] = useState('week')
         type: 'p',
         text: 'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.',
       },
+      {
+        type: 'p',
+        text: 'On a phone the names give way inside their track. In a CSS grid of your own give the tabs `className="min-w-0"`, or the grid `grid-cols-1`: a grid is otherwise as wide as what is in it.',
+      },
       h('Your own markup'),
       {
         type: 'p',
-        text: 'Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs:',
+        text: 'Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs (`import { GlassLens } from \'@/components/liquid-glass/glass-lens\'`):',
       },
       {
         type: 'list',
@@ -5340,7 +5344,7 @@ const [volume, setVolume] = useState(60)
           { name: 'name', type: 'string', description: 'Submits the value under this name with the form around it.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.' },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: 'Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px.' },
-          { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: 'Icons at either end of the track.' },
+          { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: 'Icons at either end of the track: `sun`, `moon`, `plus`, `minus`, `check`, `close`, `search`, `arrow-right`, `chevron-down`, `settings`, `bell`, `volume`, `sparkle`.' },
           { name: 'color', type: 'string', default: "'#3291FF'", description: 'The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.' },
           { name: 'theme', type: "'light' | 'dark'", description: 'Overrides the page theme for this slider.' },
           { name: 'restFrost', type: 'number', default: '1', description: 'The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass.' },
@@ -6640,7 +6644,7 @@ const popup = useGlassPopup()
           'The surface takes its corners from the content\'s own `rounded-*` class; leave about 12 px between it and the control for the neck.',
         ],
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -7360,7 +7364,7 @@ const [cards, setCards] = useState([
         title: 'toolbar.tsx',
         code: `<GlassButtonGroup aria-label="Message">
   <GlassButtonGroup>
-    <GlassButtonGroupItem aria-label="Back" className="px-0"><ArrowLeft /></GlassButtonGroupItem>
+    <GlassButtonGroupItem aria-label="Back" className="px-0!"><ArrowLeft /></GlassButtonGroupItem>
   </GlassButtonGroup>
   <GlassButtonGroup>
     <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
@@ -7400,9 +7404,9 @@ const [cards, setCards] = useState([
       { type: 'demo', id: 'glass-button-group-vertical', title: 'Vertical' },
       {
         type: 'p',
-        text: '`orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0` to keep them square and give each an `aria-label`.',
+        text: '`orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0!` to keep them square and give each an `aria-label`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -8173,7 +8177,7 @@ const [align, setAlign] = useState<string | null>('left')
         code: `<GlassDropdownMenu over="center">
   <GlassButtonGroup>
     <GlassDropdownMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassDropdownMenuTrigger>
   </GlassButtonGroup>
   <GlassDropdownMenuContent>
@@ -8183,7 +8187,7 @@ const [align, setAlign] = useState<string | null>('left')
 </GlassDropdownMenu>`,
       },
       { type: 'demo', id: 'glass-dropdown-menu-group', title: 'The three dots of a toolbar' },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       {
         type: 'p',
         text: 'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassDropdownMenu>`.',
@@ -8197,12 +8201,12 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.' },
           { name: 'over', type: "'center' | 'edge'", description: 'On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button\'s own edge, away from it. Left out, the list swells out of the control on a neck.' },
           { name: 'from', type: "'top' | 'bottom'", default: "'top'", description: 'On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.' },
-          { name: 'GlassDropdownMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own.' },
+          { name: 'GlassDropdownMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours, at whose edge the menu then swells.' },
           { name: 'GlassDropdownMenuContent side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'center'", description: 'Where the list opens against the trigger: below and centred by default. It flips when there is no room.' },
           { name: 'GlassDropdownMenuContent sideOffset', type: 'number', default: '12', description: 'The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself.' },
           { name: 'GlassDropdownMenuItem onSelect', type: '(event) => unknown', description: 'Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.' },
           { name: 'GlassDropdownMenuItem destructive', type: 'boolean', default: 'false', description: 'Paints the item red, for Delete.' },
-          { name: 'GlassDropdownMenuItem disabled', type: 'boolean', default: 'false', description: 'Dimmed and skipped by the keyboard.' },
+          { name: 'GlassDropdownMenuItem disabled', type: 'boolean', default: 'false', description: 'Dimmed. The arrow keys still reach it, so that a screen reader finds it; pressing it does nothing.' },
           { name: 'GlassDropdownMenuSeparator', type: 'className', description: 'A hairline between items.' },
         ],
       },
@@ -8302,7 +8306,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           'The surface takes its corners from the content\'s own `rounded-*` class.',
         ],
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -8430,7 +8434,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         code: `<GlassMenu>
   <GlassButtonGroup>
     <GlassMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassMenuTrigger>
   </GlassButtonGroup>
   <GlassMenuContent align="end">
@@ -8445,7 +8449,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         type: 'p',
         text: 'Menu is built on `GlassPopup`: `useGlassPopup({ opening: \'grow\' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control\'s first child and `GlassPopupSurface` as the content\'s. Wrap the content\'s children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       {
         type: 'p',
         text: 'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.',
@@ -8458,12 +8462,12 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.' },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'On `GlassMenu`: control the menu yourself, or let it keep its own state.' },
           { name: 'GlassMenuTrigger className', type: 'string', description: 'The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).' },
-          { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group\'s glass grows into the menu.' },
+          { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours (a GlassSoftButton in a table\'s row), at whose edge the menu then swells.' },
           { name: 'GlassMenuContent side', type: "'bottom' | 'top' | 'left' | 'right'", default: "'bottom'", description: 'Where the menu lies against its button. It flips when there is no room.' },
           { name: 'GlassMenuContent align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'How the menu lines up with the button along that side.' },
           { name: 'GlassMenuContent sideOffset', type: 'number', default: '8', description: 'The gap between the button and the menu, in px.' },
           { name: 'GlassMenuItem onSelect', type: '(event) => unknown', description: 'Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.' },
-          { name: 'GlassMenuItem destructive / disabled', type: 'boolean', default: 'false', description: '`destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it.' },
+          { name: 'GlassMenuItem destructive / disabled', type: 'boolean', default: 'false', description: '`destructive` paints the item red, for Delete. `disabled` dims it: the arrow keys still reach it, and pressing it does nothing.' },
           { name: 'GlassMenuItem asChild', type: 'boolean', default: 'false', description: 'Puts the item on your own element: a link, a router\'s `<Link>`.' },
           { name: 'GlassMenuItem shortcut', type: 'string', description: 'The item\'s keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them.' },
           { name: 'GlassMenuCheckboxItem value', type: 'string', description: 'Names the option (required).' },
@@ -9119,7 +9123,7 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
   },
 ]`,
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -11323,7 +11327,7 @@ async function remove() {
         type: 'p',
         text: 'Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -12116,7 +12120,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       {
         type: 'list',
         items: [
-          'The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall, enough for a finger.',
+          'The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall on a phone, enough for a finger, and 40 on a wider screen.',
           'What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.',
           'A screen reader reads all of a text in `GlassReadMore`, cut or not.',
           'With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.',
@@ -12562,7 +12566,7 @@ page?.end()`,
       },
       {
         type: 'p',
-        text: 'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in German, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
+        text: 'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a new entry stands in the band, not while the wheel turns by. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in German, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
       },
       {
         type: 'p',
@@ -12573,7 +12577,7 @@ page?.end()`,
         type: 'props',
         rows: [
           { name: 'mode', type: "'datetime' | 'date' | 'time'", default: "'datetime'", description: 'Which wheels: the date and the time, the date alone, or the time alone (on UI SDK\'s Time Input).' },
-          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: 'As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now.' },
+          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: 'As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now, or at the nearest that `min` and `max` allow.' },
           { name: 'min / max', type: 'string', description: 'The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).' },
           { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: 'Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.' },
           { name: 'hourCycle', type: '12 | 24', description: 'A 12 or 24 hour clock. Defaults to the locale\'s: 12 in American English, 24 in German.' },
@@ -13395,6 +13399,258 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.7',
+    date: '2026-12-25',
+    title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: 'A date your code refuses turns back on the wheels, also where a refusal changes nothing else in your app.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-range-picker',
+        text: 'A form is held back while only one of the two dates is typed, as it is with half a date. It was sent without them, and nothing said so.',
+      },
+      {
+        kind: 'fixed',
+        page: 'menu',
+        text: 'Opened from a button of your own (`asChild` on a GlassSoftButton, a GlassButton or a plain one), the menu was there but could not be seen. It now swells at the button\'s edge. Dropdown Menu too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: 'Two wheels flicked one right after the other both keep where they were sent, and a form saved just after a flick sends what the band shows.',
+      },
+      {
+        kind: 'fixed',
+        page: 'prompt-input',
+        text: 'A command with `onSelect` runs once. It ran twice, so one that turns something on turned it off again.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: '`required` is not met by a list or a heading with no word in it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: '`stack={false}` keeps three short answers in one row, as it says.',
+      },
+      {
+        kind: 'fixed',
+        page: 'event-calendar',
+        text: 'A pull on a `locked` event no longer makes a new one where it is let go.',
+      },
+      {
+        kind: 'fixed',
+        page: 'popover',
+        text: 'It is as wide as the Calendar in it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: 'A name beside a quiet line in a label is no longer cut into letters, and a padding of yours on a tile\'s answer counts whole.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message-scroller',
+        text: 'Tab to a link or a reaction further up a chat brings it into sight.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: 'What stands in a blue bubble, a bar or a switch, has light words.',
+      },
+      {
+        kind: 'fixed',
+        page: 'item',
+        text: 'With forced colours the chosen row has a frame. A chosen row of a Table too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'command',
+        text: 'A command that was run twice stands once under Recent.',
+      },
+      {
+        kind: 'fixed',
+        page: 'lightbox',
+        text: 'A thumbnail of your own is a button named by `alt`.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: 'With a `min` or `max`, wheels nobody has set begin inside them: a birthday wheel that ends in 2008 no longer shows 2008 and sends this year.',
+      },
+      {
+        kind: 'fixed',
+        page: 'popover',
+        text: 'A number in a label (`{n} guests`) stands beside its word as written. In Dropdown Menu, Popconfirm, Sidebar and Navbar too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-picker',
+        text: 'A time that is added while the page is open (`withTime`) no longer takes the focus. Time Picker\'s seconds and Date Reel\'s `mode` neither.',
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: 'After the page turns dark, glass beside glass no longer keeps a bright edge.',
+      },
+      {
+        kind: 'fixed',
+        page: 'item',
+        text: 'A row removed with the keyboard in a Sheet gives the focus to the next row, not to the toast that says so.',
+      },
+      {
+        kind: 'fixed',
+        page: 'stat',
+        text: 'A loss that rounds to nothing has no minus. Number Ticker too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'emoji-picker',
+        text: 'On a phone held sideways its first emoji are in sight.',
+      },
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: 'On a phone, a row of tabs with more names than fit stays inside the page: the room beside the names gives way first, then the names are cut. As wide as their place (`w-full`), the tabs fill it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'carousel',
+        text: 'Inside a Dialog or a Popover it follows a swipe again: the dots and `onPageChange` had stood still.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-picker',
+        text: 'Cleared, it stays clear where your code answers with `undefined`. Date Range Picker, Time Picker, Combobox, Rating and Reaction Bar too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'navbar',
+        text: '"Skip to content" no longer shows after a press on something that leads to another page: only the Tab key brings it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: 'Clear leaves the toasts that must be answered (`dismissible: false`), and beside a long button the words keep their room.',
+      },
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: 'A long answer goes on in a second line instead of standing out over the edge.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: 'Tab past the end of a link\'s address goes back to the text.',
+      },
+      {
+        kind: 'fixed',
+        page: 'floating-window',
+        text: 'Folded away, it still tells a screen reader its name.',
+      },
+      {
+        kind: 'fixed',
+        page: 'event-calendar',
+        text: 'The light of a press goes out as the press becomes a drag. In Item\'s swipe too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'sortable-list',
+        text: 'A row carried by hand in a Sheet or a Carousel moves alone: before, the panel went along and shut. The same for cards of a Kanban, events of an Event Calendar, items of a Tree View, the swipe of an Item, reading a Chart with a finger, a Data Table\'s column edge, Color Picker, Resizable Panels, Tab Bar, Rating and holding to talk.',
+      },
+      {
+        kind: 'fixed',
+        page: 'input',
+        text: 'In a dark scrim over a picture, glass is dark again and its words can be read.',
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: 'With `dismissible: false` there is no cross any more: only the toast\'s own button answers it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'video-player',
+        text: 'A live stream (`speeds={[]}`) no longer has a button that opens an empty menu, and can be muted on a narrow screen.',
+      },
+      {
+        kind: 'fixed',
+        page: 'combobox',
+        text: 'A `value` that goes back to `undefined` keeps showing what the form sends. Multi Select, Tags Input and Color Picker too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: 'On a right-to-left page a tile\'s title of two lines stands at the right.',
+      },
+      {
+        kind: 'fixed',
+        page: 'signature-pad',
+        text: 'In a Sheet or a Carousel, drawing a signature moves the signature alone: the panel no longer slides away under the hand. So do sliders, switches, knobs, tabs, the cropper and the handles of a sortable list.',
+      },
+      {
+        kind: 'fixed',
+        page: 'carousel',
+        text: 'Turning a phone or resizing the window keeps the slide you were on.',
+      },
+      {
+        kind: 'fixed',
+        page: 'pagination',
+        text: 'Beside something else in a row the page numbers keep their width, and their words stand in one line.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: 'A message with words and a bar in it is as wide as its words.',
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: 'Inside a tooltip it runs its action again. Its unseen words, and those of Combobox, Multi Select, Phone Input, Tags Input, Copy Button, Split Button, Slider and Number Ticker, no longer make a page longer when they stand far down in a box that scrolls.',
+      },
+      {
+        kind: 'fixed',
+        page: 'navigation-menu',
+        text: 'Opened with the keyboard, the focus stays on the word you pressed.',
+      },
+      {
+        kind: 'fixed',
+        page: 'dropdown-menu',
+        text: 'A tap with a pen on a menu that opens over its button only opens it. The docs now say what a disabled item does: the arrow keys reach it, and pressing it does nothing. The same for Menu.',
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: 'Glass on a faint wash takes its tone from the ground under it, so a button on a dark page\'s pale box is no longer grey.',
+      },
+      {
+        kind: 'fixed',
+        page: 'switch',
+        text: 'A long word in the label breaks in a narrow column. Checkbox and Radio Group too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'table',
+        text: 'A table and a row of attachments whose `variant` or `lightbox` changes while they are on the page keep working with the keys.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: 'Escape on the tools goes back to the text and leaves the dialog around it open.',
+      },
+      {
+        kind: 'fixed',
+        page: 'tour',
+        text: 'Turning the device keeps the window on its target. Compare Slider takes a pen as it takes a finger, and the focus ring of the first and last thing in a Sheet or an Accordion tile is whole.',
+      },
+    ],
+  },
   {
     version: '4.30.6',
     date: '2026-12-25',

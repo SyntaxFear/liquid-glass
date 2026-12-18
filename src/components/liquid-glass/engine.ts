@@ -1002,6 +1002,8 @@ export const smooth = (a: number, b: number, v: number) => {
 export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`
 
+/** A wash, less than 30% there: it is no ground. (More is a scrim over a picture, which has no colour to be told by.) */
+const isFaint = (c: string) => /(rgba\(.*,|\/)\s*0?\.[0-2]\d*\)$/.test(c)
 const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
 /**
@@ -1022,7 +1024,8 @@ const groundOf = (el: Element | null): { by: Element | null; color: string } => 
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
     const color = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(color)) {
+    // (5% of white on a dark card is no white ground: the glass on it is told by the card.)
+    if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !isFaint(color))) {
       // (A class further out may colour this one: `.dark` on a section around it.)
       for (let out = a.parentElement; out; out = out.parentElement) watchGround?.(out)
       return { by: a, color }
@@ -4101,9 +4104,24 @@ function createEngine(): GlassEngine | null {
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
   let turned = -Infinity
-  const themeTurned = () => {
+  // Glass beside glass has it in its picture, and the first to be drawn anew has the other as it was in
+  // the old theme: once all have been drawn, those that stand near another look again.
+  let again: ReturnType<typeof setTimeout> | undefined
+  const lookBeside = () => {
+    clearTimeout(again)
+    again = setTimeout(() => {
+      const beside = MIRROR.reachMax
+      const all = [...views].flatMap((v) => (v.visible && hostOf(v) ? [{ v, host: hostOf(v)!, box: hostOf(v)!.getBoundingClientRect() }] : []))
+      for (const a of all)
+        if (all.some((b) => !a.host.contains(b.host) && !b.host.contains(a.host) && a.box.right + beside > b.box.left && a.box.left - beside < b.box.right && a.box.bottom + beside > b.box.top && a.box.top - beside < b.box.bottom)) a.v.dirty = true
+      wake()
+    }, 120)
+  }
+  const themeTurned = (changes?: unknown) => {
     turned = performance.now()
     invalidateAll()
+    // (Something else is written in the page's own `style` too often.)
+    if (!Array.isArray(changes) || changes.some((c: MutationRecord) => c.attributeName !== 'style')) lookBeside()
   }
   new MutationObserver(themeTurned).observe(document.documentElement, {
     attributes: true,
@@ -4127,6 +4145,7 @@ function createEngine(): GlassEngine | null {
       if (box.right + beside > at.left && box.left - beside < at.right && box.bottom + beside > at.top && box.top - beside < at.bottom) v.dirty = true
     }
     wake()
+    lookBeside()
   })
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })

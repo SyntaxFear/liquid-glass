@@ -283,7 +283,14 @@ function createWalk(card: HTMLElement, inside: HTMLElement, dim: () => HTMLEleme
   const watch = new ResizeObserver(stir)
   const quiet = { capture: true, passive: true }
   addEventListener('scroll', stir, quiet)
-  addEventListener('resize', stir)
+  let across = innerWidth
+  // (Turned round, what it shows may lie out of sight.)
+  const turned = () => {
+    if (el && innerWidth !== across) scrolls = reach(el, scrolls)
+    across = innerWidth
+    stir()
+  }
+  addEventListener('resize', turned)
   addEventListener('wheel', yours, quiet)
   addEventListener('touchmove', yours, quiet)
 
@@ -317,7 +324,7 @@ function createWalk(card: HTMLElement, inside: HTMLElement, dim: () => HTMLEleme
       release?.()
       watch.disconnect()
       removeEventListener('scroll', stir, quiet)
-      removeEventListener('resize', stir)
+      removeEventListener('resize', turned)
       removeEventListener('wheel', yours, quiet)
       removeEventListener('touchmove', yours, quiet)
     },
