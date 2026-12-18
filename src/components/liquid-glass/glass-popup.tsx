@@ -1880,9 +1880,11 @@ export type GlassPopupFrom = 'top' | 'bottom'
  * height on the content (`--anchor-height`), so it is pulled back by half of it and then by half
  * of its own height. Always with a transform: UI SDK places the box as if it had none, while a
  * margin it would take for its own error and undo the moment the control moves (a hover's swell).
+ * Where that would take it past the window's top or foot it lies as near to the middle as it can, 8 px
+ * inside (UI SDK's `--available-height` says how far the control is from there), and never off its control.
  */
 export const OVER_CENTER =
-  '[position-try-fallbacks:none]! data-[side=bottom]:-translate-y-1/2 data-[side=top]:translate-y-1/2 data-[side=bottom]:[transform:translateY(calc(var(--anchor-height)*-0.5))] data-[side=top]:[transform:translateY(calc(var(--anchor-height)*0.5))]'
+  '[position-try-fallbacks:none]! data-[side=bottom]:-translate-y-1/2 data-[side=top]:translate-y-1/2 data-[side=bottom]:[transform:translateY(calc(50%_+_max(min(-1*var(--anchor-height),1rem_-_100dvh_+_var(--available-height)),min(-50%_-_var(--anchor-height)/2,var(--available-height)_-_100%))))] data-[side=top]:[transform:translateY(calc(-50%_+_min(max(var(--anchor-height),100dvh_-_1rem_-_var(--available-height)),max(50%_+_var(--anchor-height)/2,100%_-_var(--available-height)))))]'
 
 /**
  * The popup a control inside may anchor: GlassDropdownMenu provides it, and a GlassButtonGroup
@@ -1893,6 +1895,12 @@ export const OVER_CENTER =
  * by the control's whole height, from whichever side it landed on.
  */
 export const OVER_EDGE = 'data-[side=bottom]:[transform:translateY(calc(var(--anchor-height)*-1))] data-[side=top]:[transform:translateY(var(--anchor-height))]'
+
+/** How tall such a surface may be: over its control it has the room beside it and the control's own; round its control, the window. */
+export const OVER_ROOM = {
+  center: 'max-h-[calc(100dvh-1rem)]',
+  edge: 'max-h-[max(var(--available-height)+var(--anchor-height),min(11rem,50dvh-1rem))]',
+}
 
 export const GlassPopupContext = createContext<GlassPopup | null>(null)
 

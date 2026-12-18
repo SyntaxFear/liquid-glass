@@ -183,7 +183,7 @@ export const PANE = {
   'data-glass-popup': '',
   'data-glass-skip': '',
   sideOffset: 12,
-  className: `group/glass flex max-h-[max(var(--available-height),15rem)] flex-col rounded-[32px] ${SURFACE_INK}`,
+  className: `group/glass flex max-h-[max(var(--available-height),min(15rem,50dvh-4rem))] flex-col rounded-[32px] ${SURFACE_INK}`,
 } as const
 /** What stands on it: as wide as the calendar (more presets than fit go on a second line), and it scrolls where the window has less room than it is tall, as on a phone in a dialog. */
 export const INSIDE = `min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`
