@@ -7898,7 +7898,7 @@ const [align, setAlign] = useState<string | null>('left')
       },
       {
         type: 'p',
-        text: 'The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon\'s place, `pendingLabel` the label\'s, and neither part takes a press.',
+        text: 'The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon\'s place, `pendingLabel` the label\'s, and neither part takes a press. Where it fails the button is simply free again and says nothing, so catch the failure in `onAction` and tell it yourself, with a Toast for one.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-split-button-remember', title: 'One that remembers' },
@@ -7921,7 +7921,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall, as Button Group.' },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: '`tinted` takes the colour of the `bg-*` class in `className`.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.' },
-          { name: 'tint', type: 'number', description: 'Clear glass: how much tint covers what lies behind (0–1).' },
+          { name: 'tint', type: 'number', description: 'How much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Neither part can be pressed.' },
           { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: 'The side the list opens on. It flips when there is no room.' },
           { name: 'align', type: "'start' | 'center' | 'end'", default: "'center'", description: 'How the list lines up with the button.' },
