@@ -33,7 +33,7 @@ export async function runOnce({ url, page, dpr = 2, cpu = 6, idleMs = 3000, trac
   try {
     const tab = await openTab(browser, { phone: { ...PHONE, dpr, cpu }, inject: [PROBE, ...inject], patch })
     // Nothing of the run depends on the network outside the build: the analytics and the star count are held back.
-    await tab.send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*', '*api.github.com*'] })
+    await tab.send('Network.setBlockedURLs', { urls: ['*api.github.com*'] })
     await tab.send('Log.enable')
     tab.on('Log.entryAdded', (e) => /warning|error/.test(e.entry.level) && log.push({ level: e.entry.level, source: e.entry.source, text: e.entry.text.slice(0, 300), url: e.entry.url }))
     tab.on('Runtime.consoleAPICalled', (e) => /warning|error/.test(e.type) && log.push({ level: e.type, source: 'console', text: e.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300) }))

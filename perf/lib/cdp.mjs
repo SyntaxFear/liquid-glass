@@ -151,9 +151,7 @@ export async function openTab(browser, { phone = PHONE, theme = 'light', inject 
   }
   await send('Page.enable')
   await send('Runtime.enable')
-  // The site's analytics are not sent from a measuring browser.
   await send('Network.enable')
-  await send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*'] })
   if (phone) {
     const mobile = phone.mobile !== false
     await send('Emulation.setDeviceMetricsOverride', { width: phone.width, height: phone.height, deviceScaleFactor: phone.dpr, mobile })

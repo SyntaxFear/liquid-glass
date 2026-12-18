@@ -96,7 +96,7 @@ const log = { url, frames: [] }
 try {
   const tab = await openTab(browser, { inject: [PROBE, CLOCK, READBACK], patch: args.includes('--prod') ? [] : [TIMED_DRAWDOM], phone: desktop ? DESKTOP : PHONE })
   // The header's star count is fetched live, and would be another number in another recording.
-  await tab.send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*', '*api.github.com*'] })
+  await tab.send('Network.setBlockedURLs', { urls: ['*api.github.com*'] })
   await tab.goto(`${url}${theme ? page : '/'}`)
   await tab.waitFor(theme ? THEME_READY : `!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
   // Every module the turn needs, fetched before the clock stands still (the docs are preloaded on
