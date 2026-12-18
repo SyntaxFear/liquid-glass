@@ -4215,7 +4215,7 @@ const months = [
       },
       {
         type: 'p',
-        text: '`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page\'s language: days, months or years, as many as fit. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.',
+        text: '`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page\'s language: days, months or years, as many as fit. A time with seconds or a zone, as a server sends it (`2026-10-16T08:00:00Z`), is taken for a name: hand it over as a Date, `x={(row) => new Date(row.at)}`. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.',
       },
       {
         type: 'p',
@@ -4258,7 +4258,7 @@ const months = [
           { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'What is said when there is nothing to draw.' },
           { name: 'active', type: 'number | null', description: 'The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. Give two charts the same one and they are read together.' },
           { name: 'GlassChart mark', type: '\'line\' | \'area\' | \'bar\'', description: 'What the frame itself draws: `GlassLineChart`, `GlassAreaChart` and `GlassBarChart` are it with one of these. Without it, only your `children`.' },
-          { name: 'children', type: '(plot) => ReactNode', description: 'SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px.' },
+          { name: 'children', type: '(plot) => ReactNode', description: 'SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px. With `horizontal`, `x` runs down and `y` across.' },
           { name: 'GlassDonutChart data', type: '{ label, value, tone?, color? }[]', description: 'The parts, the largest first. It also takes `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` and `active`.' },
           { name: 'GlassSparkline data', type: '(number | null)[]', description: 'The values, one after the other.' },
           { name: 'GlassSparkline tone, color', type: 'string', default: '\'blue\'', description: 'Its colour, as a series has it.' },
