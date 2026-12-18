@@ -4953,7 +4953,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'GlassAspectRatio caption', type: 'ReactNode', description: 'Words at the foot, on a strip of frosted glass. The frame is then a `figure`.' },
           { name: 'GlassAspectRatio className', type: 'string', description: 'Its width, its corners (`rounded-3xl` by default), or a shape for each size of the page.' },
           { name: 'GlassImage src / alt', type: 'string', description: 'The picture, and what it shows. `alt` is always given; `""` for one that says nothing.' },
-          { name: 'GlassImage placeholder', type: 'string', description: 'What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton.' },
+          { name: 'GlassImage placeholder', type: 'string', description: 'What waits for it: a colour, or the address of a tiny copy of it, which begins with `/`, `./`, `https:` or `data:` (anything else is taken for a colour). Without it, a Skeleton.' },
           { name: 'GlassImage errorLabel', type: 'string', default: '\'Not loaded\'', description: 'What is said when it does not come. Write it in the page\'s language.' },
           { name: 'GlassImage className', type: 'string', description: 'On its box: its size and its corners, where it stands without a frame.' },
           { name: 'GlassImage …', type: 'img props', description: '`srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` and the rest go to the `<img>`.' },
