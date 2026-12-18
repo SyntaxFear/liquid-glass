@@ -12,7 +12,7 @@ import type { Need } from '@/docs/site-data'
 import { CATALOG, KINDS, pageBySlug } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
-
+import { renewed } from '../fresh'
 import { DocLink } from '../links'
 import { LANDING } from './copy'
 import type { finderOf } from './find'
@@ -34,6 +34,8 @@ const getKnown = () =>
 
 /** The piece that is there at first. */
 const FIRST = 'date-reel'
+/** The one that was asked for as the page was loaded anew (`renewed`). */
+const KEPT = 'liquid-glass-piece'
 
 /** The whole list, rendered again only for another choice or another find, never for a letter typed. */
 const List = memo(function List({ onChoose, ...rest }: Pick<ComponentProps<typeof GlassListbox>, 'options' | 'empty'> & { value: string; onChoose: (slug: string | null) => void }) {
@@ -49,7 +51,7 @@ const Shown = memo(function Shown({ at, near, known }: { at: string; near: boole
     if (!near) return
     let live = true
     const show = () => live && setShown(at)
-    loadDemo(at).then(show, show)
+    loadDemo(at).then(show, () => live && renewed(() => sessionStorage.setItem(KEPT, at)).then(show))
     return () => {
       live = false
     }
@@ -70,7 +72,7 @@ const Shown = memo(function Shown({ at, near, known }: { at: string; near: boole
             <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4" />
           </DocLink>
         </div>
-        <div className="@container flex min-h-[560px] items-center justify-center py-8">
+        <div className="@container flex min-h-[400px] items-center sm:min-h-[560px] justify-center py-8">
           <LiveDemo slug={shown} on={near} />
         </div>
       </Swap>
@@ -88,6 +90,13 @@ export function Pieces() {
   const [found, setFound] = useState<string[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [known, setKnown] = useState<Known | null>(null)
+  useEffect(() => {
+    try {
+      const kept = sessionStorage.getItem(KEPT)
+      sessionStorage.removeItem(KEPT)
+      if (kept && pageBySlug(kept)) setAt(kept)
+    } catch {}
+  }, [])
   useEffect(() => {
     if (near) getKnown().then(setKnown, () => {})
   }, [near])
@@ -108,7 +117,7 @@ export function Pieces() {
           setFound(best)
           if (best.length) setAt(best[0])
         },
-        () => live && (setFound(null), setFailed(true)),
+        () => renewed().then(() => live && (setFound(null), setFailed(true))),
       )
     }, 160)
     return () => {
