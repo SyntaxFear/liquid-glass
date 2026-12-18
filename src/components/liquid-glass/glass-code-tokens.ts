@@ -1,7 +1,7 @@
 // The words of a piece of code and what each is, for GlassCodeBlock: a small reader of the languages one
 // shows in docs. It knows what a word looks like, not what the program means, and gives back every letter
 // it was given, whatever that is. For more languages or a theme of yours, give GlassCodeBlock a `highlight`.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 /** What a word is. `title` is the name of something that is called or made, `name` one of an attribute, a key or a flag. */
 export type GlassCodeKind = 'comment' | 'string' | 'number' | 'keyword' | 'title' | 'tag' | 'name'

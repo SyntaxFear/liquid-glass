@@ -7,7 +7,7 @@
 // firstDayOfWeek, monthGrid, formatDate… of `@ui-sdk/react/date` all take and give such strings, know the
 // leap years, and take a locale. Here is what a component needs besides: the language of the page, the day
 // it is, the number of a week, and the two halves of a day with a time.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { addDays, daysBetween, startOfWeek, todayDate, weekdayNames } from '@ui-sdk/react/date'
 import { useSyncExternalStore } from 'react'
