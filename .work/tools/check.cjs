@@ -8,7 +8,7 @@ for (const slug of slugs) {
   const f = path.join(K, s.file); if (!fs.existsSync(f)) { no(slug, `no ${s.file}`); continue }
   const c = fs.readFileSync(f, 'utf8'), W = s.file
   if (!c.startsWith("'use client'")) no(W, "'use client' first")
-  if (!/COPY VERBATIM/.test(c.slice(0, 5000))) no(W, 'the header comment ends in COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass')
+  if (!/COPY VERBATIM/.test(c.slice(0, 5000))) no(W, 'the header comment ends in COPY VERBATIM. MIT, see LICENSE.')
   if (!new RegExp(`export (default )?function ${s.name}\\b|export const ${s.name}\\b`).test(c)) no(W, `exports ${s.name}`)
   if (!new RegExp(`export default ${s.name}\\b|export default function ${s.name}\\b`).test(c)) no(W, `export default ${s.name}`)
   for (const [, x] of c.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)'([^']+)'/g)) if (!x.startsWith('./') && !x.startsWith('../') && !/^(react|react-dom|react\/.*|@ui-sdk\/(react|core)(\/.*)?)$/.test(x)) no(W, `imports ${x}`)
