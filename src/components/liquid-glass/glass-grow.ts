@@ -4,10 +4,11 @@
 // Apart from glass-parts.tsx, because it needs the engine and those parts do not.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useLayoutEffect, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
-import { SETTLE, still } from './glass-parts'
+import { followGlass } from './glass-layer'
+import { SETTLE, SLIDE, still } from './glass-parts'
 
 /**
  * A glass host whose height follows its content: what is `inside` (all that is in the host's flow) has
@@ -63,4 +64,41 @@ export function useGrow(host: RefObject<HTMLElement | null>, inside: RefObject<H
       el.style.height = ''
     }
   }, [host, inside, on])
+}
+
+/**
+ * A part of the page whose content is another at once (an alert that says something else, a block of code
+ * that shows another file): it goes from the height it was last seen at to the one it is to have, in
+ * Alert's 320 ms, and what is on it is cut on the way. Call what this gives in a layout effect, with that
+ * height; `box` is the element, `there` whether it is in the page. Not for a new width: that is the page's doing.
+ */
+export function useGlide(box: () => HTMLElement | null | undefined, there = true) {
+  const seen = useRef<{ height: number; width: number }>(null)
+  const run = useRef<Animation>(null)
+  const find = useRef(box)
+  find.current = box
+  useEffect(() => {
+    const el = find.current()
+    if (!there || !el) return
+    // (After every layout and before it is drawn: also half way through a fold or a glide.)
+    const size = new ResizeObserver(() => void (seen.current = { height: el.offsetHeight, width: el.offsetWidth }))
+    size.observe(el, { box: 'border-box' })
+    return () => {
+      size.disconnect()
+      seen.current = null
+    }
+  }, [there])
+  const stop = () => run.current?.cancel()
+  const glide = (goal?: number) => {
+    const el = box()
+    const from = seen.current
+    stop()
+    if (!el || !from || from.width !== el.offsetWidth || still()) return
+    const to = goal ?? el.offsetHeight
+    if (Math.abs(to - from.height) < 1) return
+    run.current = el.animate({ height: [`${from.height}px`, `${to}px`] }, { duration: 320, easing: SLIDE.easing })
+    followGlass(document.body)
+    return run.current
+  }
+  return { glide, stop }
 }

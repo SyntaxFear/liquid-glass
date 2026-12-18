@@ -43,6 +43,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
+import { AsOpen } from './glass-parts'
 
 export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
 export { createDialogController } from '@ui-sdk/react/dialog'
@@ -271,9 +272,13 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
         }
         {...rest}
       >
-        {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span aria-hidden className={PANE_SHADOW} />
-        {children}
+        {({ open }) => (
+          <>
+            {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
+            <span aria-hidden className={PANE_SHADOW} />
+            <AsOpen open={open || !!rest.keepMounted}>{children}</AsOpen>
+          </>
+        )}
       </DialogContent>
     </>
   )
