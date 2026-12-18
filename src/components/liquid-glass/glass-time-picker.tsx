@@ -23,7 +23,7 @@
 // its focus; Listbox: the rows, the keys; ARIA); the kit's engine owns the material: the field is a
 // GlassInputGroup, and the list one body with it, as Select's is. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted field and a plain frosted list.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/listbox'

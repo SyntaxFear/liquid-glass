@@ -26,7 +26,7 @@
 // UI SDK's Textarea owns the behaviour (the native field, its size, the form, the Field it is in);
 // the kit's engine draws the glass and moves its edge. Still under the pointer, as a field is.
 // Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { InputGroup } from '@ui-sdk/react/input'
 import { Textarea } from '@ui-sdk/react/textarea'

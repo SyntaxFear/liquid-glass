@@ -24,7 +24,7 @@
 // into the same list. UI SDK has no such part: the list, the reading and the jump are the kit's own;
 // GlassPopover needs UI SDK's packages. Under reduced motion the bar and the page are there at once.
 // Without WebGL2 the pill is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type MouseEvent, type RefObject } from 'react'
 

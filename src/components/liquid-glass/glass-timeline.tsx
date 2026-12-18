@@ -31,7 +31,7 @@
 // tab stop for the list, the arrow keys from event to event, ARIA). Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the line is simply there. Without WebGL2 only the button under
 // the list looks another way.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Timeline, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from '@ui-sdk/react/timeline'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'

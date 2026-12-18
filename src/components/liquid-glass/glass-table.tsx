@@ -26,7 +26,7 @@
 // One that sorts, filters and turns its pages is a GlassDataTable, which is made of these parts.
 // One canvas for the whole table, however many rows, and no packages: what stays has a frost of CSS.
 // Without WebGL2, in another glass, or taller than a few screens, the pane is GlassPanel's plainer look.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
