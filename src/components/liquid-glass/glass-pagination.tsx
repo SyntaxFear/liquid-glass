@@ -16,7 +16,7 @@
 // UI SDK owns the behaviour (which pages show, the links, the focus that stays on the page it was on,
 // ARIA); the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2, or
 // with reduced motion, the current page's pill simply jumps.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Pagination, PaginationEllipsis, PaginationItem, PaginationLink, PaginationList, PaginationNext, PaginationPrevious, type PaginationState } from '@ui-sdk/react/pagination'
 import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from 'react'

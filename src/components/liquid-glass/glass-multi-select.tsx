@@ -23,7 +23,7 @@
 // ARIA), GlassFieldList the list, GlassInputGroup the field, whose glass follows its lines, and
 // GlassChip the chips. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted field and list.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxInput, ComboboxSelectAll, type ComboboxProps } from '@ui-sdk/react/combobox'
 import { useRef, useState, type ComponentProps } from 'react'
