@@ -464,7 +464,7 @@ function Retry({ file, words, off, tabIndex, onRetry }: { file: File; words: Wor
       size="sm"
       disabled={off}
       tabIndex={tabIndex}
-      aria-label={`${words.retryLabel} ${file.name}`}
+      aria-label={`${words.retryLabel}: ${file.name}`}
       onClick={({ currentTarget }) => {
         ;(currentTarget.closest<HTMLElement>('[data-glass-file]') ?? controlOf(currentTarget))?.focus()
         onRetry(file)

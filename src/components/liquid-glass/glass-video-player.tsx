@@ -28,7 +28,9 @@
 // the behaviour is the kit's own. Needs UI SDK's packages, which those are built on. Under reduced motion things only
 // fade. Without WebGL2 the pill is frosted. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { useShortcutHint } from '@ui-sdk/react/shortcuts'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
+import { cloneElement, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 
 import { RangeSlider } from './controls/RangeSlider'
 import { getGlassEngine, stepSpring, type Spring } from './engine'
@@ -42,7 +44,7 @@ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
-import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from './glass-tooltip'
+import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, createTooltipController } from './glass-tooltip'
 
 /** The words of the player: what its buttons are called, and what it says when something is wrong. */
 export type GlassVideoPlayerLabels = {
@@ -155,18 +157,42 @@ const CONTROL = 'after:absolute after:-inset-x-0.5 after:-inset-y-1 aria-pressed
 /** The speed is a word and not a mark: it never steps back (4.5:1), so the pointer is answered by a fill, as in a row. */
 const WORD = 'w-auto! min-w-10 px-1! opacity-100! tabular-nums hover:bg-current/10'
 
-/** A control, with its name and its key in a tooltip. */
-function Control({ label, shortcut, className = '', ...rest }: { label: string; shortcut?: string } & ComponentProps<'button'>) {
+type Tips = ReturnType<typeof createTooltipController>
+type Hint = { label: string; shortcut?: string }
+/** One tooltip for all the controls, as Toolbar has it: it says the name and the key of the one that was reached last. */
+function Tip({ controller }: { controller: Tips }) {
+  const [hint, setHint] = useState<Hint | null>(null)
   return (
-    <GlassTooltip shortcut={shortcut} type="label">
-      <GlassTooltipTrigger asChild>
-        <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={label} className={`${CONTROL} ${className}`} {...rest} />
-      </GlassTooltipTrigger>
+    <GlassTooltip controller={controller} type="description" onPayloadChange={(next) => setHint(next as Hint)}>
       <GlassTooltipContent sideOffset={12}>
-        {label}
-        {shortcut && <GlassTooltipShortcut />}
+        {hint?.label}
+        {hint?.shortcut && <GlassTooltipShortcut shortcut={hint.shortcut} />}
       </GlassTooltipContent>
     </GlassTooltip>
+  )
+}
+
+/** A control with its name and its key in the tooltip. */
+function Named({ tips, label, shortcut, children }: Hint & { tips: Tips; children: ReactElement<ComponentProps<'button'>> }) {
+  // (Any key will do where there is none: it is not written then.)
+  const keys = useShortcutHint(shortcut || 'escape')
+  return (
+    <TooltipTrigger
+      {...children.props}
+      controller={tips}
+      payload={{ label, shortcut }}
+      aria-keyshortcuts={shortcut ? keys.ariaKeyshortcuts : undefined}
+      // (It has its name already: a screen reader is not told it twice.)
+      render={({ 'aria-describedby': _, ...props }: ComponentProps<'button'>) => cloneElement(children, props)}
+    />
+  )
+}
+
+function Control({ tips, label, shortcut, className = '', ...rest }: Hint & { tips: Tips } & ComponentProps<'button'>) {
+  return (
+    <Named tips={tips} label={label} shortcut={shortcut}>
+      <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={label} className={`${CONTROL} ${className}`} {...rest} />
+    </Named>
   )
 }
 
@@ -453,6 +479,7 @@ function mayRead(video: HTMLVideoElement) {
 
 export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 1, 1.25, 1.5, 2], color, labels: ownLabels, locale, className = '', disablePictureInPicture, ref, ...rest }: GlassVideoPlayerProps) {
   const root = useRef<HTMLDivElement>(null)
+  const [tips] = useState(createTooltipController)
   const pill = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   useImperativeHandle(ref, () => video.current!, [])
@@ -730,7 +757,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
         {/* (Time runs from the left in every language, and so do the controls of a player.) */}
         <div ref={pill} dir="ltr" data-glass-host="" className="flex items-center gap-1 rounded-full border border-white/15 bg-black/45 p-[3px] text-white backdrop-blur-md [--glass-surface:#2a2c31]">
           <GlassLayer surface="clear" look={PILL} backdrop={ROOT} disabled={!readable} swell={false} />
-          <Control label={media.ended ? words.replay : playing ? words.pause : words.play} shortcut="k" onClick={toggle}>
+          <Control tips={tips} label={media.ended ? words.replay : playing ? words.pause : words.play} shortcut="k" onClick={toggle}>
             <Glyph name={icon} className={media.ended ? 'size-5!' : 'size-6!'} />
           </Control>
           {media.live ? (
@@ -740,7 +767,7 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
           ) : (
             <Timeline video={video} media={media} clock={clock} label={words.timeline} color={color} onHold={hold} />
           )}
-          <Control label={media.muted ? words.unmute : words.mute} shortcut="m" onClick={toggleSound} className="@max-[480px]:hidden">
+          <Control tips={tips} label={media.muted ? words.unmute : words.mute} shortcut="m" onClick={toggleSound} className="@max-[480px]:hidden">
             <Mark name={!level ? 'muted' : level < 0.5 ? 'quiet' : 'volume'} />
           </Control>
           {/* (A phone has keys for it, and does not let a page touch it.) */}
@@ -748,18 +775,20 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
             <RangeSlider label="" ariaLabel={words.volume} showValue={false} size="sm" theme="dark" color="#ffffff" trackColor="rgb(255 255 255 / 0.24)" min={0} max={1} step={0.01} value={level} format={{ style: 'percent' }} onChange={sound} />
           </div>
           {captions.tracks.length > 0 && (
-            <Control label={words.captions} shortcut="c" aria-pressed={captions.at >= 0} onClick={captions.toggle} className="@max-[480px]:hidden">
+            <Control tips={tips} label={words.captions} shortcut="c" aria-pressed={captions.at >= 0} onClick={captions.toggle} className="@max-[480px]:hidden">
               <Mark name="captions" />
             </Control>
           )}
           {choices && (
             <GlassMenu onOpenChange={(open) => setMenu(open && root.current ? { width: root.current.clientWidth, dir: getComputedStyle(root.current).direction } : null)}>
-              <GlassMenuTrigger asChild>
-                <GlassSoftButton size="lg" variant="bare" iconOnly aria-label={`${words.options}, ${clock.rate(media.rate)}`} className={`${CONTROL} ${speeds.length ? WORD : ''}`}>
-                  <Anchor />
-                  {speeds.length ? clock.rate(media.rate) : <Glyph name="more" className="size-5!" />}
-                </GlassSoftButton>
-              </GlassMenuTrigger>
+              <Named tips={tips} label={words.options}>
+                <GlassMenuTrigger asChild aria-label={`${words.options}, ${clock.rate(media.rate)}`}>
+                  <GlassSoftButton size="lg" variant="bare" iconOnly className={`${CONTROL} ${speeds.length ? WORD : ''}`}>
+                    <Anchor />
+                    {speeds.length ? clock.rate(media.rate) : <Glyph name="more" className="size-5!" />}
+                  </GlassSoftButton>
+                </GlassMenuTrigger>
+              </Named>
               <GlassMenuContent dir={menu?.dir} side="top" align="end" sideOffset={12} className={MENU_SCROLLS}>
                 {speeds.length > 0 && (
                   <GlassMenuGroup>
@@ -807,16 +836,17 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
             </GlassMenu>
           )}
           {can.pip && (
-            <Control label={words.pictureInPicture} onClick={togglePip} className="@max-[640px]:hidden">
+            <Control tips={tips} label={words.pictureInPicture} onClick={togglePip} className="@max-[640px]:hidden">
               <Mark name="pip" />
             </Control>
           )}
           {can.full && (
-            <Control label={full ? words.exitFullscreen : words.fullscreen} shortcut="f" onClick={toggleFull}>
+            <Control tips={tips} label={full ? words.exitFullscreen : words.fullscreen} shortcut="f" onClick={toggleFull}>
               <Mark name={full ? 'exit' : 'fullscreen'} />
             </Control>
           )}
         </div>
+        <Tip controller={tips} />
       </div>
     </div>
   )

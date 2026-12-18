@@ -12,7 +12,7 @@ const findPeople = (query: string, signal: AbortSignal) =>
   new Promise<GlassCommandItem[]>((resolve, reject) => {
     const id = setTimeout(() => {
       if (query === 'error') return reject(new Error('No connection'))
-      resolve(people.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, icon: <GlassAvatar name={name} size="xs" /> })))
+      resolve(people.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, icon: <GlassAvatar name={name} size="xs" aria-hidden /> })))
     }, 500)
     signal.addEventListener('abort', () => clearTimeout(id))
   })

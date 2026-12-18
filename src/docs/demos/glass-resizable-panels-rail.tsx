@@ -24,7 +24,7 @@ export default function Demo() {
         <GlassResizablePanel id="harbour-pages" defaultSize="184px" minSize="144px" maxSize={50} collapsible collapsedSize="56px" className="p-1.5">
           <nav aria-label="Pages">
             {pages.map(({ name, icon }, i) => (
-              <a key={name} data-glass-item="" href="#harbour" aria-current={i === 0 ? 'page' : undefined} onClick={(event) => event.preventDefault()} className="flex h-10 items-center gap-3 rounded-[14px] ps-[13px] font-medium transition-[background-color] duration-150 outline-none hover:bg-current/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10">
+              <a key={name} data-glass-item="" href="#harbour" aria-current={i === 0 ? 'page' : undefined} onClick={(event) => event.preventDefault()} className="flex h-10 items-center gap-3 rounded-[14px] ps-[13px] font-medium transition-[background-color] duration-150 outline-none hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] aria-[current]:bg-current/10">
                 <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
                 <span className="truncate transition-opacity duration-150 in-data-collapsed:opacity-0">{name}</span>
               </a>
