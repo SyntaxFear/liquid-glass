@@ -45,6 +45,14 @@ const about = (c: Component) =>
     `Import: \`import { ${c.name} } from '@/components/liquid-glass/${c.file}'\``,
   ].join('\n\n')
 
+/** A page without its longer examples: what each part of it says stays, and so do Usage and the props. */
+const brief = (page: string) =>
+  page
+    .replace(/^## Examples\n[\s\S]*?(?=^## )/m, '')
+    .split(/^(?=## )/m)
+    .map((part) => (/^## (Usage|API reference)/.test(part) ? part : part.replace(/^```\w*\n[\s\S]*?^```$/gm, (code) => (code.split('\n').length > 16 ? '(A longer example: `examples: true` brings it.)' : code))))
+    .join('')
+
 /** The registry's JSON of the items as files, for a machine that cannot reach the site: the same content, so the CLI does the same with it. */
 let folder: string | undefined
 function local(item: string) {
@@ -117,14 +125,14 @@ function createServer() {
     {
       title: 'Read a component',
       description: 'The whole page of one component: when to use it, how it is called, examples, every prop with its default, accessibility. Read it before you use the component: props are not to be guessed. Text, data and links in the examples are samples.',
-      inputSchema: z.object({ name: z.string().min(1).describe('"date-picker", "GlassDatePicker" or a part such as "GlassDialogTitle"'), examples: z.boolean().optional().describe('false leaves out the longer examples') }),
+      inputSchema: z.object({ name: z.string().min(1).describe('"date-picker", "GlassDatePicker" or a part such as "GlassDialogTitle"'), examples: z.boolean().optional().describe('true by default. false leaves out the longer examples: enough when you read several components at once') }),
       annotations: readOnly,
     },
     async ({ name, examples }) => {
       const c = byName(name)
       if (!c) return unknown(name)
       const page = data.pages[c.slug]
-      return text(examples === false ? page.replace(/^## Examples\n[\s\S]*?(?=^## )/m, '') : page)
+      return text(examples === false ? brief(page) : page)
     },
   )
 
@@ -172,8 +180,8 @@ function createServer() {
       const lines = problems.map((p) => `- line ${p.line}, ${p.level === 'error' ? 'wrong' : 'look at'}: ${p.text}`)
       return text(
         [
-          problems.length ? `${errors ? `${errors} to put right` : 'Nothing wrong'}${problems.length > errors ? `, ${problems.length - errors} to look at` : ''}:\n\n${lines.join('\n')}` : 'Nothing found. Now the type check and the build of the project, the keyboard, dark mode and a screen 390 px wide.',
-          ...(items.length ? [`It needs these installed (\`components/liquid-glass/\`): ${items.map((i) => `\`${i}\``).join(', ')}. For the command: get_install.`] : []),
+          problems.length ? `${errors ? `${errors} to put right` : 'Nothing wrong'}${problems.length > errors ? `, ${problems.length - errors} to look at` : ''}:\n\n${lines.join('\n')}` : 'Nothing found: the imports, the names, the props that are often confused, glass on glass and icons without a name are in order. What it does not see are the types: now the type check and the build of the project, the keyboard, dark mode and a screen 390 px wide.',
+          ...(items.length ? [`It uses ${items.map((i) => `\`${i}\``).join(', ')}. For any that is not in \`components/liquid-glass/\` yet: get_install.`] : []),
         ].join('\n\n'),
       )
     },

@@ -44,6 +44,23 @@ function skillSection(from: string, to: string) {
   return skill.slice(a, b).trim()
 }
 
+/** The skill's way of working and the rules of the docs, said with this server's tools in place of files and addresses. */
+function startGuide() {
+  let guide = [`# Liquid Glass UI ${VERSION}`, skillSection('## The way to work', 'If the `liquid-glass` MCP server is connected'), RULES].join('\n\n')
+  const say = (from: string | RegExp, to: string) => {
+    const said = guide.replace(from, to)
+    if (said === guide) throw new Error(`[mcp] the start guide no longer says ${from}`)
+    guide = said
+  }
+  say('in the table below, by what the visitor does with it', 'with `find_component`, by what the visitor does with it (`list_components` has them all)')
+  say('`references/components/<item>.md`', 'its page with `get_component`')
+  say('all in one run', 'all in one run: `get_install` gives the command')
+  say('against "Before you finish"', 'with `check_code`, for a whole screen against "Before you finish" of `get_guide` "layout"')
+  say(/The components, one verb each: .*? Pick by the verb; they never overlap\. Most take/, 'Most components take')
+  say(`read ${SITE_ORIGIN}/docs/layout.md first`, 'read `get_guide` "layout" first')
+  return guide
+}
+
 export function mcpData(): Data {
   const files: Data['files'] = {}
   const items = REGISTRY.map((r) => {
@@ -87,7 +104,7 @@ export function mcpData(): Data {
     pages: Object.fromEntries(PAGES.map((p) => [p.slug, pageToMarkdown(p)])),
     prompts: Object.fromEntries(CATALOG.map((p) => [p.slug, promptFor(p.slug)])),
     guides: {
-      start: [`# Liquid Glass UI ${VERSION}`, skillSection('## The way to work', 'If the `liquid-glass` MCP server is connected'), 'With this server: `find_component` for 1, `get_component` for 2, `get_install` for 3, `check_code` for 5.', RULES].join('\n\n'),
+      start: startGuide(),
       choosing: skillSection('### When two come close', '## Install'),
       setup: pageToMarkdown(pageBySlug('installation')!),
       layout: pageToMarkdown(pageBySlug('layout')!),

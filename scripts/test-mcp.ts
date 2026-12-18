@@ -64,6 +64,15 @@ const NEEDS: [need: string, slug: string][] = [
   ['star rating', 'rating'],
   ['weather widget over a photo', 'card'],
   ['play a podcast', 'audio-player'],
+  ['actions when items are selected', 'action-bar'],
+  ['ticked rows bar', 'action-bar'],
+  ['a table of orders that can be sorted and searched', 'data-table'],
+  ['filter by status', 'filters'],
+  ['searchable dropdown', 'combobox'],
+  ['pick several people', 'multi-select'],
+  ['zoom a picture', 'lightbox'],
+  ['chatbot', '~message-scroller'],
+  ['scrollable list', 'scroll-area'],
 ]
 
 const WRONG = `'use client'
@@ -131,6 +140,8 @@ for (const p of CATALOG) {
   const site = JSON.parse(readFileSync(join(ROOT, `public/r/${item.name}.json`), 'utf8'))
   ok(`the files of ${p.slug} are the site's`, JSON.stringify(item) === JSON.stringify(site))
 }
+for (const p of CATALOG) ok(`${p.name} in brief`, !(await call('get_component', { name: p.name!, examples: false })).text.split(/^(?=## )/m).some((s) => !/^## (Usage|API)/.test(s) && [...s.matchAll(/^```\w*\n[\s\S]*?^```$/gm)].some((c) => c[0].split('\n').length > 16)))
+ok('the start guide speaks of tools', !/references\/|layout\.md|one verb each/.test((await call('get_guide', { topic: 'start' })).text))
 ok('a part by its name', (await call('get_component', { name: 'GlassDialogTitle' })).text.startsWith('# GlassDialog\n'))
 ok('without examples', !/^## Examples/m.test((await call('get_component', { name: 'dialog', examples: false })).text))
 ok('no such component', (await call('get_component', { name: 'hologram' })).error)
