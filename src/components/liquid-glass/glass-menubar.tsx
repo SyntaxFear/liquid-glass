@@ -28,7 +28,7 @@
 // the menus, typing to an item, the way of the pointer to a menu, focus, ARIA); the kit's engine owns
 // the material. Needs @ui-sdk/core and @ui-sdk/react. Opened or changed with the keyboard, and under
 // reduced motion, a menu is there at once. Without WebGL2 it is a plain frosted bar and lists.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Menu, MenuTrigger, createMenuController, type MenuProps, type MenuSubProps } from '@ui-sdk/react/menu'
 import { Menubar, type MenubarController } from '@ui-sdk/react/menubar'

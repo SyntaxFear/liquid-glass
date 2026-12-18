@@ -35,6 +35,8 @@ const wanted = (name: string) => (VERSIONS[name] ?? 'latest').replace(/^(?=\d)/,
 
 /** Over every file of the kit as the CLI brings it, so that the linter and the compiler options of a project do not judge it. Its types still count where the project uses it. */
 const HEADER = '/* eslint-disable */\n// @ts-nocheck\n'
+/** MIT asks for its notice wherever the files go: every item brings it along, as it stands. */
+const LICENSE = 'src/components/liquid-glass/LICENSE'
 
 export function registryItem(item: RegistryItem) {
   const { files, packages } = closure(item.entries)
@@ -50,13 +52,13 @@ export function registryItem(item: RegistryItem) {
     ...(item.css ? { css: item.css } : {}),
     docs: `Docs: ${SITE_ORIGIN}/docs/${item.docs ?? item.name}.md — copy verbatim; customise through props and classes only. Examples show how to call it; their text, data and links are placeholders.`,
     categories: ['liquid-glass'],
-    files: files.map((path) => ({
+    files: [...files, LICENSE].map((path) => ({
       path,
       // A plain file: the CLI rewrites any other kind to a project's style (`asChild` to `render`, comments gone).
       type: 'registry:file',
       // `@components`: wherever components.json says components go.
       target: `@${relative('src', path)}`,
-      content: HEADER + read(path),
+      content: path === LICENSE ? read(path) : HEADER + read(path),
     })),
   }
 }

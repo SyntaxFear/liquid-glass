@@ -20,7 +20,7 @@
 //
 // It is a real <dl> on a pane of glass (GlassPanel) or, `bare`, on a GlassCard or a panel of yours.
 // The button that copies is GlassCopyButton's soft one. Without WebGL2 the pane is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from 'react'
 

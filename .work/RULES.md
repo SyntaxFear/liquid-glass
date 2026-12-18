@@ -31,7 +31,7 @@ The owner is asleep; nobody answers questions. Decide as the kit would, and say 
 
 ## Writing the component
 
-- One file, named and exported as the brief says: `'use client'`, then the header comment (what it is, a small usage example, what each part is for, what UI SDK owns and what the kit owns, `Without WebGL2 …`, `COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass`), named exports and `export default`. Split a second file only for data or an algorithm.
+- One file, named and exported as the brief says: `'use client'`, then the header comment (what it is, a small usage example, what each part is for, what UI SDK owns and what the kit owns, `Without WebGL2 …`, `COPY VERBATIM. MIT, see LICENSE.`), named exports and `export default`. Split a second file only for data or an algorithm.
 - Imports: `react`, `@ui-sdk/react/<x>`, and relative ones inside the folder. No other package, no `@/`.
 - Start from the UI SDK primitive when there is one: it owns keyboard, focus, forms, ARIA. If there is none, write the WAI-ARIA pattern in full.
 - Props as the kit has them: `size` sm|md|lg, `className` on the root (your classes win; a `rounded-*` or a width of the user's replaces the default, as in Button and Input), `asChild` for a user's own element, `value` / `defaultValue` / `onValueChange` (or `open…`), `disabled`, `name`, `material`, `surface`, `tint` only where Input or Button have them. Extra native props are passed on. Every prop has a one-sentence JSDoc with its default. Works controlled and not (`useValue`).

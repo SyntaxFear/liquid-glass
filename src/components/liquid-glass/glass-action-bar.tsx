@@ -23,7 +23,7 @@
 // goes back to where it came from, or to what is left there. A screen reader hears how many there are.
 // UI SDK has no such part: this is the kit's own, on GlassToolbar, which needs UI SDK's packages.
 // Under reduced motion it fades. Without WebGL2 it is a plain frosted pill.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type HTMLAttributes, type ReactNode, type RefObject } from 'react'

@@ -20,7 +20,7 @@
 //
 // News that flows by is a GlassBadge, and what does something is a GlassButton. No glass and no
 // packages: React alone. Under reduced motion chips change, come and go where they stand.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 

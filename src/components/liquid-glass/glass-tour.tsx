@@ -27,7 +27,7 @@
 // (in the card, and back where it was at the end), Escape and ARIA; the window, the way and the scrolling
 // are the kit's. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels or scrolls
 // by: each step is there at once. So it is without WebGL2, on a plain frosted card.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Dialog, DialogBackdrop, DialogContent, DialogDescription, DialogTitle } from '@ui-sdk/react/dialog'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react'

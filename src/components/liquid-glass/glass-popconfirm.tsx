@@ -23,7 +23,7 @@
 // UI SDK owns the behaviour (the top layer, the place, the focus, Escape, the outside press, ARIA); the
 // kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it fades.
 // Without WebGL2 it is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'

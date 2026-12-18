@@ -20,7 +20,7 @@
 // The code itself is glass-qr-encoder.ts, which needs nothing and runs on a server. It is read, not touched,
 // so nothing of it is glass but the button, a GlassButton, which needs UI SDK's packages. It comes in from
 // its middle outwards, once, when it is first seen; under reduced motion it only fades in.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 

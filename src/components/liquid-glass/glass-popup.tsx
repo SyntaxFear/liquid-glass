@@ -59,7 +59,7 @@
 // its surface is back in, the label returns letter by letter,
 // out of a blur and the dark.
 // Without WebGL2 the surface is a plain frosted panel and the anchor keeps its CSS look.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, createContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 

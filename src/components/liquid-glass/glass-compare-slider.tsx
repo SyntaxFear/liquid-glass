@@ -19,7 +19,7 @@
 // UI SDK's Slider owns the keys and the ARIA; the hand is the kit's, and so is the lens: a view of the
 // engine's that bends the two pictures and the line between them. Needs @ui-sdk/core and @ui-sdk/react.
 // Under reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens
-// is a frosted disc. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// is a frosted disc. COPY VERBATIM. MIT, see LICENSE.
 
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
 import { useEffect, useLayoutEffect, useRef, type ComponentProps, type PointerEvent, type ReactNode } from 'react'

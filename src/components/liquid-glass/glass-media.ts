@@ -2,7 +2,7 @@
 
 // What GlassVideoPlayer and GlassAudioPlayer know about the file they play: whether it plays, how long
 // it is, where it is (on every frame, not four times a second), and that only one of them is heard at a
-// time on a page. No look of its own. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// time on a page. No look of its own. COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useMemo, useState, type RefObject } from 'react'
 

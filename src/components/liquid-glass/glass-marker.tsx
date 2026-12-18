@@ -19,7 +19,7 @@
 // It is read, so it is plain: the lines are GlassSeparator's, and the pill is frosted by CSS, since there
 // may be one for every day of a year; on dark glass it is dark, whatever the page is. A screen reader meets a separator and then the words, as text: what
 // is written inside a separator is never read out. GlassSeparator needs UI SDK's packages.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 

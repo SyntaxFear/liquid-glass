@@ -27,7 +27,7 @@
 //
 // All of it is there before the script runs. The tabs and the button that copies are the kit's, and need
 // UI SDK's packages. Under reduced motion it unfolds at once. Without WebGL2 the panel is frosted by CSS.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 

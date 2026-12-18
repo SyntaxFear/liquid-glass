@@ -5,7 +5,7 @@
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
 import { installCommand, SHADCN_VERSION, SITE_ORIGIN } from '../site/config.ts'
 import packageJson from '../../package.json' with { type: 'json' }
-import { AGENTS_MD, ANY_HARNESS, HARNESSES, MCP, MCP_PACKAGE, type Setup } from './agents.ts'
+import { AGENTS_MD, ANY_HARNESS, HARNESSES, MCP, type Setup } from './agents.ts'
 import { byKind } from './kinds.ts'
 import { SCREENS, screenPrompt } from './screens.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
@@ -1248,6 +1248,21 @@ export function Toolbar() {
           'A task the whole page waits for: `GlassDialog`.',
         ],
       },
+      h('A page that scrolls'),
+      {
+        type: 'p',
+        text: 'A page of orders, a list of members, settings: one column in the middle of the page, `mx-auto max-w-4xl` and 16 px of padding, that scrolls as pages do. It wants no panel round everything.',
+      },
+      {
+        type: 'list',
+        items: [
+          'From the top: the title with the main action at its end, one row of controls that narrow the list, the list itself. On a phone the row becomes a column (`flex-col sm:flex-row`), and a picker in it is `w-full sm:w-80`.',
+          'Rows to sort, search and tick are `GlassDataTable`, with `stack` for a phone. Up to about five states to narrow by are `GlassTabs`, conditions people put together themselves `GlassFilters`, a stretch of time `GlassDateRangePicker`.',
+          'What is done with the ticked rows goes into the table\'s own `selectionActions`. Before something is deleted a `GlassDialog` with `alert` asks, and a toast says that it is done.',
+          'Nothing to show is `GlassEmptyState`, and while it loads `GlassSkeleton` or the table\'s own `loading`.',
+          'Give the page its colours for light and dark on `body` (background, text, and `color-scheme`): the glass reads them from there.',
+        ],
+      },
       h('Before you finish'),
       {
         type: 'p',
@@ -1366,7 +1381,7 @@ One of them is chosen, and the total below follows it.`,
     blocks: [
       {
         type: 'p',
-        text: 'It runs on your computer, started by your agent, with the whole of the docs inside: no account, no key, nothing sent anywhere. It never reads your project; it sees the text your agent hands it and nothing else.',
+        text: 'It runs on your computer, started by your agent, with the whole of the docs inside: no account, no key, and nothing of yours is sent anywhere. It never reads your project; it sees the text your agent hands it and nothing else.',
       },
       h('Connect it'),
       {
@@ -1395,7 +1410,7 @@ One of them is chosen, and the total below follows it.`,
       h('Update it'),
       {
         type: 'p',
-        text: `\`npx\` keeps what it has fetched once. For a new version, put its number behind the address, for example \`${MCP_PACKAGE}#4.31\`. \`get_guide\` says which version is running.`,
+        text: 'It keeps itself new: as it starts it asks this site which version is out, and when there is a newer one your agent has it from the next start on. A server connected before 4.30.9 does not do this yet: delete the folder `_npx` in npm\'s cache once (`npm config get cache` says where that is). `get_guide` says which version is running.',
       },
     ],
   },
@@ -13400,6 +13415,37 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.9',
+    date: '2026-12-26',
+    title: 'The licence comes along with every component.',
+    changes: [
+      {
+        kind: 'improved',
+        text: 'Every install now brings the kit\'s `LICENSE` file into its folder, so the notice MIT asks for is there without a thought. The header of each file is shorter for it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'mcp',
+        text: 'The MCP server stayed at the version it was first connected with, because `npx` keeps what it has fetched. It now notices that a newer one is out and has it from the next start on. Connected before today? Delete the folder `_npx` in npm\'s cache once (`npm config get cache` says where that is).',
+      },
+      {
+        kind: 'improved',
+        page: 'mcp',
+        text: 'We gave a coding agent the server, an empty project and one request, and put right what it stumbled over: the start guide speaks of the server\'s own tools, `examples: false` leaves out every long example, `check_code` says what it looked at, and more everyday words find their component.',
+      },
+      {
+        kind: 'improved',
+        page: 'layout',
+        text: 'How a page that scrolls is built: a list of orders, members or settings, on a computer and on a phone.',
+      },
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: 'In Antigravity the skill is called by its name too, `/liquid-glass`, and the prompts for it begin so.',
+      },
+    ],
+  },
+  {
     version: '4.30.8',
     date: '2026-12-26',
     title: 'A grey hint in Select, and no words you did not write.',
@@ -13718,7 +13764,7 @@ const EVERY_RELEASE: Release[] = [
       },
       {
         kind: 'improved',
-        text: 'The site has an address of its own, liquidglasskit.vercel.app, and every install command, prompt and setup names it. It counts no visitors and shows no sponsors. Liquid Glass was started by Bilal Gürsen: the versions up to 4.0.1 are the original project, and its author stays named in the licence and at the foot of the site.',
+        text: 'The site has an address of its own, liquidglasskit.vercel.app, and every install command, prompt and setup names it. It counts no visitors.',
       },
     ],
   },
@@ -15135,17 +15181,6 @@ const EVERY_RELEASE: Release[] = [
     ],
   },
   {
-    version: '3.4.2',
-    date: '2026-12-11',
-    title: 'The name in the header is drawn with the hand of the logo.',
-    changes: [
-      {
-        kind: 'improved',
-        text: 'The name in the header is drawn with the hand of the OneMoreThink logo, where the logo has it: "Liquid Glass" stands where "more think" does, and under it, small and grey, the version and the word Beta.',
-      },
-    ],
-  },
-  {
     version: '3.4.1',
     date: '2026-12-11',
     title: 'Glass reads the page behind it less often while the pointer moves.',
@@ -15347,15 +15382,11 @@ const EVERY_RELEASE: Release[] = [
   {
     version: '3.2.1',
     date: '2026-12-08',
-    title: 'Components in the header is a link to the docs index, the footer logo goes to onemorethink.dev, and the README and the skill list Input and Date Reel.',
+    title: 'Components in the header is a link to the docs index, and the README and the skill list Input and Date Reel.',
     changes: [
       {
         kind: 'improved',
         text: 'Components in the header no longer opens a panel: the set has outgrown it. It is a link to the docs index, whose grid shows every component live. The list stays in the sidebar and in the phone menu.',
-      },
-      {
-        kind: 'fixed',
-        text: 'The OneMoreThink logo in the footer goes to onemorethink.dev, the studio\'s own site, instead of this site\'s home page.',
       },
       {
         kind: 'fixed',
@@ -15391,17 +15422,6 @@ const EVERY_RELEASE: Release[] = [
         page: 'card',
         also: ['button'],
         text: 'The examples no longer link to the project: Card\'s calendar shows two ordinary events, and Button\'s `asChild` example is a link to the docs.',
-      },
-    ],
-  },
-  {
-    version: '3.1.6',
-    date: '2026-12-07',
-    title: 'A new sponsor: Fatih Kadir Akın.',
-    changes: [
-      {
-        kind: 'new',
-        text: 'Fatih Kadir Akın (@f) now sponsors Liquid Glass, shown by GitHub picture and name: under Individual sponsors on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
       },
     ],
   },
@@ -15501,17 +15521,6 @@ const EVERY_RELEASE: Release[] = [
       {
         kind: 'improved',
         text: 'On a phone the footer no longer runs down one side: Resources sits beside Docs, and Components follows under them.',
-      },
-    ],
-  },
-  {
-    version: '3.0.21',
-    date: '2026-12-06',
-    title: 'The first sponsor: ThriveOnDev, at Gold.',
-    changes: [
-      {
-        kind: 'new',
-        text: 'ThriveOnDev is Liquid Glass\'s first sponsor, at the Gold tier. Its logo now stands on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
       },
     ],
   },
@@ -15961,10 +15970,6 @@ const EVERY_RELEASE: Release[] = [
         page: 'toast',
         text: 'On a page that sets `interpolate-size: allow-keywords` (this site does), the toasts behind the newest were measured as tall as the newest: after a one-line toast arrived, the two-line toasts behind it stood cut to its height in the open list, their text against the edge, and a short toast behind a tall one stood too tall. UI SDK measures a toast by setting its height to `auto` for a moment; with that setting the toast\'s height began a transition towards `auto`, and what was read was the height it started from. The stack now keeps `interpolate-size: numeric-only` for itself, so every toast is measured at its own height.',
       },
-      {
-        kind: 'improved',
-        text: 'The Save Children band above the header now stands on the landing page only; the docs, the changelog and the sponsors page begin with the header.',
-      },
     ],
   },
   {
@@ -16031,17 +16036,6 @@ const EVERY_RELEASE: Release[] = [
       {
         kind: 'improved',
         text: 'The landing page no longer waits for the slide to reach the end before it leans in. The page is drawn in towards the slide as the thumb is pulled, further the further it goes, and goes back with the thumb when it is let go early; at the end of the track the turn takes the lean from where the slide left it. One picture of the page is taken for a pull, as the thumb first moves. The slide is left out of that picture now: its spinner, which turns unseen all the time, had the picture taken again every 120 ms while the page waited for the docs.',
-      },
-    ],
-  },
-  {
-    version: '2.4.2',
-    date: '2026-12-02',
-    title: 'Sponsors: a page, and a place for them in the docs.',
-    changes: [
-      {
-        kind: 'new',
-        text: 'Liquid Glass can now be sponsored through GitHub Sponsors, and the site says where a sponsor stands. The new Sponsors page lists the three tiers (Platinum, Gold, Silver) with what each one gets and who holds it; every docs page carries a sponsor panel beside it on wide screens and closes with the sponsors\' logos and a line on who makes the kit. The repository has a Sponsor button (`.github/FUNDING.yml`) and a Sponsors section in its README.',
       },
     ],
   },
@@ -16368,41 +16362,11 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       {
         kind: 'fixed',
-        text: 'A page such as /docs/button used to send the browser on to /docs/button/ before it opened. It now opens where it is, so an old onemorethink.dev link arrives in one step instead of two.',
+        text: 'A page such as /docs/button used to send the browser on to /docs/button/ before it opened. It now opens where it is, so a link arrives in one step instead of two.',
       },
       {
         kind: 'fixed',
         text: 'An address that does not exist showed the home page. It now shows the "Page not found" page.',
-      },
-    ],
-  },
-  {
-    version: '2.0.6',
-    date: '2026-11-28',
-    title: 'Search engines find the site at its new address.',
-    changes: [
-      {
-        kind: 'improved',
-        text: 'Every page says which address it lives at when it is shared, and the home page tells search engines the name of the site, the code it documents and who publishes it.',
-      },
-    ],
-  },
-  {
-    version: '2.0.5',
-    date: '2026-11-27',
-    title: 'The site moved to liquidglass.onemorethink.dev.',
-    changes: [
-      {
-        kind: 'improved',
-        text: 'Docs, install commands, the registry and the llms files now use liquidglass.onemorethink.dev. The old onemorethink.dev addresses for the docs, the registry and the llms files redirect to the same page here; onemorethink.dev itself is now the OneMoreThink page.',
-      },
-      {
-        kind: 'improved',
-        text: 'The header carries the name as text, "Liquid" light and "Glass" heavy. The drawn logo stays in the footer.',
-      },
-      {
-        kind: 'removed',
-        text: 'The brand page is gone; its address redirects to the home page.',
       },
     ],
   },
@@ -16745,39 +16709,6 @@ const EVERY_RELEASE: Release[] = [
         kind: 'fixed',
         page: 'action-button',
         text: 'With the pointer still on the button, its end no longer jumps out and back for a moment just after the droplet has melted in.',
-      },
-    ],
-  },
-  {
-    version: '1.6.6',
-    date: '2026-11-23',
-    title: 'A brand page.',
-    changes: [
-      {
-        kind: 'new',
-        text: 'The new Brand page (linked in the footer) holds the logo and its symbol as SVG and PNG, the clear space and smallest sizes, the logo on the site\'s colours, the palette, the type and what not to do with the logo.',
-      },
-    ],
-  },
-  {
-    version: '1.6.5',
-    date: '2026-11-23',
-    title: 'The site moved to onemorethink.dev.',
-    changes: [
-      {
-        kind: 'improved',
-        text: 'Docs, install commands, the registry and the llms files now use onemorethink.dev. The old address redirects to the same page.',
-      },
-    ],
-  },
-  {
-    version: '1.6.4',
-    date: '2026-11-23',
-    title: 'A new logo.',
-    changes: [
-      {
-        kind: 'improved',
-        text: 'The header, the phone menu and the footer now carry the new logo in place of the written name, and the browser tab shows its hand.',
       },
     ],
   },

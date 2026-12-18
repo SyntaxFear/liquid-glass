@@ -25,7 +25,7 @@
 // and `stack`; give the whole a height (`max-h-120`) and the rows scroll in it.
 // Needs @ui-sdk/core and @ui-sdk/react, which its field, menu and pages are built on. Under reduced
 // motion rows change places at once. Without WebGL2 the glass parts are plain frosted ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { Component, memo, useDeferredValue, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'

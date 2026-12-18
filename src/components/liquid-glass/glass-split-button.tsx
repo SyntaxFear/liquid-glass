@@ -25,7 +25,7 @@
 // It is Button Group's glass, sizes and toolbar (one tab stop, the arrow keys go between the two
 // parts) and UI SDK's Menu; the kit's engine owns the glass. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted pill and list.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 

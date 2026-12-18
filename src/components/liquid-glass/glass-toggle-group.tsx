@@ -23,7 +23,7 @@
 // joins that toolbar's. UI SDK's Toggle Group owns that, the value and ARIA; the kit's engine owns
 // the glass. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a fill fades in where it
 // stands. Without WebGL2 the body is a plain frosted pill.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Toggle, ToggleGroup, type ToggleGroupOptions } from '@ui-sdk/react/toggle'

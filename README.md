@@ -116,8 +116,8 @@ pnpm build    # the finished site, in .output/public
 
 [`AGENTS.md`](AGENTS.md) explains how the project is built, for people and for AI assistants. [What's new](https://liquidglasskit.vercel.app/changelog)
 
-## Thanks
+## Licence
 
-Liquid Glass was started by [Bilal Gürsen](https://github.com/bilalgursen/liquid-glass), whose engine, look and first components everything here grew from. The behaviour under the glass is [UI SDK](https://www.npmjs.com/package/@ui-sdk/react).
+[MIT](LICENSE): free to use, also in things you sell. The behaviour under the glass is [UI SDK](https://www.npmjs.com/package/@ui-sdk/react).
 
-[MIT licence](LICENSE): free to use, also in things you sell.
+<sub>Inspired by Liquid Glass (liquidglass.onemorethink.dev).</sub>

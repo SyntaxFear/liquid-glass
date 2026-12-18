@@ -7,7 +7,7 @@
 //   const scrolls = useSideFade(box)
 //   <div ref={box} tabIndex={scrolls ? 0 : undefined} className="overflow-x-auto"><div>…</div></div>
 //
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useLayoutEffect, useState, type RefObject } from 'react'
 

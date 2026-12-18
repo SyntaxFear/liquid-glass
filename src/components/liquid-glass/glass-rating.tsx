@@ -19,7 +19,7 @@
 // where the score ends: one edge moves along the row, whatever the fraction. UI SDK's Rating owns the
 // behaviour (a radio for each star or half star, the arrow keys, the form, ARIA). In a GlassField it
 // needs no name of its own. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing swells.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Rating, RatingItem, type RatingState } from '@ui-sdk/react/rating'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'

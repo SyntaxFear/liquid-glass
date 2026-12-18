@@ -14,7 +14,7 @@
 // If WebGL2 is missing or the context is lost, every surface falls back to plain CSS.
 //
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
-// from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
+// from the exact constants below. MIT, see LICENSE.
 
 export type Rgb = [number, number, number]
 export type Rgba = [number, number, number, number]

@@ -24,7 +24,7 @@
 //
 // The sheet is Input's glass and still under the hand; what stands in it is soft. Needs @ui-sdk/core and
 // @ui-sdk/react, for the Field it is in. Under reduced motion strokes are gone at once. Without WebGL2 it is
-// a plain frosted sheet. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// a plain frosted sheet. COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from 'react'

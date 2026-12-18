@@ -32,7 +32,7 @@
 // one pane of glass, and what is on it is soft. UI SDK's Radio Group, Checkbox Group and Textarea own the
 // choices and the field; the order, the keys and the slide are the kit's own. Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the questions fade and nothing slides. Without WebGL2 it is a plain
-// frosted card. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// frosted card. COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { Checkbox, CheckboxGroup } from '@ui-sdk/react/checkbox'

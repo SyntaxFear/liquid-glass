@@ -24,7 +24,7 @@
 // The browser's own MediaRecorder does the recording, and the rest of the behaviour is the kit's; the glass and
 // its motion are the engine's. Needs UI SDK's packages, which GlassButton is built on. Under
 // reduced motion it opens at once and the level is shown by light alone. Without WebGL2 it is a frosted pill.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 

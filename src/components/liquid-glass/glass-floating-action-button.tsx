@@ -25,7 +25,7 @@
 // action that begins with it, Escape shuts it. Needs UI SDK's
 // packages, which GlassButton is built on. Under reduced motion, and without WebGL2, the actions fade
 // in where they stand.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createTypeahead, isTypeaheadKey } from '@ui-sdk/core'
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'

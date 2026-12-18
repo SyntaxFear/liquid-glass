@@ -26,7 +26,7 @@
 // else too (a button with three dots, GlassMenu). UI SDK's Menu owns the behaviour (the press, the
 // place, the keys, typing to an item, focus, ARIA); the kit's engine owns the material. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion it is there and gone at once. Without WebGL2
-// it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// it is a plain frosted list. COPY VERBATIM. MIT, see LICENSE.
 
 import { MenuContextTrigger } from '@ui-sdk/react/menu'
 import { useContext, type ComponentProps, type ReactNode } from 'react'
