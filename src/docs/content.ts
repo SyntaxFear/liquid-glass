@@ -7433,7 +7433,7 @@ const [cards, setCards] = useState([
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height of a horizontal group: 32, 40 or 48 px. The items follow.' },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: 'Clear bends the page. A `bg-*` class of your own makes it `tinted`, in that colour; `tinted` without one is white.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.' },
-          { name: 'tint', type: 'number', default: '0.6', description: 'Clear glass only: how much tint covers the backdrop (0–1).' },
+          { name: 'tint', type: 'number', description: 'Clear glass only: how much tint covers the backdrop (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. `liquid` glass without it covers 0.6.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop.' },
           { name: 'loop', type: 'boolean', default: 'true', description: 'Whether the arrow keys wrap from the last item to the first. Set it on the outermost group.' },
           { name: '…rest', type: 'div attributes', description: 'Passed to the group (`aria-label`, `className`…).' },
