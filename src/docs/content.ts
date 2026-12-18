@@ -7834,7 +7834,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'GlassToggleGroupItem pressedIcon', type: 'ReactNode', default: 'icon', description: 'The icon while it is pressed.' },
           { name: 'GlassToggleGroupItem disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed.' },
           { name: 'GlassToggleGroup bare', type: 'boolean', default: 'false', description: 'No glass of its own, for a group that lies in another body of glass (a Toolbar).' },
-          { name: 'GlassToggleGroupItem pressed', type: 'boolean', description: 'Whether it is on, where your own code keeps each item\'s state instead of the group\'s `value`.' },
+          { name: 'GlassToggleGroupItem pressed', type: 'boolean', description: 'Only for an item that stands by itself, outside a group: whether it is on. In a group its `value` decides, and this does nothing.' },
         ],
       },
       h('Accessibility'),
