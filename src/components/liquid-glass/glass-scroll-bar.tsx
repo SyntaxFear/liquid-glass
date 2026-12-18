@@ -28,6 +28,8 @@ export const SCROLL_THUMB = {
 
 /** How wide the bar is, how far its thumb stays from the box's ends, and the least a thumb is long (px). */
 const BAR = { wide: 14, inset: 4, least: 28 }
+/** So little past the box is a width or a height that was rounded, and nothing to scroll to (px). */
+const ROUNDED = 2
 /** What rises into its place reaches past the box for a moment: there is a bar once it has reached as far past it for so long (ms). */
 const STILL = 200
 /** How long it stays when nothing scrolls any more and the pointer has gone (ms): UI SDK's own time for GlassScrollArea. */
@@ -79,7 +81,12 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
       const style = getComputedStyle(box)
       const scrolls = /auto|scroll/.test(upright ? style.overflowY : style.overflowX)
       far = !scrolls ? 0 : upright ? box.scrollHeight - box.clientHeight : box.scrollWidth - box.clientWidth
-      if (far <= 1) return
+      if (far <= ROUNDED) {
+        // (Or it would keep its old length, and be something to scroll to in a box around this one.)
+        el.style[upright ? 'height' : 'width'] = thumb.style[upright ? 'height' : 'width'] = '0px'
+        thumb.style.translate = 'none'
+        return
+      }
       const rtl = style.direction === 'rtl'
       const seen = upright ? box.clientHeight : box.clientWidth
       // In a round corner the thumb begins where the corner has left it room.
@@ -108,7 +115,7 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
       // (While a popup's rows are on their way in its list is held still.)
       if (box.closest('[data-glass-arriving]')) return wake()
       place()
-      if (far <= 1) ready = false
+      if (far <= ROUNDED) ready = false
       else if (!ready) {
         if (Math.abs(far - past) > 0.5) [past, since] = [far, now]
         ready = now - since >= STILL

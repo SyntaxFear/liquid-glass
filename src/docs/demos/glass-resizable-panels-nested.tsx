@@ -32,7 +32,7 @@ export default function Demo() {
         <GlassResizableHandle label="Resize the days" />
         <GlassResizablePanel>
           <GlassResizablePanels orientation="vertical" storageKey="trip-panels-side">
-            <GlassResizablePanel defaultSize={58} minSize={30} className="relative rounded-se-[20px] bg-[#bfe0ea] dark:bg-[#23414d]">
+            <GlassResizablePanel defaultSize={56} minSize={30} className="relative rounded-se-[20px] bg-[#bfe0ea] dark:bg-[#23414d]">
               {/* (Flat shapes where you would have a map.) */}
               <svg role="img" aria-label="A map of the islands" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" className="size-full rounded-[inherit]">
                 <path className="fill-[#e9e2c8] dark:fill-[#4a4a3a]" d="M0 0h52c4 8-6 13-16 14S14 26 0 24zM70 34c8-6 24-4 26 4s-10 13-20 12-14-10-6-16zM24 52c6-4 16-2 17 4s-8 9-14 8-9-8-3-12z" />

@@ -68,7 +68,8 @@ export function Progress({
   fillBounce = 0.15,
 }: ProgressProps) {
   const locale = usePageLocale(ownLocale)
-  const fraction = max > 0 ? saturate(value / max) : 0
+  // (A value that is no number, 0 / 0, is nothing yet: the spring would never come back from it.)
+  const fraction = max > 0 ? saturate(value / max) || 0 : 0
   const T = trackHeights[size]
   const unit = T / TRACK
   const [ref, { width: W }] = useElementSize<HTMLDivElement>()
