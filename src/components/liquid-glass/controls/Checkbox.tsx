@@ -16,6 +16,7 @@ import { focusRing, useSyncedState, type Theme } from './shared'
 export type CheckboxProps = {
   checked?: boolean
   onChange?: (checked: boolean) => void
+  /** Text beside the box. Without it the box stands alone, for a GlassField around it to name. */
   label?: string
   description?: string
   theme?: Theme
@@ -175,7 +176,7 @@ export function useCheckCap(cap: { box: number; radius?: number; on: boolean; pr
 export function Checkbox({
   checked: own,
   onChange,
-  label = 'Remember this device',
+  label,
   description,
   theme,
   color,
