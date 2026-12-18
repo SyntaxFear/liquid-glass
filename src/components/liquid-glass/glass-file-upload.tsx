@@ -28,6 +28,7 @@
 import { announce } from '@ui-sdk/core'
 import { fileKey } from '@ui-sdk/core/renderer'
 import { FileInput, FileInputDropzone, FileInputItem, FileInputItemRemove, FileInputTrigger, type FileInputDropzoneProps, type FileInputOptions, type FileRejection } from '@ui-sdk/react/file-input'
+import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { memo, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react'
 
 import { Progress } from './controls/Progress'
@@ -42,7 +43,7 @@ import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
 import { CORNER_DISC, EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
-import { GlassTooltip, GlassTooltipContent, GlassTooltipTrigger } from './glass-tooltip'
+import { GlassTooltip, GlassTooltipContent, GlassTooltipShared, GlassTooltipTrigger, createTooltipController } from './glass-tooltip'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createFileInputController } from '@ui-sdk/react/file-input'
@@ -317,6 +318,8 @@ type RowProps = {
   /** Nothing can be sent again or taken away. */
   off: boolean
   words: Words
+  /** The tooltip the rows share: a name that was cut, whole. */
+  tips: ReturnType<typeof createTooltipController>
   onCurrent: (file: File) => void
   onRetry: (file: File) => void
   onGone: (file: File) => void
@@ -324,7 +327,7 @@ type RowProps = {
 
 const percentOf = (share: number, locale?: string) => new Intl.NumberFormat(locale, { style: 'percent' }).format(share)
 
-const Row = memo(function Row({ file, gone, lands, job: given, current, off, words, onCurrent, onRetry, onGone }: RowProps) {
+const Row = memo(function Row({ file, gone, lands, job: given, current, off, words, tips, onCurrent, onRetry, onGone }: RowProps) {
   const inner = useRef<HTMLDivElement>(null)
   const [landed, setLanded] = useState(!lands)
   useLayoutEffect(() => setLanded(true), [])
@@ -349,6 +352,16 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
     ;(next ?? controlOf(row))?.focus()
   }, [gone])
 
+  // (A name that has all its room says nothing more. Known before the pointer comes: the tooltip takes the words as it does.)
+  const room = useRef<HTMLDivElement>(null)
+  const [cut, setCut] = useState(false)
+  useEffect(() => {
+    const el = room.current
+    if (!el) return
+    const size = new ResizeObserver(() => setCut([...el.querySelectorAll('[data-slot=tooltip-trigger] > [aria-hidden]')].some((part) => part.scrollWidth > part.clientWidth)))
+    size.observe(el)
+    return () => size.disconnect()
+  }, [there])
   /** The words of a failure, cut or not. */
   const fits = useRef<HTMLSpanElement>(null)
   if (!there) return null
@@ -365,8 +378,12 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
         >
           {/* (Its corners are the row's less the room between.) */}
           <GlassFileThumb file={file} className="rounded-[6px]" />
-          <div className="min-w-0 flex-1">
-            <GlassFileName name={file.name} className="text-sm leading-5 font-medium" />
+          <div ref={room} className="min-w-0 flex-1">
+            <TooltipTrigger
+              controller={tips}
+              payload={cut ? file.name : ''}
+              render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => <GlassFileName {...(props as object)} name={file.name} title={undefined} className="text-sm leading-5 font-medium" />}
+            />
             <div className={`flex h-5 items-center gap-2 text-[13px] leading-5 whitespace-nowrap ${QUIET}`}>
               <bdi className={`shrink-0 tabular-nums ${state === 'sending' ? 'min-w-12' : ''}`}>{size}</bdi>
               {state === 'sending' && job && (
@@ -420,6 +437,7 @@ function Rows({ files, jobOf, off, words, onRetry }: { files: readonly File[]; j
   const { there, folded } = useFold(inner, files.length > 0)
   const [rows, setRows] = useState<{ files: readonly File[]; held: Held[] }>(() => ({ files, held: files.map((file) => ({ file, gone: false, lands: false })) }))
   const [active, setActive] = useState<File>()
+  const [tips] = useState(createTooltipController)
   if (rows.files !== files) {
     const known = new Set(rows.held.filter((row) => !row.gone).map((row) => row.file))
     const now = new Set(files)
@@ -439,9 +457,10 @@ function Rows({ files, jobOf, off, words, onRetry }: { files: readonly File[]; j
       <GlassPanel ref={inner} className="min-h-0 overflow-clip">
         <div role="list" className="p-1.5">
           {rows.held.map(({ file, gone, lands }) => (
-            <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} off={off} words={words} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
+            <Row key={fileKey(file)} file={file} gone={gone} lands={lands} job={jobOf(file)} current={file === current} off={off} words={words} tips={tips} onCurrent={setActive} onRetry={onRetry} onGone={drop} />
           ))}
         </div>
+        <GlassTooltipShared controller={tips} />
       </GlassPanel>
     </div>
   )
