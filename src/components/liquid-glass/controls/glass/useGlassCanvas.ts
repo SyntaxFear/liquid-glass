@@ -8,8 +8,8 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
  * Registers a canvas with the shared glass renderer. The spec is read fresh every
  * frame, so callers keep animation state in refs and simply return a new spec.
  *
- * `failed`: the glass cannot be drawn (no WebGL2, or its context was lost and has not come
- * back). The control then hides its canvas and shows a plain CSS look in its place.
+ * `failed`: the glass cannot be drawn (no WebGL2, its context was lost and has not come back, or
+ * the system's own colours are forced on the page). The control then hides its canvas and shows a plain CSS look in its place.
  */
 export function useGlassCanvas(spec: GlassViewSpec) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -21,6 +21,8 @@ export function useGlassCanvas(spec: GlassViewSpec) {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    // (A canvas would keep its own colours where the system has its few: a high contrast theme.)
+    if (matchMedia('(forced-colors: active)').matches) return setFailed(true)
     let disposed = false
     // The renderer loads lazily: it is the control's own chunk, fetched when one is on the page.
     import('./runtime')

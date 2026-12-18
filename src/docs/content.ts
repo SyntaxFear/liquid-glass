@@ -3647,8 +3647,8 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       {
         type: 'p',
         text: t(
-          '`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is the `title` of the word. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor\'s. `timeLabel` puts your own words in its place.',
-          '`time` bir ISO metni, milisaniye ya da Date alır ve insanlar gibi söyler: şimdi, 3 saat önce, dün, 4 Aralık. Sayfa açıkken güncel kalır, sayfanın dilindedir ve tam tarih sözcüğün `title`ıdır. Saat dilimi yazılmamış bir metin oradaki duvar saatidir ve herkes için aynıdır; dilimi yazılı olan ziyaretçinin saatiyle söylenir. `timeLabel` yerine kendi sözcüklerini koyar.',
+          '`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is in a tooltip under the pointer. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor\'s. `timeLabel` puts your own words in its place.',
+          '`time` bir ISO metni, milisaniye ya da Date alır ve insanlar gibi söyler: şimdi, 3 saat önce, dün, 4 Aralık. Sayfa açıkken güncel kalır, sayfanın dilindedir ve tam tarih, işaretçi üzerindeyken çıkan ipucundadır. Saat dilimi yazılmamış bir metin oradaki duvar saatidir ve herkes için aynıdır; dilimi yazılı olan ziyaretçinin saatiyle söylenir. `timeLabel` yerine kendi sözcüklerini koyar.',
         ),
       },
       {

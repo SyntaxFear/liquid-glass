@@ -21,15 +21,15 @@
 // @ui-sdk/react. Without WebGL2 it is a plain frosted panel.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, type TooltipProps } from '@ui-sdk/react/tooltip'
-import { Children, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
+import { Children, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
 import { POP } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
-export { createTooltipController } from '@ui-sdk/react/tooltip'
+export { createTooltipController }
 
 export type GlassTooltipProps = TooltipProps
 
@@ -78,6 +78,19 @@ export function GlassTooltipContent({ children, className = '', sideOffset = 10,
     >
       {children}
     </TooltipContent>
+  )
+}
+
+/**
+ * One tooltip for a whole list, where every trigger brings its words as its `payload` (a row's name, a date): it stands
+ * beside the list, and its pane is in the page once one of them was reached.
+ */
+export function GlassTooltipShared({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
+  const [words, setWords] = useState<unknown>()
+  return (
+    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+      {words ? <GlassTooltipContent className="wrap-anywhere">{words as string}</GlassTooltipContent> : null}
+    </GlassTooltip>
   )
 }
 
