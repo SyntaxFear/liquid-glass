@@ -724,7 +724,7 @@ export function GlassRichTextEditor({
       data-placeholder={placeholder}
       data-empty={empty ? '' : undefined}
       style={{ minHeight: `calc(${rows}lh + 2 * var(--room))`, maxHeight: maxRows ? `calc(${Math.max(rows, maxRows)}lh + 2 * var(--room))` : undefined, ...style }}
-      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${NO_BARS} ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto overscroll-contain' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
+      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${NO_BARS} ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
     />
   )
   const under = counts && <Count id={`${madeId}-count`} most={maxLength} className={glass ? `pb-2.5 ${s.inset} ${QUIET_ON_GLASS}` : `pt-1 ${QUIET}`} />

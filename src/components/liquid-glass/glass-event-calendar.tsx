@@ -1109,6 +1109,14 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     return now
   }
   const anchor = useRef({ getBoundingClientRect: () => (opener() ?? beside.current ?? (root.current as HTMLElement)).getBoundingClientRect() })
+  // Beside an event that leaves room for them on neither side (a bar over several days) they would lie past the window's edge.
+  const [below, setBelow] = useState(false)
+  const [opens, setOpens] = useState(0)
+  useLayoutEffect(() => {
+    if (!control.isOpen()) return
+    const at = anchor.current.getBoundingClientRect()
+    setBelow(at.left < DETAILS && document.documentElement.clientWidth - at.right < DETAILS)
+  }, [payload, opens, control])
   // From a day's list on to one of its events: what had the focus is gone, and what opened has it.
   useEffect(() => {
     if (control.isOpen() && document.activeElement === document.body) inside.current?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
@@ -1119,7 +1127,10 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   }, [payload, chosen, control])
 
   return (
-    <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={(open, { reason }) => void (!open && reason === 'outside-press' && (shut.current = performance.now()))}>
+    <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={(open, { reason }) => {
+        if (open) setOpens((n) => n + 1)
+        else if (reason === 'outside-press') shut.current = performance.now()
+      }}>
       {/* (Cut 1 px inside the pane, whose line at the edge nothing may cover.) */}
       <div ref={root} {...board} className="relative h-full overflow-clip rounded-[19px]">
         {timed ? <Hours {...props} date={date} narrow={narrow} weekStartsOn={weekStartsOn} view={view} setDate={setDate} recall={recall} /> : month ? <Month {...props} month={date.slice(0, 7)} weekStartsOn={weekStartsOn} /> : <Agenda month={view === 'month'} date={date} setDate={setDate} groups={agenda} today={today} tab={tab} weekStartsOn={weekStartsOn} items={items} recall={recall} />}
@@ -1154,7 +1165,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
         // The glass around it does not picture it.
         data-glass-skip=""
         aria-label={details ? details.event.label : listed === null ? undefined : formatDate(dayAt(listed), locale)}
-        side={narrow || lists ? 'bottom' : 'end'}
+        side={narrow || lists || below ? 'bottom' : 'end'}
         align={narrow ? 'center' : 'start'}
         sideOffset={8}
         anchor={anchor.current}
@@ -1173,6 +1184,9 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     </Popover>
   )
 }
+
+/** The room the details take beside an event (px): their width, and 8 on either side. */
+const DETAILS = 304
 
 /** It takes up all of a day. */
 const span24 = ({ span }: Item<GlassEventCalendarEvent>, day: number) => span.whole || (span.from <= day && span.to >= day + DAY)
@@ -1352,7 +1366,7 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
   return (
     <>
       {/* (A box that scrolls is a tab stop of its own in Firefox.) */}
-      <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className={`absolute inset-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none] ${NO_BARS}`} style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
+      <div ref={scroller} tabIndex={-1} role="grid" aria-label={one ? formatDate(date, locale) : formatDateRange(dayAt(days[0]), dayAt(days[days.length - 1]), locale, { day: 'numeric', month: 'long', year: 'numeric' })} data-event-scroll="" className={`absolute inset-0 overflow-y-auto outline-none [overflow-anchor:none] ${NO_BARS}`} style={{ scrollPaddingTop: `${62 + tall + 8}px`, scrollPaddingBottom: '8px' }}>
         <div data-event-top="" className={`sticky top-0 z-30 border-b ${RULE}`}>
           <span aria-hidden className="pointer-events-none absolute inset-0 -z-1 overflow-clip">
             <span className={`absolute -inset-4 ${FROST_STUCK}`} />
