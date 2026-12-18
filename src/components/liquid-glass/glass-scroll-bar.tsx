@@ -10,8 +10,10 @@
 // The browser goes on scrolling (wheel, finger, keys): the bar only shows where the box is, and can
 // be taken hold of. It lies over the box and takes no room from it, whatever the system does with
 // its own bars. It is there while the pointer is on the box and while the box scrolls, and there is
-// none where everything fits: as GlassScrollArea's. It finds the box by itself: the element before
-// it, or the one you hand over as `of`.
+// none where everything fits: as GlassScrollArea's. In what opens over the page (a menu, a list) it is
+// also there for a moment once that is open, as on a Mac: a row may end just where the box does, and
+// nothing else would say that there is more. It finds the box by itself: the element before it, or the
+// one you hand over as `of`.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
@@ -32,6 +34,9 @@ const BAR = { wide: 14, inset: 4, least: 28 }
 const STILL = 200
 /** How long it stays when nothing scrolls any more and the pointer has gone (ms): UI SDK's own time for GlassScrollArea. */
 const STAYS = 600
+/** And how long it shows itself in a menu or a list that has just opened (ms): as long as a glance takes. */
+const SAYS = 1200
+const OPENS = '[data-glass-popup],[popover]'
 
 export type GlassScrollBarProps = {
   /** The way it scrolls: `y` or `x`. A box that scrolls both ways has two bars. */
@@ -68,12 +73,12 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
     let far = 0
 
     const show = () => el.toggleAttribute('data-visible', ready && (over || lately || held !== null))
-    const leave = () => {
+    const leave = (after = STAYS) => {
       clearTimeout(timer)
       timer = window.setTimeout(() => {
         lately = false
         show()
-      }, STAYS)
+      }, after)
     }
     const place = () => {
       const style = getComputedStyle(box)
@@ -113,6 +118,10 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
         if (Math.abs(far - past) > 0.5) [past, since] = [far, now]
         ready = now - since >= STILL
         if (!ready) frame = requestAnimationFrame(look)
+        else if (box.closest(OPENS)) {
+          lately = true
+          leave(SAYS)
+        }
       }
       show()
     }

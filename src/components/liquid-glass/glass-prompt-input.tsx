@@ -124,7 +124,7 @@ const LABELS: GlassPromptInputLabels = {
   stop: 'Stop',
   drop: 'Let go to add',
   uploading: 'Uploading',
-  failed: 'Could not be uploaded',
+  failed: 'Not uploaded',
   retry: 'Retry',
   remove: 'Remove',
   rejected: (file, reason) => `${cutFileName(file.name)} ${reason === 'file-too-large' ? 'is too large.' : reason === 'too-many-files' ? 'is one file too many.' : 'is not a kind of file that goes here.'}`,

@@ -5606,7 +5606,7 @@ const code = useRef<HTMLDivElement>(null)
         type: 'list',
         items: [
           t('The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.', 'Çubuklar, zamanını sözcüklerle söyleyen bir kaydırıcıdır. Ok tuşları bir saniye; Page Up, Page Down ve Shift ile ok beş saniye gider; bir dakikadan uzun dosyada beş ve otuz. Home ve End uçlara gider.'),
-          t('The space bar and k play and pause from the bars. Every button has a name, and the one of the speed says the speed.', 'Boşluk ve k, çubukların üstündeyken oynatır ve durdurur. Her butonun bir adı vardır; hız butonu hızı da söyler.'),
+          t('The space bar plays and pauses from the bars, and k from every control. Every button has a name, and the one of the speed says the speed.', 'Boşluk çubukların üstündeyken, k ise her kontrolden oynatır ve durdurur. Her butonun bir adı vardır; hız butonu hızı da söyler.'),
           t('A file that does not come says so in words. For a recording of speech, give its text beside it.', 'Gelmeyen bir dosya bunu sözcüklerle söyler. Konuşma kaydının yanında metnini de ver.'),
           t('On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.', 'Dokunmatik ekranda, yukarı ya da aşağı giden bir parmağın altında sayfa yine kayar. Zaman her dilde soldan akar.'),
           t('With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song\'s panel a frosted one.', 'Hareketi azalt açıksa damla konulduğu yere hemen geçer. WebGL2 yoksa düz bir noktadır, şarkının paneli de buzludur.'),
@@ -11652,7 +11652,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
           { name: 'dropLabel / refuseLabel', type: 'string', default: '\'Let go to add\' / \'This cannot go here\'', description: t('What the well says while files are over it.', 'Dosyalar üstündeyken yuvada yazan.') },
           { name: 'rejectLabel', type: '(file: File, reason: string) => string', description: t('Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned.', 'Bir dosyanın neden alınmadığı, senin sözcüklerinle. `reason`: `file-type`, `file-too-large`, `file-too-small`, `too-many-files` ya da `validate`\'in döndürdüğü.') },
           { name: 'rejectedLabel / closeLabel', type: '(count: number) => string / string', default: '\'3 files were left out\' / \'Close\'', description: t('The heading over several of those, and the button that closes them.', 'Bunlardan birkaçının üstündeki başlık ve onları kapatan buton.') },
-          { name: 'waitingLabel / uploadingLabel / uploadedLabel / errorLabel', type: 'string', default: '\'Waiting\' / \'Uploading\' / \'Uploaded\' / \'Could not be uploaded\'', description: t('How a file stands, on its row and for a screen reader.', 'Dosyanın durumu, satırında ve ekran okuyucu için.') },
+          { name: 'waitingLabel / uploadingLabel / uploadedLabel / errorLabel', type: 'string', default: '\'Waiting\' / \'Uploading\' / \'Uploaded\' / \'Not uploaded\'', description: t('How a file stands, on its row and for a screen reader.', 'Dosyanın durumu, satırında ve ekran okuyucu için.') },
           { name: 'retryLabel / cancelLabel / removeLabel', type: 'string', default: '\'Retry\' / \'Cancel\' / \'Remove\'', description: t('A row\'s buttons. A screen reader says the file\'s name after them.', 'Satırın butonları. Ekran okuyucu ardından dosyanın adını söyler.') },
           { name: 'className', type: 'string', description: t('On the whole of it: its width (24rem by default).', 'Tamamının üzerinde: genişliği (varsayılan 24rem).') },
           { name: 'wellClassName', type: 'string', description: t('On the glass: its height (`h-64`) and its corners (`rounded-*`).', 'Camın üzerinde: yüksekliği (`h-64`) ve köşeleri (`rounded-*`).') },
@@ -11846,8 +11846,8 @@ const cropper = useRef<GlassImageCropperHandle>(null)
       {
         type: 'p',
         text: t(
-          'File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane.',
-          'File Upload resmi verir, Dialog onunla açılır ve Save, dosya yazılana kadar dialog\'u açık tutar. Kaydırıcı ve butonlar sahnede, resmin üstünde durur; böylece panelin camının üstünde camdan bir şey olmaz.',
+          'File Upload hands over the picture, the Dialog opens with it, and Save keeps the dialog open until the file is written. The slider and the buttons lie on the stage, over the picture, so nothing of glass lies on the glass of the pane. In a low window, a phone held sideways, the stage gets less tall by itself, and the title and the buttons stay in sight; a height of your own (`stageClassName`) is yours to fit.',
+          'File Upload resmi verir, Dialog onunla açılır ve Save, dosya yazılana kadar dialog\'u açık tutar. Kaydırıcı ve butonlar sahnede, resmin üstünde durur; böylece panelin camının üstünde camdan bir şey olmaz. Alçak bir pencerede, yan tutulan bir telefonda, sahne kendiliğinden kısalır; başlık ve butonlar görünür kalır. Kendi verdiğin yüksekliği (`stageClassName`) sığdırmak sana kalır.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -11871,7 +11871,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
           { name: 'positionLabel', type: '(crop) => string', description: t('What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`.', 'Çerçevenin nerede olduğu için söylediği. Varsayılan `600 by 600 pixels, at 120, 40`.') },
           { name: 'loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'This picture cannot be shown\'', description: t('While the picture is on its way, and in place of one that cannot be shown.', 'Resim yoldayken ve gösterilemeyen bir resmin yerinde.') },
           { name: 'className', type: 'string', description: t('On the whole of it: its width (24rem by default).', 'Tamamının üzerinde: genişliği (varsayılan 24rem).') },
-          { name: 'stageClassName', type: 'string', description: t('On the stage: its height (`aspect-square` by default, or `h-80`, `aspect-video`) and its corners (`rounded-*`).', 'Sahnenin üzerinde: yüksekliği (varsayılan `aspect-square`; ya da `h-80`, `aspect-video`) ve köşeleri (`rounded-*`).') },
+          { name: 'stageClassName', type: 'string', description: t('On the stage: its height (`aspect-square` by default, less in a low window; or `h-80`, `aspect-video`) and its corners (`rounded-*`).', 'Sahnenin üzerinde: yüksekliği (varsayılan `aspect-square`, alçak pencerede daha kısa; ya da `h-80`, `aspect-video`) ve köşeleri (`rounded-*`).') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -13106,8 +13106,8 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       {
         type: 'p',
         text: t(
-          '`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `errorLabel` can say why.',
-          '`progress` 0\'dan 1\'e gider; verilmezse halka döner. `status` kaldırılınca halka kapanır ve örtüsü kalkar. Başarısız olanın, `onRetry` varsa bir butonu olur; `errorLabel` nedenini söyleyebilir.',
+          '`progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `errorLabel` can say why, and the tooltip says all of it where a row has to cut it. Pressed, the button goes and the focus stays on its file.',
+          '`progress` 0\'dan 1\'e gider; verilmezse halka döner. `status` kaldırılınca halka kapanır ve örtüsü kalkar. Başarısız olanın, `onRetry` varsa bir butonu olur; `errorLabel` nedenini söyleyebilir, satıra sığmazsa tamamını ipucu söyler. Basılınca buton gider, odak dosyasında kalır.',
         ),
       },
       { type: 'demo', id: 'glass-attachment-message', title: t('In a conversation', 'Bir konuşmada') },
@@ -13134,7 +13134,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           { name: 'onClick', type: '(event) => void', description: t('Without `href` it is a button. A picture in a group then no longer opens by itself.', '`href` yoksa bir butondur. Gruptaki bir resim o zaman kendiliğinden açılmaz.') },
           { name: 'onRemove', type: '() => void', description: t('Takes it away: a cross on its corner; Delete and Backspace do the same.', 'Onu alır: köşesinde bir çarpı; Delete ve Backspace aynısını yapar.') },
           { name: 'onRetry', type: '() => void', description: t('Sends one that failed again.', 'Başarısız olanı yeniden gönderir.') },
-          { name: 'uploadingLabel / errorLabel / retryLabel / removeLabel', type: 'string', default: '\'Uploading\' / \'Could not be uploaded\' / \'Retry\' / \'Remove\'', description: t('The words it brings itself. Write them in the page\'s language.', 'Kendi getirdiği sözcükler. Sayfanın dilinde yaz.') },
+          { name: 'uploadingLabel / errorLabel / retryLabel / removeLabel', type: 'string', default: '\'Uploading\' / \'Not uploaded\' / \'Retry\' / \'Remove\'', description: t('The words it brings itself. Write them in the page\'s language.', 'Kendi getirdiği sözcükler. Sayfanın dilinde yaz.') },
           { name: 'locale', type: 'string', description: t('The language of its size and its percentage. Default: the page\'s.', 'Boyutunun ve yüzdesinin dili. Varsayılan: sayfanınki.') },
           { name: 'GlassAttachmentGroup layout', type: '\'wrap\' | \'strip\'', default: '\'wrap\'', description: t('As many lines as it takes, or one that scrolls sideways.', 'Gerektiği kadar satır ya da yana kayan tek satır.') },
           { name: 'GlassAttachmentGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('The size of what is in it, where that gives none.', 'İçindekilerin boyutu, kendileri vermediğinde.') },
@@ -13385,7 +13385,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
         type: 'list',
         items: [
           t('While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.', 'Odak karttayken 1\'den 9\'a kadar olan tuşlar seçer (ölçekte 0, varsa 0\'ı, yoksa 10\'u seçer), Enter devam eder. Bir metinde Enter devam eder, Shift+Enter yeni satır açar.'),
-          t('The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to.', 'Ok tuşları ve ekran okuyucudan gelen bir basış seçer ve kalır: istenmeden hiçbir şey ilerlemez.'),
+          t('The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to. On Other, one can write at once: the first letter goes into its field.', 'Ok tuşları ve ekran okuyucudan gelen bir basış seçer ve kalır: istenmeden hiçbir şey ilerlemez. Other\'ın üstünde hemen yazılabilir: ilk harf onun alanına gider.'),
           t('The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".', 'Odak sonraki soruya birlikte gider; seçenekler adını sorudan, açıklamasını nerede olunduğundan alır: "2 of 4".'),
           t('With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.', 'Hareketi azalt açıksa sorular solar, hiçbir şey kaymaz; WebGL2 yoksa düz, buzlu bir karttır.'),
         ],

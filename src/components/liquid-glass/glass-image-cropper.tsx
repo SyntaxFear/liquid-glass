@@ -88,7 +88,7 @@ export type GlassImageCropperProps = {
   errorLabel?: string
   /** On the whole of it: its width (24rem by default). */
   className?: string
-  /** On the stage: its height (`aspect-square` by default) and its corners (`rounded-*`). */
+  /** On the stage: its height (`aspect-square` by default, less in a low window: a title and a row of buttons, as in a GlassDialog, keep their room) and its corners (`rounded-*`). */
   stageClassName?: string
   ref?: Ref<GlassImageCropperHandle>
 } & Omit<ComponentProps<typeof ImageCropper>, keyof ImageCropperOptions | 'children' | 'className' | 'ref' | 'render'>
@@ -116,6 +116,9 @@ const COPY = 1200
 const TELL = 120
 /** How long the grid stays once all is still (ms). */
 const GRID = 350
+
+/** A stage nobody gave a height is square, and less tall in a low window: a GlassDialog's title, its row of buttons and the edges round them (11.75rem) are then in sight too. Under 12rem there is nothing left to crop in. */
+const FITS = 'max-h-[max(12rem,calc(100dvh-11.75rem))]'
 
 /** The rubber band the other way round: how far a pull went that shows as this much. */
 const slack = (shown: number, limit: number) => {
@@ -741,7 +744,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
           view.current?.down(event.nativeEvent)
           selection.current?.focus({ preventScroll: true })
         }}
-        className={`w-full touch-none rounded-[inherit] px-6 pt-6 ${controls ? 'pb-[68px]' : 'pb-6'} ${has('h|aspect') ? 'h-full' : 'aspect-square'} ${disabled ? 'opacity-40' : ''}`}
+        className={`w-full touch-none rounded-[inherit] px-6 pt-6 ${controls ? 'pb-[68px]' : 'pb-6'} ${has('h|aspect') ? 'h-full' : `aspect-square ${FITS}`} ${disabled ? 'opacity-40' : ''}`}
       >
         {/* What is outside the frame: out of focus, and dark. */}
         <div aria-hidden className={`absolute inset-0 blur-[6px] transition-opacity duration-200 ${there ? '' : 'opacity-0'}`}>
