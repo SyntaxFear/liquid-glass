@@ -83,7 +83,7 @@ export const UI = {
     filters: 'Filter changes',
     markdown: 'Markdown',
   },
-  footer: 'MIT licensed. Started by',
+  footer: 'MIT licensed. Inspired by Liquid Glass (liquidglass.onemorethink.dev).',
   stack: 'React · WebGL2 · UI SDK',
   notFound: { title: 'Page not found', body: 'The page you are looking for does not exist.', home: 'Back to home' },
 } as const
