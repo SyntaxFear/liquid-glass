@@ -526,7 +526,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
             tabIndex={0}
             aria-label={`${name}, ${value.toUpperCase()}`}
             disabled={state.disabled}
-            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] font-medium whitespace-nowrap select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${SURFACE_INK}`}
+            className={`inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-[inherit] font-medium whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${s.box} ${s.text} ${showValue ? s.pad : 'aspect-square justify-center'} ${SURFACE_INK}`}
           >
             <GlassPopupAnchor popup={popup} />
             <Disc color={value} className={showValue ? s.disc : s.alone} />
