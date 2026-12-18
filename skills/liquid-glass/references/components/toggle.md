@@ -56,6 +56,7 @@ export default function Demo() {
 **Not for**
 
 - A setting in a list of settings: use Switch.
+- An answer in a form: use Switch or Checkbox. A form sends nothing for a Toggle.
 - Several that belong together, such as bold and italic: use Toggle Group.
 - Something that happens and is over: use Button.
 
@@ -154,7 +155,7 @@ The words on each tone can be read: white on blue, red and black, near black on 
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 32, 40, 48 or 64 px tall, as Button. |
 | `disabled` | `boolean` | `false` | Dimmed, and it keeps its state. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is while it is up. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `tint` | `number` | — | While it is up: how much tint covers what lies behind (0–1). |
+| `tint` | `number` | — | While it is up: how much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `pull` | `boolean` | `true` | Held and dragged, it follows the pointer a little way, as Button does. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the icon changes in 250 ms. Left out: the page's tempo. |
 | `controller` | `ToggleController` | — | Presses it from anywhere; made with `createToggleController()`. |

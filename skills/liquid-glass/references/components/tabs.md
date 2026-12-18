@@ -209,7 +209,7 @@ Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with 
 - Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
 - Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
 
-Where the page has text behind the track, the track covers it and the labels turn a shade stronger, so the options read. A `bg-*` class of your own on the track turns that off.
+Where the page has text behind the track, the track covers it, so the options read; on `liquid` the labels turn a shade stronger too. A `bg-*` class of your own on the track turns that off.
 
 ## API reference
 
@@ -223,7 +223,7 @@ Where the page has text behind the track, the track covers it and the labels tur
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Segment height 28, 32 or 40 px. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; `hybrid` and `frosted` make the track glass too. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you colour it with your own classes. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
-| `highlightClassName` | `string` | `'bg-white dark:bg-neutral-700'` | Classes of the resting pill; its background is the lens colour. |
+| `highlightClassName` | `string` | — | Classes of the resting pill; its background is the lens colour. Without it the pill is a soft shade on `hybrid` and `frosted`, and `bg-white dark:bg-neutral-700` on `liquid`. With it the tabs are `liquid`, unless you give a `surface`. |
 | `GlassLens value` | `string \| number \| null` | — | Your own markup: the selected value; any change moves the lens. |
 | `GlassLens orientation` | `'horizontal' \| 'vertical'` | — | Drag axis. Omit to follow `aria-orientation` or the options' layout. |
 | `GlassLens options` | `string` | `'[role="radio"], [role="tab"]'` | CSS selector of the options, where they are neither radios nor tabs. |
