@@ -21,7 +21,7 @@
 // menu then grows out of the dots, and the body stays.
 // There is no such part in UI SDK: the trail is the kit's own (a `nav` with a list, the last one
 // marked `aria-current`); its menu is GlassMenu, which needs UI SDK's packages. Without WebGL2 the
-// glass is a plain frosted pill. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// glass is a plain frosted pill. COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
