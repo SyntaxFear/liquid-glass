@@ -4852,7 +4852,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       { type: 'demo', id: 'glass-resizable-panels-rail', title: 'Shut to a rail' },
       {
         type: 'p',
-        text: '`collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere.',
+        text: '`collapsedSize` leaves something of a panel that is shut. It has `data-collapsed` then, so its names can go and its icons stay (`in-data-collapsed:opacity-0`). A controller from `createResizableController()` shuts and opens it from a button anywhere: give the panel an `id`, and call `collapse(id)`, `expand(id)` or `resize(id, 25)`. Each returns `false` when it changed nothing.',
       },
       h('API reference'),
       {
