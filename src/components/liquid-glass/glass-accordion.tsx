@@ -47,6 +47,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type C
 import { getGlassEngine, type GlassTempo } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
+import { openedOver } from './glass-parts'
 
 export { createAccordionController }
 
@@ -676,7 +677,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event)
           // Escape hands the open card back to its pill. (Focus follows: see `bindPills`.)
-          if (event.key !== 'Escape' || event.defaultPrevented || !controller.getValue().length) return
+          if (event.key !== 'Escape' || event.defaultPrevented || !controller.getValue().length || openedOver(event.currentTarget, event.target)) return
           if (controller.closeAll()) event.preventDefault()
         }}
         {...options}
