@@ -129,7 +129,8 @@ async function readPeaks(url: string, signal: AbortSignal) {
   const size = data.length / READ.count
   const loud = Array.from({ length: READ.count }, (_, i) => {
     let most = 0
-    for (let at = Math.floor(i * size); at < (i + 1) * size; at++) most = Math.max(most, Math.abs(data[at]))
+    // (The last share may end a hair past the last sample, by rounding: what is not there is silence.)
+    for (let at = Math.floor(i * size); at < (i + 1) * size; at++) most = Math.max(most, Math.abs(data[at] || 0))
     return most
   })
   const top = Math.max(...loud, 1e-4)
