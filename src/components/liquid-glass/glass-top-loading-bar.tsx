@@ -22,7 +22,7 @@
 // The line is moved by the browser alone (one `translate`), so it goes on while your page is busy with
 // itself; the bead is the kit's engine, and bends what lies under it. No packages: React alone. Under
 // reduced motion nothing travels: the line is there from side to side, and breathes. Without WebGL2 the
-// bead is a plain frosted one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// bead is a plain frosted one. COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react'
 

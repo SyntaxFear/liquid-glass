@@ -21,7 +21,7 @@
 // at rest, and a full one that draws itself in from the start under the pointer or the keyboard's focus.
 // The rest does not move. Everything is in the colour of the text around it, so it is right on the page,
 // on a panel and on glass. No glass and no packages: React alone. Under reduced motion the stroke and the
-// line are simply there. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// line are simply there. COPY VERBATIM. MIT, see LICENSE.
 
 import { cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 

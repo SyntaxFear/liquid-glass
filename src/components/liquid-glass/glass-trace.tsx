@@ -35,7 +35,7 @@
 // It is read, so it is plain, in the colour of the text around it: right on the page, on a panel and on glass.
 // The folding is GlassCollapsible's and the card GlassHoverCard's, which need UI SDK's packages; the order of
 // things is the kit's own. Under reduced motion nothing runs or slides. Without WebGL2 the card is a plain frosted
-// panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
