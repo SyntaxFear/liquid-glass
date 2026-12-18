@@ -177,3 +177,8 @@ export function OwnMenu() {
   </div>
 }
 export function Flicked() { return <form className="min-h-dvh p-6 pt-20" onSubmit={(e) => { e.preventDefault(); (window as any).sent = new FormData(e.currentTarget).get('start') }}><Reel17 intro={false} aria-label="Start" name="start" defaultValue="2027-03-04T09:30" /><button type="submit">save</button></form> }
+
+// round 19
+import { GlassDateRangePicker as Range19 } from '@/components/liquid-glass/glass-date-range-picker'
+export function RefusedDay() { return <form className="min-h-dvh p-6 pt-20" onSubmit={(e) => { e.preventDefault(); (window as any).sent = (window as any).sent + 1 || 1 }}><Reel17 intro={false} aria-label="Start" name="start" mode="date" value="2027-03-04" onValueChange={() => { (window as any).asked = ((window as any).asked ?? 0) + 1 }} /></form> }
+export function HalfRange() { return <form className="p-6" onSubmit={(e) => { e.preventDefault(); (window as any).sent = ((window as any).sent ?? 0) + 1 }}><Range19 aria-label="Stay" name="stay" /><button type="submit">save</button></form> }
