@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroupText } from './glass-button-group'
 import { GlassCounter } from './glass-counter'
-import { Glyph } from './glass-parts'
+import { Glyph, openedOver } from './glass-parts'
 import { GlassToolbar, GlassToolbarButton, type GlassToolbarProps, type GlassToolbarSize } from './glass-toolbar'
 
 export type GlassActionBarProps = {
@@ -150,6 +150,8 @@ export function GlassActionBar({
       const over = at.closest?.(layer)
       if (over && !over.contains(place.current)) return
       if (at.matches?.('input:not([type=checkbox],[type=radio]),textarea,select,[contenteditable]')) return
+      // (A tooltip or a list of the bar's goes first.)
+      if (place.current && openedOver(place.current)) return
       event.preventDefault()
       if (inside) event.stopPropagation()
       clear.current()
