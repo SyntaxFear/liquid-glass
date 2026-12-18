@@ -4123,7 +4123,7 @@ const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filt
       },
       {
         type: 'p',
-        text: 'On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.',
+        text: 'On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, yes or no `true` or `false`, `between` its two ends, and `empty` and `not-empty` have `null`.',
       },
       h('API reference'),
       {
@@ -4143,7 +4143,7 @@ const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filt
           { name: 'field label', type: 'string', description: 'Its name, in the menu and in the chip.' },
           { name: 'field type', type: '\'text\' | \'number\' | \'options\' | \'date\' | \'boolean\'', default: '\'text\'', description: 'What the pane holds, and the ways to compare.' },
           { name: 'field icon', type: 'ReactNode', description: 'Before the name.' },
-          { name: 'field accessor', type: '(row) => unknown', description: 'What `applyFilters` compares, where it is not the row\'s field of that name. A list passes when one of its values does.' },
+          { name: 'field accessor', type: '(row) => unknown', description: 'What `applyFilters` compares, where it is not the row\'s field of that name. With `options` it may be a list, which passes when one of its values does.' },
           { name: 'field operators', type: 'GlassFilterOperator[]', description: 'The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type.' },
           { name: 'field options', type: 'GlassListboxOption[]', description: 'With `options`: what can be chosen, one or several.' },
           { name: 'field format / step', type: 'Intl.NumberFormatOptions / number', default: '— / 1', description: 'With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices.' },
