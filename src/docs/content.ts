@@ -1957,7 +1957,7 @@ const [tab, setTab] = useState<'home' | 'saved'>('home')
       },
       {
         type: 'p',
-        text: 'Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs\' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.',
+        text: 'Put it first in the page. It takes its own room there, stays 12 px (8 on a phone) from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs\' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.',
       },
       {
         type: 'p',
@@ -1978,7 +1978,7 @@ const [tab, setTab] = useState<'home' | 'saved'>('home')
       {
         type: 'props',
         rows: [
-          { name: 'variant', type: "'pill' | 'bar'", default: "'pill'", description: 'A pill that floats 12 px from the edges, or a strip from side to side.' },
+          { name: 'variant', type: "'pill' | 'bar'", default: "'pill'", description: 'A pill that floats 12 px from the edges (8 on a phone), or a strip from side to side.' },
           { name: 'hideOnScroll', type: 'boolean', default: 'false', description: 'It goes out of the way while the page is scrolled down, and is back on the way up.' },
           { name: 'skipTo', type: 'string | null', default: "'#main'", description: 'Where the link past the bar goes, its first stop for Tab. `null` leaves it out.' },
           { name: 'skipLabel', type: 'string', default: "'Skip to content'", description: 'The words of that link. Write them in the page\'s language.' },
