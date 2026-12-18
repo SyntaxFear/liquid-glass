@@ -70,7 +70,7 @@ export default function Demo() {
 | --- | --- | --- | --- |
 | `checked` | `boolean` | `false` | On or off. |
 | `onChange` | `(checked: boolean) => void` | — | Called with the new state. Keep it and hand it back: what you do not take is not shown. |
-| `label` | `string` | `'Notifications'` | Text beside the switch; an empty string leaves the switch alone. |
+| `label` | `string` | — | Text beside the switch. Without it the switch stands alone: let a GlassField around it name it. |
 | `description` | `string` | — | A second, quieter line under the label. |
 | `name` | `string` | — | Submits with the form around it under this name. |
 | `required` | `boolean` | `false` | The form is not sent until it is on; it says so and shakes. |
