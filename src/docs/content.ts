@@ -5724,7 +5724,7 @@ const [on, setOn] = useState(false)
       {
         type: 'list',
         items: [
-          'A `<button role="switch">` with `aria-checked`: Space and Enter flip it.',
+          'A `<button role="switch">` with `aria-checked`: Space flips it. Enter sends the form around it, as in a checkbox.',
           'The `label` is a real `<label>` tied to the button.',
           'With reduced motion the knob simply jumps.',
           'Without WebGL2 it is a plain track with a white knob.',
