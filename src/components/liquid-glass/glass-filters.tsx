@@ -34,7 +34,7 @@
 // the glass is in the button and in what opens. The row is one tab stop with the arrow keys along it.
 // UI SDK owns the behaviour of what opens (place, focus, Escape, ARIA) and of the number field. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels. Without WebGL2 the panes are
-// plain and frosted. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// plain and frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { formatDate, isISODate } from '@ui-sdk/react/date'

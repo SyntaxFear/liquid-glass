@@ -23,7 +23,7 @@
 // and carries it. The glass is GlassInput's, so a well and a field are one material. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels: the line takes its colour and
 // the rows fade in. Without WebGL2 it is a plain frosted well.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { announce } from '@ui-sdk/core'
 import { fileKey } from '@ui-sdk/core/renderer'
