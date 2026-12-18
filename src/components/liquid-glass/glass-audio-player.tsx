@@ -30,7 +30,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type
 
 import { roundRect } from './controls/glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
-import { useGlassCanvas } from './controls/glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
@@ -279,7 +279,7 @@ function Wave({ part, held, peaks, size, tone }: WaveProps) {
     <span ref={box} aria-hidden className="pointer-events-none absolute inset-0">
       {/* (Only here to say what the tone is in the theme of its page.) */}
       {tone !== 'current' && <span ref={ink} className={`hidden ${TONE[tone].solid}`} />}
-      <canvas ref={canvasRef} className="absolute max-w-none" style={{ left: -ROOM.x, top: -ROOM.top, ...canvas, visibility: failed ? 'hidden' : undefined }} />
+      <ControlCanvas ref={canvasRef} className="absolute max-w-none" style={{ left: -ROOM.x, top: -ROOM.top, ...canvas, visibility: failed ? 'hidden' : undefined }} />
       {/* Without WebGL2: the same bars and a dot in plain CSS. */}
       {failed && (
         <>
