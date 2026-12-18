@@ -6,7 +6,7 @@
 // Everything the visitor touches is glass (glass-button.tsx, glass-input.tsx, GlassCard…); what they
 // read lies on the page or on a surface in these words and colours. (Each constant is one literal:
 // Tailwind reads class names from the source as they are written.)
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
