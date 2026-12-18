@@ -12689,7 +12689,7 @@ const [day, setDay] = useState<string | null>('2026-10-16')
           { name: 'min / max', type: 'string', description: 'The first and the last day that can be chosen. The months stop there.' },
           { name: 'unavailable', type: 'DateMatchers', description: 'Days that cannot be chosen: a day, `{ from, to }`, `{ weekday: [0, 6] }`, a function of the day, or a list of these.' },
           { name: 'minDays / maxDays', type: 'number', description: 'How long a range may be, both ends counted.' },
-          { name: 'marks', type: '{ date, tone?, label? }[]', description: 'Dots under days, three to a day at most. `label` is read out after the date.' },
+          { name: 'marks', type: '{ date, tone?, label? }[]', description: 'Dots under days, three to a day at most, orange without a `tone`. `label` is read out after the date.' },
           { name: 'weekNumbers', type: 'boolean', default: 'false', description: 'The ISO number of each week, before it.' },
           { name: 'locale', type: 'string', description: 'The language of the names and the order of the week. By default the page\'s. Where its short day names are whole words (Arabic, Persian, Thai), the days stand as letters.' },
           { name: 'weekStartsOn', type: 'number', description: 'The first day of the week, 0 for Sunday. By default the language\'s.' },
@@ -12921,7 +12921,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
         type: 'list',
         items: [
           'The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.',
-          'Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to its button.',
+          'Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to where it was: the part it was opened from, or the button.',
           'A whole written date can be pasted, in the page\'s language too ("16 October 2026").',
           'With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.',
         ],
