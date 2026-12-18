@@ -1248,6 +1248,21 @@ export function Toolbar() {
           'A task the whole page waits for: `GlassDialog`.',
         ],
       },
+      h('A page that scrolls'),
+      {
+        type: 'p',
+        text: 'A page of orders, a list of members, settings: one column in the middle of the page, `mx-auto max-w-4xl` and 16 px of padding, that scrolls as pages do. It wants no panel round everything.',
+      },
+      {
+        type: 'list',
+        items: [
+          'From the top: the title with the main action at its end, one row of controls that narrow the list, the list itself. On a phone the row becomes a column (`flex-col sm:flex-row`), and a picker in it is `w-full sm:w-80`.',
+          'Rows to sort, search and tick are `GlassDataTable`, with `stack` for a phone. Up to about five states to narrow by are `GlassTabs`, conditions people put together themselves `GlassFilters`, a stretch of time `GlassDateRangePicker`.',
+          'What is done with the ticked rows goes into the table\'s own `selectionActions`. Before something is deleted a `GlassDialog` with `alert` asks, and a toast says that it is done.',
+          'Nothing to show is `GlassEmptyState`, and while it loads `GlassSkeleton` or the table\'s own `loading`.',
+          'Give the page its colours for light and dark on `body` (background, text, and `color-scheme`): the glass reads them from there.',
+        ],
+      },
       h('Before you finish'),
       {
         type: 'p',
@@ -13412,6 +13427,21 @@ const EVERY_RELEASE: Release[] = [
         kind: 'fixed',
         page: 'mcp',
         text: 'The MCP server stayed at the version it was first connected with, because `npx` keeps what it has fetched. It now notices that a newer one is out and has it from the next start on. Connected before today? Delete the folder `_npx` in npm\'s cache once (`npm config get cache` says where that is).',
+      },
+      {
+        kind: 'improved',
+        page: 'mcp',
+        text: 'We gave a coding agent the server, an empty project and one request, and put right what it stumbled over: the start guide speaks of the server\'s own tools, `examples: false` leaves out every long example, `check_code` says what it looked at, and more everyday words find their component.',
+      },
+      {
+        kind: 'improved',
+        page: 'layout',
+        text: 'How a page that scrolls is built: a list of orders, members or settings, on a computer and on a phone.',
+      },
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: 'In Antigravity the skill is called by its name too, `/liquid-glass`, and the prompts for it begin so.',
       },
     ],
   },
