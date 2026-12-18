@@ -76,12 +76,13 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `number` | `64` | How far the work has come, from 0 to `max`. |
+| `value` | `number` | `0` | How far the work has come, from 0 to `max`. |
 | `max` | `number` | `100` | The value when it is done. |
 | `indeterminate` | `boolean` | `false` | Under way, but how far is unknown: a stretch of colour runs through the tube. |
-| `label` | `string` | `'Uploading'` | Names the bar, over its start. An empty string leaves it out; name the bar with `ariaLabel` then. |
+| `label` | `string` | — | Names the bar, over its start. Without one, name the bar with `ariaLabel`. |
 | `ariaLabel` | `string` | — | The bar's name for a screen reader where there is no `label`. |
 | `showValue` | `boolean` | `true` | The percentage over its end, on drums that roll to it. |
+| `locale` | `string` | — | The language of the percentage. By default the page's. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 6, 10 or 16 px. |
 | `color` | `string` | `'#3291FF'` | The filled part: a hex, `rgb()` or named colour, not a CSS variable. |
 | `tube` | `boolean` | `true` | The glass tube around the track; `false` leaves the track alone. |
