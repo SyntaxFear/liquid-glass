@@ -182,3 +182,9 @@ export function Flicked() { return <form className="min-h-dvh p-6 pt-20" onSubmi
 import { GlassDateRangePicker as Range19 } from '@/components/liquid-glass/glass-date-range-picker'
 export function RefusedDay() { return <form className="min-h-dvh p-6 pt-20" onSubmit={(e) => { e.preventDefault(); (window as any).sent = (window as any).sent + 1 || 1 }}><Reel17 intro={false} aria-label="Start" name="start" mode="date" value="2027-03-04" onValueChange={() => { (window as any).asked = ((window as any).asked ?? 0) + 1 }} /></form> }
 export function HalfRange() { return <form className="p-6" onSubmit={(e) => { e.preventDefault(); (window as any).sent = ((window as any).sent ?? 0) + 1 }}><Range19 aria-label="Stay" name="stay" /><button type="submit">save</button></form> }
+
+// round 20
+import { useState as state20 } from 'react'
+import { GlassDatePicker as Date20 } from '@/components/liquid-glass/glass-date-picker'
+import { GlassTimePicker as Time20 } from '@/components/liquid-glass/glass-time-picker'
+export function HalfReset() { const [r, sr] = state20<any>(null), [d, sd] = state20<any>(null), [t, st] = state20<any>(null); return <form className="grid gap-4 p-6" onSubmit={(e) => { e.preventDefault(); (window as any).sent = ((window as any).sent ?? 0) + 1 }}><Range19 aria-label="Stay" value={r} onValueChange={sr} /><Date20 aria-label="Day" value={d} onValueChange={sd} /><Date20 withTime aria-label="Day and time" value={d} onValueChange={sd} /><Time20 withSeconds aria-label="Time" value={t} onValueChange={st} /><button type="reset">reset</button><button type="submit">save</button></form> }
