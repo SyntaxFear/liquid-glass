@@ -102,7 +102,7 @@ function Drop({ size }: { size: number }) {
       },
       lens: (refresh) => {
         if (refresh) {
-          const s = engine.resolveColor(surfaceColorOf(host.parentElement))
+          const s = engine.resolveColor(surfaceColorOf(host.parentElement, host))
           surface = [s[0], s[1], s[2]]
           pictured = ''
         }
