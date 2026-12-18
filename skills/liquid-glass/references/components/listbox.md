@@ -165,6 +165,7 @@ export default function Demo() {
 | `activation` | `'automatic' \| 'manual'` | `'automatic'` | `automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 32, 40 or 48 px; with a second line 44, 52 or 60. |
 | `variant` | `'plain' \| 'glass'` | `'plain'` | A glass panel that lies on the page, or a pane that floats over what is behind it. |
+| `marks` | `'fill' \| 'check'` | `'fill'` | How a chosen row is told: its ground, or a check at its end, as in the lists that open. |
 | `empty` | `ReactNode` | `'Nothing here'` | Shown while there are no options. |
 | `disabled` | `boolean` | `false` | Dimmed and not interactive. |
 | `readOnly` | `boolean` | `false` | It can be moved through and not changed. |
