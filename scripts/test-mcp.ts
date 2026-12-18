@@ -7,6 +7,7 @@ import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 import { KNOWN_AS } from '../mcp/find.ts'
+import { newer } from '../mcp/renew.ts'
 import { MCP } from '../src/docs/agents.ts'
 import { CATALOG, RELEASES } from '../src/docs/content.ts'
 import { ROOT, shownDemo } from './shown.ts'
@@ -157,6 +158,8 @@ const { resources } = await client.listResources()
 ok('resources', resources.length > CATALOG.length)
 const { contents } = await client.readResource({ uri: 'liquid-glass://docs/layout' })
 ok('resource', (contents[0] as { text: string }).text.startsWith('# Building a screen'))
+
+ok('newer', newer('4.31', '4.30.9') && newer('4.30.10', '4.30.9') && !newer('4.30.9', '4.30.9') && !newer('4.29.9', '4.30') && !newer('x', '1'))
 
 await client.close()
 console.log(wrong.length ? `${wrong.join('\n')}\n\nMCP: ${wrong.length} WRONG` : `MCP: ALL OK (${NEEDS.length} needs, ${CATALOG.length} components; longest page ${(longest / 1000).toFixed(0)}k letters)`)

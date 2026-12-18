@@ -119,11 +119,15 @@ writeFileSync(
 )
 writeFileSync(
   join(DIST, 'README.md'),
-  `# Liquid Glass UI, MCP server\n\nFinds the component for a need, reads its docs, gives the install command and checks the code, as tools for a coding agent. It runs on your computer with the whole of the docs inside: no account, no key, no network.\n\nHow each agent takes it: ${SITE_ORIGIN}/docs/ai\n\nWhat it can do: ${SITE_ORIGIN}/docs/mcp\n\nMIT. It holds the source of the components, with the notices they carry.\n`,
+  `# Liquid Glass UI, MCP server\n\nFinds the component for a need, reads its docs, gives the install command and checks the code, as tools for a coding agent. It runs on your computer with the whole of the docs inside: no account, no key. The one thing it asks the site is whether there is a newer version.\n\nHow each agent takes it: ${SITE_ORIGIN}/docs/ai\n\nWhat it can do: ${SITE_ORIGIN}/docs/mcp\n\nMIT. It holds the source of the components, with the notices they carry.\n`,
 )
 copyFileSync(join(ROOT, 'LICENSE'), join(DIST, 'LICENSE'))
 const packed: { filename: string; size: number }[] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', DIST], { cwd: DIST, encoding: 'utf8', shell: process.platform === 'win32' }))
 renameSync(join(DIST, packed[0].filename), join(DIST, 'mcp.tgz'))
 const site = join(ROOT, '.output/public')
-if (existsSync(site)) copyFileSync(join(DIST, 'mcp.tgz'), join(site, new URL(MCP_PACKAGE).pathname))
+if (existsSync(site)) {
+  copyFileSync(join(DIST, 'mcp.tgz'), join(site, new URL(MCP_PACKAGE).pathname))
+  // (mcp/renew.ts asks for it.)
+  writeFileSync(join(site, 'mcp.json'), JSON.stringify({ version: VERSION }))
+}
 console.log(`[mcp] ${data.components.length} components, ${Object.keys(data.pages).length} pages, ${(packed[0].size / 1024).toFixed(0)} kB packed: mcp/dist/mcp.tgz${existsSync(site) ? ' and the site' : ''}`)
