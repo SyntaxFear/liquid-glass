@@ -223,9 +223,11 @@ export function GlassDateRangePicker({
     if (value) setValue(null)
     setTyped(both)
   }
-  useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
+  useReset(root, () => {
     fields.forEach((field, end) => ends[end] || field.clear())
-    change(defaultValue ?? null)
+    // (A range that is yours stays; one date typed beside it goes.)
+    if (given !== undefined && defaultValue === undefined) setTyped(NONE)
+    else change(defaultValue ?? null)
   })
   const turnOpen = (next: boolean) => {
     // Shut half way, a range that has only begun is forgotten.

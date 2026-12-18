@@ -114,7 +114,7 @@ export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-fu
 // ── How a component reads the size in its `className` ───────────────────────
 
 /*
- * THE RULE, for every component of the kit. `.work/tools/sizes.cjs` measures all of them against it; write a new one with
+ * THE RULE, for every component of the kit; write a new one with
  * the helper of its column and never test `className` for a width by hand.
  *
  *   what you give      a FIELD (`upTo`)                 AS WIDE AS ITS CONTENT      A CONTAINER (`fills`)     A PANE, A CARD with a width of ours

@@ -499,10 +499,10 @@ export function GlassTimePicker({
   }
   const take = (time: string) => change(withSeconds ? full(time) : time.slice(0, 5), { reason: 'item-press' })
   const first = defaultValue ?? null
-  useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
+  useReset(root, () => {
     // (With no time, what was half typed goes.)
     if (!value) field.clear()
-    if (value !== first) setValue(first)
+    if (value !== first && (given === undefined || defaultValue !== undefined)) setValue(first)
   })
   const width = upTo(className, size === 'lg' || withSeconds ? 'w-52' : 'w-44')
 
