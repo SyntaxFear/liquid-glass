@@ -1,6 +1,7 @@
 // cd .work/out/hunt/r9-2; [PROD=1] SCENES=ways node lab.cjs <tree> ways.cjs   Common ways of writing no example of ours shows.
 module.exports = async ({ open, ok }) => {
   // LAST=1: only the newest cases, while they are written. LAST=2: only those of the last round.
+  if (process.env.LAST === '4') return owner({ open, ok })
   if (process.env.LAST === '3') return late({ open, ok })
   if (process.env.LAST === '2') return newest({ open, ok })
   if (process.env.LAST) return last({ open, ok })
@@ -134,4 +135,11 @@ const late = async ({ open, ok }) => {
   p = await open('HalfRange', { nogl: true }); await p.getByText('save').click(); await settle(p, 300); v = await p.evaluate(() => window.sent ?? 0); ok('nor is none held back', v === 1, v); await p.context().close()
   // round 20
   p = await open('HalfReset', { nogl: true, height: 700 }); for (const [name, text] of [['Stay', '03042027'], ['Day', '03'], ['Day and time', '03'], ['Time', '09']]) { await p.getByLabel(name, { exact: true }).first().locator('input[data-type]').first().click(); await p.keyboard.type(text) } { const typed = () => p.evaluate(() => [...document.querySelectorAll('input[data-type]')].filter((e) => e.value).length); const was = await typed(); await p.getByText('reset').click(); await settle(p, 400); const left = await typed(); await p.getByText('save').click(); await settle(p, 300); v = `${was} ${left} ${await p.evaluate(() => window.sent ?? 0)}` } ok('Reset takes away what is half typed, also where the value is yours', /^[4-9] 0 1$/.test(v), v); await p.context().close()
+  await owner({ open, ok })
+}
+const owner = async ({ open, ok }) => {
+  const settle = (p, ms) => p.waitForTimeout(ms); let p, v
+  for (const theme of ['light', 'dark']) { p = await open('NoWords', { theme, width: 420, height: 620, wait: 4000 }); await p.screenshot({ path: `/tmp/nowords-${process.argv[2]}-${theme}.png` }); v = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')); ok(`no demo words where no label is given (${theme})`, !/Remember|Notifications|Volume/.test(v), v)
+    const ink = () => p.evaluate(() => [...document.querySelectorAll('[data-slot=select-value]')].map((e) => { const s = getComputedStyle(e); return s.color + ' ' + s.fontWeight })); v = await ink(); ok('a hint is quieter than a choice', v.length === 2 && v[0] !== v[1] && / 400$/.test(v[0]) && / 500$/.test(v[1]), v.join(' | ')); const c = await p.context().newCDPSession(p); v = (await c.send('Accessibility.getFullAXTree')).nodes.filter((x) => ['checkbox', 'switch', 'slider'].includes(x.role?.value)).map((x) => x.name?.value).join(); ok('and each control has its name', v === 'Beta,Mail,Zoom,Size', v)
+    await p.getByRole('combobox', { name: 'Role' }).or(p.getByRole('button', { name: 'Role' })).first().click(); await settle(p, 2500); await p.getByRole('option', { name: 'Admin' }).click(); await settle(p, 1500); v = await ink(); ok('once chosen it is as strong as any', v[0] === v[1], v.join(' | ')); await p.context().close() }
 }

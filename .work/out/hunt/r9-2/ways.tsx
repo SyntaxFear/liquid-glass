@@ -188,3 +188,11 @@ import { useState as state20 } from 'react'
 import { GlassDatePicker as Date20 } from '@/components/liquid-glass/glass-date-picker'
 import { GlassTimePicker as Time20 } from '@/components/liquid-glass/glass-time-picker'
 export function HalfReset() { const [r, sr] = state20<any>(null), [d, sd] = state20<any>(null), [t, st] = state20<any>(null); return <form className="grid gap-4 p-6" onSubmit={(e) => { e.preventDefault(); (window as any).sent = ((window as any).sent ?? 0) + 1 }}><Range19 aria-label="Stay" value={r} onValueChange={sr} /><Date20 aria-label="Day" value={d} onValueChange={sd} /><Date20 withTime aria-label="Day and time" value={d} onValueChange={sd} /><Time20 withSeconds aria-label="Time" value={t} onValueChange={st} /><button type="reset">reset</button><button type="submit">save</button></form> }
+
+// the owner's two changes, 26 December
+import { GlassSelect as Select21 } from '@/components/liquid-glass/glass-select'
+import { GlassField as Field21, GlassFieldLabel as Label21 } from '@/components/liquid-glass/glass-field'
+import { Checkbox as Box21 } from '@/components/liquid-glass/controls/Checkbox'
+import { Switch as Switch21 } from '@/components/liquid-glass/controls/Switch'
+import { RangeSlider as Slider21 } from '@/components/liquid-glass/controls/RangeSlider'
+export function NoWords() { return <div className="grid w-80 gap-6 bg-white p-8 text-neutral-900 dark:bg-neutral-950 dark:text-white"><Select21 label="Role" placeholder="Pick a role" options={[{ value: 'a', label: 'Admin' }, { value: 'b', label: 'Editor' }]} /><Select21 label="Plan" defaultValue="t" options={[{ value: 't', label: 'Team' }]} /><Field21><Label21>Beta</Label21><Box21 /></Field21><Field21><Label21>Mail</Label21><Switch21 /></Field21><Slider21 ariaLabel="Zoom" /><Slider21 showValue ariaLabel="Size" /></div> }
