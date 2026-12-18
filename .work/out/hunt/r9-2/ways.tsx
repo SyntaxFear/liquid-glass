@@ -162,3 +162,18 @@ export function Slash() { return <div className="w-[500px] p-5"><GlassPromptInpu
 export function Written() { return <form className="w-[500px] p-5" onSubmit={(e) => { e.preventDefault(); w.sent = 1 }}><GlassRichTextEditor aria-label="Note" name="note" required /><button>send</button></form> }
 import { useEffect } from 'react'
 export function Growing() { const [n, set] = useState(5); useEffect(() => { w.grow = () => set((x) => x + 1) }, []); return <div className="w-96 p-5"><GlassMessageScroller aria-label="Chat" className="h-60"><GlassMessage from="me">Tell me all</GlassMessage><GlassMessage name="Mei">{Array.from({ length: n * 4 }, (_, i) => <p key={i}>A line of a long answer {i}</p>)}</GlassMessage></GlassMessageScroller><input aria-label="Write" /></div> }
+
+// round 17
+import { GlassSoftButton as Soft17 } from '@/components/liquid-glass/glass-soft-button'
+import * as M17 from '@/components/liquid-glass/glass-menu'
+import * as D17 from '@/components/liquid-glass/glass-dropdown-menu'
+import { GlassDateReel as Reel17 } from '@/components/liquid-glass/glass-date-reel'
+export function OwnMenu() {
+  const at = new URLSearchParams(location.search).get('at') ?? ''
+  return <div dir={/rtl/.test(at) ? 'rtl' : undefined} className="grid min-h-dvh grid-cols-3 place-items-center bg-white dark:bg-neutral-950">
+    <M17.GlassMenu><M17.GlassMenuTrigger asChild><Soft17 id="m">More</Soft17></M17.GlassMenuTrigger><M17.GlassMenuContent side={/top/.test(at) ? 'top' : 'bottom'} align="end"><M17.GlassMenuItem>Edit</M17.GlassMenuItem><M17.GlassMenuItem>Copy</M17.GlassMenuItem></M17.GlassMenuContent></M17.GlassMenu>
+    <D17.GlassDropdownMenu><D17.GlassDropdownMenuTrigger asChild><button id="d">Plain</button></D17.GlassDropdownMenuTrigger><D17.GlassDropdownMenuContent side={/top/.test(at) ? 'top' : 'bottom'}><D17.GlassDropdownMenuItem>Edit</D17.GlassDropdownMenuItem><D17.GlassDropdownMenuItem>Copy</D17.GlassDropdownMenuItem></D17.GlassDropdownMenuContent></D17.GlassDropdownMenu>
+    <M17.GlassMenu><M17.GlassMenuTrigger id="o">Own</M17.GlassMenuTrigger><M17.GlassMenuContent><M17.GlassMenuItem>Edit</M17.GlassMenuItem><M17.GlassMenuItem>Copy</M17.GlassMenuItem></M17.GlassMenuContent></M17.GlassMenu>
+  </div>
+}
+export function Flicked() { return <form className="min-h-dvh p-6 pt-20" onSubmit={(e) => { e.preventDefault(); (window as any).sent = new FormData(e.currentTarget).get('start') }}><Reel17 intro={false} aria-label="Start" name="start" defaultValue="2027-03-04T09:30" /><button type="submit">save</button></form> }
