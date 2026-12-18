@@ -167,6 +167,7 @@ export default function Demo() {
 | `GlassSheetContent dim` | `number` | `0.3` | How dark the page goes behind it (0–1). |
 | `GlassSheetContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Dialog. |
 | `GlassSheetTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of a GlassButton. |
+| `GlassSheetTitle / GlassSheetDescription` | `className` | — | Name the sheet and say what it is for. A description with more words than the window has room for scrolls. |
 | `GlassSheetClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | Dialog's buttons: Cancel, the main action, an answer that destroys something. |
 
 ## Accessibility

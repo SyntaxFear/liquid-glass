@@ -50,7 +50,7 @@ export default function Demo() {
     ))
   return (
     // A page
-    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
+    <GlassSidebarProvider storageKey="harbour-sidebar" className="h-[34.5rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassSidebar className="w-60">
         <GlassSidebarHeader>
           <GlassSidebarMenuButton size="lg" href="#harbour" onClick={(event) => event.preventDefault()} tooltip="Harbour">
@@ -71,7 +71,7 @@ export default function Demo() {
         </GlassSidebarContent>
         <GlassSidebarFooter>
           <GlassSidebarMenuButton size="lg" tooltip="Ines Duarte">
-            <GlassAvatar name="Ines Duarte" className="size-8" />
+            <GlassAvatar name="Ines Duarte" className="size-8" aria-hidden />
             <span className="min-w-0 leading-[18px]">
               <span className="block truncate">Ines Duarte</span>
               <span className="block truncate text-xs font-normal opacity-70">Porto, day shift</span>
@@ -211,7 +211,7 @@ export default function Demo() {
           <GlassMenu>
             <GlassMenuTrigger asChild>
               <GlassSidebarMenuButton size="lg" tooltip="Aiko Tanaka">
-                <GlassAvatar name="Aiko Tanaka" className="size-8" />
+                <GlassAvatar name="Aiko Tanaka" className="size-8" aria-hidden />
                 <span>Aiko Tanaka</span>
               </GlassSidebarMenuButton>
             </GlassMenuTrigger>
@@ -267,6 +267,8 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarMenuButton href` | `string` | — | Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it. |
 | `GlassSidebarMenuButton current` | `boolean` | `false` | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. |
 | `GlassSidebarMenuButton size` | `'md' \| 'lg'` | `'md'` | 40 px, or 48 for an avatar and two lines. In the sheet 44 and 48. |
+| `GlassSidebarMenuButton disabled` | `boolean` | `false` | It cannot be pressed, and is dimmed. The sub-links' button takes it too. |
+| `GlassSidebarMenuButton target / rel` | `string` | — | Of its link, as on an `<a>`. |
 | `GlassSidebarMenuButton tooltip` | `string` | — | Its name beside the folded sidebar. Default: the text of the row. |
 | `GlassSidebarMenuButton toggleLabel` | `string` | `'Toggle'` | Said before the row's name for the button that folds an item whose row is a link. |
 | `GlassSidebarMenuButton / MenuSubButton asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its handlers stay. |
