@@ -21,7 +21,7 @@
 // UI SDK owns the behaviour (Date Input, twice: the typed parts and their checks; Date Picker: the range and
 // its rules, the popup, the form; ARIA); the kit's engine owns the material. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 it is a plain frosted field and a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { daysBetween, formatDateRange, todayDate } from '@ui-sdk/react/date'
 import { DateInput, createDateInputController } from '@ui-sdk/react/date-input'

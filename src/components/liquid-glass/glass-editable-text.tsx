@@ -25,7 +25,7 @@
 // screen. The glass is there only while something is written, so a page may hold hundreds.
 // Where a form asks for something, use GlassInput. Needs @ui-sdk/core and @ui-sdk/react, which Input is
 // built on. Under reduced motion nothing shakes or grows. Without WebGL2 the field is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from 'react'
