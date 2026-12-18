@@ -78,7 +78,7 @@ export default function Demo() {
 | `onChange` | `(checked: boolean) => void` | — | Called with the new state. Keep it and hand it back: what you do not take is not shown. |
 | `label` | `string` | — | Text beside the box. Without it the box stands alone: let a GlassField around it name it. |
 | `description` | `string` | — | A second, quieter line under the label. |
-| `name` | `string` | — | Submits with the form around it under this name. |
+| `name` | `string` | — | Submits with the form around it under this name: `on` while it is checked, nothing while it is not. |
 | `required` | `boolean` | `false` | The form is not sent until it is checked; it says so and shakes. |
 | `shape` | `'rounded' \| 'circle'` | `'rounded'` | A rounded square or a circle. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Box size 18, 22 or 28 px. |

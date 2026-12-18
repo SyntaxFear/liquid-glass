@@ -189,6 +189,7 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 | `sweep` | `boolean \| { change?: () => unknown; from?: SweepFrom; colors?: string[] \| null; tune?: Partial<typeof SWEEP> }` | `false` | Turns the page on a success: when the action is done the page is drawn a little towards where the wave will leave from, then a wave of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | As on GlassButton. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`. |
+| `tint` | `number` | — | Clear glass only: how much tint covers the backdrop (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height 32, 40 or 48 px. |
 | `…rest` | `UI SDK Button props` | — | Passed to UI SDK's Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`). |
 
@@ -198,6 +199,6 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 - Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.
 - While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.
 - A `role="status"` region announces the pending, success and error labels.
-- With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.
+- With reduced motion the droplet does not move and the labels only fade, and `sweep` plays nothing: the page just turns.
 
 Source: https://liquidglasskit.vercel.app/docs/action-button
