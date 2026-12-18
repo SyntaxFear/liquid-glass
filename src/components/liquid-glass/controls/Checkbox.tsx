@@ -9,7 +9,7 @@ import { useId, useImperativeHandle, useLayoutEffect, useRef, type ComponentProp
 import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
 import { glassTokens, type GlassTokens } from './glass/tokens'
-import { useGlassCanvas } from './glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { FILLED, INK, QUIET, useInputShake } from '../glass-parts'
 import { focusRing, useSyncedState, type Theme } from './shared'
 
@@ -111,7 +111,7 @@ export function useGlassCap({
 
   const canvas: ReactNode = (
     <>
-      <canvas
+      <ControlCanvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute"
