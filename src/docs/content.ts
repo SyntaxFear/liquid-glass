@@ -1503,7 +1503,7 @@ One of them is chosen, and the total below follows it.`,
       { type: 'demo', id: 'glass-button-link', title: 'As a link (asChild)' },
       {
         type: 'p',
-        text: 'With `asChild` the glass goes on your single child element instead of a `<button>`: an `<a>`, a Next.js `<Link>`, a TanStack Router `<Link>`. Your element keeps its own props and navigation.',
+        text: 'With `asChild` the glass goes on your single child element instead of a `<button>`: an `<a>`, a Next.js `<Link>`, a TanStack Router `<Link>`. Your element keeps its own props and navigation. A Promise from its `onClick` does not make it pending: only the real button waits.',
       },
       { type: 'demo', id: 'glass-button-scrim', title: 'Over colour with a scrim' },
       {
@@ -1558,7 +1558,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: 'Height 32, 40, 48 or 64 px.' },
           { name: 'icon', type: 'ReactNode', description: 'An icon element (e.g. a Hugeicons icon).' },
           { name: 'iconPosition', type: "'start' | 'end'", default: "'end'", description: 'Which side the icon sits on.' },
-          { name: 'tint', type: 'number', default: '0.6', description: 'Clear glass only: how much tint covers the backdrop (0–1). Left out, glass with text behind it covers 0.85 and blurs by 3 px, as Card does, so the label reads.' },
+          { name: 'tint', type: 'number', description: 'Clear glass only: how much tint covers the backdrop (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. `liquid` glass without it covers 0.6, and over text 0.85 with a blur of 3 px, as Card does, so the label reads.' },
           { name: 'asChild', type: 'boolean', default: 'false', description: 'Put the glass on the single child element instead of a `<button>`.' },
           { name: 'pull', type: 'boolean', default: 'true', description: 'Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go.' },
           { name: '…rest', type: 'button attributes', description: 'Passed to the button: `onClick`, `disabled`, `type`, and UI SDK\'s `pendingAnnouncement` and `focusableWhenDisabled`.' },
