@@ -11550,7 +11550,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       },
       {
         type: 'p',
-        text: '`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.',
+        text: '`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones, unless the promise fails: then it is asked again at the next scroll. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.',
       },
       {
         type: 'list',
