@@ -73,7 +73,7 @@ export type GlassAttachmentProps = {
   onRetry?: () => void
   /** What a screen reader says for the ring, before the file's name. Default `Uploading`. */
   uploadingLabel?: string
-  /** What it says when it failed; say why, if you know. Default `Could not be uploaded`. */
+  /** What it says when it failed; say why, if you know. Default `Not uploaded`: a row has no room for much more, and its tooltip says the whole. */
   errorLabel?: string
   /** The button that sends it again. Default `Retry`. */
   retryLabel?: string
@@ -99,11 +99,11 @@ export type GlassAttachmentGroupProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
 
 type Size = [high: string, wide: string]
-/** A tile: its size, its corners, how a file that is no picture stands in it (the mark, and its ending under that), and how far round Retry a press on it counts: to the tile's edge. */
-const TILE: Record<GlassAttachmentSize, { size: Size; round: string; mark: string; kind: string; reach: string }> = {
-  sm: { size: ['h-12', 'w-12'], round: 'rounded-[12px]', mark: '[&>svg]:size-6', kind: 'sr-only', reach: 'before:absolute before:-inset-2!' },
-  md: { size: ['h-16', 'w-16'], round: 'rounded-[16px]', mark: '[&>svg]:size-6 [&>svg]:-translate-y-2', kind: 'absolute inset-x-1 bottom-1.5 text-xs leading-4', reach: 'before:absolute before:-inset-4!' },
-  lg: { size: ['h-32', 'w-32'], round: 'rounded-[20px]', mark: '[&>svg]:size-10 [&>svg]:-translate-y-2.5', kind: 'absolute inset-x-2 bottom-5 text-[13px] leading-5', reach: 'before:absolute before:-inset-12!' },
+/** A tile: its size, its corners, how a file that is no picture stands in it (the mark, how far that goes up for the ending, and the ending under it), and how far round Retry a press on it counts: to the tile's edge. */
+const TILE: Record<GlassAttachmentSize, { size: Size; round: string; mark: string; lift: string; kind: string; reach: string }> = {
+  sm: { size: ['h-12', 'w-12'], round: 'rounded-[12px]', mark: '[&>svg]:size-6', lift: '', kind: 'sr-only', reach: 'before:absolute before:-inset-2!' },
+  md: { size: ['h-16', 'w-16'], round: 'rounded-[16px]', mark: '[&>svg]:size-6', lift: '[&>svg]:-translate-y-2', kind: 'absolute inset-x-1 bottom-1.5 text-xs leading-4', reach: 'before:absolute before:-inset-4!' },
+  lg: { size: ['h-32', 'w-32'], round: 'rounded-[20px]', mark: '[&>svg]:size-10', lift: '[&>svg]:-translate-y-2.5', kind: 'absolute inset-x-2 bottom-5 text-[13px] leading-5', reach: 'before:absolute before:-inset-12!' },
 }
 /** A row is as tall as a tile. Its corners and those of what is in it run round one centre: 16 px, less the 8 between them. */
 const ROW_MD = { size: ['h-16', 'w-60'] as Size, round: 'rounded-[16px]', pad: 'gap-2.5 p-2 pe-4', thumb: 'size-12 rounded-[8px]', name: 'text-sm leading-5', second: 'text-[13px] leading-5' }
@@ -157,7 +157,7 @@ export function GlassAttachment({
   onRemove,
   onRetry,
   uploadingLabel = 'Uploading',
-  errorLabel = 'Could not be uploaded',
+  errorLabel = 'Not uploaded',
   retryLabel = 'Retry',
   removeLabel = 'Remove',
   locale: given,
@@ -178,6 +178,12 @@ export function GlassAttachment({
   const own = useFileUrl(src === undefined && picture ? file : undefined)
   const url = src ?? own
   const failed = status === 'failed'
+  const root = useRef<HTMLDivElement>(null)
+  // (The button goes, and hands the focus on: in a group it would be another file's Retry that has it next.)
+  const retry = () => {
+    root.current?.focus({ preventScroll: true })
+    onRetry?.()
+  }
   const before = useRef(failed)
   useEffect(() => void (before.current = failed), [failed])
   const ending = fileEnding(file.name)
@@ -191,7 +197,7 @@ export function GlassAttachment({
   // (Of a file whose length is not known a share is not a number.)
   const share = progress !== undefined && Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : undefined
   // (The ring takes the place of a mark, and lies over a picture.)
-  const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark} ${picture ? '' : BARE_MARK}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
+  const thumb = <GlassFileThumb file={file} src={url} className={`${tile ? `size-full ${round} ${t.mark} ${!url && ending ? t.lift : ''} ${picture ? '' : BARE_MARK}` : s.thumb} ${uploading && !url ? '[&>svg]:opacity-0' : ''}`} />
   // (A row that nothing presses is a group with the file's name: what is seen of the name, cut in two, is not said besides.)
   const still = failed || (!href && !onClick)
   const face = tile ? (
@@ -211,7 +217,7 @@ export function GlassAttachment({
           <span className={`flex gap-2 whitespace-nowrap ${s.second}`}>
             <span className={`truncate ${TONE.red.text}`}>{errorLabel}</span>
             {onRetry && (
-              <GlassMarkerAction aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()}>
+              <GlassMarkerAction aria-label={`${retryLabel}: ${file.name}`} onClick={retry}>
                 {retryLabel}
               </GlassMarkerAction>
             )}
@@ -231,19 +237,21 @@ export function GlassAttachment({
   const opens = tile && picture && !!url && !!shelf && !status && !onClick && !href && group?.lightbox !== false
 
   const frame = {
+    ref: root,
+    tabIndex: -1,
     role: group ? 'listitem' : undefined,
     'data-glass-attachment': status ?? '',
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event)
-      if (!onRemove || event.defaultPrevented || (event.key !== 'Delete' && event.key !== 'Backspace') || !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) return
+      if (!onRemove || event.defaultPrevented || (event.key !== 'Delete' && event.key !== 'Backspace') || !(event.target === event.currentTarget || event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) return
       event.preventDefault()
       onRemove()
     },
-    className: `relative shrink-0 ${box} ${className}`,
+    className: `relative shrink-0 outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
     ...rest,
   }
   // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
-  const says = failed && tile ? `${file.name}: ${errorLabel}` : file.name
+  const says = failed ? `${file.name}: ${errorLabel}` : file.name
   const named = (part: ReactElement<Record<string, unknown>>) => (
     <TooltipTrigger {...part.props} controller={tips} payload={says} render={({ 'aria-describedby': _, type: __, ...props }) => cloneElement(part, props)}>
       {part.props.children as ReactNode}
@@ -275,7 +283,7 @@ export function GlassAttachment({
           {onRetry ? (
             // (It is as large as the tile, and says what went wrong in its place.)
             named(
-              <GlassSoftButton variant="destructive" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={() => onRetry()} className={`pointer-events-auto starting:opacity-0 ${t.reach}`}>
+              <GlassSoftButton variant="destructive" iconOnly aria-label={`${retryLabel}: ${file.name}`} onClick={retry} className={`pointer-events-auto starting:opacity-0 ${t.reach}`}>
                 <Glyph name="retry" />
               </GlassSoftButton>,
             )

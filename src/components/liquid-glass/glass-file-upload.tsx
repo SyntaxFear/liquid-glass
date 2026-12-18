@@ -93,7 +93,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   uploadingLabel?: string
   /** On a row that is there. Default `Uploaded`. */
   uploadedLabel?: string
-  /** On a row that failed, unless `upload` says why. Default `Could not be uploaded`. */
+  /** On a row that failed, unless `upload` says why. Default `Not uploaded`. */
   errorLabel?: string
   /** The button that sends it again. Default `Retry`. */
   retryLabel?: string
@@ -408,7 +408,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 // (Whole in a tooltip, where the row has no room for it. The words are on the page: a screen reader hears them there.)
                 <GlassTooltip toggleable delay={200} onOpenChange={(open, details) => open && fits.current && fits.current.scrollWidth <= fits.current.clientWidth && details.cancel()}>
                   <GlassTooltipTrigger asChild>
-                    <span ref={fits} data-glass-in="" dir="auto" className={`truncate ${TONE.red.text}`}>
+                    <span ref={fits} data-glass-in="" dir="auto" className={`truncate select-none ${TONE.red.text}`}>
                       {job?.message ?? words.errorLabel}
                     </span>
                   </GlassTooltipTrigger>
@@ -668,7 +668,11 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
   const { avatar: px, camera, badge } = SIZE[size]
   const well = useRef<HTMLButtonElement>(null)
   const own = useFileUrl(file)
-  const picture = own ?? src
+  const url = own ?? src
+  // (Not every picture can be shown: Chrome does not read a HEIC, and one on a server may be gone. The browser's torn page is never seen: a file then has the mark of its kind, as in a list, and without one the well is empty.)
+  const [broken, setBroken] = useState<string>()
+  const lost = !!url && broken === url
+  const picture = lost && !file ? undefined : url
   const state = useShown(job)
   const busy = state === 'sending' || state === 'waiting'
   const edge = `${CORNER_DISC} ${badge}`
@@ -678,7 +682,20 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
         {/* The glass layer must be the host's first child. */}
         {glass}
         {!picture && line}
-        {picture && <img src={picture} alt="" draggable={false} className={`absolute rounded-[inherit] object-cover transition-opacity duration-150 ${plain ? '' : 'opacity-40'}`} style={{ inset: RIM, width: px - 2 * RIM, height: px - 2 * RIM }} />}
+        {picture && lost && file && <GlassFileThumb file={file} src={picture} className={`absolute! w-auto rounded-[inherit] transition-opacity duration-150 [&>svg]:size-2/5 ${plain ? '' : 'opacity-40'}`} style={{ inset: RIM }} />}
+        {picture && !lost && (
+          <img
+            key={picture}
+            // (One that the server wrote may have failed before anyone listens. A drawing with no size of its own has no width either, and is asked.)
+            ref={(img) => void (img?.complete && !img.naturalWidth && img.decode().catch(() => img.isConnected && setBroken(picture)))}
+            src={picture}
+            alt=""
+            draggable={false}
+            onError={() => setBroken(picture)}
+            className={`absolute rounded-[inherit] object-cover transition-opacity duration-150 ${plain ? '' : 'opacity-40'}`}
+            style={{ inset: RIM, width: px - 2 * RIM, height: px - 2 * RIM }}
+          />
+        )}
         {(!picture || !plain) && (
           <span className={`relative grid place-items-center ${camera}`}>
             <GlassSwap>{mark ?? <Camera pen={1.6} />}</GlassSwap>
@@ -738,7 +755,7 @@ export function GlassFileUpload<Result = unknown>({
   waitingLabel = 'Waiting',
   uploadingLabel = 'Uploading',
   uploadedLabel = 'Uploaded',
-  errorLabel = 'Could not be uploaded',
+  errorLabel = 'Not uploaded',
   retryLabel = 'Retry',
   cancelLabel = 'Cancel',
   removeLabel = 'Remove',
