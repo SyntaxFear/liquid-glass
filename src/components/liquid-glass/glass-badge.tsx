@@ -61,7 +61,7 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
     const measure = () => {
       w = host.offsetWidth
       h = host.offsetHeight
-      const s = engine.resolveColor(surfaceColorOf(host.parentElement))
+      const s = engine.resolveColor(surfaceColorOf(host.parentElement, host))
       surface = [s[0], s[1], s[2]]
       const had = 'glassReady' in host.dataset
       if (had) delete host.dataset.glassReady
