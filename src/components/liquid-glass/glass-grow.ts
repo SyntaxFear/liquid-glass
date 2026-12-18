@@ -2,7 +2,7 @@
 
 // The glass's edge following what is inside it (GlassTextarea's lines, GlassCommand's rows, GlassTour's words).
 // Apart from glass-parts.tsx, because it needs the engine and those parts do not.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 

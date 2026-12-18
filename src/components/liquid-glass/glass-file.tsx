@@ -8,7 +8,7 @@
 //   formatFileSize(file.size)                         // 2.4 MB
 //
 // `file` is a File of the browser's, or what your server knows of one (`{ name, type }`, with `src` for
-// its picture). COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// its picture). COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useState, type HTMLAttributes } from 'react'
 
