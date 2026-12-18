@@ -16,6 +16,7 @@ import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
 export type SwitchProps = {
   checked?: boolean
   onChange?: (checked: boolean) => void
+  /** Text beside the switch. Without it the switch stands alone, for a GlassField around it to name. */
   label?: string
   description?: string
   theme?: Theme
@@ -46,7 +47,7 @@ const FLICK = { speed: 0.11, window: 80 }
 export function Switch({
   checked: own,
   onChange,
-  label = 'Notifications',
+  label,
   description,
   theme,
   color,

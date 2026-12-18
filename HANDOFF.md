@@ -389,7 +389,7 @@ The kit as a whole was judged twice side by side on 24 December: "It now looks m
 
 ---
 
-> **State on 26 December 2026: the loop is over.** Round 20 found nothing that must be fixed. Rounds 11 to 20 are repaired; what each found and left is in `.work/out/hunt/round11.md` to `round20.md`, and all of it is in the changelog under 4.30.7. The kit is English only, the site is online (https://liquidglasskit.vercel.app), and `main` is what is online. Sections 7 and 8 below are from 25 December and kept for the record: of section 8 only the questions to the owner (point 8, without the first and the last) and what cannot be tested here (point 9) are still open. Newest standing cases: `r9-2/ways.cjs`, `LAST=3`. Gallery: the state after round 20.
+> **State on 26 December 2026: the loop is over.** The owner then said yes to two changes to the original's components (06:39 UTC): Select's placeholder is grey, and Checkbox, Switch and Slider show no demo words without a `label`. So Select's demos with a placeholder now differ from the original on purpose. Round 20 found nothing that must be fixed. Rounds 11 to 20 are repaired; what each found and left is in `.work/out/hunt/round11.md` to `round20.md`, and all of it is in the changelog under 4.30.7. The kit is English only, the site is online (https://liquidglasskit.vercel.app), and `main` is what is online. Sections 7 and 8 below are from 25 December and kept for the record: of section 8 only the questions to the owner (point 8, without the first and the last) and what cannot be tested here (point 9) are still open. Newest standing cases: `r9-2/ways.cjs`, `LAST=3`. Gallery: the state after round 20.
 
 ## 7. Round 11: found so far, and unfinished
 
