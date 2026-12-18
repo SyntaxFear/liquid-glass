@@ -7553,7 +7553,7 @@ useShortcut('mod+z', undo)
           { name: 'GlassToolbarGroup label', type: 'string', description: 'What its tools are for: for a screen reader, and over their rows in the menu.' },
           { name: 'GlassToolbarGroup disabled', type: 'boolean', default: 'false', description: 'None of its tools can be used.' },
           { name: 'GlassToolbarButton label / icon / shortcut', type: 'string / ReactNode / string', description: 'Its name, its icon, and the keys that do the same (`mod+z`): shown, not bound. A toggle takes them too, a select and a menu the first two.' },
-          { name: 'GlassToolbarButton showLabel', type: 'boolean', description: 'Writes the name in the bar, beside the icon. Default: where there is no icon.' },
+          { name: 'GlassToolbarButton showLabel', type: 'boolean', description: 'Writes the name in the bar, beside the icon. Default: where there is no icon. `GlassToolbarToggle` and `GlassToolbarMenu` take it too.' },
           { name: 'GlassToolbarButton onSelect', type: '() => void', description: 'Runs when it is chosen, in the bar or in the menu.' },
           { name: 'GlassToolbarButton destructive', type: 'boolean', default: 'false', description: 'Red, for what cannot be undone.' },
           { name: 'GlassToolbarButton disabled', type: 'boolean', default: 'false', description: 'It cannot be used; the arrow keys still reach it. Every tool takes it.' },
