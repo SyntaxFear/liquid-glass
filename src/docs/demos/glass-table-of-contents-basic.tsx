@@ -18,7 +18,7 @@ export default function Demo() {
   // A page, with the pill over its text
   return (
     <>
-      <div className={`h-96 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-96 w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-white px-7 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <div className="flex gap-8">
           <div className="min-w-0 flex-1">
             <GlassTableOfContents from="#batumi" variant="pill" hash={false} className="sm:hidden" />
