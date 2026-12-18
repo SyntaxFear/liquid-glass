@@ -2066,7 +2066,7 @@ const [tab, setTab] = useState<'home' | 'saved'>('home')
       },
       {
         type: 'p',
-        text: 'It goes from 256 to 64 px in 250 ms. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.',
+        text: 'It goes from 256 to 64 px in 250 ms; in a window under 768 px it is a sheet, which the trigger opens. Begin each row with an icon or an avatar: that is what is left of it, exactly where it was, and it says its name when the pointer rests on it. A count becomes a dot on its icon. The trigger folds it, and so do ⌘B and the rail along its edge, which can be pressed or dragged. The provider remembers it in this browser; a page that comes from a server has it right before the first paint.',
       },
       {
         type: 'p',
