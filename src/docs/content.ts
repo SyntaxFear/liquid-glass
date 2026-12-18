@@ -12880,7 +12880,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       },
       {
         type: 'p',
-        text: 'The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.',
+        text: 'The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`. Without a Field around it, give it an `aria-label`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-date-picker-time', title: 'With a time, and what is wrong' },
@@ -12920,7 +12920,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       {
         type: 'list',
         items: [
-          'The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.',
+          'The field is a group, named by its Field\'s label or by your `aria-label` or `aria-labelledby`, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it. A year may be two digits: 27 is 2027.',
           'Alt and the down arrow open the calendar with the focus on the chosen day, or on today; Escape shuts it, and the focus goes back to where it was: the part it was opened from, or the button.',
           'A whole written date can be pasted, in the page\'s language too ("16 October 2026").',
           'With reduced motion, or opened with a key, the calendar is there at once. Without WebGL2 the field and the pane are plain and frosted.',
@@ -13067,7 +13067,7 @@ import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
       },
       {
         type: 'p',
-        text: 'The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language\'s: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed, on a 12 hour clock as on a 24 hour one too: 1430 is 02:30 PM. While a time is only half typed the value is `null`.',
+        text: 'The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with `withSeconds`, whichever clock the field shows. That one is the language\'s: 12 or 24 hours, and its own words for AM and PM. The list has a time every `step` minutes, but any time can be typed, on a 12 hour clock as on a 24 hour one too: 1430 is 02:30 PM. While a time is only half typed the value is `null`. Without a Field around it, give it an `aria-label`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-time-picker-columns', title: 'Columns' },
@@ -13111,8 +13111,8 @@ import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
       {
         type: 'list',
         items: [
-          'The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.',
-          'Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.',
+          'The field is a group, named by its Field\'s label or by your `aria-label` or `aria-labelledby`, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.',
+          'Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to where it was, the part or the button.',
           'Each column is a listbox of its own: up and down choose as they go, a typed number too (9 is 09), left and right change column, Enter is done.',
           'With reduced motion the list is there at once. Without WebGL2 the field and the list are plain and frosted.',
         ],
