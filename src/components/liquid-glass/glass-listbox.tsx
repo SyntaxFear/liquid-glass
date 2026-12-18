@@ -32,7 +32,7 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefO
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, FROST_STUCK, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
+import { FOCUS_INSIDE, FRAMED, FROST_STUCK, GROUP_LABEL, LIST_ROWS, ROW_CORNERS, SPRING } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -94,7 +94,7 @@ const STUCK_GROUND = `absolute -inset-4 opacity-0 transition-opacity duration-15
  * alone is painted by the highlight that slides (`data-slides` on the list), and before the script runs by itself.
  */
 const CHOSEN =
-  'data-[selected]:font-semibold data-[selected]:bg-current/10 in-data-slides:data-[selected]:bg-transparent data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none'
+  'data-[selected]:font-semibold data-[selected]:bg-current/10 in-data-slides:data-[selected]:bg-transparent data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&[data-selected]]:rounded-t-none forced-colors:data-[selected]:not-in-data-slides:outline-2 forced-colors:data-[selected]:not-in-data-slides:outline-solid forced-colors:data-[selected]:not-in-data-slides:-outline-offset-2 forced-colors:data-[selected]:not-in-data-slides:outline-[Highlight]'
 
 /** The spring's own steps, and how far past its place the highlight may go (px): over a long way a share of the way would be rows. */
 const STEPS = SPRING.slice(7, -1).split(',').map(Number)
@@ -207,7 +207,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       // No GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
       className={`relative min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] border border-transparent outline-none ${NO_BARS} ${options.length ? 'flex-1 p-[5px]' : ''} ${runs.some((run) => run.group) ? 'scroll-pt-8' : 'scroll-pt-1.5'} scroll-pb-1.5`}
     >
-      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${ROW_CORNERS}`} />
+      <span ref={highlight} aria-hidden className={`pointer-events-none absolute inset-x-[5px] top-0 hidden bg-current/10 motion-reduce:transition-none! in-data-slides:block ${FRAMED} ${ROW_CORNERS}`} />
       {runs.map((run) =>
         run.group ? (
           <ListboxGroup key={`${run.group} ${run.options[0].value}`} className="not-first-of-type:mt-1">
