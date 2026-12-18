@@ -4414,8 +4414,8 @@ const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filt
       {
         type: 'p',
         text: t(
-          'In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.',
-          'Bir chip\'te işleç bir menü, değer ise paneli açar. İşleç değişince değer, uyduğu yerde kalır. İki chip\'in arasındaki sözcük, hepsi için “and”i “or” yapar: `match`i `applyFilters`e son argüman olarak ver.',
+          'In a chip the operator opens a menu and the value opens the pane. A value stays when the operator changes, wherever it still fits; where the new operator wants another one and the pane is shut without it, the condition is what it was. The word between two chips turns “and” into “or” for all of them: hand `match` to `applyFilters` as its last argument.',
+          'Bir chip\'te işleç bir menü, değer ise paneli açar. İşleç değişince değer, uyduğu yerde kalır; yeni işleç başka bir değer ister de panel onsuz kapanırsa koşul eski hâline döner. İki chip\'in arasındaki sözcük, hepsi için “and”i “or” yapar: `match`i `applyFilters`e son argüman olarak ver.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -4474,7 +4474,7 @@ const shown = useMemo(() => applyFilters(orders, filters, fields), [orders, filt
         items: [
           t('The row is a toolbar: one stop with Tab, and the arrow keys, Home and End go along the button, the parts of the chips and the words between them.', 'Satır bir araç çubuğudur: Tab ile tek durak; ok tuşları, Home ve End buton, chip parçaları ve aralarındaki sözcükler boyunca gider.'),
           t('Delete and Backspace on a part take its condition away, and the focus goes to what stands in its place.', 'Bir parçanın üstünde Delete ve Backspace koşulunu kaldırır; odak onun yerine gelene geçer.'),
-          t('The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; one that is given up gives it to + Filter.', 'Panel, alanının adını taşıyan bir diyalogdur. İçindeki değer seçili açılır ve odağı çıktığı parçaya geri verir; vazgeçilen koşul odağı + Filter\'a verir.'),
+          t('The pane is a dialog named after its field. It opens on what is there, marked, and gives the focus back to the part it came from; a new one that is given up gives it to + Filter.', 'Panel, alanının adını taşıyan bir diyalogdur. İçindeki değer seçili açılır ve odağı çıktığı parçaya geri verir; vazgeçilen yeni koşul odağı + Filter\'a verir.'),
           t('A screen reader hears how many rows are left, and after “and” or “or” what the word means for all conditions.', 'Ekran okuyucu kaç satır kaldığını, “and” ya da “or”dan sonra da sözcüğün bütün koşullar için ne demek olduğunu duyar.'),
           t('With reduced motion nothing travels: panes are there and gone at once. Without WebGL2 they are plain and frosted.', 'Hareketi azalt açıksa hiçbir şey yer değiştirmez: paneller bir anda gelir ve gider. WebGL2 yoksa düz ve buzludurlar.'),
         ],
@@ -7524,8 +7524,8 @@ const [airport, setAirport] = useState<string | null>(null)
       {
         type: 'p',
         text: t(
-          'The glass, the text and the sizes are Input\'s, and so is the clear button, a droplet that pinches off the field\'s end while there is text. The list is Select\'s: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser\'s language. Text that nobody chose goes back to the last choice when the field is left.',
-          'Camı, yazısı ve boyutları Input\'unkidir; temizle düğmesi de öyle: yazı varken alanın ucundan kopan bir damla. Liste Select\'inkidir: esneyip kopan bir boyunla bütün alandan şişerek çıkar. Yazarak açıldığında doğrudan yerindedir, çünkü bir tuşa günde defalarca basılır. Bir seçenek adıyla, ikinci satırıyla, grubuyla ve `keywords` ile bulunur; büyük küçük harf ve aksan, tarayıcının dilinin kurallarıyla karşılaştırılır. Kimsenin seçmediği metin, alandan çıkılınca son seçime geri döner.',
+          'The glass, the text and the sizes are Input\'s, and so is the clear button, a droplet that pinches off the field\'s end while there is text. The list is Select\'s: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser\'s language. An option whose whole name is written is chosen as the field is left, and so is one the browser fills in by its name or its value. Any other text goes back to the last choice.',
+          'Camı, yazısı ve boyutları Input\'unkidir; temizle düğmesi de öyle: yazı varken alanın ucundan kopan bir damla. Liste Select\'inkidir: esneyip kopan bir boyunla bütün alandan şişerek çıkar. Yazarak açıldığında doğrudan yerindedir, çünkü bir tuşa günde defalarca basılır. Bir seçenek adıyla, ikinci satırıyla, grubuyla ve `keywords` ile bulunur; büyük küçük harf ve aksan, tarayıcının dilinin kurallarıyla karşılaştırılır. Adı tam olarak yazılan seçenek, alandan çıkılınca seçilir; tarayıcının adıyla ya da değeriyle doldurduğu da öyle. Başka her metin yerini son seçime bırakır.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -7541,8 +7541,8 @@ const [airport, setAirport] = useState<string | null>(null)
       {
         type: 'p',
         text: t(
-          'With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. The icon of what is chosen stands in the field.',
-          '`allowCustom` ile, o adda bir seçenek yoksa listenin sonundaki bir satır metni yazıldığı gibi alır. Değer o zaman metnin kendisidir: bir dahaki sefere orada bulmak için onu seçeneklerine ekle. Seçilenin ikonu alanda durur.',
+          'With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. What the browser fills in is taken the same way. The icon of what is chosen stands in the field.',
+          '`allowCustom` ile, o adda bir seçenek yoksa listenin sonundaki bir satır metni yazıldığı gibi alır. Değer o zaman metnin kendisidir: bir dahaki sefere orada bulmak için onu seçeneklerine ekle. Tarayıcının doldurduğu metin de böyle alınır. Seçilenin ikonu alanda durur.',
         ),
       },
       h('Your own field with a list', 'Listesi olan kendi alanın'),
@@ -7686,8 +7686,8 @@ const [teams, setTeams] = useState<string[]>(['guides'])
       {
         type: 'p',
         text: t(
-          'It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.',
-          'Çok değer için Combobox\'tır: aynı alan, aynı liste, aynı `options` ve `loadOptions`. Bir basış satırı alır ya da geri verir; hangilerinin alındığını bir onay işareti söyler. Boş alanda Backspace sonuncuyu iki basışta geri alır: ilki çipini maviye çevirir, ikincisi kaldırır; böylece hiçbir şey yanlışlıkla gitmez. `selectAll`, seçeneklerin üstüne hepsini ya da yazılanla eşleşenleri alan bir satır koyar. Formda her değer `name` ile gönderilir.',
+          'It is Combobox for many: the same field, the same list, and the same `options` and `loadOptions`. A press takes a row or gives it back, and a check says which are taken. An option whose whole name is written is taken as the field is left. In the empty field Backspace takes back the last one in two presses: the first turns its chip blue, the second removes it, so nothing goes by a slip. `selectAll` puts a row over the options that takes them all, or those that match what is typed. In a form each value is sent under `name`.',
+          'Çok değer için Combobox\'tır: aynı alan, aynı liste, aynı `options` ve `loadOptions`. Bir basış satırı alır ya da geri verir; hangilerinin alındığını bir onay işareti söyler. Adı tam olarak yazılan seçenek, alandan çıkılınca alınır. Boş alanda Backspace sonuncuyu iki basışta geri alır: ilki çipini maviye çevirir, ikincisi kaldırır; böylece hiçbir şey yanlışlıkla gitmez. `selectAll`, seçeneklerin üstüne hepsini ya da yazılanla eşleşenleri alan bir satır koyar. Formda her değer `name` ile gönderilir.',
         ),
       },
       h('Examples', 'Örnekler'),
