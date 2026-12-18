@@ -30,7 +30,7 @@
 // part: the row and the swipe are the kit's own, and the menu is a GlassMenu, which needs UI SDK's
 // packages. Under reduced motion a row follows the finger and is then simply where it goes. Without
 // WebGL2 the pane and the menu are plain frosted ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode, type RefObject } from 'react'
 

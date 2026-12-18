@@ -35,7 +35,7 @@
 // The browser owns the checks and the values, UI SDK's Field when a message shows and where the
 // focus goes; the kit owns what the form says while it is sent and after. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 only its buttons change: they are plain ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { flushSync, useFormStatus } from 'react-dom'
