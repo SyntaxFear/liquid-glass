@@ -5129,7 +5129,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'labels', type: 'Partial<GlassAudioPlayerLabels>', description: 'Its words, in the page\'s language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`.' },
           { name: 'locale', type: 'string', description: 'The language the times are written in. Default: the page\'s.' },
           { name: 'className', type: 'string', description: 'On the whole of it: its width (20rem by default), its corners, and a ground and a text colour of your own.' },
-          { name: '…', type: 'audio props', description: 'Every native audio prop goes to the audio: `preload` (`metadata` by default), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`…' },
+          { name: '…', type: 'audio props', description: 'Every native audio prop goes to the audio: `preload` (`metadata` by default; with `none` nothing is fetched and the bars lie flat until it is played, unless you give `peaks` and `duration`), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`…' },
         ],
       },
       h('Accessibility'),
