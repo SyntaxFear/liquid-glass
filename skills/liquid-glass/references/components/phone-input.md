@@ -127,7 +127,7 @@ This example also uses Form:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
-A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code is not taken. The flags are the system's emoji: Windows has none and shows the two letters of the country.
+A number that is too short or too long holds the form back, and `<GlassFieldError match="customError">` says so. With `countries` the others are not in the list, and a number with another dial code can be written but counts as not complete, so the form is not sent with it. The flags are the system's emoji: Windows has none and shows the two letters of the country.
 
 ## API reference
 
