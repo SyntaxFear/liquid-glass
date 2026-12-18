@@ -10,7 +10,7 @@ const By = ({ name, did }: { name: string; did: string }) => (
     {name} <span className="font-normal opacity-70">{did}</span>
   </>
 )
-const event = (id: string, name: string, did: string, hours: number, body?: string) => ({ id, title: <By name={name} did={did} />, time: now - hours * HOUR, icon: <GlassAvatar name={name} />, body })
+const event = (id: string, name: string, did: string, hours: number, body?: string) => ({ id, title: <By name={name} did={did} />, time: now - hours * HOUR, icon: <GlassAvatar name={name} aria-hidden />, body })
 
 const pages = [
   [event('1', 'Lena', 'moved the ferry to Friday', 0.4), event('2', 'Tariq', 'added a note', 3, 'The hut has no stove. Bring the small one.')],
