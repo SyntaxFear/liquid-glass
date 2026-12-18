@@ -8201,7 +8201,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.' },
           { name: 'over', type: "'center' | 'edge'", description: 'On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button\'s own edge, away from it. Left out, the list swells out of the control on a neck.' },
           { name: 'from', type: "'top' | 'bottom'", default: "'top'", description: 'On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.' },
-          { name: 'GlassDropdownMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own.' },
+          { name: 'GlassDropdownMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours, at whose edge the menu then swells.' },
           { name: 'GlassDropdownMenuContent side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'center'", description: 'Where the list opens against the trigger: below and centred by default. It flips when there is no room.' },
           { name: 'GlassDropdownMenuContent sideOffset', type: 'number', default: '12', description: 'The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself.' },
           { name: 'GlassDropdownMenuItem onSelect', type: '(event) => unknown', description: 'Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.' },
@@ -8462,7 +8462,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.' },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'On `GlassMenu`: control the menu yourself, or let it keep its own state.' },
           { name: 'GlassMenuTrigger className', type: 'string', description: 'The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).' },
-          { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group\'s glass grows into the menu.' },
+          { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: 'Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours (a GlassSoftButton in a table\'s row), at whose edge the menu then swells.' },
           { name: 'GlassMenuContent side', type: "'bottom' | 'top' | 'left' | 'right'", default: "'bottom'", description: 'Where the menu lies against its button. It flips when there is no room.' },
           { name: 'GlassMenuContent align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'How the menu lines up with the button along that side.' },
           { name: 'GlassMenuContent sideOffset', type: 'number', default: '8', description: 'The gap between the button and the menu, in px.' },
@@ -12566,7 +12566,7 @@ page?.end()`,
       },
       {
         type: 'p',
-        text: 'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in German, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
+        text: 'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a new entry stands in the band, not while the wheel turns by. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in German, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
       },
       {
         type: 'p',
@@ -13404,6 +13404,16 @@ const EVERY_RELEASE: Release[] = [
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'menu',
+        text: 'Opened from a button of your own (`asChild` on a GlassSoftButton, a GlassButton or a plain one), the menu was there but could not be seen. It now swells at the button\'s edge. Dropdown Menu too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: 'Two wheels flicked one right after the other both keep where they were sent, and a form saved just after a flick sends what the band shows.',
+      },
       {
         kind: 'fixed',
         page: 'prompt-input',

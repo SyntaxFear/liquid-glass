@@ -433,7 +433,7 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassMenu`: control the menu yourself, or let it keep its own state. |
 | `GlassMenuTrigger className` | `string` | — | The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`). |
-| `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu. |
+| `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child instead of a glass button of its own: a `GlassButtonGroupItem`, whose group then grows into the menu, or any button of yours (a GlassSoftButton in a table's row), at whose edge the menu then swells. |
 | `GlassMenuContent side` | `'bottom' \| 'top' \| 'left' \| 'right'` | `'bottom'` | Where the menu lies against its button. It flips when there is no room. |
 | `GlassMenuContent align` | `'start' \| 'center' \| 'end'` | `'start'` | How the menu lines up with the button along that side. |
 | `GlassMenuContent sideOffset` | `number` | `8` | The gap between the button and the menu, in px. |
