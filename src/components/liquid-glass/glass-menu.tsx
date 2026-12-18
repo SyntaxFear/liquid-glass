@@ -66,7 +66,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncEx
 
 import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
-import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
+import { GlassPopupAnchor, GlassPopupContext, GlassPopupPoint, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 import { cutWords, giveWay, onlyChild, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -170,7 +170,7 @@ export function GlassMenuContent({
   return (
     <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${roomy(className)} ${MENU_SCROLLS} ${className}`} {...rest}>
       {popup && <GlassPopupSurface popup={popup} />}
-      {behind}
+      {behind ?? (popup && <GlassPopupPoint popup={popup} />)}
       {/* A submenu inside is a surface of its own, not this menu's. */}
       <GlassPopupContext.Provider value={null}>
         <div data-glass-list="" className="flex flex-col">
