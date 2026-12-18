@@ -13,7 +13,7 @@
 // turns, and what is inside an element of yours changes as you have it.
 //
 // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
-// whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// whatever carries `data-glass-pick`. COPY VERBATIM. MIT, see LICENSE.
 
 import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
 

@@ -25,7 +25,7 @@
 //
 // It has no glass but the tooltip with its whole name, so it may lie in glass, or stand in a conversation by the hundred. How a file looks is
 // glass-file.tsx's, as in GlassFileUpload, the ring is GlassProgressCircle's: they need UI SDK's packages.
-// Under reduced motion they fade. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Under reduced motion they fade. COPY VERBATIM. MIT, see LICENSE.
 
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { cloneElement, createContext, useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEventHandler, type ReactElement, type ReactNode } from 'react'
