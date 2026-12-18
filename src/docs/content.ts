@@ -7313,7 +7313,7 @@ const [cards, setCards] = useState([
           { name: 'empty', type: 'ReactNode', default: "'No cards'", description: 'Shown in a column with no cards.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be moved.' },
           { name: 'handleLabel / addLabel / foldLabel / unfoldLabel', type: 'string', default: "'Move' / 'Add a card to' / 'Fold' / 'Unfold'", description: 'What a screen reader says for each button, before the name of the card or the column.' },
-          { name: 'countLabel', type: '(count, limit?) => string', default: "'3 of 2 cards'", description: 'What a screen reader says for a column\'s count.' },
+          { name: 'countLabel', type: '(count, limit?) => string', default: "'3 cards'", description: 'What a screen reader says for a column\'s count. With a `limit`: `3 of 2 cards`.' },
           { name: 'announce', type: '{ help?; lift?; move?; drop?; cancel? }', description: 'What a screen reader is told while something is moved, as Sortable List\'s.' },
           { name: 'className', type: 'string', description: 'On the board: its height (`h-[30rem]` by default; with `flex-1` in a column, the room there is), its width.' },
           { name: 'listClassName', type: 'string', description: 'On the row of columns: the room at its two ends (`px-6`), which scrolls along, the room under it for its scroll bar (`pb-*`, 16 px by default), and its gaps.' },
