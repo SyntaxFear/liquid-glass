@@ -2552,7 +2552,7 @@ const steps = [
           { name: 'errorLabel', type: 'string', default: '\'Needs attention\'', description: 'Read out after the name of a step with an `error`.' },
           { name: 'GlassStepperPanel value', type: 'string', description: 'The step it belongs to: it shows while that one is current. Side by side, it begins 24 px under the steps (a `pt-*` of yours replaces it).' },
           { name: 'GlassStepperPanel keepMounted', type: 'boolean', default: 'true', description: 'Keeps it in the page while another step is current, with what was written in it.' },
-          { name: 'GlassStepperNext', type: 'GlassButton props', description: 'On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form. Apple\'s blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it.' },
+          { name: 'GlassStepperNext', type: 'GlassButton props', description: 'On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form; with neither that nor an `onClick` it is disabled there. Apple\'s blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it.' },
           { name: 'GlassStepperPrevious', type: 'GlassButton props', description: 'Back to the step before. Says Back unless you write something else in it.' },
         ],
       },
