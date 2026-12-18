@@ -47,7 +47,7 @@ import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
+import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue } from './glass-parts'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassSpinner } from './glass-spinner'
@@ -607,7 +607,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
             style={indent}
             className={`group/row relative flex items-center gap-2! font-medium whitespace-nowrap select-none [-webkit-touch-callout:none] transition-[background-color,opacity] duration-150 ${ROW_CORNERS} ${s.row} ${s.one} [&_svg]:shrink-0 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:-outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid [[data-moving]_&]:opacity-40 data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-[#0088ff] dark:data-drop:outline-[#0091ff] data-drop:outline-solid ${state.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${state.selected ? 'font-semibold' : state.disabled ? '' : 'not-in-data-dragging:hover:bg-current/10'}`}
           >
-            <span aria-hidden data-tree-mark="" className={`pointer-events-none absolute inset-0 -z-1 bg-current/10 group-data-joins-down/row:rounded-b-none group-data-joins-up/row:rounded-t-none ${ROW_CORNERS} ${state.selected ? '' : 'opacity-0'}`} />
+            <span aria-hidden data-tree-mark="" className={`pointer-events-none absolute inset-0 -z-1 bg-current/10 group-data-joins-down/row:rounded-b-none group-data-joins-up/row:rounded-t-none ${FRAMED} ${ROW_CORNERS} ${state.selected ? '' : 'opacity-0'}`} />
             {/* (Its gap to the icon is 4 px: the row's own 8, less 4. A leaf keeps the room, so that names stand in one line.) */}
             <span className="-me-1 grid shrink-0 place-items-center" style={{ width: step - 4 }}>
               {state.branch &&
