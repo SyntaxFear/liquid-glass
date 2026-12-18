@@ -168,6 +168,16 @@ type Reel = {
 const index = (spec: Spec, value: number) => Math.round((value - spec.min) / spec.step)
 const valueAt = (spec: Spec, i: number) => spec.min + (spec.cyclic ? mod(i, spec.count) : Math.max(0, Math.min(spec.count - 1, i))) * spec.step
 
+/** What a part that is empty stands at, and takes once another is turned: now, minutes and seconds at 0. */
+function partOf(type: Type, now: Date, twelve: boolean) {
+  const hour = now.getHours()
+  if (type === 'hour') return twelve ? hour % 12 || 12 : hour
+  if (type === 'dayPeriod') return hour >= 12 ? 1 : 0
+  if (type === 'day') return now.getDate()
+  if (type === 'month') return now.getMonth() + 1
+  return type === 'year' ? now.getFullYear() : 0
+}
+
 /** The ISO value for these segments with one of them changed (empty ones take now). */
 function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, change: Partial<Record<Type, number>>, now: Date) {
   const f: Partial<Record<Type, number>> = {}
@@ -177,8 +187,8 @@ function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, chan
   const hour24 = !has('hour')
     ? 0
     : twelve
-      ? ((f.hour ?? (now.getHours() % 12 || 12)) % 12) + ((f.dayPeriod ?? (now.getHours() >= 12 ? 1 : 0)) === 1 ? 12 : 0)
-      : (f.hour ?? now.getHours())
+      ? ((f.hour ?? partOf('hour', now, true)) % 12) + ((f.dayPeriod ?? partOf('dayPeriod', now, true)) === 1 ? 12 : 0)
+      : (f.hour ?? partOf('hour', now, false))
   let time = `${pad2(hour24)}:${pad2(f.minute ?? 0)}`
   if (has('second')) time += `:${pad2(f.second ?? 0)}`
   if (mode === 'time') return time
@@ -590,7 +600,7 @@ function ReelRow({
         style={{ top: height / 2 - DATE_REEL.row / 2, height: DATE_REEL.row }}
       />
       {editable.map((s, i) => (
-        <ReelColumn key={s.type} segment={s} disabled={disabled} readOnly={readOnly} order={i} reels={reels} locale={locale} step={step} years={years} mode={mode} ctl={ctl} height={height} playing={playing} />
+        <ReelColumn key={s.type} segment={s} disabled={disabled} readOnly={readOnly} order={i} reels={reels} locale={locale} step={step} years={years} mode={mode} ctl={ctl} height={height} playing={playing} twelve={editable.some((part) => part.type === 'dayPeriod')} />
       ))}
       {/* The text between segments (slashes, a colon) is UI SDK's and stays out of sight: reels stand side by side. */}
       {segments
@@ -619,6 +629,7 @@ function ReelColumn({
   ctl,
   height,
   playing,
+  twelve,
 }: {
   segment: DateInputSegmentData
   disabled: boolean
@@ -632,6 +643,8 @@ function ReelColumn({
   ctl: { getValue: () => string | null; setValue: (value: string | null) => boolean }
   height: number
   playing: boolean
+  /** The clock goes to twelve. */
+  twelve: boolean
 }) {
   const el = useRef<HTMLDivElement>(null)
   const drum = useRef<HTMLSpanElement>(null)
@@ -644,7 +657,8 @@ function ReelColumn({
   // The reel's model: made once, its entries kept up to date (a month changes the days).
   useLayoutEffect(() => {
     let reel = reels.reels.get(segment.type)
-    const raw = segment.value === null ? 0 : index(spec, segment.value)
+    // (An empty one stands at now, which is what it takes once another is turned.)
+    const raw = index(spec, segment.value ?? partOf(segment.type, reels.now(), twelve))
     const at = spec.cyclic ? raw : Math.max(0, Math.min(spec.count - 1, raw))
     if (!reel) {
       reel = {
@@ -872,7 +886,7 @@ function ReelColumn({
         aria-hidden
         data-reel-drum=""
         data-reel-window=""
-        className="pointer-events-none absolute inset-x-2 z-[2] overflow-hidden font-medium text-neutral-900 in-data-reel-intro:opacity-0 in-data-invalid:text-[#FF3B30] dark:text-white dark:in-data-invalid:text-[#FF453A]"
+        className={`pointer-events-none absolute inset-x-2 z-[2] overflow-hidden font-medium ${segment.value === null ? 'text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-white'} in-data-reel-intro:opacity-0 in-data-invalid:text-[#FF3B30] dark:in-data-invalid:text-[#FF453A]`}
         style={{ top: height / 2 - DATE_REEL.row / 2, height: DATE_REEL.row, transition: fade(playing ? order : 0) }}
       >
         {Array.from({ length: NODES }, (_, i) => (
