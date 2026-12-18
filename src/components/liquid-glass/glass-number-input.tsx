@@ -225,7 +225,7 @@ export function GlassNumberInput({
             <input
               {...props}
               defaultValue={text}
-              className={`h-[1lh] w-full min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL} ${split ? 'text-center' : 'rtl:text-right'} ${still && state.value !== null ? `[-webkit-text-fill-color:transparent]! selection:bg-transparent ${mode === 'keys' ? '' : 'caret-transparent!'}` : ''} ${inputClassName}`}
+              className={`h-[1lh] w-full min-w-0 placeholder-shown:text-ellipsis bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL} ${split ? 'text-center' : 'rtl:text-right'} ${still && state.value !== null ? `[-webkit-text-fill-color:transparent]! selection:bg-transparent ${mode === 'keys' ? '' : 'caret-transparent!'}` : ''} ${inputClassName}`}
             />
             {/* The drums, letter for letter over the field's own text: on its line, not on their 1.2em. */}
             {state.value !== null && (

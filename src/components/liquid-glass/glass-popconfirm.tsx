@@ -31,7 +31,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentP
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, POP, SURFACE_INK, TONE, useAsOpen, useValue } from './glass-parts'
+import { FOCUS, Glyph, POP, SURFACE_INK, TONE, useAsOpen, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -215,7 +215,7 @@ export function GlassPopconfirm({
           <PopoverTrigger
             data-glass-host=""
             disabled={disabled}
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
+            className={`inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
             {...rest}
           >
             <GlassPopupAnchor popup={popup} />
