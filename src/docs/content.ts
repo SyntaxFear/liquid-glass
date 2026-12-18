@@ -5354,7 +5354,7 @@ const [volume, setVolume] = useState(60)
           { name: 'value', type: 'number', default: '50', description: 'Current value.' },
           { name: 'onChange', type: '(value: number) => void', description: 'Called with the new value. Keep it and hand it back: what you do not take is not shown.' },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'The range and its step.' },
-          { name: 'label', type: 'string', description: 'Label above the track. Without one, name the slider with `ariaLabel`; `null` leaves the name to the GlassField around it.' },
+          { name: 'label', type: 'string', description: 'Label above the track. Without one the GlassField around it names the slider; outside a field use `ariaLabel`.' },
           { name: 'ariaLabel', type: 'string', description: 'Its name for a screen reader where no label is shown.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.' },
           { name: 'name', type: 'string', description: 'Submits the value under this name with the form around it.' },
@@ -5862,7 +5862,7 @@ const [plan, setPlan] = useState('pro')
           { name: 'options', type: '{ value, label, description?, disabled? }[]', description: 'The answers, in reading order.' },
           { name: 'value', type: 'string', default: 'the first option', description: 'The value of the chosen answer; one that no answer has (`""`) chooses none.' },
           { name: 'onChange', type: '(value: string) => void', description: 'Called with the new value. Keep it and hand it back: what you do not take is not shown.' },
-          { name: 'label', type: 'string', description: 'Names the group, over its answers. Without one, name the group with `ariaLabel`.' },
+          { name: 'label', type: 'string', description: 'Names the group, over its answers. Without one the GlassField around it names the group, and its `name` and messages are the group\'s too; outside a field use `ariaLabel`.' },
           { name: 'ariaLabel', type: 'string', description: 'The group\'s name for a screen reader where there is no `label`.' },
           { name: 'direction', type: '\'vertical\' | \'horizontal\'', default: '\'vertical\'', description: 'One under the other, or side by side.' },
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Well size 18, 22 or 28 px, as Checkbox\'s.' },
@@ -6063,7 +6063,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
       { type: 'demo', id: 'glass-field-group', title: 'A group under one name' },
       {
         type: 'p',
-        text: 'A control that brings a label of its own leaves the name to the field: `label=""` on a Switch or a Checkbox, `label={null}` on a Radio Group or a Slider. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.',
+        text: 'A Switch, a Checkbox, a Radio Group or a Slider with no `label` of its own is named by the field. A Select keeps its `label`, which only a screen reader meets here. A Checkbox may as well keep its own words beside it, and take only a hint and an error from the field.',
       },
       h('API reference'),
       {
@@ -13421,6 +13421,15 @@ const EVERY_RELEASE: Release[] = [
     date: '2026-12-26',
     title: 'The licence comes along with every component.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'radio-group',
+        text: 'A Radio Group or a Slider without a `label` now takes the name, the `name` and the messages of the GlassField around it. It needed `label={null}` for that, and without it a form got the answer under a name of its own making.',
+      },
+      {
+        kind: 'improved',
+        text: 'Every page of the docs was held against its component once more: every option, default, key and number, and every example used by mouse, by finger and by keyboard. What was wrong or missing is put right.',
+      },
       {
         kind: 'improved',
         text: 'Every install now brings the kit\'s `LICENSE` file into its folder, so the notice MIT asks for is there without a thought. The header of each file is shorter for it.',

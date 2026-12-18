@@ -18,7 +18,7 @@ export type RadioGroupProps = {
   /** The value of the chosen option. Default: the first option's; one that no option has (`""`) chooses none. */
   value?: string
   onChange?: (value: string) => void
-  /** Names the group, over the options. Without one, name it with `ariaLabel`. `null`: the GlassField around it names it. */
+  /** Names the group, over the options. Without one the GlassField around it names it, or `ariaLabel`. */
   label?: string | null
   ariaLabel?: string
   theme?: Theme
@@ -100,7 +100,7 @@ export function RadioGroup({
   options,
   value,
   onChange,
-  label = '',
+  label = null,
   ariaLabel,
   theme,
   color,
