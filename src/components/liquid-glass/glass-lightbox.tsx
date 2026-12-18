@@ -25,7 +25,7 @@
 // zoom are the kit's, on the engine's springs, and the controls are GlassButtons that bend the picture
 // under them. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion pictures fade in and out where
 // they stand. Without WebGL2 the buttons are frosted, and CSS moves the picture.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Dialog, DialogContent, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'
