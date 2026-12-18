@@ -287,6 +287,8 @@ class Reels {
     }
     const moving = stepSpring(reel.spring, reel.target, reel.pace, dt)
     reel.pos = reel.spring.x
+    // (As a glide's: told once its entry stands in the band.)
+    if (Math.abs(reel.target - reel.pos) < 0.5) this.tell(reel)
     return moving || !this.rest(reel)
   }
 
