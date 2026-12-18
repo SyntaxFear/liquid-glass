@@ -164,7 +164,7 @@ export default function Demo() {
 
 A long form can list everything that is wrong over its fields: give `summary` a heading. It is a red Alert that unfolds over them; each line goes to its field, and leaves as the field is put right.
 
-Reset puts the first values back in every native field, in Select and in Number Input. Switch, Checkbox, Radio Group and Slider hold their value themselves and keep it: give them a new `key` in `onReset`.
+Reset puts the first value back in every field, in Switch, Checkbox, Radio Group and Slider too. One whose value you keep yourself stays as you say: set it in `onReset`.
 
 ## API reference
 
@@ -180,7 +180,7 @@ Reset puts the first values back in every native field, in Select and in Number 
 | `GlassFormSubmit …` | `GlassButton props` | — | Tinted in Apple's blue by default; a `bg-*` of yours or `material="clear"` replaces it. |
 | `GlassFormReset` | `GlassButton props` | — | Puts the first values back. Off while the form is being sent. |
 | `GlassFormMessage sent` | `ReactNode` | — | The line once the form was sent. |
-| `GlassFormMessage failed` | `ReactNode` | `'Something went wrong. Try again.'` | The line when it could not be sent and nothing else says why. Write it in the page's language. |
+| `GlassFormMessage failed` | `ReactNode` | `'That did not work. Try again.'` | The line when it could not be sent and nothing else says why. Write it in the page's language. |
 | `GlassFormMessage children` | `ReactNode` | — | A line of your own, in place of the form's. |
 | `GlassFormMessage tone` | `'red' \| 'green'` | `'red'` | The colour of your own line: red is read out at once, green when there is a pause. |
 
