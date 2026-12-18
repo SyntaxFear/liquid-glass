@@ -28,7 +28,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type
 import { scaleOptics } from './controls/glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
 import { glassTokens } from './controls/glass/tokens'
-import { useGlassCanvas } from './controls/glass/useGlassCanvas'
+import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { tellForm } from './controls/shared'
 import { GlassCounter } from './glass-counter'
 import { INK } from './glass-parts'
@@ -209,7 +209,7 @@ function Dial({ size, part, dots, hand, wake, color }: DialProps) {
   const way = `M${x0} ${y0}A${radius} ${radius} 0 1 1 ${x1} ${y1}`
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute" style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...canvas, visibility: failed ? 'hidden' : undefined }} />
+      <ControlCanvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute" style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...canvas, visibility: failed ? 'hidden' : undefined }} />
       {/* Without WebGL2: the same ring and disc in plain SVG. */}
       {failed && (
         <svg aria-hidden="true" viewBox={`${-middle} ${-middle} ${box} ${box}`} fill="none" strokeLinecap="round" className="pointer-events-none absolute inset-0">
