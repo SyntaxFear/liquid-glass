@@ -3984,6 +3984,10 @@ const columns: GlassDataTableColumn<Order>[] = [
         type: 'p',
         text: 'With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.',
       },
+      {
+        type: 'p',
+        text: 'Where you filter `data` yourself, with Tabs or a range of days outside the table, keep `page` and set it to 1 along with your filter: the table goes back to page 1 only for its own order and its own filter, and otherwise stays on its page, or on the last one there is. A chosen row that is not in `data` any more is not counted, and `selectionActions` does not get it. Its id stays in `selected` until the next change of the selection, so the row is chosen again if it comes back before that; set `selected` to `[]` with your filter if it should not be. With `manual` the table cannot know the other pages, so every chosen id is counted and handed over.',
+      },
       h('Examples'),
       { type: 'demo', id: 'glass-data-table-detail', title: 'Rows that open, columns to pull' },
       {
@@ -4014,7 +4018,7 @@ const columns: GlassDataTableColumn<Order>[] = [
           { name: 'selected / defaultSelected / onSelectedChange', type: 'string[]', description: 'The ids of the chosen rows.' },
           { name: 'selectionActions', type: '(ids, clear) => ReactNode', description: 'What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`.' },
           { name: 'pageSize', type: 'number', description: 'How many rows a page holds. Without it they are all on one.' },
-          { name: 'page / defaultPage / onPageChange', type: 'number', default: '1', description: 'The page that shows. A new order or filter goes back to 1.' },
+          { name: 'page / defaultPage / onPageChange', type: 'number', default: '1', description: 'The page that shows. A new order or filter of the table goes back to 1; rows you filter yourself do not.' },
           { name: 'hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange', type: 'string[]', description: 'The ids of the columns that are hidden.' },
           { name: 'detail', type: '(row) => ReactNode', description: 'What a row opens on, under it. It gives every row a button.' },
           { name: 'resizable', type: 'boolean', default: 'false', description: 'The columns can be made wider and narrower by their edge.' },
