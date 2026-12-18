@@ -31,7 +31,7 @@
 
 import { DateInput, DateInputSegment, createDateInputController, type DateInputSegmentData } from '@ui-sdk/react/date-input'
 import { TimeInput, TimeInputSegment, createTimeInputController } from '@ui-sdk/react/time-input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { tellForm } from './controls/shared'
 import { rubberBand, stepSpring, type Spring } from './engine'
@@ -416,6 +416,7 @@ export function GlassDateReel({
   }
   const segmentsRef = useRef<DateInputSegmentData[]>([])
   const root = useRef<HTMLDivElement>(null)
+  const [, look] = useReducer((n: number) => n + 1, 0)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
 
   // UI SDK's date input tells the form around it nothing of a change: it is told here, of what the
@@ -432,6 +433,8 @@ export function GlassDateReel({
   reels.now = () => (mode === 'time' ? new Date() : new Date(within(nowValue('datetime', 1), min, max)))
   reels.commit = (type, v) => {
     reel.setValue(compose(segmentsRef.current, mode, { [type]: v }, reels.now()))
+    // (Refused by code of yours that draws nothing anew for it, it turns back. One that answers late has this long, in ms.)
+    if (value !== undefined) setTimeout(look, 600)
   }
 
   useEffect(() => {
