@@ -262,7 +262,7 @@ index a67a1e1..efd3ad2 100644
 --- a/src/components/liquid-glass/glass-chip.tsx
 +++ b/src/components/liquid-glass/glass-chip.tsx
 @@ -23,9 +23,9 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
  

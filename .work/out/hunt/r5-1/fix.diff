@@ -63,7 +63,7 @@ diff -ru src/components/liquid-glass/glass-carousel.tsx ../fx/src/components/liq
 +++ ../fx/src/components/liquid-glass/glass-carousel.tsx	2026-12-24 21:24:20.749917133 +0000
 @@ -85,6 +85,7 @@
  // or a video inside a slide does not show under the glass.
- // Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
  
 +import { setWidth } from './glass-parts'
  import {

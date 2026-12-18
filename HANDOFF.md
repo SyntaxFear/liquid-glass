@@ -14,11 +14,11 @@ Written 25 December 2026, when the owner stopped the work in the middle of round
 ---
 
 
-> 2026-12-25: the site and the docs are in English only, by the owner's word. No Turkish text anywhere; `src/site/i18n.ts` is `src/site/config.ts`, the routes stand in `src/routes/`, and `content.ts` holds plain strings. Old `/tr` links go to the English page (`vercel.json`). The original author's name stays.
+> 2026-12-25: the site and the docs are in English only, by the owner's word. No Turkish text anywhere; `src/site/i18n.ts` is `src/site/config.ts`, the routes stand in `src/routes/`, and `content.ts` holds plain strings. Old `/tr` links go to the English page (`vercel.json`). 2026-12-26: the original's author is named in the two LICENSE files alone, where MIT asks for it; the footers say, small and with no link, what the kit was inspired by.
 
 ## 1. What this is, for whom, and the goal
 
-**The project.** Liquid Glass UI: a kit of React components drawn in liquid glass by a WebGL2 engine of its own, with a docs site in English, a shadcn registry and an agent skill. MIT. It is the owner's public fork (`SyntaxFear/liquid-glass`) of `bilalgursen/liquid-glass`. Behaviour comes from UI SDK (`@ui-sdk/react` and `@ui-sdk/core`, pinned at `0.1.0-beta.13`), the look from the kit. React 19, Tailwind 4, Vite 8, TanStack Start, pnpm.
+**The project.** Liquid Glass UI: a kit of React components drawn in liquid glass by a WebGL2 engine of its own, with a docs site in English, a shadcn registry and an agent skill. MIT. It is the owner's public fork (`SyntaxFear/liquid-glass`) of the original Liquid Glass (liquidglass.onemorethink.dev). Behaviour comes from UI SDK (`@ui-sdk/react` and `@ui-sdk/core`, pinned at `0.1.0-beta.13`), the look from the kit. React 19, Tailwind 4, Vite 8, TanStack Start, pnpm.
 
 **The owner.** GitHub `SyntaxFear`. They are not reading code; they look at the components and judge them by feeling. They write short messages with many typos: read them for what they mean. Pronouns not stated: use they/them.
 
@@ -449,7 +449,7 @@ What the round had already found **right**: a press on the dim with a list open,
 
 - **Gallery** (private, only the owner can open it): https://claude.ai/artifact/NcbmZ7Bim7wtW1hCQaRHxh. Slug `af085ed5-fc84-45c8-997c-7eec0d3dc9ce`, live version `1798205857-2c1e` (after round 9).
 - **Repository:** https://github.com/SyntaxFear/liquid-glass, branch `consistency`: https://github.com/SyntaxFear/liquid-glass/tree/consistency. `main` is the original.
-- **The original:** https://github.com/bilalgursen/liquid-glass. Its site: https://liquidglass.onemorethink.dev.
+- **The original:** its site is liquidglass.onemorethink.dev; its author is named in the two LICENSE files alone.
 - **A site of our own:** none.
 - **Pull requests:** none.
 - **Scheduled tasks:** none. The five-minute report was the only one and was deleted on 24 December.

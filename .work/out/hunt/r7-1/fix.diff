@@ -26,7 +26,7 @@ diff -ru src/components/liquid-glass/glass-parts.tsx src/components/liquid-glass
 --- src/components/liquid-glass/glass-parts.tsx	2026-12-25 04:35:38.178493556 +0000
 +++ src/components/liquid-glass/glass-parts.tsx	2026-12-25 05:08:10.041230389 +0000
 @@ -9,6 +9,7 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 +import { flushSync } from 'react-dom'
