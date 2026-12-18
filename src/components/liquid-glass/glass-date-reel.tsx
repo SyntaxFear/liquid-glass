@@ -13,8 +13,8 @@
 // Every reel is a segment of UI SDK's Date Input (Time Input with `mode="time"`): the segment's
 // own input lies over its reel, so the keyboard, typing, the form, the Field it is in and the ARIA
 // (a group of spinbuttons) are UI SDK's, and the reels are drawn over them. The value is UI SDK's:
-// an ISO string ("2026-12-10T09:00", "2026-12-10" or "09:00"), and `onValueChange` runs once a reel
-// has come to rest. Flick a reel and it glides on and lands on an entry; drag it past its first or
+// an ISO string ("2026-12-10T09:00", "2026-12-10" or "09:00"), and `onValueChange` runs once a new
+// entry stands in the band. Flick a reel and it glides on and lands on an entry; drag it past its first or
 // last entry and it stretches and comes back; a tap above or below the band turns that entry in;
 // the wheel turns it too. The month, the day, the hour and the minute go round; the year and AM/PM
 // end. Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT.
@@ -48,7 +48,7 @@ export type GlassDateReelProps = {
   value?: string | null
   /** The value it starts with when uncontrolled. Left out, the reels start at now, or at the nearest that `min` and `max` allow. */
   defaultValue?: string | null
-  /** Runs once a reel has come to rest on a new entry, and on every change from the keyboard. */
+  /** Runs once a new entry stands in the band, and on every change from the keyboard. */
   onValueChange?: DateInputProps['onValueChange']
   /** The earliest value (ISO). Also where the year reel begins (default: 100 years back). */
   min?: string
@@ -265,6 +265,8 @@ class Reels {
       const left = (reel.target - reel.pos) * Math.exp(-reel.rate * dt)
       reel.pos = reel.target - left
       reel.spring.v = reel.rate * left
+      // (Its entry stands in the band: told now, or a Save pressed while the last of the glide runs out would miss it.)
+      if (Math.abs(left) < 0.5) this.tell(reel)
       if (Math.abs(left) < 0.002) {
         reel.pos = reel.target
         return this.rest(reel)
@@ -299,15 +301,18 @@ class Reels {
       reel.target = wrapped
     }
     reel.spring.x = reel.pos
-    if (reel.commit) {
-      reel.commit = false
-      const value = valueAt(spec, reel.target)
-      if (value !== reel.value) {
-        reel.value = value
-        this.commit(spec.type, value)
-      }
-    }
+    this.tell(reel)
     return false
+  }
+
+  /** Hands UI SDK the entry a reel goes to, if the user turned it there. */
+  tell(reel: Reel) {
+    if (!reel.commit) return
+    reel.commit = false
+    const value = valueAt(reel.spec, reel.target)
+    if (value === reel.value) return
+    reel.value = value
+    this.commit(reel.spec.type, value)
   }
 
   /** Lays the reel's rows on the drum: up and down a circle, narrowed by perspective, faded as they turn away. */
@@ -554,9 +559,11 @@ function ReelRow({
       // A value past a reel that ends (a year typed outside its wheel) holds the reel at its end.
       const want = reel.spec.cyclic ? index(reel.spec, s.value) : Math.max(0, Math.min(reel.spec.count - 1, index(reel.spec, s.value)))
       const current = reel.spec.cyclic ? mod(reel.target, reel.spec.count) : reel.target
+      const same = reel.value === s.value
       reel.value = s.value
       if (want === current) continue
-      if (reel.motion === 'drag') continue
+      // (On its way to where the finger sent it, it goes on: what another reel has set is no news of this one.)
+      if (reel.motion === 'drag' || (reel.commit && same)) continue
       let to = want
       if (reel.spec.cyclic) {
         const n = reel.spec.count
