@@ -9668,7 +9668,7 @@ import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
       {
         type: 'list',
         items: [
-          'A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down by ten, Home and End go to the ends of the range.',
+          'A text field with a number keyboard on a phone. The arrow keys step it, Page Up and Page Down go ten steps (`largeStep`), Home and End to the ends of the range.',
           'The buttons are named, and out of the tab order: the keys do the same from the field. At an end the button says it is unavailable.',
           'The drums are a picture of the number, hidden from screen readers; the field holds the number itself.',
           'With reduced motion the new number is simply there and the field does not nudge; without WebGL2 it is a plain frosted field.',
