@@ -196,3 +196,7 @@ import { Checkbox as Box21 } from '@/components/liquid-glass/controls/Checkbox'
 import { Switch as Switch21 } from '@/components/liquid-glass/controls/Switch'
 import { RangeSlider as Slider21 } from '@/components/liquid-glass/controls/RangeSlider'
 export function NoWords() { return <div className="grid w-80 gap-6 bg-white p-8 text-neutral-900 dark:bg-neutral-950 dark:text-white"><Select21 label="Role" placeholder="Pick a role" options={[{ value: 'a', label: 'Admin' }, { value: 'b', label: 'Editor' }]} /><Select21 label="Plan" defaultValue="t" options={[{ value: 't', label: 'Team' }]} /><Field21><Label21>Beta</Label21><Box21 /></Field21><Field21><Label21>Mail</Label21><Switch21 /></Field21><Slider21 ariaLabel="Zoom" /><Slider21 showValue ariaLabel="Size" /></div> }
+
+import { RadioGroup as Radio22 } from '@/components/liquid-glass/controls/RadioGroup'
+import { GlassFieldError as Error22 } from '@/components/liquid-glass/glass-field'
+export function InField() { return <form className="grid w-80 gap-6 p-8" onSubmit={(e) => { e.preventDefault(); (window as any).sent = [...new FormData(e.currentTarget)].join('|') }}><Field21 name="pace"><Label21>Pace</Label21><Radio22 required value="" options={[{ value: 'a', label: 'Slow' }, { value: 'b', label: 'Fast' }]} /><Error22 /></Field21><Field21 name="size"><Label21>Size</Label21><Slider21 /></Field21><Slider21 ariaLabel="Zoom" name="zoom" /><button type="submit">save</button></form> }
