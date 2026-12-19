@@ -42,7 +42,7 @@ export default function Demo() {
           ))}
         </ul>
       </GlassPanel>
-      <GlassButton onClick={() => setSent(0)}>Send again</GlassButton>
+      <GlassButton size="sm" onClick={() => setSent(0)}>Send again</GlassButton>
     </div>
   )
 }

@@ -175,11 +175,13 @@ const popup = useGlassPopup()
 | `options` | `{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
 | `search` | `string` | — | Puts a search field over the list; the text is its placeholder and its name. |
 | `empty` | `ReactNode` | `'No results'` | Shown when nothing matches the search. |
+| `announcement` | `(change) => string \| null` | — | With `search`: what a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`). |
 | `value` | `string \| null` | — | The selected value (controlled). `null` = nothing selected. |
 | `defaultValue` | `string \| null` | — | The starting value when the select keeps its own state. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value. |
 | `placeholder` | `string` | — | Shown on the button while nothing is selected. |
 | `name` | `string` | — | Submits the value with a form under this name. |
+| `required` | `boolean` | `false` | The form is not sent until something is chosen; it says so and shakes. |
 | `disabled` | `boolean` | `false` | Dimmed and not interactive. |
 | `className` | `string` | — | Classes for the field (label and button); it is 16rem wide by default. |
 | `useGlassPopup({ matchWidth })` | `boolean` | `false` | Your own popup: keep the surface exactly as wide as its control. |
