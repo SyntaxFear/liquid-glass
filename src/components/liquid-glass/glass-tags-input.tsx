@@ -33,7 +33,7 @@ import { matchRanges } from '@ui-sdk/react/text-match'
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
 import { GlassChip, useComings } from './glass-chip'
-import { GlassFieldList, useFieldOptions, type GlassFieldListProps } from './glass-field-list'
+import { GlassFieldList, hasCaret, useFieldOptions, type GlassFieldListProps } from './glass-field-list'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { IN_FIELD, LINES, MARKED } from './glass-multi-select'
 import { SLIDE, still, useValue } from './glass-parts'
@@ -202,6 +202,12 @@ export function GlassTagsInput({
     setWrong(!!why)
     complain(el, why, ask)
   }
+  /** The field is left with something in it. (No list opens over an empty field that nobody is in.) */
+  const leave = (el: HTMLInputElement) => {
+    add(el, el.value.split(BETWEEN), false)
+    controller.setOpen(false)
+    setAsked(false)
+  }
   /** The chip that is written in, if there is one, is done with, as if it had been left. (A press in the field leaves the focus where it is.) */
   const finish = () => lines.current?.querySelector<HTMLInputElement>('[data-glass-chip] input')?.blur()
   const remove = (tag: string) => {
@@ -289,7 +295,12 @@ export function GlassTagsInput({
           el?.setCustomValidity('')
           setWrong(false)
           setSaid('')
-          if (el && BETWEEN.test(next)) {
+          // (The browser filled it in, while the visitor is in another field or before React was there: it is taken as when the field is left.)
+          queueMicrotask(() => {
+            const filled = lines.current?.querySelector<HTMLInputElement>(':scope > input')
+            if (filled && !hasCaret(filled)) leave(filled)
+          })
+          if (el && hasCaret(el) && BETWEEN.test(next)) {
             const words = next.split(BETWEEN)
             // (Behind the last comma something new has begun.)
             const begun = words.pop() ?? ''
@@ -363,7 +374,7 @@ export function GlassTagsInput({
                 // (Not when the focus only goes to a chip, or the whole window is left for another.)
                 const el = event.currentTarget
                 if (el === document.activeElement || lines.current?.contains(event.relatedTarget) || !el.value.trim()) return
-                add(el, el.value.split(BETWEEN), false)
+                leave(el)
               }}
               // As wide as its text, on a line of its own where it does not fit after the chips.
               style={{ flexBasis: `${Math.max(text.length, hint?.length ?? 0) + 1}ch` }}
