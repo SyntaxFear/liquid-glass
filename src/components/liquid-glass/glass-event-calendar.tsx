@@ -1145,7 +1145,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
             role="button"
             aria-label={held.event.label}
             aria-hidden={held.led ? undefined : true}
-            className={`fixed top-0 left-0 ${held.phase === 'held' ? 'cursor-grabbing' : 'pointer-events-none'} overflow-visible ${CORNERS} border-0 bg-transparent p-0 text-start text-xs leading-4 select-none ${FOCUS}`}
+            className={`fixed top-0 left-0 ${held.phase === 'held' ? 'cursor-grabbing' : 'pointer-events-none'} overflow-visible ${CORNERS} border-0 bg-transparent p-0 text-start text-xs leading-4 text-inherit select-none ${FOCUS}`}
           >
             <div className="absolute inset-0 rounded-[inherit] opacity-0">
               <GlassCard {...SURFACE_CARD} optics={LIFTED_GLASS} slack={LIFTED_SLACK} className="size-full rounded-[inherit]">
