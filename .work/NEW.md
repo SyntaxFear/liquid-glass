@@ -120,3 +120,12 @@ The numbers of section 5, what was not tried, where you are unsure. Safari, Fire
 
 ## 7. After "ready"
 Two judges who did not build it score it by `JUDGE.md` (95 each, or it comes back with the exact repair), and a hunter uses the whole group as people do. Faults come to your thread as A (must be fixed) or B. You repair on your branch, add the case to your `.cjs` first (it must fail before the repair), and say what other components of yours had the same. Then the lead joins the group into `consistency`, runs all standing tests, and it goes online.
+
+## What the judges found in group 1: look for it in yours
+- An error state on a light `GlassPanel` with WebGL2 on: `text-inherit!` beat the red, so a refused field looked chosen. Give the pair for `data-glass-tone` light and dark, and measure the colour.
+- `className="w-full"` or a wide one: the whole of what looks like the control has to work, and the focus ring goes round all of it.
+- What grows under the mouse must not widen the page: `scrollWidth` at 500 and 320 px, on the first and on the last one.
+- A number that does not fit is cut at its end or made smaller, never at both ends and never so that two values look alike.
+- What fills in several pieces fills as one length: no piece shows colour before the one ahead of it is full.
+- A badge at the smallest size must not hide what it stands on.
+- The page: no `default: '-'` (leave it out), the UI SDK note where a part of it is used, real numbers under `results`.
