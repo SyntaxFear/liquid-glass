@@ -390,7 +390,7 @@ function SortableRows<T extends GlassSortableItem>({
   }
 
   const Ground = panel ? GlassPanel : 'div'
-  const width = has('w-|max-w-|size-|flex-1', className) ? '' : 'w-full'
+  const width = has('w-|size-|flex-1', className) ? '' : 'w-full'
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)

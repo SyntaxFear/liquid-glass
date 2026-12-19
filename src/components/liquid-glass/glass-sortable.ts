@@ -213,6 +213,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
   const slides = new Map<HTMLElement, Slide>()
   /** The boxes that are told so (`lead`), until the row has landed. */
   const calmed = new Set<HTMLElement>()
+  const wide = new Set<HTMLElement>()
   let hand: Hand | null = null
   let release: (() => void) | null = null
   let holding: AbortController | null = null
@@ -307,6 +308,11 @@ export function createSortable(does: () => SortableDoes): Sortable {
 
   /** What scrolls around a list is scrolled from here now. (Told not to hold on to a row of its own choice, as Firefox does while rows pass each other.) */
   const lead = (h: Hand, list: List) => {
+    // (A list as wide as its rows keeps its width while the widest of them is in the hand.)
+    if (list.how().layout !== 'horizontal' && !wide.has(list.el)) {
+      wide.add(list.el)
+      list.el.style.minWidth = getComputedStyle(list.el).width
+    }
     const was = h.scrollers
     h.scrollers = scrollersOf(list.el).map((box) => was.find((one) => one.box === box) ?? { box, steps: getComputedStyle(box).scrollSnapType !== 'none', deep: { x: [Infinity, Infinity], y: [Infinity, Infinity] } })
     for (const { box } of h.scrollers) {
@@ -597,6 +603,8 @@ export function createSortable(does: () => SortableDoes): Sortable {
     lists.forEach(arrange)
     for (const box of calmed) box.style.removeProperty('overflow-anchor')
     calmed.clear()
+    for (const el of wide) el.style.removeProperty('min-width')
+    wide.clear()
     does().onRest?.()
   }
 
