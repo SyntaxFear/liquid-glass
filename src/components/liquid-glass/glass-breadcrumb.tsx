@@ -30,7 +30,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
-import { FOCUS, Glyph, INK, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { fitWidth, FOCUS, Glyph, INK, QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassSoftButton } from './glass-soft-button'
@@ -208,7 +208,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     </ol>
   )
 
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : 'w-full'
+  const width = fitWidth(className) ? '' : 'w-full'
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
     <nav ref={nav} aria-label="Breadcrumb" className={`relative flex min-w-0 ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
