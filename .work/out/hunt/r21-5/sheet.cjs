@@ -1,0 +1,2 @@
+const L = require('/home/claude/liquid-glass/.work/tools/lib.cjs'), fs = require('fs')
+module.exports = async ({ browser }) => { for (const m of ['light', 'dark']) { const f = fs.readdirSync(__dirname).filter(x => x.startsWith(`p-${m}-`)).map(x => [x.slice(3 + m.length, -4), __dirname + '/' + x]); const n = m === 'light' ? [3, 520, 12] : [6, 270, 18]; for (let i = 0, k = 0; i < f.length; i += n[2], k++) await L.montage(browser, `${__dirname}/s-${m}-${k}.png`, n[0], n[1], f.slice(i, i + n[2])) } }
