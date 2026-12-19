@@ -155,6 +155,8 @@ function moveItem<L extends Lists>(lists: L, { value, from, to }: GlassSortableM
 
 /** The page stands still under the glass, but for the rows that make way: it takes its picture of it with this much room (px), and a new one while they move. */
 const SLACK = { x: 80, y: 80, fixedWidth: true }
+/** A panel that gets taller or lower with its rows, over a page that stands still. */
+const ROOM = { y: 48, fixedWidth: true }
 /** The glass of what opens over the page (`SURFACE_CARD`), but on a dark page it is Card's own grey with its line: black glass on a dark panel is a hole in it, and this has to stand off it. */
 const GLASS = { ...SURFACE_CARD.optics, borderAlpha: undefined, dark: undefined }
 
@@ -342,7 +344,6 @@ function SortableRows<T extends GlassSortableItem>({
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const how = useRef<SortableHow>({ layout })
-  how.current = { layout, handle: !!handle, disabled }
   useLayoutEffect(() => sortable.join(name, list.current!, () => how.current), [sortable, name])
   // Turned off while a row is held: it goes back.
   useLayoutEffect(() => {
@@ -351,7 +352,10 @@ function SortableRows<T extends GlassSortableItem>({
   const panel = variant === 'panel'
   const tall = has('h-|max-h-|size-|flex-1|grow', className)
   // A row that comes from another list, or goes to one: the panel's edge goes along with the rows.
-  useGrow(root, list, panel && !!name && !tall)
+  const grows = panel && !!name && !tall
+  useGrow(root, list, grows)
+  // (Anywhere else that ends with its rows, the hand has it go along, and it has no height of its own at rest.)
+  how.current = { layout, handle: !!handle, disabled, edge: () => (grows ? null : root.current) }
   const s = LIST_ROWS[size]
 
   const row = (item: T, index: number) => {
@@ -394,7 +398,7 @@ function SortableRows<T extends GlassSortableItem>({
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)
-    <Ground ref={root} data-disabled={disabled ? '' : undefined} className={`flex flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
+    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`flex flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
       <ul
         ref={list}
         role="list"
