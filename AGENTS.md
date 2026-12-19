@@ -156,6 +156,7 @@ What the components share in looks, so that none of it is drawn twice:
 - Motion: hover nudges and rotations are `motion-safe:`; anything that moves has an opacity-only fallback under reduced motion.
 - Do not tune shader constants or spring values casually: they define the look and the docs promise copies match the demo.
 - A motion you write to a glass host's size or place yourself (a spring on its height) runs on the engine's frame, `engine.drive(step)`, never on a `requestAnimationFrame` loop of its own: that one runs after the glass has drawn, and the glass shows the frame before. Glass that travels over a still page takes `slack` (room in its picture of the page, `{ y }` when it only goes up and down): a picture of the page is the most a frame can cost, and none is taken while such glass moves. Check a change like this on a phone profile, not on this Mac: small viewport, the processor slowed six times, counting pictures of the page (`drawDom`), uploads and late frames.
+- Glass that lies on glass is drawn after it: the engine keeps its views from the outside in (`add`). A view that asks for its own ground passes its host, `surfaceColorOf(host.parentElement, host)`, and is then asked again when that ground changes.
 - `pnpm build` must pass (prerenders every page in both languages and runs `scripts/verify-static-build.mjs`). Deploy: Cloudflare Pages, output `.output/public`.
 - pnpm only. Generated: `src/routeTree.gen.ts`, `public/llms*.txt`, `public/docs`, `public/tr`, `public/r` (gitignored).
 
