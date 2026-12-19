@@ -37,13 +37,14 @@
 
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogProps } from '@ui-sdk/react/dialog'
-import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
 import { AsOpen } from './glass-parts'
+import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
 export { createDialogController } from '@ui-sdk/react/dialog'
@@ -112,7 +113,7 @@ const MOTION =
  * the buttons 14 px, 48 px tall capsules 10 px apart, and corners of 14 + 24 = 38 px. An alert
  * is narrower than a dialog (20rem, a phone's alert), a dialog leaves room for a form (28rem).
  */
-const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
+const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word'
 const WIDTH = { dialog: 'w-[min(28rem,calc(100%-2rem))]', alert: 'w-[min(20rem,calc(100%-2rem))]' }
 /** The buttons inside the pane: capsules as tall as a finger needs. */
 const ACTION =
@@ -151,7 +152,11 @@ export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']
 
 /** The button that was pressed last, where the press gave the focus to what is around it (the page, a pane) and not to the button. Heard once for all dialogs: the page takes the same listener only once. */
 let pressed: HTMLElement | null = null
-const press = ({ target }: Event) => {
+/** The last two clicks on the page, the newest first, and all that each of them went through (what was pressed may be gone by the next). */
+let clicks: { at: number; x: number; y: number; path: EventTarget[] }[] = []
+const press = (event: globalThis.MouseEvent) => {
+  const { target } = event
+  clicks = [{ at: event.timeStamp, x: event.clientX, y: event.clientY, path: event.composedPath() }, ...clicks.slice(0, 1)]
   const button = target instanceof Element ? target.closest<HTMLElement>('button,a[href],[role=button]') : null
   const now = document.activeElement
   pressed = now !== button && now?.contains(button) ? button : null
@@ -185,6 +190,31 @@ export function useOpener() {
   )
 }
 
+/** A press this soon after another (ms), and this near to it (px), is the second half of a double click. */
+const DOUBLE = { time: 400, way: 10 }
+/**
+ * Whether a press is the second half of a double click on the button that opened the pane. The first half has opened it, and
+ * this one lands on the dim, or on an answer that has come up under the pointer: it is meant for neither.
+ */
+const isSecondHalf = (event: Event, pane?: Element) =>
+  'clientX' in event &&
+  clicks.some(({ at, x, y, path }) => {
+    const since = event.timeStamp - at
+    return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
+  })
+/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim. */
+export const heedless =
+  <D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: boolean, details: D) => void) =>
+  (open: boolean, details: D) =>
+    !open && details.reason === 'outside-press' && details.event && isSecondHalf(details.event) ? details.cancel() : onOpenChange?.(open, details)
+/** For its pane: none of its buttons does. (A key's click has no `detail`: it is always meant.) */
+export const heedlessClick = (event: MouseEvent<HTMLElement>) => {
+  // (React hands on the clicks in what has opened from it, too: those are not its own.)
+  if (!event.detail || !event.currentTarget.contains(event.target as Node) || !isSecondHalf(event.nativeEvent, event.currentTarget)) return
+  event.preventDefault()
+  event.stopPropagation()
+}
+
 /** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
 const DIALOG = { Trigger: DialogTrigger, Backdrop: DialogBackdrop, Content: DialogContent, Title: DialogTitle, Description: DialogDescription, Close: DialogClose }
 // (Only the type of the controller a trigger outside takes differs.)
@@ -203,9 +233,9 @@ export function GlassDialog(props: GlassDialogProps) {
       </AlertDialog>
     )
   }
-  const { alert: _, children, modal = true, ...options } = props
+  const { alert: _, children, modal = true, onOpenChange, ...options } = props
   return (
-    <Dialog modal={modal} {...options}>
+    <Dialog modal={modal} onOpenChange={heedless(onOpenChange)} {...options}>
       <Modal.Provider value={modal}>{children}</Modal.Provider>
     </Dialog>
   )
@@ -227,7 +257,7 @@ export function GlassDialogTrigger({ children, asChild = false, className, mater
  * 28rem wide at most (20rem for an alert); it is never a scroll box itself (the glass is drawn a little past its
  * edge), so long content scrolls in an element of its own inside (`min-h-0 overflow-y-auto`, with a GlassScrollBar after it).
  */
-export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, onKeyDown, onFocus, ...rest }: GlassDialogContentProps) {
+export function GlassDialogContent({ children, className = '', dim = DIM, tint = TINT, blur = BLUR, optics, inline = false, onKeyDown, onFocus, onClickCapture, ...rest }: GlassDialogContentProps) {
   const modal = useContext(Modal)
   const parts = useContext(Parts)
   const { Backdrop: DialogBackdrop, Content: DialogContent } = parts
@@ -260,6 +290,10 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
         onFocus={(event) => {
           opener.seen(event)
           onFocus?.(event)
+        }}
+        onClickCapture={(event) => {
+          heedlessClick(event)
+          onClickCapture?.(event)
         }}
         render={
           <GlassCard
@@ -302,10 +336,27 @@ export function GlassDialogTitle({ className = '', ...rest }: { className?: stri
   return <DialogTitle className={`text-[17px] leading-[22px] font-semibold text-pretty ${className}`} {...rest} />
 }
 
-/** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. */
-export function GlassDialogDescription({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof DialogDescription>, 'className' | 'render'>) {
+/** So much of a description is always seen (px): three lines. */
+const LINES = 60
+/**
+ * A description with more words than the window has room for scrolls, and the title and the answers stay. Only then is it a
+ * box that scrolls. It is then as wide as the pane, so that the bar lies beside its words.
+ */
+export function useScrollingWords(given?: Ref<HTMLElement>) {
+  const { ref, cut } = useCut(given, LINES)
+  return { ref, className: cut ? `-mx-[22px] overflow-y-auto overscroll-contain px-[22px] ${NO_BARS}` : '', bar: cut && <GlassScrollBar /> }
+}
+
+/** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. With more than there is room for, it scrolls. */
+export function GlassDialogDescription({ className = '', ref, ...rest }: { className?: string } & Omit<ComponentProps<typeof DialogDescription>, 'className' | 'render'>) {
   const { Description: DialogDescription } = useContext(Parts)
-  return <DialogDescription className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${className}`} {...rest} />
+  const words = useScrollingWords(ref as Ref<HTMLElement>)
+  return (
+    <>
+      <DialogDescription ref={words.ref} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
+      {words.bar}
+    </>
+  )
 }
 
 /**
