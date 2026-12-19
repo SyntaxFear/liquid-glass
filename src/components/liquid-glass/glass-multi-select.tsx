@@ -82,9 +82,9 @@ export type GlassMultiSelectProps<V extends string = string> = {
  * text where an input's is.
  */
 export const LINES: Record<GlassInputSize, { chip: GlassChipSize; box: string; input: string }> = {
-  sm: { chip: 'sm', box: 'min-h-[30px] py-[3px] has-[[data-glass-chip]]:-ms-[9px]', input: 'h-6' },
-  md: { chip: 'md', box: 'min-h-[38px] py-[5px] has-[[data-glass-chip]]:-ms-[11px]', input: 'h-7' },
-  lg: { chip: 'lg', box: 'min-h-[46px] py-[7px] has-[[data-glass-chip]]:-ms-[11px]', input: 'h-8' },
+  sm: { chip: 'sm', box: 'min-h-[30px] py-[3px] has-[[data-glass-chip]:not([inert])]:-ms-[9px]', input: 'h-6' },
+  md: { chip: 'md', box: 'min-h-[38px] py-[5px] has-[[data-glass-chip]:not([inert])]:-ms-[11px]', input: 'h-7' },
+  lg: { chip: 'lg', box: 'min-h-[46px] py-[7px] has-[[data-glass-chip]:not([inert])]:-ms-[11px]', input: 'h-8' },
 }
 /** A chip that the next press of a key acts on: marked by Backspace, or reached with the arrow keys. */
 export const MARKED = 'bg-[#1e6ef4]! text-white! [[data-glass-tone]_&]:text-white!'

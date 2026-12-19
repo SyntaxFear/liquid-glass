@@ -73,7 +73,8 @@ export type GlassTableCellProps = {
  * without making the row taller (the hairline is the last px), and text alone has more (`words`).
  */
 const DENSITY: Record<GlassTableDensity, { row: string; room: string; words: string }> = {
-  compact: { row: 'h-9', room: 'py-[3px]', words: 'py-1.5' },
+  // (Wider than its box, its last row has room for the bar that lies over it.)
+  compact: { row: 'h-9 in-data-[glass-table-wide]:[:last-child>:last-child>&]:h-10 in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[11px]', room: 'py-[3px]', words: 'py-1.5' },
   default: { row: 'h-11', room: 'py-[5px]', words: 'py-2.5' },
   relaxed: { row: 'h-13', room: 'py-[5px]', words: 'py-3.5' },
 }
@@ -213,6 +214,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       // (A px of it is only a width that was rounded.)
       far = el.scrollWidth - el.clientWidth
       if (far < 2) far = 0
+      el.toggleAttribute('data-glass-table-wide', far > 0)
       bars = [el.clientLeft, el.offsetWidth - el.clientWidth - el.clientLeft]
       const [before, after] = way > 0 ? bars : [bars[1], bars[0]]
       if (starts.current) starts.current.style.insetInlineStart = `${before}px`
@@ -232,6 +234,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       el.removeEventListener('scroll', onScroll)
       around.style.maskImage = ''
       el.removeAttribute('data-glass-table-side')
+      el.removeAttribute('data-glass-table-wide')
       under(false)
     }
   }, [stays, stickyHeader, stickyColumn])
