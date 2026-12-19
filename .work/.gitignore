@@ -1,0 +1,7 @@
+trees/
+node_modules/
+out/.slots/
+out/.line/
+out/every/
+gallery/dist/
+*.png
