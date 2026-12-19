@@ -37,9 +37,10 @@ import { usePageLocale } from './glass-dates'
 import { GlassCounter } from './glass-counter'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInput } from './glass-input'
+import { followGlass } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { Glyph, INK, POP, QUIET, SLIDE, useValue } from './glass-parts'
+import { Glyph, INK, POP, QUIET, SLIDE, slideHeight, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
@@ -246,6 +247,7 @@ const boxOf = (body: Element | null) => body?.closest('table')?.parentElement?.p
  * class component is asked just before React changes the page, so this is one: the rows are where they
  * are seen then, also in the middle of a slide. Rows that are all others (another page) fade in (`fades`:
  * not under a column that stays, whose frost sees nothing inside an opacity), and so do single new ones.
+ * With a row more or less the pane goes to its new height as they slide, and what stands under it goes along.
  */
 class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>; order: string[]; filter: string; fades: boolean; children: ReactNode }> {
   /** The slides on their way. */
@@ -254,6 +256,13 @@ class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>;
   getSnapshotBeforeUpdate({ order, filter }: { order: string[]; filter: string }) {
     const next = this.props.order
     if (order === next) return null
+    const rows = this.sliding(order, next, filter)
+    // (All others, or a filter that is typed: it has its new height at once, as they have their places.)
+    const tall = filter === this.props.filter && next.some((id) => order.includes(id)) ? (boxOf(this.props.body.current) as HTMLElement | null | undefined)?.offsetHeight : undefined
+    return { rows, tall }
+  }
+
+  sliding(order: string[], next: string[], filter: string) {
     const at = new Map(order.map((id, i) => [id, i]))
     // (Typing in the filter takes rows away with every letter: there only another order slides.)
     const stays = next.flatMap((id) => at.get(id) ?? [])
@@ -261,17 +270,21 @@ class Moves extends Component<{ body: RefObject<HTMLTableSectionElement | null>;
     return matchMedia('(prefers-reduced-motion: reduce)').matches ? null : this.places()
   }
 
-  componentDidUpdate({ order }: { order: string[] }, _: unknown, before: Map<string, number> | null) {
+  componentDidUpdate({ order }: { order: string[] }, _: unknown, snapshot: { rows: Map<string, number> | null; tall?: number } | null) {
     const { order: next, fades } = this.props
     const body = this.props.body.current
     if (fades && order !== next && order.length && next.length && !next.some((id) => order.includes(id))) body?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' })
     const box = boxOf(body)
+    const before = snapshot?.rows
+    // (The box and not the pane around it: that is as tall as the box, and the rows are cut by this one.)
+    const taller = box && snapshot?.tall !== undefined ? slideHeight(box as HTMLElement, snapshot.tall) : 0
+    if (taller) followGlass(document.body)
     if (!before || !body || !box) return
     // What is seen of the rows, measured as they are: from the top of the table.
     const top = body.closest('table')!.getBoundingClientRect().top
     const frame = box.getBoundingClientRect()
     const from = Math.max(frame.top, 0) - top
-    const to = Math.min(frame.bottom, innerHeight) - top
+    const to = Math.min(frame.bottom + Math.max(0, taller), innerHeight) - top
     // (One that comes from far away comes from just out of sight, and one that goes far goes no further.)
     const near = (place: number, height: number) => Math.min(to, Math.max(from - height, place))
     // All are read before any is moved.
