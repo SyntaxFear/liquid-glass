@@ -53,7 +53,9 @@ lib.run(tree, async ({ open, ok }) => {
     for (const sl of [0, 0.35]) for (let i = 0; i < Math.min(n, 14); i++) {
       const at = await p.evaluate((i) => { const e = document.querySelector(`[data-probe="${i}"]`); if (!e) return null; const mid = () => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + Math.min(b.height, 200) / 2 } }; scrollTo(0, scrollY + mid().y - 480); return { ...mid(), from: scrollY, name: `${e.getAttribute('role') ?? e.tagName} "${(e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 18)}"` } }, i)
       if (!at || at.x < 0 || at.x > 389) continue
-      await wait(120); await p.evaluate(() => { window.inner = 0 }); await p.evaluate(state)
+      // (What the gesture before it set going, a flicked wheel say, comes to rest first.)
+      await wait(120); await p.evaluate(state); for (let k = 0; k < 8; k++) { await wait(300); const still = !(await p.evaluate(state, true)).length; await p.evaluate(state); if (still) break }
+      await p.evaluate(() => { window.inner = 0 })
       await draw(at, at.x > 260 ? -sl : sl)
       const other = (await p.evaluate(state, true)).filter((o) => { const m = String(o).match(/valuenow=(\d+) > .*valuenow=(\d+)/); return !(m && +m[1] > 500 && Math.abs(m[1] - m[2]) <= 3) }), { to, inner } = await p.evaluate(() => ({ to: scrollY, inner: window.inner }))
       if (KEEPS[id]?.test(at.name)) continue
