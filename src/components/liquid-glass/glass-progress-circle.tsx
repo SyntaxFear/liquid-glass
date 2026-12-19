@@ -123,32 +123,46 @@ const upTo = ({ part, radius }: Ring, thick: number, segments: number) => (part 
 
 /** The rings in plain SVG: small ones, `tube={false}`, and all of them without WebGL2. */
 function Plain({ box, thick, rings, segments, running }: DialProps) {
+  const id = useId()
   const point = (at: number, r: number) => `${(Math.sin(at * 2 * Math.PI) * r).toFixed(3)} ${(-Math.cos(at * 2 * Math.PI) * r).toFixed(3)}`
   const way = (from: number, to: number, r: number) => `M${point(from, r)}A${r} ${r} 0 0 1 ${point((from + to) / 2, r)}A${r} ${r} 0 0 1 ${point(to, r)}`
   const svg = { 'aria-hidden': true, viewBox: `${-box / 2} ${-box / 2} ${box} ${box}`, fill: 'none', strokeWidth: thick, strokeLinecap: 'round', className: 'pointer-events-none absolute inset-0 size-full' } as const
   return (
     <>
       <svg {...svg}>
-        {rings.map((ring, i) =>
-          piecesOf(segments, thick, ring.radius).map(([from, to], n) => {
-            const full = running ? 0 : saturate(upTo(ring, thick, segments) * segments - n)
-            const d = way(from, to, ring.radius)
-            return (
-              <g key={`${i}-${n}`}>
-                <path d={d} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
-                {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
-                <path
-                  d={d}
-                  pathLength={1}
-                  strokeDasharray="2 2"
-                  stroke={ring.color ?? glassTokens.light.accent}
-                  className="motion-reduce:transition-none!"
-                  style={{ strokeDashoffset: 2 - full, opacity: full > 0.001 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, opacity 0s ${full > 0.001 || running ? 0 : 0.4}s` }}
-                />
-              </g>
-            )
-          }),
-        )}
+        {rings.map((ring, i) => {
+          const pieces = piecesOf(segments, thick, ring.radius)
+          const part = running ? 0 : saturate(upTo(ring, thick, segments))
+          // The fill is one length that runs behind the pieces: no piece shows colour before the one ahead of it is full. It ends inside a piece, never in a gap.
+          const last = Math.max(Math.ceil(part * segments - 0.001) - 1, 0)
+          const full = saturate(part * segments - last)
+          const [start, stop] = [pieces[0][0], pieces[segments - 1][1]]
+          const end = part * segments > 0.001 ? (pieces[last][0] + (pieces[last][1] - pieces[last][0]) * full - start) / (stop - start) : 0
+          return (
+            <g key={i}>
+              {pieces.map(([from, to], n) => (
+                <path key={n} d={way(from, to, ring.radius)} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
+              ))}
+              {segments > 1 && (
+                <mask id={`${id}-${i}`} maskUnits="userSpaceOnUse" x={-box / 2} y={-box / 2} width={box} height={box}>
+                  {pieces.map(([from, to], n) => (
+                    <path key={n} d={way(from, to, ring.radius)} stroke="#fff" />
+                  ))}
+                </mask>
+              )}
+              {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
+              <path
+                d={way(start, stop, ring.radius)}
+                mask={segments > 1 ? `url(#${id}-${i})` : undefined}
+                pathLength={1}
+                strokeDasharray="2 2"
+                stroke={ring.color ?? glassTokens.light.accent}
+                className="motion-reduce:transition-none!"
+                style={{ strokeDashoffset: 2 - end, opacity: end > 0 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, opacity 0s ${end > 0 || running ? 0 : 0.4}s` }}
+              />
+            </g>
+          )
+        })}
       </svg>
       {running && (
         <svg {...svg} data-glass-spin="" className={`${svg.className} [animation-duration:1.4s]! transition-opacity duration-150 starting:opacity-0`}>
