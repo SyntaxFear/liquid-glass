@@ -263,7 +263,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://li
 
 `operators` says how a field is compared, the first one first; with only one it is a word in the chip and has no menu. `accessor` compares something the row has no field for. Options take icons and avatars, and past eight a search field stands over them.
 
-On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, `between` its two ends, and `empty` and `not-empty` have `null`.
+On your server, leave `applyFilters` out and send the value. In it a text is a string, a number a number, a day `"2026-12-24"`, options a list of their values, yes or no `true` or `false`, `between` its two ends, and `empty` and `not-empty` have `null`.
 
 ## API reference
 
@@ -283,7 +283,7 @@ On your server, leave `applyFilters` out and send the value. In it a text is a s
 | `field label` | `string` | — | Its name, in the menu and in the chip. |
 | `field type` | `'text' \| 'number' \| 'options' \| 'date' \| 'boolean'` | `'text'` | What the pane holds, and the ways to compare. |
 | `field icon` | `ReactNode` | — | Before the name. |
-| `field accessor` | `(row) => unknown` | — | What `applyFilters` compares, where it is not the row's field of that name. A list passes when one of its values does. |
+| `field accessor` | `(row) => unknown` | — | What `applyFilters` compares, where it is not the row's field of that name. With `options` it may be a list, which passes when one of its values does. |
 | `field operators` | `GlassFilterOperator[]` | — | The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type. |
 | `field options` | `GlassListboxOption[]` | — | With `options`: what can be chosen, one or several. |
 | `field format / step` | `Intl.NumberFormatOptions / number` | `— / 1` | With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices. |
