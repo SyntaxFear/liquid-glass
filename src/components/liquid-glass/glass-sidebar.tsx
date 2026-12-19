@@ -302,8 +302,8 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         )}
         <PlaceContext.Provider value={panel}>
           {glass ? (
-            // (Its frostier end: the quiet words read over any colour, on dark glass too.)
-            <GlassCard slack={SLACK} tintAmount="tinted" className={`${inside} top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-[26px]`}>
+            // (Its frostier end: the quiet words read over any colour, on dark glass too. Without WebGL2 a popup's frost, as Navbar's.)
+            <GlassCard slack={SLACK} tintAmount="tinted" className={`${inside} [--glass-card-blur:16px]! top-3 h-[calc(100svh-1.5rem)] max-h-full rounded-[26px]`}>
               {children}
             </GlassCard>
           ) : (
