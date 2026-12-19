@@ -8840,8 +8840,8 @@ const [align, setAlign] = useState<string | null>('left')
       {
         type: 'p',
         text: t(
-          'It stands 16 px from the end and the bottom of the screen, or further where a phone\'s home bar asks for it. The droplets are made of the button\'s glass: they leave it on the engine\'s spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. The page is not dimmed and can be used; a press on it takes them back in and does what it does.',
-          'Ekranın sonundan ve altından 16 px uzakta durur; telefonun ana ekran çubuğu isterse daha uzakta. Damlalar butonun camındandır: motorun damla yayıyla ayrılır, değdikleri sürece ona ve birbirlerine kaynaşmış kalır ve yerlerine yaklaşınca sözcüklerine açılırlar. En uzağa giden önce çıkar, böylece hiçbiri ötekinin önüne geçmez. Sayfa kararmaz ve kullanılabilir; sayfaya bir basış hem onları geri alır hem de işini yapar.',
+          'It stands 16 px from the end and the bottom of the screen, or further where a phone\'s home bar asks for it. The droplets are made of the button\'s glass: they leave it on the engine\'s spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two. The page is not dimmed and can be used; a press on it takes them back in and does what it does.',
+          'Ekranın sonundan ve altından 16 px uzakta durur; telefonun ana ekran çubuğu isterse daha uzakta. Damlalar butonun camındandır: motorun damla yayıyla ayrılır, değdikleri sürece ona ve birbirlerine kaynaşmış kalır ve yerlerine yaklaşınca sözcüklerine açılırlar. En uzağa giden önce çıkar, böylece hiçbiri ötekinin önüne geçmez. Pencere hepsinin tek sütunda durmasına yetmeyecek kadar alçaksa iki sütuna dizilirler. Sayfa kararmaz ve kullanılabilir; sayfaya bir basış hem onları geri alır hem de işini yapar.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -9331,8 +9331,8 @@ const popup = useGlassPopup({ opening: 'morph' })
       {
         type: 'p',
         text: t(
-          'Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. The menu at the top of the page has one.',
-          'Öğelerin arasına, içinde bir `GlassMenuSubTrigger` ve bir `GlassMenuSubContent` olan bir `GlassMenuSub` koy. Satır, alt menüsünü üzerine gelince, basınca ve ok tuşuyla açar; alt menü, satırının yanında belirerek açılan aynı camdan bir karttır. Sayfanın başındaki menüde bir tane var.',
+          'Put a `GlassMenuSub` among the items, with a `GlassMenuSubTrigger` and a `GlassMenuSubContent` inside. The row opens its submenu on hover, on a press and with the arrow key; the submenu is a card of the same glass that fades in beside its row. On a phone, where neither side has room for it, it hangs under its row instead, as far to the side as the screen lets it. The menu at the top of the page has one.',
+          'Öğelerin arasına, içinde bir `GlassMenuSubTrigger` ve bir `GlassMenuSubContent` olan bir `GlassMenuSub` koy. Satır, alt menüsünü üzerine gelince, basınca ve ok tuşuyla açar; alt menü, satırının yanında belirerek açılan aynı camdan bir karttır. İki yanda da yer olmayan telefonda satırının altına, ekranın izin verdiği kadar yana açılır. Sayfanın başındaki menüde bir tane var.',
         ),
       },
       {

@@ -88,6 +88,7 @@ function foldFor(widths: number[], room: number, more: number, least: number) {
 /** The levels that fold, measured: before the first paint, and again when the room or a name changes. */
 function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>, more: number, least: number) {
   const [fit, setFit] = useState<ReturnType<typeof foldFor> | null>(null)
+  const held = useRef(false)
   const measure = () => {
     if (!nav.current?.clientWidth || !list.current) return
     // Folded levels wait unseen beside the list, at their own width, so every one has a width to go by.
@@ -101,8 +102,15 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
     const body = list.current.parentElement
     const around = body && body !== nav.current ? body.offsetWidth - list.current.offsetWidth : 0
     const next = foldFor(widths, nav.current.clientWidth - around, more, least)
+    held.current = nav.current.contains(document.activeElement)
     setFit((was) => (was?.folded === next.folded && was.cut === next.cut ? was : next))
   }
+  // The level that had the focus has folded, or the dots have gone, and their menu: what stands there now has it, as in Toolbar.
+  useLayoutEffect(() => {
+    if (!held.current || document.activeElement !== document.body) return
+    const there = fit?.folded ? '[aria-haspopup=menu]' : '[data-crumb]:not([data-crumb="0"]) :is(a[href],button)'
+    list.current?.querySelector<HTMLElement>(there)?.focus()
+  }, [list, fit])
   const latest = useRef(measure)
   latest.current = measure
   useLayoutEffect(() => latest.current())
