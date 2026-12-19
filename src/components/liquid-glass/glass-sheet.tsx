@@ -30,17 +30,17 @@
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion it fades in where it stands. Without WebGL2
 // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, type DrawerProps } from '@ui-sdk/react/drawer'
+import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
 import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassDialogFooter, heedless, heedlessClick, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
+import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { AsOpen, usePageBody } from './glass-parts'
+import { AsOpen, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
-export { createDrawerController } from '@ui-sdk/react/drawer'
+export { createDrawerController }
 
 export type GlassSheetProps = DrawerProps
 
@@ -127,7 +127,7 @@ export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true
   const dimmed = modal !== false
   const sheet = useMemo(() => ({ side, steps, dimmed }), [side, steps, dimmed])
   return (
-    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} onOpenChange={heedless(onOpenChange)} {...options}>
+    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} onOpenChange={heedless(onOpenChange)} {...useGoesAlong(options, createDrawerController)}>
       <Sheet.Provider value={sheet}>{children}</Sheet.Provider>
     </Drawer>
   )

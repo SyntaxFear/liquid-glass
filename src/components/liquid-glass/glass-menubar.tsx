@@ -30,7 +30,7 @@
 // reduced motion, a menu is there at once. Without WebGL2 it is a plain frosted bar and lists.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Menu, MenuTrigger, type MenuProps, type MenuSubProps } from '@ui-sdk/react/menu'
+import { Menu, MenuTrigger, createMenuController, type MenuProps, type MenuSubProps } from '@ui-sdk/react/menu'
 import { Menubar, type MenubarController } from '@ui-sdk/react/menubar'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
@@ -38,7 +38,7 @@ import { getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engi
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
-import { FOCUS_INSIDE, Glyph, SETTLE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, SETTLE, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, useGlassPopup, type GlassPopup, type GlassTrip } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -276,7 +276,7 @@ function Word({ children, onOpenChange, ...options }: GlassMenubarMenuProps) {
     else if (!details.canceled) journey.clear()
   }
   return (
-    <Menu onOpenChange={change} {...options}>
+    <Menu onOpenChange={change} {...useGoesAlong(options, createMenuController)}>
       <GlassPopupContext.Provider value={popup}>
         <Taken.Provider value={taken}>{children}</Taken.Provider>
       </GlassPopupContext.Provider>
