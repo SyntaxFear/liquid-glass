@@ -43,7 +43,7 @@ import {
   createColorPickerController,
   type ColorPickerState,
 } from '@ui-sdk/react/color-picker'
-import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
+import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { roundRect } from './controls/glass/draw'
@@ -54,7 +54,7 @@ import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, OPENED_ROOM, PRESS, SURFACE_INK, softButton, useValue } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, OPENED_ROOM, PRESS, SURFACE_INK, softButton, useGoesAlong, useValue } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -513,13 +513,14 @@ const SIZES: Record<GlassInputSize, { box: string; pad: string; disc: string; al
 export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 'Choose a color', open, defaultOpen, onOpenChange, surface, tempo, className = '', 'aria-label': label, ...props }: GlassColorPickerProps) {
   const { rest, root, mixer, value } = useMixer(props)
   const popup = useGlassPopup({ surface, tempo })
+  const pane = useGoesAlong({ open, defaultOpen, onOpenChange }, createPopoverController)
   const s = SIZES[size]
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   const name = label ?? chooseLabel
   return (
     <ColorPicker {...rest} {...root} aria-label={label} className={`inline-flex max-w-full shrink-0 ${corners} ${className}`}>
       {(state: ColorPickerState) => (
-        <Popover open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+        <Popover {...pane}>
           <PopoverTrigger
             data-glass-host=""
             // (Said, though a button has it anyway: it is how a press on a GlassField's label finds the button.)
