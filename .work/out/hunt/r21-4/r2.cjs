@@ -1,0 +1,6 @@
+// node r.cjs <script>: try.cjs, with the scenes beside it as `scene-<name>`
+const fs=require('fs'),path=require('path'),cp=require('child_process');const lib=require('../../../tools/lib.cjs')
+const run=cp.execSync
+cp.execSync=(c,o)=>{const lab=/\.lab\/\d+/.exec(c)?.[0];if(lab){const d=path.join(o.cwd,lab);fs.copyFileSync(__dirname+'/scenes.tsx',d+'/scenes.tsx');let m=fs.readFileSync(d+'/main.tsx','utf8');m=`import { scenes } from './scenes'\n`+m.replace("ids.map((d) =>","ids.map((d) => d.startsWith('scene-') ? Promise.resolve({ default: scenes[d.slice(6)] }) :");fs.writeFileSync(d+'/main.tsx',m)}return run(c,o)}
+const W=fs.writeFileSync;fs.writeFileSync=(f,s,...r)=>{if(process.env.FIX&&/vite\.config/.test(f))s=s.replace('plugins: [',`plugins: [{name:'fix',enforce:'pre',transform(c,id){for(const [p,a,b] of require(${JSON.stringify(__dirname+'/patches.cjs')}))if(id.split('?')[0].endsWith(p)){if(!c.includes(a))throw Error('no fit');c=c.replace(a,()=>b);console.log('fixed',p)}return c}},`).replace(/^/,"import {createRequire} from 'node:module';const require=createRequire(import.meta.url);");return W(f,s,...r)}
+lib.run('main',require(path.resolve(process.argv[2])),{engine:process.argv[3]})

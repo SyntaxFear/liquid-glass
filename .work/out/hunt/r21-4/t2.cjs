@@ -1,0 +1,40 @@
+module.exports = async ({ open, ok }) => {
+  const L = (p) => p.evaluate(() => { const l = window.log; window.log = []; return JSON.stringify(l) })
+  const A = (p) => p.evaluate(() => { const e = document.activeElement; return `${e.getAttribute('role') ?? e.tagName}|${e.getAttribute('aria-label') ?? e.textContent.slice(0, 40)}|${e.dataset.value ?? e.value ?? ''}` })
+  const k = async (p, ...keys) => { for (const x of keys) { await p.keyboard.press(x); await p.waitForTimeout(60) } }
+  let p = await open('scene-panel', { nogl: true })
+  await p.getByRole('slider', { name: 'Hue' }).focus()
+  const hue = () => p.getByRole('slider', { name: 'Hue' }).getAttribute('aria-valuetext')
+  await k(p, 'ArrowRight'); console.log('hue', await hue()); await k(p, 'Shift+ArrowRight'); console.log(await hue()); await k(p, 'PageUp'); console.log(await hue()); await k(p, 'End'); console.log(await hue(), await L(p)); await k(p, 'Home')
+  await p.getByRole('slider', { name: 'Opacity' }).focus(); await k(p, 'ArrowLeft'); console.log(await L(p))
+  await p.getByRole('slider', { name: 'Saturation' }).focus(); await k(p, 'ArrowLeft', 'ArrowDown', 'PageUp', 'Home', 'End'); console.log('area', await L(p))
+  const f = p.getByRole('textbox', { name: 'Color' })
+  for (const t of ['rebeccapurple', 'oklch(0.7 0.1 200)', '10 20 30', '1e6ef4']) { await f.fill(t); await k(p, 'Enter'); console.log(t, await L(p), await f.inputValue()) }
+  await f.fill('nonsense'); await k(p, 'Enter'); console.log('bad', await L(p), await f.inputValue()); await f.fill('red'); await k(p, 'Escape'); console.log('esc', await L(p), await f.inputValue())
+  console.log('swatches', await p.locator('[data-slot*=swatch]').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')))); await p.getByLabel('Blau').click(); console.log(await L(p), await f.inputValue())
+  await p.close()
+  p = await open('scene-cal', { nogl: true })
+  await p.locator('[data-value="2026-10-16"]').focus(); console.log('cal label', await A(p), await p.locator('[data-value="2026-10-17"]').getAttribute('aria-label'), await p.locator('[data-value="2026-10-20"]').evaluate((e) => e.outerHTML.slice(0, 260)))
+  await k(p, 'Home'); console.log(await A(p)); await k(p, 'End'); console.log(await A(p)); await k(p, 'PageDown'); console.log('pgdn', await A(p)); await k(p, 'Shift+PageDown'); console.log('shift pgdn (max feb 2027)', await A(p)); await k(p, 'PageUp', 'PageUp', 'PageUp', 'PageUp', 'PageUp', 'PageUp', 'PageUp'); console.log('pgup', await A(p)); await k(p, 'ArrowRight', 'Space'); console.log(await L(p))
+  await p.locator('[aria-expanded]').first().click(); await p.waitForTimeout(250); console.log('months', await A(p)); await k(p, 'ArrowRight', 'Escape'); console.log('esc', await A(p)); await k(p, 'Enter', 'Enter'); await p.waitForTimeout(250)
+  console.log('title', await p.locator('[aria-expanded]').first().textContent()); 
+  await p.close()
+  p = await open('scene-tree', { nogl: true })
+  await p.locator('[data-value=a]').focus(); await k(p, 'ArrowRight', 'ArrowRight'); console.log('tree', await A(p), await L(p)); await k(p, 'ArrowLeft'); console.log(await A(p)); await k(p, 'ArrowLeft'); console.log(await p.locator('[data-value=a]').getAttribute('aria-expanded')); await k(p, '*'); console.log('*', await p.locator('[role=treeitem]').evaluateAll((l) => l.map((e) => e.dataset.value + e.getAttribute('aria-expanded')))); await k(p, 'End'); console.log(await A(p)); await L(p)
+  await p.locator('[data-value=a] [data-tree-row]').first().click(); console.log('press open folder', await p.locator('[data-value=a]').getAttribute('aria-expanded'), await L(p)); await p.locator('[data-value=b] svg').first().click(); console.log('chevron', await L(p))
+  await p.close()
+  p = await open('scene-dates', { nogl: true, height: 1000 })
+  const seg = p.locator('[data-date-field]').first().locator('input[data-type]'); await seg.first().click(); await p.keyboard.type('05012'); await p.keyboard.type('7'); await p.keyboard.press('Tab'); await p.waitForTimeout(100); console.log('typed', await L(p)); 
+  await seg.first().click(); await p.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '16 October 2026'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }); await p.waitForTimeout(100); console.log('paste', await L(p))
+  await k(p, 'Alt+ArrowDown'); await p.waitForTimeout(500); console.log('alt down', await A(p)); await k(p, 'ArrowRight', 'Enter'); await p.waitForTimeout(500); console.log(await L(p), await A(p)); await k(p, 'Enter'); await p.waitForTimeout(300); await k(p, 'Escape'); await p.waitForTimeout(400); console.log('esc', await A(p))
+  await seg.first().click(); await k(p, 'Backspace'); console.log('backspace', await L(p))
+  const t = p.locator('[data-date-field]').nth(1); await t.locator('input[data-type]').first().click(); await p.keyboard.type('16102026'); await p.waitForTimeout(80); console.log('date only', await L(p)); await p.keyboard.type('1430'); await p.waitForTimeout(80); console.log('time', await L(p))
+  await t.locator('button').click(); await p.waitForTimeout(700); console.log('foot', (await p.locator('[data-glass-popup]').last().innerText()).slice(-60)); await p.locator('[data-glass-popup] [data-value$="-10-20"]').last().click(); await p.waitForTimeout(400); console.log('still open', await p.locator('[data-glass-popup][data-open]').count(), await L(p))
+  await p.close()
+  p = await open('scene-react', { nogl: true, height: 900 })
+  await p.getByRole('button').first().focus(); await k(p, 'Enter', 'ArrowRight', 'Enter', 'Enter', 'End'); console.log('react', await L(p), await A(p))
+  await p.getByRole('button', { name: 'E', exact: true }).click(); await p.waitForTimeout(500); console.log('focus', await A(p)); for (const q of ['tada', '+1', 'pt', 'heart']) { await p.locator('[role=combobox]').fill(q); await k(p, 'Enter'); await p.waitForTimeout(300); console.log(q, await L(p)); await p.getByRole('button', { name: 'E', exact: true }).click(); await p.waitForTimeout(400) }
+  await p.locator('[role=combobox]').fill('cat'); await k(p, 'Escape'); console.log('esc1', await A(p)); await k(p, 'Escape'); await p.waitForTimeout(400); console.log('esc2', await A(p))
+  await p.close()
+  p = await open('scene-custom', { nogl: true }); const c = p.getByRole('combobox'); await c.fill('Parking'); await p.waitForTimeout(200); console.log('custom', await p.locator('[role=listbox] [role=option]').allTextContents()); await k(p, 'Enter'); console.log(await L(p), await c.inputValue()); await c.fill('Train'); await k(p, 'Tab'); await p.waitForTimeout(200); console.log('left', await L(p), await c.inputValue()); await p.close()
+}
