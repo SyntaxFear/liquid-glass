@@ -9,7 +9,7 @@ import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-fie
 import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
 
 const COLS = 13
-const ROWS = 7
+const ROWS = 13
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -19,20 +19,20 @@ const fade = (col: number, row: number) => {
 
 // Type a time: a part that is full goes on to the next, and ↑ and ↓ step it. Or press the clock: the
 // list swells out of the field, open at the next half hour that is still to come.
-// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field: plain DOM,
+// Behind it, only the Press demo's fine grid on the page's own colour: plain DOM,
 // every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
   return (
-    <div className="flex h-[29rem] w-full max-w-xl justify-center pt-20">
-      <div className="relative isolate h-fit w-52 max-w-full">
-        <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
-          {Array.from({ length: COLS * ROWS }, (_, i) => (
-            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-            </span>
-          ))}
-        </div>
+    <div className="relative isolate flex h-[29rem] w-full max-w-xl justify-center pt-20">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="h-fit w-52 max-w-full">
         <GlassField name="pickup">
           <GlassFieldLabel>Pick-up</GlassFieldLabel>
           <GlassTimePicker size="lg" className="w-full" />
@@ -178,16 +178,18 @@ The list goes from `min` to `max`, and in columns what lies outside them is off.
 | `open / defaultOpen / onOpenChange` | `boolean` | — | Whether the list is open. |
 | `locale` | `string` | — | The language whose clock it shows. By default the page's. |
 | `chooseLabel` | `string` | `'Choose a time'` | The accessible name of what opens and, with the chosen time after it, of its button. |
+| `clearLabel` | `ReactNode` | `'Clear'` | The button under the list that takes the time away. There is none where a time is `required`. |
 | `hourLabel / minuteLabel / secondLabel / periodLabel` | `string` | `'Hour' / 'Minute' / 'Second' / 'AM/PM'` | The accessible names of the columns. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
 | `tempo` | `'default' \| 'quick'` | — | `quick` opens in 250 ms and shuts in 200. By default the page's (`setGlassTempo`). |
 | `className` | `string` | — | Its width (`w-full`; by default 11rem, 13rem at `lg` or with seconds) and its place. |
+| `…` | `div props` | — | Every other native prop goes to the element around the field: `id`, `title`, `onBlur`, `data-*`… |
 
 ## Accessibility
 
 - The field is a group named by its label, and each part a spin button named by its unit: digits fill it and go on to the next, the up and down arrows step it, left and right move along. Backspace empties it.
 - Alt and the down arrow open the list with the focus on the chosen time, or the next to come. There the arrows, Home, End and typing move, Enter chooses, and Escape shuts it with nothing changed; the focus goes back to the button.
-- Each column is a listbox of its own: up and down choose as they go, left and right change column, Enter is done.
+- Each column is a listbox of its own: up and down choose as they go, a typed number too (9 is 09), left and right change column, Enter is done.
 - With reduced motion the list is there at once. Without WebGL2 the field and the list are plain and frosted.
 
 Source: https://liquidglass.onemorethink.dev/docs/time-picker

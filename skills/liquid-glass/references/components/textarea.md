@@ -144,7 +144,9 @@ export default function Demo() {
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. |
 | `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
 | `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
+| `optics` | `GlassOptics` | — | Fine-tuning of the glass, as on Input. |
 | `className` | `string` | — | On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`. |
+| `inputClassName` | `string` | — | On the native textarea inside. |
 | `…` | `textarea props` | — | Every native textarea prop goes to the textarea: `name`, `placeholder`, `required`, `maxLength`, `disabled`, `readOnly`… |
 
 ## Accessibility
