@@ -3995,6 +3995,11 @@ const columns: GlassDataTableColumn<Order>[] = [
         type: 'p',
         text: '`detail` is what a row opens on. With `resizable` the line at the end of a column\'s name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.',
       },
+      { type: 'demo', id: 'glass-data-table-ask', title: 'A filter of your own, and a delete that asks' },
+      {
+        type: 'p',
+        text: 'The tabs filter the rows before the table has them, so they also set the page to 1 and let go of what was chosen. Delete opens an alert, and the rows go once you agree.',
+      },
       { type: 'demo', id: 'glass-data-table-server', title: 'Rows from your server' },
       {
         type: 'p',
@@ -13444,6 +13449,14 @@ const EVERY_RELEASE: Release[] = [
         kind: 'improved',
         text: 'Every page of the docs was held against its component once more: every option, default, key and number, and every example used by mouse, by finger and by keyboard. What was wrong or missing is put right.',
       },
+      { kind: 'improved', page: 'data-table', text: 'An example with a filter of your own and a delete that asks first. After such a delete the focus goes to the checkbox in the header, not to the page buttons.' },
+      { kind: 'fixed', page: 'audio-player', text: 'The bars of some files stayed flat, by a rounding at the very end of the sound.' },
+      { kind: 'fixed', page: 'message-scroller', text: 'The wheel over the button at the foot moves the conversation, not the page behind it.' },
+      { kind: 'fixed', page: 'menubar', text: 'Press a word, go on to another one, down to a command and let go: that runs it.' },
+      { kind: 'fixed', page: 'date-reel', text: 'An empty reel stands at now, in quiet ink, until something is chosen. It stood at its first entry and looked chosen.' },
+      { kind: 'fixed', page: 'field', text: 'A date or a time that is half typed says what is wrong with it at once, not two seconds later.' },
+      { kind: 'fixed', page: 'table', text: 'In a compact table that scrolls sideways the last row stands on one line.' },
+      { kind: 'fixed', page: 'floating-window', text: 'On a narrow screen, where the window has one place, a screen reader is no longer told of arrow keys that move it.' },
       {
         kind: 'improved',
         text: 'Every install now brings the kit\'s `LICENSE` file into its folder, so the notice MIT asks for is there without a thought. The header of each file is shorter for it.',
