@@ -1002,10 +1002,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           // Never re-read the page mid-flight: that would drop frames. Nor for its age while the
           // page scrolls and the glass rides along (as in GlassLayer): nothing behind it changes
           // then, and it takes one picture once the scroll has ended, in its turn.
+          // (A new colour of the page itself, a theme that a row has changed, is another picture at once, on its way too:
+          // it would close, or stay, over the old one. That is one for the change, and no more.)
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && !trip && aged && !carried))
+          const again = !!page.ctx && (page.stale || recoloured || (key !== page.key && !rides) || (!moving && !trip && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
           if (carried && aged && !again && !moving) {
