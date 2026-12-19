@@ -307,6 +307,7 @@ With `orientation="vertical"` it folds by its height, and menus and tooltips ope
 | `GlassToolbarSelect options` | `{ value, label, icon?, disabled? }[]` | — | What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves. |
 | `GlassToolbarSelect value / defaultValue / onValueChange` | `string \| null` | — | The chosen one, yours to keep or its own. With none it shows its `label`. |
 | `GlassToolbarMenu children` | `ReactNode` | — | Menu's parts: items, checkboxes, radios, groups. See its page. |
+| `GlassToolbarToggle / GlassToolbarToggleGroup / GlassToolbarMenu / GlassToolbarSelect disabled` | `boolean` | `false` | Off: it dims and takes no press, in the bar and in the menu it folds into. |
 
 ## Accessibility
 

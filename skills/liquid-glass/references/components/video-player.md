@@ -133,7 +133,7 @@ A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to th
 | `label` | `string` | — | What the video shows, in a few words: its name for a screen reader. |
 | `src` | `string` | — | The address of the file. For more than one kind of file leave it out and give `<source>` elements. |
 | `poster` | `string` | — | The picture that stands there until it plays. |
-| `children` | `ReactNode` | — | The video's own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` are shown. |
+| `children` | `ReactNode` | — | The video's own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` can be turned on by the visitor; one with `default` is on from the start. |
 | `speeds` | `number[]` | `[0.5, 1, 1.25, 1.5, 2]` | The speeds in the menu; an empty list takes them out. |
 | `color` | `string` | — | Colour of the timeline's filled part: a hex, rgb() or named colour. Default: the kit's blue. |
 | `labels` | `Partial<GlassVideoPlayerLabels>` | — | Its words, in the page's language: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`. |
