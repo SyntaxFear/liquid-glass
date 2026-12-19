@@ -122,7 +122,7 @@ import { GlassPromptInput, GlassPromptModel, GlassPromptTool } from '@/component
 
 Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, so there Enter is a line and the button sends. What is sent leaves the box at once; return a Promise from `onSend` and the box is busy until it settles, and if it fails, the text and the files come back. One can go on writing meanwhile.
 
-`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload's, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser's own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.
+`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload's, each is on its way as soon as it is there, and nothing can be sent until all have arrived: one that failed has to be tried again or taken away first. `voice` writes down what is said with the browser's own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.
 
 ## Examples
 
@@ -257,6 +257,7 @@ With `storageKey` what is not sent yet is kept in this browser. Another key is a
 | `GlassPromptModel models` | `{ value, label, description, disabled }[]` | — | The models to choose from. |
 | `GlassPromptModel value / defaultValue / onValueChange` | `string` | — | The one that answers. By default it begins with the first. |
 | `GlassPromptModel label` | `string` | `'Model'` | What a screen reader says before its name. |
+| `GlassPromptModel disabled` | `boolean` | `false` | The model cannot be changed. |
 | `GlassPromptSuggestions suggestions / onSelect` | `as above / (text) => void` | — | The chips alone, and what a press on one does. |
 | `GlassPromptSuggestions size` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Chips of 24, 28 or 32 px. |
 
