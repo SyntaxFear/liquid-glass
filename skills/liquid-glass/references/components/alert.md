@@ -170,7 +170,7 @@ export default function Demo() {
 | `closeLabel` | `string` | `'Close'` | What a screen reader says for that button. Write it in the page's language. |
 | `className` | `string` | — | Its width, its margins, its corners (20 px by default). |
 | `GlassAlertAction asChild` | `boolean` | `false` | Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's. |
-| `GlassAlertAction variant / size` | `'quiet' \| 'bare' \| 'solid' \| 'destructive' / 'sm' \| 'md' \| 'lg' \| 'xl'` | `'quiet' / 'md'` | GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px. |
+| `GlassAlertAction variant / size` | `'quiet' \| 'bare' \| 'solid' \| 'destructive' / 'sm' \| 'md' \| 'lg' \| 'xl'` | `'quiet' / 'md'` | GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px. With `iconOnly` it is round, around an icon that needs an `aria-label`. |
 
 ## Accessibility
 

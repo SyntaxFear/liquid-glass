@@ -240,7 +240,7 @@ Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a
 | `variant` | `'pills' \| 'tiles'` | `'pills'` | Pills that each open into a card, or a block of tiles that part to let one open. |
 | `value / defaultValue / onValueChange` | `string[] / string[] / (value: string[], details) => void` | — | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state. |
 | `multiple` | `boolean` | `false` | Whether several items can be open at once. |
-| `collapsible` | `boolean` | `true` | Whether the open item can close. `false` keeps one open. |
+| `collapsible` | `boolean` | `true` | Whether the open item can close. `false` keeps one open once one is (give a `defaultValue`), and Escape and Close then do nothing. |
 | `disabled` | `boolean` | `false` | Stops every item from opening or closing. On `GlassAccordionItem`: that item. |
 | `bounce` | `boolean` | `true` | Tiles: whether the height goes a little past its size before it settles. |
 | `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
@@ -249,7 +249,7 @@ Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a
 | `GlassAccordionList className` | `string` | — | Pills: the column the items stand in (`flex flex-col items-start gap-3`). |
 | `GlassAccordionItem value` | `string` | — | Names the item in the accordion's `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes. |
 | `GlassAccordionItem className` | `string` | — | Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion). |
-| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the label (a pill's: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card's: `p-7 text-base`). |
+| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the label (a pill's: `min-h-14 py-2.5 ps-3.5 pe-8 text-base font-medium`) and for the content (a card's: `p-7 text-base`). |
 | `GlassAccordionPrevious / Next / Close` | `button props` | — | Pills: the kit's own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon. |
 
 ## Accessibility
