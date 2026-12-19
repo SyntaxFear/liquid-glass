@@ -62,7 +62,7 @@ import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
 <GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />
 ```
 
-`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is the `title` of the word. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
+`time` takes an ISO string, milliseconds or a Date, and says it as people do: now, 3 hours ago, yesterday, 4 December. It keeps up while the page is open, in the language of the page, and the whole date is in a tooltip under the pointer. A string with no zone means the clock on the wall there and is the same for everyone; one with a zone is told in the visitor's. `timeLabel` puts your own words in its place.
 
 One event may be `active`: it is filled, the ones before it have been, and the ones after it step back. The line is drawn to it once, when it comes into view, and goes on from there when another one is.
 
@@ -85,7 +85,7 @@ const By = ({ name, did }: { name: string; did: string }) => (
     {name} <span className="font-normal opacity-70">{did}</span>
   </>
 )
-const event = (id: string, name: string, did: string, hours: number, body?: string) => ({ id, title: <By name={name} did={did} />, time: now - hours * HOUR, icon: <GlassAvatar name={name} />, body })
+const event = (id: string, name: string, did: string, hours: number, body?: string) => ({ id, title: <By name={name} did={did} />, time: now - hours * HOUR, icon: <GlassAvatar name={name} aria-hidden />, body })
 
 const pages = [
   [event('1', 'Lena', 'moved the ferry to Friday', 0.4), event('2', 'Tariq', 'added a note', 3, 'The hut has no stove. Bring the small one.')],
@@ -184,7 +184,7 @@ export default function Demo() {
 | `alternate` | `boolean` | `false` | The events change sides from 640 px on (down a column only). |
 | `groupByDay` | `boolean` | `false` | Under the name of their day: Today, Yesterday, the date (down a column only). |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Names of 13, 15 or 17 px, with discs of 24, 32 or 40. |
-| `onLoadMore` | `() => unknown` | — | There is more: a button under the list asks for it, and waits for a Promise. |
+| `onLoadMore` | `() => unknown` | — | There is more: a button under the list asks for it, and waits for a Promise with a spinner in the place of its words. |
 | `loadMoreLabel` | `string` | `'Load more'` | What that button says. |
 | `locale` | `string` | — | The language of the times. Default: the page's (`<html lang>`). |
 | `className` | `string` | — | On the whole of it: its width, its margins. |
