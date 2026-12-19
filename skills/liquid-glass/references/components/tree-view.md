@@ -268,7 +268,7 @@ export default function Demo() {
 | `renaming / onRenamingChange` | `string \| null / (value) => void` | — | The item whose name is being written, to begin it from a menu or a button of yours. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | Rows of 32, 40 or 48 px. |
 | `variant` | `'plain' \| 'glass'` | `'plain'` | A glass panel that lies on the page, or a pane that floats over what is behind it. |
-| `empty` | `ReactNode` | `'Empty'` | Shown in an open folder with nothing in it, and in a tree with no items. |
+| `empty` | `ReactNode` | `'Nothing here'` | Shown in an open folder with nothing in it, and in a tree with no items. |
 | `disabled` | `boolean` | `false` | Dimmed and not interactive. |
 | `controller` | `TreeController` | — | `createTreeController()`: `expandAll`, `collapseAll`, `reveal(value)`… from elsewhere. |
 | `renameLabel / errorLabel` | `string` | `'Name' / 'Not loaded'` | The accessible name of the field a name is written in, and the words beside a folder that could not be fetched. |
