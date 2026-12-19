@@ -41,7 +41,7 @@ import { GlassFileName, GlassFileThumb, cutFileName, formatFileSize, useFileUrl 
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake } from './glass-input'
 import { GlassLayer, GlassSwap, lightGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { CORNER_DISC, EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton } from './glass-parts'
+import { CORNER_DISC, EASE, FOCUS, FOCUS_INSIDE, Glyph, INK, PICKED, PRESS, QUIET, ROW_CORNERS, TONE, softButton, upTo } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShared, GlassTooltipTrigger, createTooltipController } from './glass-tooltip'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -808,7 +808,7 @@ export function GlassFileUpload<Result = unknown>({
     () => ({ waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale }),
     [waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale],
   )
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : `max-w-full ${avatar ? 'w-48' : 'w-96'}`
+  const width = avatar ? upTo(className, 'w-48') : upTo(className, 'w-96')
   return (
     <FileInput
       ref={root}
@@ -825,7 +825,7 @@ export function GlassFileUpload<Result = unknown>({
         setLeft({ open: true, files })
         if (shake && !matchMedia('(prefers-reduced-motion: reduce)').matches) well()?.animate(INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })), { duration: INPUT_SHAKE.ms })
       }}
-      className={`${width} ${className}`}
+      className={`min-w-0 ${width} ${className}`}
       {...rest}
     >
       {({ value: files, disabled: off }) => (
