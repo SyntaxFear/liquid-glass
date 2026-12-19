@@ -186,8 +186,8 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     observer.observe(el)
     return () => observer.disconnect()
   }, [inBar, menu])
-  // (Narrower than its words, the bar scrolls sideways: they fade where there are more.)
-  useSideFade(list, !inBar)
+  // (Narrower than its words, the bar scrolls sideways: they fade where there are more, over 72 px, or the fade could lie in the space between two words, where nobody sees it.)
+  useSideFade(list, !inBar, 0, 72)
   const state = { value, defaultValue, onValueChange: change, controller: menu, 'aria-label': label }
   const words = <NavigationMenuList ref={list} className={`flex items-center ${inBar ? 'gap-1' : 'overflow-x-auto overflow-y-hidden rounded-full [scrollbar-width:none] [@media(scripting:none)]:overflow-visible'}`}>{children}</NavigationMenuList>
 
