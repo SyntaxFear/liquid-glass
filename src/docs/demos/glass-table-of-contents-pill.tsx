@@ -16,7 +16,7 @@ export default function Demo() {
   // A page, with the pill over its text
   return (
     <>
-      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
+      <div className={`h-[30rem] w-full max-w-sm overflow-y-auto rounded-[20px] border border-black/10 bg-white px-5 dark:border-white/12 dark:bg-[#1c1d20] ${NO_BARS}`}>
         <GlassTableOfContents from="#khinkali" variant="pill" label="Steps" hash={false} />
         <article id="khinkali" className="pt-2 pb-16 text-[15px] leading-6 text-pretty text-neutral-700 dark:text-neutral-300">
           {STEPS.map(({ title, text, tone }) => (

@@ -472,6 +472,14 @@ details > summary::-webkit-details-marker {
   }
 }
 
+/* Calendar takes the size of its days from the screen, not from its place: on a phone, in the stage of a
+   preview or a tile, they are as large as leaves the stage its room. (What opens over the page is not in the stage.) */
+@media (width < 40rem) {
+  .bg-stage [class*='--day:']:not([data-glass-popup] *, [role='dialog'] *) {
+    --day: min(2.75rem, calc((100vw - 8.875rem - var(--week)) / 7));
+  }
+}
+
 /* The site's own boxes that scroll: a thin bar in the colour of the lines, on nothing. (Those of the kit have GlassScrollBar.) */
 @utility thin-bar {
   scrollbar-width: thin;

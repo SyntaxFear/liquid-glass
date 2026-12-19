@@ -15,7 +15,7 @@ const chapters = DAYS.flatMap((town, day) => [
 export default function Demo() {
   return (
     <GlassPanel className="h-96 w-full max-w-2xl overflow-clip">
-      <div className={`flex h-full gap-6 overflow-y-auto overscroll-contain px-5 sm:gap-8 sm:px-7 ${NO_BARS}`}>
+      <div className={`flex h-full gap-6 overflow-y-auto px-5 sm:gap-8 sm:px-7 ${NO_BARS}`}>
         <article id="itinerary" className="min-w-0 flex-1 pt-6 pb-10">
           {chapters.map(({ id, label, level }, i) => {
             const Heading = level === 2 ? 'h2' : 'h3'
