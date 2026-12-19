@@ -8,7 +8,7 @@
 // Plain WebGL2, no dependencies. It was written on three.js (WebGPURenderer on its WebGL
 // backend, the shader as a TSL node graph), and this draws the same pixels: FRAGMENT is the GLSL
 // three made of that graph, statement for statement, with its variables given names.
-import { HANDED_ON, LIGHT, stepSpring, type Spring } from '../../engine'
+import { glassHostOf, HANDED_ON, LIGHT, stepSpring, type Spring } from '../../engine'
 import type { LensState } from './physics'
 import { glassTokens, hexToRgb, type GlassThemeName, type GlassTokens } from './tokens'
 
@@ -638,7 +638,7 @@ async function createRuntime() {
     if (down && (!LIGHT.on || e.repeat)) return
     const focused = document.activeElement
     for (const v of views) {
-      const host = v.canvas.parentElement
+      const host = glassHostOf(v.canvas)
       const held = down && !!focused && !!host && (host.contains(focused) || focused.contains(host))
       if (held && !v.light.key && !v.light.press) v.light.x = v.light.y = 0
       v.light.key = held
@@ -666,7 +666,7 @@ async function createRuntime() {
       const rect = v.canvas.getBoundingClientRect()
       const cx = rect.left + v.lensX * spec.unit
       const cy = rect.top + v.lensY * spec.unit
-      const host = v.canvas.parentElement
+      const host = glassHostOf(v.canvas)
       const over =
         Math.abs(beam.x - cx) <= v.lensHx * spec.unit &&
         Math.abs(beam.y - cy) <= v.lensHy * spec.unit &&
