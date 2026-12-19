@@ -104,14 +104,14 @@ The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `mode` | `'datetime' \| 'date' \| 'time'` | `'datetime'` | Which wheels: the date and the time, the date alone, or the time alone (on UI SDK's Time Input). |
-| `value / defaultValue / onValueChange` | `string \| null` | — | As on UI SDK's Date Input, with the reason for each change. Left out, the wheels start at now, or at the nearest that `min` and `max` allow. |
+| `value / defaultValue / onValueChange` | `string \| null` | — | As on UI SDK's Date Input, with the reason for each change. Left out, the wheels start at now, or at the nearest that `min` and `max` allow, and a form sends that even if nobody has turned them. `null` is empty: the form gets an empty value until a date is chosen. |
 | `min / max` | `string` | — | The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default). |
 | `minuteStep` | `1 \| 5 \| 10 \| 15 \| 30` | `1` | Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one. |
 | `hourCycle` | `12 \| 24` | — | A 12 or 24 hour clock. Defaults to the locale's: 12 in American English, 24 in German. |
 | `locale` | `string` | — | The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page's language. |
 | `unavailable` | `DateMatchers` | — | Dates that can't be chosen, as in UI SDK's Calendar. |
 | `intro` | `boolean` | `true` | The wheels turn in one after another the first time the picker is seen. |
-| `controller` | `DateInputController` | — | UI SDK's controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way. |
+| `controller` | `DateInputController` | — | UI SDK's controller (`createDateInputController()`, or `createTimeInputController()` with `mode="time"`), to set, clear or focus it from elsewhere: the wheels turn to a value set this way. |
 | `name / form / required / disabled / readOnly` | `UI SDK Date Input` | — | As on UI SDK's Date Input: the form submits the ISO value under `name`. |
 
 ## Accessibility

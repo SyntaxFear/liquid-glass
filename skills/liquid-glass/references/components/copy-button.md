@@ -141,7 +141,7 @@ Inside something that is glass or a panel already, take `soft`: a GlassSoftButto
 | `onCopyError` | `(error: unknown) => void` | — | Runs with the reason when it could not be. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | With `glass`: `tinted` takes the colour of your own `bg-*` class. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | With `glass`: which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `tint` | `number` | — | With `glass`: how much tint covers what lies behind (0–1). |
+| `tint` | `number` | — | With `glass`: how much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `pull` | `boolean` | `true` | With `glass`: held and dragged, it follows the pointer a little way. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: the words change in 250 ms. Left out: the page's tempo. |
 | `className` | `string` | — | On the button. |

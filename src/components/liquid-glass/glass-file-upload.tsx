@@ -23,7 +23,7 @@
 // and carries it. The glass is GlassInput's, so a well and a field are one material. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels: the line takes its colour and
 // the rows fade in. Without WebGL2 it is a plain frosted well.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { announce } from '@ui-sdk/core'
 import { fileKey } from '@ui-sdk/core/renderer'
@@ -55,7 +55,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   variant?: 'well' | 'button' | 'avatar'
   /** A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128. Default `md`. */
   size?: GlassFileUploadSize
-  /** What the well or the button says; on an `avatar` only a screen reader does. Default `Drop files here, or choose them`, and `Choose files` where there is no mouse to drop with. */
+  /** What the well or the button says; on an `avatar` only a screen reader does. Default `Drop a file here, or choose one` (`Drop files here, or choose them` with `multiple`), and `Choose a file` or `Choose files` on a button and where there is no mouse to drop with. */
   children?: ReactNode
   /** A quiet line under it: what may go in. */
   hint?: ReactNode

@@ -24,7 +24,7 @@
 // quiet fill; `variant="glass"` is for one that floats over something, in the glass of what opens over the
 // page. UI SDK's Listbox owns the behaviour (the keys, the ranges, the focus, the form, ARIA). Needs
 // @ui-sdk/core and @ui-sdk/react. Without WebGL2 the glass is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, type ListboxProps } from '@ui-sdk/react/listbox'
 import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from 'react'

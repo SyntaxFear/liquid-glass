@@ -294,7 +294,7 @@ With `orientation="vertical"` it folds by its height, and menus and tooltips ope
 | `GlassToolbarGroup label` | `string` | — | What its tools are for: for a screen reader, and over their rows in the menu. |
 | `GlassToolbarGroup disabled` | `boolean` | `false` | None of its tools can be used. |
 | `GlassToolbarButton label / icon / shortcut` | `string / ReactNode / string` | — | Its name, its icon, and the keys that do the same (`mod+z`): shown, not bound. A toggle takes them too, a select and a menu the first two. |
-| `GlassToolbarButton showLabel` | `boolean` | — | Writes the name in the bar, beside the icon. Default: where there is no icon. |
+| `GlassToolbarButton showLabel` | `boolean` | — | Writes the name in the bar, beside the icon. Default: where there is no icon. `GlassToolbarToggle` and `GlassToolbarMenu` take it too. |
 | `GlassToolbarButton onSelect` | `() => void` | — | Runs when it is chosen, in the bar or in the menu. |
 | `GlassToolbarButton destructive` | `boolean` | `false` | Red, for what cannot be undone. |
 | `GlassToolbarButton disabled` | `boolean` | `false` | It cannot be used; the arrow keys still reach it. Every tool takes it. |
@@ -307,6 +307,7 @@ With `orientation="vertical"` it folds by its height, and menus and tooltips ope
 | `GlassToolbarSelect options` | `{ value, label, icon?, disabled? }[]` | — | What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves. |
 | `GlassToolbarSelect value / defaultValue / onValueChange` | `string \| null` | — | The chosen one, yours to keep or its own. With none it shows its `label`. |
 | `GlassToolbarMenu children` | `ReactNode` | — | Menu's parts: items, checkboxes, radios, groups. See its page. |
+| `GlassToolbarToggle / GlassToolbarToggleGroup / GlassToolbarMenu / GlassToolbarSelect disabled` | `boolean` | `false` | Off: it dims and takes no press, in the bar and in the menu it folds into. |
 
 ## Accessibility
 

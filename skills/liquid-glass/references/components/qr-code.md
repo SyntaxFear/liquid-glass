@@ -173,7 +173,7 @@ The code follows each letter. The longer the text, the more squares there are, a
 | `value` | `string` | — | What the code says: a link, or any other text, up to 2953 bytes at `L`. Without one its place is kept. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 128, 192 or 256 px wide. A `w-*` of yours replaces it. |
 | `level` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | How much of it may be lost and it is still read: about 7, 15, 25 or 30%. It has more where that costs no squares. |
-| `mark` | `ReactNode` | — | Something in the middle: an icon or a small picture. The level is then always `H`. |
+| `mark` | `ReactNode` | — | Something in the middle: an icon or a small picture. The level is then always `H`. A picture from another site is only in the saved file if that site allows it (CORS). |
 | `color` | `string` | `black` | The colour of the code, in any CSS colour. Too pale, it is drawn darker. |
 | `background` | `string` | `white` | What it lies on. Too dark, it is drawn lighter. |
 | `label` | `string` | `'QR code'` | Its accessible name. Say what it leads to, in the page's language. |

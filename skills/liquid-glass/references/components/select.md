@@ -145,26 +145,30 @@ export default function Demo() {
 The stretch is not tied to a select. `GlassPopup`, which ships with it, puts the same motion on any control and the surface it opens (a menu, a popover):
 
 ```tsx
+import type { CSSProperties } from 'react'
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup()
 
+<Menu>
 <MenuTrigger data-glass-host className="rounded-full px-5 h-12 bg-white/60 dark:bg-white/10">
   <GlassPopupAnchor popup={popup} />
   Options
 </MenuTrigger>
 <MenuContent data-glass-popup data-glass-skip sideOffset={12} className="rounded-3xl p-1.5">
   <GlassPopupSurface popup={popup} />
-  <div role="menu">
-    <MenuItem style={{ '--glass-i': 0 }}>Rename</MenuItem>
-    <MenuItem style={{ '--glass-i': 1 }}>Duplicate</MenuItem>
+  <div data-glass-list="">
+    <MenuItem style={{ '--glass-i': 0 } as CSSProperties}>Rename</MenuItem>
+    <MenuItem style={{ '--glass-i': 1 } as CSSProperties}>Duplicate</MenuItem>
   </div>
 </MenuContent>
+</Menu>
 ```
 
 - `GlassPopupAnchor` is the first child of the control (marked `data-glass-host`); `GlassPopupSurface` is the first child of the content (marked `data-glass-popup`).
 - The content carries `data-open` while open and `data-ending-style` while it closes, and stays mounted until its animations finish: UI SDK's popups do this.
-- Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue.
+- Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue. They stand together in one element marked `data-glass-list`.
 - The surface takes its corners from the content's own `rounded-*` class; leave about 12 px between it and the control for the neck.
 
 > Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.

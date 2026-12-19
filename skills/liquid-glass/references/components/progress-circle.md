@@ -185,7 +185,7 @@ export default function Demo() {
 | `max` | `number` | `100` | The value when it is done. |
 | `indeterminate` | `boolean` | `false` | Under way, but how far is unknown: a stretch of colour runs round. |
 | `rings` | `{ label, value, max?, color? }[]` | — | Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red. |
-| `segments` | `number` | `1` | The ring in this many pieces, for work that goes in steps: up to ten at `xs`, twenty at `md` and `lg`. With more it is whole. |
+| `segments` | `number` | `1` | The ring in this many pieces, for work that goes in steps: up to ten at `xs`, fourteen at `sm`, twenty at `md` and `lg`. With more it is whole. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle. |
 | `label` | `ReactNode` | — | Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`. |
 | `children` | `ReactNode` | — | What stands in the middle in place of the value: an icon, a word. |

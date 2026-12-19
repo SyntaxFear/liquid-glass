@@ -22,7 +22,7 @@
 // their rules, ARIA); the kit owns the months and years behind the title, the motion and the material.
 // Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels: the disc jumps and the
 // months fade. Without WebGL2 it is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import {
   Calendar,

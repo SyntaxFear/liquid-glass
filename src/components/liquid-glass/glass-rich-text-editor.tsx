@@ -30,7 +30,7 @@
 // one tab stop and the arrow keys; Popover and Tooltip: what opens and where; the shortcuts, the undo stack,
 // the Field around it); the kit's engine draws the glass, Textarea's under the text and the one of all that
 // opens in the bubble. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 all of it is plain and frosted.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { announce, isComposing } from '@ui-sdk/core'
 import { useFieldControl } from '@ui-sdk/react/field'

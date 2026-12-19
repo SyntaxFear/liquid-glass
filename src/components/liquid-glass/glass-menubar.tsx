@@ -28,7 +28,7 @@
 // the menus, typing to an item, the way of the pointer to a menu, focus, ARIA); the kit's engine owns
 // the material. Needs @ui-sdk/core and @ui-sdk/react. Opened or changed with the keyboard, and under
 // reduced motion, a menu is there at once. Without WebGL2 it is a plain frosted bar and lists.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Menu, MenuTrigger, createMenuController, type MenuProps, type MenuSubProps } from '@ui-sdk/react/menu'
 import { Menubar, type MenubarController } from '@ui-sdk/react/menubar'
@@ -189,6 +189,37 @@ const useBar = () => {
   return bar
 }
 
+/**
+ * Press a word, go on to another one, down to a command and let go: that runs it. (UI SDK hears this
+ * only within the menu that was pressed. In the capture phase, so that this menu has not answered yet.)
+ */
+function pressThrough(bar: HTMLElement) {
+  let end: (() => void) | null = null
+  const press = (down: PointerEvent) => {
+    const word = down.target instanceof Element ? down.target.closest('[aria-haspopup]') : null
+    end?.()
+    if (!word || word.closest('[role="menu"]') || down.button !== 0) return
+    const up = (event: PointerEvent) => {
+      end?.()
+      if (event.type !== 'pointerup' || event.timeStamp - down.timeStamp < 200 || word.getAttribute('aria-expanded') === 'true') return
+      const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[role^="menuitem"]') : null
+      if (item && !item.matches('[aria-haspopup],[aria-disabled="true"]') && bar.querySelector('[aria-expanded="true"]')) item.click()
+    }
+    end = () => {
+      end = null
+      window.removeEventListener('pointerup', up, true)
+      window.removeEventListener('pointercancel', up, true)
+    }
+    window.addEventListener('pointerup', up, true)
+    window.addEventListener('pointercancel', up, true)
+  }
+  bar.addEventListener('pointerdown', press)
+  return () => {
+    end?.()
+    bar.removeEventListener('pointerdown', press)
+  }
+}
+
 /** Whether the words have no room, measured before the first paint and again when the room or a word changes. Null until then. */
 function useFold(room: RefObject<HTMLElement | null>, words: RefObject<HTMLElement | null>) {
   const [folded, setFolded] = useState<boolean | null>(null)
@@ -223,6 +254,7 @@ export function GlassMenubar({ children, size = 'md', menuLabel = 'Menu', disabl
   const bar = useMemo(() => ({ size, folded: !!folded, tempo, journey }), [size, folded, tempo, journey])
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
   const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
+  useEffect(() => (folded === false && words.current ? pressThrough(words.current) : undefined), [folded])
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
     <div ref={room} className={`min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} items-start ${folded === null ? 'overflow-x-clip' : ''} ${width} ${className}`} {...rest}>

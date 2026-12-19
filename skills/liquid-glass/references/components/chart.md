@@ -76,7 +76,7 @@ const months = [
 <GlassSparkline data={[3, 5, 4, 8]} />
 ```
 
-`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page's language: days, months or years, as many as fit. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.
+`x` says what a row is of. A name takes the next place; a number stands where it belongs; and a day, written as `2026-10-16` (with a time or without) or as a Date, stands as far from the next as it is in time, and is named by the page's language: days, months or years, as many as fit. A time with seconds or a zone, as a server sends it (`2026-10-16T08:00:00Z`), is taken for a name: hand it over as a Date, `x={(row) => new Date(row.at)}`. The scale stands on round numbers. Bars and areas begin at zero, and a line does too unless all of it is far from there. `null` leaves a gap, not a zero.
 
 The marks are plain SVG: what is read is not glass. The lens is there only while someone reads. On a single line it is round and bends the line at its rim; over several lines or a group of bars it is a tall pane that leaves them as they are. It moves with the pointer, a finger or the arrow keys, always along the line, never across.
 
@@ -324,7 +324,7 @@ The ring has its sum in the middle, and the part you point at takes its place. A
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when there is nothing to draw. |
 | `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. Give two charts the same one and they are read together. |
 | `GlassChart mark` | `'line' \| 'area' \| 'bar'` | — | What the frame itself draws: `GlassLineChart`, `GlassAreaChart` and `GlassBarChart` are it with one of these. Without it, only your `children`. |
-| `children` | `(plot) => ReactNode` | — | SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px. |
+| `children` | `(plot) => ReactNode` | — | SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px. With `horizontal`, `x` runs down and `y` across. |
 | `GlassDonutChart data` | `{ label, value, tone?, color? }[]` | — | The parts, the largest first. It also takes `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` and `active`. |
 | `GlassSparkline data` | `(number \| null)[]` | — | The values, one after the other. |
 | `GlassSparkline tone, color` | `string` | `'blue'` | Its colour, as a series has it. |

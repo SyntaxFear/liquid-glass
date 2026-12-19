@@ -9,7 +9,7 @@
 // year on which the clocks change: an event from 01:30 to 03:30 is two hours tall on each of them.
 // Midnight is the first minute of a day. "24:00" is read as the 00:00 it is, and what ends there is not on
 // the next day.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { addDays, dateFormatter, daysBetween, isISODate } from '@ui-sdk/react/date'
 

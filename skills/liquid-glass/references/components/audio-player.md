@@ -167,7 +167,7 @@ The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goe
 | `labels` | `Partial<GlassAudioPlayerLabels>` | — | Its words, in the page's language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`. |
 | `locale` | `string` | — | The language the times are written in. Default: the page's. |
 | `className` | `string` | — | On the whole of it: its width (20rem by default), its corners, and a ground and a text colour of your own. |
-| `…` | `audio props` | — | Every native audio prop goes to the audio: `preload` (`metadata` by default), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`… |
+| `…` | `audio props` | — | Every native audio prop goes to the audio: `preload` (`metadata` by default; with `none` nothing is fetched and the bars lie flat until it is played, unless you give `peaks` and `duration`), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`… |
 
 ## Accessibility
 

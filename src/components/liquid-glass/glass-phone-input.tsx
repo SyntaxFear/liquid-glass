@@ -25,7 +25,7 @@
 //
 // UI SDK's Select owns the list (the keys, the search, the focus, ARIA), GlassFieldList draws it, and
 // GlassInputGroup is the field. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain
-// frosted field and list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// frosted field and list. COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Select, SelectContent, SelectEmpty, SelectGroup, SelectGroupLabel, SelectItem, SelectList, SelectTrigger, createSelectController, type SelectProps } from '@ui-sdk/react/select'

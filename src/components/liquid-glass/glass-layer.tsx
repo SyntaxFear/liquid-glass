@@ -40,7 +40,7 @@
 // stand on this layer. `pull={false}` keeps one in its place. The host is stretched with CSS, label
 // included; the glass undoes that on its canvas and draws the stretch itself, so it stays a pill
 // and bends what really lies behind it. COPY VERBATIM.
-// MIT — https://github.com/bilalgursen/liquid-glass
+// MIT, see LICENSE.
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react'
 

@@ -10,7 +10,7 @@
 // address books.)
 // Countries of one code stand together, the one that a number belongs to when nothing says otherwise first.
 // Names are not here: the browser knows them in every language (Intl.DisplayNames).
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 export type GlassPhoneCountry = {
   /** Its ISO 3166 code: `GE`. */

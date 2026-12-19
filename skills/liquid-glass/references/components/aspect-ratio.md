@@ -161,7 +161,7 @@ export default function Demo() {
 | `GlassAspectRatio caption` | `ReactNode` | — | Words at the foot, on a strip of frosted glass. The frame is then a `figure`. |
 | `GlassAspectRatio className` | `string` | — | Its width, its corners (`rounded-3xl` by default), or a shape for each size of the page. |
 | `GlassImage src / alt` | `string` | — | The picture, and what it shows. `alt` is always given; `""` for one that says nothing. |
-| `GlassImage placeholder` | `string` | — | What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton. |
+| `GlassImage placeholder` | `string` | — | What waits for it: a colour, or the address of a tiny copy of it, which begins with `/`, `./`, `https:` or `data:` (anything else is taken for a colour). Without it, a Skeleton. |
 | `GlassImage errorLabel` | `string` | `'Not loaded'` | What is said when it does not come. Write it in the page's language. |
 | `GlassImage className` | `string` | — | On its box: its size and its corners, where it stands without a frame. |
 | `GlassImage …` | `img props` | — | `srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` and the rest go to the `<img>`. |

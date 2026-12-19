@@ -23,7 +23,7 @@
 // It is a native <audio>, and every prop of one goes to it. UI SDK's Slider owns the keys and the ARIA of the
 // bars; the drop is drawn by the renderer of RangeSlider (`controls/`). Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the drop is where it is put, at once. Without WebGL2 the drop is a plain dot, and the panel a frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
@@ -129,7 +129,8 @@ async function readPeaks(url: string, signal: AbortSignal) {
   const size = data.length / READ.count
   const loud = Array.from({ length: READ.count }, (_, i) => {
     let most = 0
-    for (let at = Math.floor(i * size); at < (i + 1) * size; at++) most = Math.max(most, Math.abs(data[at]))
+    // (The last share may end a hair past the last sample, by rounding: what is not there is silence.)
+    for (let at = Math.floor(i * size); at < (i + 1) * size; at++) most = Math.max(most, Math.abs(data[at] || 0))
     return most
   })
   const top = Math.max(...loud, 1e-4)

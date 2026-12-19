@@ -125,6 +125,16 @@ The columns stretch to the bottom and each scrolls inside itself; a panel that e
 - A little more about one control, with the page still usable around it: `GlassPopover`.
 - A task the whole page waits for: `GlassDialog`.
 
+## A page that scrolls
+
+A page of orders, a list of members, settings: one column in the middle of the page, `mx-auto max-w-4xl` and 16 px of padding, that scrolls as pages do. It wants no panel round everything.
+
+- From the top: the title with the main action at its end, one row of controls that narrow the list, the list itself. On a phone the row becomes a column (`flex-col sm:flex-row`), and a picker in it is `w-full sm:w-80`.
+- Rows to sort, search and tick are `GlassDataTable`, with `stack` for a phone. Up to about five states to narrow by are `GlassTabs`, conditions people put together themselves `GlassFilters`, a stretch of time `GlassDateRangePicker`.
+- What is done with the ticked rows goes into the table's own `selectionActions`. Before something is deleted a `GlassDialog` with `alert` asks, and a toast says that it is done.
+- Nothing to show is `GlassEmptyState`, and while it loads `GlassSkeleton` or the table's own `loading`.
+- Give the page its colours for light and dark on `body` (background, text, and `color-scheme`): the glass reads them from there.
+
 ## Before you finish
 
 Look for each of these in what you built. Each is a mistake a first draft of a screen makes, with its fix.

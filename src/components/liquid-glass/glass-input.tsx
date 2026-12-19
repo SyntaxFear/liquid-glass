@@ -346,7 +346,10 @@ export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideA
   // own validity); also when the pill showed already, or had gone.
   const failed = ({ target }: Event) => {
     const { validity } = target as HTMLInputElement
-    const mine = match === undefined ? validity?.valid === false : typeof match === 'string' && !!validity?.[match]
+    // (A field of parts, a date's, sends one for each, and the Field reads the first alone. What a script said is
+    // `customError` here whatever it is, a half typed date too: there the Field's own error, which knows, brings it in.)
+    if (anchor.current?.closest('[data-slot="field"]')?.querySelector(':is(input,select,textarea):invalid') !== target) return
+    const mine = match === undefined ? validity?.valid === false : typeof match === 'string' && (validity?.customError ? !!carrier : !!validity?.[match])
     // (One submit can send `invalid` twice: the browser's check and the Field's own.)
     if (mine && children && performance.now() - born.current > 100) replace(true)
   }

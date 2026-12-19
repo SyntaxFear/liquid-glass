@@ -27,7 +27,7 @@
 // The focus stays in the search field, and the arrow keys move through the emoji from there. UI SDK owns the
 // pane (Popover: its place, its focus, Escape) and the storage; the search, the grid and its keys are here,
 // where it has no part of its own. The kit's engine draws the glass. Needs @ui-sdk/core and @ui-sdk/react.
-// Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { createLocalStorage, isComposing } from '@ui-sdk/core'
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'

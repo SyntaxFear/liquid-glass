@@ -25,7 +25,7 @@
 // UI SDK owns the behaviour (the delay, the way to the card, the place, Escape); the kit's engine owns
 // the material and the way from link to link. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion
 // it only fades. Without WebGL2 it is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'

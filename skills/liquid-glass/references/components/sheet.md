@@ -161,7 +161,7 @@ export default function Demo() {
 }
 ```
 
-`snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them.
+`snapPoints` are places to rest on the way: a share of the screen, px, or `"content"`. The grabber is then a button that steps between them. It opens at the first one unless `defaultSnapPoint` names another.
 
 ## API reference
 
@@ -169,14 +169,18 @@ export default function Demo() {
 | --- | --- | --- | --- |
 | `GlassSheet side` | `'bottom' \| 'top' \| 'left' \| 'right' \| 'start' \| 'end'` | `'bottom'` | The edge it comes from. |
 | `GlassSheet snapPoints` | `(number \| string)[]` | — | Places it can rest, from its edge: a share of the screen up to 1, px, or `"content"`. |
-| `GlassSheet open / defaultOpen / onOpenChange` | `UI SDK Drawer` | — | As on Dialog. The reason is `swipe` when it was dragged out. |
-| `GlassSheet dismissible` | `boolean` | `true` | Whether Escape, a press outside and a throw can close it. |
+| `GlassSheet snapPoint / defaultSnapPoint / onSnapPointChange` | `number \| string / number \| string / (snapPoint, details) => void` | — | Which of them it rests at: kept by you, or by the sheet. |
+| `GlassSheet open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean, details) => void` | — | As on Dialog. The reason is `swipe` when it was dragged out. |
+| `GlassSheet dismissible` | `boolean` | `true` | Whether Escape, a press outside and a throw can close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried. |
+| `GlassSheet controller` | `DrawerController` | — | From `createDrawerController()`, in the same file: opens and closes the sheet from anywhere, with no trigger in it. |
 | `GlassSheet modal` | `boolean \| 'trap-focus'` | `true` | `false` leaves the page as it is and usable beside the sheet. |
 | `GlassSheet driver` | `'pointer' \| 'scroll-snap' \| 'auto'` | `'pointer'` | What moves it. `pointer` is the same motion on every device. |
 | `GlassSheetContent grabber` | `boolean` | `top and bottom` | The bar at the edge that says the pane can be pulled. |
 | `GlassSheetContent grabberLabel` | `string` | `'Resize'` | The grabber's name where it is a button (`snapPoints`). Write it in the page's language. |
 | `GlassSheetContent dim` | `number` | `0.3` | How dark the page goes behind it (0–1). |
 | `GlassSheetContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Dialog. |
+| `GlassSheetContent className` | `string` | — | Classes for the pane: `w-[min(32rem,calc(100%-1rem))]` from the bottom and the top, `w-[min(24rem,calc(100%-3rem))]` from a side, by default. |
+| `GlassSheetTrigger material / size / icon / iconPosition / tint / pull` | `GlassButton props` | — | The trigger is a GlassButton: clear glass, `md`, by default. |
 | `GlassSheetTrigger asChild` | `boolean` | `false` | Puts it on your own element instead of a GlassButton. |
 | `GlassSheetTitle / GlassSheetDescription` | `className` | — | Name the sheet and say what it is for. A description with more words than the window has room for scrolls. |
 | `GlassSheetClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | Dialog's buttons: Cancel, the main action, an answer that destroys something. |

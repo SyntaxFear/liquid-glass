@@ -7,7 +7,7 @@
 //
 //   <GlassTooltip shortcut="mod+k">
 //     <GlassTooltipTrigger asChild>
-//       <GlassButton size="icon" aria-label="Search"><SearchIcon /></GlassButton>
+//       <GlassButton className="w-10 !px-0" aria-label="Search"><SearchIcon /></GlassButton>
 //     </GlassTooltipTrigger>
 //     <GlassTooltipContent>Search <GlassTooltipShortcut /></GlassTooltipContent>
 //   </GlassTooltip>
@@ -19,7 +19,7 @@
 // UI SDK owns the behaviour (the delay, the group, positioning, Escape, ARIA); the kit's engine
 // owns the material: the glass of every surface that opens over the page. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 it is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
 import { useState, type ComponentProps, type ReactNode } from 'react'

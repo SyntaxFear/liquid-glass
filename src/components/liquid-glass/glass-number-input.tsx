@@ -22,7 +22,7 @@
 // behaviour (reading and writing numbers in the page's language, the steps, the holding, the
 // keys, the wheel, the hidden input a form reads: the number as it is, `1234.5`); the kit owns the
 // glass, the drums and the nudge. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain
-// frosted field; the drums turn there too. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// frosted field; the drums turn there too. COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
 import { NumberInput, NumberInputControl, NumberInputDecrement, NumberInputIncrement, type NumberInputOptions } from '@ui-sdk/react/number-input'

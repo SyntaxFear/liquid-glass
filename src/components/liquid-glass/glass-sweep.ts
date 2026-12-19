@@ -92,7 +92,7 @@
 // It runs on the engine's frame, and brings its own CSS (the view transition's pictures are
 // placed by hand; see SWEEP_CSS). Nothing plays under reduced motion, without WebGL, or in a
 // browser without view transitions: the caller turns the page as it did before.
-// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY THIS FILE VERBATIM. MIT, see LICENSE.
 
 import { drawDom } from './dom-snapshot'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'

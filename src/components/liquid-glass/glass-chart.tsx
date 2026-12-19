@@ -29,7 +29,7 @@
 // Needs UI SDK's packages, which the page's language (glass-dates.ts) and GlassEmptyState are built on.
 // Under reduced motion nothing travels: marks fade in, and the lens is at each point at once. Without
 // WebGL2 the lens is a plain ring, and the pane a frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject, type SVGAttributes } from 'react'
 

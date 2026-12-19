@@ -24,7 +24,7 @@
 // owns the behaviour (the caret stays in the field while the arrow keys go through the list, the
 // form, ARIA); the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted field and list.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Combobox, ComboboxClear, ComboboxCreate, ComboboxInput, ComboboxTrigger, type ComboboxProps } from '@ui-sdk/react/combobox'
 import { useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'

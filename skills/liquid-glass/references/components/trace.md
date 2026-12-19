@@ -186,7 +186,7 @@ This example also uses Code Block:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/code-block.json
 ```
 
-`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.
+`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` the list of steps does not fold by itself; the detail of a step that was running still does, once that step is done.
 
 ## API reference
 

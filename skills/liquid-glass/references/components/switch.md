@@ -72,7 +72,7 @@ export default function Demo() {
 | `onChange` | `(checked: boolean) => void` | — | Called with the new state. Keep it and hand it back: what you do not take is not shown. |
 | `label` | `string` | — | Text beside the switch. Without it the switch stands alone: let a GlassField around it name it. |
 | `description` | `string` | — | A second, quieter line under the label. |
-| `name` | `string` | — | Submits with the form around it under this name. |
+| `name` | `string` | — | Submits with the form around it under this name: `on` while it is on, nothing while it is off. |
 | `required` | `boolean` | `false` | The form is not sent until it is on; it says so and shakes. |
 | `labelSide` | `'left' \| 'right'` | `'right'` | Which side the label sits on. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Track height 22, 28 or 36 px. |
@@ -84,7 +84,7 @@ export default function Demo() {
 
 ## Accessibility
 
-- A `<button role="switch">` with `aria-checked`: Space and Enter flip it.
+- A `<button role="switch">` with `aria-checked`: Space flips it. Enter sends the form around it, as in a checkbox.
 - The `label` is a real `<label>` tied to the button.
 - With reduced motion the knob simply jumps.
 - Without WebGL2 it is a plain track with a white knob.

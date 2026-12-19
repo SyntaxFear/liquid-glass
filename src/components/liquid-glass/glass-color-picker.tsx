@@ -27,7 +27,7 @@
 // form, ARIA; Popover: the pane, its focus and its place); the drops are the controls' own renderer
 // (controls/glass), the pane the kit's engine. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 the drops are plain rings and the pane is frosted.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { contrastRatio, convertColor, formatColor, parseColor, type Color } from '@ui-sdk/react/color'

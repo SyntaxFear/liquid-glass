@@ -29,13 +29,13 @@
 //
 // GlassFormSubmit is a GlassButton that says how it goes (Save, Saving, Saved) and is as wide as
 // its longest word from the start; GlassFormReset puts the first values back; GlassFormMessage is
-// one line about the form as a whole. The Switch, Checkbox, RadioGroup and RangeSlider of the kit
-// hold their value themselves, and a reset leaves them: give them a new `key` in `onReset`.
+// one line about the form as a whole. Switch, Checkbox, RadioGroup and RangeSlider go back
+// with the rest; a value you keep yourself stays as you say: set it in `onReset`.
 //
 // The browser owns the checks and the values, UI SDK's Field when a message shows and where the
 // focus goes; the kit owns what the form says while it is sent and after. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 only its buttons change: they are plain ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { flushSync, useFormStatus } from 'react-dom'

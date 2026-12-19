@@ -26,7 +26,7 @@ export type RangeSliderProps = {
   min?: number
   max?: number
   step?: number
-  /** Names the slider, over it. `null`: the GlassField around it names it. */
+  /** Names the slider, over it. Without one the GlassField around it names it, or `ariaLabel`. */
   label?: string | null
   /** Its name for a screen reader where no label is shown. */
   ariaLabel?: string
@@ -79,7 +79,7 @@ export function RangeSlider({
   min = 0,
   max = 100,
   step = 1,
-  label = '',
+  label = null,
   ariaLabel,
   name,
   disabled = false,

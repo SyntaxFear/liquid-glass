@@ -32,7 +32,7 @@
 // The pane's height follows what is in it (useGrow). UI SDK owns the behaviour (Command: the keys, the
 // ranking, the pages, ARIA; Dialog: the top layer, the inert page, focus); the kit's engine owns the
 // material. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it only fades. Without WebGL2
-// it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'

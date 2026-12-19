@@ -20,7 +20,7 @@
 // The shape is the browser's own `aspect-ratio`; the glass is a GlassCard. What is said of a
 // picture that does not come is a GlassEmptyState, which needs UI SDK's packages.
 // Under reduced motion it is the same: nothing travels. Without WebGL2 the strip is a plain frosted
-// panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 

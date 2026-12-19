@@ -128,7 +128,7 @@ export default function Demo() {
 | --- | --- | --- | --- |
 | `children` | `GlassAvatar[]` | — | The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar's `name`, or that label. |
 | `max` | `number` | — | How many are shown; the rest are a number after them. By default all. |
-| `total` | `number` | — | How many there are in all, where you hand over only the first few. |
+| `total` | `number` | — | How many there are in all, where you hand over only the first few. Over 99 that are not shown, the number is `99+`. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | `'md'` | The size of them all, as Avatar's. |
 | `shape` | `'circle' \| 'rounded'` | `'circle'` | The shape of them all. |
 | `spread` | `boolean` | `true` | The row spreads apart under the pointer and the keyboard. |

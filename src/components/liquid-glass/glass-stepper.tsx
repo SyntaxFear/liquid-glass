@@ -26,7 +26,7 @@
 // The wells are RadioGroup's (Checkbox's cap of glass, `useGlassCap`) and the tube is Progress', on
 // their own renderer. There is no such part in UI SDK: the list, its buttons and the ARIA are the
 // kit's own; Next and Back are GlassButtons, which need UI SDK's packages. Without WebGL2 the wells
-// and the tube are plain CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// and the tube are plain CSS. COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 

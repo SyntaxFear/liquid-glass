@@ -238,7 +238,7 @@ export default function Demo() {
 }
 ```
 
-In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar's travelling highlight, and where the words have no room its panels are lists in the bar's sheet, each under its word. Nothing is written twice.
+In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of its own: the bar is the glass. Its links take the bar's travelling highlight, and where the words have no room its panels are lists in the bar's sheet, each under its word, with the links' names alone: descriptions and a card's picture stay out. Nothing is written twice.
 
 ## API reference
 

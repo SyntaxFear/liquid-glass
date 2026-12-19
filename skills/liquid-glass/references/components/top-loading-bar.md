@@ -160,7 +160,7 @@ export default function Demo() {
 | `className` | `string` | — | Its place (`top-14`, `absolute`) and its layer (`z-*`). |
 | `createLoadingBar() start` | `() => void` | — | Something has begun. Every `start` has a `done` of its own. |
 | `createLoadingBar() done` | `(all?: boolean) => void` | — | One of them is over; the line runs out with the last. `done(true)` ends all of them, for a router that says `start` twice and `done` once. |
-| `createLoadingBar() set` | `(progress: number) => void` | — | How far it has come, from 0 to 1, where that is known. |
+| `createLoadingBar() set` | `(progress: number) => void` | — | How far it has come, from 0 to 1, where that is known. It counts only after a `start` (or in a `track`). |
 | `createLoadingBar() track` | `(promise) => promise` | — | Counts a promise until it settles, either way, and gives it back. |
 | `createLoadingBar() get / subscribe` | `() => { busy, progress } / (change) => () => void` | — | What is under way, and being told when that changes: for a bar or a cursor of your own. |
 

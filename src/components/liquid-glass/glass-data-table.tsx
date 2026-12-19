@@ -25,7 +25,7 @@
 // and `stack`; give the whole a height (`max-h-120`) and the rows scroll in it.
 // Needs @ui-sdk/core and @ui-sdk/react, which its field, menu and pages are built on. Under reduced
 // motion rows change places at once. Without WebGL2 the glass parts are plain frosted ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { Component, memo, useDeferredValue, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
@@ -913,18 +913,44 @@ function Bar({ on, back, children }: { on: boolean; back: RefObject<HTMLInputEle
   // (On its way out it says what it said.)
   const said = useRef(children)
   if (on) said.current = children
+  // (An action that asks first: the focus went from the bar into its dialog.)
+  const lent = useRef(false)
   useLayoutEffect(() => {
-    if (on || !el.current?.contains(document.activeElement)) return
-    // (With no rows left there is nothing to choose: the table itself has it then.)
-    const to = back.current?.disabled ? back.current.closest('table') : back.current
-    if (to instanceof HTMLTableElement) to.tabIndex = -1
-    to?.focus({ preventScroll: true })
+    if (on) return
+    const hand = () => {
+      // (With no rows left there is nothing to choose: the table itself has it then.)
+      const to = back.current?.disabled ? back.current.closest('table') : back.current
+      if (to instanceof HTMLTableElement) to.tabIndex = -1
+      to?.focus({ preventScroll: true })
+    }
+    if (el.current?.contains(document.activeElement)) return hand()
+    const inDialog = () => !!document.activeElement?.closest('[role="dialog"],[role="alertdialog"]')
+    if (!lent.current || !inDialog()) return
+    lent.current = false
+    // The dialog gives it back to a button that is gone by then, so to whatever comes after it.
+    const end = () => {
+      clearTimeout(late)
+      document.removeEventListener('focusin', given)
+      document.removeEventListener('pointerdown', end, true)
+    }
+    const given = () => {
+      if (inDialog()) return
+      end()
+      hand()
+    }
+    const late = setTimeout(() => {
+      end()
+      if (document.activeElement === document.body) hand()
+    }, 1000)
+    document.addEventListener('focusin', given)
+    document.addEventListener('pointerdown', end, true)
+    return end
   }, [on, back])
   if (!there) return null
   return (
     // (Nothing under its place is out of reach but by the bar itself.)
     <div className="pointer-events-none sticky bottom-4 z-10 col-start-1 row-start-2 row-end-4 mt-3 self-end justify-self-start @max-[520px]/data:col-span-full @max-[520px]/data:justify-self-center">
-      <div ref={el} inert={!on} data-starting-style={folded && on ? '' : undefined} data-ending-style={folded && !on ? '' : undefined} className={`pointer-events-auto w-max [--transform-origin:50%_100%] ${POP}`}>
+      <div ref={el} onFocus={() => void (lent.current = true)} onBlur={(event) => void (lent.current = !event.relatedTarget?.closest('table'))} inert={!on} data-starting-style={folded && on ? '' : undefined} data-ending-style={folded && !on ? '' : undefined} className={`pointer-events-auto w-max [--transform-origin:50%_100%] ${POP}`}>
         {said.current}
       </div>
     </div>

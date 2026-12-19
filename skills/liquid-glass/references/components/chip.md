@@ -81,7 +81,7 @@ import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
 </GlassChipGroup>
 ```
 
-A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox's does, in the room the word leaves it, or in the place of the dot or the icon.
+A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onClick` alone a plain button, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox's does, in the room the word leaves it, or in the place of the dot or the icon.
 
 ## Examples
 

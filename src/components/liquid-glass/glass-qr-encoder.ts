@@ -10,7 +10,7 @@
 // into runs of each kind where that makes the code smaller, and where the size it comes to has room for a
 // higher level it takes that: it costs nothing. The tables are the standard's. Do not change a number here
 // without decoding every version and level again.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 /** How much of a code may be covered or dirty and it is still read: about 7, 15, 25 or 30%. */
 export type GlassQrLevel = 'L' | 'M' | 'Q' | 'H'

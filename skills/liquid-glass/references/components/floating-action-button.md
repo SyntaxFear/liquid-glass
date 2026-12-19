@@ -104,7 +104,7 @@ import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-float
 />
 ```
 
-It stands 16 px from the end and the bottom of the screen, or further where a phone's home bar asks for it. The droplets are made of the button's glass: they leave it on the engine's spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two. The page is not dimmed and can be used; a press on it takes them back in and does what it does.
+It stands 16 px from the end and the bottom of the screen, or further where a phone's home bar asks for it. The droplets are made of the button's glass: they leave it on the engine's spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two or more. The page is not dimmed and can be used; a press on it takes them back in and does what it does.
 
 ## Examples
 
@@ -178,7 +178,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json
 | `position` | `'bottom-end' \| 'bottom-center' \| 'bottom-start'` | `'bottom-end'` | Where it stands along the bottom edge. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | `tinted` takes the colour of the `bg-*` class in `buttonClassName`. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `tint` | `number` | — | Clear glass: how much tint covers what lies behind (0–1). |
+| `tint` | `number` | — | How much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `pull` | `boolean` | `true` | Held and dragged, it follows the pointer a little way, as Button does. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: an icon of yours changes in 250 ms. Left out: the page's tempo. |
 | `disabled` | `boolean` | `false` | It cannot be pressed. |

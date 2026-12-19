@@ -15,7 +15,7 @@
 // It needs no browser, so the server draws the same text.
 //
 // UI SDK owns the undo stack and the reading of shortcuts. Needs @ui-sdk/core.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createUndoStack, isComposing, matchesShortcut } from '@ui-sdk/core'
 

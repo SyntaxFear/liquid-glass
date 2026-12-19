@@ -134,7 +134,7 @@ Inside a popover, a sheet or a panel of yours, `variant="plain"` leaves the glas
 | `min / max` | `string` | — | The first and the last day that can be chosen. The months stop there. |
 | `unavailable` | `DateMatchers` | — | Days that cannot be chosen: a day, `{ from, to }`, `{ weekday: [0, 6] }`, a function of the day, or a list of these. |
 | `minDays / maxDays` | `number` | — | How long a range may be, both ends counted. |
-| `marks` | `{ date, tone?, label? }[]` | — | Dots under days, three to a day at most. `label` is read out after the date. |
+| `marks` | `{ date, tone?, label? }[]` | — | Dots under days, three to a day at most, orange without a `tone`. `label` is read out after the date. |
 | `weekNumbers` | `boolean` | `false` | The ISO number of each week, before it. |
 | `locale` | `string` | — | The language of the names and the order of the week. By default the page's. Where its short day names are whole words (Arabic, Persian, Thai), the days stand as letters. |
 | `weekStartsOn` | `number` | — | The first day of the week, 0 for Sunday. By default the language's. |

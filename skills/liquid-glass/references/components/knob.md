@@ -158,7 +158,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 | `onValueChange` | `(value: number) => void` | — | Called with the new value, all the while it turns. |
 | `onValueCommit` | `(value: number) => void` | — | Called once with the value it is left at. |
 | `min / max / step` | `number` | `0 / 100 / 1` | The range and its step. |
-| `marks` | `number[]` | — | Values it clicks into, each a dot on the ring. |
+| `marks` | `number[]` | — | Values it clicks into, each a dot on the ring. Each has to be one of its steps. |
 | `gesture` | `'vertical' \| 'around'` | `'vertical'` | Drag up and down, or round the middle. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A disc of 56, 80 or 112 px; with its ring 68, 96 or 132. |
 | `format` | `NumberFormatOptions \| (value) => string` | — | How the value is written. |

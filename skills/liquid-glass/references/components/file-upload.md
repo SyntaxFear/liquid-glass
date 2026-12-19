@@ -232,7 +232,7 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 | `name` | `string` | — | The form sends the files under this name. |
 | `variant` | `'well' \| 'button' \| 'avatar'` | `'well'` | A well, a Button alone, or a round well for one picture. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128. |
-| `children` | `ReactNode` | `'Drop files here, or choose them'` | What it says; `Choose files` where there is no mouse to drop with. On an `avatar` only a screen reader says it. |
+| `children` | `ReactNode` | `'Drop files here, or choose them'` | What it says. For one file, that is without `multiple`, `Drop a file here, or choose one`; on a button and where there is no mouse to drop with `Choose files` or `Choose a file`. On an `avatar` only a screen reader says it: `Choose a picture`. |
 | `hint` | `ReactNode` | — | A quiet line under it: what may go in. |
 | `icon` | `ReactNode` | — | An icon of yours in place of the arrow, or of the camera. |
 | `src` | `string` | — | `avatar`: the picture there is now. |
@@ -247,7 +247,7 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 | `rejectedLabel / closeLabel` | `(count: number) => string / string` | `'3 files were left out' / 'Close'` | The heading over several of those, and the button that closes them. |
 | `waitingLabel / uploadingLabel / uploadedLabel / errorLabel` | `string` | `'Waiting' / 'Uploading' / 'Uploaded' / 'Not uploaded'` | How a file stands, on its row and for a screen reader. |
 | `retryLabel / cancelLabel / removeLabel` | `string` | `'Retry' / 'Cancel' / 'Remove'` | A row's buttons. A screen reader says the file's name after them. |
-| `className` | `string` | — | On the whole of it: its width (24rem by default). |
+| `className` | `string` | — | On the whole of it: its width (24rem by default, 12rem as an `avatar`). |
 | `wellClassName` | `string` | — | On the glass: its height (`h-64`) and its corners (`rounded-*`). |
 | `…` | `UI SDK File Input` | — | `required`, `disabled`, `directory`, `capture`, `form`, `onReject`, `announcement`, `controller`… |
 | `GlassFileThumb file / src` | `{ name, type? } / string` | — | The picture that a file is, or the mark of its kind in the kind's colour. `src` is a picture from your server. Its size is a class (`size-16`; 40 px by default). |

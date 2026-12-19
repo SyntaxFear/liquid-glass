@@ -16,9 +16,8 @@
 //
 // It names whatever control stands in it: GlassInput, GlassTextarea, GlassInputGroup,
 // GlassNumberInput, GlassSelect, GlassDateReel, Switch, Checkbox, RadioGroup, RangeSlider, or your
-// own `<input>`. A control that brings a name of its own leaves it to the field: `label=""` on a
-// Switch or a Checkbox, `label={null}` on a RadioGroup or a RangeSlider; a GlassSelect keeps its
-// `label`, which only a screen reader meets here.
+// own `<input>`. Give a Switch, a Checkbox, a RadioGroup or a RangeSlider no `label`
+// of its own there; a GlassSelect keeps its `label`, which only a screen reader meets here.
 // `orientation="horizontal"` puts the words at the start and the control at the end: a row of settings.
 //
 // GlassFieldLabel names the control (`optional` is the quiet word after it), GlassFieldHint
@@ -30,7 +29,7 @@
 // UI SDK's Field owns the behaviour (which control it is, the ids, the ARIA, the browser's own
 // checks, when a message shows); the kit owns the words, their places and the room they take. Needs
 // @ui-sdk/core and @ui-sdk/react. Without WebGL2 nothing changes: there is no glass in it.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@ui-sdk/react/field'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
