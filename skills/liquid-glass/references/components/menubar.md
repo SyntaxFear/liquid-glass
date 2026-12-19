@@ -252,7 +252,7 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
 | `GlassMenubarMenu open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | Control one menu yourself, or let it keep its own state. |
 | `GlassMenubarTrigger disabled` | `boolean` | `false` | Dims the word and keeps its menu shut. |
 | `GlassMenubarTrigger children` | `ReactNode` | — | The word, or an icon with an `aria-label`. |
-| `GlassMenubarContent className` | `string` | — | On the menu: its width (`min-w-56`). |
+| `GlassMenubarContent className` | `string` | — | On the menu: its width (at least 11rem by default; `min-w-56` for more). |
 | `GlassMenuItem …` | `Menu` | — | Everything that stands in a menu is Menu's: see its page. |
 
 ## Accessibility

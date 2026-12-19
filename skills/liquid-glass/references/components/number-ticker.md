@@ -169,7 +169,7 @@ export default function Demo() {
 | `units` | `('days' \| 'hours' \| 'minutes' \| 'seconds')[]` | — | With `until`: which cells there are. By default all four. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | With `until`: cells 56, 64 or 80 px wide, and more for a long name. |
 | `variant` | `'plain' \| 'glass'` | `'plain'` | With `until`: a small plate for each cell, or all of them on one card of glass. |
-| `onEnd` | `() => void` | — | Runs once, when the drums stand still or the time has come. |
+| `onEnd` | `() => void` | — | Runs once, when the drums stand still or the time has come. A new `until` runs it again when its own time comes. |
 | `locale` | `string` | — | The language of the number and the units. By default the page's. |
 | `className` | `string` | — | The size, weight and colour of the number; its place. |
 
