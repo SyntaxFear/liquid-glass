@@ -204,7 +204,7 @@ export default function Demo() {
           <GlassTableRow key={name}>
             <GlassTableCell>
               <span className="flex items-center gap-2.5 font-medium">
-                <GlassAvatar name={name} size="sm" />
+                <GlassAvatar name={name} size="sm" aria-hidden />
                 {name}
               </span>
             </GlassTableCell>
