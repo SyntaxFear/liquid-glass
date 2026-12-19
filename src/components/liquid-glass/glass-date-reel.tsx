@@ -402,6 +402,7 @@ export function GlassDateReel({
   // reels set and of what is typed or stepped. (Not of what your code sets, as with every control.)
   const tell = () => tellForm(root.current?.querySelector('input[type="hidden"]') ?? root.current, 'input', 'change')
   const reel = {
+    getValue: () => ctl.getValue(),
     setValue: (next: string | null) => {
       const done = ctl.setValue(next)
       if (done) tell()
@@ -518,7 +519,7 @@ function ReelRow({
   step: number
   years: [number, number]
   mode: GlassDateReelMode
-  ctl: { setValue: (value: string | null) => boolean }
+  ctl: { getValue: () => string | null; setValue: (value: string | null) => boolean }
   playing: boolean
 }) {
   const editable = segments.filter((s) => s.editable)
@@ -599,7 +600,7 @@ function ReelColumn({
   step: number
   years: [number, number]
   mode: GlassDateReelMode
-  ctl: { setValue: (value: string | null) => boolean }
+  ctl: { getValue: () => string | null; setValue: (value: string | null) => boolean }
   height: number
   playing: boolean
 }) {
@@ -787,8 +788,16 @@ function ReelColumn({
   }
   const onBlur = (e: FocusEvent<HTMLInputElement>) => {
     delete e.currentTarget.dataset.pressed
-    if (spec.step === 1 || segment.value === null || segment.value % spec.step === 0) return
-    ctl.setValue(compose(reelSegments(reels), mode, { minute: valueAt(spec, index(spec, segment.value)) }))
+    if (spec.step === 1) return
+    // (The digit that ends the minute takes the focus on, to AM and PM, before React has drawn it: what was typed is read right after that, and before another key can come.)
+    queueMicrotask(() => {
+      const now = ctl.getValue()
+      const typed = Number(now?.match(/(?:^|T)\d\d:(\d\d)/)?.[1])
+      if (!now || !(typed % spec.step)) return
+      // (58 is the last entry, not the first of the same hour.)
+      const near = valueAt(spec, Math.min(spec.count - 1, index(spec, typed)))
+      ctl.setValue(now.replace(/((?:^|T)\d\d:)\d\d/, `$1${String(near).padStart(2, '0')}`))
+    })
   }
 
   const labels = useMemo(() => Array.from({ length: Math.min(spec.count, 400) }, (_, i) => spec.label(spec.min + i * spec.step)), [spec])

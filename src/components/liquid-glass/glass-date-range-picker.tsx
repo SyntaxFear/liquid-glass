@@ -34,7 +34,7 @@ import { useReset } from './controls/shared'
 import { DatePresets, DateSegments, FOOT, INSIDE, PANE, SEGMENTS, tellOf, toNearest, turn, type GlassDatePickerProps } from './glass-date-picker'
 import { inFullYear, usePageLocale, weekdaysOf } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { Glyph, QUIET_ON_GLASS, useGoes, useValue } from './glass-parts'
+import { Glyph, noWider, QUIET_ON_GLASS, upTo, useGoes, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -325,7 +325,7 @@ export function GlassDateRangePicker({
     </>
   )
   const names = { 'aria-label': label, 'aria-labelledby': labelledBy }
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-80'
+  const width = upTo(className, 'w-80')
 
   return (
     <DatePicker
@@ -358,7 +358,7 @@ export function GlassDateRangePicker({
       weekdayFormat={weekdaysOf(locale)}
       today={today}
       fixedWeeks
-      className={`max-w-full ${width} ${className}`}
+      className={`min-w-0 ${noWider(className)} ${width} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a browser's own date field opens.
