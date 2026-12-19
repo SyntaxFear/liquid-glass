@@ -35,19 +35,19 @@
 // press, ARIA); the kit's engine owns the material. Command-Period cancels, as Escape does. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
-import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogProps } from '@ui-sdk/react/dialog'
-import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react'
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, createAlertDialogController, createConfirm, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'
+import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
-import { AsOpen } from './glass-parts'
+import { AsOpen, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
-export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
-export { createDialogController } from '@ui-sdk/react/dialog'
+export { createAlertDialogController, createConfirm }
+export { createDialogController }
 
 /**
  * The dialog is always a pane in the middle: a sheet is another component's motion.
@@ -152,11 +152,8 @@ export const paneButton = (variant: NonNullable<GlassDialogCloseProps['variant']
 
 /** The button that was pressed last, where the press gave the focus to what is around it (the page, a pane) and not to the button. Heard once for all dialogs: the page takes the same listener only once. */
 let pressed: HTMLElement | null = null
-/** The last two clicks on the page, the newest first, and all that each of them went through (what was pressed may be gone by the next). */
-let clicks: { at: number; x: number; y: number; path: EventTarget[] }[] = []
 const press = (event: globalThis.MouseEvent) => {
   const { target } = event
-  clicks = [{ at: event.timeStamp, x: event.clientX, y: event.clientY, path: event.composedPath() }, ...clicks.slice(0, 1)]
   const button = target instanceof Element ? target.closest<HTMLElement>('button,a[href],[role=button]') : null
   const now = document.activeElement
   pressed = now !== button && now?.contains(button) ? button : null
@@ -174,6 +171,7 @@ const taken = () => {
 export function useOpener() {
   const from = useRef<{ pane?: Element; button: HTMLElement | null }>({ button: null })
   useFullWindow()
+  useClicks()
   useEffect(() => {
     addEventListener('click', press, true)
     addEventListener('focusin', taken)
@@ -190,31 +188,6 @@ export function useOpener() {
   )
 }
 
-/** A press this soon after another (ms), and this near to it (px), is the second half of a double click. */
-const DOUBLE = { time: 400, way: 10 }
-/**
- * Whether a press is the second half of a double click on the button that opened the pane. The first half has opened it, and
- * this one lands on the dim, or on an answer that has come up under the pointer: it is meant for neither.
- */
-const isSecondHalf = (event: Event, pane?: Element) =>
-  'clientX' in event &&
-  clicks.some(({ at, x, y, path }) => {
-    const since = event.timeStamp - at
-    return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
-  })
-/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim. */
-export const heedless =
-  <D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: boolean, details: D) => void) =>
-  (open: boolean, details: D) =>
-    !open && details.reason === 'outside-press' && details.event && isSecondHalf(details.event) ? details.cancel() : onOpenChange?.(open, details)
-/** For its pane: none of its buttons does. (A key's click has no `detail`: it is always meant.) */
-export const heedlessClick = (event: MouseEvent<HTMLElement>) => {
-  // (React hands on the clicks in what has opened from it, too: those are not its own.)
-  if (!event.detail || !event.currentTarget.contains(event.target as Node) || !isSecondHalf(event.nativeEvent, event.currentTarget)) return
-  event.preventDefault()
-  event.stopPropagation()
-}
-
 /** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
 const DIALOG = { Trigger: DialogTrigger, Backdrop: DialogBackdrop, Content: DialogContent, Title: DialogTitle, Description: DialogDescription, Close: DialogClose }
 // (Only the type of the controller a trigger outside takes differs.)
@@ -224,7 +197,8 @@ const Parts = createContext(DIALOG)
 /** How the dialog shares the page: beside it (`modal={false}`), nothing is dimmed. */
 const Modal = createContext<DialogProps['modal']>(true)
 
-export function GlassDialog(props: GlassDialogProps) {
+export function GlassDialog(given: GlassDialogProps) {
+  const props = useGoesAlong<object, { open?: boolean; controller?: object }>(given, given.alert ? createAlertDialogController : createDialogController) as GlassDialogProps
   if (props.alert) {
     const { alert: _, children, ...options } = props
     return (
