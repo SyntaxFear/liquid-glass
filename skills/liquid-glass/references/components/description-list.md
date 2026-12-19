@@ -144,7 +144,7 @@ A GlassEditableText in place of the text is written where it stands, and no row 
 | `layout` | `'beside' \| 'above'` | — | Where the names stand. Default: beside in one column, above in more. |
 | `variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 36, 44 or 52 px where the names stand beside; the text goes along. |
-| `empty` | `ReactNode` | `'—'` | What stands for a value that is not there. |
+| `empty` | `ReactNode` | `'–'` | What stands for a value that is not there. |
 | `emptyLabel` | `string` | `'None'` | What a screen reader says for it. |
 | `className` | `string` | — | On the list: its width (that of its place by default), its room (`px-*`), its corners (`rounded-*`). |
 | `GlassDescriptionItem label` | `ReactNode` | — | The name of the value. |

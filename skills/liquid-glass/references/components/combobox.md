@@ -94,7 +94,7 @@ const [airport, setAirport] = useState<string | null>(null)
 </GlassField>
 ```
 
-The glass, the text and the sizes are Input's, and so is the clear button, a droplet that pinches off the field's end while there is text. The list is Select's: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser's language. Text that nobody chose goes back to the last choice when the field is left.
+The glass, the text and the sizes are Input's, and so is the clear button, a droplet that pinches off the field's end while there is text. The list is Select's: it swells out of the whole field on a neck that stretches and snaps. Opened by typing it is simply there, since a key is pressed many times a day. An option is found by its name, its second line, its group and its `keywords`; case and accents are compared by the rules of the browser's language. An option whose whole name is written is chosen as the field is left, and so is one the browser fills in by its name or its value. Any other text goes back to the last choice.
 
 ## Examples
 
@@ -196,7 +196,7 @@ export default function Demo() {
 }
 ```
 
-With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. The icon of what is chosen stands in the field.
+With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. What the browser fills in is taken the same way. The icon of what is chosen stands in the field.
 
 ## Your own field with a list
 
