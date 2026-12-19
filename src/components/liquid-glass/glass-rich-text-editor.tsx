@@ -724,7 +724,7 @@ export function GlassRichTextEditor({
       data-placeholder={placeholder}
       data-empty={empty ? '' : undefined}
       style={{ minHeight: `calc(${rows}lh + 2 * var(--room))`, maxHeight: maxRows ? `calc(${Math.max(rows, maxRows)}lh + 2 * var(--room))` : undefined, ...style }}
-      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${NO_BARS} ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
+      className={`relative w-full py-(--room) whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:[padding-inline-end:inherit] data-empty:before:text-current/50 data-empty:before:content-[attr(data-placeholder)] ${NO_BARS} ${TEXTAREA_SIZES[size].text} ${s.room} ${glass ? s.inset : ''} ${maxRows ? 'overflow-y-auto' : ''} ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-text'} ${PROSE}`}
     />
   )
   const under = counts && <Count id={`${madeId}-count`} most={maxLength} className={glass ? `pb-2.5 ${s.inset} ${QUIET_ON_GLASS}` : `pt-1 ${QUIET}`} />
@@ -752,7 +752,8 @@ export function GlassRichTextEditor({
         {toolbar !== false && !readOnly && (
           <div
             ref={tools}
-            className={glass ? '' : 'sticky top-2 z-10'}
+            // (Off, it dims as one, as the field does: the glass with the tools, and those not twice.)
+            className={`[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[aria-disabled=true])]:opacity-100! ${glass ? '' : 'sticky top-2 z-10'}`}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && !event.defaultPrevented) editor.focus()
             }}
