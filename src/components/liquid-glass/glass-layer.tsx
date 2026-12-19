@@ -1283,10 +1283,11 @@ export function GlassLayer({
                   // changes then, and a picture every 120 ms of a scroll is a hitch every 120 ms on a
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
-                  // when the colour of the page itself has changed: a theme.)
+                  // when the colour of the page itself has changed: a theme. So does any other glass,
+                  // however young its picture is: nothing would ask it again.)
                   const aged = now - page.at > (live ? 12 : 120)
                   const carried = rides && byScroll
-                  const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
+                  const again = !!page.ctx && (page.stale || recoloured || (!holds && ((moved && !rides) || (aged && !carried))))
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
