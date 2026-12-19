@@ -1,0 +1,6 @@
+module.exports=async({open,ok})=>{ const say=(n,v)=>console.log('--',n,JSON.stringify(v))
+ for(const id of ['LongOld','LongNew']){const p=await open(id,{nogl:true}); const box=p.locator('[data-slot=scroll-area-viewport]'), at=async()=>[await box.evaluate(e=>[Math.round(e.scrollTop),Math.round(e.scrollHeight-e.clientHeight-e.scrollTop)]),await p.evaluate(()=>scrollY)]
+ const bb=await box.boundingBox(); await p.mouse.move(bb.x+60,bb.y+60); await p.mouse.wheel(0,-700); await p.waitForTimeout(600); const j=await p.locator('[data-glass-skip] button').last().boundingBox(); await p.mouse.move(j.x+j.width/2,j.y+j.height/2); const r=[await at()]; for(const d of [120,-200]){await p.mouse.wheel(0,d); await p.waitForTimeout(500); r.push(d,await at())} say(id,r)
+ if(id==='LongNew'){for(let i=0;i<8;i++){await p.mouse.wheel(0,120); await p.waitForTimeout(60)} await p.waitForTimeout(600); say('to the end',await at()); await p.evaluate(()=>add()); await p.waitForTimeout(800); say('follows again',await at()); await p.mouse.move(bb.x+60,bb.y+60); await p.evaluate(()=>scrollTo(0,0)); await p.mouse.wheel(0,-700); await p.waitForTimeout(600); await p.locator('[data-glass-skip] button').last().click(); await p.waitForTimeout(900); say('click',await at())}
+ await p.close()}
+}
