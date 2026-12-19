@@ -31,11 +31,11 @@
 // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, type DrawerProps } from '@ui-sdk/react/drawer'
-import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, type GlassDialogCloseProps } from './glass-dialog'
+import { GlassDialogFooter, heedless, heedlessClick, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -105,7 +105,7 @@ const EDGE: Record<Side, string> = {
   end: 'me-2',
 }
 /** Dialog's layout, with room for the grabber on the side the pane is pulled by. */
-const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
+const PANE_LAYOUT = 'flex flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word'
 
 /**
  * Under reduced motion it fades where it stands, on whatever step that is: UI SDK has it at the edge again
@@ -117,7 +117,7 @@ const isVertical = (side: Side) => side === 'bottom' || side === 'top'
 
 const Sheet = createContext<{ side: Side; steps: boolean; dimmed: boolean }>({ side: 'bottom', steps: false, dimmed: true })
 
-export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true, driver = 'pointer', container, physics, ...options }: GlassSheetProps) {
+export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true, driver = 'pointer', container, physics, onOpenChange, ...options }: GlassSheetProps) {
   const motion = useMemo(() => ({ ...PHYSICS, ...physics }), [physics])
   // It stands in the page's `body`, not beside its trigger: UI SDK lets a mouse drag the pane by
   // whatever is not a control, and looks for a control all the way up the page, so a sheet written
@@ -127,7 +127,7 @@ export function GlassSheet({ children, side = 'bottom', snapPoints, modal = true
   const dimmed = modal !== false
   const sheet = useMemo(() => ({ side, steps, dimmed }), [side, steps, dimmed])
   return (
-    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} {...options}>
+    <Drawer side={side} snapPoints={snapPoints} modal={modal} driver={driver} container={container ?? body} physics={motion} onOpenChange={heedless(onOpenChange)} {...options}>
       <Sheet.Provider value={sheet}>{children}</Sheet.Provider>
     </Drawer>
   )
@@ -174,7 +174,7 @@ function Moving() {
  * The pane, at its edge of the screen, and the dim behind it. It is never a scroll box itself (the
  * glass is drawn a little past its edge): what is long goes in a GlassSheetBody.
  */
-export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, ...rest }: GlassSheetContentProps) {
+export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, onClickCapture, ...rest }: GlassSheetContentProps) {
   const { side, steps, dimmed } = useContext(Sheet)
   const glass = usePaneGlass(optics)
   const opener = useOpener()
@@ -201,6 +201,10 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
         onFocus={(event) => {
           opener.seen(event)
           onFocus?.(event)
+        }}
+        onClickCapture={(event) => {
+          heedlessClick(event)
+          onClickCapture?.(event)
         }}
         render={
           <GlassCard
@@ -240,9 +244,15 @@ export function GlassSheetTitle({ className = '', ...rest }: { className?: strin
   return <DrawerTitle className={`text-[17px] leading-[22px] font-semibold text-pretty ${className}`} {...rest} />
 }
 
-/** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. */
-export function GlassSheetDescription({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof DrawerDescription>, 'className' | 'render'>) {
-  return <DrawerDescription className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${className}`} {...rest} />
+/** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. With more than there is room for, it scrolls. */
+export function GlassSheetDescription({ className = '', ref, ...rest }: { className?: string } & Omit<ComponentProps<typeof DrawerDescription>, 'className' | 'render'>) {
+  const words = useScrollingWords(ref as Ref<HTMLElement>)
+  return (
+    <>
+      <DrawerDescription ref={words.ref} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
+      {words.bar}
+    </>
+  )
 }
 
 /** What the sheet holds. It takes the room that is left and scrolls in it; at its top, pulling on moves the sheet. */
