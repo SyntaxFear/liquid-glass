@@ -1,0 +1,15 @@
+module.exports = async ({ open, ok }) => {
+  const L = (...a) => console.log(...a), w = (p, ms = 400) => p.waitForTimeout(ms)
+  const act = (p) => p.evaluate(() => { const a = document.activeElement; return (a.getAttribute('aria-label') || a.textContent || a.tagName).trim().slice(0, 40) })
+  const exp = (p) => p.$$eval('[aria-expanded=true]', (e) => e.map((x) => x.textContent).join())
+  let p = await open('glass-navigation-menu-basic', { nogl: true }); await p.focus('text=Travel'); let s = []; for (const k of ['Enter', 'ArrowDown', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Escape', 'ArrowRight', 'Space', 'ArrowDown', 'Escape', 'Enter', 'ArrowRight']) { await p.keyboard.press(k); await w(p, 300); s.push(k + ': ' + await act(p) + ' [' + await exp(p) + ']') } L(s.join('\n  ')); 
+  await p.keyboard.press('Escape'); await w(p); await p.hover('text=Travel'); await w(p, 700); const bx = await p.locator('[data-glass-popup]:visible').first().boundingBox(), nav = await p.locator('nav').boundingBox(); L('panel', bx, 'nav', nav); await p.close()
+  p = await open('glass-navigation-menu-basic', { nogl: true, phone: true }); await p.locator('text=Learn').tap(); await w(p, 700); L('tap', await exp(p)); await p.close()
+  p = await open('glass-toolbar-fold', { nogl: true }); L('fold', await p.$$eval('[role=toolbar] button', (e) => e.map((x) => x.getAttribute('aria-label') || x.textContent))); await p.locator('input[type=range]').focus(); await p.keyboard.press('Home'); await w(p, 700); L(await p.$$eval('[role=toolbar] button', (e) => e.map((x) => x.getAttribute('aria-label') || x.textContent))); await p.click('[data-toolbar-more]'); await w(p, 700); L(await p.locator('[role=menu]').first().ariaSnapshot()); await p.close()
+  p = await open('glass-button-group-basic', { nogl: true, phone: true }); const wd = () => p.$$eval('button', (e) => e.map((x) => x.offsetWidth).join()); L('phone group', await wd()); await p.locator('button').nth(1).tap(); await w(p, 600); L('tapped', await wd()); await w(p, 1500); L('later', await wd()); await p.close()
+  // slide with the mouse
+  for (const [far, name] of [[0.85, '85%'], [0.92, '92%'], [1.05, 'end, still held']]) {
+    p = await open('glass-slide-to-confirm-compact', { nogl: true }); const r = await p.locator('[data-glass-value]').boundingBox(), t = r.width - r.height; await p.mouse.move(r.x + 48, r.y + 48); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(r.x + 48 + (t * far * i) / 12, r.y + 48); await w(p, 30) } await w(p, 200); const held = await p.$eval('[data-glass-value]', (e) => e.dataset.state); await p.mouse.up(); await w(p, 500); L(name, held, await p.$eval('[data-glass-value]', (e) => e.dataset.state)); await p.close() }
+  p = await open('glass-slide-to-confirm-mirror', { nogl: true }); L('mirror', await p.$eval('[data-glass-value]', (e) => e.offsetHeight + ' ' + e.dataset.state)); await p.close()
+  p = await open('glass-button-link', { nogl: true }); L(await p.locator('[data-stage]').ariaSnapshot()); await p.close()
+}
