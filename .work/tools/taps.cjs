@@ -24,7 +24,7 @@ const FAR = () => ({ x: 30, y: 700 })
 const lightbox = async (h) => { await h.tap(h.p.locator(SCENE('button')).first()); await wait(gl ? 3000 : 900); await h.clear() }
 const toast = async (h) => { await OPEN(h); await wait(gl ? 2500 : 1200); await h.clear() }
 const row = async (h) => h.mid(h.p.locator('[data-slot=toast]').first())
-const title = (h) => h.mid(h.p.locator('[aria-describedby$="-hint"]').first())
+const title = (h) => h.mid(h.p.locator('[aria-labelledby*="-move"]').first())
 /** name: [scene, what is done, { did: what must have been said (`DID`), page: how often the page is meant to hear it (0), then: whether it can be tapped afterwards (true) }] */
 const CASES = {
   'Lightbox, tap beside the picture': ['lightbox', async (h) => { await lightbox(h); await h.tap({ x: 195, y: 700 }) }],
