@@ -28,7 +28,7 @@
 // frosted field and list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Field, useFieldControl } from '@ui-sdk/react/field'
-import { Select, SelectContent, SelectEmpty, SelectGroup, SelectGroupLabel, SelectItem, SelectList, SelectTrigger, type SelectProps } from '@ui-sdk/react/select'
+import { Select, SelectContent, SelectEmpty, SelectGroup, SelectGroupLabel, SelectItem, SelectList, SelectTrigger, createSelectController, type SelectProps } from '@ui-sdk/react/select'
 import { matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
 
@@ -36,7 +36,7 @@ import { tellForm } from './controls/shared'
 import { usePageLocale } from './glass-dates'
 import { GlassFieldList, GlassFieldListSearch, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
-import { Glyph, useWritten } from './glass-parts'
+import { Glyph, useGoesAlong, useWritten } from './glass-parts'
 import { PHONE_COUNTRIES, digitsOf, isWholePhone, phoneCountry, phoneShape, phoneValue, readPhone, tidyPhone, writePhone, type PhoneNumber } from './glass-phone-data'
 
 export type GlassPhoneDetails = {
@@ -256,6 +256,7 @@ export function GlassPhoneInput({
   const icon = { sm: 'text-sm', md: 'text-[15px]', lg: 'text-[17px]' }[size]
   return (
     <Select
+      {...useGoesAlong({}, createSelectController)}
       items={options}
       value={abroad ? null : code}
       onValueChange={(chosen) => {

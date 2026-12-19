@@ -32,7 +32,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProp
 
 import { glassHostOf, type GlassTempo } from './engine'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LIST_SURFACE, OPENED_ROOM, ROW } from './glass-parts'
+import { Glyph, GROUP_LABEL, LIST_SURFACE, OPENED_ROOM, ROW, useGoesAlong } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { NAMED, rowInSight } from './glass-select'
 import { GlassSoftButton } from './glass-soft-button'
@@ -103,7 +103,7 @@ const isLeft = (reason: string) => reason === 'focus-out' || reason === 'outside
  * chosen by its name or its value, or with `custom` as it is when no option has it. `max`: no more than that.
  */
 export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity }: { custom?: boolean; max?: number } = {}) {
-  const [controller] = useState(() => createComboboxController<V, Multiple>())
+  const { controller } = useGoesAlong({}, () => createComboboxController<V, Multiple>())
   const loaded = useAsyncOptions<GlassFieldOption<V>>((text, { signal }) => (load ? load(text, signal) : Promise.resolve([])))
   // What is typed, until something is chosen or the list shuts; null while the field shows what is chosen.
   const [text, setText] = useState<string | null>(null)

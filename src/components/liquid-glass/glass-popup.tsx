@@ -66,6 +66,7 @@ import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassCanvas, GlassStyles, whenSettled, type GlassDroplet } from './glass-layer'
+import { heedlessClick, useClicks } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, OPENED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { SURFACE_CARD } from './glass-surface'
@@ -1912,6 +1913,12 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   const holdRef = useRef<HTMLSpanElement>(null)
   const shadowRef = useRef<HTMLSpanElement>(null)
   useEffect(() => morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current), [morph])
+  // (It may have come up over its control: the second half of a double click there chooses nothing here.)
+  useEffect(() => {
+    const surface = holdRef.current?.parentElement
+    surface?.addEventListener('click', heedlessClick, true)
+    return () => surface?.removeEventListener('click', heedlessClick, true)
+  }, [])
   return (
     <>
       <GlassCanvas ref={canvasRef} />
@@ -1969,5 +1976,6 @@ export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 
   popup.setTempo(tempo)
   popup.setSurface(useGlassSurface(surface, DEFAULT_SURFACE))
   useEffect(hearPresses, [])
+  useClicks()
   return popup
 }

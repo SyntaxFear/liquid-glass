@@ -22,11 +22,11 @@
 // the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted panel.
 
-import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, type PopoverProps } from '@ui-sdk/react/popover'
+import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, createPopoverController, type PopoverProps } from '@ui-sdk/react/popover'
 import { useContext, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { AsOpen, OPENED_ROOM } from './glass-parts'
+import { AsOpen, OPENED_ROOM, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -89,7 +89,7 @@ function scrollsWhenCut(list: HTMLElement | null) {
 export function GlassPopover({ children, from = 'bottom', tempo, surface, ...options }: GlassPopoverProps) {
   const popup = useGlassPopup({ opening: 'morph', from, tempo, surface })
   return (
-    <Popover {...options}>
+    <Popover {...useGoesAlong(options, createPopoverController)}>
       <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
     </Popover>
   )
