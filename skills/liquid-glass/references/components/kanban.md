@@ -165,7 +165,7 @@ export default function Demo() {
 | `countLabel` | `(count, limit?) => string` | `'3 of 2 cards'` | What a screen reader says for a column's count. |
 | `announce` | `{ help?; lift?; move?; drop?; cancel? }` | — | What a screen reader is told while something is moved, as Sortable List's. |
 | `className` | `string` | — | On the board: its height (`h-[30rem]` by default), its width. |
-| `listClassName` | `string` | — | On the row of columns: the room at its two ends (`px-6`), which scrolls along, and its gaps. |
+| `listClassName` | `string` | — | On the row of columns: the room at its two ends (`px-6`), which scrolls along, the room under it for its scroll bar (`pb-*`, 16 px by default), and its gaps. |
 | `…` | `ul props` | — | Every other native prop goes to the row of columns: `aria-label`… |
 
 ## Accessibility
