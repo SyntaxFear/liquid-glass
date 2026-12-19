@@ -130,7 +130,7 @@ export type GlassSidebarTriggerProps = {
   children?: ReactNode
   /** What a screen reader says for it. Default `Toggle sidebar`. */
   label?: string
-  /** Put it on the single child element instead of a GlassButton of its own: a GlassSoftButton, where it stands on glass (a GlassNavbar). Default false. */
+  /** Put it on the single child element instead of a GlassButton of its own: a GlassSoftButton, where it stands on glass (in a GlassNavbar: in its GlassNavbarActions). Default false. */
   asChild?: boolean
   className?: string
 } & Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
