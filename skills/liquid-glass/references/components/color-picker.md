@@ -202,7 +202,7 @@ With `showValue={false}` the button is only the disc. `onValueCommit` runs once,
 | `GlassColorPicker open / defaultOpen / onOpenChange` | `boolean / boolean / (open) => void` | — | Whether the pane is open: yours to control, or only at first. |
 | `GlassColorPicker surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the button is made of. |
 | `GlassColorPicker tempo` | `'default' \| 'quick'` | — | `quick`: it opens in 250 ms and shuts in 200. |
-| `className` | `string` | — | On the button, or on the pane of GlassColorPanel: its width, its corners, its place. |
+| `className` | `string` | — | On the button, or on the pane of GlassColorPanel: its width, its corners, its place. The panel takes the value, the swatches, `alpha`, `disabled`, `readOnly` and the words, as the picker does. |
 
 ## Accessibility
 

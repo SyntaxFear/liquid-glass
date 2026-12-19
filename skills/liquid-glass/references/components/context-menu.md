@@ -188,7 +188,7 @@ With `asChild` the trigger is your own element, here the row itself, so the keyb
 | `GlassContextMenuTrigger className` | `string` | — | On the area. Its corners are the wash's too. |
 | `GlassContextMenuContent aria-label` | `string` | `'Context menu'` | Names the menu for a screen reader: the name of what it is about is the best one. |
 | `GlassContextMenuContent sideOffset` | `number` | `4` | The gap between the point and the menu, in px. |
-| `GlassContextMenuContent className` | `string` | — | On the menu: its width (`min-w-56`). |
+| `GlassContextMenuContent className` | `string` | — | On the menu: its width (at least 11rem by default; `min-w-56` for more). |
 | `GlassMenuItem …` | `Menu` | — | Everything that stands in it is Menu's: see its page. |
 
 ## Accessibility
