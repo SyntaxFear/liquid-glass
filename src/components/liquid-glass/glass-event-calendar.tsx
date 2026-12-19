@@ -588,6 +588,8 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     // (Let go in the same frame as it was thrown there.)
     if (h.by === 'pointer' && h.went && !back) aim(h)
     stop()
+    // (The focus was on the event when the pointer took it, and that element goes: without it the next key would belong to the board.)
+    if (h.by === 'pointer' && !it.fresh) h.led = true
     h.by = null
     back ||= it.fresh ? !can : !movable
     const span = back ? it.was : h.span
@@ -794,7 +796,9 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     for (const side of SIDES) h.off[side].x = still() ? 0 : h.at[side] - room[side]
     if (h.led && held?.phase === 'lands') {
       h.led = false
-      el.focus({ preventScroll: true })
+      // (Not from where somebody has gone meanwhile.)
+      const on = document.activeElement
+      if (!on || on === document.body || does.root.current?.contains(on) || pane.current?.contains(on)) el.focus({ preventScroll: true })
     }
     run()
   })

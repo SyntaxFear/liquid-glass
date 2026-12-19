@@ -35,6 +35,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 
 import { tellForm } from './controls/shared'
 import { rubberBand, stepSpring, type Spring } from './engine'
+import { inFullYear } from './glass-dates'
 
 export type GlassDateReelMode = 'datetime' | 'date' | 'time'
 
@@ -461,6 +462,12 @@ export function GlassDateReel({
     value,
     defaultValue: start,
     onValueChange: (...[next, details]: Parameters<NonNullable<GlassDateReelProps['onValueChange']>>) => {
+      // 27 is typed for 2027: that is what it is set to instead.
+      const whole = next && mode !== 'time' && details.reason === 'input-change' ? inFullYear(next, min, max) : next
+      if (whole !== next) {
+        details.cancel()
+        return void reel.setValue(whole)
+      }
       onValueChange?.(next, details)
       if (!['imperative', 'reset', 'restore'].includes(details.reason)) tell()
     },
