@@ -127,8 +127,8 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
 
   // ── A text that is an option, though nobody pressed its row ──
   const host = useRef<HTMLDivElement>(null)
-  // The field was left, or filled in, before the options for its text had come: it is asked again when they are there.
-  const waits = useRef<{ text: string; filled: boolean; value: unknown } | null>(null)
+  // The field was left, filled in, or its text taken as it is, before the options for it had come: it is asked again when they are there.
+  const waits = useRef<{ text: string; filled: boolean; own?: boolean; value: unknown } | null>(null)
   const chosen = () => controller.getValue() as V | V[] | null
   const setChosen = (value: V | V[]) => controller.setValue(value as Parameters<typeof controller.setValue>[0])
   /** Chooses the option of that name. Not when two have it: nothing is guessed. `last`: no more options are on their way. */
@@ -155,13 +155,19 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
     type(null)
     if (input.value !== controller.getQuery()) input.value = controller.getQuery()
   }
+  /** The text as it is, of one's own (`custom`). While its options are on their way it waits: it may be the name of one. */
+  const create = (text: string) => {
+    if (load && loaded.status === 'loading' && tidy(loaded.query) === tidy(text)) waits.current = { text: loaded.query, filled: true, own: true, value: chosen() }
+    else setChosen(text as V)
+  }
   useEffect(() => {
     const { current } = waits
     if (!current || loaded.status === 'loading') return
     waits.current = null
     // (Not when something else has been chosen meanwhile.)
     const now = chosen()
-    if (loaded.status === 'idle' && loaded.query === current.text && (Array.isArray(now) || now === current.value)) take(current.text, current.filled, true)
+    // (A text of one's own does not need them: it stays what it is when they cannot be fetched.)
+    if ((loaded.status === 'idle' || current.own) && loaded.query === current.text && (Array.isArray(now) || now === current.value)) take(current.text, current.filled, true)
     type(null)
   }, [loaded.status, loaded.query, loaded.items])
 
@@ -173,6 +179,8 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
     query,
     /** The option of a value, if it has been met. */
     find: (value: string) => met.get(value),
+    /** Chooses the text as it is: the row that `custom` adds. */
+    create,
     /** Fetch again, after an error. */
     reload,
     /** Opens, reads and sets the Combobox from outside it. */
@@ -188,7 +196,7 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       onQueryChange: (next: string, { reason }: { reason: ComboboxQueryChangeReason }) => {
         const byHand = reason === 'input-change'
         // (While its options are on their way, the text stays in the field.)
-        if (waits.current && (isLeft(reason) || reason === 'imperative')) return
+        if (waits.current && (isLeft(reason) || reason === 'imperative' || (waits.current.own && reason === 'item-press'))) return
         waits.current = null
         // (In a microtask: UI SDK has done its part by then, and React has not drawn yet.)
         if (byHand)
