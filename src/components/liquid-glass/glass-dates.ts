@@ -54,15 +54,24 @@ export const weekdaysOf = (locale: string) => (weekdayNames(locale, 'short', 0).
  * On a clock of twice twelve hours, a time typed as on one of twenty-four: 14:30 or 1430 is 02:30 PM, 00:30 is
  * 12:30 AM. (UI SDK's own typing takes the 4 of 14 for the hour, and four in the morning is what is sent.)
  * After a 2 it is already at the minutes, because no hour here has it for its first digit; that it was twenty-
- * something is said by a colon after two digits (21:), or by a fourth digit (2130). `part` is an element in the
- * field: a `ref`.
+ * something is said by a colon after two digits (21:), or by a fourth digit (2130), which with seconds is already
+ * at those. `part` is an element in the field: a `ref`.
  */
 export function readDayHours(part: HTMLElement | null) {
   const root = part?.closest('[role=group]')
   if (!root) return
   const field = (type: string) => root.querySelector<HTMLInputElement>(`input[data-type="${type}"]`)
+  // Whether what is heard is what is written here, and not typed (by somebody, or by a test, whose keys are a script's too).
+  let writing = false
   // (Each is taken, by a value that is yours to keep too, before the next one is written.)
-  const send = (type: string, event: Event) => flushSync(() => void field(type)?.dispatchEvent(event))
+  const send = (type: string, event: Event) => {
+    writing = true
+    try {
+      flushSync(() => void field(type)?.dispatchEvent(event))
+    } finally {
+      writing = false
+    }
+  }
   const write = (type: string, data: string | null) => send(type, new InputEvent('beforeinput', { data, inputType: data ? 'insertText' : 'deleteContentForward', bubbles: true, cancelable: true }))
   // The digits typed one after the other since the hour was begun.
   let run = ''
@@ -76,8 +85,8 @@ export function readDayHours(part: HTMLElement | null) {
     run = ''
   }
   const onType = (event: Event) => {
-    const { data, inputType, isComposing, isTrusted, target } = event as InputEvent
-    if (!isTrusted || isComposing || !inputType.startsWith('insert') || !(target instanceof HTMLInputElement)) return
+    const { data, inputType, isComposing, target } = event as InputEvent
+    if (writing || isComposing || !inputType.startsWith('insert') || !(target instanceof HTMLInputElement)) return
     if (target.readOnly || !field('dayPeriod')) return
     const { type } = target.dataset
     const digit = /^\d$/.test(data ?? '')
@@ -86,13 +95,13 @@ export function readDayHours(part: HTMLElement | null) {
       run = (target.value.length === 1 ? target.value : '') + data
       if (/^(1[3-9]|00)$/.test(run)) turn(event, '')
     } else if (digit && type === 'minute' && /^2\d?$/.test(run)) run += data
-    // (In Korean the minutes are the last part.)
-    else if (digit && (type === 'dayPeriod' || type === 'minute') && /^2[0-3][0-5]$/.test(run)) turn(event, run[2] + data)
+    // (In Korean the minutes are the last part, or the seconds.)
+    else if (digit && (type === 'dayPeriod' || type === 'minute' || type === 'second') && /^2[0-3][0-5]$/.test(run)) turn(event, run[2] + data)
     else if (/^[:.\s]$/.test(data ?? '') && type === 'minute' && /^2[0-3]$/.test(run) && target.value.length === 1) turn(event, null)
     else run = ''
   }
-  const onKey = ({ isTrusted, key }: KeyboardEvent) => {
-    if (isTrusted && key.length > 1 && !/^(Shift|Unidentified|Process)$/.test(key)) run = ''
+  const onKey = ({ key }: KeyboardEvent) => {
+    if (!writing && key.length > 1 && !/^(Shift|Unidentified|Process)$/.test(key)) run = ''
   }
   const onPress = () => {
     run = ''
