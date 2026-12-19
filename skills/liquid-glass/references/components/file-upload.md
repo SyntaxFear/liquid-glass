@@ -231,7 +231,7 @@ import { GlassFileName, GlassFileThumb, formatFileSize } from '@/components/liqu
 | `dropLabel / refuseLabel` | `string` | `'Let go to add' / 'This cannot go here'` | What the well says while files are over it. |
 | `rejectLabel` | `(file: File, reason: string) => string` | — | Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned. |
 | `rejectedLabel / closeLabel` | `(count: number) => string / string` | `'3 files were left out' / 'Close'` | The heading over several of those, and the button that closes them. |
-| `waitingLabel / uploadingLabel / uploadedLabel / failedLabel` | `string` | `'Waiting' / 'Uploading' / 'Uploaded' / 'Could not be uploaded'` | How a file stands, on its row and for a screen reader. |
+| `waitingLabel / uploadingLabel / uploadedLabel / errorLabel` | `string` | `'Waiting' / 'Uploading' / 'Uploaded' / 'Not uploaded'` | How a file stands, on its row and for a screen reader. |
 | `retryLabel / cancelLabel / removeLabel` | `string` | `'Retry' / 'Cancel' / 'Remove'` | A row's buttons. A screen reader says the file's name after them. |
 | `className` | `string` | — | On the whole of it: its width (24rem by default). |
 | `wellClassName` | `string` | — | On the glass: its height (`h-64`) and its corners (`rounded-*`). |
