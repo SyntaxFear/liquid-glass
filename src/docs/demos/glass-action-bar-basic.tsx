@@ -32,7 +32,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <>
-      <div className={`h-96 w-full max-w-lg overflow-y-auto overscroll-contain rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white ${NO_BARS}`}>
+      <div className={`h-96 w-full max-w-lg overflow-y-auto rounded-[20px] border border-black/10 bg-white pb-4 text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white ${NO_BARS}`}>
         <ul aria-label="Letters">
           {letters.map(({ id, from, about }) => (
             <li key={id} className="border-b border-current/15 last:border-0">
