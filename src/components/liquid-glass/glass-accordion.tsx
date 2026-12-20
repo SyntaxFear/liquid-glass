@@ -193,11 +193,11 @@ const PILL = 'group/item w-fit rounded-[28px]'
 const FROST =
   'bg-white/(--glass-accordion-tint) text-neutral-900 ring-1 ring-black/8 backdrop-blur-(--glass-accordion-blur) backdrop-saturate-150 dark:bg-black/(--glass-accordion-tint) dark:text-white dark:ring-white/8 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
 const HEADING = 'flex rounded-[inherit] group-data-[open]/item:absolute group-data-[open]/item:start-0 group-data-[open]/item:top-0'
-/** The label gets out of the way at once (and out of the tab order as it has gone), and returns only after the card has mostly shrunk back, so it never spills over the card. */
+/** A label with no room for one line takes as many as it needs, and the pill is as tall. The label gets out of the way at once (and out of the tab order as it has gone), and returns only after the card has mostly shrunk back, so it never spills over the card. */
 const LABEL =
-  'flex h-14 w-max origin-left cursor-pointer select-none items-center gap-3 rounded-[inherit] ps-3.5 pe-8 text-left text-base font-medium whitespace-nowrap outline-none transition-[opacity,scale,visibility] delay-[200ms,200ms,0s] duration-[300ms,300ms,0s] ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] group-data-[open]/item:invisible group-data-[open]/item:scale-90 group-data-[open]/item:opacity-0 group-data-[open]/item:delay-[0s,0s,150ms] group-data-[open]/item:duration-[150ms,150ms,0s] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 motion-reduce:group-data-[open]/item:scale-100 rtl:origin-right'
+  'flex min-h-14 origin-left cursor-pointer select-none items-center gap-3 rounded-[inherit] py-2.5 ps-3.5 pe-8 text-start text-base font-medium text-pretty wrap-anywhere outline-none transition-[opacity,scale,visibility] delay-[200ms,200ms,0s] duration-[300ms,300ms,0s] ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] group-data-[open]/item:invisible group-data-[open]/item:scale-90 group-data-[open]/item:opacity-0 group-data-[open]/item:delay-[0s,0s,150ms] group-data-[open]/item:duration-[150ms,150ms,0s] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 motion-reduce:group-data-[open]/item:scale-100 rtl:origin-right'
 const LABEL_QUICK =
-  'flex h-14 w-max origin-left cursor-pointer select-none items-center gap-3 rounded-[inherit] ps-3.5 pe-8 text-left text-base font-medium whitespace-nowrap outline-none transition-[opacity,scale,visibility] delay-[150ms,150ms,0s] duration-[150ms,150ms,0s] ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] group-data-[open]/item:invisible group-data-[open]/item:scale-90 group-data-[open]/item:opacity-0 group-data-[open]/item:delay-[0s,0s,150ms] group-data-[open]/item:duration-[150ms,150ms,0s] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 motion-reduce:group-data-[open]/item:scale-100 rtl:origin-right'
+  'flex min-h-14 origin-left cursor-pointer select-none items-center gap-3 rounded-[inherit] py-2.5 ps-3.5 pe-8 text-start text-base font-medium text-pretty wrap-anywhere outline-none transition-[opacity,scale,visibility] delay-[150ms,150ms,0s] duration-[150ms,150ms,0s] ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] group-data-[open]/item:invisible group-data-[open]/item:scale-90 group-data-[open]/item:opacity-0 group-data-[open]/item:delay-[0s,0s,150ms] group-data-[open]/item:duration-[150ms,150ms,0s] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 motion-reduce:group-data-[open]/item:scale-100 rtl:origin-right'
 /** The card's content is sized by its own text, not by the pill it grows out of. (It stays to be seen until the card has shrunk back: 450 ms, 250 when quick.) */
 const CARD =
   'group/panel absolute start-0 top-0 w-max max-w-[min(25rem,100cqw-5rem)] rounded-[inherit] outline-none transition-[visibility] duration-[450ms] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] data-[open]:relative data-[closed]:not-[[hidden=until-found]]:invisible motion-reduce:transition-none'
@@ -351,10 +351,30 @@ function bindPills(root: HTMLElement, report: (entries: Entry[]) => void, quick:
   const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)].filter((el) => el.closest('[data-glass-accordion]') === root)
   const part = (host: HTMLElement, name: string) => host.querySelector<HTMLElement>(`:scope > [data-glass-accordion-clip] > [data-glass-accordion-${name}]`)
 
-  /** A pill on its way has its size written on it; at rest it gives its size back to CSS. */
+  /** A pill on its way has its size written on it; at rest it gives its size back to CSS. Its label then finds its own width in the list again. */
   const write = (host: HTMLElement, pill: Pill) => {
     host.style.width = pill.moving ? px(pill.width.x) : ''
     host.style.height = pill.moving ? px(pill.height.x) : ''
+    const heading = part(host, 'heading')
+    if (heading && !pill.moving && !pill.open) heading.style.width = ''
+  }
+
+  /**
+   * The size of a pill's label where the pill lies closed in the list, whatever the pill is now. It
+   * keeps that width while the pill is a card or on its way: the words of a label of two lines
+   * would run on into other lines as the pill grows round them.
+   */
+  const labelled = (host: HTMLElement, heading: HTMLElement) => {
+    const card = part(host, 'panel')
+    heading.style.width = host.style.width = host.style.height = ''
+    heading.style.position = 'relative'
+    if (card) card.style.position = 'absolute'
+    const size = { width: heading.offsetWidth, height: heading.offsetHeight }
+    // (A hair more than it is: rounded down, its last word would go to the next line.)
+    heading.style.width = px(parseFloat(getComputedStyle(heading).width) + 0.02)
+    heading.style.position = ''
+    if (card) card.style.position = ''
+    return size
   }
 
   const frames = onFrames((dt) => {
@@ -406,16 +426,18 @@ function bindPills(root: HTMLElement, report: (entries: Entry[]) => void, quick:
       // From what it showed to what it shows now: its label, or its content.
       const heading = part(host, 'heading')
       const card = part(host, 'panel')
-      const leaving = open ? heading : card
       const arriving = open ? card : heading
       const grows = !!arriving && !still && !reduced.matches
-      if (arriving && grows) {
+      const shown = card && { width: card.offsetWidth, height: card.offsetHeight }
+      const label = heading && labelled(host, heading)
+      const leaves = open ? label : shown
+      const arrives = open ? shown : label
+      if (arrives && grows) {
         // (A pill caught half way turns where it is.)
-        const was = leaving ?? arriving
-        const from = pill.moving ? { width: pill.width.x, height: pill.height.x } : { width: was.offsetWidth, height: was.offsetHeight }
+        const from = pill.moving ? { width: pill.width.x, height: pill.height.x } : (leaves ?? arrives)
         const time = quick() ? MORPH_QUICK : MORPH
-        head(pill.width, from.width, arriving.offsetWidth, time)
-        head(pill.height, from.height, arriving.offsetHeight, time)
+        head(pill.width, from.width, arrives.width, time)
+        head(pill.height, from.height, arrives.height, time)
       }
       pill.moving = grows
       // Before the next paint: an opening pill starts from the size it has, not from its card's.
