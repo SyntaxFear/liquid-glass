@@ -30,11 +30,11 @@
 // kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted list.
 
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, type MenuProps } from '@ui-sdk/react/menu'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, createMenuController, type MenuProps } from '@ui-sdk/react/menu'
 import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { cutWords, OPENED_ROOM } from './glass-parts'
+import { cutWords, OPENED_ROOM, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -74,7 +74,7 @@ export type GlassDropdownMenuItemProps = { className?: string } & Omit<Component
 export function GlassDropdownMenu({ children, over, from = 'top', tempo, surface, ...options }: GlassDropdownMenuProps) {
   const popup = useGlassPopup({ opening: over ? 'morph' : 'stretch', from, tempo, surface })
   return (
-    <Menu {...options}>
+    <Menu {...useGoesAlong(options, createMenuController)}>
       <OverContext.Provider value={over}>
         <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
       </OverContext.Provider>

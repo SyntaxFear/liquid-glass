@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, useAsOpen, useWritten, type GlassTone } from './glass-parts'
+import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, Going, useAsOpen, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
@@ -187,7 +187,7 @@ export function GlassBanner({
             className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center ${many ? `transition-opacity duration-150 ${i === at ? '[animation-delay:.08s]!' : 'pointer-events-none opacity-0'}` : ''}`}
           >
             <span className="min-w-0 wrap-anywhere text-balance">{line.text}</span>
-            {line.action}
+            <Going open={shown}>{line.action}</Going>
           </Line>
         ))}
       </List>

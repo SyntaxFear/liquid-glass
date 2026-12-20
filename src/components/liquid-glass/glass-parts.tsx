@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -400,7 +400,72 @@ export function useAsOpen<T>(open: boolean, given: T): T {
 }
 /** The same for what a popup holds, in the popup. */
 export function AsOpen({ open, children }: { open: boolean; children: ReactNode }) {
-  return useAsOpen(open, children)
+  return <Going open={open}>{useAsOpen(open, children)}</Going>
+}
+
+const Goes = createContext(false)
+/**
+ * Around what something holds that can close, and says that it does. What is held is kept as it was (above), so a
+ * dialog in it that you shut in the same moment is still told `open`: it, and all else that opens from in here,
+ * however deep, goes by this instead (`useGoes`), or it would stand there whole until it is gone in one frame.
+ */
+export function Going({ open, children }: { open: boolean; children: ReactNode }) {
+  const around = useContext(Goes)
+  return <Goes.Provider value={around || !open}>{children}</Goes.Provider>
+}
+/** Whether what this stands in is closing. Whatever opens over the page is closed then, whatever its own `open` says. */
+export const useGoes = () => useContext(Goes)
+/**
+ * The same for the options of a part of UI SDK that opens: one with an `open` of yours is told that it is shut, one that
+ * keeps it itself is shut by its controller (yours, or one that `make` makes).
+ */
+export function useGoesAlong<C extends object, T extends { open?: boolean; controller?: C }>(options: T, make: () => C) {
+  const goes = useGoes()
+  const [own] = useState(make)
+  const controller = options.controller ?? own
+  const yours = options.open !== undefined
+  useLayoutEffect(() => {
+    if (goes && !yours) (controller as { close?: () => unknown }).close?.()
+  }, [goes, yours, controller])
+  return { ...options, controller, ...(goes && yours ? { open: false } : null) }
+}
+
+// ── Double clicks ───────────────────────────────────────────────────────────
+
+/** The last two clicks on the page, the newest first, and all that each of them went through (what was pressed may be gone by the next). */
+let clicks: { at: number; x: number; y: number; path: EventTarget[] }[] = []
+const note = (event: globalThis.MouseEvent) => {
+  clicks = [{ at: event.timeStamp, x: event.clientX, y: event.clientY, path: event.composedPath() }, ...clicks.slice(0, 1)]
+}
+/** For whatever opens over the button that opens it: the clicks are kept from here on. (Heard once for all: the page takes the same listener only once.) */
+export function useClicks() {
+  useEffect(() => addEventListener('click', note, true), [])
+}
+
+/** A press this soon after another (ms), and this near to it (px), is the second half of a double click. */
+const DOUBLE = { time: 400, way: 10 }
+/**
+ * Whether a press is the second half of a double click on the button that opened the pane. The first half has opened it, and
+ * this one lands on the dim, or on an answer that has come up under the pointer: it is meant for neither.
+ */
+const isSecondHalf = (event: Event, pane?: Element) =>
+  'clientX' in event &&
+  clicks.some(({ at, x, y, path }) => {
+    const since = event.timeStamp - at
+    return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
+  })
+/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim. */
+export const heedless =
+  <D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: boolean, details: D) => void) =>
+  (open: boolean, details: D) =>
+    !open && details.reason === 'outside-press' && details.event && isSecondHalf(details.event) ? details.cancel() : onOpenChange?.(open, details)
+/** For its pane, on the way down (`onClickCapture`): none of its buttons does. (A key's click has no `detail`: it is always meant.) */
+export const heedlessClick = (event: globalThis.MouseEvent | MouseEvent<HTMLElement>) => {
+  const pane = event.currentTarget as HTMLElement
+  // (React hands on the clicks in what has opened from it, too: those are not its own.)
+  if (!event.detail || !pane.contains(event.target as Node) || !isSecondHalf('nativeEvent' in event ? event.nativeEvent : event, pane)) return
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 /**
