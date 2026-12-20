@@ -73,6 +73,8 @@ const BAR = { wide: 14, inset: 4, least: 28 }
 const ROUNDED = 2
 /** What rises into its place reaches past the box for a moment: there is a bar once it has reached as far past it for so long (ms). */
 const STILL = 200
+/** And through so many frames: a slow machine draws two in that time, and what rises has not moved yet. */
+const FRAMES = 6
 /** How long it stays when nothing scrolls any more and the pointer has gone (ms): UI SDK's own time for GlassScrollArea. */
 const STAYS = 600
 /** And how long it shows itself in a menu or a list that has just opened (ms): as long as a glance takes. */
@@ -103,6 +105,9 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
     let frame = 0
     let past = 0
     let since = 0
+    let frames = 0
+    // Until when it shows itself because what it is in has opened: as long, it looks on every frame, and goes the moment nothing is past the box.
+    let says = 0
     // There is more to scroll, and it has come to rest; the pointer is on the box; the box scrolls, or did a moment ago.
     let ready = false
     let over = false
@@ -156,20 +161,28 @@ export function GlassScrollBar({ axis = 'y', of, className = '' }: GlassScrollBa
     // (raf-ok: it only reads and moves its own thumb, no glass, for as long as something is on its way in.)
     const look = (now: number) => {
       frame = 0
-      // (While a popup's rows are on their way in its list is held still.)
-      if (box.closest('[data-glass-arriving]')) return wake()
+      // (Not while a popup's glass or its rows are on their way in. One that is only frosted is there at once.)
+      const popup = box.closest('[data-glass-popup]')
+      if (popup?.matches(':not([data-glass-off],[data-glass-arrived])')) {
+        // (Closed, it may stay in the page: its size tells when it opens again.)
+        if (popup.hasAttribute('data-open')) return wake()
+        ready = false
+        return show()
+      }
       place()
       if (far <= ROUNDED) ready = false
       else if (!ready) {
-        if (Math.abs(far - past) > 0.5) [past, since] = [far, now]
-        ready = now - since >= STILL
+        if (Math.abs(far - past) > 0.5) [past, since, frames] = [far, now, 0]
+        ready = ++frames > FRAMES && now - since >= STILL
         if (!ready) frame = requestAnimationFrame(look)
         else if (box.closest(OPENS)) {
           lately = true
           leave(SAYS)
+          says = now + SAYS
         }
       }
       show()
+      if (now < says) wake()
     }
     const wake = () => {
       if (!frame) frame = requestAnimationFrame(look)

@@ -41,15 +41,13 @@ export default function Demo() {
                 aria-pressed={on}
                 aria-label={name}
                 onClick={() => setChosen(on ? chosen.filter((one) => one !== name) : [...chosen, name])}
-                className={`relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl ${FOCUS} after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:inset-ring-[#0088ff] aria-pressed:after:inset-ring-3`}
+                className={`relative flex aspect-[4/3] cursor-pointer items-end overflow-hidden rounded-2xl ${FOCUS} after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:inset-ring-[#0088ff] after:transition-shadow after:duration-150 aria-pressed:after:inset-ring-3`}
                 style={{ background: sky }}
               >
                 <span className="block h-2/5 w-full rounded-t-[100%]" style={{ background: land }} />
-                {on && (
-                  <span className="absolute end-2 top-2 grid size-6 place-items-center rounded-full bg-[#0088ff] text-white">
-                    <Glyph name="check" className="size-3.5" />
-                  </span>
-                )}
+                <span className={`absolute end-2 top-2 grid size-6 place-items-center rounded-full bg-[#0088ff] text-white transition-opacity duration-150 ease-out ${on ? '' : 'opacity-0'}`}>
+                  <Glyph name="check" className="size-3.5" />
+                </span>
               </button>
             )
           })}
