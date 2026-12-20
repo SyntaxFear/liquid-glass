@@ -28,7 +28,7 @@ import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
 import { FROST_PILL } from './glass-marker'
-import { Glyph, INK, still, useValue } from './glass-parts'
+import { Glyph, INK, ownWidth, still, useValue } from './glass-parts'
 
 export type GlassCompareSliderProps = {
   /** What it was: a picture, or anything that is only looked at. It is on the side where the text starts, or on top. */
@@ -471,7 +471,7 @@ export function GlassCompareSlider({
       orientation={orientation}
       disabled={disabled}
       format={(at) => `${vertical ? 100 - at : at}%`}
-      className={`group/compare relative isolate grid w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
+      className={`group/compare relative isolate grid ${ownWidth(className) ? '' : 'w-full'} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
     >
       <GlassStyles />
       <div ref={two} className={SIDE}>
