@@ -42,7 +42,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -396,6 +396,17 @@ function joined(children: ReactNode[]): ReactNode[] {
   const all = [...children]
   for (let i = all.length - 1; i > 0; i--) if (isText(all[i]) && isText(all[i - 1])) all.splice(i - 1, 2, `${all[i - 1]}${all[i]}`, null)
   return all
+}
+
+/**
+ * What turns off the element of yours that a button is put on (`asChild`). A link knows no
+ * `disabled`: it says so, is out of reach of Tab and goes nowhere. What another component renders (a
+ * router's `<Link>`) is not known here, so it is told both.
+ */
+export function offProps(child: ReactElement, disabled: boolean | undefined): Record<string, unknown> {
+  if (!disabled) return child.type === 'a' || disabled === undefined ? {} : { disabled }
+  const link = { 'aria-disabled': true, tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() }
+  return child.type === 'a' ? link : typeof child.type === 'string' ? { disabled } : { disabled, ...link }
 }
 
 /** A component's tempo, as React state: its own `tempo`, else the page's (setGlassTempo), kept up to date. */
