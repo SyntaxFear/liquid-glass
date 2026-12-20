@@ -184,6 +184,21 @@ export const TURNS = 'transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0.
 export const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 /** Whether the visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const heights = new WeakMap<Element, Animation>()
+/**
+ * What rows slide in goes from the height (px) it was `seen` at to the one it has now, in step with them,
+ * and what stands under it goes along. Half way through, `seen` is where it is then. It returns how much taller it was.
+ */
+export function slideHeight(el: HTMLElement, seen: number) {
+  heights.get(el)?.cancel()
+  const height = el.offsetHeight
+  if (Math.abs(seen - height) < 1 || still()) return 0
+  // (Lines of a row that wraps stay at its top on the way, or they would share the room between them.)
+  const { flexWrap, alignContent } = getComputedStyle(el)
+  const wraps = flexWrap === 'wrap' && alignContent === 'normal' ? { alignContent: ['flex-start', 'flex-start'] } : {}
+  heights.set(el, el.animate({ height: [`${seen}px`, `${height}px`], ...wraps }, SLIDE))
+  return seen - height
+}
 /**
  * A glass host that goes to a new size or place from script: critically damped, within 2% of it by
  * 250 ms (Search's quick opening). It never swings: it goes there many times a day, or a minute.
