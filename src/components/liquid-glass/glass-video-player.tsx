@@ -722,10 +722,11 @@ export function GlassVideoPlayer({ label, src, poster, children, speeds = [0.5, 
     >
       {/* (The black behind the picture, a px in: on the root itself it would be a dark line round the corners of a pale one.) */}
       <span aria-hidden className="absolute inset-px rounded-[inherit] bg-black" />
-      {/* (Unseen while its poster stands there: one of another shape would show it at its sides.) */}
-      <video ref={video} src={src || undefined} playsInline preload="metadata" disablePictureInPicture={disablePictureInPicture} {...rest} className="absolute inset-0 size-full object-contain has-[+[data-video-poster]:not([hidden])]:invisible">
+      {/* (While its poster stands there it lies under a black cover, a px inside that: a poster of another shape would show it at its sides. Never `visibility: hidden` or a clear one: Safari begins a muted `autoPlay` only once the video is visible.) */}
+      <video ref={video} src={src || undefined} playsInline preload="metadata" disablePictureInPicture={disablePictureInPicture} {...rest} className="absolute inset-0 size-full object-contain has-[+[data-video-cover]+[data-video-poster]:not([hidden])]:inset-0.5 has-[+[data-video-cover]+[data-video-poster]:not([hidden])]:size-[calc(100%-4px)] has-[+[data-video-cover]+[data-video-poster]:not([hidden])]:rounded-[inherit]">
         {children}
       </video>
+      {poster && !started && <span aria-hidden data-video-cover="" className="absolute inset-px rounded-[inherit] bg-black has-[+[hidden]]:hidden" />}
       {/* (An element of its own, not the video's: the glass can read this one.) */}
       {/* (One that does not come leaves the black there, not the browser's torn page.) */}
       {poster && !started && <img key={poster} data-video-poster="" src={poster} alt="" draggable={false} onError={(event) => (event.currentTarget.hidden = true)} className="absolute inset-0 size-full object-contain" />}
