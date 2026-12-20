@@ -203,7 +203,7 @@ A size on the group is that of its rows. `children` stand under the words, as th
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's. |
 | `selected` | `boolean` | — | It is the one chosen: a soft fill, and a screen reader says so of a link or a button. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. |
-| `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too); `removes` takes the row away first, by default when it is red. |
+| `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first, by default when it is red. |
 | `moreLabel` | `string` | `'More'` | What a screen reader says for the menu's button, before the title. |
 | `className` | `string` | — | On the row: its room (`px-*`), its ground (`bg-*`), its corners. |
 | `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |
