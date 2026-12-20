@@ -1955,7 +1955,7 @@ const [tab, setTab] = useState('home')
           { name: 'hideOnScroll', type: 'boolean', default: 'false', description: t('It goes out of the way while the page is scrolled down, and is back on the way up.', 'Sayfa aşağı kayarken yoldan çekilir, yukarı çıkarken geri gelir.') },
           { name: 'skipTo', type: 'string | null', default: "'#main'", description: t('Where the link past the bar goes, its first stop for Tab. `null` leaves it out.', 'Çubuğu atlayan bağlantının gittiği yer; Tab\'ın ilk durağıdır. `null` onu kaldırır.') },
           { name: 'skipLabel', type: 'string', default: "'Skip to content'", description: t('The words of that link. Write them in the page\'s language.', 'O bağlantının sözcükleri. Sayfanın dilinde yaz.') },
-          { name: 'surface', type: "'frosted' | 'hybrid' | 'liquid'", default: "'frosted'", description: t('Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled.', 'Hangi cam, Card\'daki gibi. Buzlu olan bağlantıları her sayfanın üstünde okunur tutar; kaydırınca daha çok buzlanan da odur.') },
+          { name: 'surface', type: "'frosted' | 'clear' | 'liquid' | 'hybrid'", default: "'frosted'", description: t('Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled.', 'Hangi cam, Card\'daki gibi. Buzlu olan bağlantıları her sayfanın üstünde okunur tutar; kaydırınca daha çok buzlanan da odur.') },
           { name: 'className', type: 'string', description: t('On the whole of it: its width (66rem at most by default), its place (`fixed` over a picture, `top-14` under a banner), its layer (`z-*`, 40 by default).', 'Bütününün üzerinde: genişliği (varsayılan en çok 66rem), yeri (bir resmin üstünde `fixed`, bir banner\'ın altında `top-14`), katmanı (`z-*`, varsayılan 40).') },
           { name: 'GlassNavbarBrand href', type: 'string', default: "'/'", description: t('Where the name goes.', 'Adın gittiği yer.') },
           { name: 'GlassNavbarLinks aria-label', type: 'string', default: "'Main'", description: t('What a screen reader calls the links.', 'Ekran okuyucunun bağlantılara verdiği ad.') },
@@ -3497,7 +3497,8 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+        code: `import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 
 <GlassItemGroup aria-label="Messages">
   {messages.map((m) => (
@@ -4242,7 +4243,8 @@ const [file, setFile] = useState<string | null>('budget')
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+        code: `import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
 
 const columns: GlassDataTableColumn<Order>[] = [
   { accessor: 'customer', header: 'Customer', sortable: true },
@@ -4389,7 +4391,8 @@ const columns: GlassDataTableColumn<Order>[] = [
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+        code: `import { GlassDataTable } from '@/components/liquid-glass/glass-data-table'
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
 
 const fields: GlassFilterField<Order>[] = [
   { id: 'customer', label: 'Customer' },
@@ -4837,7 +4840,8 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassQrCode, saveQrCode } from '@/components/liquid-glass/glass-qr-code'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassQrCode, saveQrCode } from '@/components/liquid-glass/glass-qr-code'
 
 <GlassQrCode value="https://tide.app/i/7QK2" label="QR code for the invitation" />
 <GlassQrCode value={link} mark={<Logo />} color="#1e6ef4" className="w-full" />
@@ -5245,6 +5249,7 @@ const code = useRef<HTMLDivElement>(null)
         type: 'code',
         title: 'app.tsx',
         code: `import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 <GlassResizablePanels storageKey="mail" className="h-96">
   <GlassResizablePanel defaultSize="240px" minSize="180px" maxSize={40} collapsible>
@@ -9679,7 +9684,8 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
 
 <GlassTooltip shortcut="mod+k" type="label">
   <GlassTooltipTrigger asChild>
@@ -10167,7 +10173,7 @@ useShortcut('f10', () => bar.focus(), { allowInInput: true })
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
           { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
           { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
-          { name: 'className', type: 'string', description: t('Sizes the field; it is 20rem wide by default and always 48px tall at rest.', 'Alanı boyutlandırır; varsayılan genişlik 20rem, durduğu hâlde yükseklik hep 48px.') },
+          { name: 'className', type: 'string', description: t('Sizes the field; it is 20rem wide by default and always 48px tall at rest. For tinted glass, its `bg-*` too.', 'Alanı boyutlandırır; varsayılan genişlik 20rem, durduğu hâlde yükseklik hep 48px. Renkli cam için `bg-*`\'ı da.') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -10372,6 +10378,7 @@ const palette = createCommandController()
         type: 'code',
         title: 'app.tsx',
         code: `import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
 
 <form onSubmit={subscribe}>
@@ -11812,7 +11819,8 @@ const [signature, setSignature] = useState<GlassSignature | null>(null)
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
 
 const cropper = useRef<GlassImageCropperHandle>(null)
 
@@ -12007,6 +12015,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
         type: 'code',
         title: 'from-a-menu.tsx',
         code: `import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 
 const [rename] = useState(() => createDialogController())
 
@@ -14031,7 +14040,7 @@ page?.end()`,
           { name: 'open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is there: yours to keep, or only what it starts with.', 'Orada olup olmadığı: sen yönetirsin ya da yalnızca başlangıcını verirsin.') },
           { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs with `false` when it is closed with its button.', 'Butonuyla kapatılınca `false` ile çalışır.') },
           { name: 'closeLabel / pauseLabel / playLabel', type: 'string', default: '\'Close\' / \'Pause\' / \'Play\'', description: t('What a screen reader says for its buttons. Write them in the page\'s language.', 'Ekran okuyucunun butonları için söyledikleri. Sayfanın dilinde yaz.') },
-          { name: 'surface', type: '\'frosted\' | \'hybrid\' | \'liquid\'', default: '\'frosted\'', description: t('Which glass, as on Card. Frosted keeps the line readable over any page.', 'Hangi cam, Card\'daki gibi. Buzlu olan, satırı her sayfanın üstünde okunur tutar.') },
+          { name: 'surface', type: '\'frosted\' | \'clear\' | \'liquid\' | \'hybrid\'', default: '\'frosted\'', description: t('Which glass, as on Card. Frosted keeps the line readable over any page.', 'Hangi cam, Card\'daki gibi. Buzlu olan, satırı her sayfanın üstünde okunur tutar.') },
           { name: 'className', type: 'string', description: t('Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default).', 'Kendi başlığının altındaki yeri (`top-14`), katmanı (`z-*`, varsayılan 40).') },
           { name: 'GlassBannerAction asChild', type: 'boolean', default: 'false', description: t('Puts the button\'s look on your own link instead of a `<button>`. Every other prop is the button\'s.', 'Butonun görünümünü bir `<button>` yerine kendi bağlantına koyar. Diğer her prop butonundur.') },
         ],

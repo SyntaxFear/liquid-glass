@@ -109,7 +109,7 @@ export type GlassSearchProps = {
   optics?: GlassOptics
   /** `quick`: the field grows into its results in 250 ms and shuts in 200 (Emil Kowalski's timings), not about 640 ms and 1.6 s. Default: the page's tempo (`setGlassTempo`), else `default`. */
   tempo?: GlassTempo
-  /** Sizes the field: its width is yours (`w-96`, `w-full max-w-xl`). */
+  /** Sizes the field: its width is yours (`w-96`, `w-full max-w-xl`). For tinted glass, its `bg-*` too. */
   className?: string
 }
 
@@ -271,6 +271,12 @@ export function GlassSearch({
   const tint = ownTint ?? 0.74
   const blur = ownBlur ?? 3.5
   const glass = useMemo<GlassOptics>(() => ({ ...OPTICS, ...optics, dark: { ...OPTICS.dark, ...optics?.dark } }), [optics])
+  // The colour of tinted glass goes on the glass, which grows past the box around it as it opens; the rest of your classes stay on that box.
+  const [colour, box] = useMemo(() => {
+    const all = className.split(/\s+/)
+    const paints = (name: string) => material === 'tinted' && /(^|:)!?bg-/.test(name)
+    return [all.filter(paints).join(' '), all.filter((name) => !paints(name)).join(' ')]
+  }, [className, material])
   const [controller] = useState(createCommandController)
   const [query, setQuery] = useState('')
   const revision = useRef(0)
@@ -561,7 +567,7 @@ export function GlassSearch({
       onPointerLeave={() => setHovered(false)}
       data-glass-arrive={arrive ? '' : undefined}
       style={arrive ? ({ '--glass-search-from': SEARCH.arriveScale, '--glass-search-ms': `${SEARCH.arriveMs}ms` } as CSSProperties) : undefined}
-      className={`relative h-12 w-80 max-w-full ${open || leaving ? 'z-20' : ''} ${className}`}
+      className={`relative h-12 w-80 max-w-full ${open || leaving ? 'z-20' : ''} ${box}`}
     >
       {arrive && (
         <style href="liquid-glass-search" precedence="default">
@@ -573,7 +579,7 @@ export function GlassSearch({
         data-glass-host=""
         data-state={open ? 'open' : 'closed'}
         onPointerDown={onPointerDown}
-        className={`group/glass absolute inset-x-0 top-0 h-12 cursor-text rounded-[24px] text-[16px] ${fallback[material]}`}
+        className={`group/glass absolute inset-x-0 top-0 h-12 cursor-text rounded-[24px] text-[16px] ${fallback[material]} ${colour}`}
       >
         {/* The glass layer must be the host's first child. It is shaded for the field's height, however far it has opened. */}
         <GlassLayer material={material} surface={made} tint={tint} blur={blur} swell={false} droplet={apart ? 'apart' : 'merged'} restHeight={HEIGHT} optics={glass} />
@@ -703,7 +709,7 @@ export function GlassSearch({
             // Without the glass nothing tells the button where it is: it is simply shown or not.
             className={`absolute top-0 grid size-12 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] [&_svg]:size-5 ${apart ? '' : 'pointer-events-none [[data-glass-host]:not([data-glass-ready])_&]:opacity-0'}`}
           >
-            <span aria-hidden data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-black/10 bg-white/70 backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70" />
+            <span aria-hidden data-glass-fallback="" className={`absolute inset-0 -z-10 rounded-full ${colour || 'border border-black/10 bg-white/70 backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70'}`} />
             <span aria-hidden className="grid place-items-center" style={{ opacity: `clamp(0, ${focus}, 1)`, scale: `calc(${SEARCH.iconScale} + ${1 - SEARCH.iconScale} * clamp(0, ${focus}, 1))`, filter: `blur(calc((1 - clamp(0, ${focus}, 1)) * ${SEARCH.iconBlur}px))` }}>
               {l.icon}
             </span>
