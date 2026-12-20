@@ -44,7 +44,7 @@ import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } fr
 import { usePageLocale } from './glass-dates'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from './glass-hover-card'
 import { followGlass } from './glass-layer'
-import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue } from './glass-parts'
+import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue, ownWidth } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -330,7 +330,7 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
 
   const known = time !== undefined && time > 0
   return (
-    <div className={`w-full text-sm leading-5 ${className}`} {...rest}>
+    <div className={`${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
           {/* A line of text that is pressed, as the lines of its steps are */}
