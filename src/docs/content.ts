@@ -15188,6 +15188,41 @@ const EVERY_RELEASE: Release[] = [
           'Eldeki satır Sortable List\'i artık daraltmıyor, Data Table\'da bir satır silinince alttakiler kayarak yükseliyor, Banner başlığın üstüne değil altına açılıyor ve 12 saatlik bir sayfada yazılan 14:30 artık 2:30 PM.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Sizes: a width or a height you give in className always wins, boards show whole beside other things, and lists, menus and fields shrink where there is little room.',
+          'Boyutlar: className ile verdiğin genişlik ya da yükseklik her zaman geçerli, panolar başka şeylerin yanında bütün görünüyor; listeler, menüler ve alanlar dar yerde daralıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A sheet or a dialog can be opened out of a popover, a hover card or an event by a button of your own, a long form in them scrolls under its answers, and GlassSheetClose with type="submit" sends it.',
+          'Popover, hover card ya da etkinlik içindeki kendi butonunla sheet ya da diyalog açabiliyorsun; içindeki uzun form yanıtların altında kayıyor ve type="submit" verilen GlassSheetClose formu gönderiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Message Scroller keeps the message you are reading in its place while older ones load, a message of photos alone can be answered, and Date Reel saves the minute that was typed.',
+          'Message Scroller, eski mesajlar yüklenirken okuduğun mesajı yerinde tutuyor; yalnızca fotoğraf olan mesaja da yanıt verilebiliyor ve Date Reel yazılan dakikayı kaydediyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Long questions in an Accordion wrap on a phone, the dots of a long Carousel stay in the window, and switches, sliders and steps follow a dark section of a light page.',
+          'Accordion\'daki uzun sorular telefonda satır atlıyor, uzun bir Carousel\'in noktaları pencerede kalıyor; anahtarlar, kaydırıcılar ve adımlar açık bir sayfanın koyu bölümüne uyuyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'A row that is deleted folds away wherever it was deleted from, and the panel around it goes along.',
+          'Silinen satır, nereden silinirse silinsin katlanarak gidiyor ve çevresindeki panel de onunla geliyor.',
+        ),
+      },
     ],
   },
   {
