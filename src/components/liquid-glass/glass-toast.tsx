@@ -380,7 +380,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   const down = useRef({ x: 0, y: 0 })
   const press = (event: MouseEvent<HTMLElement>) => {
     if (open || count < 2) return
-    if ((event.target as Element).closest('button, a, input, textarea, select')) return
+    if ((event.target as Element).closest('button, a, input, textarea, select, [role=button]')) return
     if (Math.hypot(event.clientX - down.current.x, event.clientY - down.current.y) > 6) return
     setListed(true)
   }
