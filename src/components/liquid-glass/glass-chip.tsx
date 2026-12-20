@@ -24,7 +24,7 @@
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, PICKED, SLIDE, TONE, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, Glyph, PICKED, SLIDE, TONE, slideHeight, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassChipSize = 'sm' | 'md' | 'lg'
@@ -186,21 +186,44 @@ const LEAVE = { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)', fill: 'for
  * when React has taken one away or put one in, before the page is drawn again, the ones that are
  * now elsewhere start from where they were seen (a slide still on its way goes on from there), and
  * the one that is gone is put back where it stood, out of reach, for as long as it takes to go.
- * `lands`: one that comes has a way in of its own.
+ * `lands`: one that comes has a way in of its own. `folds`: with a line more or less the row goes to
+ * its new height with them, and what stands under it goes along. (Not in a field, whose glass does that.)
  */
-export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
+export function useComings(row: RefObject<HTMLElement | null>, { lands = false, folds = false } = {}) {
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
     const places = new Map<Node, { x: number; y: number; w: number }>()
     const slides = new WeakMap<Node, Animation>()
     const chips = () => ([...el.children] as HTMLElement[]).filter((chip) => !chip.inert)
-    // A field's row stands further out while there are chips in it (GlassMultiSelect's `LINES`), and goes there at once: that is part of the way.
-    const out = () => parseFloat(getComputedStyle(el).marginLeft) || 0
-    let start = 0
+    // How the row was laid out: how wide, how tall, which way, and how far a field's row stood out (GlassMultiSelect's `LINES`: only while there are chips in it).
+    let was = { width: '', height: 0, rtl: false, out: 0 }
+    const look = () => {
+      const { width, direction, marginLeft, marginRight } = getComputedStyle(el)
+      const rtl = direction === 'rtl'
+      // (Only what is less than nothing: a margin that is `auto` changes with the window.)
+      return { width, height: el.offsetHeight, rtl, out: Math.min(0, parseFloat(rtl ? marginRight : marginLeft)) || 0 }
+    }
+    /**
+     * How far the row itself has gone to the left by this change, in its own px: one as wide as its chips that stands
+     * in the middle, one that stands out no more, one whose end was in sight in a box that scrolls. It is given
+     * its old width for a moment and measured with it and without, here and now: where it was seen last says
+     * nothing, since a window or what is beside it may have moved it since.
+     */
+    const shift = () => {
+      const { cssText } = el.style
+      Object.assign(el.style, { transition: 'none', flex: 'none', width: was.width, minWidth: '0', maxWidth: 'none' })
+      const before = el.getBoundingClientRect()
+      el.style.cssText = `${cssText};transition:none`
+      const after = el.getBoundingClientRect()
+      const now = look()
+      el.style.cssText = cssText
+      if (!cssText) el.removeAttribute('style')
+      return (before.left - after.left) / (after.width / el.offsetWidth || 1) + (was.out - now.out) * (now.rtl ? -1 : 1)
+    }
     const note = () => {
       places.clear()
-      start = out()
+      was = look()
       for (const chip of chips()) {
         places.set(chip, { x: chip.offsetLeft, y: chip.offsetTop, w: chip.offsetWidth })
         size.observe(chip)
@@ -212,8 +235,14 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
     note()
 
     const watch = new MutationObserver((changes) => {
+      // (Not those on their way out, which are put in and taken away here.)
+      if (changes.every(({ type, addedNodes, removedNodes }) => type === 'childList' && [...addedNodes, ...removedNodes].every((node) => (node as HTMLElement).inert))) return
+      // (Other classes, another way to read: they stand elsewhere at once.)
+      if (changes.every((change) => change.type === 'attributes') || was.rtl !== (getComputedStyle(el).direction === 'rtl')) return note()
+      const seen = was.height
       const gone = new Set(changes.flatMap((change) => [...change.removedNodes])) as Set<HTMLElement>
-      const moved = start - out()
+      const { rtl } = was
+      const moved = shift()
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches
       for (const chip of chips()) {
         const was = places.get(chip)
@@ -222,7 +251,9 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
           continue
         }
         const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)
-        const from = { x: was.x + moved + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
+        // (From where it starts to where it starts: the input among the chips of a field is as wide as what they leave.)
+        const start = rtl ? was.w - chip.offsetWidth : 0
+        const from = { x: was.x + start + moved + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
         if (still || Math.abs(from.x) + Math.abs(from.y) < 1) continue
         slides.get(chip)?.cancel()
         slides.set(chip, chip.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: '0px 0px' }], SLIDE))
@@ -238,19 +269,20 @@ export function useComings(row: RefObject<HTMLElement | null>, lands = false) {
         chip.animate([{}, { opacity: 0, ...(still ? {} : { scale: '0.8' }) }], LEAVE).finished.then(() => chip.remove(), () => {})
       }
       note()
+      if (folds) slideHeight(el, seen)
     })
-    watch.observe(el, { childList: true })
+    watch.observe(el, { childList: true, attributeFilter: ['class'] })
     return () => {
       watch.disconnect()
       size.disconnect()
     }
-  }, [row, lands])
+  }, [row, lands, folds])
 }
 
 export function GlassChipGroup({ children, size = 'md', className = '', ...rest }: GlassChipGroupProps) {
   const row = useRef<HTMLDivElement>(null)
   useRoving(row, 'button:enabled:not([inert] *)')
-  useComings(row)
+  useComings(row, { folds: true })
   // A row of buttons is a toolbar to a screen reader (it says the arrow keys work); a row of marks is not.
   const pressed = Children.toArray(children).some((child) => isValidElement<GlassChipProps>(child) && (turns(child.props) || child.props.onRemove || child.props.onClick))
   return (
