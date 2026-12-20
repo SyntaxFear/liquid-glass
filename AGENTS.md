@@ -35,9 +35,10 @@ What the components share in looks, so that none of it is drawn twice:
 - `FRAMED`, `FILLED`, `TRACED`: forced colours. The engine is off there; a new mark of what is chosen takes one of them, or `data-glass-highlight`.
 - `GlassTooltipShared` of `glass-tooltip.tsx`: one tooltip for a list, whose triggers bring their words as `payload`.
 - `useAsOpen` / `AsOpen`: what something that closes still says on its way out: use it in whatever closes with an animation, but not in Tooltip, whose hidden words are read.
+- `Going`, `useGoes`, `useGoesAlong`: kept children still say `open` to a dialog in them, so what closes tells all it holds that it goes (`AsOpen` does; with `useAsOpen` alone put `Going` around). Whatever opens over the page takes `useGoesAlong` for a part of UI SDK, or `&& !useGoes()`. Never put `Going` straight around a GlassToolbar's children: it counts them.
 - `openedOver` of `glass-parts.tsx`: whether something is open that Escape is for first. Whatever closes on an Escape of its own asks it, since UI SDK hears the key only at the document.
 - `useCut` of `glass-scroll-bar.tsx`: whether words have less room than they need; only then is their box one that scrolls (the descriptions of Dialog, Sheet and Toast).
-- `heedless` and `heedlessClick` of `glass-dialog.tsx`: the second half of a double click on the trigger presses neither the dim nor an answer; Sheet has them too.
+- `heedless` and `heedlessClick` of `glass-parts.tsx`: the second half of a double click on the trigger presses neither the dim nor an answer. Dialog, Sheet and Command call them; whatever stands on GlassPopup has the guard from `GlassPopupSurface`. `useClicks` must run before the first click, in the root.
 - `TURNS`: a chevron that turns over as what it is on opens, 200 ms on EASE's curve.
 - `FROST_PILL` of `glass-marker.tsx`: a pill over words or a picture, frosted by CSS (Marker, Message, Compare Slider, Video Player).
 - `INK`, `QUIET`, `LABEL` and `TONE.*.text` are colours of the page, and on glass follow the glass (`data-glass-tone`), whose tone may not be the page's. `QUIET` is 70% of the glass's words there: no `opacity-*` on it or around it, or it dims twice.
