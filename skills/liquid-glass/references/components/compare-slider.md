@@ -183,7 +183,7 @@ export default function Demo() {
 | `beforeLabel / afterLabel` | `ReactNode` | `'Before' / 'After'` | The words in the two corners; `null` for none. |
 | `label` | `string` | `'Compare'` | What a screen reader says for the lens. |
 | `disabled` | `boolean` | `false` | It cannot be moved. |
-| `className` | `string` | — | On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). |
+| `className` | `string` | — | On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). |
 
 ## Accessibility
 
