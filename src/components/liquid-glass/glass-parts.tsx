@@ -499,6 +499,21 @@ export function useGoesAlong<C extends object, T extends { open?: boolean; contr
   return { ...options, controller, ...(yours ? { open } : null) }
 }
 
+// ── Forms in panes ──────────────────────────────────────────────────────────
+
+/** What a `<form method="dialog">` closes: a dialog of any kind, a hover card, the panel of a menu. */
+export const PANES = '[role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup]'
+/**
+ * Whether a pane is asked to close by the submit of a form in another one that stands in it. That one has closed by it already,
+ * and as soon as it has UI SDK takes the form for the next pane's, all the way out. (The way the event goes is asked, and
+ * not the page: what has closed may be out of it by now.)
+ */
+export const isInnerSubmit = ({ reason, event }: { reason: string; event?: Event }) => {
+  if (reason !== 'close-press' || event?.type !== 'submit' || !event.currentTarget) return false
+  const path = event.composedPath()
+  return path.slice(0, path.indexOf(event.currentTarget)).some((el) => el instanceof Element && el.matches(PANES))
+}
+
 // ── What opens out of a pane ────────────────────────────────────────────────
 
 type Hold = {
@@ -548,7 +563,7 @@ export function useHoldsFocus<V, D extends { reason: string; event?: Event; canc
           ? [...owned].some((el) => el.contains(event?.target as Node | null))
           : // (The pointer goes from a hover card to the sheet that it opened, or the visitor to another window and back.)
             (reason === 'trigger-hover' || reason === 'window-blur') && !!there && there.el === document.activeElement
-    if (!open && held) details.cancel()
+    if (!open && (held || isInnerSubmit(details))) details.cancel()
     else onOpenChange?.(open, details)
   }
   return [change, hold] as const
@@ -580,11 +595,13 @@ const isSecondHalf = (event: Event, pane?: Element) =>
     const since = event.timeStamp - at
     return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
   })
-/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim. */
+/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim, nor of a form that another pane in it has closed by. */
 export const heedless =
   <D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: boolean, details: D) => void) =>
   (open: boolean, details: D) =>
-    !open && details.reason === 'outside-press' && details.event && isSecondHalf(details.event) ? details.cancel() : onOpenChange?.(open, details)
+    !open && (isInnerSubmit(details) || (details.reason === 'outside-press' && details.event && isSecondHalf(details.event))) ? details.cancel() : onOpenChange?.(open, details)
+/** For the dim: a finger's press on it does not take the focus out of the pane, where the pane stays. (UI SDK sees to a mouse's.) */
+export const KEEPS_FOCUS = { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() }
 /** For its pane, on the way down (`onClickCapture`): none of its buttons does. (A key's click has no `detail`: it is always meant.) */
 export const heedlessClick = (event: globalThis.MouseEvent | MouseEvent<HTMLElement>) => {
   const pane = event.currentTarget as HTMLElement
