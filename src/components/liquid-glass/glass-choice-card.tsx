@@ -216,7 +216,7 @@ export function GlassChoiceCard({ value, title, description, trailing, media, ch
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       onPointerDown?.(event)
       const on = event.currentTarget.querySelector(OWN)
-      const other = (event.target as Element).closest('a, button, input, select, textarea, label')
+      const other = (event.target as Element).closest('a, button, [role=button], input, select, textarea, label')
       pressed.current = event.button === 0 && !on?.hasAttribute('data-disabled') && (!other || other === on || (other as HTMLLabelElement).htmlFor === id)
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => (onPointerUp?.(event), release()),

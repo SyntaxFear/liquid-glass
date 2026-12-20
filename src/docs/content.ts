@@ -1935,8 +1935,8 @@ const [tab, setTab] = useState('home')
       {
         type: 'p',
         text: t(
-          'Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.',
-          '768 px\'in altında ve bağlantıların ad ile eylemlerin arasına sığmadığı her yerde, iki çizgisi çarpıya dönen bir düğmenin arkasında, tepeden gelen bir Sheet\'e geçerler. Onları bir kez yazarsın. Eylemler çubukta kalır: telefonda yeri olmayanı `max-md:hidden` ile gizle, yalnızca panelde görünecek bir bağlantıyı da `md:hidden` ile diğerlerinin yanına koy.',
+          'Under 768 px, and wherever the links do not fit between the name and the actions, they go into a Sheet from the top, behind a button whose two lines turn into a cross on a phone. They are written once. The actions stay in the bar: hide what a phone has no room for with `max-md:hidden`, and put a link that is only for the sheet beside the others with `md:hidden`.',
+          '768 px\'in altında ve bağlantıların ad ile eylemlerin arasına sığmadığı her yerde, iki çizgisi telefonda çarpıya dönen bir düğmenin arkasında, tepeden gelen bir Sheet\'e geçerler. Onları bir kez yazarsın. Eylemler çubukta kalır: telefonda yeri olmayanı `max-md:hidden` ile gizle, yalnızca panelde görünecek bir bağlantıyı da `md:hidden` ile diğerlerinin yanına koy.',
         ),
       },
       { type: 'demo', id: 'glass-navbar-bar', title: t('A strip that goes out of the way', 'Yoldan çekilen bir şerit') },

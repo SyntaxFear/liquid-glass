@@ -105,6 +105,7 @@ import { drawDom } from './dom-snapshot'
 import { BUD, SPRINGS, getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassButton } from './glass-button'
 import { GlassLayer, followGlass, type GlassDroplet, type GlassMaterial } from './glass-layer'
+import { ownWidth } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 
 export { createCarouselController }
@@ -296,6 +297,7 @@ export function GlassCarousel({ children, className = '', orientation = 'horizon
   // (A controller of its own unless you bring one: a tap on a neighbour goes through it.)
   const [own] = useState(createCarouselController)
   const vertical = orientation === 'vertical'
+  const wide = ownWidth(className) ? '' : 'w-full'
   const shared = { controller: controller ?? own, rotates: rest.interval !== undefined || rest.playing !== undefined || !!rest.defaultPlaying, vertical }
   return (
     <Shared.Provider value={shared}>
@@ -309,7 +311,7 @@ export function GlassCarousel({ children, className = '', orientation = 'horizon
         controller={shared.controller}
         // A vertical one is a row: the column of slides, and the controls beside it. Its height is
         // said (a column has none of its own), which is also what `cqh` is a share of.
-        className={vertical ? `flex w-full min-w-0 gap-4 [container-type:size] ${className}` : `@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
+        className={vertical ? `flex ${wide} min-w-0 gap-4 [container-type:size] ${className}` : `@container grid ${wide} min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${className}`}
         style={{ ...(vertical ? { height } : null), ...(style as CSSProperties), ['--glass-carousel-slide' as string]: slideSize ?? (vertical ? 'min(60cqh, 308px)' : 'min(72cqw, 308px)') }}
         {...rest}
       >
