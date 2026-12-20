@@ -34,7 +34,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type
 import { GlassCard } from './glass-card'
 import { useGlide } from './glass-grow'
 import { followGlass } from './glass-layer'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, softButton, useAsOpen, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
+import { Glyph, Going, INK, PLATE, QUIET_ON_GLASS, TONE, softButton, useAsOpen, useValue, useWritten, type GlassTone, type GlyphName } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 
 export type GlassAlertProps = {
@@ -221,12 +221,16 @@ export function GlassAlert({
       )}
     </div>
   )
-  return glass ? (
-    <GlassCard tintColor={GLASS[tone]} tintAmount="tinted" {...root}>
-      {content}
-    </GlassCard>
-  ) : (
-    <div {...root}>{content}</div>
+  return (
+    <Going open={open}>
+      {glass ? (
+        <GlassCard tintColor={GLASS[tone]} tintAmount="tinted" {...root}>
+          {content}
+        </GlassCard>
+      ) : (
+        <div {...root}>{content}</div>
+      )}
+    </Going>
   )
 }
 
