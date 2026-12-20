@@ -26,7 +26,7 @@ import { Children, useState, type ComponentProps, type ReactElement, type ReactN
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
-import { POP } from './glass-parts'
+import { POP, useGoesAlong } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export { createTooltipController }
@@ -47,7 +47,7 @@ export type GlassTooltipContentProps = {
 } & Omit<ComponentProps<typeof TooltipContent>, 'children' | 'className' | 'render'>
 
 export function GlassTooltip(props: GlassTooltipProps) {
-  return <Tooltip {...props} />
+  return <Tooltip {...useGoesAlong(props, createTooltipController)} />
 }
 
 /** The control the words are about: a GlassButton, with its props. */
