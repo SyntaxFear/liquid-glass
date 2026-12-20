@@ -36,7 +36,7 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engin
 import { GlassCard } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
 import { useGrow } from './glass-grow'
-import { POP, isKept, keep, Going, useAsOpen, useValue, ownWidth, noWider, useOpenAlong } from './glass-parts'
+import { KEEPS_FOCUS, POP, heedless, isKept, keep, Going, useAsOpen, useValue, ownWidth, noWider, useOpenAlong } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -378,13 +378,14 @@ export function GlassTour({
   return (
     <Dialog
       open={shown && here && !!step}
-      onOpenChange={(next) => !next && setOpen(false)}
+      onOpenChange={heedless((next: boolean) => !next && setOpen(false))}
       // (Asked for again, it begins at the beginning.)
       onOpenChangeComplete={(isOpen) => !isOpen && now !== defaultStep && setAt(defaultStep)}
       modal="trap-focus"
       closeOnOutsidePress={false}
     >
       <DialogBackdrop
+        {...KEEPS_FOCUS}
         // The glass pictures the page as it is, not its dim. (All of it takes the presses, or only the dim round the window.)
         data-glass-skip=""
         className={`fixed inset-0 m-0 size-auto border-0 bg-transparent p-0 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:opacity-0 ${step?.interactive ? 'pointer-events-none' : ''}`}
