@@ -45,7 +45,7 @@ import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ElementType, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL, startNow, upTo, useInputShake } from './glass-parts'
+import { AUTOFILL, ownHeight, startNow, upTo, useInputShake } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 /** (They stand in glass-parts.tsx, for what shakes and is no glass: GlassRating, Checkbox.) */
@@ -260,7 +260,8 @@ export function GlassInput({
     <InputGroup
       ref={host}
       data-glass-host=""
-      style={{ height: s.h, paddingLeft: s.pad, paddingRight: s.pad }}
+      // (Never less than its height: in a column that is too low, what gives way in a row gives way too.)
+      style={{ height: s.h, minHeight: ownHeight(className) ? undefined : s.h, paddingLeft: s.pad, paddingRight: s.pad }}
       className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${fallback[material]} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
