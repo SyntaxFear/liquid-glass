@@ -135,9 +135,9 @@ const SHADES = 9
 const MESSAGE_CSS = `@layer properties,theme,base,components,utilities;@layer utilities.glass-message{
 :where(${ONE}){--glass-message-head:20px;--glass-message-foot:20px}
 :where(*+${ONE}){margin-top:12px}
-:where(*+${ONE}[data-glass-plain],[data-glass-plain]+${ONE}){margin-top:24px}
 :where(${NEXT}){--glass-message-head:6px;margin-top:2px}
 :where([data-glass-message=them]+[data-glass-message=them]:not([data-glass-apart])){margin-top:4px}
+:where(*+${ONE}[data-glass-plain],[data-glass-plain]+${ONE}){margin-top:24px}
 :where(${FOLLOWED}){--glass-message-foot:6px}
 :where([data-glass-message-bubble]){border-radius:20px}
 :where([data-glass-message=them] [data-glass-message-bubble]){border-start-start-radius:var(--glass-message-head);border-end-start-radius:var(--glass-message-foot)}
@@ -577,6 +577,19 @@ export function GlassMessage({
     </>
   )
 
+  // (Beside what is said, or beside the pictures where nothing is.)
+  const tray = does && !plain && near && (
+    <div className={`${FROST_PILL} ${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
+      {buttons}
+      {time && (
+        <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>
+          {time}
+        </span>
+      )}
+    </div>
+  )
+  const ring = 'relative max-w-full rounded-[20px] outline-offset-2 outline-[#3291FF] group-focus-visible/message:outline-2'
+
   return (
     <Tips value={tips.current}>
       <div
@@ -621,9 +634,14 @@ export function GlassMessage({
           </span>
         )}
         <div className={`row-start-2 flex min-w-0 flex-col gap-1 ${s.main} ${s.items} ${plain ? '' : does ? 'max-w-[85%] [@media(hover:hover)]:max-w-[min(85%,max(60%,100%-7.5rem))]' : 'max-w-[85%]'} ${me ? 'justify-self-end' : ''}`}>
-          {attachments}
+          {attachments && (
+            <div className={said ? 'contents' : ring}>
+              {attachments}
+              {!said && tray}
+            </div>
+          )}
           {said && (
-            <div className={`relative max-w-full rounded-[20px] outline-offset-2 outline-[#3291FF] group-focus-visible/message:outline-2 ${plain ? 'w-full outline-offset-8' : ''}`}>
+            <div className={`${ring} ${plain ? 'w-full outline-offset-8' : ''}`}>
               {plain ? (
                 <div className="relative">
                   <GlassProse asChild className={`peer text-wrap! [&_:is(h1,h2,h3,h4)]:text-wrap! ${typeof children === 'string' ? 'whitespace-pre-wrap' : ''} ${bubbleClassName}`}>
@@ -639,16 +657,7 @@ export function GlassMessage({
                   </div>
                 </div>
               )}
-              {does && !plain && near && (
-                <div className={`${FROST_PILL} ${TRAY} ${s.tray} ${reacting ? 'visible! opacity-100!' : ''}`}>
-                  {buttons}
-                  {time && (
-                    <span data-glass-message-when="" className={`px-1 text-xs whitespace-nowrap tabular-nums ${QUIET}`}>
-                      {time}
-                    </span>
-                  )}
-                </div>
-              )}
+              {tray}
             </div>
           )}
           {/* (Its room is kept while the answer is still coming.) */}

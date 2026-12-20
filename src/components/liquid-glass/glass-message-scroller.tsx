@@ -25,8 +25,8 @@
 // Tab again goes to what can be done with that one.
 // UI SDK's Scroll Area owns the scrolling (GlassScrollArea: the browser's own, with a thumb and a fade, and
 // `stickToEnd`); holding the place, the count, the days and the keys are the kit's, on what is in the page:
-// your own elements may stand between the messages. The place is held by measuring, in every browser alike:
-// Older Safari has no scroll anchoring of its own. The button is a GlassButton, and all of it needs UI SDK's
+// your own elements may stand between the messages. The place is held by measuring, in every browser alike,
+// and the browser's own scroll anchoring is off. The button is a GlassButton, and all of it needs UI SDK's
 // packages. Under reduced motion it goes there at once. Without WebGL2 the button is a plain frosted one.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
@@ -74,6 +74,8 @@ const APART = 6
 
 /** A day that stays at the top is not to fade there, and neither is what goes under it. */
 const CLEAR_TOP = '[&>[data-glass-days]]:[--scroll-area-overflow-y-start:0px]!'
+/** The place is held here alone. A browser that does it too leaves it out at the very start, and sends a smooth scroll on to where its goal was. */
+const NO_ANCHOR = '[&>[data-slot=scroll-area-viewport]]:[overflow-anchor:none]'
 
 type Tell = { onNew: (count: number) => void; onAway: (away: boolean) => void; onSay: (text: string) => void; onTop: (at: number) => void }
 
@@ -90,7 +92,10 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   // ── The place that is held ──
   let messages: HTMLElement[] = []
   let days: HTMLElement[] = []
+  /** (`at`: from the start of all there is, so that a scroll nobody has told of yet is no change of place.) */
   let anchor: { el: Element; at: number } | undefined
+  let tall = 0
+  const placeOf = (el: Element) => el.getBoundingClientRect().top - top() + box.scrollTop
 
   /** The first of `list` that ends under `line`: they stand one under the other. */
   const firstUnder = (them: ArrayLike<Element>, line: number) => {
@@ -112,15 +117,14 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
       if (!inner) break
       el = inner
     }
-    anchor = el && { el, at: el.getBoundingClientRect().top - line }
+    anchor = el && { el, at: placeOf(el) }
+    tall = box.scrollHeight
   }
   /** Something has another height, or is new: what stood at the top stands there again, before it is seen anywhere else. */
   const hold = () => {
-    if (!control.isSticking() && anchor?.el.isConnected) {
-      const moved = anchor.el.getBoundingClientRect().top - top() - anchor.at
-      if (Math.abs(moved) > 0.5) box.scrollTop += moved
-    }
-    look()
+    if (box.scrollHeight === tall || control.isSticking() || !anchor?.el.isConnected) return
+    const moved = placeOf(anchor.el) - anchor.at
+    if (Math.abs(moved) > 0.5) box.scrollTop += moved
   }
 
   // ── The days ──
@@ -150,6 +154,8 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   let fingers = false
   const counted = new WeakSet<Element>()
   const look = () => {
+    // (First of all, whoever asks: a scroll is heard before the new size is told, and what was pushed away would be noted where it is now.)
+    hold()
     const far = gap()
     if (far < 2) easing = false
     if ((control.isSticking() || far < 2) && count) tell.onNew((count = 0))
@@ -205,7 +211,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
         if (one.matches(MESSAGE) && !isBusy(one)) add(one)
         if (!isBusy(one)) say(one)
       }
-      if (fresh.some(isMine)) control.scrollToEnd()
+      if (fresh.some(isMine)) toEnd()
     } else if (!filled) control.scrollToEnd({ behavior: 'instant' })
     filled = items.length > 0
     // The one the keys begin at: the newest, unless one of them has the focus. One that was taken away with it hands it on.
@@ -215,7 +221,12 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   }
   const watch = new MutationObserver((changes) => {
     // (What changes inside a message is its own.)
-    if (changes.some(({ type, target }) => type === 'childList' && !(target as Element).closest(OURS))) read()
+    if (changes.some(({ type, target }) => type === 'childList' && !(target as Element).closest(OURS))) {
+      read()
+      look()
+      // (On its way to one of them by a key: that one stands elsewhere now.)
+      if (going?.isConnected) bring(going)
+    }
     for (const { type, target } of changes) {
       // It is whole now.
       if (type !== 'attributes' || !(target instanceof HTMLElement) || !target.matches(MESSAGE) || isBusy(target)) continue
@@ -242,11 +253,21 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     current = one
     at = Math.max(0, messages.indexOf(one!))
   }
+  /** The message the box is on its way to, by a key. */
+  let going: HTMLElement | undefined
+  const bring = (one: HTMLElement) => {
+    going = one
+    one.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' })
+  }
+  const toEnd = () => {
+    going = undefined
+    control.scrollToEnd()
+  }
   const goTo = (one: HTMLElement | undefined) => {
     if (!one) return
     one.focus({ preventScroll: true })
-    if (one === messages.at(-1)) control.scrollToEnd()
-    else one.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' })
+    if (one === messages.at(-1)) toEnd()
+    else bring(one)
   }
 
   const stops = new AbortController()
@@ -257,15 +278,22 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   on(box, 'scroll', () => {
     look()
     clearTimeout(rest)
-    rest = window.setTimeout(look, 100)
+    rest = window.setTimeout(() => {
+      going = undefined
+      look()
+    }, 100)
   })
   on(box, 'pointerdown', (event) => void (pressed = event.pointerType !== 'touch' && event.button === 0))
   for (const name of ['pointerup', 'pointercancel'] as const) on(window, name, () => void (pressed = false))
-  on(box, 'wheel', () => void (easing = false))
+  const stopped = () => {
+    easing = false
+    going = undefined
+  }
+  on(box, 'wheel', stopped)
   for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
     on(box, name, (event) => {
       fingers = event.touches.length > 0
-      easing = false
+      stopped()
     })
   // (What is taken away while it has the focus may say it lost it first.)
   on(list, 'focusout', () => void (left = window.setTimeout(() => (held = false))))
@@ -294,12 +322,14 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   )
   read(true)
   watch.observe(list, { childList: true, characterData: true, subtree: true, attributeFilter: ['aria-busy'] })
-  const size = new ResizeObserver(hold)
+  const size = new ResizeObserver(look)
   size.observe(list)
+  // (With the row of the spinner, which goes with the last of the older ones, or later.)
+  size.observe(list.parentElement!)
   size.observe(box)
   return {
     /** Goes to the newest. By a key, the focus goes too: the button is about to be gone. */
-    jump: (byKey: boolean) => (byKey ? goTo(messages.at(-1)) : control.scrollToEnd()),
+    jump: (byKey: boolean) => (byKey ? goTo(messages.at(-1)) : toEnd()),
     first: () => messages[0],
     look,
     destroy: () => {
@@ -427,7 +457,7 @@ export function GlassMessageScroller({
 
   return (
     <div className={`relative isolate flex min-h-0 flex-col ${className}`} {...rest}>
-      <GlassScrollArea stickToEnd controller={control} edges={edges} className={`min-h-0 grow rounded-[inherit] ${CLEAR_TOP}`} contentClassName="flex min-h-full flex-col justify-end">
+      <GlassScrollArea stickToEnd controller={control} edges={edges} className={`min-h-0 grow rounded-[inherit] ${CLEAR_TOP} ${NO_ANCHOR}`} contentClassName="flex min-h-full flex-col justify-end">
         {onReachStart && (
           <div className="grid h-10 shrink-0 place-items-center">
             <GlassSpinner size="md" label={loading ? loadingLabel : ''} className={`transition-opacity duration-150 ${loading ? '' : 'opacity-0'}`} />
