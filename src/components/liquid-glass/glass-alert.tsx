@@ -103,8 +103,16 @@ export function useFold(inner: RefObject<HTMLElement | null>, open: boolean) {
     const { display, flexDirection, rowGap } = getComputedStyle(el.parentElement)
     const stacked = display.endsWith('grid') || (display.endsWith('flex') && flexDirection.startsWith('column'))
     const gap = stacked && el.parentElement.childElementCount > 1 ? parseFloat(rowGap) || 0 : 0
+    // (New in the page and folded, its margin has no gap in it yet: it is there at once, or it would set off from too far down.)
+    const fresh = open && !el.style.getPropertyValue('--glass-fold-gap')
+    const { transition } = el.style
+    if (fresh) el.style.transition = 'none'
     // (Folded, a border is still there.)
     el.style.setProperty('--glass-fold-gap', `${gap + el.offsetHeight - el.clientHeight}px`)
+    if (fresh) {
+      void el.offsetHeight
+      el.style.transition = transition
+    }
     setFolded(!open)
     // Glass that this moves, itself included, is drawn where it is.
     followGlass(document.body)

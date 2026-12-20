@@ -405,13 +405,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       const follows = still ? goal : smooth(MENU.contentFrom, Math.max(MENU.contentTo, MENU.contentFrom + 0.01), clamp(open.x))
       // Closing, the content goes ahead of the glass, in MENU.closeFade seconds.
       out = !still && !goal ? Math.min(follows, Math.max(0, out - dt / Math.max(MENU.closeFade, 0.01))) : follows
-      reveal = out > 0 ? 99 : 0
+      // (Its rows stand in their places before it shows, or they would reach past it by their way in, and it would seem to scroll.)
+      reveal = goal || out > 0 ? 99 : 0
     } else if (morphs) {
       // The whole list is there from the start, inside the growing glass: it fades up as it comes into focus, not in a queue.
       const follows = still ? goal : smooth(0, Math.max(MORPH.contentFade, 0.01), clamp(calm.x))
       // (A soft close lets the content go ahead of the glass, in MORPH.closeFade seconds.)
       out = !still && !goal && MORPH.closeSoft > 0.5 ? Math.min(follows, Math.max(0, out - dt / Math.max(MORPH.closeFade, 0.01))) : follows
-      reveal = out > 0 ? 99 : 0
+      reveal = goal || out > 0 ? 99 : 0
     } else if (fixed !== undefined) {
       // Rewinding: the list is wherever it was at that moment of the opening, and fades ahead of the glass.
       reveal = fixed
@@ -453,6 +454,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       if (arriving) content.dataset.glassArriving = ''
       else delete content.dataset.glassArriving
     }
+    // Whichever way it opens: the surface and the last of its rows are where they stay. (What waits for that, as the scroll bar does, reads it here.)
+    if (goal && (still || (morphs || grows ? out >= 1 && open.x > 0.98 : reveal >= revealEnd))) content.dataset.glassArrived = ''
+    else if (!goal && !out) delete content.dataset.glassArrived
     return morphs || grows ? false : goal ? arriving : out > 0
   }
   // A style is written only when it changes: a write between two measurements makes the
