@@ -731,7 +731,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
       {said}
     </span>
   )
-  const width = /(^|\s)!?(w-|max-w-|flex-1)/.test(className) ? '' : 'w-full'
+  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : 'w-full'
   if (variant === 'glass') {
     return (
       <GlassCard {...SURFACE_CARD} className={`flex flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
