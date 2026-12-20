@@ -34,7 +34,7 @@ import { Children, cloneElement, createContext, useContext, useEffect, useId, us
 
 import { FOLD } from './glass-alert'
 import { slideMark } from './glass-listbox'
-import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -366,6 +366,7 @@ export function GlassItem({
   const row = useRef<HTMLDivElement>(null)
   const tray = useRef<HTMLDivElement>(null)
   const swipes = !!swipeActions?.length
+  const inMenu = [...(swipeActions ?? [])].sort((a, b) => Number(a.tone === 'red') - Number(b.tone === 'red'))
   const { open, run } = useSwipe(inside, row, tray, disabled ? undefined : swipeActions)
 
   // It goes with the focus in it (deleted from its own menu): the row that takes its place has it.
@@ -467,12 +468,14 @@ export function GlassItem({
               </GlassSoftButton>
             </GlassMenuTrigger>
             <GlassMenuContent align="end" behind={<Point />}>
-              {swipeActions.map((action, i) => (
-                <GlassMenuItem key={i} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={action.onSelect}>
+              {inMenu.map((action, i) => [
+                // (As in every menu: what cannot be undone is last, under a line.)
+                i > 0 && action.tone === 'red' && inMenu[i - 1].tone !== 'red' && <GlassMenuSeparator key="line" />,
+                <GlassMenuItem key={swipeActions?.indexOf(action)} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={action.onSelect}>
                   {action.icon}
                   {action.label}
-                </GlassMenuItem>
-              ))}
+                </GlassMenuItem>,
+              ])}
             </GlassMenuContent>
           </GlassMenu>
         )}
