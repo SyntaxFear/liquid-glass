@@ -35,7 +35,7 @@ import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, type GlassTone } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, ownWidth, type GlassTone, noWider } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -493,7 +493,7 @@ export function GlassAudioPlayer({
         aria-label={name}
         data-glass-audio=""
         onKeyDown={onKeyDown}
-        className={`relative flex max-w-full items-center gap-3 py-2 ps-2 pe-3 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} ${className}`}
+        className={`relative flex ${noWider(className)} min-w-0 items-center gap-3 py-2 ps-2 pe-3 ${ownWidth(className) ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} ${className}`}
       >
         {sound}
         {button}
@@ -515,7 +515,7 @@ export function GlassAudioPlayer({
       aria-label={name}
       data-glass-audio=""
       onKeyDown={onKeyDown}
-      className={`relative flex max-w-full flex-col gap-4 p-4 ${has('w') ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} ${className}`}
+      className={`relative flex ${noWider(className)} min-w-0 flex-col gap-4 p-4 ${ownWidth(className) ? '' : 'w-80'} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} ${className}`}
     >
       {sound}
       {(cover || title || artist) && (
