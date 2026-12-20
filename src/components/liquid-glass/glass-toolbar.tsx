@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, type GlassLayerProps } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
-import { Glyph, PRESS, useValue, type GlassTone } from './glass-parts'
+import { Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassToggleGroup, GlassToggleGroupItem, ToggleRow } from './glass-toggle-group'
@@ -383,7 +383,7 @@ export function GlassToolbar({
     // (Until it is measured nothing past its end shows, or widens the page. A bar that floats leaves what is beside it to be pressed.)
     <div
       ref={room}
-      className={`grid min-w-0 items-start ${glass ? 'pointer-events-none' : ''} ${vertical ? `min-h-0 w-fit ${has('h') ? '' : 'h-full'} ${fit ? '' : 'overflow-y-clip'}` : `grid-cols-[minmax(0,1fr)] ${has('justify-items') ? '' : 'justify-items-start'} ${has('w') ? '' : 'w-full'} ${fit ? '' : 'overflow-x-clip'}`} ${className}`}
+      className={`grid min-w-0 items-start ${glass ? 'pointer-events-none' : ''} ${vertical ? `min-h-0 w-fit ${ownHeight(className) ? '' : 'h-full'} ${fit ? '' : 'overflow-y-clip'}` : `grid-cols-[minmax(0,1fr)] ${has('justify-items') ? '' : 'justify-items-start'} ${ownWidth(className) ? '' : 'w-full'} ${fit ? '' : 'overflow-x-clip'}`} ${className}`}
       {...rest}
     >
       {/* (Where the place is only as wide as what is in it, it stays as wide as the whole bar: or there would never be room again.) */}

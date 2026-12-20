@@ -34,7 +34,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, createMenuCont
 import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { cutWords, OPENED_ROOM, useGoesAlong } from './glass-parts'
+import { cutWords, noWider, OPENED_ROOM, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -111,7 +111,7 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
       data-glass-skip=""
       sideOffset={sideOffset ?? (over ? 0 : 12)}
       align={align}
-      className={`group/glass min-w-44 max-w-[calc(100vw-1rem)] rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 flex flex-col ${over && sideOffset === undefined ? (centered ? `${OVER_CENTER} ${OVER_ROOM.center}` : `${OVER_EDGE} ${OVER_ROOM.edge}`) : OPENED_ROOM} ${className}`}
+      className={`group/glass min-w-44 ${noWider(className, 'max-w-[calc(100vw-1rem)]')} rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 flex flex-col ${over && sideOffset === undefined ? (centered ? `${OVER_CENTER} ${OVER_ROOM.center}` : `${OVER_EDGE} ${OVER_ROOM.edge}`) : OPENED_ROOM} ${className}`}
       {...rest}
       {...(centered ? { side: 'bottom' as const } : null)}
     >

@@ -48,7 +48,7 @@ import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
-import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useGoes, useValue } from './glass-parts'
+import { Glyph, GROUP_LABEL, LINE, QUIET_ON_GLASS, ROW, heedless, heedlessClick, useGoes, useValue, ownWidth } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -522,9 +522,9 @@ const PANE = { surface: 'liquid', tint: PANE_GLASS.tint, blur: PANE_GLASS.blur }
 /** The palette standing in the page: in a panel of its own, on a start page. */
 export function GlassCommand({ className = '', ...palette }: GlassCommandProps) {
   const optics = usePaneGlass()
-  const width = /(^|\s)!?(w-|max-w-)/.test(className) ? '' : 'w-full max-w-xl'
+  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? '' : 'max-w-xl'}`
   return (
-    <GlassCard {...PANE} optics={optics} className={`group/glass relative text-[15px] ${corners(className)} ${width} ${className}`}>
+    <GlassCard {...PANE} optics={optics} className={`group/glass relative min-w-0 text-[15px] ${corners(className)} ${width} ${className}`}>
       <Inside {...palette} />
     </GlassCard>
   )
@@ -576,7 +576,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open, default
   const goes = useGoes()
   const optics = usePaneGlass()
   const opener = useOpener()
-  const width = /(^|\s)!?w-/.test(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
+  const width = ownWidth(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
   return (
     <Dialog open={shown && !goes} onOpenChange={heedless((next: boolean) => change(next))}>
       {children}

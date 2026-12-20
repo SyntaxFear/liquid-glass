@@ -40,7 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, ownHeight, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -1080,7 +1080,7 @@ export function GlassChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
   return (
-    <div ref={root} className={`relative ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${className}`} {...rest}>
+    <div ref={root} className={`relative min-w-0 ${ownWidth(className) ? '' : 'w-full'} ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (
@@ -1262,7 +1262,7 @@ export function GlassDonutChart({
   const wide = outer - inner + 36
 
   return (
-    <div ref={root} className={`relative flex flex-wrap items-center justify-center gap-x-8 gap-y-5 ${/(^|\s)!?w-/.test(className) ? '' : 'w-full'} ${className}`} {...rest}>
+    <div ref={root} className={`relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${ownWidth(className) ? '' : 'w-full'} ${className}`} {...rest}>
       {data.length === 0 && <div className="grid place-items-center" style={{ minHeight: height }}>{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
       {data.length > 0 && (
         <div className="relative isolate shrink-0" style={{ width: height, height }}>
@@ -1347,7 +1347,7 @@ export function GlassSparkline({ data, tone, color, area = false, dot = true, mi
   const last = ys.reduce((found, v, i) => (v === v ? i : found), -1)
   const ink = inkOf({ tone: tone ?? 'blue', color }, 0)
   const pen = { fill: 'none', stroke: INK, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' } as const
-  const size = /(^|\s)!?(h|w|size)-/.test(className) ? '' : 'h-8 w-24'
+  const size = `${ownHeight(className) ? '' : 'h-8'} ${ownWidth(className) ? '' : 'w-24'}`
   return (
     <svg
       role={label ? 'img' : undefined}

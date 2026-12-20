@@ -47,7 +47,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type C
 import { getGlassEngine, type GlassTempo } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
-import { openedOver } from './glass-parts'
+import { openedOver, ownWidth } from './glass-parts'
 
 export { createAccordionController }
 
@@ -675,7 +675,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
   if (variant === 'tiles')
     return (
       <GlassContext.Provider value={glass}>
-        <Accordion ref={root} className={`flex w-full flex-col ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
+        <Accordion ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} flex-col ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
           {children}
         </Accordion>
       </GlassContext.Provider>
@@ -694,7 +694,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
       <Accordion
         ref={root}
         data-glass-accordion=""
-        className={`@container relative isolate w-full ${className}`}
+        className={`@container relative isolate ${ownWidth(className) ? '' : 'w-full'} ${className}`}
         controller={controller}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event)
