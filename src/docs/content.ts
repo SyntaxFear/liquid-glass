@@ -15150,6 +15150,20 @@ const EVERY_RELEASE: Release[] = [
           'Klavye ve ekran okuyucu: tek bir odak halkası, her yerde tam; her simge butonunda ipucu; hiçbir şey iki kez okunmuyor; Escape her seferinde tek şeyi kapatıyor. Windows yüksek karşıtlığın kendi görünümü var, baskıda son sayılar çıkıyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'A double click on what opens chooses nothing in it, a question in a dialog goes with the dialog, and a scroll bar shows only where something scrolls.',
+          'Açılan bir şeye çift tıklamak içinden bir şey seçmiyor, bir diyaloğun içindeki soru diyalogla birlikte gidiyor ve kaydırma çubuğu yalnızca kayan bir şey varsa görünüyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A row in the hand no longer narrows a Sortable List, rows of a Data Table glide up when one is deleted, a Banner opens under the header and not over it, and 14:30 typed on a 12 hour page is 2:30 PM.',
+          'Eldeki satır Sortable List\'i artık daraltmıyor, Data Table\'da bir satır silinince alttakiler kayarak yükseliyor, Banner başlığın üstüne değil altına açılıyor ve 12 saatlik bir sayfada yazılan 14:30 artık 2:30 PM.',
+        ),
+      },
     ],
   },
   {
