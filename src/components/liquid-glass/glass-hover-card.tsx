@@ -28,12 +28,12 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
-import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { AsOpen, FOCUS, POP, SETTLE, usePageBody } from './glass-parts'
+import { AsOpen, FOCUS, POP, SETTLE, useGoesAlong, usePageBody } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -74,17 +74,17 @@ const LINK = 'data-glass-hover-link'
 
 const Card = createContext<HoverCardController | undefined>(undefined)
 
-export function GlassHoverCard({ children, delay = 400, disabled = false, container, controller, ...options }: GlassHoverCardProps) {
+export function GlassHoverCard({ children, delay = 400, disabled = false, container, ...given }: GlassHoverCardProps) {
   // (A card written inside a paragraph would be a block in a line of text, which HTML does not have.)
   const body = usePageBody()
-  const [own] = useState(createHoverCardController)
-  const card = controller ?? own
+  const options = useGoesAlong(given, createHoverCardController)
+  const card = options.controller
   // (Turned off while it is open, it goes.)
   useEffect(() => {
     if (disabled) card.close()
   }, [disabled, card])
   return (
-    <HoverCard delay={delay} disabled={disabled} container={container ?? body} controller={card} {...options}>
+    <HoverCard delay={delay} disabled={disabled} container={container ?? body} {...options}>
       <Card.Provider value={card}>{children}</Card.Provider>
     </HoverCard>
   )
