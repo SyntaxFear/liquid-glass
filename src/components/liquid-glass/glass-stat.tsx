@@ -27,7 +27,7 @@ import { Children, createContext, useContext, useLayoutEffect, useRef, type HTML
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { Glyph, INK, ownWidth, PICKED_GREEN, PICKED_RED, QUIET, TONE } from './glass-parts'
+import { Glyph, INK, fills, PICKED_GREEN, PICKED_RED, QUIET, TONE } from './glass-parts'
 
 export type GlassStatSize = 'sm' | 'md' | 'lg'
 type Format = Intl.NumberFormatOptions | ((value: number) => string)
@@ -248,7 +248,7 @@ export function GlassStatGroup({ children, columns, size = 'md', variant = 'plai
     </div>
   )
   // (A name of yours wants something to be the name of.)
-  const root = { role: rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined, className: `${ownWidth(className) ? '' : 'w-full'} ${className}`, ...rest }
+  const root = { role: rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined, className: `${fills(className)} ${className}`, ...rest }
   return <Group.Provider value={{ size, glass }}>{glass ? <GlassCard {...root}>{list}</GlassCard> : <div {...root}>{list}</div>}</Group.Provider>
 }
 
