@@ -26,7 +26,7 @@
 
 import { SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { followGlass } from './glass-layer'
-import { still } from './glass-parts'
+import { heightOf, isShown, still } from './glass-parts'
 
 /** A place in a list, counted without the one that is moving: from 0. */
 export type SortablePlace = { list: string; index: number }
@@ -277,7 +277,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
   }
 
   /** How tall the edge of a list is seen. */
-  const tall = (list: List) => list.how().edge?.()?.offsetHeight
+  const tall = (list: List) => heightOf(list.how().edge?.())
   const settled = (el: HTMLElement) => {
     edges.delete(el)
     el.style.removeProperty('height')
@@ -697,7 +697,8 @@ export function createSortable(does: () => SortableDoes): Sortable {
   const note = () => {
     known = new Set([...lists.values()].flatMap((list) => rowsOf(list).map((row) => row.dataset.sortableRow)))
     lists.forEach((list) => {
-      list.was = measure(list)
+      // (Out of sight they have no places to slide from.)
+      list.was = isShown(list.el) ? measure(list) : undefined
       list.tall = tall(list)
     })
   }

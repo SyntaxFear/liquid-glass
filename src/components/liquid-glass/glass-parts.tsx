@@ -112,23 +112,64 @@ export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-fu
 
 // ── How a component reads the size in its `className` ───────────────────────
 
+/*
+ * THE RULE, for every component of the kit. `.work/tools/sizes.cjs` measures all of them against it; write a new one with
+ * the helper of its column and never test `className` for a width by hand.
+ *
+ *   what you give      a FIELD (`upTo`)                 AS WIDE AS ITS CONTENT      A CONTAINER (`fills`)     A PANE, A CARD with a width of ours
+ *                      Input, Select, Date Picker…      (`noWider`, FITS_PLACE)     Table, Stepper, Slide…    Color Panel, Audio Player (`ownWidth`)
+ *   nothing            our width, or its place if       its content, or its place   its place                 as a field
+ *                      that has less room               if that has less room
+ *   `w-80`, `size-*`   that, whatever the place (in a row that is too full most give way, as any box does: `shrink-0` is yours to say), whichever it is
+ *   `w-full`, `w-1/2`  that share, and it gives way beside a neighbour in a row, whichever it is
+ *   `w-fit`, `w-auto`, its content; ours where what is  its content                 its place: its content    its content
+ *   `w-min`, `w-max`   in it has no width (`whole`)                                 does not count
+ *   `max-w-60` alone   its place, up to that            its content, up to that     its place, up to that     our width, up to that
+ *                                                       and to its place                                      and to its place
+ *   `max-w-full` alone as `w-fit`, up to its place      as nothing                  as nothing                as nothing
+ *   `max-w-none`       as nothing, but it may be wider than its place, whichever it is
+ *   `sm:w-80`          goes over what holds below `sm`, whichever it is
+ *
+ * Beside a neighbour in a row a field with our width holds it. One made of parts that go to a second line (`holds`: two
+ * dates, a pad) holds it as long as the row leaves 10rem to the others, so that words wrap first and a phone's button
+ * still has its place. Nothing gets lower than it is in a column that has too little room.
+ */
+
 /**
  * Whether you say how wide a thing is: its own width goes then. What stands behind a breakpoint (`sm:w-80`) does not
  * count: it goes over the default by itself, and the default is what holds below it. Nor does `flex-1`: in a row it
  * goes before any width, and in a column it says how high.
  */
 export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className)
-/** The same where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
+/** Whether that is a word for its content: `w-fit`, `w-auto`, `w-min`, `w-max`. */
+const byContent = (className: string) => /(^|\s)!?(w|size)-(fit|auto|min|max)!?(\s|$)/.test(className)
+/** The same as `ownWidth` where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
 export const fitWidth = (className: string) => ownWidth(className) || /(^|\s)!?max-w-full/.test(className)
 /** How wide it may be at most, unless you say it: Tailwind writes `max-w-60` before `max-w-full` in its sheet, whose word would be the last. (As it does `w-60` before `w-full`, which is why a default always goes for yours.) */
 export const noWider = (className: string, most = 'max-w-full') => (/(^|\s)!?max-w-/.test(className) ? '' : most)
 /** The same for what has no width of its own and is as wide as its content where nothing stretches it. (Not with a margin of yours that pulls it out over its place, `-mx-3`: there it is meant to be wider.) */
 export const inPlace = (className: string) => (/(^|\s)!?-m[xselr]?-/.test(className) ? '' : noWider(className))
+/** Whether you say only how wide it may be at most (`max-w-60`). */
+export const onlyMost = (className: string) => !fitWidth(className) && /(^|\s)!?max-w-(?!none)/.test(className)
+/** For what is as wide as its content, with a most of yours alone: no wider than its place either. (A grid whose column may be less than what is in it. A row is never less than that, and yours has taken the place of `max-w-full`.) */
+export const FITS_PLACE = 'inline-grid grid-cols-[minmax(0,1fr)] min-w-0 shrink!'
+/** A share of the place (`w-full`, `w-1/2`) gives way beside a neighbour in a row, or it would push that one out. (Not where you say `shrink-0`, nor with a height of yours: what gives way in a row does so in a low column too, and there it would lose that.) */
+export const givesWay = (className: string) => (!ownHeight(className) && /(^|[\s:])!?w-(full|\d+\/\d+|\[[\d.]+%\])(!|\s|$)/.test(className) && !/(^|[\s:])!?(shrink|flex-none)/.test(className) ? 'min-w-0 shrink!' : '')
+/** `holds` (see `upTo`), unless you say anything about a width, at any width of the window: a least one would go over that. */
+export const holding = (className: string, holds: string) => (/(^|[\s:])!?(w-|size-|min-w-|max-w-(?!full))/.test(className) ? '' : holds)
 /**
- * The width of a field, as classes: `width`, and in a place with less room as wide as that. Say how wide it may be at
- * most, and it is as wide as its place up to there (and gives way beside a neighbour, which a field otherwise does not).
+ * The width of a field, as classes. `width` is ours. `holds`: a least width for a row, `min-w-[min(20rem,calc(100%-10rem))]`
+ * for one of 20rem. `whole`: what is in it says nothing of how wide it is (it lies over it, or is measured by it), so this is its
+ * width where you ask for that of its content; with a `!`, since yours may stand after it in Tailwind's sheet.
  */
-export const upTo = (className: string, width: string) => (fitWidth(className) ? '' : noWider(className) ? `${width} max-w-full` : 'w-full min-w-0 shrink!')
+export const upTo = (className: string, width: string, { holds = '', whole = '' } = {}) => {
+  if (ownWidth(className) && !byContent(className)) return givesWay(className)
+  if (fitWidth(className)) return whole || (ownWidth(className) || ownHeight(className) ? '' : 'min-w-0 shrink!')
+  if (onlyMost(className)) return 'w-full min-w-0 shrink!'
+  return `${width} ${noWider(className)} ${holding(className, holds)}`
+}
+/** The width of a container, as classes: a size container (`@container`), or a part whose content lies over it, has no width of its content's. */
+export const fills = (className: string) => (byContent(className) ? 'w-full!' : ownWidth(className) ? '' : 'w-full')
 /** And how high. */
 export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
 /** Whether anything you say, at any width of the window, can make it lower than what is in it, which then scrolls. (`[&_svg]:h-4` is not about it.) */
@@ -223,19 +264,48 @@ export const SLIDE = { duration: 250, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 /** Whether the visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const heights = new WeakMap<Element, Animation>()
+/** Whether it is in the page to be seen: nothing around it, nor itself, is `display: none` (a tab that is not open). What changes there, or as it is shown, has nowhere to come from and nothing slides. */
+export const isShown = (el: Element) => el.getClientRects().length > 0
+/** How tall it is seen (px), for `slideHeight`. */
+export const heightOf = (el?: HTMLElement | null) => (el && isShown(el) ? el.offsetHeight : undefined)
 /**
- * What rows slide in goes from the height (px) it was `seen` at to the one it has now, in step with them,
+ * What rows slide in goes from the height it was `seen` at (`heightOf`) to the one it has now, in step with them,
  * and what stands under it goes along. Half way through, `seen` is where it is then. It returns how much taller it was.
  */
-export function slideHeight(el: HTMLElement, seen: number) {
+export function slideHeight(el: HTMLElement, seen?: number) {
   heights.get(el)?.cancel()
+  if (seen === undefined) return 0
   const height = el.offsetHeight
   if (Math.abs(seen - height) < 1 || still()) return 0
-  // (Lines of a row that wraps stay at its top on the way, or they would share the room between them.)
-  const { flexWrap, alignContent } = getComputedStyle(el)
-  const wraps = flexWrap === 'wrap' && alignContent === 'normal' ? { alignContent: ['flex-start', 'flex-start'] } : {}
-  heights.set(el, el.animate({ height: [`${seen}px`, `${height}px`], ...wraps }, SLIDE))
+  const { flexWrap, flexDirection, alignContent } = getComputedStyle(el)
+  const way: PropertyIndexedKeyframes = { height: [`${seen}px`, `${height}px`] }
+  if (flexWrap !== 'nowrap' && flexDirection.startsWith('column')) {
+    // A column that is lower on the way would wrap, into a second one beside it. (One that has several at rest does not go by height at all.)
+    const own = el.style.flexWrap
+    el.style.flexWrap = 'nowrap'
+    // (Not what is on its way out: that lies where it stood.)
+    const one = el.offsetHeight === height && ([...el.children] as HTMLElement[]).every((row) => row.inert || row.offsetTop + row.offsetHeight <= height + 1)
+    el.style.flexWrap = own
+    if (!one) return 0
+    way.flexWrap = ['nowrap', 'nowrap']
+    // (Lines of a row that wraps stay at its top, or they would share the room between them.)
+  } else if (flexWrap === 'wrap' && alignContent === 'normal') way.alignContent = ['flex-start', 'flex-start']
+  heights.set(el, el.animate(way, SLIDE))
   return seen - height
+}
+/** Tells the glass that is moved by that, for whom knows no engine: each host is told on every frame it stands elsewhere (`followGlass` of glass-layer.tsx is this on the engine's own frame). */
+export function tellGlass(el: HTMLElement) {
+  const run = heights.get(el)
+  const tops = new Map<Element, number>()
+  const step = () => {
+    for (const host of document.querySelectorAll('[data-glass-host]')) {
+      const { top } = host.getBoundingClientRect()
+      if (tops.get(host) !== top && tops.has(host)) host.dispatchEvent(new Event('glass-measure'))
+      tops.set(host, top)
+    }
+    if (run?.playState === 'running') requestAnimationFrame(step)
+  }
+  step()
 }
 /**
  * A glass host that goes to a new size or place from script: critically damped, within 2% of it by
