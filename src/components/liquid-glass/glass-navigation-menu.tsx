@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, Holding, LIST_SURFACE, QUIET_ON_GLASS, SLIDE, TURNS, useHold, useHoldsFocus } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -159,7 +159,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
   const [panels] = useState<Panels>(() => ({ journey: createJourney(), popups: new Map(), taken, last }))
   const at = useRef(value ?? defaultValue ?? null)
   if (value !== undefined) at.current = value
-  const change: NavigationMenuProps['onValueChange'] = (next, details) => {
+  const [change, hold] = useHoldsFocus<string | null, Parameters<NonNullable<NavigationMenuProps['onValueChange']>>[1]>((next, details) => {
     onValueChange?.(next, details)
     if (details.canceled) return
     const [from, to] = [at.current, next].map((one) => (one === null ? undefined : panels.popups.get(one)))
@@ -171,7 +171,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     taken.current = goes && panels.journey.enter(to)
     // (As a panel goes UI SDK puts the focus on its word. Where nothing had it, nothing is to have it.)
     if (goes && document.activeElement === document.body) queueMicrotask(() => (document.activeElement as HTMLElement | null)?.blur())
-  }
+  })
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
   // In a GlassNavbar that has no room for the words any more, none of their panels stays behind.
   const [own] = useState(createNavigationMenuController)
@@ -195,7 +195,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     return (
       <PanelsContext.Provider value={panels}>
         <NavigationMenu {...state} className={`col-start-2 row-start-1 mx-3 ${WITH_ROOM} ${className}`} {...rest}>
-          {words}
+          <Holding value={hold}>{words}</Holding>
         </NavigationMenu>
         <GlassNavbarMenu label={menuLabel} closeLabel={closeLabel}>
           <nav aria-label={label}>
@@ -215,7 +215,7 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
         >
           {/* The glass layer must be the host's first child. It holds still: a panel hangs from it. */}
           <GlassLayer surface={glass} swell={false} />
-          {words}
+          <Holding value={hold}>{words}</Holding>
         </NavigationMenu>
       </BarContext.Provider>
     </PanelsContext.Provider>
@@ -276,6 +276,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
   const { closeSheet } = useNavbar()
   const { popup } = useContext(ItemContext)
   const size = useContext(BarContext)
+  const hold = useHold()
   if (closeSheet || !popup) return <div className="flex flex-col gap-1 [[data-off]+&]:hidden">{children}</div>
   const pad = size ? MENUBAR_SIZES[size].pad : 8
   const inside = (
@@ -288,7 +289,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
       <NavigationMenuContent data-glass-popup="" data-glass-skip="" align={align ?? (size ? 'start' : 'center')} sideOffset={sideOffset ?? 8 + pad} alignOffset={alignOffset ?? (size ? -pad : 0)} collisionPadding={8} className={`group/glass ${LIST_SURFACE} ${MENU_SCROLLS} p-2!`} {...rest}>
         <GlassPopupSurface popup={popup} />
         <Arrival popup={popup} />
-        <div data-glass-list="" className="relative">
+        <div data-glass-list="" onFocusCapture={hold?.onFocusCapture} className="relative">
           {inside}
         </div>
         <GlassScrollBar />
