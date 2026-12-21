@@ -173,6 +173,49 @@ function useStuck(list: RefObject<HTMLElement | null>, groups: boolean) {
   }, [list, groups])
 }
 
+/** The focused option is taken away: the one that comes into its place has the focus, or the one before it. (UI SDK would begin again at the first.) */
+function useHandOn(list: RefObject<HTMLElement | null>, options: GlassListboxOption[]) {
+  const shown = useRef(options)
+  const had = useRef<{ el: Element; at: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    const come = ({ target }: Event) => {
+      const row = (target as Element).closest('[role=option]')
+      had.current = row && { el: row, at: [...el.querySelectorAll('[role=option]')].indexOf(row) }
+    }
+    // (One that is taken away tells of it too, and is no longer in the page a moment later.)
+    const go = () =>
+      queueMicrotask(() => {
+        if (had.current?.el.isConnected && !el.contains(document.activeElement)) had.current = null
+      })
+    el.addEventListener('focusin', come)
+    el.addEventListener('focusout', go)
+    return () => {
+      el.removeEventListener('focusin', come)
+      el.removeEventListener('focusout', go)
+    }
+  }, [list])
+  useLayoutEffect(() => {
+    const el = list.current
+    const before = shown.current
+    shown.current = options
+    if (!el || !had.current) return
+    const rows = el.querySelectorAll<HTMLElement>('[role=option]')
+    if (had.current.el.isConnected) {
+      had.current.at = [...rows].indexOf(had.current.el as HTMLElement)
+      return
+    }
+    const { at } = had.current
+    had.current = null
+    if (document.activeElement !== document.body) return
+    for (const { value } of [...before.slice(at), ...before.slice(0, at).reverse()]) {
+      const now = options.findIndex((o) => o.value === value && !o.disabled)
+      if (now >= 0) return rows[now]?.focus({ preventScroll: true })
+    }
+  }, [list, options])
+}
+
 export function GlassListbox<V extends string = string, Multiple extends boolean = false>({ options, multiple, activation = 'automatic', size = 'md', variant = 'plain', marks = 'fill', empty = 'Nothing here', className = '', ...rest }: GlassListboxProps<V, Multiple>) {
   const list = useRef<HTMLDivElement>(null)
   const highlight = useRef<HTMLSpanElement>(null)
@@ -181,6 +224,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
     list,
     options.some((o) => o.group),
   )
+  useHandOn(list, options)
   const s = LIST_ROWS[size]
   const checks = marks === 'check'
 
