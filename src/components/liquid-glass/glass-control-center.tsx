@@ -452,7 +452,12 @@ export function GlassControlSlider({
     letGo()
   }
 
-  const at = `absolute grid place-items-center [&_svg]:size-[24px] [&_svg]:shrink-0 ${vertical ? 'inset-x-0 bottom-0 aspect-square' : 'inset-y-0 start-0 aspect-square'}`
+  // (Two cells wide and tall it is a block as a tile is, with the icon in the cell of its corner: as a pill it would be a disc.)
+  const block = !useContext(CenterContext).inGroup && columns > 1 && rows > 1
+  const at = {
+    className: `absolute grid aspect-square place-items-center [&_svg]:size-[24px] [&_svg]:shrink-0 ${block ? 'start-0 bottom-0' : vertical ? 'inset-x-0 bottom-0' : 'inset-y-0 start-0'}`,
+    style: block ? { width: `calc((100% - ${(columns - 1) * 12}px) / ${columns})` } : undefined,
+  }
   return (
     <Slider<number>
       ref={root}
@@ -468,7 +473,7 @@ export function GlassControlSlider({
       orientation={orientation}
       disabled={disabled}
       format={format ?? ((now) => `${Math.round(((now - min) / span) * 100)}%`)}
-      className={`group/slide relative isolate overflow-clip rounded-full bg-current/10 select-none ${SHAPED} transition-[scale] duration-150 data-held:scale-[1.03] motion-reduce:data-held:scale-100 data-disabled:opacity-40 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-solid not-data-by-hand:has-[:focus-visible]:outline-[#3291FF] ${place.box} ${className}`}
+      className={`group/slide relative isolate overflow-clip ${block ? 'rounded-3xl' : 'rounded-full'} bg-current/10 select-none ${SHAPED} transition-[scale] duration-150 data-held:scale-[1.03] motion-reduce:data-held:scale-100 data-disabled:opacity-40 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-solid not-data-by-hand:has-[:focus-visible]:outline-[#3291FF] ${place.box} ${className}`}
       style={place.style}
       render={(props, state) => {
         const part = clamp(((state.value as number) - min) / span)
@@ -477,7 +482,7 @@ export function GlassControlSlider({
         )
       }}
     >
-      <span aria-hidden className={at}>
+      <span aria-hidden {...at}>
         {icon}
       </span>
       {/* What is filled, with the icon once more in the colour that is read on it: one cut runs over both. */}
@@ -486,7 +491,7 @@ export function GlassControlSlider({
         data-pressed=""
         className={`absolute inset-0 transition-[clip-path] duration-150 ease-out group-data-follows/slide:transition-none motion-reduce:transition-none ${vertical ? '[clip-path:inset(var(--glass-rest)_0_0_0)]' : '[clip-path:inset(0_var(--glass-rest)_0_0)] rtl:[clip-path:inset(0_0_0_var(--glass-rest))]'} ${TOGGLE_TONE[tone].fill} ${TOGGLE_TONE[tone].ink} ${FILLED}`}
       >
-        <span className={at}>{icon}</span>
+        <span {...at}>{icon}</span>
       </span>
       <Named label={label}>
         <Hand
