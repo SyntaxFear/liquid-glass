@@ -11,7 +11,8 @@ const ways = [
 const wait = () => new Promise((done) => setTimeout(done, 1400))
 
 // With `remember` the list only says what the button does: choose Squash and merge, and the button
-// takes its name; nothing is merged until you press it. The glass is tinted here, and so is its list.
+// takes its name; nothing is merged until you press it. The glass is tinted here, and so is its list:
+// a blue on which the small words of the list still read.
 export default function Demo() {
   const [merged, setMerged] = useState('')
   return (
@@ -20,7 +21,7 @@ export default function Demo() {
         remember
         aria-label="Merge"
         material="tinted"
-        className="bg-[#0088ff] text-white dark:bg-[#0091ff]"
+        className="bg-[#1763e0] text-white"
         actions={ways}
         pendingLabel="Merging"
         menuLabel="How to merge"
