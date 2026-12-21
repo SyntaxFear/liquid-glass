@@ -31,7 +31,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttri
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { followGlass } from './glass-layer'
-import { Glyph, useValue } from './glass-parts'
+import { boardHeight, Glyph, ownWidth, useValue } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 
 export type GlassMarqueeProps = {
@@ -401,7 +401,7 @@ export function GlassMarquee({
   useLayoutEffect(() => stream.current?.update(), [calm, pace, upright, paused, draggable, contentClassName])
 
   const has = (what: string, where: string) => new RegExp(`(^|\\s)!?(${what})`).test(where)
-  const box = `${has('w-|flex-1', className) ? '' : 'w-full'} ${upright && !has('h-|max-h-|flex-1', className) ? 'h-80' : ''} ${className}`
+  const box = `${ownWidth(className) ? '' : 'w-full'} ${upright ? boardHeight(className, 'h-80', '[contain-intrinsic-height:20rem]') : ''} ${className}`
   const inside = `${has('gap-', contentClassName) ? '' : 'gap-10'} ${has('items-', contentClassName) ? '' : upright ? 'items-stretch' : 'items-center'} ${contentClassName}`
   const named = label || labelledBy ? { role: 'region', 'aria-label': label, 'aria-labelledby': labelledBy } : {}
 

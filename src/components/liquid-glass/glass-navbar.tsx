@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, softButton, goesWith, useScrolledDown } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, softButton, goesWith, useScrolledDown, ownWidth } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -264,7 +264,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})(-|\\s|$)`).test(className)
   // (`fixed`: it lies over the page and takes no room of it.)
   const over = has('fixed|absolute')
-  const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} ${has('w') ? '' : 'w-full'}`
+  const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} min-w-0 ${ownWidth(className) ? '' : 'w-full'}`
   // (On a phone 8 px from the edges, as the sheet is that its links are in.)
   const pill = `pointer-events-none mx-auto px-2 *:pointer-events-auto md:px-3 ${over || has('mt|m') ? '' : 'mt-[max(0.5rem,env(safe-area-inset-top))] md:mt-3'} ${has('top') ? '' : 'top-[max(0.5rem,env(safe-area-inset-top))] md:top-3'} ${has('max-w') ? '' : 'max-w-[66rem]'}`
   // (Cut at its top only once the glass draws: under a clip-path a CSS frost has no page behind it to blur.)
