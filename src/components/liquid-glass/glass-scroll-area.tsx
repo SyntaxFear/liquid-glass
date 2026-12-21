@@ -24,7 +24,7 @@ import { ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, Sc
 import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 
 import { BUTTON_SQUARE, GlassButton } from './glass-button'
-import { Glyph, LINE } from './glass-parts'
+import { Glyph, inPlace, LINE } from './glass-parts'
 import { NO_BARS, SCROLL_THUMB } from './glass-scroll-bar'
 
 export { createScrollAreaController } from '@ui-sdk/react/scroll-area'
@@ -195,7 +195,7 @@ export function GlassScrollArea({
   const inset = /(^|\s)!?rounded-/.test(className) ? { y: 'py-2.5', x: 'px-2.5' } : { y: 'py-1', x: 'px-1' }
   return (
     <ScrollArea
-      className={`isolate flex min-w-0 flex-col [--glass-scroll-back:to_left] [--glass-scroll-way:to_right] has-[>:focus-visible]:outline-2 has-[>:focus-visible]:outline-offset-2 has-[>:focus-visible]:outline-[#3291FF] rtl:[--glass-scroll-back:to_right] rtl:[--glass-scroll-way:to_left] ${className}`}
+      className={`isolate flex ${inPlace(className)} min-w-0 flex-col [--glass-scroll-back:to_left] [--glass-scroll-way:to_right] has-[>:focus-visible]:outline-2 has-[>:focus-visible]:outline-offset-2 has-[>:focus-visible]:outline-[#3291FF] rtl:[--glass-scroll-back:to_right] rtl:[--glass-scroll-way:to_left] ${className}`}
       {...rest}
     >
       <ScrollAreaViewport
