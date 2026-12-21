@@ -24,7 +24,7 @@
 
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
+import { Children, cloneElement, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -283,6 +283,15 @@ function useRoom(row: RefObject<HTMLDivElement | null>) {
 
 export function GlassDock({ children, size = 'lg', magnify = true, surface, tempo, className = '', ref, 'aria-label': label, 'aria-labelledby': labelledBy, ...rest }: GlassDockProps) {
   const own = useRef<HTMLDivElement>(null)
+  // (The same function from render to render, or a `ref` of yours would be called on each of them.)
+  const hold = useCallback(
+    (el: HTMLDivElement | null) => {
+      own.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [ref],
+  )
   const host = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
   const [tips] = useState(createTooltipController)
@@ -292,11 +301,7 @@ export function GlassDock({ children, size = 'lg', magnify = true, surface, temp
   useMagnify(own, host, row, magnify && room)
   return (
     <div
-      ref={(el) => {
-        own.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       // (With nothing in it there is no dock.)
       hidden={!Children.toArray(children).length}
       className={`min-w-0 ${hugs(className)} ${noWider(className)} ${className}`}

@@ -37,6 +37,7 @@ Open and decided: it shows nothing as news arrives, a toast does that (one voice
   blocks: [
     { type: 'when', use: ['What a toast said must be found again after it has gone', 'Many small events from several places that one goes through and clears: mail, builds, mentions'], avoid: ['News that is over once it is read: GlassToast alone', 'One thing that is going on right now: GlassDynamicIsland', 'The history of one record: GlassTimeline'] },
     { type: 'install', item: 'notification-center' },
+    { type: 'note', text: 'The behaviour (the scrolling, the menus, the popover, the queue of toasts, focus and ARIA) comes from UI SDK\'s Scroll Area, Menu, Popover and Toast, so Notification Center needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Usage'),
     { type: 'code', title: 'app.tsx', code: `import { GlassNotificationBell, useToastNotifications } from '@/components/liquid-glass/glass-notification-center'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
@@ -54,8 +55,7 @@ export function Header() {
     h('Behaviour'),
     { type: 'p', text: 'Items are shown in the order you give them, newest first, and those with the same `group` stand together under its name, the group with the newest on top. A group shows `maxVisible` of them; the rest unfolds. While the pointer or the focus is in it, groups keep their places, so nothing moves away from under a hand.' },
     { type: 'p', text: 'Each one is cleared, marked as read or as unread from its menu, or drawn aside under a finger. A cross clears a group, and Clear everything. Pressing one that has an `href` or an `onSelect` reads it.' },
-    { type: 'p', text: 'By itself it rests on the page. `variant="glass"` floats over what is behind it, and `variant="bare"` has no pane, for the inside of a GlassSheet. `GlassNotificationBell` is a button that opens into it: what one has seen there is read once it closes.' },
-    { type: 'p', text: 'The behaviour (the scrolling, the menus, the popover, the queue of toasts, focus and ARIA) comes from UI SDK\'s Scroll Area, Menu, Popover and Toast, so Notification Center needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+    { type: 'p', text: 'By itself it rests on the page. `variant="glass"` floats over what is behind it, and `variant="bare"` has no pane, for the inside of a GlassSheet. `GlassNotificationBell` is a button that opens into it: all of it is read once it closes.' },
     h('Examples'),
     { type: 'demo', id: 'glass-notification-center-toasts', title: 'With toasts' },
     { type: 'p', text: 'A toast tells the news, and the bell keeps it. One that is read or cleared in the bell leaves the screen too.' },
@@ -92,7 +92,7 @@ export function Header() {
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
       { name: 'icon', type: 'ReactNode', default: 'a bell', description: 'An icon of yours in its place.' },
       { name: 'label', type: 'string', default: "'Notifications'", description: 'What a screen reader says for the button, before how many are unread.' },
-      { name: 'readOnClose', type: 'boolean', default: 'true', description: 'Whether what one has seen is read once it closes.' },
+      { name: 'readOnClose', type: 'boolean', default: 'true', description: 'Whether all of it is read once it closes.' },
       { name: 'align', type: "'start' | 'center' | 'end'", default: "'end'", description: 'Which edge of the button it is in line with.' },
       { name: 'className', type: 'string', description: 'On the button.' },
     ] },
@@ -126,7 +126,7 @@ inbox|notification bell|alerts list|unread count|activity inbox|notification dra
 ## imports
 | `GlassNotificationCenter` | `glass-notification-center` | `items`, `defaultItems`, `onItemsChange`, `variant`, `maxVisible`, `labels`; `GlassNotificationBell` (`size`, `readOnClose`), `useToastNotifications(options)` |
 ## agents
-- `glass-notification-center.tsx` (remember): GlassItem's rows on one pane, no host in a row. What comes and goes is `useKept` (what has left the list stays for FOLD's 250 ms, folded) for groups and rows alike, except a row that was asked to go from its own menu or under a finger (`gone`): GlassItem folds that itself, and kept here it would come back for a moment. A row that waits behind the fold opens as one before it goes, so the pane keeps its height. `useGroups` holds the order while the pointer or the focus is inside: moved in the page, a group would take an open menu along; put in order later, `Moves` slides them. The times share one clock (`useMinute`, null on the server). `useToastNotifications` tells an updated toast from a new one with the same id by the queue's `order`. The bell's count is placed from the icon and not from the button, because GlassPopover moves what holds the icon.
+- `glass-notification-center.tsx` (remember): GlassItem's rows on one pane, no host in a row. What comes and goes is `useKept` (what has left the list stays for FOLD's 250 ms, folded) for groups and rows alike, except a row that was asked to go from its own menu or under a finger (`gone`): GlassItem folds that itself, and kept here it would come back for a moment. A row that waits behind the fold opens as one before it goes, so the pane keeps its height. `useGroups` holds the order while the pointer or the focus is inside: moved in the page, a group would take an open menu along; put in order later, `Moves` slides them. What is shown is `useItems`: yours, but for the moment between a change made here and your answer (`useAnswers`), and `now` is what the next change starts from. The times share one clock (`useMinute`, null on the server). `useToastNotifications` tells an updated toast from a new one with the same id by the queue's `order`. The bell's count is placed from the icon and not from the button, because GlassPopover moves what holds the icon.
 ## index
 export { GlassNotificationBell, GlassNotificationCenter, useToastNotifications, type GlassNotification, type GlassNotificationBellProps, type GlassNotificationCenterProps, type GlassNotificationLabels, type GlassToastNotificationsOptions } from './glass-notification-center'
 ## shared
@@ -143,5 +143,6 @@ none
 - Glass and theme: light, dark, no WebGL2, forced colours, coloured marks on the glass; one canvas.
 - Motion: reduced motion; the width of the page while things unfold at 500, 390 and 320 px.
 - React and the server: StrictMode, server and browser the same in another zone, twenty mounts.
+- After what the judges found elsewhere: a parent that answers 80 ms late while two groups are cleared one after the other, and one cleared in the bell as it shuts (Soon); titles, pictures and actions made anew by a page that renders all the time, also with a menu open (Drawn). The two late ones failed before; a judge found the first one too.
 ## results
-check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (17 scenes). Six breaks made on purpose, each seen by a test. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.
+check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (19 scenes). Six breaks made on purpose, each seen by a test. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.
