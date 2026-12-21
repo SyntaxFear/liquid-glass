@@ -135,6 +135,7 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
     let goal = 0
     let place = 0
     let byHand = false
+    let over = 0
     let release: (() => void) | undefined
     let parts: { el: HTMLElement; tile: HTMLElement | null; middle: number }[] = []
     let reach = 0
@@ -207,23 +208,35 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
       const middle = held()
       go(middle === null || still() ? 0 : 1, middle ?? place)
     }
+    /** Where the pointer is, along the row. */
+    const under = () => clamp(over - frame.getBoundingClientRect().left, 0, frame.offsetWidth)
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || still()) return
       byHand = true
-      go(1, clamp(event.clientX - frame.getBoundingClientRect().left, 0, frame.offsetWidth))
+      over = event.clientX
+      go(1, under())
     }
     const onLeave = () => rest()
     const onFocus = () => !byHand && rest()
     const onBlur = (event: FocusEvent) => !byHand && !line.contains(event.relatedTarget as Node | null) && go(0)
     // (Icons that come and go, or another font size, while it is out.)
-    const size = new ResizeObserver(() => much.x !== 0 && (measure(), write()))
+    const news = () => {
+      if (much.x === 0) return
+      measure()
+      // (The row may have moved under a pointer that stands still.)
+      if (goal && byHand) go(1, under())
+      write()
+    }
+    const size = new ResizeObserver(news)
     size.observe(line)
-    const parted = new MutationObserver(() => much.x !== 0 && (measure(), write()))
+    const parted = new MutationObserver(news)
     parted.observe(line, { childList: true })
     body.addEventListener('pointermove', onMove)
     body.addEventListener('pointerleave', onLeave)
     body.addEventListener('focusin', onFocus)
     body.addEventListener('focusout', onBlur)
+    // (The keys may be here before this is.)
+    rest()
     return () => {
       release?.()
       size.disconnect()
@@ -244,7 +257,13 @@ function useRoom(row: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const line = row.current
     if (!line) return
-    const measure = () => setRoom(line.scrollWidth <= line.clientWidth + 1)
+    const measure = () => {
+      // (Added up, and not `scrollWidth`: that counts what the icons have grown by.)
+      const { columnGap, paddingLeft, paddingRight } = getComputedStyle(line)
+      const icons = Array.from(line.children as HTMLCollectionOf<HTMLElement>)
+      const wide = icons.reduce((sum, el) => sum + el.offsetWidth, 0) + (parseFloat(columnGap) || 0) * Math.max(0, icons.length - 1)
+      setRoom(wide + parseFloat(paddingLeft) + parseFloat(paddingRight) <= line.clientWidth + 1)
+    }
     const size = new ResizeObserver(measure)
     const watch = () => {
       size.disconnect()
@@ -367,9 +386,10 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
       aria-label={[label, running && runningLabel, marked && said].filter(Boolean).join(', ')}
       onClick={press}
       style={{ backgroundColor: color, ...style }}
+      // (The ring lies inside, clear of the dot.)
       // (Grown, it stands out over the glass: a frost under its soft fill keeps the rim from showing through.)
       // (`before` is the half of the room to each neighbour: the pointer goes along the row without falling between two.)
-      className={`${softButton(s.soft, 'quiet', true)} ${s.tile} origin-bottom before:absolute before:inset-y-0 ${s.before} in-data-[glass-dock-grown]:backdrop-blur-md ${color ? 'text-white hover:brightness-95 dark:hover:brightness-110' : ''} ${className}`}
+      className={`${softButton(s.soft, 'quiet', true)} ${s.tile} origin-bottom focus-visible:-outline-offset-2! before:absolute before:inset-y-0 ${s.before} in-data-[glass-dock-grown]:backdrop-blur-md ${color ? 'text-white focus-visible:outline-white! hover:brightness-95 dark:hover:brightness-110' : ''} ${className}`}
     >
       {link ? undefined : look}
     </ToolbarButton>

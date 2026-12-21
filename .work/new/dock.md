@@ -35,6 +35,7 @@ Open and decided: no vertical dock (Sidebar is that), no hiding by itself (the p
   blocks: [
     { type: 'when', use: ['The apps of a desktop, the rooms of a house, the tools of a studio: five to ten things one goes back to all day', 'Each is known by its icon, and some are open or have news'], avoid: ['The main sections of an app on a phone: GlassTabBar, which has room for their words', 'Tools for what is on the page: GlassToolbar'] },
     { type: 'install', item: 'dock' },
+    { type: 'note', text: 'The behaviour (one tab stop, the arrow keys, disabled items that stay reachable, the names, ARIA) comes from UI SDK\'s Toolbar and Tooltip, so Dock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Usage'),
     { type: 'code', title: 'app.tsx', code: `import { GlassDock, GlassDockItem, GlassDockSeparator } from '@/components/liquid-glass/glass-dock'
 
@@ -47,10 +48,9 @@ Open and decided: no vertical dock (Sidebar is that), no hiding by itself (the p
   </GlassDockItem>
 </GlassDock>` },
     h('Behaviour'),
-    { type: 'p', text: 'Under a mouse the icon grows by half and its neighbours less and less. The icon stays under the pointer, and the box of the dock in your page keeps its size, so nothing beside it moves. With the arrow keys the focused icon grows in the same way. A finger changes no sizes, nor does a browser without WebGL2. With little room beside the row the icons grow less, so that the page never gets wider.' },
+    { type: 'p', text: 'Under a mouse the icon grows by half and its neighbours less and less. The icon stays under the pointer, and the box of the dock in your page keeps its size, so nothing beside it moves. With the arrow keys the focused icon grows in the same way. A finger changes no sizes, nor does a browser without WebGL2. With little room beside the row the icons grow less, or not at all, so that the page never gets wider. In a box that cuts what stands out of it, leave about 24 px above the dock.' },
     { type: 'p', text: 'Return a promise from `onSelect` and the icon hops until it settles; a second press does nothing meanwhile. If it fails, the icon comes down and the failure is yours to show. Set `running` once the app is open: it puts a dot under the icon.' },
     { type: 'p', text: 'Where the row has no room it scrolls sideways and fades at the side where there is more. Place it with your own classes. A dock with nothing in it is not shown.' },
-    { type: 'p', text: 'The behaviour (one tab stop, the arrow keys, disabled items that stay reachable, the names, ARIA) comes from UI SDK\'s Toolbar and Tooltip, so Dock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Examples'),
     { type: 'demo', id: 'glass-dock-apps', title: 'Tiles with colours of their own' },
     { type: 'p', text: '`color` makes the tile that colour under a white icon. For an app\'s own picture, put an `<img alt="">` in the item instead: it fills the tile.' },
@@ -70,7 +70,7 @@ Open and decided: no vertical dock (Sidebar is that), no hiding by itself (the p
       { name: 'icon', type: 'ReactNode', description: 'The icon, half as large as the tile.' },
       { name: 'color', type: 'string', description: 'Any CSS colour for the tile. The icon on it is white.' },
       { name: 'children', type: 'ReactNode', description: 'A face of your own in place of the icon, as large as the tile. With `asChild`: your link, empty.' },
-      { name: 'badge', type: 'number | string | null', description: 'A count, or a short word, on its corner. Nothing for 0; `99+` over 99.' },
+      { name: 'badge', type: 'number | string | null', description: 'A count, or a short word, on its corner; a word wants `md` or `lg`. Nothing for 0; `99+` over 99.' },
       { name: 'badgeLabel', type: 'string | ((count: number) => string)', default: "'n new'", description: 'The badge in words, for a screen reader.' },
       { name: 'running', type: 'boolean', default: 'false', description: 'The app is open: a dot under the icon.' },
       { name: 'runningLabel', type: 'string', default: "'open'", description: 'The dot in words.' },
@@ -119,5 +119,6 @@ none
 - Glass and theme: light, dark, over colour, no WebGL2, forced colours.
 - Motion: interrupted growing, at rest nothing is left on any element; reduced motion.
 - React and the server: StrictMode throughout, server and browser the same, twenty mounts, taken away in the middle of a promise, a promise that fails.
+- Icons that come and go while the row is grown, filmed frame by frame, and grown again afterwards; the ring of the keys beside the dot of an open app.
 ## results
-After the first judging: check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (13 scenes). New cases: little room beside the row (`Beside`: 500 px, first, middle and last icon, in the page and in a box that cuts: the page was 515 px wide, now 500) and badges at three sizes (`Marks`: "12" hid 32% of the small icon, now 5%). Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness (this machine draws WebGL in software).
+After the second judging: check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (13 scenes). The new cases failed on the version before (all icons fell from 72 to 48 px as one came, and nothing grew again). Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness (this machine draws WebGL in software).
