@@ -30,7 +30,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
-import { fitWidth, FOCUS, Glyph, INK, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { fitWidth, FOCUS, FullWidth, Glyph, INK, isFit, noWider, QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassSoftButton } from './glass-soft-button'
@@ -82,7 +82,7 @@ function foldFor(widths: number[], room: number, more: number, least: number) {
   const width = (folded: number) => widths.reduce((sum, w, i) => (i > 0 && i <= folded ? sum : sum + w), folded ? more : 0)
   let folded = least
   while (folded < widths.length - 2 && width(folded) > room) folded++
-  return { folded, cut: width(folded) > room }
+  return { folded, cut: width(folded) > room, full: Math.ceil(width(0)) }
 }
 
 /** The levels that fold, measured: before the first paint, and again when the room or a name changes. `own`: it is as wide as its levels. */
@@ -103,8 +103,9 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
     // (As wide as its levels, the plain trail has the room by which it stands out too: its first level's. Without that it never had enough.)
     const around = body && body !== nav.current ? body.offsetWidth - list.current.offsetWidth : own ? parseFloat(getComputedStyle(list.current).marginInlineStart) : 0
     const next = foldFor(widths, parseFloat(getComputedStyle(nav.current).width) - around + 0.1, more, least)
+    next.full = Math.ceil(next.full + around)
     held.current = nav.current.contains(document.activeElement)
-    setFit((was) => (was?.folded === next.folded && was.cut === next.cut ? was : next))
+    setFit((was) => (was?.folded === next.folded && was.cut === next.cut && was.full === next.full ? was : next))
   }
   // The level that had the focus has folded, or the dots have gone, and their menu: what stands there now has it, as in Toolbar.
   useLayoutEffect(() => {
@@ -154,7 +155,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const levels = Children.toArray(children)
   const last = levels.length - 1
   const least = maxItems === undefined ? 0 : clamp(levels.length - Math.max(2, maxItems), 0, Math.max(0, last - 1))
-  const fit = useFold(nav, list, s.more, least, fitWidth(className))
+  const fit = useFold(nav, list, s.more, least, isFit(className))
   const folded = clamp(fit?.folded ?? 0, least, Math.max(least, last - 1))
   const isFolded = (i: number) => i > 0 && i <= folded
   // (Its own state: a menu whose dots went, because there is room again, must not be open when they come back.)
@@ -209,10 +210,11 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     </ol>
   )
 
-  const width = fitWidth(className) ? '' : 'w-full'
+  const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
-    <nav ref={nav} aria-label="Breadcrumb" className={`relative flex min-w-0 ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
+    <nav ref={nav} aria-label="Breadcrumb" className={`relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
+      {fit && isFit(className) && <FullWidth of={fit.full} />}
       {glass ? (
         <Body surface={surface} className={GROUP_BODIES[size].pad}>
           {trail}
