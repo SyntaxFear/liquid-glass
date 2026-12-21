@@ -64,7 +64,7 @@ export default function Demo() {
     })
   return (
     <div className="relative isolate flex h-[20rem] w-full max-w-xl flex-col items-center justify-between pt-6">
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+      <div aria-hidden className="absolute top-11 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
         {Array.from({ length: COLS * ROWS }, (_, i) => (
           <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
             <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
