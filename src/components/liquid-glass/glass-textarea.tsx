@@ -35,7 +35,7 @@ import { useMemo, useRef, type ComponentProps } from 'react'
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
-import { AUTOFILL, ownHeight, upTo } from './glass-parts'
+import { AUTOFILL, ownHeight, upTo, TypedTextarea } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -118,6 +118,7 @@ export function GlassTextarea({
       <div className="h-full w-full overflow-clip rounded-[inherit]">
         <div ref={inside} className={s.above}>
           <Textarea
+            render={<TypedTextarea />}
             autoResize
             rows={rows}
             className={`block w-full min-w-0 resize-none ${s.beside} ${NO_BARS} bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL} ${inputClassName}`}
