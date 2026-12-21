@@ -67,6 +67,42 @@ export function Kept() {
     </div>
   )
 }
+/** Answers after 80 ms, or (`deaf`) never. */
+export function Slow() {
+  const [at, set] = useState(0)
+  useEffect(() => void (w().told = []), [])
+  return (
+    <GlassCardStack
+      className="max-w-72"
+      aria-label="Slow"
+      value={at}
+      onValueChange={(next) => {
+        w().told?.push(next)
+        if (!w().deaf) setTimeout(() => set(next), 80)
+      }}
+    >
+      {names(8).map((name) => (
+        <Tip key={name} name={name} />
+      ))}
+    </GlassCardStack>
+  )
+}
+export function Answered() {
+  const [list, set] = useState(['A', 'B', 'C'])
+  useEffect(() => void Object.assign(w(), { again: () => set(['A', 'B', 'C']) }), [])
+  return (
+    <GlassCardStack className="max-w-72" aria-label="Requests" empty="All answered">
+      {list.map((name) => (
+        <article key={name} className="flex h-28 flex-col gap-2">
+          <h3>{name}</h3>
+          <button type="button" onClick={() => set(list.filter((one) => one !== name))}>
+            Accept
+          </button>
+        </article>
+      ))}
+    </GlassCardStack>
+  )
+}
 export const InForm = () => (
   <form
     onSubmit={(event) => {
