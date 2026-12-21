@@ -19,7 +19,7 @@ const long = { name: 'Wolfeschlegelsteinhausenbergerdorff the Elder of a Very Lo
 export const Basic = () => <GlassUserMenu user={ana} onOpenChange={log('opened')}>{items}</GlassUserMenu>
 export const Empty = () => <GlassUserMenu user={null}><GlassMenuItem>Sign in</GlassMenuItem></GlassUserMenu>
 export const Long = () => <GlassUserMenu details user={long}>{items}</GlassUserMenu>
-export const Bare = () => <GlassUserMenu user={ana} />
+export const Bare = () => <GlassUserMenu user={ana}>{false}{null}</GlassUserMenu>
 export const Kinds = () => (
   <div className="flex gap-3">
     <GlassUserMenu user={{ email: 'only@example.com' }}>{items}</GlassUserMenu>
