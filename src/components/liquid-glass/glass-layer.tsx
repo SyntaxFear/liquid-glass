@@ -882,10 +882,7 @@ export function GlassLayer({
           drop.v = 0
           // (No spring runs that would have it drawn: the droplet is found only as the first picture is made.)
           if (drop.x !== stood) view.dirty = true
-          for (const b of budSprings) {
-            b.x = drop.x
-            b.v = 0
-          }
+          for (let i = 0; i < buds.length; i++) budSprings[i] = { x: drop.x, v: 0 }
           closing = drop.x ? 0 : 1
           bendFrom = hovered ? 1 : 0
           settle = nod = bend = 0
