@@ -122,6 +122,21 @@ module.exports = async ({ open, ok, settle }) => {
     const d = await open('dock/Basic', { in: 'Dialog', nogl: true }); await d.locator(TILE).nth(1).focus(); await d.keyboard.press('ArrowRight'); await settle(d, 900); await d.keyboard.press('Escape'); await settle(d, 500); const first = await d.locator('[role=dialog]').count(); if (first) await d.keyboard.press('Escape'); await settle(d, 600)
     ok('in a dialog Escape closes the name, then the dialog', first === 1 && (await d.locator('[role=dialog]').count()) === 0, first); await d.done()
   }
+  const beside = async () => {
+    const p = await open('dock/Beside', { width: 500 }); const at = await boxes(p); let page = 500, out = 0, box = 0, big = 0
+    const edge = await p.evaluate(() => { const r = document.querySelector('.overflow-hidden').getBoundingClientRect(); return [r.left, r.right] })
+    for (const i of [0, 3, 7, 8, 12]) {
+      await p.mouse.move(at[i].m, at[i].y + 24); let last = -1
+      for (let n = 0; n < 40; n++) { await settle(p, 60); const now = await p.evaluate(() => document.documentElement.scrollWidth), b = await boxes(p); page = Math.max(page, now); const mine = i < 8 ? b.slice(0, 8) : b.slice(8), [l, r] = i < 8 ? [0, 500] : edge; const gone = Math.max(l - mine[0].x, mine.at(-1).x + mine.at(-1).w - r); if (i < 8) out = Math.max(out, gone); else box = Math.max(box, gone); big = Math.max(big, b[i].w); if (n > 6 && b[i].w === last) break; last = b[i].w }
+      await p.mouse.move(5, 700); await rested(p)
+    }
+    ok('little room beside it: the page never gets wider', page <= 500, page)
+    ok('and no icon leaves the window, or the box that cuts it', out <= 0.5 && box <= 0.5, [out, box]); ok('they still grow, less', big > 50 && big < 72, big)
+    await p.done()
+    const q = await open('dock/Marks', { nogl: true })
+    const m = await q.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const i = e.querySelector('svg').getBoundingClientRect(), b = e.lastElementChild.getBoundingClientRect(), row = e.closest('[role=toolbar]').firstElementChild.nextElementSibling ?? e; return { over: Math.max(0, i.right - b.left) * Math.max(0, b.bottom - i.top) / (i.width * i.height), top: b.top - e.closest('[role=toolbar]').getBoundingClientRect().top } }), TILE)
+    ok('a count or a word leaves the icon to be seen, and is not cut at the top', m.every((x) => x.over < 0.2 && x.top >= -0.5), JSON.stringify(m)); await q.done()
+  }
   // (One page with glass at a time, beside one without.)
-  await Promise.all([mouse().then(quick).then(keys).then(finger), parts().then(work)])
+  await Promise.all([mouse().then(quick).then(keys).then(finger).then(beside), parts().then(work)])
 }
