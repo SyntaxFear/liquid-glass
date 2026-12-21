@@ -161,6 +161,7 @@ One need, one component. They never overlap.
 | Remember | news kept until it is read or cleared, with a bell | `GlassNotificationCenter` | `notification-center` |
 | Roll | One of a list whose order people know (sizes, minutes, amounts), on a wheel, or several wheels side by side | `GlassWheelPicker` | `wheel-picker` |
 | Greet | Who is signed in, with settings, accounts and signing out behind their picture | `GlassUserMenu` | `user-menu` |
+| Gauge | a measured value on a scale, with zones | `GlassGauge` | `gauge` |
 
 ### When two come close
 

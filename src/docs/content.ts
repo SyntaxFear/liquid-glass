@@ -759,6 +759,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-stat.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'gauge', title: 'GlassGauge', description: 'Gauge: a reading on a scale, three quarters of a ring that fill in a tube of clear glass, with zones, a target and the value in the middle.', entries: [liquid('glass-gauge.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'number-ticker',
     title: 'GlassNumberTicker',
@@ -4537,6 +4538,101 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.',
           'The change is read in words, "Up 12.4% from last month", and never told by colour alone.',
           'With reduced motion a new number is simply there. Without WebGL2 the card is a plain frosted panel.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'gauge',
+    group: 'components',
+    title: 'Gauge',
+    name: 'GlassGauge',
+    description: 'A reading on a scale: three quarters of a ring that fill in a tube of clear glass, with the value rolling in the middle. Zones give it a colour and a word, and a dot marks a target.',
+    verb: 'Gauge',
+    signature: 'The ring runs to the new value on Progress\' spring, and takes the colour of the zone it stands in.',
+    hero: 'glass-gauge-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Something that is measured and goes up and down: a temperature, a charge, a load.',
+          'A value that means something by where it lies: normal, high, too much (`zones`).',
+          'A few readings side by side that are compared at a glance.',
+        ],
+        avoid: [
+          'Work that gets done, or a goal that fills: use Progress Circle.',
+          'A value someone sets: use Knob or Range Slider.',
+          'A number that has no scale: use Stat. How it changed over time: use Chart.',
+        ],
+      },
+      { type: 'install', item: 'gauge' },
+      {
+        type: 'note',
+        text: 'What a screen reader hears comes from UI SDK\'s Meter, so Gauge needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassGauge } from '@/components/liquid-glass/glass-gauge'
+
+<GlassGauge
+  label="Processor"
+  value={load}
+  format={(value) => \`\${value}%\`}
+  zones={[
+    { from: 0, label: 'Normal', tone: 'green' },
+    { from: 60, label: 'Busy', tone: 'orange' },
+    { from: 85, label: 'Too much', tone: 'red' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The track, the tube, the colours and the spring are those of Progress Circle, and it is open at the bottom as Knob is. The ring is parted where a zone begins. The zone\'s name stands under the label, because a colour alone says nothing to many people.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-gauge-scales', title: 'Scales of their own' },
+      {
+        type: 'p',
+        text: '`min` and `max` may be anything, also below zero, and `showRange` writes them under the ends of the ring. `target` is a dot on the ring. A value past an end fills the ring that far and is still written as it is.',
+      },
+      { type: 'demo', id: 'glass-gauge-many', title: 'Many, and one without a reading' },
+      {
+        type: 'p',
+        text: 'With `tube={false}` it is a plain ring with no glass, so a page may have hundreds. `value={null}` is no reading: a dash and an empty ring, and `emptyLabel` for a screen reader.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number | null | undefined', description: 'The reading. `null` is none: a dash stands in the middle.' },
+          { name: 'min', type: 'number', default: '0', description: 'The value where the ring begins, at the lower left.' },
+          { name: 'max', type: 'number', default: '100', description: 'The value where it is full, at the lower right.' },
+          { name: 'zones', type: '{ from, label, tone?, color? }[]', description: 'Parts of the scale that mean something. Each begins at `from` and ends where the next begins. `tone` is `blue`, `green`, `orange` or `red`.' },
+          { name: 'target', type: 'number', description: 'A value to reach or to keep to: a dot on the ring.' },
+          { name: 'targetLabel', type: 'string', default: "'Target'", description: 'What a screen reader calls it.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '68, 96 or 132 px across, with the tube.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it. Without one, give it an `aria-label`.' },
+          { name: 'children', type: 'ReactNode', description: 'What stands in the middle in place of the value.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The value in the middle, on drums that roll to it (GlassCounter).' },
+          { name: 'showRange', type: 'boolean', default: 'false', description: '`min` and `max` under the two ends of the ring.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How values are written, to the eye and for a screen reader. Keep what a function gives short: about eight characters have room, and more is cut at its end. As a percentage it is the way from `min` to `max`.' },
+          { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
+          { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What a screen reader hears when there is no value.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The filled part where no zone says it: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'tube', type: 'boolean', default: 'true', description: 'The glass tube; `false` leaves the plain ring.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `meter` with its name, its range and one sentence for its value: the figure, the zone and the target ("71%, Busy, Target 80%").',
+          'The ring, the figure and the range are hidden from a screen reader, so nothing is said twice. A change is not announced by itself: where one matters, say it in a live region or a Toast.',
+          'The zone has a word as well as a colour.',
+          'With reduced motion the ring and the figure take the new value at once.',
         ],
       },
     ],
@@ -13931,6 +14027,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'notification-center', text: 'Notification Center: what toasts said, kept in groups until it is read or cleared, with a bell that counts and opens into it.' },
       { kind: 'new', page: 'wheel-picker', text: 'Wheel Picker: a list of anything on the Date Reel\'s wheel, one wheel or several under one band.' },
       { kind: 'new', page: 'user-menu', text: 'User Menu: who is signed in, on a button of glass that grows into the account\'s menu, with other accounts to go over to.' },
+      { kind: 'new', page: 'gauge', text: 'Gauge: a reading on a scale of its own, with zones that give it a colour and a word, and a dot for a target.' },
     ],
   },
   {

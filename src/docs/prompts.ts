@@ -118,6 +118,7 @@ const TASKS: Record<string, string> = {
   kanban: 'Build a board of my tasks with To do, Doing and Done, where moving a card saves its new state.',
   chart: 'Plot the visits of the last 30 days as a line, with last month behind it.',
   stat: 'Show revenue, orders and refunds of this month at the top of my dashboard, each against last month.',
+  gauge: 'Show the server\'s load on a gauge that turns orange above 60 and red above 85.',
   'number-ticker': 'Count down to the opening day on my launch page.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',

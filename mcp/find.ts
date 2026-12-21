@@ -102,6 +102,7 @@ const ALSO: Record<string, string> = {
   kanban: 'board|trello|columns of cards|task board|pipeline',
   chart: 'line chart|bar chart|area chart|pie chart|donut chart|sparkline|graph|plot|recharts',
   stat: 'kpi|metric|metrics|dashboard numbers|figures|statistic|revenue',
+  gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   avatar: 'profile picture|user photo|initials|user image',

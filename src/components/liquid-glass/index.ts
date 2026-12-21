@@ -42,6 +42,7 @@ export { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControl
 export { GlassNotificationBell, GlassNotificationCenter, useToastNotifications, type GlassNotification, type GlassNotificationBellProps, type GlassNotificationCenterProps, type GlassNotificationLabels, type GlassToastNotificationsOptions } from './glass-notification-center'
 export { GlassWheel, GlassWheelPicker, type GlassWheelOption, type GlassWheelPickerProps, type GlassWheelProps, type GlassWheelValue } from './glass-wheel-picker'
 export { GlassUserMenu, GlassUserMenuAccounts, type GlassUser, type GlassUserMenuAccount, type GlassUserMenuAccountsProps, type GlassUserMenuProps } from './glass-user-menu'
+export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeTone, type GlassGaugeZone } from './glass-gauge'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
