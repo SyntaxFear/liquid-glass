@@ -8,7 +8,7 @@ import { GlassPopoverDescription, GlassPopoverTitle } from '@/components/liquid-
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 
 const COLS = 13
-const ROWS = 7
+const ROWS = 4
 
 /** 1 around the middle of the grid, falling to 0 at its edge. */
 const fade = (col: number, row: number) => {
@@ -64,13 +64,15 @@ export default function Demo() {
     })
   return (
     <div className="relative isolate flex h-[20rem] w-full max-w-xl flex-col items-center justify-between pt-6">
-      <div aria-hidden className="absolute top-11 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
-        {Array.from({ length: COLS * ROWS }, (_, i) => (
-          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-          </span>
-        ))}
+      <div aria-hidden className="absolute inset-x-0 top-11 -z-10 flex -translate-y-1/2 justify-center overflow-clip">
+        <div className="grid shrink-0 grid-cols-[repeat(13,40px)]">
+          {Array.from({ length: COLS * ROWS }, (_, i) => (
+            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+            </span>
+          ))}
+        </div>
       </div>
       <GlassDynamicIsland activities={activities} />
       <div className="flex gap-3">

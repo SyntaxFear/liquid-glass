@@ -32,6 +32,7 @@ Open and decided: data and not children, because an activity comes and goes by b
   blocks: [
     { type: 'when', use: ['Something that goes on for a while and is good to see at a glance: a timer, a call, an upload, a ride on its way', 'It matters on every page, and there is one short thing to say about it'], avoid: ['Something that has just happened: GlassToast', 'News that everyone must read: GlassBanner', 'A control that is always there: GlassPopover'] },
     { type: 'install', item: 'dynamic-island' },
+    { type: 'note', text: 'An activity opens as a Popover, whose behaviour comes from UI SDK, so Dynamic Island needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Usage'),
     { type: 'code', title: 'app.tsx', code: `import { GlassDynamicIsland } from '@/components/liquid-glass/glass-dynamic-island'
 
@@ -46,7 +47,6 @@ Open and decided: data and not children, because an activity comes and goes by b
     { type: 'p', text: 'The first activity is the pill and the second the droplet beside it. Put the one that matters most first; any after these two wait, and are read out once they are shown. An activity comes when it is in the list and goes when it is not, and with none there is no island. While one is open it keeps its place, whatever comes before it in the list.' },
     { type: 'p', text: 'Press the pill or the droplet and it opens into its `content`, right where it is. For news that cannot wait, open it yourself with `expanded`: the focus then stays where it was, so nobody loses the word they are typing.' },
     { type: 'p', text: 'The island takes the whole width of its place, stands in the middle of it and lets presses beside it through. Its `trailing` can change every second: the pill follows its width.' },
-    { type: 'p', text: 'Each opens as a Popover, whose behaviour comes from UI SDK, so Dynamic Island needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Examples'),
     { type: 'demo', id: 'glass-dynamic-island-call', title: 'A call that opens by itself' },
     { type: 'p', text: 'While it rings the call is open. Once it is answered it folds into the pill, where the time runs.' },
@@ -113,5 +113,6 @@ none
 - Glass and theme: light, dark, over colour, no WebGL2, forced colours.
 - Motion: the pill's width sampled over time (never past its goal), interrupted coming and going, reduced motion at once.
 - React and the server: StrictMode, server and browser the same, twenty mounts.
+- After the second judging: the pane filmed as it opens at the top of a window, a `ref` through many renders (Refs), the ring under an open pane.
 ## results
-After the first judging (87 and 88): all seven A and the B points repaired, each with a case that failed before (13 of them on the old file). check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (14 scenes). The red mark of the call demo over the gold circle, measured: 4.3:1 light, 5:1 dark. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness. Unsure: pill and droplet do not melt into one body on the way, because the engine joins only glass that says `button: true` and a popup's anchor does not; the droplet fades in past the words instead.
+After the second judging (97 and 96): the pane opens downwards and is not thrown out of the window (it went 34 px above the pill), a `ref` is called once, no ring looks out over the open pane, the demo's grid stays in the stage, and the tests wait for a state and not for a time. check, consistent, hooks, tsc, shoot, edges and scenes (15 scenes) pass. After the first judging (87 and 88): all seven A and the B points repaired, each with a case that failed before (13 of them on the old file). check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (14 scenes). The red mark of the call demo over the gold circle, measured: 4.3:1 light, 5:1 dark. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness. Unsure: pill and droplet do not melt into one body on the way, because the engine joins only glass that says `button: true` and a popup's anchor does not; the droplet fades in past the words instead.
