@@ -107,7 +107,7 @@ type Shared = {
 export type GlassColorPanelProps = Shared & {
   /** On the pane: its width (17rem by default), its corners (`rounded-*`). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 export type GlassColorPickerProps = Shared & {
   /** 32, 40 or 48 px tall, as GlassInput. Default `md`. */
@@ -127,7 +127,7 @@ export type GlassColorPickerProps = Shared & {
   tempo?: GlassTempo
   /** On the button: its width (`w-full`), its corners (`rounded-*`) and its place. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The colour ──────────────────────────────────────────────────────────────
 
