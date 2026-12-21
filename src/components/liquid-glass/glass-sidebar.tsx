@@ -532,7 +532,7 @@ function Row({ asChild, children, href, disabled, also, more, ...props }: RowPro
 }
 
 /** A link or a button. In an item that is `collapsible` a button folds what is under it; a link keeps to its page and has a button for that beside it. */
-export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, toggleLabel = 'Toggle', className = '', onClick, ...rest }: GlassSidebarMenuButtonProps) {
+export function GlassSidebarMenuButton({ current, size = 'md', tooltip, toggleLabel = 'Toggle', className = '', onClick, ...rest }: GlassSidebarMenuButtonProps) {
   const id = useId()
   const { setOpen, setOpenMobile } = useGlassSidebar()
   const { sheet, folded, tip } = usePlace()
@@ -543,7 +543,8 @@ export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, 
   const folds = item.collapsible && !goes
   const press = (event: MouseEvent<HTMLElement>) => {
     onClick?.(event)
-    if (goes && sheet && !event.metaKey && !event.ctrlKey && !event.shiftKey) setOpenMobile(false)
+    // (A button that says whether one is there, `current`, is a place too: your code goes to it.)
+    if ((goes || (current !== undefined && !folds)) && sheet && !event.metaKey && !event.ctrlKey && !event.shiftKey) setOpenMobile(false)
     if (!folds || event.defaultPrevented) return
     // Folded, there is no room under it: the sidebar opens, with what it holds.
     if (folded) setOpen(true)
@@ -564,7 +565,7 @@ export function GlassSidebarMenuButton({ current = false, size = 'md', tooltip, 
   )
   return (
     <>
-      <Mark on={current || (item.holds && (folded || !item.open))} tall={TALL[size]} />
+      <Mark on={!!current || (item.holds && (folded || !item.open))} tall={TALL[size]} />
       {sheet ? (
         <Row {...props} more={more} />
       ) : (

@@ -38,7 +38,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap, followGlass } from './glass-layer'
-import { EASE, FILLED, INK, fills, QUIET, TONE, TRACED, useValue } from './glass-parts'
+import { EASE, FILLED, INK, fills, giveWay, QUIET, TONE, TRACED, useValue } from './glass-parts'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 
 export type GlassStep<T extends string = string> = {
@@ -381,7 +381,7 @@ export function GlassStepperPanel({ value, keepMounted = true, className = '', c
   const inside = (keepMounted || held) && children
   if (!vertical) {
     return (
-      <div {...group} hidden={!current} className={`outline-none transition-opacity duration-150 starting:opacity-0 ${className}`} {...rest}>
+      <div {...group} hidden={!current} className={`outline-none transition-opacity duration-150 starting:opacity-0 ${giveWay(className, 'pt-6')} ${className}`} {...rest}>
         {inside}
       </div>
     )
