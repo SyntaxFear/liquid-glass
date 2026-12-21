@@ -36,7 +36,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 import { tellForm } from './controls/shared'
 import { GlassInputGroup, GlassInputGroupButton, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { GlassSwap } from './glass-layer'
-import { EASE, INK, QUIET, QUIET_ON_GLASS, TONE, upTo, type GlassTone } from './glass-parts'
+import { EASE, INK, noContent, ownHeight, QUIET, QUIET_ON_GLASS, TONE, upTo, type GlassTone } from './glass-parts'
 import { TEXTAREA_SIZES } from './glass-textarea'
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input'
@@ -285,10 +285,10 @@ export function GlassPasswordInput({
     return () => clearTimeout(timer)
   }, [word, strengthLabel])
 
-  const width = upTo(className, 'w-72', { whole: 'w-72! max-w-full' })
+  const width = `${upTo(className, 'w-72', 'w-72')} ${noContent(className, '[--glass-own:18rem]')}`
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : TEXTAREA_SIZES[size].corners
   return (
-    <div className={`@container/password inline-grid shrink-0 grid-cols-[minmax(0,1fr)] align-top ${corners} ${width} ${className}`}>
+    <div className={`@container/password inline-grid ${ownHeight(className) ? 'shrink-0' : ''} grid-cols-[minmax(0,1fr)] align-top ${corners} ${width} ${className}`}>
       <PasswordInput
         {...{ value, defaultValue, visible, defaultVisible, autoComplete, name, form, required, disabled, readOnly }}
         controller={field}
