@@ -20,7 +20,7 @@ A card's three parts in one field that reads them as a person writes them and ha
 | late and refusing parents | `useAnswers` |
 | what a number is | `glass-card-number.ts`: brands, lengths, groups, last digit, date |
 
-Left open and decided: the number's input carries what is wrong in all three, since a GlassField looks at one control; on a failed submit the caret goes on to the part that is wrong. A GlassField's `name` does not send the card: only a `name` on the input does, so that raw card numbers are sent nowhere by accident. UnionPay's last digit is not checked (some prove nothing). It reads from the left in every language. Narrower than 25rem (28 at `lg`) it has two lines. Reduced motion and no WebGL2: as Input Group.
+Left open and decided: the number's input carries what is wrong in all three, since a GlassField looks at one control; on a failed submit the caret goes on to the part that is wrong. A GlassField's `name` does not send the card: only a `name` on the input does, so that raw card numbers are sent nowhere by accident. UnionPay's last digit is not checked (some prove nothing). It reads from the left in every language. Narrower than about 26rem (30 at `lg`) it has two lines. Reduced motion and no WebGL2: as Input Group.
 ## page
 ```ts
 {
@@ -76,7 +76,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       { type: 'demo', id: 'glass-card-input-form', title: 'In a form, on two lines' },
       {
         type: 'p',
-        text: 'Where it is narrower than 25rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
+        text: 'A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 26rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
       },
       h('API reference'),
       {
