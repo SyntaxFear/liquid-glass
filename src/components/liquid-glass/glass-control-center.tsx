@@ -23,16 +23,17 @@
 // keyboard and the ARIA, its Tooltip the names. The hand on a slider is ours: it goes on from where it is,
 // wherever on the tile you begin. COPY VERBATIM. MIT, see LICENSE.
 
-import { Slider, SliderThumb, SliderTrack, createSliderController } from '@ui-sdk/react/slider'
+import { Slider, SliderThumb, SliderTrack, createSliderController, type SliderOptions } from '@ui-sdk/react/slider'
 import { Toggle, type ToggleOptions } from '@ui-sdk/react/toggle'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { cloneElement, createContext, useContext, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, createContext, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 
+import { tellForm } from './controls/shared'
 import { clamp } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassStyles, GlassSwap } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { FILLED, SHAPED, TRACED, giveWay, noContent, onlyChild, softButton, upTo, type GlassTone } from './glass-parts'
+import { FILLED, SHAPED, TRACED, giveWay, noContent, onlyChild, softButton, upTo, useAnswers, type GlassTone } from './glass-parts'
 import { GlassSoftButton, type GlassSoftButtonProps } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { FLOODS, TOGGLE_TONE, useFlood } from './glass-toggle'
@@ -141,9 +142,9 @@ export type GlassControlTileProps = {
 
 const CenterContext = createContext<{ tips?: ReturnType<typeof createTooltipController>; inGroup: boolean }>({ inGroup: false })
 
-/** The cells are square: as tall as the columns are wide, which is why the pane is a size container. (100cqw is its width inside the padding.) */
+/** The cells are square: as tall as the columns are wide, which is why the pane is a size container. (100cqw is its width inside the padding.) What is between and around them is px: larger text would leave them no room. */
 const GRID =
-  'grid grid-cols-4 justify-center gap-3 auto-rows-[calc((100cqw-2.25rem)/4)] @md:grid-cols-6 @md:auto-rows-[calc((100cqw-3.75rem)/6)] @2xl:grid-cols-[repeat(8,minmax(0,5.5rem))] @2xl:auto-rows-[min(5.5rem,calc((100cqw-5.25rem)/8))]'
+  'grid grid-cols-4 justify-center gap-[12px] auto-rows-[calc((100cqw-36px)/4)] @md:grid-cols-6 @md:auto-rows-[calc((100cqw-60px)/6)] @2xl:grid-cols-[repeat(8,minmax(0,5.5rem))] @2xl:auto-rows-[min(5.5rem,calc((100cqw-84px)/8))]'
 
 export function GlassControlCenter({ children, variant = 'panel', className = '', ...rest }: GlassControlCenterProps) {
   const [tips] = useState(createTooltipController)
@@ -164,7 +165,7 @@ export function GlassControlCenter({ children, variant = 'panel', className = ''
     )
   const Pane = variant === 'glass' ? GlassCard : GlassPanel
   return (
-    <Pane {...(variant === 'glass' ? SURFACE_CARD : {})} role={named} {...rest} className={`not-prose @container p-3.5 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'} ${width} ${className}`}>
+    <Pane {...(variant === 'glass' ? SURFACE_CARD : {})} role={named} {...rest} className={`not-prose @container p-[14px] ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'} ${width} ${className}`}>
       {inside}
     </Pane>
   )
@@ -185,14 +186,14 @@ const shapeOf = (columns: number, rows: number, inGroup: boolean) => (inGroup ||
 type Shape = ReturnType<typeof shapeOf>
 const LIES: Record<Shape, string> = {
   cell: 'rounded-full px-0!',
-  row: 'justify-start! gap-2! rounded-full p-2.5! text-start',
-  block: 'flex-col items-start! justify-between! gap-2 rounded-3xl p-3.5! text-start',
+  row: 'justify-start! gap-[8px]! rounded-full p-[10px]! text-start',
+  block: 'flex-col items-start! justify-between! gap-[8px] rounded-3xl p-[14px]! text-start',
 }
 /** The disc the icon stands on. In a tile of one cell it is the whole tile, and has no fill of its own. */
 const DISCS: Record<Shape, string> = {
   cell: 'absolute inset-0',
   row: 'relative aspect-square h-full bg-current/10',
-  block: 'relative size-11 bg-current/10',
+  block: 'relative size-[44px] bg-current/10',
 }
 
 const TILE = 'relative isolate overflow-clip'
@@ -205,16 +206,16 @@ function Face({ shape, label, description, icon, on = false, tone = 'blue', fill
       <span
         aria-hidden={shape === 'cell' || undefined}
         data-pressed={on ? '' : undefined}
-        className={`isolate grid shrink-0 place-items-center overflow-clip rounded-full transition-[color] duration-150 ${DISCS[shape]} ${TOGGLE_TONE[tone].ink} [&_svg]:shrink-0 ${inGroup || shape !== 'cell' ? '[&_svg]:size-5!' : '[&_svg]:size-6!'}`}
+        className={`isolate grid shrink-0 place-items-center overflow-clip rounded-full transition-[color] duration-150 ${DISCS[shape]} ${TOGGLE_TONE[tone].ink} [&_svg]:shrink-0 ${inGroup || shape !== 'cell' ? '[&_svg]:size-[20px]!' : '[&_svg]:size-[24px]!'}`}
       >
         {fills && <Fill on={on} tone={tone} />}
         <GlassSwap>{icon}</GlassSwap>
       </span>
       {shape !== 'cell' && (
         <span className="flex max-w-full min-w-0 flex-col leading-tight">
-          <span className={`text-[13px] font-semibold ${shape === 'row' && description ? 'truncate' : 'line-clamp-2 wrap-break-word whitespace-normal'}`}>{label}</span>
+          <span className="line-clamp-2 text-[13px] font-semibold wrap-break-word whitespace-normal">{label}</span>
           {description && (
-            <span className="truncate text-xs font-medium opacity-70">
+            <span className="truncate text-[12px] font-medium opacity-70">
               <GlassSwap>{description}</GlassSwap>
             </span>
           )}
@@ -282,11 +283,12 @@ export function GlassControlButton({ label, icon, description, columns = 1, rows
         {...rest}
         {...(asChild ? { disabled } : offProps(disabled))}
         onClick={disabled ? (event) => event.preventDefault() : onClick}
-        asChild={asChild}
+        asChild
         style={place.style}
         className={`${TILE} ${place.box} ${LIES[shape]} ${className}`}
       >
-        {asChild ? cloneElement(onlyChild(children), undefined, face) : face}
+        {/* kit-ok: the button is GlassSoftButton's. Given the face as content of its own, it would swap it for each new icon. */}
+        {cloneElement(asChild ? onlyChild(children) : <button type={rest.type ?? 'button'} />, undefined, face)}
       </GlassSoftButton>
     </Named>
   )
@@ -328,6 +330,53 @@ export function GlassControlSlider({
   const hand = useRef<Held | null>(null)
   const span = max - min || 1
 
+  // ── The value ─────────────────────────────────────────────────────────────
+
+  // What is shown: yours, but for the moment between a move and your answer, which may come late. (`undefined`: it keeps its own.)
+  const [held, setHeld] = useState(value)
+  const latest = useRef({ held, value, onValueCommit })
+  latest.current = { held, value, onValueCommit }
+  const answers = useAnswers<number | undefined>(
+    value,
+    () => latest.current.held,
+    () => setHeld(latest.current.value),
+  )
+  // `before`: where the move began; `left`: it has been let go; `asked`: a value of the hand's the form has not heard of; `told`: it has of one.
+  const move = useRef<{ before: number | null; left: boolean; asked: number | null; told: boolean }>({ before: null, left: false, asked: null, told: false })
+  const hidden = () => root.current?.querySelector('[data-slot="slider-input"]') ?? root.current
+  /** Tells what stands: the form of each step, and where it was left once you have it too. (UI SDK tells the form of the keys.) */
+  const hear = () => {
+    const m = move.current
+    const now = own.getValue()
+    if (m.asked === now) {
+      m.asked = null
+      m.told = true
+      tellForm(hidden(), 'input')
+    }
+    const { held, value, onValueCommit } = latest.current
+    if (!m.left || !Object.is(held, value)) return
+    move.current = { before: null, left: false, asked: null, told: false }
+    if (m.before !== null && m.before !== now) onValueCommit?.(now)
+    if (m.told) tellForm(hidden(), 'change')
+  }
+  useEffect(hear)
+  const change: SliderOptions<number>['onValueChange'] = (next, { reason }) => {
+    const m = move.current
+    if (reason !== 'reset' && reason !== 'restore') m.before ??= own.getValue()
+    m.left = false
+    if (hand.current) m.asked = next
+    if (value !== undefined) {
+      latest.current.held = next
+      answers(next)
+      setHeld(next)
+    }
+    onValueChange?.(next)
+  }
+  const leave = () => {
+    move.current.left = true
+    hear()
+  }
+
   // (Off by the field or the fieldset around it, too.)
   const off = () => !!root.current?.hasAttribute('data-disabled')
   /** How far the pointer is along it, from its least: 0–1 is in the tile. */
@@ -337,7 +386,34 @@ export function GlassControlSlider({
     const part = (x - box.left) / box.width
     return getComputedStyle(event.currentTarget).direction === 'rtl' ? 1 - part : part
   }
-  const put = (part: number) => own.setValue(min + clamp(part) * span)
+  const set = (next: number) => {
+    own.setValue(next)
+    // (One that it keeps itself stands already, and renders nothing here.)
+    hear()
+  }
+  const put = (part: number) => set(min + clamp(part) * span)
+  const letGo = () => {
+    hand.current = null
+    root.current?.removeAttribute('data-held')
+    root.current?.removeAttribute('data-follows')
+    window.removeEventListener('keydown', escapes.current, true)
+    leave()
+  }
+  // Escape puts it back, and is for nothing else then: heard before a dialog around it hears it.
+  const escapes = useRef((event: KeyboardEvent) => {
+    if (event.key === 'Escape') drops.current(event)
+  })
+  const drops = useRef((_: KeyboardEvent) => {})
+  drops.current = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (hand.current) set(hand.current.before)
+    letGo()
+  }
+  useEffect(() => {
+    const heard = escapes.current
+    return () => window.removeEventListener('keydown', heard, true)
+  }, [])
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (off() || event.button !== 0 || hand.current) return
     event.preventDefault()
@@ -345,6 +421,7 @@ export function GlassControlSlider({
     const now = own.getValue()
     hand.current = { id: event.pointerId, x: event.clientX, y: event.clientY, from: (now - min) / span - along(event), before: now, moved: false }
     root.current?.setAttribute('data-held', '')
+    window.addEventListener('keydown', escapes.current, true)
   }
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const h = hand.current
@@ -366,29 +443,25 @@ export function GlassControlSlider({
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
     const h = hand.current
     if (!h || event.pointerId !== h.id) return
-    hand.current = null
-    root.current?.removeAttribute('data-held')
-    root.current?.removeAttribute('data-follows')
     if (event.type === 'pointerup' && !off()) {
       if (!h.moved && Math.hypot(event.clientX - h.x, event.clientY - h.y) < 10) put(along(event))
       // (The keys go on from here. A ring is for them alone.)
       root.current?.setAttribute('data-by-hand', '')
       event.currentTarget.querySelector('input')?.focus({ preventScroll: true })
     }
-    // (Told once React has the last value: it may be yours to keep.)
-    queueMicrotask(() => own.getValue() !== h.before && onValueCommit?.(own.getValue()))
+    letGo()
   }
 
-  const at = `absolute grid place-items-center [&_svg]:size-6 [&_svg]:shrink-0 ${vertical ? 'inset-x-0 bottom-0 aspect-square' : 'inset-y-0 start-0 aspect-square'}`
+  const at = `absolute grid place-items-center [&_svg]:size-[24px] [&_svg]:shrink-0 ${vertical ? 'inset-x-0 bottom-0 aspect-square' : 'inset-y-0 start-0 aspect-square'}`
   return (
     <Slider<number>
       ref={root}
       {...rest}
       controller={own}
-      value={value}
+      value={value === undefined ? undefined : held}
       defaultValue={defaultValue}
-      onValueChange={onValueChange && ((next) => onValueChange(next))}
-      onValueCommit={onValueCommit && ((next) => onValueCommit(next))}
+      onValueChange={change}
+      onValueCommit={leave}
       min={min}
       max={max}
       step={step}
@@ -417,7 +490,7 @@ export function GlassControlSlider({
       </span>
       <Named label={label}>
         <Hand
-          role="group"
+          // (For the tooltip, which wants a name on what it stands on. With no role it is not read out: the thumb's is.)
           aria-label={label}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -442,7 +515,7 @@ export function GlassControlGroup({ label, columns = 2, rows = 2, children, clas
   const center = useContext(CenterContext)
   const place = usePlace(columns, rows, style)
   return (
-    <div role="group" aria-label={label} {...rest} style={{ ...place.style, gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`, gridTemplateRows: `repeat(${rows},minmax(0,1fr))` }} className={`grid min-w-0 gap-2 rounded-3xl bg-current/5 p-2.5 ${TRACED} ${className}`}>
+    <div role="group" aria-label={label} {...rest} style={{ ...place.style, gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`, gridTemplateRows: `repeat(${rows},minmax(0,1fr))` }} className={`grid min-w-0 gap-[8px] rounded-3xl bg-current/5 p-[10px] ${TRACED} ${className}`}>
       <CenterContext value={{ ...center, inGroup: true }}>{children}</CenterContext>
     </div>
   )
@@ -452,7 +525,7 @@ export function GlassControlGroup({ label, columns = 2, rows = 2, children, clas
 export function GlassControlTile({ label, columns = 4, rows = 1, children, className = '', style, ...rest }: GlassControlTileProps) {
   const place = usePlace(columns, rows, style)
   return (
-    <div role={label ? 'group' : undefined} aria-label={label} {...rest} style={place.style} className={`min-h-0 min-w-0 rounded-3xl bg-current/5 p-3.5 text-sm ${TRACED} ${className}`}>
+    <div role={label ? 'group' : undefined} aria-label={label} {...rest} style={place.style} className={`min-h-0 min-w-0 overflow-clip rounded-3xl bg-current/5 p-[14px] text-sm ${TRACED} ${className}`}>
       {children}
     </div>
   )
