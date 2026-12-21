@@ -104,6 +104,8 @@ const ROW =
   'relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-current/10 [&_svg]:size-4 [&_svg]:shrink-0'
 /** The surface's own words: the menu's, and a submenu's. */
 const SURFACE = 'min-w-44 max-w-[calc(100vw-1rem)] rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
+/** With a room of yours at the edges (`p-0`) ours goes: Tailwind writes `p-0` first. */
+const roomy = (className: string) => (/(^|\s)!?p-/.test(className) ? SURFACE.replace(' p-1.5', '') : SURFACE)
 
 /** What every menu is laid out by: longer than the room it has, it scrolls inside its glass. (A list in a panel of another part takes it too.) */
 export const MENU_SCROLLS = `flex ${OPENED_ROOM} flex-col *:data-glass-list:min-h-0 *:data-glass-list:overflow-y-auto *:data-glass-list:overscroll-contain *:data-glass-list:rounded-[18px] *:data-glass-list:[scrollbar-width:none] [&>[data-glass-list]::-webkit-scrollbar]:hidden [&>[data-glass-list]>*]:shrink-0`
@@ -154,7 +156,7 @@ export function GlassMenuContent({
 }) {
   const popup = useContext(GlassPopupContext)
   return (
-    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${SURFACE} ${MENU_SCROLLS} ${className}`} {...rest}>
+    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${roomy(className)} ${MENU_SCROLLS} ${className}`} {...rest}>
       {popup && <GlassPopupSurface popup={popup} />}
       {behind}
       {/* A submenu inside is a surface of its own, not this menu's. */}
@@ -330,7 +332,7 @@ export function GlassMenuSubContent({ children, className = '', side, sideOffset
       alignOffset={under ? shift : alignOffset}
       // (Never a scroll box itself: the glass is drawn a little past the card's own box. The list in it is.)
       // The glass of the menu it lies beside, not a card's own.
-      render={<GlassCard {...SURFACE_CARD} className={`${SURFACE} ${OPENED_ROOM} flex flex-col overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
+      render={<GlassCard {...SURFACE_CARD} className={`${roomy(className)} ${OPENED_ROOM} flex flex-col overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
       {...rest}
     >
       <div ref={list} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>

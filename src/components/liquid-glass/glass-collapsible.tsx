@@ -29,7 +29,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react
 import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { GlassStyles, followGlass } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, SLIDE, TURNS, still, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, ownWidth, SLIDE, TURNS, still, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible'
@@ -86,7 +86,7 @@ export function GlassCollapsibleTrigger({ children, asChild = false, className =
   return (
     <CollapsibleTrigger
       data-glass-item=""
-      className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[14px] px-3.5 py-2 text-start text-sm leading-5 font-medium select-none transition-[background-color] duration-150 hover:bg-current/10 data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:opacity-40 sm:min-h-10 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}`}
+      className={`flex min-h-11 ${ownWidth(className) ? '' : 'w-full'} cursor-pointer items-center gap-2.5 rounded-[14px] px-3.5 py-2 text-start text-sm leading-5 font-medium select-none transition-[background-color] duration-150 hover:bg-current/10 data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:opacity-40 sm:min-h-10 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}`}
       {...rest}
     >
       {children}
