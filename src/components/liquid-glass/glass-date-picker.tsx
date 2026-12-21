@@ -301,7 +301,7 @@ export function GlassDatePicker({
     setValue(first)
   })
   const now = today ?? todayDate(options.timeZone)
-  const width = upTo(className, 'w-72')
+  const width = upTo(className, 'w-72', { holds: 'min-w-[min(18rem,calc(100%-10rem))]' })
 
   return (
     <DatePicker

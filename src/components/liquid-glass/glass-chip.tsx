@@ -24,7 +24,7 @@
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
-import { EASE, FOCUS, FOCUS_INSIDE, Glyph, inPlace, PICKED, SLIDE, TONE, noWider, slideHeight, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, givesWay, Glyph, inPlace, PICKED, SLIDE, TONE, heightOf, noWider, slideHeight, tellGlass, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassChipSize = 'sm' | 'md' | 'lg'
@@ -138,7 +138,7 @@ export function GlassChip(props: GlassChipProps) {
       data-glass-chip=""
       data-on={lit ? '' : undefined}
       onKeyDown={onRemove && !disabled ? removes : undefined}
-      className={`group/chip relative inline-flex ${noWider(className)} shrink-0 align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
+      className={`group/chip relative inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
     >
       {Main === 'button' ? (
         // It fills the capsule, which is the button one sees; the one that takes it away lies beside it.
@@ -188,8 +188,9 @@ const LEAVE = { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)', fill: 'for
  * the one that is gone is put back where it stood, out of reach, for as long as it takes to go.
  * `lands`: one that comes has a way in of its own. `folds`: with a line more or less the row goes to
  * its new height with them, and what stands under it goes along. (Not in a field, whose glass does that.)
+ * `ends`: the end of one is what is followed, where something before its chip comes and goes with the others (the "and" of a condition).
  */
-export function useComings(row: RefObject<HTMLElement | null>, { lands = false, folds = false } = {}) {
+export function useComings(row: RefObject<HTMLElement | null>, { lands = false, folds = false, ends = false } = {}) {
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
@@ -197,12 +198,12 @@ export function useComings(row: RefObject<HTMLElement | null>, { lands = false, 
     const slides = new WeakMap<Node, Animation>()
     const chips = () => ([...el.children] as HTMLElement[]).filter((chip) => !chip.inert)
     // How the row was laid out: how wide, how tall, which way, and how far a field's row stood out (GlassMultiSelect's `LINES`: only while there are chips in it).
-    let was = { width: '', height: 0, rtl: false, out: 0 }
+    let was: { width: string; height?: number; rtl: boolean; out: number } = { width: '', rtl: false, out: 0 }
     const look = () => {
       const { width, direction, marginLeft, marginRight } = getComputedStyle(el)
       const rtl = direction === 'rtl'
       // (Only what is less than nothing: a margin that is `auto` changes with the window.)
-      return { width, height: el.offsetHeight, rtl, out: Math.min(0, parseFloat(rtl ? marginRight : marginLeft)) || 0 }
+      return { width, height: heightOf(el), rtl, out: Math.min(0, parseFloat(rtl ? marginRight : marginLeft)) || 0 }
     }
     /**
      * How far the row itself has gone to the left by this change, in its own px: one as wide as its chips that stands
@@ -240,6 +241,8 @@ export function useComings(row: RefObject<HTMLElement | null>, { lands = false, 
       // (Other classes, another way to read: they stand elsewhere at once.)
       if (changes.every((change) => change.type === 'attributes') || was.rtl !== (getComputedStyle(el).direction === 'rtl')) return note()
       const seen = was.height
+      // (It was out of sight: they are where they are.)
+      if (seen === undefined) return note()
       const gone = new Set(changes.flatMap((change) => [...change.removedNodes])) as Set<HTMLElement>
       const { rtl } = was
       const moved = shift()
@@ -252,7 +255,7 @@ export function useComings(row: RefObject<HTMLElement | null>, { lands = false, 
         }
         const [x = 0, y = 0] = getComputedStyle(chip).translate.split(' ').map((part) => parseFloat(part) || 0)
         // (From where it starts to where it starts: the input among the chips of a field is as wide as what they leave.)
-        const start = rtl ? was.w - chip.offsetWidth : 0
+        const start = rtl !== ends ? was.w - chip.offsetWidth : 0
         const from = { x: was.x + start + moved + x - chip.offsetLeft, y: was.y + y - chip.offsetTop }
         if (still || Math.abs(from.x) + Math.abs(from.y) < 1) continue
         slides.get(chip)?.cancel()
@@ -269,14 +272,14 @@ export function useComings(row: RefObject<HTMLElement | null>, { lands = false, 
         chip.animate([{}, { opacity: 0, ...(still ? {} : { scale: '0.8' }) }], LEAVE).finished.then(() => chip.remove(), () => {})
       }
       note()
-      if (folds) slideHeight(el, seen)
+      if (folds && slideHeight(el, seen)) tellGlass(el)
     })
     watch.observe(el, { childList: true, attributeFilter: ['class'] })
     return () => {
       watch.disconnect()
       size.disconnect()
     }
-  }, [row, lands, folds])
+  }, [row, lands, folds, ends])
 }
 
 export function GlassChipGroup({ children, size = 'md', className = '', ...rest }: GlassChipGroupProps) {

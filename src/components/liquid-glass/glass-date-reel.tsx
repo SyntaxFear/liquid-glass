@@ -764,11 +764,12 @@ function ReelColumn({
 
   // Keys the reel takes over from UI SDK. With a minute step, the arrow keys go from entry to entry
   // (UI SDK steps by one minute), and a typed minute between two entries is taken to the nearer one
-  // when the reel is left. The year reel ends where its wheel ends (UI SDK's year runs from 1 to
+  // when the reel is left, or a form sent from it. The year reel ends where its wheel ends (UI SDK's year runs from 1 to
   // 9999 and goes round): Home and End go to its first and last year, and the arrows stop there.
   const onKeyDownCapture = (e: KeyboardEvent) => {
     reels.keyAt = performance.now()
     if (e.key !== 'Shift' && e.target instanceof HTMLElement) delete e.target.dataset.pressed
+    if (e.key === 'Enter') onStep()
     if (readOnly || disabled || segment.value === null) return
     const at = index(spec, segment.value)
     let to: number | null = null
@@ -786,18 +787,19 @@ function ReelColumn({
     e.stopPropagation()
     ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }))
   }
+  /** Takes a typed minute between two entries to the nearer one. */
+  const onStep = () => {
+    const now = ctl.getValue()
+    const typed = Number(now?.match(/(?:^|T)\d\d:(\d\d)/)?.[1])
+    if (spec.type !== 'minute' || readOnly || disabled || !now || !(typed % spec.step)) return
+    // (58 is the last entry, not the first of the same hour.)
+    const near = valueAt(spec, Math.min(spec.count - 1, index(spec, typed)))
+    ctl.setValue(now.replace(/((?:^|T)\d\d:)\d\d/, `$1${String(near).padStart(2, '0')}`))
+  }
   const onBlur = (e: FocusEvent<HTMLInputElement>) => {
     delete e.currentTarget.dataset.pressed
-    if (spec.step === 1) return
     // (The digit that ends the minute takes the focus on, to AM and PM, before React has drawn it: what was typed is read right after that, and before another key can come.)
-    queueMicrotask(() => {
-      const now = ctl.getValue()
-      const typed = Number(now?.match(/(?:^|T)\d\d:(\d\d)/)?.[1])
-      if (!now || !(typed % spec.step)) return
-      // (58 is the last entry, not the first of the same hour.)
-      const near = valueAt(spec, Math.min(spec.count - 1, index(spec, typed)))
-      ctl.setValue(now.replace(/((?:^|T)\d\d:)\d\d/, `$1${String(near).padStart(2, '0')}`))
-    })
+    queueMicrotask(onStep)
   }
 
   const labels = useMemo(() => Array.from({ length: Math.min(spec.count, 400) }, (_, i) => spec.label(spec.min + i * spec.step)), [spec])
