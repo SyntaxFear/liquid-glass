@@ -370,5 +370,6 @@ export const makeReel = <T extends string>(spec: ReelSpec<T>, at: number, value:
 /** How far a wheel's event turns, in px, whatever its unit. */
 export const wheelPx = (e: WheelEvent, height: number) => (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * height : e.deltaY)
 
-/** The fade of a reel on its way in, after the reels before it. */
-export const reelFade = (order: number) => `opacity ${DATE_REEL.reveal.duration}s ${DATE_REEL.reveal.ease} ${order * DATE_REEL.stagger}s`
+/** The fade of a reel on its way in, after the reels before it (their number, or a CSS variable that holds it). */
+export const reelFade = (order: number | `var(${string})`) =>
+  `opacity ${DATE_REEL.reveal.duration}s ${DATE_REEL.reveal.ease} ${typeof order === 'number' ? `${order * DATE_REEL.stagger}s` : `calc(${order} * ${DATE_REEL.stagger}s)`}`
