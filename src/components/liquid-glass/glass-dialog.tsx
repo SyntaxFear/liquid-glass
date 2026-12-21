@@ -112,8 +112,9 @@ const MOTION =
  * The pane's layout, measured on Apple's alert: the title and message 22 px in from the edge,
  * the buttons 14 px, 48 px tall capsules 10 px apart, and corners of 14 + 24 = 38 px. An alert
  * is narrower than a dialog (20rem, a phone's alert), a dialog leaves room for a form (28rem).
+ * (A form of yours around the fields and the answers may be less tall than they are, or nothing in it would ever scroll.)
  */
-const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word'
+const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5 wrap-break-word [&>form]:min-h-0'
 const WIDTH = { dialog: 'w-[min(28rem,calc(100%-2rem))]', alert: 'w-[min(20rem,calc(100%-2rem))]' }
 /** The buttons inside the pane: capsules as tall as a finger needs. */
 const ACTION =

@@ -41,7 +41,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { addDays, addMonths, endOfMonth, firstDayOfWeek, formatDate, formatDateRange, isISODate, monthGrid, startOfMonth, startOfWeek, todayDate, weekdayNames } from '@ui-sdk/react/date'
-import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, createPopoverController, type PopoverProps } from '@ui-sdk/react/popover'
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -54,7 +54,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { DAY, byTime, carried, clockOf, columnsOf, dayAt, drawnFrom, drawnIn, hiddenIn, hoursFor, isLong, isOn, lanesOf, midnightOf, minuteOf, nudged, partOn, pressedAt, spanOf, startOf, stopsIn, stretched, timesOf, type EventColumn, type EventPart, type EventPlace, type EventSpan } from './glass-event-days'
 import { GlassSwap } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, TRACED, softButton, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, FROST_STUCK, Glyph, Holding, INK, LIST_ROWS, PICKED, POP, QUIET, ROW_CORNERS, SLIDE, TONE, TRACED, softButton, useHoldsFocus, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
@@ -1125,16 +1125,17 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   useEffect(() => {
     if (control.isOpen() && document.activeElement === document.body) inside.current?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
   }, [payload, control])
+  const [change, hold] = useHoldsFocus<boolean, Parameters<NonNullable<PopoverProps['onOpenChange']>>[1]>((open, { reason }) => {
+    if (open) setOpens((n) => n + 1)
+    else if (reason === 'outside-press') shut.current = performance.now()
+  })
   // Its event was taken away: they close.
   useEffect(() => {
     if (payload.startsWith('e:') && !chosen) control.close()
   }, [payload, chosen, control])
 
   return (
-    <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={(open, { reason }) => {
-        if (open) setOpens((n) => n + 1)
-        else if (reason === 'outside-press') shut.current = performance.now()
-      }}>
+    <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={change}>
       {/* (Cut 1 px inside the pane, whose line at the edge nothing may cover.) */}
       <div ref={root} {...board} className="relative h-full overflow-clip rounded-[19px]">
         {timed ? <Hours {...props} date={date} narrow={narrow} weekStartsOn={weekStartsOn} view={view} setDate={setDate} recall={recall} /> : month ? <Month {...props} month={date.slice(0, 7)} weekStartsOn={weekStartsOn} /> : <Agenda month={view === 'month'} date={date} setDate={setDate} groups={agenda} today={today} tab={tab} weekStartsOn={weekStartsOn} items={items} recall={recall} />}
@@ -1176,9 +1177,9 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
         finalFocus={() => opener() ?? all(root.current, '[data-event-stop]').find((el) => el.dataset.eventStop === tab)}
         render={<GlassCard {...SURFACE_CARD} className={`group/glass max-h-(--available-height) w-72 max-w-[calc(100vw-1rem)] rounded-[26px] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP}`} />}
       >
-        <div ref={inside} className={`overflow-y-auto overscroll-contain rounded-[inherit] p-4 ${NO_BARS} ${listed === null ? 'max-h-[inherit]' : 'max-h-[min(24rem,var(--available-height))]'}`}>
+        <div ref={inside} onFocusCapture={hold.onFocusCapture} className={`overflow-y-auto overscroll-contain rounded-[inherit] p-4 ${NO_BARS} ${listed === null ? 'max-h-[inherit]' : 'max-h-[min(24rem,var(--available-height))]'}`}>
           {details ? (
-            (renderEvent?.(details.event) ?? <Details {...details} />)
+            <Holding value={hold}>{renderEvent?.(details.event) ?? <Details {...details} />}</Holding>
           ) : listed === null ? null : (
             <DayList day={listed} items={items.filter(({ span }) => isOn(span, listed)).sort(byLabel)} open={(value) => void control.open({ payload: `e:${value}` })} />
           )}
