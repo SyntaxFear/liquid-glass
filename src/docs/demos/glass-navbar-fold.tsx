@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+import { FOCUS_INSIDE } from '@/components/liquid-glass/glass-parts'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const rooms = [
@@ -18,7 +19,7 @@ export default function Demo() {
   // A page, which goes by under the bar
   return (
     <div className="w-full max-w-[22.5rem] overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div className={`h-[22rem] overflow-y-auto ${NO_BARS}`} tabIndex={0} role="group" aria-label="The app">
+      <div className={`h-[22rem] overflow-y-auto rounded-[19px] ${FOCUS_INSIDE} ${NO_BARS}`} tabIndex={0} role="group" aria-label="The app">
         <GlassNavbar skipTo={null}>
           <GlassNavbarBrand href="#guest-house">Casa Lume</GlassNavbarBrand>
           <GlassNavbarLinks aria-label="Casa Lume">
