@@ -107,11 +107,15 @@ const FIGURES: [px: number, className: string][] = [
   [10, 'text-[10px] tracking-tighter'],
 ]
 const WIDE = 0.6
+/** How many figures wide it is: a point, a comma or a space is narrower. */
+const figuresOf = (text: string) => [...text].reduce((sum, one) => sum + (/[.,'’°\s٬٫]/.test(one) ? 0.4 : 1), 0)
 /** Knob's ring: three quarters of the way round and open at the bottom, in shares of a turn from the top. */
 const START = 0.625
 const SWEEP = 0.75
 /** Knob's dot for a mark (× the ring), larger: here it is only looked at, and there is no click to feel it by. */
 const DOT = 0.3
+/** …and not under this many px from its middle: on the thinnest ring it would be hard to find. */
+const DOT_LEAST = 2.1
 /** How long the fill takes to its colour in another zone (s). */
 const TINT = 0.15
 const TONES: Record<GlassGaugeTone, string> = { blue: COLOURS[0], green: COLOURS[1], orange: COLOURS[2], red: COLOURS[3] }
@@ -174,11 +178,12 @@ function Plain(props: DialProps) {
       />
       {dot !== null && (
         <circle
-          r={thick * DOT}
+          r={Math.max(DOT_LEAST, thick * DOT)}
           cx={Math.sin((START + dot * SWEEP) * 2 * Math.PI) * radius}
           cy={-Math.cos((START + dot * SWEEP) * 2 * Math.PI) * radius}
           strokeWidth={0}
-          className={dot <= part + 0.001 ? 'fill-white' : 'fill-neutral-600 dark:fill-neutral-400'}
+          // (White once the fill is there, and not before it.)
+          className={`transition-[fill] duration-150 motion-reduce:transition-none ${dot <= part + 0.001 ? 'fill-white delay-200' : 'fill-neutral-600 dark:fill-neutral-400'}`}
         />
       )}
     </svg>
@@ -232,7 +237,7 @@ function Tube(props: DialProps) {
       if (dot !== null) {
         const at = (START + dot * SWEEP) * 2 * Math.PI
         bg.beginPath()
-        bg.arc(x + Math.sin(at) * radius, y - Math.cos(at) * radius, thick * DOT, 0, 2 * Math.PI)
+        bg.arc(x + Math.sin(at) * radius, y - Math.cos(at) * radius, Math.max(DOT_LEAST, thick * DOT), 0, 2 * Math.PI)
         bg.fillStyle = dot <= fill.current.x + 0.001 ? '#ffffff' : tokens.textMuted
         bg.fill()
       }
@@ -312,8 +317,8 @@ export function GlassGauge({
   // The figure is as large as there is room for in the hole; one that has none at all is written short ("1.2M").
   const wide = (hole * 2 - 4) / WIDE
   const long = none ? '–' : say(value)
-  const text = [...long].length * 10 > wide && !none ? say(value, true) : long
-  const figure = FIGURES.find(([px]) => px <= s.text && [...text].length * px <= wide) ?? FIGURES[FIGURES.length - 1]
+  const text = figuresOf(long) * 12 > wide && !none ? say(value, true) : long
+  const figure = FIGURES.find(([px]) => px <= s.text && figuresOf(text) * px <= wide) ?? FIGURES[FIGURES.length - 1]
   const said = [none ? emptyLabel : long, zone?.label, aim !== null && `${targetLabel} ${say(aim)}`].filter(Boolean).join(', ')
   const ends = showRange && [say(min, true), say(max, true)]
 

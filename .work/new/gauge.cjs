@@ -109,7 +109,7 @@ module.exports = async ({ open, ok, settle }) => {
   for (const dir of ['ltr', 'rtl']) {
     const f = await open('gauge/Words', { nogl: true, dir })
     const at = await f.evaluate(() => [...document.querySelectorAll('[role=meter]')].map((m) => { const hole = m.querySelector('.rounded-full'), a = hole.getBoundingClientRect(), b = hole.firstElementChild.getBoundingClientRect(); return { before: a.left - b.left, size: getComputedStyle(hole).fontSize, over: b.width - a.width } }))
-    ok(`${dir}: a long figure begins inside the ring`, at.every((x) => x.before <= 0.5) && at.some((x) => x.over > 5), JSON.stringify(at)); ok(`${dir}: eight characters at md are 12 px, and fit`, at[2].size === '12px' && at[2].over <= 0, JSON.stringify(at[2]))
+    ok(`${dir}: a long figure begins inside the ring`, at.every((x) => x.before <= 0.5) && at.some((x) => x.over > 5), JSON.stringify(at)); ok(`${dir}: eight characters at md are 13 px, and fit`, at[2].size === '13px' && at[2].over <= 0, JSON.stringify(at[2]))
     await f.done()
   }
 

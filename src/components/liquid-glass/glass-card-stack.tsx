@@ -28,7 +28,7 @@ import { Children, useEffect, useLayoutEffect, useRef, useState, type DragEvent,
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still } from './glass-parts'
+import { FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { drive } from './glass-sortable'
 
@@ -109,18 +109,30 @@ export function GlassCardStack({
 
   // ── Which one is on top ───────────────────────────────────────────────────
   // It is a card, and not a number: with one more before it, the same card stays.
-  const [own, setOwn] = useState<{ key: string | null; index: number }>({ key: null, index: defaultValue })
+  const [own, setOwn] = useState<{ key: string | null; index: number; by: number }>({ key: null, index: defaultValue, by: 1 })
   const within = (at: number) => (count ? (loop ? ((Math.round(at) % count) + count) % count : clamp(Math.round(at), 0, count - 1)) || 0 : 0)
   const known = own.key === null ? -1 : keys.indexOf(own.key)
-  const index = within(value ?? (known < 0 ? own.index : known))
+  // With a `value` of yours that comes late: what was asked for is on top at once, and the next step starts from there.
+  const given = value == null ? undefined : within(value)
+  const [asks, setAsks] = useState<{ given?: number; all: number[] }>({ given, all: [] })
+  let { all } = asks
+  if (asks.given !== given) {
+    // (Not one of them: it is a card of your own.)
+    const echo = given === undefined ? -1 : all.indexOf(given)
+    all = echo < 0 ? [] : all.slice(echo + 1)
+    setAsks({ given, all })
+  }
+  const index = within(all.at(-1) ?? given ?? (known < 0 ? own.index : known))
   const top = count ? keys[index] : null
-  if (count && (own.key !== top || own.index !== index)) setOwn({ key: top, index })
+  if (count && (own.key !== top || own.index !== index)) setOwn({ ...own, key: top, index })
 
   /** What was on top before, the cards that are on their way out (the last one first), and whether the top one came back in. */
   const [scene, setScene] = useState<{ top: string | null; index: number; out: string[]; back: boolean; missed: number }>({ top, index, out: [], back: false, missed: 0 })
   if (scene.top !== top) {
     const was = scene.top === null ? -1 : keys.indexOf(scene.top)
-    const ahead = loop ? (index - was + count) % count <= count / 2 : index > was
+    const on = (index - was + count) % count
+    // (Of two that go round, the other one is as near both ways: the way it was asked for.)
+    const ahead = !loop ? index > was : on * 2 === count ? own.by > 0 : on * 2 < count
     const forward = was >= 0 && top !== null && ahead
     setScene({
       top,
@@ -138,10 +150,19 @@ export function GlassCardStack({
     if (!out.includes(key)) pile.push(key)
   }
   const can = (by: number) => count > 1 && (loop || !!cards[index + by])
+  const tell = useAnswers(given, () => index, () => setAsks({ given, all: [] }))
+  // (Two steps in one go, before a render.)
+  const asked = useRef(index)
+  useLayoutEffect(() => {
+    asked.current = index
+  })
   const go = (to: number) => {
     const next = within(to)
-    if (next === index) return
-    setOwn({ key: keys[next], index: next })
+    if (next === asked.current) return
+    setOwn({ key: keys[next], index: next, by: Math.sign(to - asked.current) })
+    asked.current = next
+    if (given !== undefined) setAsks((now) => ({ ...now, all: [...now.all, next] }))
+    tell(next)
     onValueChange?.(next)
   }
 
@@ -242,6 +263,8 @@ export function GlassCardStack({
     release.current ??= drive((dt) => latest.current(dt))
   }
 
+  /** Whether the focus is in a card. What is taken out of the page with it says nothing of that. */
+  const focused = useRef(false)
   const done = useRef(scene)
   useLayoutEffect(() => {
     if (done.current !== scene) {
@@ -259,7 +282,10 @@ export function GlassCardStack({
         // The focus goes along: what it was in is out of reach now.
         const front = scene.top === null ? null : els.current.get(scene.top)
         const active = document.activeElement
-        if (front && active && box.current?.contains(active) && active !== box.current && !front.contains(active)) front.focus({ preventScroll: true })
+        const kept = active && box.current?.contains(active) && active !== box.current && !front?.contains(active)
+        // (Taken out with the card it was in, it is nowhere.)
+        const lost = focused.current && (!active || active === document.body)
+        if (kept || lost) (front ?? root.current)?.focus({ preventScroll: true })
       }
       wake()
     }
@@ -316,7 +342,7 @@ export function GlassCardStack({
       const x = way.gone.x * way.side * far()
       way.gone.v = (speed * way.side * 1000) / far()
       // (Where it would have come to by itself, and not back over the pile.)
-      if (can(1) && (x + speed * HAND.on) * way.side > (box.current?.offsetWidth ?? 0) * HAND.leaves) go(index + 1)
+      if (can(1) && (x + speed * HAND.on) * way.side > (box.current?.offsetWidth ?? 0) * HAND.leaves) go(asked.current + 1)
     }
     wake()
   }
@@ -391,7 +417,7 @@ export function GlassCardStack({
     // (What has arrows of its own keeps them: a field, a slider, a row of tabs. And what has opened out of a card.)
     if (!event.currentTarget.contains(target) || target.closest(`${KEYED},[role=tab],[role=radio],[role=option],[role=menuitem],[role=gridcell],[role=spinbutton]`)) return
     const on = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
-    const to = event.key === on ? index + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? index - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null
+    const to = event.key === on ? asked.current + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? asked.current - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null
     if (to === null) return
     event.preventDefault()
     go(to)
@@ -404,7 +430,7 @@ export function GlassCardStack({
       // (It keeps the focus at the end, where a disabled one would lose it.)
       aria-disabled={!can(by) || undefined}
       aria-label={by > 0 ? nextLabel : previousLabel}
-      onClick={() => can(by) && go(index + by)}
+      onClick={() => go(asked.current + by)}
       className="relative before:absolute before:-inset-1.5 before:rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
     >
       <Glyph name={by > 0 ? 'chevron-right' : 'chevron-left'} />
@@ -413,7 +439,7 @@ export function GlassCardStack({
   const byKey = new Map(cards.map((card) => [card.key, card.child]))
 
   return (
-    <div ref={root} role="group" {...rest} onKeyDown={keyed} className={`not-prose flex min-w-0 flex-col ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
+    <div ref={root} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
       {!count ? (
         <div className="grid min-h-24 flex-1 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>
       ) : (
@@ -423,6 +449,8 @@ export function GlassCardStack({
             <div
               ref={box}
               {...hand}
+              onFocus={() => void (focused.current = true)}
+              onBlur={() => void (focused.current = false)}
               {...(controls && count > 1 ? undefined : { tabIndex: count > 1 ? 0 : undefined, role: 'group', 'aria-label': said })}
               data-glass-skip=""
               data-drawer-no-drag=""
@@ -445,7 +473,7 @@ export function GlassCardStack({
                     aria-hidden={front ? undefined : true}
                     inert={!front}
                     tabIndex={-1}
-                    className={`col-start-1 row-start-1 min-h-0 min-w-0 origin-bottom outline-none ${count > 1 ? 'select-none [-webkit-touch-callout:none]' : ''}`}
+                    className={`col-start-1 row-start-1 min-h-0 min-w-0 origin-bottom rounded-[28px] ${FOCUS} ${count > 1 ? 'select-none [&_:is(input,textarea,[contenteditable])]:select-text [-webkit-touch-callout:none]' : ''}`}
                     style={{ translate: `0px ${depth * PILE.lower}px`, scale: `${1 - depth * PILE.smaller}`, zIndex: 10 - depth }}
                   >
                     {variant === 'bare' ? (
