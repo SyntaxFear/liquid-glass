@@ -57,7 +57,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { glide } from './glass-listbox'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, holding, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -721,7 +721,7 @@ const PANE = 'w-78 max-w-[calc(100vw-1rem)] rounded-[32px]'
 /** The pane alone, always open, in the page. */
 export function GlassEmojiPanel({ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : `w-78 ${holding(className, 'min-w-[min(19.5rem,calc(100%-10rem))]')}`
+  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
   const tall = ownHeight(className) ? '' : 'h-108'
   return (
     // (12 px of room around it, one of which is the card's border.)
