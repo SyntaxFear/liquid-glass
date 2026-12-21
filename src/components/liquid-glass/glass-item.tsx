@@ -20,8 +20,10 @@
 //
 // `swipeActions` are what one does with the row: a finger draws it aside and uncovers them as soft
 // buttons, and drawn all the way it runs the first one. Everyone else has the same ones in a menu behind
-// three dots; on a touch screen those are only for a screen reader and a keyboard. One that `removes` the
-// row takes it along: under a finger it goes off to the side, then, as from the menu, its place folds, and `onSelect` runs.
+// three dots; on a touch screen those are only for a screen reader and a keyboard. From the menu one runs at once
+// and the row stays as it is; if your list then loses it, now, once your server has answered or after a question, its
+// place folds. Under a finger one that `removes` the row takes it along: it goes off to the side, its place folds, and
+// then `onSelect` runs. Return a Promise from it (your server is asked) and the row stays away until that settles.
 //
 // The group lies on one pane of glass (GlassPanel) or, `variant="bare"`, in a GlassCard of yours. The rows have no
 // glass of their own, and neither has a menu that is closed: a list may have hundreds. UI SDK has no such
@@ -51,11 +53,11 @@ export type GlassItemSwipeAction = {
   label: string
   /** Its mark, on the button and in the menu. */
   icon: ReactNode
-  /** Runs when it is chosen, or the row was drawn all the way for the first one. */
-  onSelect: () => void
+  /** Runs when it is chosen, or the row was drawn all the way for the first one. Return a Promise where a server has to answer: after a swipe that `removes` the row stays away until it settles, and comes back if it fails. */
+  onSelect: () => unknown
   /** The button's colour; `red` is red in the menu too. Default `neutral`. */
   tone?: GlassTone
-  /** It takes the row out of your list: the row leaves first (off to the side under a finger, folding from the menu), then `onSelect` runs. One that is still there after that comes back. Default: whether it is `red`. */
+  /** Under a finger the row goes along: off to the side first, then `onSelect` runs, and one that is still in your list after that comes back. (From the menu it goes when your list has lost it.) Default: whether it is `red`. */
   removes?: boolean
   /** It cannot be chosen now. Default false. */
   disabled?: boolean
@@ -144,6 +146,38 @@ const SETTLE = SLIDE.duration
 const LEAVE = 150
 const OUT = 'cubic-bezier(0.23,1,0.32,1)'
 const takes = ({ removes, tone }: GlassItemSwipeAction) => removes ?? tone === 'red'
+const isPromise = (value: unknown): value is PromiseLike<unknown> => typeof (value as PromiseLike<unknown> | null)?.then === 'function'
+/** The row that takes the place of one that goes: the next, or the one before it. (Not one that is on its way out too.) */
+const nextTo = (row: Element) => {
+  for (const way of ['nextElementSibling', 'previousElementSibling'] as const) for (let one = row[way]; one; one = one[way]) if (!(one as HTMLElement).inert) return one
+  return null
+}
+/** The focus goes from a row that is not to be seen any more to the one that takes its place: to its title, or from a menu to its menu. It says where. */
+const handOn = (next: Element | null, had: Element | null) => {
+  const [press, more] = ['[data-glass-item-press]', '[data-glass-item-more]'].map((what) => next?.querySelector<HTMLElement>(what))
+  const to = had?.hasAttribute('data-glass-item-press') ? (press ?? more) : (more ?? press)
+  to?.focus()
+  return to
+}
+/**
+ * A row that your list has lost after something was chosen in its menu: what React has taken out of the page is
+ * put back where it stood, out of reach, and folds from there. `before` and `after` are what it stood between.
+ */
+function foldAway(row: HTMLElement, list: Element | null, before: Element | null, after: Element | null, then: () => void) {
+  // (Not where the whole list is another, or it is in the page again.)
+  if (row.isConnected || !list?.isConnected || ((before || after) && !before?.isConnected && !after?.isConnected)) return
+  row.inert = true
+  if (after?.isConnected) after.before(row)
+  else if (before?.isConnected) before.after(row)
+  else list.append(row)
+  void row.offsetHeight
+  row.setAttribute('data-folded', '')
+  followGlass(document.body)
+  setTimeout(() => {
+    row.remove()
+    then()
+  }, SETTLE)
+}
 /** The panel gets lower as a row folds, over a page that stands still. */
 const SLACK = { y: 48, fixedWidth: true }
 
@@ -151,8 +185,7 @@ const SLACK = { y: 48, fixedWidth: true }
  * The row under a finger. Vertical ways are the page's (`touch-action: pan-y`); a sideways one draws the
  * row towards its start, and the tray at its end is as wide as what it leaves free: the buttons share that,
  * so they grow out of the edge. (The tray's width is the one thing laid out on the way: a box of its own
- * that nothing else goes by.) `inside` holds both; `run` in what it returns is a press on a button,
- * or in the menu: from there a row that goes does not go off to the side, it only folds.
+ * that nothing else goes by.) `inside` holds both; `run` in what it returns is a press on a button.
  */
 function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElement | null>, tray: RefObject<HTMLElement | null>, actions: readonly GlassItemSwipeAction[] | undefined) {
   const latest = useRef(actions)
@@ -161,13 +194,16 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
   })
   const on = !!actions?.length
   const [open, setOpen] = useState(false)
-  const run = useRef<(index: number, aside?: boolean) => void>(() => {})
+  const run = useRef<(index: number) => void>(() => {})
+  /** A server is asked, and the row is out of sight until it has answered, also if it is turned off meanwhile. */
+  const asks = useRef(false)
 
   useEffect(() => {
     const box = inside.current
+    const item = box?.parentElement
     const el = row.current
     const under = tray.current
-    if (!on || !box || !el || !under) return
+    if (!on || !box || !item || !el || !under) return
     const page = new AbortController()
     const { signal } = page
     let x = 0
@@ -175,7 +211,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
     /** The click that ends a swipe, or closes the row, is no press on it. */
     let spent = false
     /** On its way out: what is still to be run. */
-    let leaving: (() => void) | null = null
+    let leaving: (() => unknown) | null = null
     let timer = 0
 
     const way = () => (getComputedStyle(box).direction === 'rtl' ? 1 : -1)
@@ -195,34 +231,59 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       setOpen(to > 0)
     }
 
-    run.current = (index, aside = true) => {
+    const back = () => {
+      item.removeAttribute('data-folded')
+      followGlass(document.body)
+      rest(0)
+    }
+    /** Out of reach as long as it is out of sight. Where the focus was in it, the next row has it, and gives it back. */
+    const wait = (work: PromiseLike<unknown>) => {
+      const had = item.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
+      asks.current = true
+      item.setAttribute('data-folded', '')
+      item.inert = true
+      // (Under reduced motion it has only faded, and would leave its room empty.)
+      item.hidden = still()
+      const now = had && handOn(nextTo(item), had)
+      const settled = () =>
+        // (Answered, your list has a moment to be without it. This one may have been turned off and on since: it is the row that counts.)
+        window.setTimeout(() => {
+          asks.current = false
+          item.inert = item.hidden = false
+          if (!item.isConnected) return
+          back()
+          if (had && document.activeElement === (now ?? document.body)) had.focus({ preventScroll: true })
+        }, 100)
+      work.then(settled, settled)
+    }
+
+    run.current = (index) => {
       const action = latest.current?.[index]
+      if (asks.current) return
       if (!action || action.disabled || leaving) return rest(0)
       if (!takes(action)) {
         rest(0)
-        return action.onSelect()
+        return void action.onSelect()
       }
-      const item = box.parentElement
       setOpen(false)
       leaving = () => {
         leaving = null
-        action.onSelect()
+        return action.onSelect()
       }
       const fold = () => {
-        item?.setAttribute('data-folded', '')
+        item.setAttribute('data-folded', '')
         // (The panel it is on, and glass that stands under that.)
         followGlass(document.body)
         timer = window.setTimeout(() => {
-          leaving?.()
           // (Still in the list, a moment later: it was kept.)
-          timer = window.setTimeout(() => {
-            item?.removeAttribute('data-folded')
-            followGlass(document.body)
-            rest(0)
-          }, 100)
+          timer = window.setTimeout(back, 100)
+          const work = leaving?.()
+          if (!isPromise(work)) return
+          clearTimeout(timer)
+          wait(work)
         }, SETTLE)
       }
-      if (!aside || still()) return fold()
+      if (still()) return fold()
       write(box.offsetWidth, LEAVE, OUT)
       timer = window.setTimeout(fold, LEAVE - 40)
     }
@@ -293,8 +354,10 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       page.abort()
       clearTimeout(timer)
       // (Gone, or turned off, on its way out: what was asked for is still done.)
-      leaving?.()
-      box.parentElement?.removeAttribute('data-folded')
+      const work = leaving?.()
+      if (isPromise(work) && item.isConnected) wait(work)
+      // (Out of reach it is waiting for an answer, or on its way out: `wait`, `foldAway`.)
+      if (!item.inert) item.removeAttribute('data-folded')
       arm(false)
       for (const part of [el, under]) part.removeAttribute('style')
       setOpen(false)
@@ -377,18 +440,23 @@ export function GlassItem({
   const inMenu = [...(swipeActions ?? [])].sort((a, b) => Number(a.tone === 'red') - Number(b.tone === 'red'))
   const { open, run } = useSwipe(inside, row, tray, disabled ? undefined : swipeActions)
 
+  /** Something was chosen in its menu: if the list loses it after that, it folds. */
+  const chosen = useRef(false)
   // It goes with the focus in it (deleted from its own menu): the row that takes its place has it.
   useLayoutEffect(() => {
     const el = root.current
     return () => {
+      if (!el) return
       const had = document.activeElement
-      if (!el?.contains(had)) return
-      const next = el.nextElementSibling ?? el.previousElementSibling
-      const press = had?.hasAttribute('data-glass-item-press')
+      const next = nextTo(el)
+      const { parentElement: list, previousElementSibling: before, nextElementSibling: after } = el
       queueMicrotask(() => {
-        if (el.isConnected || !next) return
-        const [a, b] = ['[data-glass-item-press]', '[data-glass-item-more]'].map((what) => next.querySelector<HTMLElement>(what))
-        ;(press ? (a ?? b) : (b ?? a))?.focus()
+        if (el.isConnected) return
+        if (el.contains(had) && next) handOn(next, had)
+        // (Agreed to in a dialog: that gives the focus back to a menu that is gone, so the next row's has it.)
+        const back = () => had !== document.body && document.activeElement === document.body && next?.isConnected && handOn(next, null)
+        // (One that has gone under a finger has folded already.)
+        if (chosen.current && !el.hasAttribute('data-folded')) foldAway(el, list, before, after, back)
       })
     }
   }, [])
@@ -479,7 +547,10 @@ export function GlassItem({
               {inMenu.map((action, i) => [
                 // (As in every menu: what cannot be undone is last, under a line.)
                 i > 0 && action.tone === 'red' && inMenu[i - 1].tone !== 'red' && <GlassMenuSeparator key="line" />,
-                <GlassMenuItem key={swipeActions?.indexOf(action)} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={() => (takes(action) ? run.current(swipeActions?.indexOf(action) ?? 0, false) : action.onSelect())}>
+                <GlassMenuItem key={swipeActions?.indexOf(action)} destructive={action.tone === 'red'} disabled={action.disabled} onSelect={() => {
+                    chosen.current = true
+                    action.onSelect()
+                  }}>
                   {action.icon}
                   {action.label}
                 </GlassMenuItem>,
