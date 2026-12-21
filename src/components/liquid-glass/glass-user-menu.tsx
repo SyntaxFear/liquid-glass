@@ -25,7 +25,7 @@
 // plain frosted list. COPY VERBATIM. MIT, see LICENSE.
 
 import { MenuGroup, MenuGroupLabel } from '@ui-sdk/react/menu'
-import type { ButtonHTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import { Children, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassAvatar, type GlassAvatarProps } from './glass-avatar'
 import { GlassMenu, GlassMenuContent, GlassMenuGroup, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
@@ -158,7 +158,7 @@ export function GlassUserMenu({
               <Who user={user} look="text-[15px] leading-5 font-semibold" status />
             </MenuGroupLabel>
           )}
-          {known && head && children && <GlassMenuSeparator />}
+          {known && head && Children.toArray(children).length > 0 && <GlassMenuSeparator />}
           {children}
         </MenuGroup>
       </GlassMenuContent>

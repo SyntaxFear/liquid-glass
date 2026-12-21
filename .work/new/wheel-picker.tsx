@@ -90,6 +90,12 @@ export const Changing = () => {
   w.there = setThere
   return there ? <form><GlassWheelPicker aria-label="Letters" name="letter" options={list.map((value) => ({ value, label: `Letter ${value}` }))} defaultValue="c" intro={false} onValueChange={log('said')} /></form> : null
 }
+export const Refs = () => {
+  const [n, set] = useState(0)
+  const [log1] = useState(() => (el: unknown) => log('refs')(!!el))
+  w.draw = () => set((x) => x + 1)
+  return <GlassWheelPicker aria-label={`Drawn ${n}`} intro={false} ref={log1}><GlassWheel aria-label="A" options={['a', 'b']} ref={log1} /></GlassWheelPicker>
+}
 export const Rtl = () => (
   <div dir="rtl">
     <GlassWheelPicker aria-label="Two" intro={false}>
@@ -125,6 +131,7 @@ export const Three = () => (
 )
 export const Stretched = () => <div className="flex w-96 flex-col"><GlassWheelPicker aria-label="Size" intro={false} options={sizes} /></div>
 export const Years = () => <GlassWheelPicker aria-label="Year" intro={false} options={Array.from({ length: 60 }, (_, i) => 1990 + i)} defaultValue={2026} />
+export const Seven = () => <div style={{ width: 288 }}><GlassWheelPicker aria-label="Years" intro={false}>{Array.from({ length: 7 }, (_, i) => <GlassWheel key={i} aria-label={`Year ${i}`} options={Array.from({ length: 60 }, (_, i) => 1990 + i)} defaultValue={2026} />)}</GlassWheelPicker></div>
 /** Room that shrinks: what is given up, and what never. */
 export const Tight = () => (
   <div className="grid gap-3">
