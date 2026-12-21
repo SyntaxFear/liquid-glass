@@ -156,6 +156,7 @@ One need, one component. They never overlap.
 | Explain | An assistant's reasoning, tool calls and sources, and citations in its answer | `GlassTrace` | `trace` |
 | — | All of them, the controls included | — | `liquid-glass` |
 | Launch | icons one goes back to all day, at the foot of a window | `GlassDock` | `dock` |
+| Swell | what is going on right now, at the top of every page | `GlassDynamicIsland` | `dynamic-island` |
 
 ### When two come close
 

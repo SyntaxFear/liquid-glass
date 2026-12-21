@@ -68,6 +68,7 @@ const ALSO: Record<string, string> = {
   'context-menu': 'right click|right-click|long press menu',
   menubar: 'main menu|file edit view|desktop menu|application menu',
   popover: 'notification bell|popup|small panel|bubble|popout',
+  'dynamic-island': 'live activity|live activities|now playing pill|status pill|ongoing call|notch',
   tooltip: 'hint on hover|icon name|title on hover',
   'hover-card': 'profile preview|link preview|preview on hover',
   popconfirm: 'are you sure|confirm delete|delete confirmation|inline confirmation',

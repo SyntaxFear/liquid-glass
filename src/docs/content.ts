@@ -179,6 +179,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-popover.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'dynamic-island', title: 'GlassDynamicIsland', description: 'Swell: what is going on right now in a pill as wide as its words, a second activity as a droplet beside it, and each opens into its whole story. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-dynamic-island.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'menu',
     title: 'GlassMenu',
@@ -8432,6 +8433,63 @@ const popup = useGlassPopup({ opening: 'morph' })
     ],
   },
   {
+    slug: 'dynamic-island',
+    tempo: true,
+    group: 'components',
+    title: 'Dynamic Island',
+    name: 'GlassDynamicIsland',
+    description: 'What is going on right now (a timer, a call, a delivery), in a pill at the top of a window that opens into its whole story.',
+    verb: 'Swell',
+    signature: 'The pill is as wide as what it says; a second activity buds off its end as a droplet.',
+    hero: 'glass-dynamic-island-basic',
+    blocks: [
+      { type: 'when', use: ['Something that goes on for a while and is good to see at a glance: a timer, a call, an upload, a ride on its way', 'It matters on every page, and there is one short thing to say about it'], avoid: ['Something that has just happened: GlassToast', 'News that everyone must read: GlassBanner', 'A control that is always there: GlassPopover'] },
+      { type: 'install', item: 'dynamic-island' },
+      { type: 'note', text: 'An activity opens as a Popover, whose behaviour comes from UI SDK, so Dynamic Island needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassDynamicIsland } from '@/components/liquid-glass/glass-dynamic-island'
+
+<GlassDynamicIsland
+  className="fixed inset-x-0 top-4 z-40"
+  activities={[
+    { id: 'timer', label: 'Pasta timer', leading: <ClockIcon />, trailing: '4:32', content: <Timer /> },
+    { id: 'song', label: 'Now playing', leading: <MusicIcon />, content: <Player /> },
+  ]}
+/>` },
+      h('Behaviour'),
+      { type: 'p', text: 'The first activity is the pill and the second the droplet beside it. Put the one that matters most first; any after these two wait, and are read out once they are shown. An activity comes when it is in the list and goes when it is not, and with none there is no island. While one is open it keeps its place, whatever comes before it in the list.' },
+      { type: 'p', text: 'Press the pill or the droplet and it opens into its `content`, right where it is. For news that cannot wait, open it yourself with `expanded`: the focus then stays where it was, so nobody loses the word they are typing.' },
+      { type: 'p', text: 'The island takes the whole width of its place, stands in the middle of it and lets presses beside it through. Its `trailing` can change every second: the pill follows its width.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-dynamic-island-call', title: 'A call that opens by itself' },
+      { type: 'p', text: 'While it rings the call is open. Once it is answered it folds into the pill, where the time runs.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'activities', type: 'readonly GlassActivity[]', description: 'What is going on, the most important first.' },
+        { name: 'expanded', type: 'string | null', description: 'The `id` of the one that is open; `null` for none.' },
+        { name: 'defaultExpanded', type: 'string | null', default: 'null', description: 'The one that is open at first.' },
+        { name: 'onExpandedChange', type: '(id: string | null) => void', description: 'Runs when one opens or shuts, also when the open one is no longer in the list.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'How tall it is: 32, 40 or 48 px.' },
+        { name: 'aria-label', type: 'string', default: "'Live activities'", description: 'Its name, for a screen reader.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast it opens and shuts.' },
+        { name: 'className', type: 'string', description: 'Its place in your page. Other attributes go to the same element.' },
+        { name: 'contentClassName', type: 'string', default: "'w-80'", description: 'For the pane an activity opens into: its width, its padding.' },
+      ] },
+      h('GlassActivity'),
+      { type: 'props', rows: [
+        { name: 'id', type: 'string', description: 'Its own, for as long as it goes on.' },
+        { name: 'label', type: 'string', description: 'What it is, in a few words: read out as it comes, and the name of its button.' },
+        { name: 'leading', type: 'ReactNode', description: 'An icon at the start of the pill.' },
+        { name: 'trailing', type: 'ReactNode', description: 'The one thing worth knowing at a glance, at the end of the pill.' },
+        { name: 'minimal', type: 'ReactNode', default: '`leading`', description: 'What the droplet shows.' },
+        { name: 'content', type: 'ReactNode', description: 'The whole story: what it opens into.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['A new activity is read out politely by its `label` as it is shown. What changes in it is not.', 'Pill and droplet are buttons that open a dialog with the same name. Escape and a press outside shut it, and the focus goes back.', 'When the droplet goes while it has the focus, the focus goes to the pill.', 'With reduced motion, and without WebGL2, everything is at its place at once and only fades.'] },
+    ],
+  },
+  {
     slug: 'menu',
     tempo: true,
     group: 'components',
@@ -13506,6 +13564,7 @@ const EVERY_RELEASE: Release[] = [
     title: 'Ten new components: a dock, an island for what is going on, a control center, a notification center, a wheel picker, a card field, a user menu, a gauge, a stack of cards and a heatmap.',
     changes: [
       { kind: 'new', page: 'dock', text: 'Dock: a row of icons that grow under the pointer, with counts, dots for what is open and a hop while something starts.' },
+      { kind: 'new', page: 'dynamic-island', text: 'Dynamic Island: what is going on right now in a pill that is as wide as its words, with a second activity as a droplet beside it.' },
     ],
   },
   {
