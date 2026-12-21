@@ -35,7 +35,7 @@ import { GlassImage } from './glass-aspect-ratio'
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassEmptyState } from './glass-empty-state'
 import { useFullWindow } from './glass-gutter'
-import { FOCUS, Glyph, heedless, PRESS, still, useGoesAlong, useValue } from './glass-parts'
+import { FOCUS, Glyph, heedless, ownsTap, PRESS, still, useGoesAlong, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassScrollBar } from './glass-scroll-bar'
 
@@ -560,6 +560,8 @@ function createStage(does: () => Does) {
   const up = (event: PointerEvent) => {
     if (!drag || !fingers.delete(event.pointerId)) return
     const { slide, what } = drag
+    // (A press can still be a player's.)
+    if (what !== 'press' && track) ownsTap(track)()
     if (fingers.size) return grab(what === 'press' ? 'press' : 'move')
     const fast = event.type === 'pointercancel' ? { x: 0, y: 0 } : speed(event.timeStamp)
     const [x, y] = [at(slide, 'x'), at(slide, 'y')]
@@ -600,7 +602,11 @@ function createStage(does: () => Does) {
     const on = point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom
     const again = event.timeStamp - tapped.t < DOUBLE.ms && Math.hypot(point.x - tapped.x, point.y - tapped.y) < DOUBLE.px
     tapped = again ? { t: -Infinity, x: 0, y: 0 } : { t: event.timeStamp, ...point }
-    if (!on) return does().tap(event, 'beside')
+    if (!on) {
+      // (It closes, or brings the controls back under the finger.)
+      if (track) ownsTap(track)()
+      return does().tap(event, 'beside')
+    }
     if (slide.item.video) return
     if (!again) return void (waiting = window.setTimeout(() => does().tap(event, 'picture'), DOUBLE.ms))
     const large = slide.picture.querySelector<HTMLImageElement>('img:last-of-type')
@@ -710,6 +716,7 @@ function createStage(does: () => Does) {
     mount: (stage: HTMLElement, row: HTMLElement, ground: HTMLElement) => {
       root = stage
       track = row
+      ownsTap(row)
       shade = ground
       rtl = getComputedStyle(stage).direction === 'rtl' ? -1 : 1
       size = { w: 0, h: 0 }
