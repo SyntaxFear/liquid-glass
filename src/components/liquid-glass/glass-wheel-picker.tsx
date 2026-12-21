@@ -579,14 +579,14 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         up(e)
       }}
       // kit-ok: the focus ring is the Date Reel's, its corners with it
-      className={`relative flex min-w-11 grow justify-center rounded-xl px-2 text-lg tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
+      className={`relative flex min-w-11 grow justify-center rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
       style={{ height: HEIGHT, ...rest.style }}
     >
       <span aria-hidden className="relative block h-full min-w-0">
         {/* As wide as its widest entry. */}
         <span className="invisible grid grid-cols-[minmax(0,auto)] font-medium" style={{ height: DATE_REEL.row, lineHeight: `${DATE_REEL.row}px`, marginTop: HEIGHT / 2 - DATE_REEL.row / 2 }}>
           {longest.map((label, i) => (
-            <span key={i} className="col-start-1 row-start-1 truncate">
+            <span key={i} className="col-start-1 row-start-1 truncate px-px">
               {label}
             </span>
           ))}
@@ -607,8 +607,10 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
       </span>
       {unit && (
         // With too little room the unit gives way whole, before the entry loses a figure
-        <span aria-hidden className={`pointer-events-none relative z-[2] min-w-0 shrink-[9999] self-center truncate ps-1.5 text-[15px] font-medium transition-opacity duration-150 in-data-[wheel-waits]:opacity-0 ${INK}`}>
-          {unit}
+        <span aria-hidden data-wheel-unit="" className={`pointer-events-none relative z-[2] flex h-9 min-w-0 shrink-[9999] flex-wrap self-center overflow-hidden text-[15px] leading-9 font-medium transition-opacity duration-150 in-data-[wheel-waits]:opacity-0 ${INK}`}>
+          {/* (Its words go under the edge, onto a line that is not seen, as soon as they do not fit.) */}
+          <i className="h-9 w-px" />
+          <span className="ps-[5px] whitespace-nowrap">{unit}</span>
         </span>
       )}
       {/* The entries near the band, for a screen reader, each where its row is. */}

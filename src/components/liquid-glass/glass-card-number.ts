@@ -14,7 +14,7 @@ export const CARD_BRANDS: Record<GlassCardBrand, Kind> = {
   visa: { name: 'Visa', begins: /^4/, lengths: [13, 16, 19], usual: 16, groups: FOURS, cvc: 3 },
   mastercard: { name: 'Mastercard', begins: /^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/, lengths: [16], usual: 16, groups: FOURS, cvc: 3 },
   amex: { name: 'Amex', begins: /^3[47]/, lengths: [15], usual: 15, groups: [4, 6, 5], cvc: 4 },
-  diners: { name: 'Diners', begins: /^3(0[0-5]|[689])/, lengths: [14], usual: 14, groups: [4, 6, 4], cvc: 3 },
+  diners: { name: 'Diners', begins: /^3(0[0-5]|095|[689])/, lengths: [14], usual: 14, groups: [4, 6, 4], cvc: 3 },
   jcb: { name: 'JCB', begins: /^35(2[89]|[3-8])/, lengths: TO_19, usual: 16, groups: FOURS, cvc: 3 },
   unionpay: { name: 'UnionPay', begins: /^62/, lengths: TO_19, usual: 16, groups: FOURS, cvc: 3, unchecked: true },
   discover: { name: 'Discover', begins: /^6(011|4[4-9]|5)/, lengths: TO_19, usual: 16, groups: FOURS, cvc: 3 },

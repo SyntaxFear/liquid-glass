@@ -122,7 +122,7 @@ Left open and decided: `options` on the picker for one wheel, `GlassWheel` child
     title: 'GlassWheelPicker',
     description: 'Roll: a list of anything on a wheel that glides on when flicked and lands on an entry, one wheel or several under one band, each a listbox to the keyboard and a field to the form. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-wheel-picker.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+    dependencies: ['@ui-sdk/core'],
   },
 ```
 ## change
@@ -151,12 +151,12 @@ Done in the commit "Shared: the Date Reel's drum in a file of its own": `glass-d
 - Pointer and finger: drag, flick, tap, past the end, second finger, cancel, Escape, off or gone in the middle, `data-drawer-no-drag` and `data-carousel-no-drag`. A scroll that begins on it turns it and not the page, as on Date Reel.
 - Keyboard: every key, quick keys, off entries stepped over, right to left, focus seen by keys only, one tab stop a wheel.
 - Open and close: does not apply, it opens nothing. In a Dialog the first Escape ends the drag, the second closes.
-- Where it stands: by machine in nine places; `w-80` (turned from its side), a column, three wheels in 264 px (the units give way, no figure does), 320 px.
+- Where it stands: by machine in nine places; `w-80` (turned from its side), a column, three wheels in 264 px (a unit that has no room goes whole, no figure does; 304 px holds hours, minutes and seconds), 320 px.
 - Glass and theme: on the page, on a panel (the red measured), light and dark, forced colours.
 - Motion: turned round in the middle without a jump; reduced: at once.
 - React and the server: by machine (StrictMode, server's HTML, coming and going); gone in the middle of a drag.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 12 of 12. edges: ALL PASS. scenes: 83 of 83; six repairs taken out one at a time, each failed its own case.
+check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 12 of 12. edges: ALL PASS. scenes: 87 of 87; six repairs taken out one at a time, each failed its own case.
 Date Reel old and new: 120 moments of the way in, drag, slow release, flick, tap, wheel, key, stretch and a value set by its controller, on a clock of the test's own: the same to the last digit.
 Not tried: Safari, Firefox, a real phone, a screen reader.
 Unsure: "One tab stop for a row of controls" would ask for one stop for all wheels; each is one here, as on Date Reel, and Left and Right go between them too.

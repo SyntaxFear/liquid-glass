@@ -27,7 +27,7 @@
 // @ui-sdk/react. Without WebGL2 it is a plain frosted field. COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, useFieldControl } from '@ui-sdk/react/field'
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type FormEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type FormEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import { CARD_BRANDS, cardBrand, cardDigits, cardExpiryProblem, isCardCode, isCardNumber, isUsualLength, readCardExpiry, readCardNumber, writeCardExpiry, writeCardNumber, type GlassCardBrand, type GlassCardValue } from './glass-card-number'
@@ -95,9 +95,9 @@ export type GlassCardInputProps = {
 
 /** From here on it is one line: a number of 19 digits, a brand, a date and a code side by side. (Each a literal, for Tailwind.) */
 const WIDE = {
-  sm: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', expiry: '@[25rem]:w-[4.25rem] @[25rem]:flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[30px]' },
-  md: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', expiry: '@[25rem]:w-[4.25rem] @[25rem]:flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[38px]' },
-  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[28rem]:flex-nowrap', first: '@[28rem]:basis-0', second: '@[28rem]:basis-auto @[28rem]:grow-0', rule: '@[28rem]:hidden', side: '@[28rem]:block', expiry: '@[28rem]:w-20 @[28rem]:flex-none', cvc: '@[28rem]:w-12 @[28rem]:flex-none', high: 'h-[46px]' },
+  sm: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:order-none @[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', brand: '@[25rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[30px]' },
+  md: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:order-none @[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', brand: '@[25rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[38px]' },
+  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[28rem]:flex-nowrap', first: '@[28rem]:basis-0', second: '@[28rem]:order-none @[28rem]:basis-auto @[28rem]:grow-0', rule: '@[28rem]:hidden', side: '@[28rem]:block', brand: '@[28rem]:order-none', expiry: 'w-20 flex-none', cvc: '@[28rem]:w-12 @[28rem]:flex-none', high: 'h-[46px]' },
 }
 
 /** As it is held: only what can be on a card. */
@@ -220,6 +220,11 @@ export function GlassCardInput({
       if (inputType.endsWith('Forward')) after = after.replace(/\p{Nd}/u, '')
       else before = before.replace(/\p{Nd}(?=\P{Nd}*$)/u, '')
     }
+    // The month is written anew: what is there of it is no whole month (`1` is not January yet), and the year goes with it.
+    if (part === 'expiry' && cardDigits(before).length < 2 && /^(delete|insertText)/.test(inputType) && !inputType.endsWith('Forward')) {
+      after = ''
+      if (inputType.startsWith('delete')) before = cardDigits(before)
+    }
     const text = before + after
     const now = { ...had, [part]: part === 'number' ? readCardNumber(text, !inputType.startsWith('insertText')) : part === 'expiry' ? readCardExpiry(text) : cardDigits(text).slice(0, cardBrand(had.number) ? CARD_BRANDS[cardBrand(had.number)!].cvc : 4) }
     const shown = written(now, part)
@@ -273,6 +278,8 @@ export function GlassCardInput({
   // ── What is drawn ─────────────────────────────────────────────────────────
 
   const field = useFieldControl()
+  const id = useId()
+  const wrong = red.length ? wrongIn(card) : {}
   const off = disabled || !!field?.disabled
   const wide = WIDE[size]
   const own = /(^|\s)!?(w-|size-|max-w-)/.test(className) ? '' : wide.box
@@ -288,6 +295,7 @@ export function GlassCardInput({
       enterKeyHint={part === 'cvc' ? 'done' : 'next'}
       aria-label={(part === 'number' && rest['aria-label']) || labels[part]}
       aria-invalid={red.includes(part) || undefined}
+      aria-describedby={[part === 'number' && rest['aria-describedby'], red.includes(part) && !(part === 'number' && field) && `${id}${part}`].filter(Boolean).join(' ') || undefined}
       placeholder={labels[`${part}Hint`]}
       name=""
       form={form}
@@ -335,14 +343,14 @@ export function GlassCardInput({
               <CardGlyph />
             </GlassInputGroupText>
             {input('number', '')}
-            {/* (On the smallest phones the number has the room: the brand is only said.) */}
-            <GlassInputGroupText aria-live="polite" className="text-[13px] @max-[17.75rem]:sr-only">
-              {brand && (marks?.[brand] ?? CARD_BRANDS[brand].name)}
-            </GlassInputGroupText>
           </div>
+          {/* (On two lines the number has its own for itself: the brand stands at the end of the second.) */}
+          <GlassInputGroupText aria-live="polite" className={`order-2 text-[13px] ${wide.brand}`}>
+            {brand && (marks?.[brand] ?? CARD_BRANDS[brand].name)}
+          </GlassInputGroupText>
           <span aria-hidden className={`h-px w-full ${LINE} ${wide.rule}`} />
           {/* (Fields of their own: the one around it is about the card.) */}
-          <Field disabled={off} render={<div />} className={`flex min-w-0 grow basis-full items-center gap-x-2 ${wide.high} ${wide.second}`}>
+          <Field disabled={off} render={<div />} className={`order-1 flex min-w-0 grow basis-0 items-center gap-x-2 ${wide.high} ${wide.second}`}>
             <span className={`hidden ${wide.side}`}>
               <GlassInputGroupSeparator className="block" />
             </span>
@@ -353,6 +361,12 @@ export function GlassCardInput({
             </Field>
           </Field>
         </div>
+        {/* (Why a part is wrong, for whoever hears it. In a GlassField the number's is the Field's own message.) */}
+        {red.map((part) => (
+          <span key={part} id={`${id}${part}`} hidden>
+            {wrong[part]}
+          </span>
+        ))}
         {!!name && PARTS.map((part) => <input key={part} type="hidden" name={`${name}-${part}`} form={form} value={card[part]} disabled={off} />)}
       </div>
     </GlassInputGroup>
