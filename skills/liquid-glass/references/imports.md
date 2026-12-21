@@ -128,3 +128,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassControlCenter` | `glass-control-center` | `variant`; `GlassControlToggle` (`label`, `icon`, `description`, `tone`, `pressed`), `GlassControlSlider` (`value`, `orientation`, `min`, `max`), `GlassControlButton`, `GlassControlGroup`, `GlassControlTile`; `columns` and `rows` on each |
 | `GlassNotificationCenter` | `glass-notification-center` | `items`, `defaultItems`, `onItemsChange`, `variant`, `maxVisible`, `labels`; `GlassNotificationBell` (`size`, `readOnClose`), `useToastNotifications(options)` |
 | `GlassWheelPicker`, `GlassWheel` | `glass-wheel-picker` | `options`, `value` / `defaultValue` / `onValueChange`, `loop`, `unit`, `name`; several `GlassWheel`s as children |
+| `GlassUserMenu`, `GlassUserMenuAccounts` | `glass-user-menu` | `user`, `details`, `size`, `variant`, `trigger`, `head`; `accounts` with `value` / `onValueChange`; the items are GlassMenu's |

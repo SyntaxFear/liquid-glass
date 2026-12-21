@@ -18,6 +18,7 @@ const ALSO: Record<string, string> = {
   navbar: 'header|top bar|site header|app bar|navigation bar|hamburger',
   'navigation-menu': 'mega menu|flyout menu',
   sidebar: 'admin navigation|navigation for an app|side navigation|side nav|drawer navigation|rail',
+  'user-menu': 'account menu|profile menu|avatar menu|account switcher|profile dropdown|user button',
   'tab-bar': 'bottom navigation|bottom nav|bottom tabs|mobile navigation|dock',
   dock: 'launcher|app bar|taskbar|macos dock|magnify icons|app launcher|quick launch',
   tabs: 'switch between|day week month|segmented control|switch between views|view switcher',

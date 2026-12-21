@@ -28,6 +28,7 @@ const TASKS: Record<string, string> = {
   navbar: 'Build the top bar of my site: my logo, links to my pages with the current one marked, and a Sign in button; on a phone the links go into a menu.',
   'navigation-menu': 'Give my site a menu where Products and Resources open panels of links with an icon and a line of text each, and Pricing is a plain link.',
   sidebar: 'Build the sidebar of my app from my routes, in groups, with the current page marked; it folds to icons and is a sheet on a phone.',
+  'user-menu': 'Put my users\' picture at the end of the top bar, with settings, billing and sign out behind it.',
   'tab-bar': 'Add a floating tab bar with Home, Search, Library and Profile to the phone layout of my app.',
   dock: 'Add a dock with our five main tools at the foot of the window; show which are open and how many messages wait.',
   tabs: 'Add Day, Week and Month tabs that switch the range of my chart.',
