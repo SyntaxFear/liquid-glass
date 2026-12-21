@@ -95,6 +95,17 @@ module.exports = async ({ open, ok, settle }) => {
     ok('shut, it is the pill, and has the focus', names.join() === 'Reply' && (await focus(p)) === 'Reply', [names, await focus(p)])
     await put(p, '[typing, song]'); await settle(p, 300); await p.locator(B).first().click(); await settle(p, 500); await p.keyboard.type('One'); await put(p, `[make('call'), typing]`); await settle(p, 400); ok('nor in the pill, whatever comes before it', (await p.locator('[aria-label=Words]').inputValue()) === 'One'); await p.done()
   }
+  const behind = async () => {
+    const p = await open('dynamic-island/Behind', { nogl: true }); await settle(p, 300); await p.evaluate(() => window.modal(true)); await settle(p, 500)
+    const seen = () => p.locator(B).evaluateAll((all) => all.map((e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o }).join())
+    ok('behind a dialog both stay', (await seen()) === '1,1', await seen()); await p.evaluate(() => window.modal(false)); await settle(p, 400)
+    await p.locator(B).nth(1).click(); await settle(p, 500); ok('the pill still steps aside for the droplet that is open', (await seen()).startsWith('0,'), await seen()); await p.done()
+    // The focus is on what it says, wherever that goes.
+    const q = await open('dynamic-island/Changing', { nogl: true }); await put(q, '[song]'); await settle(q, 300); await q.locator(B).first().focus(); await q.keyboard.press('Enter'); await settle(q, 500); await put(q, '[timer, song]'); await settle(q, 300); await q.keyboard.press('Escape'); await settle(q, 1500)
+    ok('another came first while it was open: shut, the focus is on the one that was', (await focus(q)) === 'Now playing', await focus(q))
+    await put(q, `[make('call'), timer, song]`); await settle(q, 500); await put(q, '[song, timer]'); await settle(q, 500); await q.locator(B).first().focus(); await put(q, '[timer, song]'); await settle(q, 600)
+    ok('and goes along where the two change places', (await focus(q)) === 'Now playing', await focus(q)); await q.done()
+  }
   const hand = async () => {
     const p = await open('dynamic-island/Asked', { nogl: true }); const asks = async (id) => { await p.evaluate((x) => window.ask(x), id); await settle(p, 500) }
     await p.locator(B).first().click(); await settle(p, 600); await asks(null); await p.locator('input').focus(); await asks('timer'); await p.keyboard.type('abc')
@@ -147,5 +158,5 @@ module.exports = async ({ open, ok, settle }) => {
     ok('no ring looks out over the open pane', await p.evaluate((q) => { const s = getComputedStyle(document.querySelector(q)); return !/rgb\(50, 145, 255\)/.test(s.boxShadow) }, B)); await p.done()
     const r = await open('dynamic-island/Refs', { nogl: true }); await settle(r, 500); ok('a ref of yours is called once, however often it renders', (await said(r)).filter((s) => s === 'ref').length <= 2 && (await r.evaluate(() => window.renders)) > 4, await said(r)); await r.done()
   }
-  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(sizes), hand().then(read).then(fades).then(falls)])
+  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(behind).then(sizes), hand().then(read).then(fades).then(falls)])
 }
