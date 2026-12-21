@@ -174,3 +174,27 @@ export function AtOnce() {
     </>
   )
 }
+/** Answers 80 ms late. */
+export function Soon() {
+  const [items, setItems] = useState<Items>([...SIX, one('g', 'Code')])
+  w.items = items
+  return (
+    <>
+      <GlassNotificationCenter items={items} onItemsChange={(next) => (told(next), setTimeout(() => setItems(next), 80))} maxVisible={2} />
+      <GlassNotificationBell items={items} onItemsChange={(next) => (told(next), setTimeout(() => setItems(next), 80))} />
+    </>
+  )
+}
+/** Everything in it is made anew whenever the page renders, which it does all the time. */
+export function Drawn() {
+  const [n, setN] = useState(0)
+  const [items, setItems] = useState<Items>(SIX)
+  ;(w as unknown as { again: () => void }).again = () => setN((now) => now + 1)
+  const made = items.map((item) => ({ ...item, title: <b>{`News ${item.id}`}</b>, media: <HugeiconsIcon icon={Mail01Icon} />, actions: item.id === 'c' ? <GlassItemAction>Answer</GlassItemAction> : undefined }))
+  return (
+    <div data-n={n} style={{ display: 'grid', gap: 20, padding: 20 }}>
+      <GlassNotificationBell items={made} onItemsChange={setItems} icon={<HugeiconsIcon icon={Mail01Icon} />} />
+      <GlassNotificationCenter items={made} onItemsChange={(next) => (told(next), setItems(next))} maxVisible={2} title={<i>All</i>} empty={<p>Nothing</p>} />
+    </div>
+  )
+}
