@@ -31,7 +31,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
-import { INK, OFF_AROUND, SHAPED, noWider, still, useAnswers } from './glass-parts'
+import { INK, OFF_AROUND, SHAPED, hugs, noWider, still, useAnswers } from './glass-parts'
 import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, wheelPx, type ReelSpec } from './glass-reels'
 
 export type GlassWheelValue = string | number
@@ -185,7 +185,7 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
         }}
         data-wheels=""
         data-wheel-waits={waits ? '' : undefined}
-        className={`relative isolate inline-flex min-w-0 justify-center select-none ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
+        className={`relative isolate inline-flex min-w-0 justify-center select-none ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
       >
         {/* The band: one flat fill across every wheel, behind the entry each one holds. */}
         <div
@@ -579,7 +579,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         up(e)
       }}
       // kit-ok: the focus ring is the Date Reel's, its corners with it
-      className={`relative flex min-w-11 justify-center rounded-xl px-2 text-lg tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
+      className={`relative flex min-w-11 grow justify-center rounded-xl px-2 text-lg tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
       style={{ height: HEIGHT, ...rest.style }}
     >
       <span aria-hidden className="relative block h-full min-w-0">
@@ -599,14 +599,15 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         <span
           ref={lens}
           data-wheel-window=""
-          className={`pointer-events-none absolute inset-x-0 z-[2] overflow-hidden font-medium in-data-[wheel-waits]:opacity-0 ${INK} ${index < 0 ? 'opacity-0 in-aria-invalid:opacity-100' : ''} in-aria-invalid:text-[#FF3B30]! dark:in-aria-invalid:text-[#FF453A]!`}
+          className={`pointer-events-none absolute inset-x-0 z-[2] overflow-hidden font-medium in-data-[wheel-waits]:opacity-0 ${INK} ${index < 0 ? 'opacity-0 in-aria-invalid:opacity-100' : ''} in-aria-invalid:text-[#FF3B30]! dark:in-aria-invalid:text-[#FF453A]! [[data-glass-tone=dark]_[aria-invalid=true]_&]:text-[#FF453A]! [[data-glass-tone=light]_[aria-invalid=true]_&]:text-[#FF3B30]!`}
           style={{ top: HEIGHT / 2 - DATE_REEL.row / 2, height: DATE_REEL.row, ...fade }}
         >
           {nodes({ ...rowStyle, top: DATE_REEL.row / 2 })}
         </span>
       </span>
       {unit && (
-        <span aria-hidden className={`pointer-events-none relative z-[2] shrink-0 self-center ps-1.5 text-[15px] font-medium whitespace-nowrap transition-opacity duration-150 in-data-[wheel-waits]:opacity-0 ${INK}`}>
+        // With too little room the unit gives way whole, before the entry loses a figure
+        <span aria-hidden className={`pointer-events-none relative z-[2] min-w-0 shrink-[9999] self-center truncate ps-1.5 text-[15px] font-medium transition-opacity duration-150 in-data-[wheel-waits]:opacity-0 ${INK}`}>
           {unit}
         </span>
       )}
