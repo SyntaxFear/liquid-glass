@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, Going, useAsOpen, useGoes, usePageBody, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, POP, openedOver, SLIDE, still, Going, useAsOpen, useHold, useOpenAlong, usePageBody, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -640,6 +640,13 @@ function Pane({
     if (to instanceof HTMLElement && to.isConnected) to.focus({ preventScroll: true })
   }, [leaving])
 
+  // Opened from a popover it stands in the page's `body`: a press in it is none outside of what it came from.
+  const hold = useHold()
+  useLayoutEffect(() => {
+    const host = inner.current?.parentElement
+    return host ? hold?.own(host) : undefined
+  }, [hold])
+
   const press = (sides: Sides | null) => (event: ReactPointerEvent<HTMLElement>) => float.current?.down(event.nativeEvent, event.currentTarget, sides)
   const has = (what: string, where: string) => new RegExp(`(^|\\s)!?(${what})-`).test(where)
   const name = (
@@ -761,7 +768,8 @@ function Pane({
 
 export function GlassFloatingWindow({ open: given, defaultOpen = true, onOpenChange, ...rest }: GlassFloatingWindowProps) {
   const [shown, setOpen] = useValue(given, defaultOpen, onOpenChange)
-  const open = shown && !useGoes()
+  // (One that is not yours comes back with what it is in, as it was there at first.)
+  const open = useOpenAlong(shown, given === undefined ? undefined : () => setOpen(false))
   // (With `open={person !== null}` what it says is gone as it begins to close.)
   const { title, icon, children } = useAsOpen(open, { title: rest.title, icon: rest.icon, children: rest.children })
   // (Its place is read from the browser, so it is only drawn there.)
