@@ -14127,6 +14127,9 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'user-menu', text: 'User Menu: who is signed in, on a button of glass that grows into the account\'s menu, with other accounts to go over to.' },
       { kind: 'new', page: 'gauge', text: 'Gauge: a reading on a scale of its own, with zones that give it a colour and a word, and a dot for a target.' },
       { kind: 'new', page: 'heatmap', text: 'Heatmap: numbers on a grid as steps of one colour, by hour and weekday or for a year of days, read with the lens of Chart.' },
+      { kind: 'fixed', page: 'progress-circle', text: 'Progress Circle in steps, without the glass tube, fills from the first step to the last as one length: later steps no longer showed colour before the earlier ones were full.' },
+      { kind: 'fixed', page: 'data-table', text: 'Data Table: words that only a screen reader reads no longer make a narrow page wider than its window.' },
+      { kind: 'fixed', page: 'field', text: 'Field: an error that is left to the browser\'s own words has its room under the field, like one with words of yours.' },
     ],
   },
   {
