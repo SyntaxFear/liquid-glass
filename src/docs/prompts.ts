@@ -29,6 +29,7 @@ const TASKS: Record<string, string> = {
   'navigation-menu': 'Give my site a menu where Products and Resources open panels of links with an icon and a line of text each, and Pricing is a plain link.',
   sidebar: 'Build the sidebar of my app from my routes, in groups, with the current page marked; it folds to icons and is a sheet on a phone.',
   'tab-bar': 'Add a floating tab bar with Home, Search, Library and Profile to the phone layout of my app.',
+  dock: 'Add a dock with our five main tools at the foot of the window; show which are open and how many messages wait.',
   tabs: 'Add Day, Week and Month tabs that switch the range of my chart.',
   breadcrumb: 'Show where the open folder is: a link for each folder above it and its own name last, with my router\'s links.',
   'table-of-contents': 'Add a table of contents beside my articles that follows the heading being read.',

@@ -155,6 +155,7 @@ One need, one component. They never overlap.
 | Inquire | A few questions one at a time: an assistant that has to know, an onboarding | `GlassQuestionnaire` | `questionnaire` |
 | Explain | An assistant's reasoning, tool calls and sources, and citations in its answer | `GlassTrace` | `trace` |
 | — | All of them, the controls included | — | `liquid-glass` |
+| Launch | icons one goes back to all day, at the foot of a window | `GlassDock` | `dock` |
 
 ### When two come close
 
