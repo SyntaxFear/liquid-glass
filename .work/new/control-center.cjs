@@ -64,7 +64,7 @@ module.exports = async ({ open, ok, settle }) => {
     await p.mouse.move(x, l.y + l.h / 2); await p.mouse.down(); await p.mouse.move(x, l.y + l.h / 2 - 6); await p.mouse.move(x, l.y + l.h / 2 - 6 - l.h * 0.26, { steps: 6 }); await p.mouse.up(); await settle(p, 60)
     ok('it lands on its steps', (await level(p, 'Steps')).value === 4 && (await said(p)).join() === '4,left 4', await said(p))
     await p.evaluate(() => { window.said = []; window.put(1) }); await settle(p, 60); ok('set from outside', (await level(p, 'Steps')).rest === '100.00%' && !(await said(p)).length)
-    const k = await level(p, 'Kept'); await p.mouse.click(k.x + 20, k.y + 10); await settle(p, 60)
+    const k = await level(p, 'Kept'); await p.mouse.click(k.x + 20, k.y + 10); await settle(p, 400)
     ok('a value that is refused stays, also to the eye', (await level(p, 'Kept')).value === 40 && (await level(p, 'Kept')).rest === '60.00%' && !(await said(p)).some((s) => s.includes('left')), await said(p))
     const f = await level(p, 'Fine'); await p.mouse.click(f.x + 20, f.y + f.h * 0.25); await settle(p, 60); ok('hundredths, below nought too, in words of your own', near((await level(p, 'Fine')).value, 0.5, 0.03) && /^0\.\d\d$/.test((await level(p, 'Fine')).text), (await level(p, 'Fine')).text)
     const n = await level(p, 'Nothing'); await p.mouse.click(n.x + 20, n.y + 10); ok('no way to go: no fault', (await level(p, 'Nothing')).value === 2 && !(await level(p, 'Nothing')).rest.includes('NaN'))
@@ -129,5 +129,57 @@ module.exports = async ({ open, ok, settle }) => {
     await p.done()
     for (const width of [500, 320]) { const q = await open('control-center/Basic', { nogl: true, width }); const s = await level(q, 'Light'); let wide = 0; const look = async () => (wide = Math.max(wide, await q.evaluate(() => document.documentElement.scrollWidth))); await q.mouse.move(s.x + 20, s.y + 60); await q.mouse.down(); for (let i = 0; i < 6; i++) { await q.mouse.move(s.x + 20, s.y + 50 - i * 8); await look() } await q.mouse.up(); await q.getByRole('button', { name: 'Plane' }).click(); for (let i = 0; i < 4; i++) { await settle(q, 50); await look() } ok(`${width} px: no wider while things move`, wide <= width, wide); await q.done() }
   }
-  await Promise.all([tiles(), keys()]); await Promise.all([hand(), levels()]); await Promise.all([finger(), kept()]); await Promise.all([form(), sizes()]); await around()
+  const drawn = async () => {
+    const p = await open('control-center/Drawn', { nogl: true, width: 500 })
+    await p.mouse.move(495, 755)
+    const boxes = () => p.evaluate(() => JSON.stringify([...document.querySelectorAll('[data-glass-pick], [data-glass-pick] > span, [data-glass-pick] svg, [style*=glass-rest] svg')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) })))
+    const before = await boxes()
+    const films = await p.evaluate(async (was) => { let other = 0; for (let i = 0; i < 5; i++) { window.again(); for (let f = 0; f < 8; f++) { await new Promise(requestAnimationFrame); const now = JSON.stringify([...document.querySelectorAll('[data-glass-pick] > span')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height].map(Math.round) })); window.first ??= now; if (now !== window.first) other++ } } return other }, before)
+    await settle(p, 700); const after = await boxes()
+    ok('icons made in render: nothing moves as the parent renders again', before === after && films === 0, [films, before, after])
+    ok('and each face is there once, in its place', await p.evaluate(() => [...document.querySelectorAll('[data-glass-pick]')].every((e) => e.querySelectorAll('svg').length === 1) && Math.min(...[...document.querySelectorAll('[data-glass-pick] > span:first-of-type')].map((e) => e.offsetWidth)) >= 40))
+    await p.done()
+  }
+  const late = async () => {
+    const p = await open('control-center/Late', { nogl: true, width: 500 })
+    const drag = async (name, dy) => { const l = await level(p, name), x = l.x + l.w / 2, y = l.y + l.h / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x, y + (dy * l.h * i) / 8); await p.waitForTimeout(16) } await p.mouse.up() }
+    const cut = async () => { const all = await said(p); await p.evaluate(() => void (window.said = [])); return all }
+    for (const name of ['Late', 'Now', 'Own']) {
+      const n = name.toLowerCase(); await cut()
+      await drag(name, -0.25); const at = (await level(p, name)).value; await settle(p, 400); let told = await cut(); const v = (await level(p, name)).value
+      ok(`${name}: a drag of a quarter ends where the hand is, and stays`, near(at, 72, 2) && v === at, [at, v])
+      ok(`${name}: told once where it was left, the form of the way and of the end`, told.filter((s) => s.startsWith('left')).join() === `left ${n} ${v}` && told.filter((s) => s.startsWith('input')).length > 1 && told.filter((s) => s.startsWith('input')).at(-1) === `input ${n} ${v}` && told.filter((s) => s.startsWith('change')).join() === `change ${n} ${v}`, told)
+      const l = await level(p, name); await p.mouse.click(l.x + 20, l.y + l.h * 0.14); await settle(p, 400); told = await cut(); const w = (await level(p, name)).value
+      ok(`${name}: a press is told once, to the form too`, near(w, 86, 1) && told.sort().join() === `change ${n} ${w},input ${n} ${w},left ${n} ${w}`, [w, told])
+      await p.keyboard.press('Home'); await settle(p, 400); await cut()
+      for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowUp')
+      await settle(p, 500); told = await cut(); ok(`${name}: five quick keys are five steps`, (await level(p, name)).value === 5 && told.filter((s) => s.startsWith('left')).at(-1) === `left ${n} 5`, [(await level(p, name)).value, told])
+    }
+    await drag('Never', -0.25); await settle(p, 500); const no = await level(p, 'Never'); let told = await cut()
+    ok('refused: it goes back and nothing is committed', no.value === 50 && no.rest === '50.00%' && !told.some((s) => s.startsWith('left')), [no, told])
+    await p.locator('input[aria-label=Never]').focus(); await p.keyboard.press('ArrowUp'); await settle(p, 500); ok('refused to a key as well', (await level(p, 'Never')).value === 50 && !(await cut()).some((s) => s.startsWith('left')))
+    await p.getByText('Reset').click(); await settle(p, 400); ok('reset: its own goes back, yours stay yours, nothing is committed', (await level(p, 'Own')).value === 50 && (await level(p, 'Now')).value === 5 && !(await cut()).some((s) => s.startsWith('left')), [(await level(p, 'Own')).value, (await level(p, 'Now')).value])
+    await p.done()
+  }
+  const escape = async () => {
+    const p = await open('control-center/InDialog', { nogl: true, width: 500 }); await settle(p, 500)
+    const l = await level(p, 'Light'), x = l.x + l.w / 2; await p.mouse.move(x, l.y + 80); await p.mouse.down(); await p.mouse.move(x, l.y + 60); await p.mouse.move(x, l.y + 40); const mid = (await level(p, 'Light')).value
+    await p.keyboard.press('Escape'); await settle(p, 400)
+    const back = await p.getByRole('dialog').count() ? await level(p, 'Light') : null
+    ok('Escape in the middle of a pull puts it back and leaves the dialog', mid > 55 && back?.value === 50 && !back.held, [mid, back])
+    await p.mouse.move(x, l.y + 20); await p.mouse.up(); await settle(p, 60); ok('the hand has it no more', back && (await level(p, 'Light')).value === 50 && !(await said(p)).length, await said(p))
+    await p.keyboard.press('Escape'); await settle(p, 500); ok('the next one closes the dialog', (await p.getByRole('dialog').count()) === 0)
+    await p.done()
+  }
+  const words = async () => {
+    const p = await open('control-center/Long', { nogl: true, width: 390 })
+    ok('a name beside a description has two lines', await p.evaluate(() => { const e = [...document.querySelectorAll('[data-glass-pick] span')].find((s) => !s.children.length && s.textContent.startsWith('Donau')); return e.offsetHeight > 20 && e.scrollWidth <= e.clientWidth }))
+    ok('a slider has its name once', (await p.getByRole('slider', { name: 'Volume' }).count()) === 1 && (await p.getByRole('group', { name: 'Volume' }).count()) === 0)
+    await p.done()
+    const q = await open('control-center/Basic', { nogl: true, width: 320 }); await q.addStyleTag({ content: 'html{font-size:32px}' }); await settle(q, 300)
+    const m = await q.evaluate(() => ({ page: document.documentElement.scrollWidth, group: Math.min(...[...document.querySelectorAll('[role=group] [role=group] button')].map((e) => e.offsetWidth)), out: [...document.querySelectorAll('button[data-glass-pick]')].filter((e) => [...e.querySelectorAll('svg')].some((s) => s.getBoundingClientRect().width > e.offsetWidth)).length }))
+    ok('text twice as large at 320: the cells keep their size', m.page <= 320 && m.group >= 26 && !m.out, m)
+    await q.done()
+  }
+  await Promise.all([tiles(), keys()]); await Promise.all([hand(), levels()]); await Promise.all([finger(), kept()]); await Promise.all([form(), sizes()]); await Promise.all([around(), drawn()]); await Promise.all([late(), escape()]); await words()
 }
