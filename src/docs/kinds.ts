@@ -28,7 +28,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'choosing',
     title: 'Choosing',
-    pages: ['switch', 'checkbox', 'radio-group', 'choice-card', 'select', 'native-select', 'combobox', 'multi-select', 'listbox', 'tree-view', 'slider', 'knob', 'color-picker', 'rating', 'emoji-picker'],
+    pages: ['switch', 'checkbox', 'radio-group', 'choice-card', 'select', 'native-select', 'combobox', 'multi-select', 'listbox', 'wheel-picker', 'tree-view', 'slider', 'knob', 'color-picker', 'rating', 'emoji-picker'],
   },
   {
     id: 'dates',

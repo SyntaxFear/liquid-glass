@@ -63,6 +63,7 @@ const TASKS: Record<string, string> = {
   combobox: 'Add a customer field that finds people by name from my API as I type.',
   'multi-select': 'Let people put several team members on a task, from a list they can search.',
   listbox: 'Show my folders as a list that stays in view, where the chosen one decides which notes are shown.',
+  'wheel-picker': 'Add a cooking timer to my kitchen page: a wheel for the hours and one for the minutes, in steps of 5.',
   'tree-view': 'Show the files of the project as a tree with folders that open, where a file can be chosen and renamed.',
   slider: 'Add a volume slider from 0 to 100 to my player.',
   knob: 'Add knobs for gain, bass and treble to my audio settings, side by side.',
