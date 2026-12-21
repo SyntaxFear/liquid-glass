@@ -82,4 +82,14 @@ module.exports = async ({ open, ok, settle }) => {
   // With glass: it goes on the engine's frames, and is caught on its way.
   const g = await open('card-stack/Driven', { wait: 1800 }); await next(g).click(); await settle(g, 120); const way = await cards(g); await settle(g, 1500); ok('with glass it travels, and lands', way.some((x) => x.x < -5) && (await cards(g)).length === 3 && (await at(g)) === 'Card 2', JSON.stringify(way)); await g.done()
   const z = await open('card-stack/Many', { nogl: true }); await back(z).click(); await settle(z, 900); ok('a thousand: three in the page, and back from the first is the last', (await cards(z)).length === 3 && (await at(z)) === 'Card 1000'); await z.done()
+  // On a light panel, on narrow pages, with glass and (faster to draw here) without: whatever moves, the page gets no wider and the words stay dark.
+  for (const width of [500, 320]) {
+    const p = await open('card-stack/Basic', { in: 'Panel', width, nogl: width === 320, wait: 1500 })
+    await p.evaluate(() => { window.wide = 0; (function f() { window.wide = Math.max(window.wide, document.documentElement.scrollWidth); requestAnimationFrame(f) })() })
+    await drag(p, width / 2, { ms: 200 }); await settle(p, 500); await drag(p, -width / 2, { ms: 200 }); await settle(p, 500); await back(p).click(); await settle(p, 700)
+    ok(`${width} px, on a panel: the page gets no wider`, (await p.evaluate(() => window.wide)) <= width && (await at(p)) === 'Card 2', `${await p.evaluate(() => window.wide)} ${await at(p)}`)
+    ok(`${width} px, on a panel: dark words`, await p.evaluate((s) => { const h = [...document.querySelector(s).children].find((e) => !e.inert).querySelector('h3'), c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(h).color; c.fillRect(0, 0, 1, 1); return Math.max(...c.getImageData(0, 0, 1, 1).data.slice(0, 3)) < 60 }, PILE)); await p.done()
+  }
+  // The click that ends a drag is taken away; the next one, of a key, never is.
+  const e = await open('card-stack/Driven', { nogl: true }); await drag(e, 60, { up: false, ms: 600 }); await e.keyboard.press('Escape'); await settle(e, 500); await e.evaluate(() => (window.pressed = [])); await e.getByRole('button', { name: /^Open Card/ }).first().focus(); await e.keyboard.press('Enter'); ok('Enter after a drag, before the hand has let go, is a press', (await e.evaluate(() => window.pressed.length)) === 1); await e.mouse.up(); await e.done()
 }

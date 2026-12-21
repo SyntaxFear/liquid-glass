@@ -23,7 +23,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Meter, MeterLabel, type NumberFormat } from '@ui-sdk/react/meter'
-import { useMemo, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { useId, useMemo, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 
 import { pressedLens, saturate, stepSpring, type Spring } from './controls/glass/physics'
 import { glassTokens } from './controls/glass/tokens'
@@ -43,7 +43,7 @@ export type GlassGaugeZone = {
   from: number
   /** Its name ("High"): it stands under the label while the value is in it, and a screen reader hears it. */
   label: string
-  /** The colour of the fill while the value is in it. Default `blue`. */
+  /** The colour of the fill while the value is in it. Default: the gauge's `color`, else blue. */
   tone?: GlassGaugeTone
   /** A colour of your own, in place of a `tone`: a hex, rgb() or named colour, not a CSS variable. */
   color?: string
@@ -106,12 +106,14 @@ const FIGURES: [px: number, className: string][] = [
   [12, 'text-xs'],
   [10, 'text-[10px] tracking-tighter'],
 ]
-const WIDE = 0.62
+const WIDE = 0.6
 /** Knob's ring: three quarters of the way round and open at the bottom, in shares of a turn from the top. */
 const START = 0.625
 const SWEEP = 0.75
 /** Knob's dot for a mark (× the ring), larger: here it is only looked at, and there is no click to feel it by. */
 const DOT = 0.3
+/** How long the fill takes to its colour in another zone (s). */
+const TINT = 0.15
 const TONES: Record<GlassGaugeTone, string> = { blue: COLOURS[0], green: COLOURS[1], orange: COLOURS[2], red: COLOURS[3] }
 
 type DialProps = {
@@ -136,30 +138,40 @@ function piecesOf({ cuts, thick, radius }: DialProps) {
 /** How much of a piece is filled. */
 const filled = ({ low, high }: { low: number; high: number }, part: number) => saturate((part - low) / (high - low))
 
-/** The ring in plain SVG. */
+/** Where the fill ends, as a share of the whole way: always inside a piece, and never in the gap between two. */
+function endOf(pieces: ReturnType<typeof piecesOf>, part: number) {
+  const piece = pieces.filter((piece) => filled(piece, part) > 0.001).at(-1)
+  return piece ? (piece.from + (piece.to - piece.from) * filled(piece, part) - START) / SWEEP : 0
+}
+
+/** The ring in plain SVG. The fill is one length that runs behind the pieces: no piece shows colour before the one ahead of it is full. */
 function Plain(props: DialProps) {
   const { box, thick, radius, part, dot, color } = props
+  const id = useId()
+  const pieces = piecesOf(props)
+  const end = endOf(pieces, part)
   const point = (at: number) => `${(Math.sin(at * 2 * Math.PI) * radius).toFixed(3)} ${(-Math.cos(at * 2 * Math.PI) * radius).toFixed(3)}`
+  const way = (from: number, to: number) => `M${point(from)}A${radius} ${radius} 0 0 1 ${point((from + to) / 2)}A${radius} ${radius} 0 0 1 ${point(to)}`
   return (
     <svg aria-hidden="true" viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} fill="none" strokeWidth={thick} strokeLinecap="round" className="pointer-events-none absolute inset-0 size-full">
-      {piecesOf(props).map((piece, i) => {
-        const full = filled(piece, part)
-        const d = `M${point(piece.from)}A${radius} ${radius} 0 0 1 ${point((piece.from + piece.to) / 2)}A${radius} ${radius} 0 0 1 ${point(piece.to)}`
-        return (
-          <g key={i}>
-            <path d={d} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
-            {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
-            <path
-              d={d}
-              pathLength={1}
-              strokeDasharray="2 2"
-              stroke={color}
-              className="motion-reduce:transition-none!"
-              style={{ strokeDashoffset: 2 - full, opacity: full > 0.001 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, stroke .15s, opacity 0s ${full > 0.001 ? 0 : 0.4}s` }}
-            />
-          </g>
-        )
-      })}
+      {pieces.map(({ from, to }, i) => (
+        <path key={i} d={way(from, to)} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
+      ))}
+      <mask id={id} maskUnits="userSpaceOnUse" x={-box / 2} y={-box / 2} width={box} height={box}>
+        {pieces.map(({ from, to }, i) => (
+          <path key={i} d={way(from, to)} stroke="#fff" />
+        ))}
+      </mask>
+      {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
+      <path
+        d={way(START, START + SWEEP)}
+        mask={`url(#${id})`}
+        pathLength={1}
+        strokeDasharray="2 2"
+        stroke={color}
+        className="motion-reduce:transition-none!"
+        style={{ strokeDashoffset: 2 - end, opacity: end > 0 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, stroke ${TINT}s, opacity 0s ${end > 0 ? 0 : 0.4}s` }}
+      />
       {dot !== null && (
         <circle
           r={thick * DOT}
@@ -178,15 +190,23 @@ function Tube(props: DialProps) {
   const { box, thick, hole, radius, part, dot, color } = props
   const unit = thick / TRACK
   const fill = useRef<Spring>({ x: part, v: 0 })
+  // The colours that lie on each other, the newest last, and how far each has come in.
+  const tints = useRef([{ color, there: 1 }])
   const canvas = { width: box + MARGIN.x * 2 * unit, height: box + (MARGIN.top + MARGIN.bottom) * unit }
   const { canvasRef, failed } = useGlassCanvas({
     ...canvas,
     unit,
     cursorLight: true,
     step(dt, reduced) {
-      if (!reduced) return stepSpring(fill.current, part, FILL.omega, FILL.zeta, dt)
-      fill.current = { x: part, v: 0 }
-      return false
+      if (reduced) {
+        fill.current = { x: part, v: 0 }
+        tints.current = [{ color, there: 1 }]
+        return false
+      }
+      if (tints.current.at(-1)?.color !== color) tints.current.push({ color, there: 0 })
+      for (const tint of tints.current) tint.there = saturate(tint.there + dt / TINT)
+      tints.current = tints.current.slice(Math.max(0, tints.current.map(({ there }) => there === 1).lastIndexOf(true)))
+      return stepSpring(fill.current, part, FILL.omega, FILL.zeta, dt) || tints.current.length > 1
     },
     draw(bg, _fg, tokens) {
       const x = MARGIN.x * unit + box / 2
@@ -202,7 +222,12 @@ function Tube(props: DialProps) {
       for (const piece of piecesOf(props)) {
         const full = filled(piece, fill.current.x)
         arc(piece.from, piece.to, tokens.track)
-        if (full > 0.001) arc(piece.from, piece.from + (piece.to - piece.from) * full, color)
+        if (full > 0.001)
+          for (const { color, there } of tints.current) {
+            bg.globalAlpha = there
+            arc(piece.from, piece.from + (piece.to - piece.from) * full, color)
+            bg.globalAlpha = 1
+          }
       }
       if (dot !== null) {
         const at = (START + dot * SWEEP) * 2 * Math.PI
@@ -304,7 +329,8 @@ export function GlassGauge({
       <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>
         <GlassStyles />
         {tube ? <Tube {...dial} /> : <Plain {...dial} />}
-        <span aria-hidden={children === undefined ? true : undefined} className={`absolute grid place-content-center place-items-center overflow-hidden rounded-full leading-none font-semibold ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
+        {/* (What has no room is cut at its end alone, and its digits stay.) */}
+        <span aria-hidden={children === undefined ? true : undefined} dir={children === undefined ? 'ltr' : undefined} className={`absolute grid content-center justify-center-safe place-items-center overflow-hidden rounded-full leading-none font-semibold ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
           {children ?? (showValue && (none ? long : <GlassCounter value={value} text={text} follow className="block" />))}
         </span>
       </span>
