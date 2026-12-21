@@ -26,7 +26,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { INK, PLATE, QUIET } from './glass-parts'
+import { INK, noWider, PLATE, QUIET } from './glass-parts'
 
 export type GlassNumberTickerUnit = 'days' | 'hours' | 'minutes' | 'seconds'
 
@@ -202,7 +202,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
       ))}
     </>
   )
-  const box = `inline-flex max-w-full ${glass ? 'px-2' : `gap-2 ${INK}`} ${className}`
+  const box = `inline-flex ${noWider(className)} ${glass ? 'px-2' : `gap-2 ${INK}`} ${className}`
   return glass ? (
     <GlassCard role="timer" className={box} {...(rest as HTMLAttributes<HTMLDivElement>)}>
       {inside}

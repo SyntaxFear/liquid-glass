@@ -39,7 +39,7 @@ import { LIST_ROW, ListCheck, placed } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
 import { glide } from './glass-listbox'
-import { FOCUS_INSIDE, Glyph, LINE, LIST_SURFACE, OPENED_ROOM, PICKED, useGoesAlong, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, LINE, LIST_SURFACE, noWider, OPENED_ROOM, PICKED, upTo, useGoesAlong, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
@@ -502,14 +502,14 @@ export function GlassTimePicker({
     if (!value) field.clear()
     if (value !== first) setValue(first)
   })
-  const width = /(^|\s)!?(w-|flex-1)/.test(className) ? '' : size === 'lg' || withSeconds ? 'w-52' : 'w-44'
+  const width = size === 'lg' || withSeconds ? upTo(className, 'w-52') : upTo(className, 'w-44')
 
   return (
     <div
       {...rest}
       ref={root}
       // (A row, or the line of text it would stand on made it taller than a small field.)
-      className={`flex max-w-full ${width} ${className}`}
+      className={`flex ${noWider(className)} min-w-0 ${width} ${className}`}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         // As a browser's own time field opens.

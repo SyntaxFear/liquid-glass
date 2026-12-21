@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -226,7 +226,7 @@ export function GlassSidebarProvider({ children, open: given, defaultOpen = true
   useShortcut(shortcut, sidebar.toggleSidebar, { layer: root, when: () => !(document.activeElement as HTMLElement | null)?.isContentEditable, description: 'Toggle sidebar' })
   return (
     <SidebarContext.Provider value={sidebar}>
-      <div ref={root} className={`flex w-full ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
+      <div ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
         {children}
       </div>
     </SidebarContext.Provider>
@@ -293,7 +293,7 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         data-side={side}
         // (A script may have folded it before React came.)
         suppressHydrationWarning
-        className={`group/sidebar relative shrink-0 transition-[width] max-md:hidden ${EASE} ${/(^|\s)!?w-/.test(className) ? '' : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
+        className={`group/sidebar relative shrink-0 transition-[width] max-md:hidden ${EASE} ${ownWidth(className) ? '' : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
         {...rest}
       >
         {written && storageKey && (

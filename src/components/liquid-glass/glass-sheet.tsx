@@ -37,7 +37,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
-import { AsOpen, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
+import { AsOpen, giveWay, heedless, heedlessClick, useGoesAlong, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export { createDrawerController }
@@ -213,7 +213,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            className={`group/glass relative ${HELD} ${PLACE[axis]} ${EDGE[side]} ${PANE_LAYOUT} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}

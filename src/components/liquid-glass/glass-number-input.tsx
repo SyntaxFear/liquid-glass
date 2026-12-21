@@ -31,7 +31,7 @@ import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } 
 import { GlassCounter } from './glass-counter'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton, type GlassInputGroupProps } from './glass-input-group'
-import { AUTOFILL, Glyph, type GlyphName } from './glass-parts'
+import { AUTOFILL, Glyph, type GlyphName, upTo } from './glass-parts'
 
 export { createNumberInputController } from '@ui-sdk/react/number-input'
 
@@ -189,7 +189,7 @@ export function GlassNumberInput({
   }
 
   const still = mode !== 'text'
-  const width = /(^|\s)!?(w-|max-w-full)/.test(className) ? '' : `${widths[size]} max-w-full`
+  const width = upTo(className, widths[size])
   return (
     <NumberInput
       {...{ value, defaultValue, onValueCommit, min, max, step, largeStep, smallStep, format, locale, wheel, disabled, readOnly, required, name, form, controller }}

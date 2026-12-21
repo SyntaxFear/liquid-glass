@@ -23,6 +23,7 @@ import { Avatar, AvatarImage } from '@ui-sdk/react/avatar'
 import { createContext, useContext, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassOptics } from './glass-layer'
+import { ownHeight, ownWidth } from './glass-parts'
 
 export type GlassAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 export type GlassAvatarShape = 'circle' | 'rounded'
@@ -177,7 +178,8 @@ export function GlassAvatar({
   const notches: CSSProperties | undefined = holes.length ? { mask: holes.join() } : undefined
   // Yours, where you bring them; `rounded` keeps its corners concentric inside a rim of glass.
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : shape === 'circle' ? 'rounded-full' : 'rounded-[22%]'
-  const box = /(^|\s)!?(size|w|h)-/.test(className) ? '' : s.box
+  // (One side of yours is enough: it is as wide as it is high.)
+  const box = ownWidth(className) || ownHeight(className) ? 'aspect-square' : s.box
   const place = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(className) ? '' : 'relative'
   const inner: CSSProperties | undefined = rim ? { inset: rim, borderRadius: corners === 'rounded-[22%]' ? AVATAR_CORNER * s.px - rim : undefined } : notches
 
