@@ -25,13 +25,15 @@ export default function Demo() {
   }
   return (
     <div className="relative isolate flex h-[18rem] w-full max-w-xl items-center justify-center">
-      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
-        {Array.from({ length: COLS * ROWS }, (_, i) => (
-          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
-            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
-            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
-          </span>
-        ))}
+      <div aria-hidden className="absolute inset-x-0 top-1/2 -z-10 flex -translate-y-1/2 justify-center overflow-clip">
+        <div className="grid shrink-0 grid-cols-[repeat(13,40px)]">
+          {Array.from({ length: COLS * ROWS }, (_, i) => (
+            <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+              <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+              <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+            </span>
+          ))}
+        </div>
       </div>
       <GlassDock aria-label="Apps">
         <GlassDockItem label="Mail" icon={<HugeiconsIcon icon={Mail01Icon} />} badge={3} running />
