@@ -135,7 +135,8 @@ none
 - Open and close: in a popover (second example), in a dialog and a sheet by machine.
 - Where it stands: nine places and eight looks by machine; `w-full` at 1200 and 320 px, own width, corners and handlers (Own); every cell square.
 - Glass and theme: light, dark, over colour, no WebGL2, forced colours.
+- Others that come and go beside the one in the hand or in focus, all of it there and on in one update, sizes of the type, the page's width while things move at 500 and 320 px (Around).
 - Motion: reduced motion by machine.
 - React and the server: StrictMode, server and browser the same, twenty mounts.
 ## results
-check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (10 scenes). In development UI SDK writes a note for a tile of one cell in a fieldset that is off (its tooltip is out of the keyboard's reach); it does so for every tooltip of the kit. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.
+check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (11 scenes). In development UI SDK writes a note for a tile of one cell in a fieldset that is off (its tooltip is out of the keyboard's reach); it does so for every tooltip of the kit. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.

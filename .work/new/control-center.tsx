@@ -142,3 +142,19 @@ export function Page() {
     </div>
   )
 }
+/** Others come and go beside the one in the hand; and all of it is there, and on, in one update. */
+export function Around() {
+  const [more, setMore] = useState(0)
+  const [there, setThere] = useState(true)
+  ;(w as unknown as { add: typeof setMore; there: typeof setThere }).add = setMore
+  ;(w as unknown as { there: typeof setThere }).there = setThere
+  return there ? (
+    <GlassControlCenter aria-label="Controls">
+      {Array.from({ length: more }, (_, i) => (
+        <GlassControlToggle key={i} label={`New ${i}`} icon={mail} defaultPressed />
+      ))}
+      <GlassControlSlider key="s" label="Light" icon={mail} defaultValue={50} onValueCommit={(next) => say(`left ${next}`)} />
+      <GlassControlToggle key="f" columns={2} label="Focus" description="Until 6 pm" icon={days} defaultPressed />
+    </GlassControlCenter>
+  ) : null
+}

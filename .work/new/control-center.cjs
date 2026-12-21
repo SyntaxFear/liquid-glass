@@ -116,5 +116,18 @@ module.exports = async ({ open, ok, settle }) => {
       await p.done()
     }
   }
-  await Promise.all([tiles(), keys()]); await Promise.all([hand(), levels()]); await Promise.all([finger(), kept()]); await Promise.all([form(), sizes()])
+  const around = async () => {
+    const p = await open('control-center/Around', { nogl: true, width: 500 })
+    ok('the sizes of the type', (await p.getByRole('button', { name: 'Focus' }).evaluate((e) => [...e.querySelectorAll('span')].filter((s) => s.children.length === 0 && s.textContent && s.checkVisibility()).map((s) => getComputedStyle(s).fontSize))).every((x) => x === '13px' || x === '12px'))
+    const l = await level(p, 'Light'), x = l.x + l.w / 2; await p.mouse.move(x, l.y + 80); await p.mouse.down(); await p.mouse.move(x, l.y + 70); await p.mouse.move(x, l.y + 60); const at = (await level(p, 'Light')).value
+    await p.evaluate(() => window.add(1)); await settle(p, 60); const one = await level(p, 'Light'); ok('one comes beside it: still held, its value too', one.held && one.value === at, one)
+    await p.mouse.move(one.x + one.w / 2, l.y + 50); await p.mouse.up(); await settle(p, 60); ok('and it goes on to be told once', (await said(p)).length === 1 && !(await level(p, 'Light')).held, await said(p))
+    await p.evaluate(() => window.add(0)); await settle(p, 60); await p.keyboard.press('ArrowUp'); ok('the focus stays in it as others go', (await focus(p)) === 'Light')
+    await p.mouse.move(495, 755); await p.evaluate(() => window.there(false)); await settle(p, 50)
+    const runs = await p.evaluate(async () => { window.there(true); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); return document.querySelector('[data-pressed]') ? document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target.closest('[data-glass-pick]')).map((a) => `${a.transitionProperty ?? a.animationName ?? 'own'} ${a.effect.target.className.slice(0, 60)}`).join() : 'nothing is on' })
+    ok('there and on in one update: no colour runs in', runs === '', runs)
+    await p.done()
+    for (const width of [500, 320]) { const q = await open('control-center/Basic', { nogl: true, width }); const s = await level(q, 'Light'); let wide = 0; const look = async () => (wide = Math.max(wide, await q.evaluate(() => document.documentElement.scrollWidth))); await q.mouse.move(s.x + 20, s.y + 60); await q.mouse.down(); for (let i = 0; i < 6; i++) { await q.mouse.move(s.x + 20, s.y + 50 - i * 8); await look() } await q.mouse.up(); await q.getByRole('button', { name: 'Plane' }).click(); for (let i = 0; i < 4; i++) { await settle(q, 50); await look() } ok(`${width} px: no wider while things move`, wide <= width, wide); await q.done() }
+  }
+  await Promise.all([tiles(), keys()]); await Promise.all([hand(), levels()]); await Promise.all([finger(), kept()]); await Promise.all([form(), sizes()]); await around()
 }
