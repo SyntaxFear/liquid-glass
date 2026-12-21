@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassCardInput, type GlassCardValue } from '@/components/liquid-glass/glass-card-input'
 import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
@@ -47,3 +48,18 @@ export const Late = () => {
 export const Brands = () => <GlassCardInput brands={['visa']} marks={{ visa: <b data-mark="">V</b> }} onValueChange={said} />
 export const Off = () => <><GlassCardInput disabled defaultValue={whole} /><GlassCardInput readOnly defaultValue={whole} onValueChange={said} /></>
 export const Own = () => <GlassCardInput ref={(el) => void (w.input = el)} id="mine" data-mine="" aria-label="The card" aria-describedby="hint" className="w-60" onKeyDown={() => log('downs')(1)} />
+/** Wrong on glass, light or dark. */
+export const Wrong = () => (
+  <form onSubmit={(e) => e.preventDefault()}>
+    <GlassPanel className="w-72 p-5">
+      <GlassField name="card"><GlassFieldLabel>Card</GlassFieldLabel><GlassCardInput required defaultValue={{ number: '4242424242424241', expiry: '01/24', cvc: '1' }} className="w-full" /><GlassFieldError /></GlassField>
+      <button>Save</button>
+    </GlassPanel>
+  </form>
+)
+/** The longest names of brands in the narrowest places. */
+export const Narrow = () => (
+  <div className="grid gap-3">
+    {[248, 272, 288, 320].flatMap((width) => ['4242424242424242', '5555555555554444', '378282246310005'].flatMap((number) => (['md', 'lg'] as const).map((size) => <div key={width + number + size} data-at={`${width} ${number[0]} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number }} className="w-full" /></div>)))}
+  </div>
+)

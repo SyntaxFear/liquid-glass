@@ -142,10 +142,10 @@ Done in the commit "Shared: a field's error may be left without words": `glass-i
 - Pointer and finger: nothing of its own beside Input Group's.
 - Keyboard: straight through and all the way back, the caret in the middle, Backspace and Delete at a space, arrows across, an input method, paste in twelve ways.
 - Open and close: does not apply.
-- Where it stands: by machine in nine places, 320 to 700 px in three sizes: nothing cut.
-- Glass and theme: Input Group's. The brand is a word at 60%, as every quiet text in the group.
+- Where it stands: by machine in nine places, 248 to 700 px: the whole number is seen, whichever brand; under 284 px inside the brand is only said, not written.
+- Glass and theme: Input Group's; the red measured on a light and a dark panel. The brand is a word at 60%, as every quiet text in the group.
 - Motion: from one line to two the glass follows as in a Textarea (`useGrow`).
 - React and the server: by machine.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 8 of 8. edges: ALL PASS. scenes: 74 of 74; six repairs taken out one at a time, each failed its own case.
+check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 8 of 8. edges: ALL PASS. scenes: 78 of 78; six repairs taken out one at a time, each failed its own case.
 Not tried: Safari, Firefox, a real phone's keyboard, a browser's own card autofill (its events were played), a screen reader.

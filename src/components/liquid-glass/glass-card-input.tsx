@@ -335,7 +335,8 @@ export function GlassCardInput({
               <CardGlyph />
             </GlassInputGroupText>
             {input('number', '')}
-            <GlassInputGroupText aria-live="polite" className="text-[13px]">
+            {/* (On the smallest phones the number has the room: the brand is only said.) */}
+            <GlassInputGroupText aria-live="polite" className="text-[13px] @max-[17.75rem]:sr-only">
               {brand && (marks?.[brand] ?? CARD_BRANDS[brand].name)}
             </GlassInputGroupText>
           </div>
