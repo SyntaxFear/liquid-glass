@@ -101,6 +101,7 @@ const ALSO: Record<string, string> = {
   'sortable-list': 'drag to reorder|reorder|drag and drop list|dnd|rearrange|put in order',
   kanban: 'board|trello|columns of cards|task board|pipeline',
   chart: 'line chart|bar chart|area chart|pie chart|donut chart|sparkline|graph|plot|recharts',
+  heatmap: 'heat map|contribution graph|activity calendar|calendar heatmap|matrix|correlation',
   stat: 'kpi|metric|metrics|dashboard numbers|figures|statistic|revenue',
   gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
