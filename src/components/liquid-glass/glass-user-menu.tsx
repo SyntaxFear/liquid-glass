@@ -151,7 +151,7 @@ export function GlassUserMenu({
         {known && head ? (
           // (The group's name, so that a screen reader says whose menu it is; nothing to press.)
           <MenuGroup className="flex min-w-0 flex-col">
-            <MenuGroupLabel className="flex min-w-0 items-center gap-2.5 px-2 pt-1.5 pb-2 select-none [&+*]:scroll-mt-16">
+            <MenuGroupLabel className="flex min-w-0 items-center gap-2.5 px-2 pt-1.5 pb-2 select-none">
               <Picture user={user} size="lg" />
               <Who user={user} look="text-[15px] leading-5 font-semibold" />
             </MenuGroupLabel>
