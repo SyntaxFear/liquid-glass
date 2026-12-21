@@ -1,0 +1,96 @@
+// Card Input: written, pasted or filled in any way, the three parts are read as a person means them. Only test numbers, which belong to nobody.
+module.exports = async ({ open, ok, settle }) => {
+  const NAMES = ['Card number', 'Expiry date', 'Security code']
+  const at = (p, i) => p.locator('[data-glass-host] input:not([type=hidden])').nth(i)
+  const now = (p) => p.evaluate(() => { const i = [...document.querySelectorAll('[data-glass-host] input:not([type=hidden])')].slice(0, 3); return { text: i.map((e) => e.value), on: i.indexOf(document.activeElement), caret: document.activeElement?.selectionStart, red: i.map((e) => e.getAttribute('aria-invalid') === 'true'), brand: document.querySelector('[aria-live]')?.textContent, message: i[0].validationMessage } })
+  const last = (p) => p.evaluate(() => window.said?.at(-1))
+  const log = (p, n) => p.evaluate((n) => window[n] ?? [], n)
+  const is = (a, ...b) => JSON.stringify(a) === JSON.stringify(b)
+  const clear = async (p) => { for (const i of [0, 1, 2]) await at(p, i).fill(''); await at(p, 0).focus() }
+  const paste = (p, i, text) => at(p, i).evaluate((el, text) => { el.focus(); const data = new DataTransfer(); data.setData('text', text); if (el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }))) document.execCommand('insertText', false, text) }, text)
+  /** As a browser fills a form in: the text is there at once, and no key was pressed. */
+  const autofill = (p, i, text) => at(p, i).evaluate((el, text) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, text); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })) }, text)
+  let s
+  const parts = [
+    async () => {
+      const p = await open('card-input/Basic', { nogl: true })
+      await at(p, 0).click(); await p.keyboard.type('424242424242424212341' + '23'); s = await now(p)
+      ok('written straight through: number, date, code', is(s.text, '4242 4242 4242 4242', '12 / 34', '123') && s.on === 2 && s.brand === 'Visa', JSON.stringify(s))
+      ok('told as plain digits', is([await last(p)], [{ number: '4242424242424242', expiry: '12/34', cvc: '123' }, { brand: 'visa', complete: true }]), JSON.stringify(await last(p)))
+      for (let i = 0; i < 40; i++) await p.keyboard.press('Backspace')
+      s = await now(p); ok('Backspace all the way back', is(s.text, '', '', '') && s.on === 0 && s.brand === '', JSON.stringify(s))
+      ok('nothing in it is nothing wrong', !s.message && !s.red.includes(true))
+      await p.keyboard.type('378282246310005' + '534' + '1234'); s = await now(p)
+      ok('American Express: 4-6-5, a code of four; 5 can only be May', is(s.text, '3782 822463 10005', '05 / 34', '1234') && s.brand === 'Amex' && (await last(p))[1].complete, JSON.stringify(s))
+      await clear(p)
+      for (const [n, brand, text] of [['5555555555554444', 'Mastercard', '5555 5555 5555 4444'], ['2223003122003222', 'Mastercard', '2223 0031 2200 3222'], ['6011111111111117', 'Discover', '6011 1111 1111 1117'], ['30569309025904', 'Diners', '3056 930902 5904'], ['3566002020360505', 'JCB', '3566 0020 2036 0505'], ['6200000000000005', 'UnionPay', '6200 0000 0000 0005']]) {
+        await clear(p); await p.keyboard.type(n); s = await now(p); ok(brand, s.text[0] === text && s.brand === brand && s.on === 1 && !s.red[0], JSON.stringify(s))
+      }
+      await clear(p); await p.keyboard.type('4242424242424241'); s = await now(p); ok('a wrong last digit is said at once, and the caret stays', s.red[0] && s.on === 0 && s.message === 'Check the card number.', JSON.stringify(s))
+      await p.keyboard.press('Backspace'); await p.keyboard.type('2'); s = await now(p); ok('and gone once it is right', !s.red[0] && s.on === 1)
+      // The caret
+      await clear(p); await p.keyboard.type('42424242'); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowLeft'); await p.keyboard.type('9'); s = await now(p)
+      ok('in the middle the caret stays with its digit', s.text[0] === '4242 9424 2' && s.caret === 6, JSON.stringify(s))
+      await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); s = await now(p); ok('Backspace over a space takes the digit before it', s.text[0] === '4244 242' && s.caret === 3, JSON.stringify(s))
+      await clear(p); await p.keyboard.type('42424'); await p.keyboard.press('Home'); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowRight'); await p.keyboard.press('Delete'); s = await now(p); ok('Delete at a space takes the digit after it', s.text[0] === '4242', JSON.stringify(s))
+      ok('at the end Right goes on, at the start Left goes back', await (async () => { await p.keyboard.press('End'); await p.keyboard.press('ArrowRight'); const a = (await now(p)).on; await p.keyboard.press('ArrowLeft'); return a === 1 && (await now(p)).on === 0 })())
+      await p.done()
+    },
+    async () => {
+      const p = await open('card-input/Basic', { nogl: true })
+      for (const [text, want] of [['4242-4242-4242-4242', '4242 4242 4242 4242'], ['  4242 4242 4242 4242\n', '4242 4242 4242 4242'], ['4242 4242 4242 4242 12/28 123', '4242 4242 4242 4242'], ['Card: 378282246310005.', '3782 822463 10005'], ['٤٢٤٢٤٢٤٢٤٢٤٢٤٢٤٢', '4242 4242 4242 4242'], ['4000000000000000006', '4000 0000 0000 0000 006']]) {
+        await clear(p); await paste(p, 0, text); s = await now(p); ok(`pasted: ${text.trim()}`, s.text[0] === want, JSON.stringify(s))
+      }
+      await clear(p); await paste(p, 0, '4242'); s = await now(p); ok('a few digits pasted go where the caret is', s.text[0] === '4242' && s.on === 0)
+      for (const text of ['12/2034', '2034-12', '12-34', '1234', '122034', '12 / 34']) { await at(p, 1).fill(''); await paste(p, 1, text); s = await now(p); ok(`date pasted: ${text}`, s.text[1] === '12 / 34' && s.on === 2, JSON.stringify(s)) }
+      for (const [keys, want] of [['1234', '12 / 34'], ['12/34', '12 / 34'], ['12/2034', '12 / 34'], ['1/34', '01 / 34'], ['1334', '01 / 33'], ['934', '09 / 34'], ['0934', '09 / 34']]) { await at(p, 1).fill(''); await at(p, 1).focus(); await p.keyboard.type(keys); s = await now(p); ok(`date written: ${keys}`, s.text[1] === want, JSON.stringify(s)) }
+      await at(p, 1).fill(''); await p.keyboard.type('1220'); s = await now(p); ok('a year of four digits is not called wrong half way', !s.red[1] && s.on === 1, JSON.stringify(s))
+      await clear(p); await p.evaluate(() => document.activeElement.blur())
+      await autofill(p, 0, '4242424242424242'); await autofill(p, 1, '12/2034'); await autofill(p, 2, '123'); s = await now(p)
+      ok('filled in by the browser: read, and the focus left alone', is(s.text, '4242 4242 4242 4242', '12 / 34', '123') && s.on === -1 && (await last(p))[1].complete, JSON.stringify(s))
+      ok('the browser knows them', await p.evaluate(() => [...document.querySelectorAll('[data-glass-host] input')].map((e) => e.autocomplete).join() === 'cc-number,cc-exp,cc-csc'))
+      ok('named', (await Promise.all(NAMES.map((name) => p.getByRole('textbox', { name }).count()))).join() === '1,1,1')
+      await at(p, 1).fill('01/24'); await at(p, 2).focus(); s = await now(p); ok('a date that is past', s.red[1] && s.message === 'This card has expired.', JSON.stringify(s))
+      await at(p, 1).fill('00/34'); s = await now(p); ok('there is no month 00', s.message === 'Enter the month and the year on the card.')
+      // Written by an input method: nothing is changed under it
+      await at(p, 0).fill(''); await at(p, 0).evaluate((el) => { el.focus(); el.value = '４２'; el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, inputType: 'insertCompositionText' })) }); s = await now(p); ok('while an input method writes it is left alone', s.text[0] === '４２')
+      await at(p, 0).evaluate((el) => el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))); s = await now(p); ok('and read after it', s.text[0] === '42')
+      await p.done()
+    },
+    async () => {
+      let p = await open('card-input/InForm', { nogl: true })
+      await p.getByText('Pay').click(); await settle(p, 400); s = await now(p); ok('empty and required: held back, the message shows', (await log(p, 'sent')).length === 0 && s.on === 0 && await p.locator('span', { hasText: 'Enter your card.' }).first().isVisible(), JSON.stringify(s))
+      ok('the label is the number\'s', await p.evaluate(() => document.querySelector('label').control === document.querySelector('[data-glass-host] input')))
+      await at(p, 0).focus(); await p.keyboard.type('4242424242424242'); await p.getByText('Pay').click(); await settle(p, 400); s = await now(p)
+      ok('the date is missing: the caret goes there, and the field says so', s.on === 1 && s.red[1] && (await log(p, 'sent')).length === 0 && await p.locator('span', { hasText: 'Enter the month and the year on the card.' }).first().isVisible(), JSON.stringify(s))
+      await p.keyboard.type('1234'); await p.getByText('Pay').click(); await settle(p, 400); s = await now(p); ok('then the code', s.on === 2 && s.red[2], JSON.stringify(s))
+      await p.keyboard.type('123'); await settle(p, 400); s = await now(p); ok('all right: the message is gone', !s.message && !s.red.includes(true) && await p.evaluate(() => !document.querySelector('[data-glass-host] input').matches(':invalid')))
+      await p.keyboard.press('Enter'); await settle(p, 200); ok('Enter sends the form, and no part of the card with it', JSON.stringify(await log(p, 'sent')) === '[[]]', JSON.stringify(await log(p, 'sent')))
+      const n = (await log(p, 'said')).length; await p.getByText('Reset').click(); await settle(p, 200); s = await now(p); ok('reset: empty, without a word', is(s.text, '', '', '') && (await log(p, 'said')).length === n && s.brand === '', JSON.stringify(s))
+      await p.evaluate(() => shut(true)); await settle(p, 100); ok('off with its Field', await p.evaluate(() => [...document.querySelectorAll('[data-glass-host] input')].every((e) => e.disabled))); await p.done()
+      p = await open('card-input/Named', { nogl: true })
+      await p.getByText('Pay').click(); await settle(p, 100); ok('with a name of its own it is sent, as plain digits, once', JSON.stringify(await log(p, 'sent')) === '[{"card-number":"4242424242424242","card-expiry":"12/34","card-cvc":"123"}]', JSON.stringify(await log(p, 'sent')))
+      await at(p, 2).fill('9'); await p.getByText('Reset').click(); await settle(p, 200); s = await now(p); ok('reset: what it began with', is(s.text, '4242 4242 4242 4242', '12 / 34', '123') && !s.red.includes(true), JSON.stringify(s)); await p.done()
+    },
+    async () => {
+      let p = await open('card-input/Refusing', { nogl: true })
+      ok('begins with your value', (await now(p)).text[0] === '4242'); await at(p, 0).focus(); await p.keyboard.press('Home'); await p.keyboard.type('5'); await settle(p, 500); s = await now(p); ok('refused: it is not shown', s.text[0] === '4242' && s.brand === 'Visa', JSON.stringify(s))
+      await p.evaluate(() => set({ number: '378282246310005', expiry: '01/30', cvc: '1234' })); await settle(p, 50); s = await now(p); ok('set from outside', is(s.text, '3782 822463 10005', '01 / 30', '1234') && s.brand === 'Amex')
+      await p.evaluate(() => set({ number: '4242 4242x', expiry: '1/2030' })); await settle(p, 50); s = await now(p); ok('untidy, and a part left out', is(s.text, '4242 4242', '01 / 30', ''), JSON.stringify(s))
+      await p.evaluate(() => set(null)); await settle(p, 50); s = await now(p); ok('null empties it', is(s.text, '', '', '')); await p.evaluate(() => set(undefined)); await settle(p, 50); await p.done()
+      p = await open('card-input/Late', { nogl: true }); await at(p, 0).focus(); await p.keyboard.type('4242424242424242123412' + '3', { delay: 25 }); await settle(p, 600); s = await now(p); ok('a parent 80 ms late loses no digit', is(s.text, '4242 4242 4242 4242', '12 / 34', '123') && s.on === 2, JSON.stringify(s)); await p.done()
+      p = await open('card-input/Brands', { nogl: true }); await at(p, 0).focus(); await p.keyboard.type('5555555555554444'); s = await now(p); ok('a brand that is not taken', s.message === 'This kind of card is not accepted.' && s.red[0] && s.on === 0); await clear(p); await p.keyboard.type('4'); ok('a mark of yours', await p.locator('[data-mark]').count() === 1); await p.done()
+      p = await open('card-input/Off', { nogl: true }); await at(p, 3).focus(); await p.keyboard.type('1'); await paste(p, 3, '378282246310005'); ok('read-only: nothing changes', (await log(p, 'said')).length === 0 && await at(p, 3).inputValue() === '4242 4242 4242 4242'); ok('disabled', await at(p, 0).isDisabled() && await at(p, 2).isDisabled()); await p.done()
+      p = await open('card-input/Own', { nogl: true }); await at(p, 0).focus(); await p.keyboard.press('4'); await settle(p, 100); ok('what is yours arrives', await p.evaluate(() => { const i = window.input; return i.id === 'mine' && i.dataset.mine === '' && i.getAttribute('aria-label') === 'The card' && i.getAttribute('aria-describedby') === 'hint' && window.downs.length === 1 && i.closest('[data-glass-host]').offsetWidth === 240 })); await p.done()
+    },
+    async () => {
+      const lines = (p) => p.evaluate(() => { const i = [...document.querySelectorAll('[data-glass-host] input:not([type=hidden])')].slice(0, 3), t = i.map((e) => Math.round(e.getBoundingClientRect().top)); return { lines: new Set(t).size, high: i[0].closest('[data-glass-host]').offsetHeight, cut: i.map((e) => e.scrollWidth > e.clientWidth), wide: document.documentElement.scrollWidth } })
+      let p = await open('card-input/Many', { nogl: true, width: 700 }); s = await lines(p); ok('one line where there is room', s.lines === 1 && s.high === 32 && !s.cut.includes(true), JSON.stringify(s))
+      for (const width of [540, 480, 432, 390, 320]) { await p.setViewportSize({ width, height: 700 }); await settle(p, 500); const all = await p.evaluate(() => [...document.querySelectorAll('[data-glass-host]')].map((h) => { const i = [...h.querySelectorAll('input')]; return { high: h.offsetHeight, lines: new Set(i.map((e) => Math.round(e.getBoundingClientRect().top))).size, cut: i.some((e) => e.scrollWidth > e.clientWidth), out: i.some((e) => e.getBoundingClientRect().right > h.getBoundingClientRect().right) } })); ok(`${width} px: nothing is cut`, all.every((h) => !h.cut && !h.out && h.high > h.lines * 30) && await p.evaluate(() => document.documentElement.scrollWidth) <= width, JSON.stringify(all)) }
+      await p.done()
+      p = await open('card-input/Long', { nogl: true, width: 320, dir: 'rtl' }); s = await lines(p); ok('right to left it still reads from the left, 19 digits on a phone', s.wide <= 320 && await p.evaluate(() => { const [a, b, c] = document.querySelectorAll('[data-glass-host] input'); return b.getBoundingClientRect().left < c.getBoundingClientRect().left && getComputedStyle(a).direction === 'ltr' }), JSON.stringify(s)); await p.done()
+      p = await open('card-input/Basic', { nogl: true, touch: true, width: 390 }); await at(p, 0).tap(); await p.keyboard.type('4242424242424242'); s = await now(p); ok('a finger, and the keyboard of digits', s.on === 1 && await at(p, 0).evaluate((e) => e.inputMode === 'numeric' && parseFloat(getComputedStyle(e).fontSize) >= 16), JSON.stringify(s)); await p.done()
+    },
+  ]
+  await Promise.all([0, 1, 2].map(async () => { for (let part; (part = parts.shift()); ) await part() }))
+}
