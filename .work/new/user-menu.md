@@ -118,7 +118,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
     title: 'GlassUserMenu',
     description: 'Greet: who is signed in, on a round button of glass that grows into a menu with the name and email at its head, items of your own and other accounts to go over to. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-user-menu.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+    dependencies: ['@ui-sdk/core'],
   },
 ```
 ## change

@@ -117,7 +117,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
     title: 'GlassCardInput',
     description: 'Pay: a payment card in one field of glass, its number grouped and named by its brand, its date and code beside it or under it, checked for being written right and sent nowhere. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-card-input.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+    dependencies: ['@ui-sdk/core'],
   },
 ```
 ## change
