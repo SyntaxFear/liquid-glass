@@ -26,7 +26,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type
 
 import { getGlassEngine } from './engine'
 import { GlassLayer, followGlass } from './glass-layer'
-import { FOCUS, ownHeight, ownWidth, SPRING, useWritten } from './glass-parts'
+import { FOCUS, ownHeight, fills, SPRING, useWritten } from './glass-parts'
 
 export { createResizableController }
 
@@ -182,7 +182,7 @@ export function GlassResizablePanels({ children, storageKey, className = '', con
         onLayoutCommit?.(next, details)
       }}
       onDoubleClickCapture={putBack}
-      className={`${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) ? '' : 'h-full'} ${upright ? '[container-type:size]' : '[container-type:inline-size]'} ${className}`}
+      className={`${fills(className)} ${ownHeight(className) ? '' : 'h-full'} ${upright ? '[container-type:size]' : '[container-type:inline-size]'} ${className}`}
       {...rest}
     >
       {written && remembers !== undefined && (
