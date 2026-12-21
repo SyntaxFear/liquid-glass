@@ -39,7 +39,7 @@ import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -206,6 +206,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
     if (!on || !box || !item || !el || !under) return
     const page = new AbortController()
     const { signal } = page
+    const spend = ownsTap(box)
     let x = 0
     let drag: { id: number; x: number; y: number; at: number; /** It began on a button. */ button: boolean; moves: boolean; seen: { time: number; x: number }[] } | null = null
     /** The click that ends a swipe, or closes the row, is no press on it. */
@@ -313,6 +314,8 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       if (!drag || event.pointerId !== drag.id) return
       const { moves, at, seen, button } = drag
       drag = null
+      // (It may be gone from under the finger before that click comes.)
+      if (spent) spend()
       if (event.type === 'pointercancel') return moves ? rest(at ? most() : 0) : undefined
       if (!moves) return at && !button ? rest(0) : undefined
       if (under.hasAttribute('data-ready')) return run.current(0)
