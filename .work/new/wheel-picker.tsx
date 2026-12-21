@@ -124,3 +124,17 @@ export const Three = () => (
   </div>
 )
 export const Stretched = () => <div className="flex w-96 flex-col"><GlassWheelPicker aria-label="Size" intro={false} options={sizes} /></div>
+export const Years = () => <GlassWheelPicker aria-label="Year" intro={false} options={Array.from({ length: 60 }, (_, i) => 1990 + i)} defaultValue={2026} />
+/** Room that shrinks: what is given up, and what never. */
+export const Tight = () => (
+  <div className="grid gap-3">
+    {[160, 220, 264, 288, 320].map((width) => (
+      <div key={width} data-at={width} style={{ width }}>
+        <GlassWheelPicker aria-label="Time" intro={false}>
+          <GlassWheel aria-label="Year" options={[2024, 2025, 2026, 2027]} defaultValue={2025} />
+          {['hours', 'minutes'].map((unit) => <GlassWheel key={unit} aria-label={unit} unit={unit} options={numbers(60)} defaultValue={11} />)}
+        </GlassWheelPicker>
+      </div>
+    ))}
+  </div>
+)
