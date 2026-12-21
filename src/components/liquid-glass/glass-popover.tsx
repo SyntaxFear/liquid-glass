@@ -26,7 +26,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { useContext, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { AsOpen, noWider, OPENED_ROOM, ownWidth, useGoesAlong, Holding, useHold, useHoldsFocus } from './glass-parts'
+import { AsOpen, giveWay, noWider, OPENED_ROOM, ownWidth, useGoesAlong, Holding, useHold, useHoldsFocus } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -104,7 +104,7 @@ export function GlassPopoverTrigger({ children, className = '', ...rest }: Glass
   return (
     <PopoverTrigger
       data-glass-host=""
-      className={`inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-5 text-[15px] font-medium whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
+      className={`${giveWay(className, 'h-12 px-5')} inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 text-[15px] font-medium whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
     >
       {popup && <GlassPopupAnchor popup={popup} />}
@@ -165,7 +165,7 @@ export function GlassPopoverClose({ variant = 'quiet', className = '', type, ...
     variant === 'solid'
       ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 group-data-[glass-tone=light]/glass:bg-neutral-900 group-data-[glass-tone=light]/glass:text-white group-data-[glass-tone=light]/glass:hover:bg-neutral-800 group-data-[glass-tone=dark]/glass:bg-white group-data-[glass-tone=dark]/glass:text-neutral-900 group-data-[glass-tone=dark]/glass:hover:bg-neutral-200'
       : 'bg-current/10 hover:bg-current/15'
-  const classes = `inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 ${look} ${className}`
+  const classes = `${giveWay(className, 'h-10 px-5')} inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0 ${look} ${className}`
   // A press lights the surface where it lands, as a choice in a menu does.
   if (type === 'submit') return <button data-glass-pick="" type="submit" className={classes} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} />
   return <PopoverClose data-glass-pick="" className={classes} {...rest} />

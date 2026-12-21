@@ -553,13 +553,10 @@ export function GlassSearch({
         if (!row) return
         const selected = ++revision.current
         const result = onAction?.(row.item, row.layer)
-        // The result is found: the field empties once its action has settled (a failed one keeps the text).
-        Promise.resolve(result).then(
-          () => {
-            if (selected === revision.current) type('')
-          },
-          () => {},
-        )
+        // The result is found: the field empties once its action has settled (a failed one keeps the text, and your log hears of it).
+        void Promise.resolve(result).then(() => {
+          if (selected === revision.current) type('')
+        })
         return result
       }}
       onFocus={() => setFocused(true)}

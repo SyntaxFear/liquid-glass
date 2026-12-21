@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, softButton, goesWith, useScrolledDown, ownWidth } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -325,7 +325,7 @@ export function GlassNavbarBrand({ children, asChild = false, className = '', ..
     <a />,
     asChild,
     children,
-    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 inline-flex h-10 items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full px-3 text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
+    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
     (words) => Children.map(words, (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
   )
 }
@@ -444,7 +444,7 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         {
           ...props,
           'data-glass-navbar-link': '',
-          className: `relative inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
+          className: `relative ${giveWay(className, 'h-10 px-4')} inline-flex items-center rounded-full text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
         },
         (words) => (
           <>
@@ -474,8 +474,8 @@ export function GlassNavbarAction({ children, variant = 'quiet', asChild = false
     {
       ...rest,
       'data-glass-pick': '',
-      // (Yours in place of its room at the sides: the order of the classes would not say which one wins.)
-      className: `${/(^|\s)!?px?-/.test(className) ? softButton('lg', variant).replace('px-5', 'min-w-10') : softButton('lg', variant)} ${EDGE_ROOM} ${className}`,
+      // (Yours in place of its height and its room at the sides: the order of the classes would not say which one wins.)
+      className: `${giveWay(className, softButton('lg', variant))} ${/(^|\s)!?px?-/.test(className) ? 'min-w-10' : ''} ${EDGE_ROOM} ${className}`,
     },
     plain,
   )
