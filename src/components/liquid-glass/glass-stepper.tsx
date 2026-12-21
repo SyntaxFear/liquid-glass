@@ -38,7 +38,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { useElementSize } from './controls/shared'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap, followGlass } from './glass-layer'
-import { EASE, FILLED, INK, QUIET, TONE, TRACED, useValue } from './glass-parts'
+import { EASE, FILLED, INK, ownWidth, QUIET, TONE, TRACED, useValue } from './glass-parts'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 
 export type GlassStep<T extends string = string> = {
@@ -288,7 +288,7 @@ export function GlassStepper<T extends string>({
   const Step = live ? 'button' : 'span'
 
   return (
-    <div ref={root} className={`@container w-full ${className}`} {...rest}>
+    <div ref={root} className={`@container ${ownWidth(className) ? '' : 'w-full'} ${className}`} {...rest}>
       <StepperContext.Provider value={stepper}>
         <ol aria-label={name} className={vertical ? 'flex flex-col' : 'flex'}>
           {steps.map((step, i) => {
