@@ -5,9 +5,8 @@ module.exports = async ({ open, ok, settle }) => {
   const on = (p) => p.evaluate(() => document.activeElement?.textContent || document.activeElement?.getAttribute('aria-label'))
   const button = (p, name = 'Account: Ana Beridze') => p.getByRole('button', { name, exact: true })
   const shut = async (p) => { await settle(p, 700); return !(await menu(p).isVisible().catch(() => false)) }
-  let s
   const parts = [
-    async () => {
+    async (s, n) => {
       const p = await open('user-menu/Basic', { nogl: true })
       ok('named by whose it is', await button(p).count() === 1); s = await button(p).boundingBox(); ok('a disc of 40 px', s.width === 40 && s.height === 40, JSON.stringify(s))
       await button(p).click(); await settle(p, 600)
@@ -20,7 +19,7 @@ module.exports = async ({ open, ok, settle }) => {
       if (s === 'true') await p.keyboard.press('Escape'); await settle(p, 600)
       await button(p).click(); await settle(p, 500); await p.mouse.click(600, 600); ok('a press outside closes', await shut(p)); await p.done()
     },
-    async () => {
+    async (s, n) => {
       let p = await open('user-menu/Empty', { nogl: true }); await button(p, 'Account').click(); await settle(p, 500); ok('nobody: a figure, and no head', await menu(p).isVisible() && await menu(p).getByRole('group').count() === 0); await p.done()
       p = await open('user-menu/Bare', { nogl: true }); await button(p).click(); await settle(p, 500); ok('without items: only who it is', await menu(p).getByText('ana@example.com').isVisible() && await menu(p).getByRole('separator').count() === 0); await p.done()
       p = await open('user-menu/Kinds', { nogl: true, quiet: true })
@@ -32,7 +31,7 @@ module.exports = async ({ open, ok, settle }) => {
       p = await open('user-menu/Own', { nogl: true }); await button(p).click(); ok('what is yours arrives', await p.evaluate(() => window.button?.id === 'mine' && window.button.dataset.mine === '' && window.clicks?.length === 1)); await p.done()
       p = await open('user-menu/InForm', { nogl: true }); await button(p).first().click(); await settle(p, 500); await p.keyboard.press('Escape'); await settle(p, 500); await button(p).last().click(); await settle(p, 300); ok('it sends no form', (await log(p, 'sent')).length === 0); await p.done()
     },
-    async () => {
+    async (s, n) => {
       let p = await open('user-menu/Accounts', { nogl: true }); await button(p).click(); await settle(p, 500)
       ok('the one signed in is marked', await p.getByRole('menuitemradio', { checked: true }).count() === 1 && (await p.getByRole('menuitemradio', { checked: true }).textContent()).includes('ana@example.com'))
       ok('two of one name are told apart', await p.getByRole('menuitemradio', { name: /ana@work.example/ }).count() === 1)
@@ -42,9 +41,10 @@ module.exports = async ({ open, ok, settle }) => {
       await p.evaluate(() => many(63)); await p.setViewportSize({ width: 320, height: 420 }); await p.locator('button').click(); await settle(p, 600)
       s = await p.evaluate(() => { const m = document.querySelector('[role=menu]').getBoundingClientRect(), l = document.querySelector('[data-glass-list]'); return { left: m.left, right: m.right, top: m.top, bottom: m.bottom, scrolls: l.scrollHeight > l.clientHeight, wide: document.documentElement.scrollWidth, out: l.scrollWidth - l.clientWidth } })
       ok('sixty on a small phone, one with a very long name: inside the window, it scrolls', s.left >= 0 && s.right <= 320 && s.top >= 0 && s.bottom <= 420 && s.scrolls && s.wide <= 320 && s.out <= 0, JSON.stringify(s))
+      const off = p.getByRole('menuitemradio', { name: /^Person 1 / }); n = (await log(p, 'went')).length; await off.click({ force: true }); await settle(p, 300); ok('an account that is off is not chosen', await off.getAttribute('aria-disabled') === 'true' && (await log(p, 'went')).length === n && await menu(p).isVisible())
       await p.keyboard.press('End'); ok('End is the last item', await on(p) === 'Sign out'); await p.evaluate(() => many(0)); await settle(p, 300); ok('emptied while it is open', await menu(p).isVisible() && await p.getByRole('menuitemradio').count() === 0); await p.done()
     },
-    async () => {
+    async (s, n) => {
       let p = await open('user-menu/Leaving', { nogl: true }); await button(p).click(); await settle(p, 500); await p.getByText('Sign out').click(); ok('signed out from in it: closed, the button says nobody', await shut(p) && await button(p, 'Account').count() === 1); ok('the focus is not lost', await p.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Account')
       await p.evaluate(() => user({ name: 'Kofi Mensah' })); await settle(p, 100); await button(p, 'Account: Kofi Mensah').click(); await settle(p, 100); await p.evaluate(() => user({ name: 'Yuki Tanaka' })); await settle(p, 400); ok('another user while it is open', await menu(p).getByText('Yuki Tanaka').isVisible()); await p.evaluate(() => there(false)); await settle(p, 500); ok('gone while it is open', await menu(p).count() === 0); await p.done()
       p = await open('user-menu/InDialog', { nogl: true }); await button(p).click(); await settle(p, 500); await p.keyboard.press('Escape'); await settle(p, 600); ok('in a dialog Escape closes the menu alone', (await log(p, 'dialog')).length === 0 && await button(p).isVisible()); await p.keyboard.press('Escape'); await settle(p, 600); ok('and the next the dialog', JSON.stringify(await log(p, 'dialog')) === '[false]'); await p.done()
