@@ -878,7 +878,7 @@ export function GlassDataTable<Row>({
           />
         )}
         {/* What changed, for those who cannot see it: how many are chosen, how many the filter leaves. */}
-        <span role="status" className="sr-only">
+        <span role="status" className="sr-only fixed!">
           {chosen.length && selectable ? labels.selected(chosen.length) : asked && !waits ? (total ? labels.summary(first + 1, Math.min(first + (pageSize ?? total), total), total) : '') : ''}
         </span>
       </div>
