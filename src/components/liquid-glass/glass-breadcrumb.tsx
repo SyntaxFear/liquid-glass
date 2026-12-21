@@ -85,8 +85,8 @@ function foldFor(widths: number[], room: number, more: number, least: number) {
   return { folded, cut: width(folded) > room }
 }
 
-/** The levels that fold, measured: before the first paint, and again when the room or a name changes. */
-function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>, more: number, least: number) {
+/** The levels that fold, measured: before the first paint, and again when the room or a name changes. `own`: it is as wide as its levels. */
+function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>, more: number, least: number, own: boolean) {
   const [fit, setFit] = useState<ReturnType<typeof foldFor> | null>(null)
   const held = useRef(false)
   const measure = () => {
@@ -96,12 +96,13 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
       .sort((a, b) => Number(a.dataset.crumb) - Number(b.dataset.crumb))
       .map((el) => {
         const name = el.querySelector<HTMLElement>('[data-crumb-name]')
-        // (A name that is cut short is as wide as all of it. Half a px for what `offsetWidth` rounds away.)
-        return el.offsetWidth + 0.5 + (name ? name.scrollWidth - name.clientWidth : 0)
+        // (A name that is cut short is as wide as all of it. To the part of a px, as the trail around it is, or one as wide as its levels, `w-fit`, had no room for them.)
+        return parseFloat(getComputedStyle(el).width) + (name ? name.scrollWidth - name.clientWidth : 0)
       })
     const body = list.current.parentElement
-    const around = body && body !== nav.current ? body.offsetWidth - list.current.offsetWidth : 0
-    const next = foldFor(widths, nav.current.clientWidth - around, more, least)
+    // (As wide as its levels, the plain trail has the room by which it stands out too: its first level's. Without that it never had enough.)
+    const around = body && body !== nav.current ? body.offsetWidth - list.current.offsetWidth : own ? parseFloat(getComputedStyle(list.current).marginInlineStart) : 0
+    const next = foldFor(widths, parseFloat(getComputedStyle(nav.current).width) - around + 0.1, more, least)
     held.current = nav.current.contains(document.activeElement)
     setFit((was) => (was?.folded === next.folded && was.cut === next.cut ? was : next))
   }
@@ -153,7 +154,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const levels = Children.toArray(children)
   const last = levels.length - 1
   const least = maxItems === undefined ? 0 : clamp(levels.length - Math.max(2, maxItems), 0, Math.max(0, last - 1))
-  const fit = useFold(nav, list, s.more, least)
+  const fit = useFold(nav, list, s.more, least, fitWidth(className))
   const folded = clamp(fit?.folded ?? 0, least, Math.max(least, last - 1))
   const isFolded = (i: number) => i > 0 && i <= folded
   // (Its own state: a menu whose dots went, because there is room again, must not be open when they come back.)

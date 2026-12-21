@@ -47,7 +47,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type C
 import { getGlassEngine, type GlassTempo } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
-import { openedOver, ownWidth } from './glass-parts'
+import { openedOver, fills, ownWidth } from './glass-parts'
 
 export { createAccordionController }
 
@@ -694,7 +694,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
       <Accordion
         ref={root}
         data-glass-accordion=""
-        className={`@container relative isolate ${ownWidth(className) ? '' : 'w-full'} ${className}`}
+        className={`@container relative isolate ${fills(className)} ${className}`}
         controller={controller}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event)
