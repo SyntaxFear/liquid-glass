@@ -97,6 +97,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/filters.json
 ## Usage
 
 ```tsx
+import { GlassDataTable } from '@/components/liquid-glass/glass-data-table'
 import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
 
 const fields: GlassFilterField<Order>[] = [
