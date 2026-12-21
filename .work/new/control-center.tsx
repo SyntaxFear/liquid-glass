@@ -200,6 +200,16 @@ export function Late() {
     </form>
   )
 }
+/** Sliders of two cells both ways. */
+export function Blocks() {
+  return (
+    <GlassControlCenter aria-label="Controls">
+      <GlassControlSlider columns={2} label="Tall" icon={music} defaultValue={40} />
+      <GlassControlSlider columns={2} rows={2} orientation="horizontal" label="Wide" icon={mail} defaultValue={40} />
+      <GlassControlSlider label="Thin" icon={music} defaultValue={40} />
+    </GlassControlCenter>
+  )
+}
 /** In a dialog: Escape is for what is in the hand first. */
 export function InDialog() {
   return (
