@@ -5,6 +5,8 @@
 > A time in a form. Type it part by part, or press the clock at the field's end and a list of times swells out of the field, open at the one you have or the next to come.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
 
@@ -58,6 +60,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/time-picker.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the list and its focus, and the ARIA) comes from UI SDK's Time Input, Popover and Listbox, so Time Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -80,6 +88,8 @@ The value is a plain string on a 24 hour clock, `"14:30"`, or `"14:30:15"` with 
 ### Columns
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldHint, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
 import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
 
@@ -114,6 +124,8 @@ With `variant="columns"` the hours, the minutes and the two halves of the day st
 ### Opening hours
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
