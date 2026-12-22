@@ -221,7 +221,7 @@ export function GlassPasswordInput({
   unmetLabel = 'not met',
   toggleLabel = 'Show password',
   capsLockLabel = 'Caps Lock is on',
-  value,
+  value: given,
   defaultValue,
   onValueChange,
   visible,
@@ -243,6 +243,8 @@ export function GlassPasswordInput({
   onInvalid,
   ...rest
 }: GlassPasswordInputProps) {
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = given === null ? '' : given
   const [own] = useState(createPasswordInputController)
   const field = controller ?? own
   const host = useRef<HTMLDivElement>(null)
@@ -384,7 +386,7 @@ export function GlassPasswordInput({
       )}
 
       {rules && (
-        <ul id={`${id}rules`} className={`mt-2.5 grid gap-1.5 px-4 text-[13px] leading-5 ${OFF}`}>
+        <ul id={`${id}rules`} className={`not-prose mt-2.5 grid gap-1.5 px-4 text-[13px] leading-5 ${OFF}`}>
           {rules.map((rule) => {
             const met = passes(rule, text)
             return (
