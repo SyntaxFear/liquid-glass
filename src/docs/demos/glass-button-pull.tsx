@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const TICKS = 61
 

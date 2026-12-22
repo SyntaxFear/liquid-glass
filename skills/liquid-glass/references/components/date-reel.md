@@ -5,6 +5,8 @@
 > A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK's Date Input, so the keyboard, typing and the form work as in any date field.
 
 ```tsx
+'use client'
+
 import { createDateInputController } from '@ui-sdk/react/date-input'
 import { useId, useState } from 'react'
 
@@ -81,6 +83,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-reel.json
+```
+
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 > The behaviour (the segments in the locale's order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK's Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

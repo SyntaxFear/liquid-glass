@@ -5,10 +5,12 @@
 > A few words on a small pane of glass, beside the control they are about. Rest the pointer on it or reach it with Tab, and they grow out of it.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArchiveIcon, Clock01Icon, Delete02Icon, MailOpenIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger } from '@/components/liquid-glass/glass-tooltip'
 
 const actions = [
@@ -72,6 +74,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tooltip.json
+```
+
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 > The behaviour (the delay, the group, the placement, Escape and the ARIA) comes from UI SDK's Tooltip, so Tooltip needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

@@ -5,6 +5,8 @@
 > The box a conversation lives in. It keeps up with the newest while you are at the end, and holds what you read in its place when you are not.
 
 ```tsx
+'use client'
+
 import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -87,6 +89,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message-scroller.json
 ```
 
+The code on this page also uses Avatar, Message and Textarea:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json https://liquidglass.onemorethink.dev/r/textarea.json
+```
+
 > The scrolling is Scroll Area's and the button is a GlassButton, so Message Scroller needs `@ui-sdk/core` and `@ui-sdk/react`; holding the place, the count, the days and the keys are the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -117,9 +125,11 @@ Give it a height, and the messages, the oldest first. It looks at what is in the
 ### An answer that grows
 
 ```tsx
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
 

@@ -5,6 +5,8 @@
 > Text on the page that becomes a field where it stands: the name of a board, a heading, a note. Press it, and Input's glass comes in round the very same letters.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
@@ -84,6 +86,8 @@ It keeps 28 px at its end for the pencil, so nothing moves when that comes; cent
 ### A server that may refuse
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
@@ -131,6 +135,8 @@ Return a Promise from `onSave` and the new text shows at once, with a spinner in
 ### From a menu, and with lines
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, Edit02Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -174,6 +180,13 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Menu and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
 ```
 
 `editing` opens it from somewhere else, and the whole text is marked then, ready for another. With `multiline` Enter is a new line, and ⌘ or Ctrl with Enter saves; the glass takes the height of the text as it is written.

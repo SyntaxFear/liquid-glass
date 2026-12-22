@@ -687,9 +687,10 @@ export function GlassDataTable<Row>({
     <div className={`@container/data flex min-w-0 flex-col ${INK} ${fills(className)} ${className}`}>
       <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto]">
         {(filterable || toolbar || hideable.length > 0) && (
-          <div className="col-span-full row-start-1 mb-3 flex items-center gap-2">
+          <div className="col-span-full row-start-1 mb-3 flex flex-wrap items-center gap-2">
+            {/* (Where the rest leaves it less than one can write in, the field has a line of its own.) */}
             {filterable && (
-              <div className="me-auto min-w-0 flex-1">
+              <div className="me-auto min-w-0 flex-[1_1_10rem]">
                 <GlassInput
                   ref={field}
                   value={filter}

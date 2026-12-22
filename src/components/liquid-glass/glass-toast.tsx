@@ -44,7 +44,7 @@ import { getGlassEngine } from './engine'
 import { GlassButton } from './glass-button'
 import { GATHER, canGather, gatherPage } from './glass-gather'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, type GlassOptics } from './glass-layer'
-import { noWider, ownWidth, SHAPED } from './glass-parts'
+import { noWider, ownWidth, SHAPED, giveWay, ownsTap } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createToaster, toast } from '@ui-sdk/react/toast'
@@ -308,6 +308,19 @@ function useOneStand(toaster: typeof pageToaster, place: string) {
   }, [toaster, place])
 }
 
+/** What shuts as the focus leaves it: a pane UI SDK has open over the page (a dialog does not), and a control with something open. */
+const OPENED = '[popover]:not([data-slot$=dialog-content],[data-slot=drawer-content]),[aria-expanded=true]'
+/**
+ * A press on one of its buttons leaves the focus where it is: a popover that is open under the toast would take it for a press beside it, and shut.
+ * So does one on the pile while such a pane has the focus: the toasts may well have come from it.
+ */
+const keepFocus = (event: MouseEvent, region: HTMLElement | null) => {
+  const at = document.activeElement
+  if (!region || region.contains(at)) return
+  const target = event.target as Element
+  if (target.closest('button,a,[role=button]') || (at?.closest(OPENED) && !target.closest('input,textarea,select,[contenteditable]'))) event.preventDefault()
+}
+
 /**
  * The stack of toasts. Place it once, near the root of your app; `toast()` then shows a toast
  * from anywhere. It stands in the top layer, 16 px from the edges of the screen: at the end of the top
@@ -385,6 +398,22 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
     if (Math.hypot(event.clientX - down.current.x, event.clientY - down.current.y) > 6) return
     setListed(true)
   }
+  // Where the focus was before it came here. The buttons over the list go as they are pressed: it goes back there, and not to nowhere.
+  const from = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    const come = ({ relatedTarget: last }: globalThis.FocusEvent) => {
+      if (last instanceof HTMLElement && !region?.contains(last)) from.current = last
+    }
+    region?.addEventListener('focusin', come)
+    return () => region?.removeEventListener('focusin', come)
+  }, [region])
+  const giveBack = () => {
+    const at = document.activeElement
+    if (!at || !region?.contains(at)) return
+    from.current?.focus({ preventScroll: true })
+    // (Gone since, it leaves a keyboard on the newest toast.)
+    if (document.activeElement === at && at.matches(':focus-visible')) region.querySelector<HTMLElement>('[data-glass-toast][data-front]')?.focus({ preventScroll: true })
+  }
   // So does the keyboard's focus coming into it (F6, Tab): the toasts behind the newest can then be reached.
   const focus = (event: FocusEvent<HTMLElement>) => {
     if (!open && count > 1 && event.target.matches(':focus-visible')) setListed(true)
@@ -429,10 +458,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         onPointerDown={(event: ReactPointerEvent<HTMLElement>) => (down.current = { x: event.clientX, y: event.clientY })}
         onClick={press}
         onFocus={focus}
-        // A press on one of its buttons leaves the focus where it is: a popover that is open under the toast would take it for a press beside it, and shut.
-        onMouseDown={(event: MouseEvent<HTMLElement>) => {
-          if ((event.target as Element).closest('button,a,[role=button]') && !event.currentTarget.contains(document.activeElement)) event.preventDefault()
-        }}
+        onMouseDown={(event: MouseEvent<HTMLElement>) => keepFocus(event, region)}
         // (`contain: layout`: what reaches past the region, a toast as it lands a little larger than its size or one swiped off to the side, is paint and no part of the page's width. iOS would otherwise let the page be dragged sideways for as long as it does.)
         // (`interpolate-size: numeric-only`: UI SDK measures a toast by setting its height to `auto` for a moment and reading it. On a page that sets `interpolate-size: allow-keywords`, the toast's height transition would run towards `auto` from the height it has, and what is read is where it starts: a toast behind the newest, which is as tall as the newest in a pile, was measured as tall as the newest, and stood cut to that height in the open list.)
         className={`group/toaster [:where(&)]:fixed m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] ${ownWidth(className) ? noWider(className, 'max-w-[calc(100vw-2rem)]') : 'w-[min(22.5rem,calc(100vw-2rem))]'} overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
@@ -462,9 +488,16 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
             less={expanded ? undefined : (labels?.less ?? 'Show less')}
             clear={labels?.clear ?? 'Clear'}
             moved={moved}
-            onLess={() => setListed(false)}
+            onPress={(event) => keepFocus(event, region)}
+            onLess={() => {
+              giveBack()
+              setListed(false)
+            }}
             // (The list stays a list while its toasts go: it closes once they have.)
-            onClear={() => (toaster ?? pageToaster).dismiss()}
+            onClear={() => {
+              giveBack()
+              ;(toaster ?? pageToaster).dismiss()
+            }}
           />,
           region,
         )}
@@ -500,7 +533,7 @@ function Face({ word, at, children }: { word: string; at: 'rest' | 'reach'; chil
  * (The row and its frost fade layer by layer: a backdrop blur inside an element that fades sees
  * nothing of the page until the fade is over.)
  */
-function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onClear }: { shown: boolean; side: 'top' | 'bottom'; lift?: string; title: ReactNode; less?: string; clear: string; moved: (host: HTMLElement | null) => void; onLess: () => void; onClear: () => void }) {
+function ToastHead({ shown, side, lift, title, less, clear, moved, onPress, onLess, onClear }: { shown: boolean; side: 'top' | 'bottom'; lift?: string; title: ReactNode; less?: string; clear: string; moved: (host: HTMLElement | null) => void; onPress: (event: MouseEvent) => void; onLess: () => void; onClear: () => void }) {
   const row = useRef<HTMLDivElement>(null)
   const glass = useContext(GlassContext)
   const blur = glass?.blur ?? BLUR
@@ -541,6 +574,7 @@ function ToastHead({ shown, side, lift, title, less, clear, moved, onLess, onCle
     <div
       ref={row}
       inert={!shown}
+      onMouseDown={onPress}
       className={`absolute inset-x-0 h-11 transition-[translate] duration-300 ease-out motion-reduce:transition-none ${side === 'top' ? 'top-0' : 'bottom-0'} ${shown ? '' : `pointer-events-none ${lift ? '' : 'translate-y-2'}`}`}
       // (Hidden, it waits 8 px nearer the list, as it does at the top.)
       style={lift ? { translate: `0 calc(${lift} + ${shown ? 0 : 8}px)` } : undefined}
@@ -600,6 +634,8 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
     const host = inner.current?.parentElement
     if (!host) return
     moved(host)
+    // (Swiped off a short way, it leaves the page under the finger: the click that a browser may still send is not the page's.)
+    ownsTap(host, () => host.hasAttribute('data-swipe-direction'))
     // Whatever moves a toast (a transition of the stack, a swipe under the pointer) has its glass follow.
     const follow = () => moved(host)
     const drag = (event: PointerEvent) => event.buttons && moved(host)
@@ -739,12 +775,12 @@ export function GlassToastDescription({ className = '', ref, ...rest }: { classN
  * handler keeps the toast open and the button pending. A press lights the toast where it lands.
  */
 export function GlassToastAction({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastAction>, 'className' | 'render'>) {
-  return <ToastAction data-glass-pick="" className={`${BUTTON} ${SHAPED} bg-current/10 hover:bg-current/15 ${className}`} {...rest} />
+  return <ToastAction data-glass-pick="" className={`${giveWay(className, BUTTON)} ${SHAPED} bg-current/10 hover:bg-current/15 ${className}`} {...rest} />
 }
 
 /** A button that closes the toast, as plain text beside the action (Dismiss, Got it). Its `action` runs first; a Promise from it keeps the toast open until it settles. */
 export function GlassToastClose({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastClose>, 'className' | 'render'>) {
-  return <ToastClose data-glass-pick="" className={`${BUTTON} -mx-1.5 px-2.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
+  return <ToastClose data-glass-pick="" className={`${giveWay(className, `${BUTTON} px-2.5`)} -mx-1.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
 }
 
 /**

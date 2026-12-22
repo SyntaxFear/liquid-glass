@@ -36,6 +36,7 @@ import {
   memo,
   useCallback,
   useId,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -57,7 +58,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { glide } from './glass-listbox'
-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, holding, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -179,7 +180,7 @@ export type GlassReactionBarProps = {
   size?: GlassButtonGroupSize
   className?: string
 } & Pick<Shared, 'storageKey' | 'labels'> &
-  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+  Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The emoji ───────────────────────────────────────────────────────────────
 
@@ -630,7 +631,7 @@ function Board({ onEmojiSelect, skinTone: given, defaultSkinTone, onSkinToneChan
           if (one) pick(one)
         }}
         data-glass-part=""
-        className={`relative -me-[11px] h-63 min-h-18 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
+        className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
           {rows.slice(from, to).map((row, i) => (
@@ -721,7 +722,7 @@ const PANE = 'w-78 max-w-[calc(100vw-1rem)] rounded-[32px]'
 /** The pane alone, always open, in the page. */
 export function GlassEmojiPanel({ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : `w-78 ${holding(className, 'min-w-[min(19.5rem,calc(100%-10rem))]')}`
+  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
   const tall = ownHeight(className) ? '' : 'h-108'
   return (
     // (12 px of room around it, one of which is the card's border.)
@@ -808,6 +809,11 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
   const words = { ...LABELS, ...labels }
   const list = value && !offered.includes(value) ? [...offered.slice(0, -1), value] : offered
   const s = BAR[size]
+  const first = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const bar = first.current && barOf(first.current)
+    if (bar instanceof HTMLElement) ownsTap(bar)
+  }, [])
 
   const facesIn = (bar: Element) => [...bar.querySelectorAll<HTMLElement>('[data-face]')]
   /** Makes them as large as a pointer at `x` has them (px from the first one's start, or null: at rest). Only transforms: the pill stays as it is. */
@@ -859,7 +865,11 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
         // A finger that slid along the row takes the one it is lifted from.
         const x = place(event)
         const over = x === null ? -1 : Math.min(list.length - 1, Math.floor(x / s.px))
-        if (over >= 0 && !event.currentTarget.querySelectorAll('button')[over]?.contains(event.target as Node)) choose(event.currentTarget, list[over])
+        if (over >= 0 && !event.currentTarget.querySelectorAll('button')[over]?.contains(event.target as Node)) {
+          // (The click would choose the one it came down on as well, or press what is there once the bar has gone.)
+          ownsTap(event.currentTarget)()
+          choose(event.currentTarget, list[over])
+        }
         swell(event.currentTarget, null)
       }}
       className={`touch-none ${className}`}
@@ -876,7 +886,7 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
           className={`group/item min-w-0! px-0! ${s.cell} ${s.text} leading-none`}
         >
           {/* (What says it is chosen moves with it.) */}
-          <span data-face="" className={`grid origin-bottom place-items-center rounded-full transition-[transform] duration-150 ease-out group-aria-pressed/item:bg-current/15 motion-reduce:transform-none! ${s.cell}`} style={{ fontFamily: FONT }}>
+          <span ref={i ? undefined : first} data-face="" className={`grid origin-bottom place-items-center rounded-full transition-[transform] duration-150 ease-out group-aria-pressed/item:bg-current/15 motion-reduce:transform-none! ${s.cell}`} style={{ fontFamily: FONT }}>
             <span aria-hidden className="block">
               {emoji}
             </span>

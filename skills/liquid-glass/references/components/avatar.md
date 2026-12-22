@@ -5,6 +5,8 @@
 > A person or a team as a small round picture. Without a picture, their initials on a colour that is always theirs; without a name, a figure.
 
 ```tsx
+'use client'
+
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 
 /** A flat portrait: hair, skin and shirt on one colour. Yours is a photo. */
@@ -120,6 +122,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 What stands on the edge, the dot of `status` or a `badge`, stands in a hole cut out of the picture, not on a white ring: the page shows between the two, whatever its colour.
 
 ### In a rim of glass
@@ -151,6 +159,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 With `variant="glass"` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.

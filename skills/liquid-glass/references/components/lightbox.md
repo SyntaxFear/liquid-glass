@@ -5,6 +5,8 @@
 > Pictures looked at closely. The thumbnail itself flies up to the middle of the screen while the page goes dark and out of focus behind it; put back, it flies home.
 
 ```tsx
+'use client'
+
 import { GlassLightbox, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'
 
 /** A flat picture where you would have a photo. */
@@ -108,6 +110,8 @@ With `thumbnail` the page only loads the small file, and the large one is fetche
 ### A few of many, with a download
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Download04Icon, Link01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -170,11 +174,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 `actions` stand beside the button that closes it, each a `GlassLightboxAction`; a function is given the picture that is open. A thumbnail can be anything with an `<img>` in it (`children`), and a picture with no place on the page (`className="hidden"`) is still part of the set.
 
 ### A video
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassLightbox, GlassLightboxAction, GlassLightboxImage } from '@/components/liquid-glass/glass-lightbox'

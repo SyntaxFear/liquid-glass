@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ThumbsDownIcon, ThumbsUpIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
 import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glass-message'
 

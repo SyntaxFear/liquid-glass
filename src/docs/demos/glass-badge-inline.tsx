@@ -1,4 +1,4 @@
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const plans = [
   { name: 'Starter', price: '$0', note: 'One project, community support' },

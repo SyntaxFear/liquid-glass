@@ -137,10 +137,10 @@ function usePm() {
 }
 
 /**
- * `npx shadcn add …` with pnpm / npm / yarn / bun tabs (shadcn Tabs) and a copy button. The
+ * Commands for the terminal, with pnpm / npm / yarn / bun tabs (shadcn Tabs) and a copy button. A
  * command wraps instead of scrolling out of sight, so the whole URL is always readable.
  */
-export function InstallCommand({ item, locale, className = '' }: { item: string; locale: Locale; className?: string }) {
+export function Commands({ of, locale, className = '' }: { of: (pm: PackageManager) => string[]; locale: Locale; className?: string }) {
   const pm = usePm()
   return (
     <Tabs value={pm} onValueChange={(v) => setPm(v as PackageManager)} className={cn('min-w-0 overflow-hidden rounded-xl border border-border bg-code', className)}>
@@ -152,16 +152,23 @@ export function InstallCommand({ item, locale, className = '' }: { item: string;
             </TabsTrigger>
           ))}
         </TabsList>
-        <CopyButton text={installCommand(item, pm)} locale={locale} className="ml-auto" />
+        <CopyButton text={of(pm).join('\n')} locale={locale} className="ml-auto" />
       </div>
       {PACKAGE_MANAGERS.map((k) => (
-        <TabsContent key={k} value={k} className="flex min-w-0 items-baseline gap-3 px-4 py-3">
-          <span aria-hidden="true" className="font-mono text-ui text-muted-foreground select-none">
-            $
-          </span>
-          <code className="min-w-0 flex-1 font-mono text-ui whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">{installCommand(item, k)}</code>
+        <TabsContent key={k} value={k} className="flex min-w-0 flex-col gap-1.5 px-4 py-3">
+          {of(k).map((command) => (
+            <div key={command} className="flex min-w-0 items-baseline gap-3">
+              <span aria-hidden="true" className="font-mono text-ui text-muted-foreground select-none">
+                $
+              </span>
+              <code className="min-w-0 flex-1 font-mono text-ui whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">{command}</code>
+            </div>
+          ))}
         </TabsContent>
       ))}
     </Tabs>
   )
 }
+
+/** `npx shadcn add …` for one item. */
+export const InstallCommand = ({ item, locale, className }: { item: string; locale: Locale; className?: string }) => <Commands of={(pm) => [installCommand(item, pm)]} locale={locale} className={className} />

@@ -5,6 +5,8 @@
 > File, Edit, View along the top of an app: words in one body of glass. Open one, move along the bar, and the glass of the menu goes with you, as large as each menu it comes to.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassMenuCheckboxItem, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger } from '@/components/liquid-glass/glass-menu'
@@ -139,7 +141,7 @@ useShortcut('mod+s', save)
   <GlassMenubarMenu>
     <GlassMenubarTrigger>File</GlassMenubarTrigger>
     <GlassMenubarContent>
-      <GlassMenuItem onSelect={open}>Open…</GlassMenuItem>
+      <GlassMenuItem onSelect={openFile}>Open…</GlassMenuItem>
       <GlassMenuItem shortcut="mod+s" onSelect={save}>Save <GlassMenuShortcut /></GlassMenuItem>
     </GlassMenubarContent>
   </GlassMenubarMenu>
@@ -159,6 +161,8 @@ A menu grows out of its word as Menu does out of its button, and opens on the pr
 ### No room for the words
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
@@ -207,6 +211,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Slider:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
 ```
 
 The bar measures itself against what it stands in. Where its words do not fit it folds into one Menu, in which each of its menus is a submenu, and unfolds when there is room again; the focus stays with it. The children are written once. `menuLabel` is the word of that one button.

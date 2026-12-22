@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
 import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 

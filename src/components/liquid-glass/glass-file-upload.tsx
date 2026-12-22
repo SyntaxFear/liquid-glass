@@ -382,7 +382,8 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
             <TooltipTrigger
               controller={tips}
               payload={cut ? file.name : ''}
-              render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => <GlassFileName {...(props as object)} name={file.name} title={undefined} className="text-sm leading-5 font-medium" />}
+              // (The label is for UI SDK, which finds no name in a `<span>` and would warn you.)
+              render={({ 'aria-describedby': _, type: __, children: ___, ...props }) => <GlassFileName aria-label={file.name} {...(props as object)} name={file.name} title={undefined} className="text-sm leading-5 font-medium" />}
             />
             <div className={`flex h-5 items-center gap-2 text-[13px] leading-5 whitespace-nowrap ${QUIET}`}>
               <bdi className={`shrink-0 tabular-nums ${state === 'sending' ? 'min-w-12' : ''}`}>{size}</bdi>
@@ -408,7 +409,7 @@ const Row = memo(function Row({ file, gone, lands, job: given, current, off, wor
                 // (Whole in a tooltip, where the row has no room for it. The words are on the page: a screen reader hears them there.)
                 <GlassTooltip toggleable delay={200} onOpenChange={(open, details) => open && fits.current && fits.current.scrollWidth <= fits.current.clientWidth && details.cancel()}>
                   <GlassTooltipTrigger asChild>
-                    <span ref={fits} data-glass-in="" dir="auto" className={`truncate select-none ${TONE.red.text}`}>
+                    <span ref={fits} data-glass-in="" dir="auto" aria-label={job?.message ?? words.errorLabel} className={`truncate select-none ${TONE.red.text}`}>
                       {job?.message ?? words.errorLabel}
                     </span>
                   </GlassTooltipTrigger>
@@ -808,7 +809,7 @@ export function GlassFileUpload<Result = unknown>({
     () => ({ waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale }),
     [waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale],
   )
-  const width = avatar ? upTo(className, 'w-48', { holds: 'min-w-[min(12rem,calc(100%-10rem))]' }) : upTo(className, 'w-96', { holds: 'min-w-[min(24rem,calc(100%-10rem))]' })
+  const width = upTo(className, avatar ? 'w-48' : 'w-96')
   return (
     <FileInput
       ref={root}
@@ -825,7 +826,7 @@ export function GlassFileUpload<Result = unknown>({
         setLeft({ open: true, files })
         if (shake && !matchMedia('(prefers-reduced-motion: reduce)').matches) well()?.animate(INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })), { duration: INPUT_SHAKE.ms })
       }}
-      className={`min-w-0 ${width} ${className}`}
+      className={`${width} ${className}`}
       {...rest}
     >
       {({ value: files, disabled: off }) => (

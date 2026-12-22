@@ -5,11 +5,13 @@
 > A button for one async action. Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -67,12 +69,18 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 The button itself (no second press while the action runs, the busy state, focus, a disabled `<fieldset>`) is UI SDK's Button, so Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
 
 ```tsx
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 <GlassActionButton
   material="tinted"
@@ -99,10 +107,12 @@ import { GlassActionButton } from '@/components/liquid-glass'
 ### Reset after success, and a failing action
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 

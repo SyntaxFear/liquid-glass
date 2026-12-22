@@ -328,6 +328,8 @@ function Days({ grid, table, mode, disabled }: { grid: CalendarGridState; table:
 /** The weeks of a month: UI SDK's days in rows of the kit's own, so that a week can have its number. */
 function Weeks({ grid, mode, locale, marks, weekNumbers, weekLabel }: { grid: CalendarGridState; mode: CalendarMode; locale: string; marks: Map<string, GlassCalendarMark[]>; weekNumbers: boolean; weekLabel: (week: number) => string }) {
   const look = mode === 'range' ? 'range' : 'one'
+  // (In the digits the days have.)
+  const digits = new Intl.NumberFormat(locale)
   return (
     <>
       <CalendarWeekdays className="block [&>tr]:flex">
@@ -346,7 +348,7 @@ function Weeks({ grid, mode, locale, marks, weekNumbers, weekLabel }: { grid: Ca
             <tr key={week[0].date} role="row" className="flex">
               {weekNumbers && (
                 <th role="rowheader" scope="row" aria-hidden={gone || undefined} aria-label={weekLabel(number)} className={`flex w-(--week) items-center p-0 text-xs font-medium tabular-nums ${QUIET_ON_GLASS}`}>
-                  {!gone && number}
+                  {!gone && digits.format(number)}
                 </th>
               )}
               {week.map((cell) => {
@@ -638,7 +640,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
       weekdayFormat={weekdaysOf(locale)}
       {...rest}
       {...options}
-      defaultMonth={rest.defaultMonth ?? monthToOpen(day ?? '2000-01-01', months, rest.min, rest.max)}
+      defaultMonth={rest.month === undefined ? (rest.defaultMonth ?? monthToOpen(day ?? '2000-01-01', months, rest.min, rest.max)) : undefined}
       months={months}
       locale={locale}
       today={today}

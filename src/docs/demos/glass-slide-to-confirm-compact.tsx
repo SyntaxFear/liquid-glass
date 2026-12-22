@@ -1,4 +1,4 @@
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 

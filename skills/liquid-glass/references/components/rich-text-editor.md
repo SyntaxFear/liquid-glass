@@ -5,6 +5,8 @@
 > A text with form: headings, lists, quotes, links and words that stand out, written in Textarea's glass or straight on the page. Select some words, and the tools for them come up over them.
 
 ```tsx
+'use client'
+
 import { GlassRichTextEditor } from '@/components/liquid-glass/glass-rich-text-editor'
 
 const plan = `<h2>Three days in Lisbon</h2>
@@ -61,6 +63,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/rich-text-editor.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > UI SDK has no editor of this kind, so the writing itself is the kit's own (`glass-editor.ts`, installed with it). The tools around it (the toolbar, the bubble, the tooltip, the shortcuts, the undo stack, the Field) come from UI SDK, so Rich Text Editor needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -90,6 +98,8 @@ Markdown takes shape as it is typed: `# `, `## `, `- `, `1. ` and `> ` at the st
 ### On the page itself
 
 ```tsx
+'use client'
+
 import { GlassRichTextEditor } from '@/components/liquid-glass/glass-rich-text-editor'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
@@ -132,6 +142,8 @@ With `variant="plain"` the text lies on the page, as long as it gets, and the to
 ### Your own tools
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SmileIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -202,6 +214,13 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Avatar, Emoji Picker and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/emoji-picker.json
 ```
 
 `toolbar` takes your own row: `GlassRichTextEditorTool` is one of the kit's tools, and `useGlassRichTextEditor` lets a button of yours write at the caret or run a tool. `toolbar={false}` leaves only the bubble and the shortcuts.

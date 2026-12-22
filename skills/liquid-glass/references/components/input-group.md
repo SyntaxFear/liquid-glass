@@ -5,6 +5,8 @@
 > One field of Input's glass that holds an input and the controls that belong to it: a Copy button, a unit, a count. Around a textarea they stand in a bar under the text.
 
 ```tsx
+'use client'
+
 import { useRef, useState } from 'react'
 
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, GlassInputGroupText } from '@/components/liquid-glass/glass-input-group'
@@ -89,6 +91,8 @@ Write what stands in it in reading order. The glass, the text, the sizes and the
 ### A unit to choose
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -139,11 +143,20 @@ export default function Demo() {
 }
 ```
 
+This example also uses Dropdown Menu, Field, Menu and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json https://liquidglass.onemorethink.dev/r/field.json https://liquidglass.onemorethink.dev/r/menu.json
+```
+
 Put a `GlassDropdownMenu` around the group and its trigger on a button in it, as with a Button Group: the list swells out of the whole field, which holds still under the pointer.
 
 ### A box with its bar
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Attachment01Icon, SmileIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -173,6 +186,12 @@ export default function Demo() {
     </GlassInputGroup>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 With `GlassInputGroupTextarea` in place of the input, what comes after it stands in a bar under the text, and the glass grows with the lines. `ms-auto` on one of them sends it, and what follows, to the end.

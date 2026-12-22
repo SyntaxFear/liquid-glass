@@ -5,9 +5,11 @@
 > One figure that matters: what it is, how much, and which way it goes. Its digits roll to a new value, an arrow says up or down, and the colour says whether that is good.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
 import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 
@@ -60,6 +62,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/stat.json
 ```
 
+The code on this page also uses Chart and Tabs:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chart.json https://liquidglass.onemorethink.dev/r/tabs.json
+```
+
 ## Usage
 
 ```tsx
@@ -105,11 +113,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 `variant="glass"` lays the whole group on one GlassCard, for over a picture. Coloured words would not read over every picture, so there good and bad is a disc behind the arrow.
 
 ### Sizes, and what is not there yet
 
 ```tsx
+'use client'
+
 import { GlassSparkline } from '@/components/liquid-glass/glass-chart'
 import { GlassStat } from '@/components/liquid-glass/glass-stat'
 

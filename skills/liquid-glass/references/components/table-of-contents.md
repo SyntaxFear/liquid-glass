@@ -5,6 +5,8 @@
 > The headings of a long page beside its text, with a bar of blue that covers every one in view. On a phone it is a floating pill of glass that says where you are and opens into the list.
 
 ```tsx
+'use client'
+
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
@@ -102,6 +104,8 @@ A press goes there smoothly, stops where the heading's `scroll-margin-top` says,
 ### On a phone
 
 ```tsx
+'use client'
+
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
@@ -143,6 +147,8 @@ The pill keeps its width whatever the heading, so it is calm while the page goes
 ### Longer than its place
 
 ```tsx
+'use client'
+
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassTableOfContents } from '@/components/liquid-glass/glass-table-of-contents'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
@@ -185,6 +191,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 With a `max-h-*` a long list scrolls by itself, and the heading being read stays in sight.

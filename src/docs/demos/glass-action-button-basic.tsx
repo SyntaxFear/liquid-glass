@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
