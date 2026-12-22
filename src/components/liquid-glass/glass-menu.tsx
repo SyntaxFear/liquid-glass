@@ -207,7 +207,7 @@ export function GlassMenuRadioGroup({ className = '', ...rest }: { className?: s
   return <MenuRadioGroup className={`flex flex-col ${className}`} {...rest} />
 }
 
-/** One choice in a GlassMenuRadioGroup. */
+/** One choice in a GlassMenuRadioGroup. The menu stays open unless `closeOnSelect`: give it where the choice is all the menu is for. */
 export function GlassMenuRadioItem({ children, className = '', ...rest }: GlassMenuRadioItemProps) {
   return (
     <MenuRadioItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>

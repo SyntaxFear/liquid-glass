@@ -145,6 +145,12 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
   const told = useContext(Told)
   const [shown, setShown] = useState(false)
   const room = useRef<HTMLDivElement>(null)
+  // (While the pill leaves, its room is as tall as it was, also when the words have gone already.)
+  const words = useRef<HTMLSpanElement>(null)
+  const last = useRef<ReactNode>(null)
+  useLayoutEffect(() => {
+    if (shown && words.current?.textContent) last.current = children
+  })
   const was = useRef(shown)
   // The glass below is carried along by the room that opens over it: it is told.
   useLayoutEffect(() => {
@@ -154,7 +160,8 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
     if (around) followGlass(around)
   }, [shown])
   return (
-    <div ref={room} className="relative col-span-full col-start-1! row-start-20! mt-0!">
+    // (Two at once would lie one over the other: the first is seen, and the next once that is put right.)
+    <div ref={room} data-shown={shown || undefined} className="relative col-span-full col-start-1! row-start-20! mt-0! [[data-shown]~&]:invisible">
       <div className="absolute inset-x-0 top-2">
         <GlassInputError
           match={match ?? (told ? false : undefined)}
@@ -172,7 +179,7 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
       {/* The room: as tall as the message, which stands in it unseen. It closes once the pill has left, and not at all when another takes its place. */}
       <div aria-hidden className={`grid transition-[grid-template-rows] ${EASE} ${shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] delay-150'}`}>
         <div className="invisible flex min-h-0 justify-center overflow-clip">
-          <span className="px-3.5 pt-[18px] pb-1.5 text-center text-sm leading-5 tracking-[0.02em] text-balance">{children}</span>
+          <span ref={words} className="px-3.5 pt-[18px] pb-1.5 text-center text-sm leading-5 tracking-[0.02em] text-balance">{shown ? children : last.current}</span>
         </div>
       </div>
     </div>

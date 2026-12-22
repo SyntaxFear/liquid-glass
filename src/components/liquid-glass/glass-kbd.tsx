@@ -102,7 +102,7 @@ function Cap({ size, down = false, children, ...rest }: { size: GlassKbdSize; do
   const { cap, word } = SIZE[size]
   const text = typeof children === 'string' ? children : ''
   return (
-    <kbd data-down={down ? '' : undefined} className={`font-sans ${CAP} ${cap} ${text.length === 1 ? '' : word}`} {...rest}>
+    <kbd data-down={down ? '' : undefined} className={`not-prose font-sans ${CAP} ${cap} ${text.length === 1 ? '' : word}`} {...rest}>
       {/[\u2190-\u2bff]/.test(text) ? <span className="text-[1.2em]">{text}</span> : children}
     </kbd>
   )
@@ -128,7 +128,7 @@ export function GlassKbd({ keys = '', children, size = 'md', listen = false, lab
   const both = apple === null && [true, false].map((on) => namesOf(keys, on).map((name) => written(name, on)).join())
   return (
     // (The script may have written on it before React came. The keys of one shortcut stand in the order they are written, in a right-to-left page too.)
-    <kbd dir={keys ? 'ltr' : undefined} suppressHydrationWarning className={`relative inline-flex items-center gap-[3px] align-middle font-sans select-none ${className}`} {...rest}>
+    <kbd dir={keys ? 'ltr' : undefined} suppressHydrationWarning className={`not-prose relative inline-flex items-center gap-[3px] align-middle font-sans select-none ${className}`} {...rest}>
       {!keys ? (
         <Cap size={size}>{children}</Cap>
       ) : both && both[0] !== both[1] ? (
