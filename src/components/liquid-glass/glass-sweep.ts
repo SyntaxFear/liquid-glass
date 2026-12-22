@@ -1266,7 +1266,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   gl.uniform1f(at.uTight, S.tight)
   gl.uniform2f(at.uTravel, travel.start, travel.end)
   gl.uniform1f(at.uHue, b.hue)
-  gl.uniform1f(at.uBrightness, root.getAttribute('data-theme') === 'dark' ? S.dim : S.brightness)
+  gl.uniform1f(at.uBrightness, onLight(surfaceColorOf(document.body)) ? S.brightness : S.dim)
   gl.uniform1f(at.uSwell, S.swell)
   gl.uniform1f(at.uCurve, S.curve)
   gl.uniform1f(at.uCenter, center)
