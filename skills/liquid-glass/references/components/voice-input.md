@@ -5,6 +5,8 @@
 > Say it instead of typing it: a round button of glass that swells into a pill while it listens, shows how loud you are, and sends from the place that began it.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
@@ -54,6 +56,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/voice-input.json
 ```
 
+The code on this page also uses Audio Player, Input and Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/audio-player.json https://liquidglass.onemorethink.dev/r/input.json https://liquidglass.onemorethink.dev/r/message.json
+```
+
 > The recording is the browser's own and needs no library, but its glass shares Button's file, so Voice Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -74,6 +82,8 @@ The microphone is asked for at the press, never before, and is off again as soon
 ### Held, and let go to send
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassVoiceInput } from '@/components/liquid-glass/glass-voice-input'
@@ -96,6 +106,8 @@ With `mode="hold"` it listens for as long as it is held. Slide away along the pi
 ### Words, while they are said
 
 ```tsx
+'use client'
+
 import { useRef, useState } from 'react'
 
 import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
@@ -123,6 +135,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Textarea:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
 ```
 
 `transcribe` hears the words too: `onTranscript` has all of them so far, and `onSend` the last of them as `text`. It is the browser's own speech recognition. Chrome and Safari have it, and may send the sound to a service of theirs for it: say so where that matters. Firefox has none; there `text` is empty and the sound is all you have. For words you can rely on, send the recording to a service of your own.

@@ -79,6 +79,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tree-view.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the keys, typing to an item, what is open, chosen and half on, the loading, focus, ARIA) comes from UI SDK's Tree, so Tree View needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -116,6 +122,8 @@ An item with `children` is a folder; an empty list is an empty folder. A press o
 ### Move and rename
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -176,6 +184,8 @@ With `onMove` a row can be dragged; on a touch screen it is held first. A line s
 ### Boxes to tick
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
@@ -221,6 +231,8 @@ export default function Demo() {
 ### Fetched as it opens
 
 ```tsx
+'use client'
+
 import { useRef } from 'react'
 
 import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
