@@ -98,8 +98,10 @@ export type GlassLinkProps = {
 // `--glass-prose-link`, a task's box `--glass-prose-well` and `--glass-prose-rim`, which `PROSE` sets.
 
 /** What is not text, and keeps its own look. */
-const KEPT = '.glass-prose :is(.not-prose,[data-glass-host])'
-const on = (...what: string[]) => what.map((one) => `:where(.glass-prose ${one}):not(:where(${KEPT},${KEPT} *))`).join()
+const kept = (prose: string) => `${prose} :is(.not-prose,[data-glass-host])`
+/** All prose, and prose in one of those (a comment on a card in an article), which is text again. */
+const IN = ['.glass-prose', `${kept('.glass-prose')} .glass-prose`]
+const on = (...what: string[]) => what.flatMap((one) => IN.map((prose) => `:where(${prose} ${one}):not(:where(${kept(prose)},${kept(prose)} *))`)).join()
 /** The step, and shares of it. */
 const step = (share: number | string = 1) => `calc(var(--glass-prose-gap,.6em)*${share})`
 const faint = (share: number) => `color-mix(in oklab,currentcolor ${share}%,transparent)`
