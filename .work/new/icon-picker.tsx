@@ -49,6 +49,24 @@ export const AsChild = () => {
     </GlassIconPicker>
   )
 }
+const DOT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32"/></svg>')
+export const Pictures = () => <GlassIconPicker aria-label="Icon" icons={['volume2', 'Grid3x3Icon', 'Trash2'].map((name) => ({ name, icon: <img src={DOT} alt="" /> }))} defaultValue="Trash2" />
+/** A button of yours: in a field, and with a name and an id. */
+export const Yours = () => (
+  <form onSubmit={(e) => e.preventDefault()}>
+    <GlassField name="icon">
+      <GlassFieldLabel>Folder icon</GlassFieldLabel>
+      <GlassIconPicker asChild required icons={ICONS}>
+        <GlassButton>Choose</GlassButton>
+      </GlassIconPicker>
+      <GlassFieldError match="valueMissing">Choose one.</GlassFieldError>
+    </GlassField>
+    <GlassIconPicker asChild id="mine" aria-label="Named" icons={ICONS} defaultValue="bin">
+      <button type="button">Other</button>
+    </GlassIconPicker>
+    <button>Save</button>
+  </form>
+)
 export const Changing = () => {
   const [count, set] = useState(12)
   w.only = set
