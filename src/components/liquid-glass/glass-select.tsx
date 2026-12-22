@@ -36,7 +36,7 @@ import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'r
 
 import type { GlassTempo } from './engine'
 import { matched } from './glass-matched'
-import { cutWords, noWider, OPENED_ROOM, upTo } from './glass-parts'
+import { cutWords, OPENED_ROOM, upTo } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { LABEL, OFF_AROUND, useGoesAlong, useInputShake } from './glass-parts'
 import type { GlassSurface } from './glass-surface'
@@ -84,29 +84,44 @@ const found = (text: string, query: string) => (query.trim() ? matchRanges(text,
  * For the `ref` of a list in a GlassPopup. UI SDK brings the row that is chosen, and the one the keys go to,
  * into sight in a list that scrolls. While ours swells out of its control it does not scroll yet
  * (`data-glass-arriving`), and under a finger UI SDK looks for no row at all: so it is done here as the list
- * opens, until it is all in, and as the rows become others (what is typed finds them). (Its rows rise into place: with `overflow-anchor: none`, or Firefox scrolls after them.)
+ * opens, until it is all in, and as what is typed finds other rows. More rows that come while one scrolls take nobody
+ * back. (Its rows rise into place: with `overflow-anchor: none`, or Firefox scrolls after them.)
  */
 export function rowInSight(list: HTMLElement | null) {
   if (!list) return
   const arriving = () => !!list.closest('[data-glass-arriving]')
+  const find = () => list.querySelector<HTMLElement>('[data-highlighted]') ?? (list.getAttribute('aria-multiselectable') === 'true' ? null : list.querySelector<HTMLElement>('[aria-selected=true]'))
+  const topOf = (row: HTMLElement) => row.offsetTop - (row.offsetParent === list ? 0 : list.offsetTop)
   const show = () => {
-    const row = list.querySelector<HTMLElement>('[data-highlighted]') ?? (list.getAttribute('aria-multiselectable') === 'true' ? null : list.querySelector<HTMLElement>('[aria-selected=true]'))
+    const row = find()
     // (One the pointer rests on is in sight, and stays under it.)
     if (!row || row.matches('[data-highlighted]:hover')) return
-    const top = row.offsetTop - (row.offsetParent === list ? 0 : list.offsetTop)
+    const top = topOf(row)
     list.scrollTop = Math.min(top, Math.max(list.scrollTop, top + row.offsetHeight - list.clientHeight))
   }
+  // The row it is about, where that stands and what is typed: while all three are as they were, only more rows have come.
+  const now = () => {
+    const row = find()
+    return { row, top: row ? topOf(row) : 0, typed: (document.activeElement as HTMLInputElement | null)?.value ?? '' }
+  }
+  let was = now()
   // (It has no height until it opens.)
   let tall = 0
   const opens = new ResizeObserver(() => {
     if (list.clientHeight && (!tall || arriving())) show()
+    if (!tall) was = now()
     tall = list.clientHeight
   })
   opens.observe(list)
   const isRows = (node: Node) => node instanceof Element && (node.matches('[role=option]') || !!node.querySelector('[role=option]'))
   // (Letters that are marked in a row, or the check of a chosen one, are no other rows.)
   const others = ({ type, addedNodes, removedNodes }: MutationRecord) => type === 'childList' && [...addedNodes, ...removedNodes].some(isRows)
-  const keys = new MutationObserver((changes) => (arriving() || changes.some(others)) && show())
+  const keys = new MutationObserver((changes) => {
+    const [is, came] = [now(), changes.some(others)]
+    if (arriving() || (came && (is.typed !== was.typed || is.row !== was.row || is.top !== was.top))) show()
+    // (What is typed counts until rows have come for it: they may be fetched.)
+    was = came ? is : { ...is, typed: was.typed }
+  })
   keys.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-highlighted'] })
   return () => {
     opens.disconnect()
@@ -190,7 +205,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       name={name}
       required={required}
     >
-      <div ref={host} className={`flex ${upTo(className, 'w-64', { holds: 'min-w-[min(16rem,calc(100%-10rem))]', whole: 'w-64' })} ${noWider(className)} min-w-0 flex-col gap-2 ${className}`}>
+      <div ref={host} className={`flex ${upTo(className, 'w-64', 'w-64')} flex-col gap-2 ${className}`}>
         <SelectLabel className={`${LABEL} ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</SelectLabel>
         <SelectTrigger
           data-glass-host=""
