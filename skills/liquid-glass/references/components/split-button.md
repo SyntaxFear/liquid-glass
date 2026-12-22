@@ -5,6 +5,8 @@
 > The usual action, and its variations behind a chevron. One body of glass with a hairline in it, and the list swells out of all of it.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlarmClockIcon, BellOffIcon, EyeIcon, SentIcon } from '@hugeicons/core-free-icons'
 
@@ -65,6 +67,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/split-button.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the menu, its keys, the focus, ARIA) comes from UI SDK's Menu and Toolbar, so Split Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -92,6 +100,8 @@ The first of `actions` is the usual one and stands on the button; the others are
 ### One that remembers
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
