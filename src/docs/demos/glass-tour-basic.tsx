@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CompassIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
 import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
