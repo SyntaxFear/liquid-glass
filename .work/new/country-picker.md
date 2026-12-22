@@ -70,7 +70,7 @@ const [country, setCountry] = useState<string | null>(null)
       },
       {
         type: 'p',
-        text: 'A country is found by its name, by its English name on a page in another language, by its code, and by what else it is called: UK, Holland, Ivory Coast. A code or such a name written whole comes first, then the names that begin with what is typed, then the others.',
+        text: 'A country is found by its name, by its English name on a page in another language, by its code, and by what else it is called: UK, Holland, Ivory Coast. Marks, points and an `&` need not be typed: “cote d\'ivoire” and “trinidad and tobago” are found. A code or such a name written whole comes first, then the names that begin with what is typed, then the others; and written whole it is taken as the field is left, as a name is.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-country-picker-form', title: 'A few countries, in a form' },
@@ -81,7 +81,7 @@ const [country, setCountry] = useState<string | null>(null)
       { type: 'demo', id: 'glass-country-picker-several', title: 'Several countries' },
       {
         type: 'p',
-        text: '`useCountryOptions` takes `countries`, `suggested`, `suggestedLabel`, `allLabel` and `locale`, and returns the `options` and the `filter` that Multi Select and Combobox take.',
+        text: '`useCountryOptions` takes `countries`, `suggested`, `suggestedLabel`, `allLabel` and `locale`, and `chosen`, the codes that are chosen now, so that the server writes their names. It returns the `options` and the `filter` that Multi Select and Combobox take.',
       },
       h('API reference'),
       {
@@ -90,7 +90,7 @@ const [country, setCountry] = useState<string | null>(null)
           { name: 'value', type: 'string | null', description: 'The ISO code of the country (controlled), in capitals or not. `null`: none.' },
           { name: 'defaultValue', type: 'string | null', description: 'The country at first, when the field keeps it itself.' },
           { name: 'onValueChange', type: '(value: string | null) => void', description: 'Called with the code of the country that is chosen, `null` when it is cleared.' },
-          { name: 'countries', type: 'string[]', description: 'Only these, by their codes. Default all, which `COUNTRIES` lists: those of ISO 3166-1, and Kosovo.' },
+          { name: 'countries', type: 'string[]', description: 'Only these, by their codes; one that is no country\'s is passed over. Default all, which `COUNTRIES` lists: those of ISO 3166-1, and Kosovo.' },
           { name: 'suggested', type: 'string[]', description: 'The ones that stand first, in your order.' },
           { name: 'suggestedLabel', type: 'string', default: "'Suggested'", description: 'The heading over them.' },
           { name: 'allLabel', type: 'string', default: "'All countries'", description: 'The heading over the rest, where some are suggested.' },
@@ -153,26 +153,30 @@ country select|country dropdown|country list|nationality|flag picker|region pick
 ## index
 export { COUNTRIES, GlassCountryPicker, useCountryOptions, type GlassCountryOptions, type GlassCountryPickerProps } from './glass-country-picker'
 ## shared
-Done in two commits that begin with "Shared:".
+Done in commits that begin with "Shared:".
 1. `glass-phone-input.tsx`: its flag, globe and names now come from the new `glass-countries.tsx`. Nothing else changed.
 2. `glass-field-list.tsx`, `glass-combobox.tsx`, `glass-multi-select.tsx`: an optional `filter`. Left out, everything is as before.
+3. `glass-field-list.tsx`: an option may have `names`, other whole names that choose it as the field is left or filled in; `plainName` (how a name is compared), `placeOf` (where a text has what is typed) and `arranged` (some first under a heading, the rest under another) stand there for the pickers. Without `names` everything is as before.
 
 For the lead, in `content.ts`:
 - Combobox's and Multi Select's props, after `loadOptions`: `{ name: 'filter', type: '(item: { label?; keywords? }, query: string) => boolean | number', description: 'Finds the options in place of the letters they contain. A number ranks: the highest stands first, 0 is left out.' },`
+- Combobox's and Multi Select's `options`: the type gets `names?`, the text "`names` are its other whole names: one written out, or filled in by the browser, chooses it."
 - Phone Input's page, `avoid`: from 'Choosing a country and nothing else: use Combobox.' to 'Choosing a country and nothing else: use Country Picker.'
+- A reset of the form tells `onValueChange` in every Combobox (judge-1 found it here); NEW.md has it otherwise. Left as it is.
 - `RELEASES`: `{ kind: 'improved', page: 'combobox', text: 'Combobox and Multi Select take a `filter` of your own, which may also rank what it finds.' }`
 ## edges
 - The value: small letters, `''`, `null`, no country at all, one that is not served, refused, 80 ms late: in the test.
 - Data: none, all, the same one suggested twice, one suggested that does not exist, other countries while the list is open, its own gone, another language while one is held.
-- In a form: name, required, error, reset, fieldset off, Enter in the list does not send, filled in by the browser by a name and by a code.
+- In a form: name, required, error, reset, fieldset off, Enter in the list does not send, filled in by the browser and left with Tab: by a name, a code, another name, without marks; a name two countries have takes none.
 - Pointer and finger: a press, a tap, the clear button.
 - Keyboard: Enter, Tab with a whole name and with half a one, arrows, Escape.
 - Open and close: opens on the country that is held; Escape in a Dialog shuts the list alone; the rest is Combobox's.
 - Where it stands: by machine in nine places; `w-40` with the longest name.
 - Glass and theme, motion: Combobox's, by machine.
-- React and the server: by machine; the server's HTML has the held country alone.
+- React and the server: by machine; the server's HTML has the held country alone, and `chosen` gives several their names.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 12 of 12. edges: ALL PASS (Basic, Empty, Long). scenes: ALL PASS; five things taken out one at a time, each failed its own case.
+check: PASS (on the joined files). consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 12 of 12. edges: ALL PASS (Basic, Empty, Long). scenes: ALL PASS; five things taken out one at a time, each failed its own case.
 For the shared changes: typing.cjs ALL 55 PASS (Phone Input, Combobox and Multi Select among them).
 Opening the list of 250 with the glass drawn by the processor: 0.37 s until the first frame.
 Not tried: Safari, Firefox, a real phone, a screen reader. A browser's own autofill is only imitated. Chromium here has the names of about fifty languages; in one it lacks it falls back to its own.
+Judged at cc5d4381 with 92 and 92: both A (names as people type them; what is written whole or filled in was lost) and the B are repaired, their cases are in the test.
