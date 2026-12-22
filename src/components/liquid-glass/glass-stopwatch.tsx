@@ -326,7 +326,8 @@ export function GlassStopwatch({
       <div ref={box} className="relative w-full overflow-clip">
         {laps.length > 0 && (
           <>
-            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[12.5rem] overflow-y-auto border-t border-current/15 ${NO_BARS}`}>
+            {/* (Half a row at its foot says that there are more.) */}
+            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[13.75rem] overflow-y-auto border-t border-current/15 ${NO_BARS}`}>
               <li className={row}>
                 <span className="min-w-0 flex-1 wrap-anywhere">{lapName(laps.length + 1)}</span>
                 <span ref={lapNow} dir="ltr" />
@@ -334,10 +335,10 @@ export function GlassStopwatch({
               {laps
                 .map((lap, i) => (
                   <li key={i} className={`${row} border-t border-current/10 transition-opacity duration-200 starting:opacity-0`}>
-                    <span className="min-w-0 flex-1 wrap-anywhere">
-                      {lapName(i + 1)}
-                      {real(lap) === least && least < most && <span className={`ps-2 text-xs font-medium ${TONE.green.text}`}>{fastestLabel}</span>}
-                      {real(lap) === most && least < most && <span className={`ps-2 text-xs font-medium ${TONE.red.text}`}>{slowestLabel}</span>}
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 wrap-anywhere">
+                      <span className="min-w-0">{lapName(i + 1)}</span>
+                      {real(lap) === least && least < most && <span className={`text-xs font-medium ${TONE.green.text}`}>{fastestLabel}</span>}
+                      {real(lap) === most && least < most && <span className={`text-xs font-medium ${TONE.red.text}`}>{slowestLabel}</span>}
                     </span>
                     <span dir="ltr">{face.whole(real(lap)) + face.rest(real(lap), precision)}</span>
                   </li>
