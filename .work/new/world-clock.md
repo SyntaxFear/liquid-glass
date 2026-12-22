@@ -138,7 +138,7 @@ time zones|city clock|clocks|local time|meeting planner
 ## index
 export { GlassWorldClock, type GlassWorldClockCity, type GlassWorldClockProps } from './glass-world-clock'
 ## shared
-none
+`glass-item.tsx`, one line: a row with `actions` and the three dots keeps 3.5rem for its words and not 7, as one with `meta` and the dots does already. Nothing changes for a row that has only one of the two.
 ## edges
 - The value: `at` as a string, a number, a Date, none, no date at all, 1890; forty quick ones; both nights the clocks change, on both sides of the ocean; midnight in twelve and twenty-four hours; a parent that keeps a place that was removed.
 - Data: no place, 200, a zone that is none, the same one twice, two names in one zone, very long names, 45 minutes, two days from one end of the earth to the other, Arabic digits, a language with the half of the day first.
