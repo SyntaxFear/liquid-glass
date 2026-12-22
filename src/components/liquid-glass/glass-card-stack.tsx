@@ -283,6 +283,8 @@ export function GlassCardStack({
     }
     if (calm) lift.current = { x: 0, v: 0 }
     else moves = stepSpring(lift.current, 0, SPRINGS.slide, each) || moves
+    // (The page can grow narrower on the way: a phone is turned, a pane beside it opens.)
+    if (box.current?.parentElement?.hasAttribute('data-roomy')) makeRoom()
     paint()
     if (landed.length) {
       for (const key of landed) {

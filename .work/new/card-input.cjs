@@ -11,6 +11,10 @@ module.exports = async ({ open, ok, settle }) => {
   /** As a browser fills a form in: the text is there at once, and no key was pressed. */
   const autofill = (p, i, text) => at(p, i).evaluate((el, text) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, text); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })) }, text)
   const parts = [
+    async (p, s) => {
+      s = []; for (const width of [390, 1000]) { p = await open('card-input/Itself', { nogl: true, width }); s.push(...await p.evaluate(() => [...document.querySelectorAll('input[placeholder]')].filter((i) => { const c = document.createElement('canvas').getContext('2d'), g = getComputedStyle(i); c.font = `${g.fontWeight} ${g.fontSize} ${g.fontFamily}`; return c.measureText(i.placeholder).width > i.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) }).map((i) => `${innerWidth}: ${i.placeholder} in ${i.clientWidth}`))); await p.done() }
+      ok('every hint is whole, on a phone and on a desktop', !s.length, s)
+    },
     async (p, b, s, n) => {
       p = await open('card-input/Narrow', { nogl: true, height: 1400 }); s = await p.evaluate(() => [...document.querySelectorAll('[data-at]')].filter((d) => { const i = d.querySelector('input'); return i.scrollWidth > i.clientWidth }).map((d) => d.dataset.at)); ok('from 248 px on the whole number is seen, whichever brand', !s.length, s.join())
       s = await p.evaluate(() => [...document.querySelectorAll('[data-at]')].filter((d) => { const b = d.querySelector('[aria-live]'), r = b.getBoundingClientRect(), at = d.getBoundingClientRect(), c = [...d.querySelectorAll('input')][1]; return !b.textContent || r.width < 15 || b.scrollWidth > b.clientWidth + 1 || r.right > at.right || c.scrollWidth > c.clientWidth || d.querySelectorAll('[aria-live]').length !== 1 }).map((d) => d.dataset.at)); ok('with its brand beside the date, and the date whole', !s.length, s.join()); await p.done()
