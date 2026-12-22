@@ -144,8 +144,10 @@ module.exports = async ({ open, ok, settle }) => {
     async (p, b, s, n) => {
       p = await open('wheel-picker/InForm', { nogl: true })
       await drag(p, -84, { steps: 4, hold: 0 }); await p.getByText('Save').click(); await settle(p, 1500)
-      s = await now(p); ok('a flick right before Save is in what is sent', (await log(p, 'sent'))[0].hours === s.input && s.input !== '2', JSON.stringify([await log(p, 'sent'), s]))
+      s = await now(p)
+      ok('a flick right before Save is in what is sent', (await log(p, 'sent'))[0].hours === s.input && s.input !== '2', JSON.stringify([await log(p, 'sent'), s]))
       ok('the form hears of it, with the new value', (await log(p, 'changes')).at(-1)?.hours === s.input, JSON.stringify(await log(p, 'changes')))
+      await p.evaluate(() => { document.activeElement.blur(); window.sent = [] }); n = await p.locator(W).first().boundingBox(); await p.mouse.move(n.x + n.width / 2, n.y + n.height / 2); await p.mouse.wheel(0, 120); await settle(p, 60); await p.getByText('Save').click(); await settle(p, 1200); b = await now(p); ok('turned with the mouse wheel and Save at once, never focused: sent as it lands', (await log(p, 'sent'))[0].hours === b.input && b.input !== s.input, JSON.stringify([await log(p, 'sent'), b]))
       n = (await log(p, 'hours')).length; await p.getByText('Reset').click(); await settle(p, 60)
       ok('reset: back at once, no callback', (await now(p)).input === '2' && (await now(p)).off < 1 && (await seen(p)) === '2' && (await log(p, 'hours')).length === n, JSON.stringify(await now(p)))
       await p.evaluate(() => shut(true)); await settle(p, 100); await drag(p, -84); await settle(p, 600); ok('a fieldset turns it off', (await now(p)).input === '2' && await p.evaluate((W) => document.querySelector(W).tabIndex, W) === -1)
