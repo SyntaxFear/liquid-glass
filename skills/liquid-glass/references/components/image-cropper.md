@@ -40,6 +40,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/image-cropper.json
 ## Usage
 
 ```tsx
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassImageCropper, type GlassImageCropperHandle } from '@/components/liquid-glass/glass-image-cropper'
 
 const cropper = useRef<GlassImageCropperHandle>(null)
