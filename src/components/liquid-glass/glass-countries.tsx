@@ -1,6 +1,7 @@
 'use client'
 
-// What the fields that ask for a country share: the countries there are, a country's flag, and its name in any language.
+// What the fields that ask for a country share: the countries there are, a country's flag, its name in any language, and what
+// else people call it.
 //
 //   <CountryFlag code="GE" />
 //   countryNames('de').of('GE')     // Georgien
@@ -40,3 +41,34 @@ export function countryNames(locale: string) {
   known.set(locale, names)
   return names
 }
+
+/** What people write, and no name or code says. */
+const ALSO: Record<string, string[]> = {
+  AE: ['UAE', 'Emirates'],
+  BQ: ['Bonaire'],
+  CD: ['DRC', 'DR Congo', 'Democratic Republic of the Congo'],
+  CG: ['Republic of the Congo'],
+  CI: ['Ivory Coast'],
+  CV: ['Cape Verde'],
+  CZ: ['Czech Republic'],
+  GB: ['UK', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland'],
+  HK: ['Hong Kong'],
+  KP: ['DPRK'],
+  KR: ['Republic of Korea'],
+  MK: ['Macedonia'],
+  MM: ['Myanmar', 'Burma'],
+  MO: ['Macau', 'Macao'],
+  NL: ['Holland'],
+  PS: ['Palestine'],
+  RU: ['Russian Federation'],
+  SZ: ['Swaziland'],
+  TL: ['East Timor'],
+  TR: ['Turkey', 'Türkiye'],
+  US: ['USA', 'America', 'United States of America'],
+  VA: ['Vatican', 'Holy See'],
+  VN: ['Viet Nam'],
+}
+
+const NONE: never[] = []
+/** A country's English name, and what else it is called. */
+export const alsoCalled = (code: string) => [countryNames('en').of(code) ?? code, ...(ALSO[code] ?? NONE)]

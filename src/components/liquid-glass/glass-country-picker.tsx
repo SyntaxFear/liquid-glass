@@ -32,39 +32,12 @@
 import { useMemo } from 'react'
 
 import { GlassCombobox, type GlassComboboxProps } from './glass-combobox'
-import { COUNTRIES, CountryFlag, countryNames, Globe } from './glass-countries'
+import { alsoCalled, COUNTRIES, CountryFlag, countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { arranged, placeOf, plainName, type GlassFieldFilter, type GlassFieldOption } from './glass-field-list'
 import { useWritten } from './glass-parts'
 
 export { COUNTRIES }
-
-/** What people write, and no name or code says. */
-const ALSO: Record<string, string[]> = {
-  AE: ['UAE', 'Emirates'],
-  BQ: ['Bonaire'],
-  CD: ['DRC', 'DR Congo', 'Democratic Republic of the Congo'],
-  CG: ['Republic of the Congo'],
-  CI: ['Ivory Coast'],
-  CV: ['Cape Verde'],
-  CZ: ['Czech Republic'],
-  GB: ['UK', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland'],
-  HK: ['Hong Kong'],
-  KP: ['DPRK'],
-  KR: ['Republic of Korea'],
-  MK: ['Macedonia'],
-  MM: ['Myanmar', 'Burma'],
-  MO: ['Macau', 'Macao'],
-  NL: ['Holland'],
-  PS: ['Palestine'],
-  RU: ['Russian Federation'],
-  SZ: ['Swaziland'],
-  TL: ['East Timor'],
-  TR: ['Turkey', 'Türkiye'],
-  US: ['USA', 'America', 'United States of America'],
-  VA: ['Vatican', 'Holy See'],
-  VN: ['Viet Nam'],
-}
 
 export type GlassCountryOptions = {
   /** Only these countries, by their ISO codes, in any order; a code that is no country's is passed over. Default: all. */
@@ -91,7 +64,6 @@ export type GlassCountryPickerProps = GlassCountryOptions &
 
 const NONE: never[] = []
 const lists = new Map<string, GlassFieldOption[]>()
-const alsoCalled = (code: string) => [countryNames('en').of(code) ?? code, ...(ALSO[code] ?? NONE)]
 const plain = new Map<string, string[]>()
 /** The same as they are compared. Kept: they are asked for with every letter. */
 const plainCalled = (code: string) => {
