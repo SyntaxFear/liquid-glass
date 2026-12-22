@@ -51,7 +51,7 @@ module.exports = async ({ open, ok, settle }) => {
     },
     async (s) => {
       const p = await open('card-input/Basic', { nogl: true })
-      for (const [text, want] of [['4242-4242-4242-4242', '4242 4242 4242 4242'], ['  4242 4242 4242 4242\n', '4242 4242 4242 4242'], ['4242 4242 4242 4242 12/28 123', '4242 4242 4242 4242'], ['Card: 378282246310005.', '3782 822463 10005'], ['٤٢٤٢٤٢٤٢٤٢٤٢٤٢٤٢', '4242 4242 4242 4242'], ['4000000000000000006', '4000 0000 0000 0000 006']]) {
+      for (const [text, want] of [['4242-4242-4242-4242', '4242 4242 4242 4242'], ['  4242 4242 4242 4242\n', '4242 4242 4242 4242'], ['4242 4242 4242 4242 12/28 123', '4242 4242 4242 4242'], ['Card: 378282246310005.', '3782 822463 10005'], ['٤٢٤٢٤٢٤٢٤٢٤٢٤٢٤٢', '4242 4242 4242 4242'], ['4000000000000000006', '4000 0000 0000 0000 006'], ['6212 3456 7890 0000 003 12/28 123', '6212 3456 7890 0000 003'], ['6212345678900000003 1228', '6212 3456 7890 0000 003'], ['621234 5678900000003 12/28', '6212 3456 7890 0000 003'], ['6200 0000 0000 0005 12/28', '6200 0000 0000 0005'], ['6200000000000005 123', '6200 0000 0000 0005']]) {
         await clear(p); await paste(p, 0, text); s = await now(p); ok(`pasted: ${text.trim()}`, s.text[0] === want, JSON.stringify(s))
       }
       await clear(p); await paste(p, 0, '4242'); s = await now(p); ok('a few digits pasted go where the caret is', s.text[0] === '4242' && s.on === 0)
@@ -71,6 +71,8 @@ module.exports = async ({ open, ok, settle }) => {
       await p.done()
     },
     async (s) => {
+      let q = await open('card-input/Relabel', { nogl: true }); await q.locator('input').first().fill(''); await q.locator('input').first().focus(); await q.keyboard.type('4242'); await q.getByText('Save').click(); await settle(q, 600); await q.evaluate(() => words('Other words')); await settle(q, 900)
+      ok('and other words after something was written', await q.evaluate(() => { const seen = [...document.querySelectorAll('span,div,p')].filter((e) => !e.children.length && e.checkVisibility()).map((e) => e.textContent); return seen.includes('Other words') && !seen.includes('Check it') })); await q.done()
       let p = await open('card-input/Relabel', { nogl: true }); await p.getByText('Save').click(); await settle(p, 600); await p.evaluate(() => words('Ещё раз: проверьте номер карты, он не сходится с последней цифрой')); await settle(p, 900)
       const pill = await p.evaluate(() => [...document.querySelectorAll('span,div,p')].filter((e) => !e.children.length && e.textContent.startsWith('Check it') && e.checkVisibility()).length); const button = await p.getByText('Save').boundingBox(); await p.locator('input').nth(1).focus(); await settle(p, 600)
       ok('other words while it stands: they are shown at once, and nothing moves at the next press', pill === 0 && (await p.getByText('Save').boundingBox()).y === button.y, JSON.stringify([pill, button.y, (await p.getByText('Save').boundingBox()).y])); await p.done()
