@@ -549,12 +549,15 @@ export class WaveRenderer {
   private ahead = new Float32Array(3)
   private behind = new Float32Array(3)
   private alpha: boolean
+  private canvas: HTMLCanvasElement
   readonly ok: boolean
 
   constructor(
-    private canvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement,
     options: RendererOptions = {},
   ) {
+    // (Written out: a new Vite project does not take `private canvas` in the brackets, `erasableSyntaxOnly`.)
+    this.canvas = canvas
     this.alpha = !!options.alpha
     const gl = canvas.getContext('webgl2', {
       antialias: false,

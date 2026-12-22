@@ -11,7 +11,13 @@ export type Theme = 'light' | 'dark'
 // value is yours, what you say.
 export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | undefined, root: RefObject<HTMLElement | null>) {
   const [state, setState] = useState(value)
-  useEffect(() => setState(value), [value])
+  // (While it renders, not in an effect after it: a value that moves on every frame, a video's time, would be a render
+  // behind each time, and where frames are late React takes the effects for a loop, "Maximum update depth exceeded".)
+  const [from, setFrom] = useState(value)
+  if (!Object.is(from, value)) {
+    setFrom(value)
+    setState(value)
+  }
   const update = (next: T) => {
     setState(next)
     onChange?.(next)

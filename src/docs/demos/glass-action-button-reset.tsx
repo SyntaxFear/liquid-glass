@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlusIcon } from '@hugeicons/core-free-icons'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
