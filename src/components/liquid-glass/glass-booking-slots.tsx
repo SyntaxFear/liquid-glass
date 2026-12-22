@@ -28,12 +28,13 @@ import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type HT
 import { tellForm, useReset } from './controls/shared'
 import { GlassCalendar } from './glass-calendar'
 import { GlassCard } from './glass-card'
-import { usePageLocale } from './glass-dates'
+import { usePageLocale, useToday } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { clockOf } from './glass-event-days'
-import { FRAMED, Glyph, noWider, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
-import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { FRAMED, Glyph, noWider, ownHeight, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
+import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSkeleton } from './glass-skeleton'
+import { useGrow } from './glass-grow'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassBookingSlot =
@@ -164,6 +165,9 @@ export function GlassBookingSlots({
   const field = useFieldControl()
   const off = !!(disabled || field?.disabled)
   useInputShake(root, true)
+  // (Another day may have more times, under the month on a phone: the pane goes to its new height.)
+  const inside = useRef<HTMLDivElement>(null)
+  useGrow(root, inside, !ownHeight(className))
 
   const all = useMemo(() => inOrder(slots), [slots])
   const [held, setValue] = useValue(given, defaultValue ?? null, onValueChange as ((value: string | null) => void) | undefined)
@@ -174,18 +178,27 @@ export function GlassBookingSlots({
   // The day that is looked at: the one turned to, the chosen one, or the first with a free time. When its times have gone, the next that has some.
   const [turned, setTurned] = useState<string | null>(null)
   const [seen, setSeen] = useState<string | null>(null)
+  // The month that is shown is that of the day, until it is turned to another. (Held here, it stays where it is while its times come and go.)
+  const clocked = useToday()
+  const [month, setMonth] = useState<string | null>(null)
   // (A time that you choose from outside is shown; one that was pressed here, and comes late, turns nothing back.)
   const [pressed, setPressed] = useState<string | null>(null)
   const [was, setWas] = useState(value)
   if (value !== was) {
     setWas(value)
-    if (value && value !== pressed) setTurned(null)
+    if (value && value !== pressed) {
+      setTurned(null)
+      setMonth(null)
+    }
   }
   const days = useMemo(() => new Set(all.map((slot) => slot.day)), [all])
   const wish = turned ?? chosen?.day ?? seen ?? all.find((slot) => !slot.disabled)?.day ?? all[0]?.day ?? null
   const day = wish && (days.has(wish) ? wish : ([...days].find((other) => other > wish) ?? [...days].at(-1) ?? null))
-  if (day && day !== seen) setSeen(day)
   const now = all.filter((slot) => slot.day === day)
+  const shown = month ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
+  // (Its times are on their way: places stand there for them, and its days are not yet said to be taken.)
+  if (day && day !== seen) setSeen(day)
+  const waits = loading && !all.some((slot) => slot.day.slice(0, 7) === shown)
   const clock = useMemo(() => clockOf(locale, hourCycle), [locale, hourCycle])
   const parts = [
     { name: morningLabel, from: '00:00', to: '12:00' },
@@ -199,11 +212,11 @@ export function GlassBookingSlots({
   const [at, setAt] = useState<string | null>(null)
   const free = now.filter((slot) => !slot.disabled)
   const stop = (free.find((slot) => slot.value === at) ?? free.find((slot) => slot.value === value) ?? free[0])?.value
-  const inside = useRef(false)
+  const within = useRef(false)
   const optionOf = (time?: string) => list.current?.querySelector<HTMLElement>(`[data-slot-time="${time}"]`)
   // (The one with the focus was taken away: another has it.)
   useLayoutEffect(() => {
-    if (inside.current && document.activeElement === document.body) optionOf(stop)?.focus()
+    if (within.current && document.activeElement === document.body) optionOf(stop)?.focus()
   })
 
   const choose = (slot: Slot) => {
@@ -226,6 +239,7 @@ export function GlassBookingSlots({
     if (held !== first && (given === undefined || defaultValue !== undefined)) setValue(first)
     setTurned(null)
     setSeen(null)
+    setMonth(null)
   })
   const joined = useCallback(
     (el: HTMLDivElement | null) => {
@@ -266,6 +280,13 @@ export function GlassBookingSlots({
   const heading = day && formatDate(day, locale, { weekday: 'long', month: 'long', day: 'numeric' })
   const said = { 'aria-label': label, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy }
   const names: HTMLAttributes<HTMLElement> = field ? field.props(said) : said
+  const places = (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 pt-10">
+      {Array.from({ length: 8 }, (_, i) => (
+        <GlassSkeleton key={i} shape="block" className="h-10 rounded-full" />
+      ))}
+    </div>
+  )
   const glass = variant === 'glass'
   const corners = !glass || /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
   const room = !glass || /(^|\s)!?p-/.test(className) ? '' : 'p-3'
@@ -279,97 +300,96 @@ export function GlassBookingSlots({
       aria-label={names['aria-label']}
       aria-labelledby={names['aria-labelledby']}
       aria-busy={loading || undefined}
-      className={`group/glass relative flex flex-wrap justify-center gap-x-6 gap-y-3 ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
+      className={`group/glass relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
     >
-      <GlassCalendar
-        variant="plain"
-        aria-label={dayLabel}
-        // (Which month it opens on is known once there is a day.)
-        key={day ? 'day' : 'none'}
-        value={day}
-        defaultMonth={day?.slice(0, 7)}
-        onValueChange={setTurned}
-        onMonthChange={onMonthChange}
-        min={min ?? (onMonthChange ? undefined : all[0]?.day)}
-        max={max ?? (onMonthChange ? undefined : all.at(-1)?.day)}
-        unavailable={(date) => !days.has(date)}
-        marks={chosen && chosen.day !== day ? [{ date: chosen.day, tone: 'blue', label: chosenLabel }] : undefined}
-        weekStartsOn={weekStartsOn}
-        locale={locale}
-        today={today}
-        disabled={off}
-        previousLabel={previousLabel}
-        nextLabel={nextLabel}
-        className="shrink-0"
-      />
-      <div className="flex w-56 max-w-full shrink-0 grow flex-col">
-        {day ? (
-          <>
-            <div id={`${id}-day`} className="flex min-h-10 shrink-0 items-center px-2 text-[15px] font-semibold wrap-anywhere">
-              {heading}
-            </div>
-            <div className="relative min-h-0">
-              <div
-                // (Another day begins at its first time.)
-                key={day}
-                ref={list}
-                role="listbox"
-                id={names.id ?? `${id}-times`}
-                aria-labelledby={`${names['aria-labelledby'] ? `${names['aria-labelledby']} ` : ''}${id}-day`}
-                aria-describedby={names['aria-describedby']}
-                aria-invalid={names['aria-invalid']}
-                aria-required={required || undefined}
-                aria-readonly={readOnly || undefined}
-                aria-disabled={off || undefined}
-                onKeyDown={keys}
-                onFocus={() => (inside.current = true)}
-                onBlur={() => setTimeout(() => (inside.current = !!list.current?.contains(document.activeElement)))}
-                className={`-mx-1 -mb-1 sm:max-h-[18.5rem] overflow-y-auto px-1 pb-1 transition-opacity duration-200 starting:opacity-0 ${NO_BARS}`}
-              >
-                {parts.map((part, i) => (
-                  <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>
-                    <div id={`${id}-${i}`} role="presentation" className={`px-2 pb-1.5 text-xs font-medium opacity-60 select-none ${i ? 'pt-3' : ''}`}>
-                      {part.name}
-                    </div>
-                    <div role="presentation" className={`grid gap-2 ${now.some((slot) => slot.label) ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]'}`}>
-                      {part.slots.map((slot) => {
-                        const on = slot.value === value
-                        return (
-                          // kit-ok: a soft button that is one of a listbox's options, of which there may be many
-                          <button
-                            key={slot.value}
-                            type="button"
-                            role="option"
-                            aria-selected={on}
-                            data-slot-time={slot.value}
-                            data-glass-pick=""
-                            tabIndex={slot.value === stop ? 0 : -1}
-                            disabled={off || slot.disabled}
-                            onFocus={() => setAt(slot.value)}
-                            onClick={() => choose(slot)}
-                            className={`${softButton('lg')} ${slot.label ? 'h-auto! min-h-10 rounded-[20px]! px-3! py-2 whitespace-normal!' : 'px-2!'} tabular-nums ${readOnly ? 'cursor-default!' : ''} ${on ? `bg-[#1e6ef4]! text-white! ${FRAMED}` : ''} ${slot.disabled ? 'line-through' : ''}`}
-                          >
-                            <span className="min-w-0 text-balance wrap-anywhere">{slot.label ?? clock.time(minuteOf(slot.clock))}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
+      <div className="h-full overflow-y-clip [overflow-clip-margin:0.5rem]">
+        <div ref={inside} className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+          <GlassCalendar
+            variant="plain"
+            aria-label={dayLabel}
+            value={day}
+            month={shown}
+            onValueChange={setTurned}
+            onMonthChange={(next) => {
+              setMonth(next)
+              onMonthChange?.(next)
+            }}
+            min={min ?? (onMonthChange ? undefined : all[0]?.day)}
+            max={max ?? (onMonthChange ? undefined : all.at(-1)?.day)}
+            unavailable={waits ? undefined : (date) => !days.has(date)}
+            readOnly={waits}
+            marks={chosen && chosen.day !== day ? [{ date: chosen.day, tone: 'blue', label: chosenLabel }] : undefined}
+            weekStartsOn={weekStartsOn}
+            locale={locale}
+            today={today}
+            disabled={off}
+            previousLabel={previousLabel}
+            nextLabel={nextLabel}
+            className={`shrink-0 **:data-[glass-weeks]:transition-opacity ${waits ? '**:data-[glass-weeks]:opacity-40' : ''}`}
+          />
+          <div className="flex w-56 max-w-full shrink-0 grow flex-col">
+            {waits ? (
+              places
+            ) : day ? (
+              <>
+                <div id={`${id}-day`} className={`flex min-h-10 shrink-0 items-center px-2 text-[15px] font-semibold wrap-anywhere ${off ? 'opacity-40' : ''}`}>
+                  {heading}
+                </div>
+                {/* (Room at its sides for the ring, and for the bar beside the times.) */}
+                <GlassScrollArea key={day} className="-mx-3 -mb-1 transition-opacity duration-200 min-[38rem]:max-h-[18.5rem] starting:opacity-0" contentClassName="px-3 pb-1">
+                  <div
+                    ref={list}
+                    role="listbox"
+                    id={names.id ?? `${id}-times`}
+                    aria-labelledby={`${names['aria-labelledby'] ? `${names['aria-labelledby']} ` : ''}${id}-day`}
+                    aria-describedby={names['aria-describedby']}
+                    aria-invalid={names['aria-invalid']}
+                    aria-required={required || undefined}
+                    aria-readonly={readOnly || undefined}
+                    aria-disabled={off || undefined}
+                    onKeyDown={keys}
+                    onFocus={() => (within.current = true)}
+                    onBlur={() => setTimeout(() => (within.current = !!list.current?.contains(document.activeElement)))}
+                  >
+                    {parts.map((part, i) => (
+                      <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>
+                        <div id={`${id}-${i}`} role="presentation" className={`px-2 pb-1.5 text-xs font-medium ${off ? 'opacity-40' : 'opacity-60'} select-none ${i ? 'pt-3' : ''}`}>
+                          {part.name}
+                        </div>
+                        <div role="presentation" className={`grid gap-2 ${now.some((slot) => slot.label) ? 'grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]'}`}>
+                          {part.slots.map((slot) => {
+                            const on = slot.value === value
+                            return (
+                              // kit-ok: a soft button that is one of a listbox's options, of which there may be many
+                              <button
+                                key={slot.value}
+                                type="button"
+                                role="option"
+                                aria-selected={on}
+                                data-slot-time={slot.value}
+                                data-glass-pick=""
+                                tabIndex={slot.value === stop ? 0 : -1}
+                                disabled={off || slot.disabled}
+                                onFocus={() => setAt(slot.value)}
+                                onClick={() => choose(slot)}
+                                className={`${softButton('lg')} ${slot.label ? 'h-auto! min-h-10 rounded-[20px]! px-3! py-2 whitespace-normal!' : 'px-2!'} tabular-nums ${readOnly ? 'cursor-default!' : ''} ${on ? `bg-[#1e6ef4]! text-white! ${FRAMED}` : ''} ${slot.disabled ? 'line-through' : ''}`}
+                              >
+                                <span className="min-w-0 text-balance wrap-anywhere">{slot.label ?? clock.time(minuteOf(slot.clock))}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <GlassScrollBar />
-            </div>
-          </>
-        ) : loading ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 pt-10">
-            {Array.from({ length: 8 }, (_, i) => (
-              <GlassSkeleton key={i} shape="block" className="h-10 rounded-full" />
-            ))}
+                </GlassScrollArea>
+              </>
+            ) : (
+              <GlassEmptyState size="sm" icon={<Glyph name="calendar" />} title={empty} className="my-auto" />
+            )}
+            {children && <div className="px-2 pt-3 text-[13px] leading-5 opacity-70">{children}</div>}
           </div>
-        ) : (
-          <GlassEmptyState size="sm" icon={<Glyph name="calendar" />} title={empty} className="my-auto" />
-        )}
-        {children && <div className="px-2 pt-3 text-[13px] leading-5 opacity-70">{children}</div>}
+        </div>
       </div>
       {/* What a form reads and checks, and where the browser points if nothing is chosen. */}
       <input

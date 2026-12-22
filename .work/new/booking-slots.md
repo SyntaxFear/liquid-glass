@@ -18,7 +18,8 @@ An appointment out of the free ones: the days that have times, and the times of 
 | the clock | Event Calendar's `clockOf` |
 | on their way | `GlassSkeleton` |
 | none | `GlassEmptyState size="sm"` |
-| more than fit | `GlassScrollBar`, `NO_BARS` |
+| more than fit | `GlassScrollArea`, with its fade |
+| the pane that grows | `useGrow` |
 | the form | a field out of sight, as Signature Pad's; `useReset`, `tellForm`, `useFieldControl`, `useInputShake` |
 
 Left open and decided: the times are strings of the place, with no zone. The arrows move, Enter chooses (a booking is not chosen by going past it). A time that has gone from the list is not chosen any more and not sent, but nobody is told: the list is yours. Morning ends at 12, the afternoon at 17. No "next free day" button: it opens on the first one. Glass: the pane. Phone: under each other, with all the times. Reduced motion: Calendar's; the times only fade. No WebGL2: a frosted pane.
@@ -70,7 +71,7 @@ Left open and decided: the times are strings of the place, with no zone. The arr
       },
       {
         type: 'p',
-        text: 'To fetch the times month by month, use `onMonthChange` and `loading`, and add the new ones to `slots`: a time that is no longer in the list is no longer chosen, and a form does not get it.',
+        text: 'To fetch the times month by month, use `onMonthChange` and `loading`, and add the new ones to `slots`. The month stays where it was turned to while they come. A time that is no longer in the list is no longer chosen, and a form does not get it.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-booking-slots-form', title: 'In a form, with words of their own' },
@@ -86,7 +87,7 @@ Left open and decided: the times are strings of the place, with no zone. The arr
           { name: 'value', type: 'string | null', description: 'The time that is chosen, `"2026-10-16T09:00"`. `null` is none.' },
           { name: 'defaultValue', type: 'string | null', default: 'null', description: 'What it starts with when it keeps its own value, and goes back to when its form resets.' },
           { name: 'onValueChange', type: '(value: string) => void', description: 'Called with the time that was pressed.' },
-          { name: 'loading', type: 'boolean', default: 'false', description: 'Places stand there for the times that are on their way, as long as there are none.' },
+          { name: 'loading', type: 'boolean', default: 'false', description: 'The times of the month that is shown are on their way: until it has some, places stand there for them, and its days are dim and not yet said to be taken.' },
           { name: 'onMonthChange', type: '(month: string) => void', description: 'Called with the month that is turned to, `"2026-11"`. Without it the months end where the times do.' },
           { name: 'min / max', type: 'string', description: 'The first and the last day that can be turned to. By default those of the first and the last time.' },
           { name: 'children', type: 'ReactNode', description: 'What stands under the times: whose clock it is, the price.' },
@@ -142,7 +143,7 @@ appointment|booking|scheduler|time slots|reservation|availability
 ## imports
 | `GlassBookingSlots` | `glass-booking-slots` | `slots` (`"2026-10-16T09:00"` or `{ value, label, disabled }`), `value` / `defaultValue` / `onValueChange`, `loading`, `onMonthChange`, `name` |
 ## agents
-- `glass-booking-slots.tsx` (book): GlassCalendar without its glass, and the times of a day in a listbox of soft buttons, on one GlassCard. The day that is looked at is not the value: only a press on a time chooses. The value counts only while its time is in `slots` and free; seen, read out and sent, it is none otherwise. The two sides wrap by themselves (no container query, which would give the pane no width of its own in a row).
+- `glass-booking-slots.tsx` (book): GlassCalendar without its glass, and the times of a day in a listbox of soft buttons, on one GlassCard. The day that is looked at is not the value: only a press on a time chooses. The value counts only while its time is in `slots` and free; seen, read out and sent, it is none otherwise. The month that is shown is held here (`month`): never give the calendar a `key`, or it goes back and loses the focus while times are fetched. The two sides wrap by themselves (no container query, which would give the pane no width of its own in a row).
 ## index
 export { GlassBookingSlots, type GlassBookingSlot, type GlassBookingSlotsProps } from './glass-booking-slots'
 ## shared
@@ -161,4 +162,5 @@ none
 ## results
 check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: ALL PASS (2 demos). edges: ALL PASS. scenes: ALL PASS. The case of a day whose times had all gone failed on an earlier version (it went back to the first day), and was repaired.
 Not tried: Safari, Firefox, a real phone, a screen reader.
+After judge-3 (90) and judge-4 (92): a month that is fetched, emptied or added to, with its own cases, which failed before; the fade; the height on a phone; one wide label; the words of one that is off.
 Unsure: the many struck-through days are Calendar's own look for a day that cannot be chosen.
