@@ -112,7 +112,7 @@ export function Opens() {
       {names(4).map((name) => (
         <article key={name} className="flex h-28 flex-col gap-2">
           <h3>{name}</h3>
-          <div role="listbox" tabIndex={0} aria-label="Wheel" />
+          <div role="listbox" tabIndex={0} aria-label="Wheel" className="h-4 w-20 shrink-0" />
           <GlassDialog>
             <GlassDialogTrigger>Ask</GlassDialogTrigger>
             <GlassDialogContent className="w-80">
