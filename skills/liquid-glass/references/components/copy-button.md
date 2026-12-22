@@ -5,6 +5,8 @@
 > Copies a text and says so on itself: its two sheets give way to a check that draws itself in, and two seconds later they are back.
 
 ```tsx
+'use client'
+
 import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
 
 const COLS = 13
@@ -77,6 +79,8 @@ The button has room for both words from the start, so nothing beside it moves. A
 ### In a panel, in a sentence, and refused
 
 ```tsx
+'use client'
+
 import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
@@ -110,6 +114,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Card and Dropdown Menu:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 ```
 
 Inside something that is glass or a panel already, take `soft`: a GlassSoftButton, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.

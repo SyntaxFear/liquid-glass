@@ -5,6 +5,8 @@
 > A table that works: sort it, look for something in it, turn its pages, choose rows and do something with them. Say what the columns are and give it the rows.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, MailSend02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -98,6 +100,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/data-table.json
 ```
 
+The code on this page also uses Chip and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+```
+
 > The filter field, the column menu and the pages are Input, Menu and Pagination, built on UI SDK, so Data Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No table library is used.
 
 ## Usage
@@ -134,6 +143,8 @@ With the first chosen row a bar of glass comes up where the count of the rows wa
 ### Rows that open, columns to pull
 
 ```tsx
+'use client'
+
 import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
 
 type Trip = { id: string; trip: string; guide: string; days: number; price: number; about: string; meet: string }
@@ -181,6 +192,8 @@ export default function Demo() {
 ### Rows from your server
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassDataTable, type GlassDataTableColumn, type GlassDataTableSort } from '@/components/liquid-glass/glass-data-table'
@@ -254,6 +267,8 @@ With `manual` nothing is sorted, filtered or cut here. Ask your server from `onS
 ### A hundred rows
 
 ```tsx
+'use client'
+
 import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
 import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
 
@@ -331,7 +346,7 @@ The whole has a height here, and the rows scroll in it under the header and besi
 | `empty` | `ReactNode` | — | Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`. |
 | `manual` | `boolean` | `false` | The rows come sorted, filtered and cut to one page already, by your server. |
 | `total` | `number` | — | With `manual`: how many rows there are on all pages. |
-| `toolbar` | `ReactNode` | — | Controls of your own, between the filter and the column menu. |
+| `toolbar` | `ReactNode` | — | Controls of your own, between the filter and the column menu. Where they leave the filter less than 160 px, it has a line of its own. |
 | `labels` | `Partial<GlassDataTableLabels>` | — | The table's own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`. |
 | `locale` | `string` | — | The language whose alphabet sorts text. By default the page's. |
 | `className` | `string` | — | On the whole: its width and its height (`max-h-120`), in which the rows scroll. |

@@ -5,6 +5,8 @@
 > A field you type in to find one value in a long list. The list swells out of the field's glass, narrows as you write, and the letters that match stand out.
 
 ```tsx
+'use client'
+
 import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
@@ -69,6 +71,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/combobox.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK's Combobox, so Combobox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -101,6 +109,8 @@ The glass, the text and the sizes are Input's, and so is the clear button, a dro
 ### Fetched as you type
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'
@@ -151,11 +161,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Avatar and Switch:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/switch.json
+```
+
 `loadOptions(query, signal)` is asked once typing pauses, and `signal` is aborted when the text changes: hand it to `fetch`. Until the answer is here, the last one goes on showing what still matches, so Enter never takes an option that does not. A failure says so in the list; Retry or Enter asks again. Give `options` as well and they are what the list begins with.
 
 ### A word of your own
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Airplane01Icon, BedIcon, Bus01Icon, Coffee01Icon, FuelStationIcon, PencilEdit02Icon, Restaurant01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
@@ -194,6 +212,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 With `allowCustom`, a row at the end of the list takes the text as it is written when no option has that name. The value is then the text: add it to your options to find it there the next time. What the browser fills in is taken the same way. The icon of what is chosen stands in the field.
