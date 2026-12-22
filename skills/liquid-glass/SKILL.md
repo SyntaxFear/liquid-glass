@@ -163,6 +163,7 @@ One need, one component. They never overlap.
 | Greet | Who is signed in, with settings, accounts and signing out behind their picture | `GlassUserMenu` | `user-menu` |
 | Gauge | a measured value on a scale, with zones | `GlassGauge` | `gauge` |
 | Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
+| Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
 
 ### When two come close
 

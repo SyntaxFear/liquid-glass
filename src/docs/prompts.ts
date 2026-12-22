@@ -47,6 +47,7 @@ const TASKS: Record<string, string> = {
   'number-input': 'Add a guests field to my booking form, from 1 to 8, with minus and plus.',
   'password-input': 'Add a new-password field to my sign-up form that can be shown, with a strength meter and my rules.',
   'phone-input': 'Add a phone number field that starts at the visitor\'s country and gives me the number in international form.',
+  'card-input': 'Add a card field to my checkout that takes only Visa and Mastercard, and hands the card to my payment provider.',
   'otp-input': 'Build the step where people type the 6-digit code from their email, sent as soon as it is whole.',
   'tags-input': 'Add a tags field to my post editor, up to five, with the tags I already use as suggestions.',
   'editable-text': 'Make the title of my project editable where it stands, saved on Enter and put back on Escape.',

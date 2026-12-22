@@ -131,3 +131,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassUserMenu`, `GlassUserMenuAccounts` | `glass-user-menu` | `user`, `details`, `size`, `variant`, `trigger`, `head`; `accounts` with `value` / `onValueChange`; the items are GlassMenu's |
 | `GlassGauge` | `glass-gauge` | `value`, `min`, `max`, `zones`, `target`, `size`, `label`, `format`, `showRange` |
 | `GlassHeatmap`, `GlassHeatmapDays` | `glass-heatmap` | `rows`, `columns`, `data`, `tone`, `middle`, `steps`, `min`, `max`, `format`; days: `data`, `from`, `to`, `missing` |
+| `GlassCardInput` | `glass-card-input` | `value` / `defaultValue` / `onValueChange(value, { brand, complete })`, `brands`, `labels`, `required` |
