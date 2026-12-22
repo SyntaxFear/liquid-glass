@@ -49,7 +49,7 @@ import {
 } from 'react'
 
 import type { GlassTempo } from './engine'
-import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
+import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, OFF_AS_ONE, followGlass, type GlassMaterial } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
@@ -188,7 +188,7 @@ export function GlassButtonGroup({
   // is its own body of glass, so some actions sit together and some apart.
   if (Children.toArray(children).some((child) => isValidElement(child) && child.type === GlassButtonGroup)) {
     return (
-      <Frame orientation={orientation} disabled={disabled} loop={loop} data-glass-tempo={tempo} className={`inline-flex shrink-0 gap-2 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${className}`} {...rest}>
+      <Frame orientation={orientation} disabled={disabled} loop={loop} data-glass-tempo={tempo} className={`inline-flex shrink-0 gap-2 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : 'items-center'} ${className}`} {...rest}>
         {children}
       </Frame>
     )
@@ -204,7 +204,7 @@ export function GlassButtonGroup({
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
       data-glass-fill={popup && material === 'tinted' ? '' : undefined}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${material === 'clear' ? bodies[size].pad : bodies[size].tinted} ${fallback[material]} ${white}`} ${className}`}
+      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${material === 'clear' ? bodies[size].pad : bodies[size].tinted} ${fallback[material]} ${white}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
