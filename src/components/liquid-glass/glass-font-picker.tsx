@@ -116,7 +116,7 @@ function useSeen(seen: (family: string) => void) {
   }, [])
 }
 
-export function GlassFontPicker({ fonts = SYSTEM_FONTS, loadFont, suggested = NONE, suggestedLabel = 'Suggested', allLabel = 'All fonts', value, defaultValue, onValueChange, placeholder = 'Font', empty = 'No font found', start, ...rest }: GlassFontPickerProps) {
+export function GlassFontPicker({ fonts = SYSTEM_FONTS, loadFont, suggested, suggestedLabel = 'Suggested', allLabel = 'All fonts', value, defaultValue, onValueChange, placeholder = 'Font', empty = 'No font found', start, ...rest }: GlassFontPickerProps) {
   const [now, first] = [value, defaultValue].map((family) => (family === undefined ? undefined : family || null))
   const [chosen, setChosen] = useState(first ?? null)
   const current = now === undefined ? chosen : now
@@ -157,8 +157,8 @@ export function GlassFontPicker({ fonts = SYSTEM_FONTS, loadFont, suggested = NO
           }),
         ),
     )
-    return arranged(all, { suggested, suggestedLabel, allLabel, held: NONE })
-  }, [key, loads, see, suggested.join('\n'), suggestedLabel, allLabel])
+    return arranged(all, { suggested: suggested ?? NONE, suggestedLabel, allLabel, held: NONE })
+  }, [key, loads, see, suggested?.join('\n'), suggestedLabel, allLabel])
 
   return (
     <GlassCombobox
