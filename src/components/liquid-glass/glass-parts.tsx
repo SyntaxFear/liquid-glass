@@ -172,13 +172,26 @@ export const upTo = (className: string, width: string, { holds = '', whole = '' 
 export const fills = (className: string) => (byContent(className) ? 'w-full!' : ownWidth(className) ? '' : 'w-full')
 /** And how high. */
 export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
+/**
+ * A row's `onSelect` as UI SDK gets it. It would keep the menu open, over the dialog you wait for, until a Promise of yours
+ * settles, and keep a failure to itself: the menu closes with the press, and your log hears of the failure. One that stays
+ * open anyway (`closeOnSelect={false}`) keeps the Promise: its row is busy that long.
+ */
+export const selects = (onSelect: ((event: Event) => unknown) | undefined, stays: boolean) =>
+  onSelect &&
+  ((event: Event) => {
+    const work = onSelect(event)
+    if (!stays) return
+    void Promise.resolve(work).then()
+    return work
+  })
 /** Whether anything you say, at any width of the window, can make it lower than what is in it, which then scrolls. (`[&_svg]:h-4` is not about it.) */
 export const lowerThanContent = (className: string) => /(^|\s)([^\s&*]*:)?!?(h-|max-h-|size-|flex-(auto|\d|\[)|grow)/.test(className)
-/** `classes` of ours (a pane's) without those that yours take the place of: its corners, its room at the edges, its width, how high it may be. */
+/** `classes` of ours (a pane's) without those that yours take the place of: its corners, its room at the edges, its width, its height, how high it may be. */
 export const giveWay = (className: string, classes: string) => {
   const own = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   const goes = (one: string) =>
-    one.startsWith('rounded-') ? own('rounded') : one.startsWith('w-') ? own('w|size') : one.startsWith('max-h-') ? own('max-h') : (/^p[xytb]-/.test(one) && own(`p|${/[tb]/.test(one[1]) ? 'py|' : ''}${one.slice(0, 2)}`))
+    one.startsWith('rounded-') ? own('rounded') : one.startsWith('w-') ? own('w|size') : one.startsWith('h-') ? own('h|size') : one.startsWith('max-h-') ? own('max-h') : (/^p[xytb]-/.test(one) && own(`p|${/[tb]/.test(one[1]) ? 'py|' : ''}${one.slice(0, 2)}`))
   return classes.split(' ').filter((one) => !goes(one)).join(' ')
 }
 /**
