@@ -119,6 +119,11 @@ module.exports = async ({ open, ok, settle }) => {
   // With glass: it goes on the engine's frames, and is caught on its way.
   const g = await open('card-stack/Driven', { wait: 1800 }); await next(g).click(); await settle(g, 120); const way = await cards(g); await settle(g, 1500); ok('with glass it travels, and lands', way.some((x) => x.x < -5) && (await cards(g)).length === 3 && (await at(g)) === 'Card 2', JSON.stringify(way)); await g.done()
   const z = await open('card-stack/Many', { nogl: true }); await back(z).click(); await settle(z, 900); ok('a thousand: three in the page, and back from the first is the last', (await cards(z)).length === 3 && (await at(z)) === 'Card 1000'); await z.done()
+  // The room beside the pile is given back only when nothing is out there any more, not a frame before.
+  const w = await open('card-stack/Basic', { in: 'Panel', width: 500, nogl: true })
+  await w.evaluate(() => { window.wide = []; new MutationObserver((all) => { if (all.some((m) => !m.target.hasAttribute('data-roomy'))) window.wide.push(document.documentElement.scrollWidth) }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-roomy'] }) })
+  await drag(w, 250, { ms: 200 }); await settle(w, 1200); await next(w).click(); await settle(w, 1500); await back(w).click(); await settle(w, 1800)
+  { const wide = await w.evaluate(() => window.wide); ok('the room is given back when all have landed', wide.length >= 2 && wide.every((x) => x <= 500), wide) } await w.done()
   // On a light panel, on narrow pages, with glass and (faster to draw here) without: whatever moves, the page gets no wider and the words stay dark.
   for (const width of [500, 320]) {
     const p = await open('card-stack/Basic', { in: 'Panel', width, nogl: width === 320, wait: 1500 })

@@ -297,7 +297,8 @@ export function GlassCardStack({
     }
     if (!moves) {
       release.current = null
-      if (!hold.current?.moves) endRoom()
+      // (One that has just landed is drawn out there until it is taken out of the page, which wakes this again.)
+      if (!hold.current?.moves && !landed.length) endRoom()
     }
     return moves
   }
