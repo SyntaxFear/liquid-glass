@@ -681,6 +681,48 @@ export const heedlessClick = (event: globalThis.MouseEvent | MouseEvent<HTMLElem
   event.stopPropagation()
 }
 
+// ── The click after a finger ────────────────────────────────────────────────
+
+const taps = new WeakMap<Element, () => void>()
+/**
+ * For what closes, goes or moves as a finger is lifted (`pointerup`). After that the browser sends a click, to whatever lies
+ * under the finger by then: the page, once a pane is gone from over it. Call what this gives as it goes, and none is sent.
+ * It cancels the `touchend`, which comes after the `pointerup` and before the click: no click and no mouse event follow one that is
+ * cancelled (the Touch Events specification, in Safari as elsewhere). It listens from the start and not once it is needed, for a browser
+ * asks as the finger comes down whether anything can cancel its touch. And it is never taken off: what goes with the finger still on it
+ * hears the `touchend` out of the page.
+ * `gone` is asked then too, for what others take away or move.
+ */
+export function ownsTap(el: HTMLElement, gone?: (touch: Touch) => boolean) {
+  const known = taps.get(el)
+  if (known) return known
+  let spent = false
+  el.addEventListener('touchstart', () => void (spent = false), { capture: true, passive: true })
+  el.addEventListener(
+    'touchend',
+    (event) => {
+      if ((spent || gone?.(event.changedTouches[0])) && event.cancelable) event.preventDefault()
+      spent = false
+    },
+    { passive: false },
+  )
+  const spend = () => void (spent = true)
+  taps.set(el, spend)
+  return spend
+}
+/**
+ * For a control that has answered by the time the finger is lifted, and has no use for the click: its page may have taken it away or
+ * moved it for that (the last one of a row's count, a switch that opens something over itself). The click is only sent where the control still is.
+ */
+export const keepsTap = (el: HTMLElement | null) =>
+  void (
+    el &&
+    ownsTap(el, ({ clientX, clientY }) => {
+      const at = el.isConnected && document.elementFromPoint(clientX, clientY)
+      return !at || !el.contains(at)
+    })
+  )
+
 /**
  * Whether `el` goes along as `box` (the page, or a box around it) is scrolled, so that nothing of it goes by
  * under `el`: `el` stands in a scroll box of its own further in, or is `absolute` in a frame, beside what
