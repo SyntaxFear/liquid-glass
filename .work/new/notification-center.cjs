@@ -97,6 +97,17 @@ module.exports = async ({ open, ok, settle }) => {
     const k = await open(S + 'BellKept', { nogl: true }); await k.evaluate(() => window.show(true)); await settle(k, 500); ok('opened by you', await k.getByRole('dialog').isVisible()); await k.evaluate(() => window.show(false)); await settle(k, 500); ok('shut by you: read too', (await said(k)).join() === 'abcdef', await said(k)); await k.done()
     const n = await open(S + 'InBell', { nogl: true, width: 320, height: 480 }); await n.getByRole('button', { name: 'Crowd, 120 unread' }).click(); await settle(n, 500); ok('on a small screen it is in it, and scrolls', await n.evaluate(() => { const r = document.querySelector('[role=dialog]').getBoundingClientRect(); return r.left >= 0 && r.right <= 320 && r.top >= 0 && r.bottom <= 480 && document.documentElement.scrollWidth <= 320 }), await n.evaluate(() => JSON.stringify(document.querySelector('[role=dialog]').getBoundingClientRect()))); await n.done()
   }
+  const inBar = async () => {
+    const p = await open(S + 'InBar', {}); await settle(p, 400)
+    ok('in a bar that is glass the bell has none of its own', (await p.evaluate(() => [...document.querySelectorAll('button[aria-haspopup=dialog]')].filter((b) => /sm|md|lg/.test(b.getAttribute('aria-label'))).every((b) => getComputedStyle(b).borderTopWidth === '0px' && ![...b.querySelectorAll('canvas')].some((c) => c.getBoundingClientRect().width > 0 && getComputedStyle(c).opacity !== '0')))))
+    for (const [size, px] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+      const b = p.getByRole('button', { name: new RegExp('^' + size) }); const r = await b.boundingBox(); ok(`${size} is ${px} px`, r.width === px && r.height === px, JSON.stringify(r)); const i = (await b.locator('svg').first().boundingBox()).width; ok(`${size}: its bell is ${px / 2} px`, i === px / 2, i)
+      await b.click(); await settle(p, 900); const d = p.getByRole('dialog', { name: size })
+      ok(`${size}: opens, and its pane has glass`, await d.evaluate((e) => e.closest('[data-glass-popup]').hasAttribute('data-glass-ready') || [...e.closest('[data-glass-popup]').querySelectorAll('canvas')].some((c) => c.width > 100)))
+      await p.keyboard.press('Escape'); await settle(p, 700); ok(`${size}: shut, the focus is back`, (await p.evaluate(() => document.activeElement.getAttribute('aria-label') ?? '')).startsWith(size) && !(await d.isVisible()))
+    }
+    await p.done()
+  }
   const toasts = async () => {
     const p = await open(S + 'Toasts', { nogl: true }); const all = () => p.evaluate(() => window.items.map((i) => `${i.title}${i.read ? '' : '*'}`).join())
     await p.evaluate(() => { toast('One', { id: 'one', description: 'first' }); toast.error('Two', { id: 'two', data: { group: 'Disk' } }); toast('Quiet') }); await settle(p, 400)
@@ -146,5 +157,5 @@ module.exports = async ({ open, ok, settle }) => {
     ok('its menu stays, and what is chosen there is done', (await p.getByRole('menu').count()) === 1); await p.getByRole('menuitem', { name: 'Clear', exact: true }).click(); await settle(p, 900)
     ok('cleared once, and the rest whole', (await rows(p)) === 'bdcf' && (await p.locator('[data-glass-notification]').count()) === 4 && (await said(p)).join() === 'b*c*def', [await rows(p), await said(p)]); await p.done()
   }
-  await Promise.all([basic(), clears(), comes()]); await Promise.all([refuse(), press(), times()]); await Promise.all([bell(), toasts(), finger()]); await Promise.all([still(), glass()]); await Promise.all([soon(), drawn()])
+  await Promise.all([basic(), clears(), comes()]); await Promise.all([refuse(), press(), times()]); await Promise.all([bell(), toasts(), finger()]); await Promise.all([still(), glass()]); await Promise.all([soon(), drawn(), inBar()])
 }
