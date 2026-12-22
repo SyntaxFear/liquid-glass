@@ -5,6 +5,8 @@
 > A button that stays down: Pin, Mute, Favourite. Coloured glass floods it from where the press landed, and runs back out where you press it again.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { MicIcon, MicOff01Icon, PinIcon, StarIcon } from '@hugeicons/core-free-icons'
 
@@ -59,6 +61,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle.json
+```
+
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 > The behaviour (the state, the keys, `aria-pressed`) comes from UI SDK's Toggle, so Toggle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
