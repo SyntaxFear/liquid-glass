@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -505,6 +505,87 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
   )
   return [controlled ? value : own, set] as const
 }
+
+/** How long a parent that keeps the text may take to answer before what was written is taken for refused (ms). */
+const ANSWER = 300
+/**
+ * For a field that keeps its own text beside a `value` of yours: that may answer late (a transition, a request),
+ * when more has been written. Gives the function that is told each new text, before your handler is. `put` makes
+ * the text what `value` says: another one than was told, or one that was refused. (`waits`: some was still on its way.)
+ */
+export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: boolean) => void) {
+  // (`prompt`: this parent has answered at once.)
+  const told = useRef({ all: [] as T[], turn: 0, value, prompt: false })
+  const [turn, setTurn] = useState(0)
+  useLayoutEffect(() => {
+    const t = told.current
+    const said = t.turn !== turn
+    const moved = t.value !== value
+    Object.assign(t, { turn, value })
+    if (value === undefined) return
+    const back = () => {
+      const waits = t.all.length > 0
+      t.all = []
+      put(waits)
+    }
+    if (moved) {
+      const echo = t.all.indexOf(value)
+      // (Not what was said here: it is a text of the parent's own.)
+      if (echo < 0 && value !== now()) back()
+      else t.all.splice(0, echo < 0 ? t.all.length : echo + 1)
+      if (said && !t.all.length) t.prompt = true
+    }
+    if (!t.all.length || value === now()) return
+    // One that answers at once and has not is one that refused; another is given a moment.
+    if (t.prompt && said && !moved) return back()
+    const timer = setTimeout(back, ANSWER)
+    return () => clearTimeout(timer)
+  }, [value, turn])
+  return (text: T) => {
+    if (value === undefined) return
+    told.current.all.push(text)
+    setTurn((n) => n + 1)
+  }
+}
+
+type OnInput<E> = DOMAttributes<E>['onInput']
+/**
+ * The text of a field while a letter is on its way. UI SDK hears of a letter at the field itself, React only
+ * at the root of the page, and what one of the two is told may render the field in between: React would write
+ * the old `value` over the letter and then have no change to tell of. So from the letter until React has told
+ * of it, a render leaves the field as it is; after that the value is yours again, taken or refused.
+ */
+function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>(value: ComponentProps<'input'>['value'], onInputCapture: OnInput<E>, onInput: OnInput<E>) {
+  const typing = useRef<E | null>(null)
+  const kept = useRef(false)
+  const [, again] = useState(0)
+  const done = () => {
+    typing.current = null
+    if (!kept.current) return
+    kept.current = false
+    again((n) => n + 1)
+  }
+  if (value !== undefined && typing.current) {
+    kept.current = true
+    value = typing.current.value
+  }
+  return {
+    value,
+    onInputCapture: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      typing.current = event.currentTarget
+      // (Somebody on the way may stop the event: React never hears of it then.)
+      setTimeout(done)
+      onInputCapture?.(event)
+    },
+    onInput: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      done()
+      onInput?.(event)
+    },
+  }
+}
+/** The native input and textarea of every field whose `value` may be yours: what goes in the `render` of UI SDK's. */
+export const TypedInput = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'input'>) => <input {...rest} {...useTyped(value, onInputCapture, onInput)} />
+export const TypedTextarea = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'textarea'>) => <textarea {...rest} {...useTyped(value, onInputCapture, onInput)} />
 
 const never = () => () => {}
 /** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
