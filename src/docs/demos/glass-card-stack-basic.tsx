@@ -9,7 +9,7 @@ const tips = [
 ]
 
 // Flick the top card to either side, or drag it slowly and let it come back: the cards behind rise with
-// it. A card can be caught on its way. The buttons and the arrow keys go both ways, and a card that comes
+// it. A card that comes back can be caught on its way. The buttons and the arrow keys go both ways, and a card that comes
 // back comes from the side it left by.
 export default function Demo() {
   return (

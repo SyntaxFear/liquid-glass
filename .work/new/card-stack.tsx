@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { GlassCardStack } from '@/components/liquid-glass/glass-card-stack'
 
 type W = Window & { use?: (o: object) => void; put?: (n: string[]) => void; told?: unknown[]; pressed?: string[]; submitted?: number }
@@ -103,6 +105,61 @@ export function Answered() {
     </GlassCardStack>
   )
 }
+/** What opens out of a card lies in it in the page. */
+export function Opens() {
+  return (
+    <GlassCardStack className="max-w-72" aria-label="Opens" ref={(el) => void (w().mine = el)}>
+      {names(4).map((name) => (
+        <article key={name} className="flex h-28 flex-col gap-2">
+          <h3>{name}</h3>
+          <div role="listbox" tabIndex={0} aria-label="Wheel" className="h-4 w-20 shrink-0" />
+          <GlassDialog>
+            <GlassDialogTrigger>Ask</GlassDialogTrigger>
+            <GlassDialogContent className="w-80">
+              <GlassDialogTitle>Sure?</GlassDialogTitle>
+              <p data-text="">Some words that are longer than one line of this dialog here.</p>
+            </GlassDialogContent>
+          </GlassDialog>
+          <GlassPopover>
+            <GlassPopoverTrigger>More</GlassPopoverTrigger>
+            <GlassPopoverContent className="w-64 p-5">
+              <p data-text="">Some words in a popover.</p>
+            </GlassPopoverContent>
+          </GlassPopover>
+        </article>
+      ))}
+    </GlassCardStack>
+  )
+}
+/** Moved in the page without a new size, beside something on its right; and in the second slide of a Carousel. */
+export function Moved() {
+  const [side, set] = useState(0)
+  useEffect(() => void Object.assign(w(), { side: set }), [])
+  return (
+    <div className="flex w-full items-start gap-4">
+      <div style={{ width: side }} className="shrink-0" />
+      <GlassCardStack aria-label="Moved" className="w-60 shrink-0">
+        {names(4).map((name) => (
+          <Tip key={name} name={name} />
+        ))}
+      </GlassCardStack>
+      <div data-beside="" className="relative h-40 w-24 shrink-0 bg-red-500" />
+    </div>
+  )
+}
+export const Slides = () => (
+  <div data-view="" className="flex w-96 snap-x snap-mandatory overflow-x-auto">
+    {['One', 'Two'].map((one) => (
+      <div key={one} className="flex w-96 shrink-0 snap-start justify-center py-4">
+        <GlassCardStack aria-label={one} className="w-60">
+          {names(3).map((name) => (
+            <Tip key={name} name={name} />
+          ))}
+        </GlassCardStack>
+      </div>
+    ))}
+  </div>
+)
 export const InForm = () => (
   <form
     onSubmit={(event) => {
