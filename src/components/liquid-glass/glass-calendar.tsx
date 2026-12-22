@@ -429,7 +429,7 @@ function Choices({ twelve, name, chosen, now, least, most, locale, take, onMove,
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const way = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1
     const row = first + Math.floor((on - first) / 3) * 3
-    const typed = event.key.length === 1 && event.key !== ' ' ? find?.(event.key, Array.from({ length: 12 }, (_, i) => text(first + i, 'long')), on - first) : undefined
+    const typed = event.key.length === 1 && event.key !== ' ' ? find?.(event.key, Array.from({ length: 12 }, (_, i) => (first + i < least || first + i > most ? '' : text(first + i, 'long'))), on - first) : undefined
     const to = typed !== undefined && typed >= 0 ? first + typed : { ArrowLeft: on - way, ArrowRight: on + way, ArrowUp: on - 3, ArrowDown: on + 3, Home: row, End: row + 2, PageUp: on - 12, PageDown: on + 12 }[event.key]
     if (event.key === 'Escape' && onBack) onBack()
     else if (to !== undefined) {
