@@ -146,7 +146,8 @@ function wordsOf(locale: string) {
     /** +5h 30m, or in whole words. */
     away: (minutes: number, long: boolean) => {
       const [h, m] = [Math.trunc(minutes / 60), minutes % 60]
-      return lists[+long].format([h ? unit(h, 'hour', long, true) : '', m ? unit(m, 'minute', long, !h) : ''].filter(Boolean))
+      // (It goes to the next line whole.)
+      return lists[+long].format([h ? unit(h, 'hour', long, true) : '', m ? unit(m, 'minute', long, !h) : ''].filter(Boolean)).replaceAll(' ', '\u00a0')
     },
   }
 }
