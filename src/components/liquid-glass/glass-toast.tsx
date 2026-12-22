@@ -44,7 +44,7 @@ import { getGlassEngine } from './engine'
 import { GlassButton } from './glass-button'
 import { GATHER, canGather, gatherPage } from './glass-gather'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, type GlassOptics } from './glass-layer'
-import { noWider, ownWidth } from './glass-parts'
+import { giveWay, noWider, ownWidth } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createToaster, toast } from '@ui-sdk/react/toast'
@@ -739,12 +739,12 @@ export function GlassToastDescription({ className = '', ref, ...rest }: { classN
  * handler keeps the toast open and the button pending. A press lights the toast where it lands.
  */
 export function GlassToastAction({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastAction>, 'className' | 'render'>) {
-  return <ToastAction data-glass-pick="" className={`${BUTTON} bg-current/10 hover:bg-current/15 ${className}`} {...rest} />
+  return <ToastAction data-glass-pick="" className={`${giveWay(className, BUTTON)} bg-current/10 hover:bg-current/15 ${className}`} {...rest} />
 }
 
 /** A button that closes the toast, as plain text beside the action (Dismiss, Got it). Its `action` runs first; a Promise from it keeps the toast open until it settles. */
 export function GlassToastClose({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof ToastClose>, 'className' | 'render'>) {
-  return <ToastClose data-glass-pick="" className={`${BUTTON} -mx-1.5 px-2.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
+  return <ToastClose data-glass-pick="" className={`${giveWay(className, `${BUTTON} px-2.5`)} -mx-1.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
 }
 
 /**

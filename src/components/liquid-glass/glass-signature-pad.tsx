@@ -109,6 +109,8 @@ const SHADE = 80
 const BACK = { undo: 0.25, clear: 0.45 }
 /** A typed name is this large (px), or as large as fits. */
 const TYPED = 46
+/** What stays free after ink that makes its pad wider (px). */
+const ROOM = 12
 
 /** Turned off, the whole sheet dims, and its buttons not once more. */
 const ONCE = 'disabled:opacity-100!'
@@ -304,8 +306,11 @@ export function GlassSignaturePad({
     host.current?.toggleAttribute('data-signing', false)
     if (keep && !still) {
       const was = latest.current && 'strokes' in latest.current ? latest.current : null
-      const { width, height } = place(null)
-      take({ width: was?.width ?? width, height: was?.height ?? height, strokes: [...strokesOf(was), hand.pen.end()] })
+      const { width, height, k } = place(was)
+      const stroke = hand.pen.end()
+      // (Signed on where the pad has got wider: its own is then as wide as the ink, or that would be out of sight on the old one.)
+      const far = Math.max(...stroke.map(([x]) => x)) + ROOM
+      take({ width: was ? Math.max(was.width, Math.min(width / k, far)) : width, height: was?.height ?? height, strokes: [...strokesOf(was), stroke] })
     }
     draw()
   }
