@@ -5,6 +5,8 @@
 > Every emoji, in a pane that swells out of a button: write what you look for, or turn the pages. And six of them in one pill of glass, to answer a message with.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEmojiPicker } from '@/components/liquid-glass/glass-emoji-picker'
@@ -87,6 +89,8 @@ What is taken often stands first the next time. That, and the skin tone, are kep
 ### Reactions
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassReactionBar } from '@/components/liquid-glass/glass-emoji-picker'
@@ -124,11 +128,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+```
+
 The six together are as long as at rest: the one under the pointer grows, the others make room, and the glass holds still. Under a finger, slide along them and lift it over the one you want. One from the + takes the last place.
 
 ### The pane alone
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEmojiPanel } from '@/components/liquid-glass/glass-emoji-picker'
