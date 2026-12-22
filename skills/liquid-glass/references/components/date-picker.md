@@ -90,6 +90,8 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
 </GlassField>
 ```
 
+In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+
 The value is a plain string, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`: the day and the time as the visitor reads them, with no time zone. The form gets it under `name`. While a date is only half typed the value is `null`.
 
 ## Examples

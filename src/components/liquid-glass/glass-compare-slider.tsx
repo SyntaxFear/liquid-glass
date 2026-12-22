@@ -523,7 +523,7 @@ export function GlassCompareSlider({
       </div>
       {/* The lens, about its middle. (It takes no press: the whole of the picture does.) */}
       <span ref={handle} aria-hidden className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-40">
-        <canvas ref={canvas} className="absolute max-w-none" style={{ width: 0, height: 0 }} />
+        <canvas ref={canvas} className="absolute max-w-none" style={{ width: 0, height: 0, maxWidth: 'none' }} />
         <span className="absolute -inset-[22px] flex scale-(--glass-swell,1) items-center justify-center rounded-full outline-offset-3 outline-[#3291FF] group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-2 group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-solid">
           {/* Before the glass draws, and for good without WebGL2. */}
           <span data-glass-fallback="" className="absolute inset-0 -z-10 rounded-full border border-white/70 bg-black/25 shadow-[0_1px_2px_rgb(0_0_0/0.05)] backdrop-blur-md" />
