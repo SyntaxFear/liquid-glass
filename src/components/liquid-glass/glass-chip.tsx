@@ -24,7 +24,7 @@
 
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
-import { EASE, FOCUS, FOCUS_INSIDE, givesWay, Glyph, inPlace, PICKED, SLIDE, TONE, heightOf, noWider, slideHeight, tellGlass, useValue, type GlassTone } from './glass-parts'
+import { EASE, FOCUS, FOCUS_INSIDE, givesWay, Glyph, hugs, inPlace, PICKED, SLIDE, TONE, heightOf, noWider, slideHeight, tellGlass, useValue, type GlassTone } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassChipSize = 'sm' | 'md' | 'lg'
@@ -138,7 +138,7 @@ export function GlassChip(props: GlassChipProps) {
       data-glass-chip=""
       data-on={lit ? '' : undefined}
       onKeyDown={onRemove && !disabled ? removes : undefined}
-      className={`group/chip relative inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
+      className={`group/chip relative inline-flex ${hugs(className)} ${noWider(className)} shrink-0 ${givesWay(className)} align-middle font-medium whitespace-nowrap transition-[background-color,color,scale,filter] duration-150 motion-reduce:scale-100! ${s.box} ${has('rounded') ? '' : 'rounded-full'} ${lit ? `${PICKED} ${LIT}` : `${plain ? GROUND : has('bg') ? '' : TONE[tone].wash} ${TONE[tone].text}`} ${Main === 'button' ? 'select-none has-[>[data-glass-chip-main]:enabled:active]:scale-[0.97]' : ''} has-[>:disabled]:opacity-40 ${disabled ? 'opacity-40' : ''} ${lit ? className.replace(COLOURS, '') : className}`}
     >
       {Main === 'button' ? (
         // It fills the capsule, which is the button one sees; the one that takes it away lies beside it.
