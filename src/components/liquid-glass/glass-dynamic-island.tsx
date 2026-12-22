@@ -275,7 +275,7 @@ function Island({ shown, there, arrives, expanded, busy, onExpand, onClosed, onG
   })
   useEffect(() => {
     if (!busy && rested.current) leave()
-  }, [busy]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [busy])
   // The focus of a droplet that melts back in goes to the pill it melts into.
   useLayoutEffect(() => {
     if (!second && side.current?.contains(document.activeElement)) pill.current?.focus({ preventScroll: true })
