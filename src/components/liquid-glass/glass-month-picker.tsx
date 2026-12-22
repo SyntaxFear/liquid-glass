@@ -29,7 +29,7 @@ import { createTypeahead } from '@ui-sdk/core'
 import { formatDate, isISODate } from '@ui-sdk/react/date'
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
-import { useCallback, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import { clamp, type GlassTempo } from './engine'
@@ -235,6 +235,7 @@ export function GlassMonthPicker({
   const pane = useGoesAlong({ open, defaultOpen, onOpenChange: (next: boolean) => onOpenChange?.(next) }, createPopoverController)
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
+  const fixed = !!(off || readOnly)
   useInputShake(root, true)
 
   const [held, setValue] = useValue(given, defaultValue ?? null, onValueChange)
@@ -247,7 +248,7 @@ export function GlassMonthPicker({
   // The form is told once the field holds what was chosen: a `value` that is yours may come later, or not at all.
   const chosen = useRef<string | null | undefined>(undefined)
   const change = (next: string | null) => {
-    if (next !== value) {
+    if (next !== value && !fixed) {
       chosen.current = next
       setValue(next)
     }
@@ -259,6 +260,10 @@ export function GlassMonthPicker({
     if (chosen.current === value) tellForm(sent.current, 'input', 'change')
     chosen.current = undefined
   }, [value])
+  // (Turned off, or made read-only, while it is open: there is nothing left to choose.)
+  useEffect(() => {
+    if (fixed) pane.controller.close()
+  }, [fixed, pane.controller])
   const first = defaultValue ?? null
   useReset(root, () => {
     if (held !== first && (given === undefined || defaultValue !== undefined)) setValue(first)

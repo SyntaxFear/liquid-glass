@@ -23,6 +23,11 @@ export const Edge = () => (
     <GlassMonthPicker aria-label="Whole day" today={T} defaultValue="2026-02-28" />
   </>
 )
+export const Live = () => {
+  const [more, set] = useState<any>({})
+  w.more = set
+  return <GlassMonthPicker aria-label="Month" today={T} defaultValue="2026-05" onValueChange={log('said')} {...more} />
+}
 export const Refusing = () => <GlassMonthPicker aria-label="Month" today={T} name="m" value="2026-05" onValueChange={log('said')} />
 export const Late = () => {
   const [value, set] = useState<string | null>('2026-05')
