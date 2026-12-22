@@ -412,7 +412,11 @@ const pageWith = (twelve: Twelve, n: number): Twelve => ({ ...twelve, first: twe
 /** The arrows: Toast's close, a bare button of the surface. (As classes, for UI SDK's own.) */
 const STEP = `${softButton('md', 'bare', true)} justify-self-center`
 
-function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTake, onBack }: { twelve: Twelve; name: string; chosen: number; least: number; most: number; locale: string; take: RefObject<boolean>; onMove: (n: number) => void; onTake: (n: number) => void; onBack: () => void }) {
+/** The one it is today, as a day is marked. */
+const NOW = 'relative font-semibold! not-aria-selected:text-blue-700 dark:not-aria-selected:text-blue-400 [[data-glass-tone=light]_&]:not-aria-selected:text-blue-700 [[data-glass-tone=dark]_&]:not-aria-selected:text-blue-400'
+
+/** (`now` is marked; without `onBack`, Escape is for what it stands in; `find` says where a typed letter goes.) */
+function Choices({ twelve, name, chosen, now, least, most, locale, take, onMove, onTake, onBack, find }: { twelve: Twelve; name: string; chosen: number; now?: number; least: number; most: number; locale: string; take: RefObject<boolean>; onMove: (n: number) => void; onTake: (n: number) => void; onBack?: () => void; find?: (key: string, names: string[], on: number) => number | undefined }) {
   const box = useRef<HTMLDivElement>(null)
   // The focus goes to the one the keys stand on, when it was a key or the title that brought it there.
   useEffect(() => {
@@ -425,8 +429,9 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const way = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1
     const row = first + Math.floor((on - first) / 3) * 3
-    const to = { ArrowLeft: on - way, ArrowRight: on + way, ArrowUp: on - 3, ArrowDown: on + 3, Home: row, End: row + 2, PageUp: on - 12, PageDown: on + 12 }[event.key]
-    if (event.key === 'Escape') onBack()
+    const typed = event.key.length === 1 && event.key !== ' ' ? find?.(event.key, Array.from({ length: 12 }, (_, i) => text(first + i, 'long')), on - first) : undefined
+    const to = typed !== undefined && typed >= 0 ? first + typed : { ArrowLeft: on - way, ArrowRight: on + way, ArrowUp: on - 3, ArrowDown: on + 3, Home: row, End: row + 2, PageUp: on - 12, PageDown: on + 12 }[event.key]
+    if (event.key === 'Escape' && onBack) onBack()
     else if (to !== undefined) {
       take.current = true
       onMove(clamp(to, least, most))
@@ -451,12 +456,14 @@ function Choices({ twelve, name, chosen, least, most, locale, take, onMove, onTa
                 aria-label={text(n, 'long')}
                 aria-selected={n === chosen}
                 aria-disabled={off || undefined}
+                aria-current={n === now ? 'date' : undefined}
                 tabIndex={n === on ? 0 : -1}
                 data-glass-pick=""
                 onClick={() => off || onTake(n)}
-                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none transition-[background-color,color,scale] duration-150 motion-safe:not-aria-disabled:active:scale-[0.97] aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${FOCUS}`}
+                className={`h-10 cursor-pointer rounded-full px-1 text-sm font-medium tabular-nums select-none transition-[background-color,color,scale] duration-150 motion-safe:not-aria-disabled:active:scale-[0.97] aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${n === chosen ? PICKED : 'hover:bg-current/10 aria-disabled:hover:bg-transparent'} ${n === now ? NOW : ''} ${FOCUS}`}
               >
                 {text(n, 'short')}
+                {n === now && <span aria-hidden className={`absolute inset-x-0 bottom-[5px] mx-auto ${DOT} bg-current`} />}
               </button>
             )
           })}
@@ -681,5 +688,7 @@ export function GlassCalendar<Mode extends CalendarMode = 'single'>({
 
 /** A page that turns the way time goes, and how a disc travels, for what shows days in another way (GlassEventCalendar). */
 export { Page as CalendarPage, TRAVEL as CALENDAR_TRAVEL, type Left as CalendarLeft }
+/** The twelve months of a year, and twelve years, for what chooses no day (GlassMonthPicker). */
+export { Choices as CalendarChoices, monthAt, numberOf, pageWith, type Twelve }
 
 export default GlassCalendar
