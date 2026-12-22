@@ -18,6 +18,7 @@ import { glide } from './glass-listbox'
 import { FIELD_BOX, FIELD_TEXT, Glyph, GROUP_LABEL, QUIET_ON_GLASS } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { useSideFade } from './glass-side-fade'
 import { GlassSoftButton } from './glass-soft-button'
 
 /** The pictures of one kind. `icon` stands for it in the row of kinds. */
@@ -312,6 +313,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     under.current = { at: to, until: now + 600 }
   }, [current])
   const strip = useRef<HTMLDivElement>(null)
+  useSideFade(strip, groups.length > KINDS)
   useLayoutEffect(() => {
     const [box, one] = [strip.current, tabs.current?.querySelector('[aria-current]')].map((el) => el?.getBoundingClientRect())
     if (strip.current && box && one) strip.current.scrollLeft += one.left + one.width / 2 - box.left - box.width / 2
