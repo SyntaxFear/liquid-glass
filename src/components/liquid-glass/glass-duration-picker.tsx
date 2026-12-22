@@ -98,6 +98,14 @@ const partsOf = (wheels: Wheel[], ms: number) => {
     return n
   })
 }
+/** The last length of time the wheels can show up to `ms`, or the first from it on. (The steps begin anew with every hour: 7 does not go into 60.) */
+const entryAt = (wheels: Wheel[], ms: number, on: boolean) => {
+  const { length, step } = wheels[wheels.length - 1]
+  const whole = wheels[wheels.length - 2]?.length
+  const base = whole ? Math.floor(ms / whole) * whole : 0
+  const rest = (on ? Math.ceil : Math.floor)((ms - base) / (length * step)) * length * step
+  return base + (whole ? Math.min(whole, rest) : rest)
+}
 const sumOf = (wheels: Wheel[], parts: number[]) => parts.reduce((all, n, i) => all + n * wheels[i].length, 0)
 const upTo = (last: number, step: number) => Array.from({ length: Math.floor(last / step) + 1 }, (_, i) => i * step)
 
@@ -126,20 +134,24 @@ export function GlassDurationPicker({
   const which = units.join()
   const max = real(ownMax) ?? undefined
   const wheels = useMemo(() => wheelsOf(which.split(',') as GlassDurationUnit[], step, max), [which, step, max])
-  const grain = wheels[wheels.length - 1].length * wheels[wheels.length - 1].step
-  // The ends, on a step.
-  const low = Math.ceil((real(ownMin) ?? 0) / grain) * grain
-  const high = max === undefined ? Infinity : Math.max(low, Math.floor(max / grain) * grain)
+  // The ends, on an entry.
+  const low = entryAt(wheels, real(ownMin) ?? 0, true)
+  const high = max === undefined ? Infinity : Math.max(low, entryAt(wheels, max, false))
 
   const words = useMemo(() => {
     const number = new Intl.NumberFormat(locale, { useGrouping: false })
-    const unit = (of: GlassDurationUnit, unitDisplay: 'short' | 'long') =>
+    const unit = (of: GlassDurationUnit, unitDisplay: 'narrow' | 'short' | 'long', n = 5) =>
       new Intl.NumberFormat(locale, { style: 'unit', unit: of.slice(0, -1), unitDisplay })
-        .formatToParts(5)
+        .formatToParts(n)
         .filter((part) => part.type === 'unit')
         .map((part) => part.value)
         .join(' ')
-    return { number, unit }
+    /** The word in the band: 1 day, 2 days. The shorter one has a space for what it lacks, so that the wheel stays as wide. */
+    const band = (of: GlassDurationUnit, n: number, tight: boolean) => {
+      const [word, other] = [n, 5].map((count) => unit(of, tight ? 'narrow' : 'short', count))
+      return word + '\u2002'.repeat(Math.max(0, other.length - word.length))
+    }
+    return { number, unit, band }
   }, [locale])
 
   // ── The value ─────────────────────────────────────────────────────────────
@@ -195,7 +207,7 @@ export function GlassDurationPicker({
     // What the wheels before this one hold, and the most that those after it can add.
     const now = partsOf(wheels, stands)
     const before = sumOf(wheels, now.map((n, k) => (k < i ? n : 0)))
-    const after = i === wheels.length - 1 ? 0 : wheel.length - grain
+    const after = wheels.slice(i + 1).reduce((all, lower) => all + Math.floor(lower.last / lower.step) * lower.step * lower.length, 0)
     return numbers.map((n) => ({ value: n, label: words.number.format(n), disabled: before + n * wheel.length + after < low || before + n * wheel.length > high }))
   })
 
@@ -253,7 +265,8 @@ export function GlassDurationPicker({
           id={`${id}-${unit}`}
           aria-labelledby={`${id}-${unit}`}
           aria-label={words.unit(unit, 'long')}
-          unit={words.unit(unit, 'short')}
+          // (Four wheels have no room for more than a letter on a small phone, and one without its word says nothing.)
+          unit={words.band(unit, partsOf(wheels, stands)[i], wheels.length > 3)}
           loop={i > 0}
           form={form}
           options={options[i]}

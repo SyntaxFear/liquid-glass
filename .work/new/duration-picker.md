@@ -135,7 +135,7 @@ export { GlassDurationPicker, type GlassDurationPickerProps, type GlassDurationU
 It needs `glass-wheel-picker.tsx`: `new100/g1-inputs` at 8d6b4e51 is merged into this branch, unchanged. `.work/tools/consistent.cjs`: the name of this component is not taken for a duration class.
 ## edges
 - The value: refused, 250 ms late with seven quick keys on two wheels, `null` and another from outside, turned on from none, two wheels landing together.
-- Data: 7 among fives, 30 hours, negative, `NaN`, ends the wrong way round, a step of 0, no units, units in the wrong order or with one left out, Arabic digits, German words.
+- Data: 7 among fives, steps of 7 and 45 that do not go into an hour, one day and two, four wheels in 248 px, 30 hours, negative, `NaN`, ends the wrong way round, a step of 0, no units, units in the wrong order or with one left out, Arabic digits, German words.
 - In a form: name, required, reset, Field (label, message, focus), fieldset, sent once, the form's `onChange` once and by its name.
 - Pointer and finger: tap, a tap on the other wheel while one turns, 320 px. Flick, drag and mouse wheel are Wheel Picker's own cases.
 - Keyboard: arrows, End, Home, from wheel to wheel, Enter on none, over entries that are off.
