@@ -90,6 +90,7 @@ export function Header() {
     { type: 'p', text: 'It takes `items`, `defaultItems`, `onItemsChange`, `title`, `maxVisible`, `empty`, `labels` and `locale` as above, and `open`, `defaultOpen`, `onOpenChange`, `tempo` and `surface` as GlassPopover does.' },
     { type: 'props', rows: [
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+      { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already, such as GlassNavbar.' },
       { name: 'icon', type: 'ReactNode', default: 'a bell', description: 'An icon of yours in its place.' },
       { name: 'label', type: 'string', default: "'Notifications'", description: 'What a screen reader says for the button, before how many are unread.' },
       { name: 'readOnClose', type: 'boolean', default: 'true', description: 'Whether all of it is read once it closes.' },
