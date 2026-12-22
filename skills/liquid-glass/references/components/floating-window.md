@@ -5,6 +5,8 @@
 > A small window that stays over the page while you go on working in it: drag it, throw it to a corner, pull its edges, or fold it into a pill.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
@@ -76,6 +78,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/floating-window.json
 ```
 
+The code on this page also uses Slider:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+```
+
 > The behaviour is written here: UI SDK has no such part. The window stands on Dialog's glass, though, so Floating Window needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -97,6 +105,8 @@ On a screen (or, with `inline`, in a box) under 480 px wide it stands at the foo
 ### A call, over the whole page
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Call02Icon, CallEnd01Icon, Mic01Icon, MicOff01Icon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
@@ -169,6 +179,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
 `snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.
