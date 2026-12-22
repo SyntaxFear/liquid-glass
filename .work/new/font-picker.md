@@ -63,7 +63,7 @@ const [font, setFont] = useState<string | null>('Georgia')
       },
       {
         type: 'p',
-        text: 'The value is the font\'s family, and that is what the form sends. Without `fonts` the list has those that most computers come with (`SYSTEM_FONTS`); a phone has fewer. A name whose font is not there is written in the page\'s.',
+        text: 'The value is the font\'s family, and that is what the form sends. Without `fonts` the list has those that most computers come with (`SYSTEM_FONTS`); a phone has fewer. A name whose font is not there, or not yet, is written in `--font-sans`.',
       },
       {
         type: 'p',
@@ -163,3 +163,4 @@ For the lead, in `content.ts`: Combobox's `options` get `nameStyle?` in the type
 check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 8 of 8. edges: ALL PASS (Basic, Many, Empty, Long). scenes: ALL PASS; two things taken out one at a time, each failed its own case.
 Opening 600 fonts with the glass drawn by the processor: 0.8 s until the first frame.
 Not tried: Safari, Firefox, a real phone, a screen reader. The fetched example was not seen with its fonts: no test may reach the outside, so its list was seen in the page's font, and `loadFont` was tried with a stand-in. Georgia, Verdana and Trebuchet are not on the test machine either.
+Judged by judge-2 at fd4a93c9 with 94: "serif" found the sans serif ones; repaired, with a case.

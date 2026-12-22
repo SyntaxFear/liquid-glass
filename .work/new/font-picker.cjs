@@ -18,6 +18,7 @@ module.exports = async ({ open, ok, settle }) => {
       const f = await faces(p); ok('each in itself, a generic one without quotes', f[0] === 'system-ui' && f[r.indexOf('Georgia')] === 'Georgia' && f[r.indexOf('Times New Roman')] === 'Times New Roman', f.join())
       ok('rows of 40', await p.evaluate(() => [...document.querySelectorAll('[role=option]')].every((e) => Math.abs(e.getBoundingClientRect().height - 40) < 1)))
       await at(p).fill('mono'); await settle(p, 150); r = await rows(p); ok('a kind finds all of it, a name first', r.join() === 'System Mono,Courier New', r.join())
+      await at(p).fill('serif'); await settle(p, 150); r = await rows(p); ok('“serif” is not sans serif', r.join() === 'Georgia,Palatino,Times New Roman', r.join())
       await at(p).fill('ge'); await settle(p, 100); ok('typing is in the page’s font', (await face(p)) === plain, await face(p)); await p.keyboard.press('Enter'); await settle(p, 400)
       ok('chosen: the field in it', (await said(p)) === '["Georgia"]' && (await face(p)) === 'Georgia' && (await shut(p)), await face(p))
       await at(p).fill('tim'); await settle(p, 100); ok('typed over it: the page’s again', (await face(p)) === plain); await p.keyboard.press('Escape'); await settle(p, 400); ok('Escape: back, and in its font', (await at(p).inputValue()) === 'Georgia' && (await face(p)) === 'Georgia')
