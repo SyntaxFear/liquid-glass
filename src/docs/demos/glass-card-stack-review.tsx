@@ -40,7 +40,7 @@ export default function Demo() {
           </article>
         ))}
       </GlassCardStack>
-      <GlassButton size="sm" disabled={open.length === all.length} onClick={startAgain}>
+      <GlassButton size="sm" onClick={startAgain}>
         Start again
       </GlassButton>
     </div>
