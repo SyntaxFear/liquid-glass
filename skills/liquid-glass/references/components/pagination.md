@@ -5,6 +5,8 @@
 > The pages of a list: their numbers in one body of glass, the current one under a lens that travels to the next, and a round button at each side to go back and on.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
@@ -73,6 +75,8 @@ Every number, and every gap, has a slot of one size, as wide as the last page's 
 ### Under a list, with links
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassPagination } from '@/components/liquid-glass/glass-pagination'
@@ -117,6 +121,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 With `getHref` the numbers and the arrows are real links: they open in a new tab and work before the script does. A router takes a press over in `onPageChange`, with `details.event.preventDefault()`.
