@@ -253,7 +253,7 @@ export default function Demo() {
 | `status` | `'sending' \| 'sent' \| 'read' \| 'failed'` | — | What became of yours. |
 | `onRetry` | `() => void` | — | Sends a failed one again; with it there is a button. |
 | `streaming` | `boolean` | `false` | It is on its way: three dots while it is empty, then its words fade in as they come. |
-| `attachments` | `ReactNode` | — | Files and pictures over the bubble: a `GlassAttachmentGroup`. |
+| `attachments` | `ReactNode` | — | Files and pictures over the bubble: a `GlassAttachmentGroup`. Without `children` they are the message, and its actions stand beside them. |
 | `reactions` | `{ emoji, count?, mine?, label? }[]` | — | The emoji it was answered with, on the bubble's edge. `label` says who. |
 | `onReact` | `(emoji: string) => void` | — | Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar. |
 | `actions` | `ReactNode` | — | What can be done with it: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |

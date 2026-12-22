@@ -274,7 +274,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarMenuButton / MenuSubButton asChild` | `boolean` | `false` | Puts it on your own element (a router's link). Its class and its handlers stay. |
 | `GlassSidebarMenuBadge` | `span props` | — | A count at the end of the row, which rolls when it is given as a number; a dot on the icon when the sidebar is folded. |
 | `GlassSidebarMenuSub / MenuSubItem / MenuSubButton` | `ul / li / a props` | — | The links under an item, in line with its name. |
-| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay. |
+| `GlassSidebarTrigger label / asChild` | `string / boolean` | `'Toggle sidebar' / false` | The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay. In a GlassNavbar it goes in GlassNavbarActions, as a `size="lg" variant="bare" iconOnly` one with your icon. |
 | `GlassSidebarRail label` | `string` | `'Toggle sidebar'` | The strip along its inner edge, to press or drag, and its name (aria-label). Put it last. |
 
 ## Accessibility

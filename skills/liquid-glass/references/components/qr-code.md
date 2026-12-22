@@ -60,6 +60,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/qr-code.json
 ## Usage
 
 ```tsx
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassQrCode, saveQrCode } from '@/components/liquid-glass/glass-qr-code'
 
 <GlassQrCode value="https://tide.app/i/7QK2" label="QR code for the invitation" />
