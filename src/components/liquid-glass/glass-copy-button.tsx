@@ -157,7 +157,11 @@ function Word({ disabled, type: _, className = '', onKeyDown, onKeyUp, onClick, 
       tabIndex={disabled ? undefined : 0}
       aria-disabled={disabled || undefined}
       data-glass-pick=""
-      onClick={disabled ? undefined : (onClick as unknown as MouseEventHandler)}
+      // (No button of the browser's: a label or a link around it would take the press for its own.)
+      onClick={(event) => {
+        if (!disabled) (onClick as unknown as MouseEventHandler)?.(event)
+        event.preventDefault()
+      }}
       // (The keys of a button: Enter as it goes down, the space bar as it comes up.)
       onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {
         onKeyDown?.(event as unknown as KeyboardEvent<HTMLButtonElement>)
@@ -264,7 +268,8 @@ export function GlassCopyButton({
       ) : (
         <Word data-glass-tempo={tempo} className={className} {...common}>
           <GlassStyles />
-          <span className="sr-only">{label} </span>
+          {/* (Drawn by CSS: who copies the sentence by hand copies only what is seen.) */}
+          <span data-label={`${label} `} className="sr-only before:content-[attr(data-label)]" />
           {/* (A number, a code or an address reads its own way on a page that runs the other. A long one still wraps.) */}
           <bdi>{children ?? (typeof value === 'string' ? value : null)}</bdi>
           {/* (It stays with the last word.) */}
@@ -273,7 +278,7 @@ export function GlassCopyButton({
           </span>
         </Word>
       )}
-      <span role="status" className="sr-only">
+      <span role="status" className="sr-only select-none">
         {said === 'copied' ? copiedLabel : said === 'failed' ? errorLabel : ''}
       </span>
     </Look.Provider>
