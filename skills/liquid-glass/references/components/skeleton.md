@@ -5,6 +5,8 @@
 > The shape of what is on its way: lines as tall as the text they stand for, a circle for a face, a block for a picture. One soft light crosses all of them together, and what comes takes their place without moving the page.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
@@ -106,6 +108,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/skeleton.json
 ```
 
+The code on this page also uses Avatar, Button and Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/card.json
+```
+
 ## Usage
 
 ```tsx
@@ -167,9 +175,11 @@ The light belongs to the window, not to a bar: every bar shows the piece of it t
 ### On glass, one value at a time
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassSkeleton } from '@/components/liquid-glass/glass-skeleton'
 
 const facts = [
