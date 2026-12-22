@@ -31,7 +31,7 @@ import { createContext, useContext, useRef, type ComponentProps, type HTMLAttrib
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_ITEMS, GROUP_STACKED, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, OFF_AS_ONE } from './glass-layer'
-import { EASE, type GlassTone } from './glass-parts'
+import { EASE, hugs, type GlassTone } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 import { FLOODS, TOGGLE_TONE, useFlood } from './glass-toggle'
 
@@ -132,7 +132,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       orientation={orientation}
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
-      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : 'items-center'} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
+      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}

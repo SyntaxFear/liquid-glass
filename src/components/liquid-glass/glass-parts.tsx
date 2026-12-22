@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -117,22 +117,22 @@ export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-fu
  * the helper of its column and never test `className` for a width by hand.
  *
  *   what you give      a FIELD (`upTo`)                 AS WIDE AS ITS CONTENT      A CONTAINER (`fills`)     A PANE, A CARD with a width of ours
- *                      Input, Select, Date Picker…      (`noWider`, FITS_PLACE)     Table, Stepper, Slide…    Color Panel, Audio Player (`ownWidth`)
+ *                      Input, Select, Date Picker…      (`noWider`, `placed`, `hugs`) Table, Stepper, Slide…    Color Panel, Audio Player (`ownWidth`)
  *   nothing            our width, or its place if       its content, or its place   its place                 as a field
  *                      that has less room               if that has less room
- *   `w-80`, `size-*`   that, whatever the place (in a row that is too full most give way, as any box does: `shrink-0` is yours to say), whichever it is
+ *   `w-80`, `size-*`   that; a field no wider than its place (in a row that is too full a thing gives way, as any box does: `shrink-0` is yours to say)
  *   `w-full`, `w-1/2`  that share, and it gives way beside a neighbour in a row, whichever it is
- *   `w-fit`, `w-auto`, its content; ours where what is  its content                 its place: its content    its content
- *   `w-min`, `w-max`   in it has no width (`whole`)                                 does not count
+ *   `w-fit`, `w-auto`, its content; ours where what is  its content, or its place   its place: its content    its content
+ *   `w-min`, `w-max`   in it has no width (`noContent`)  if that has less room      does not count
  *   `max-w-60` alone   its place, up to that            its content, up to that     its place, up to that     our width, up to that
  *                                                       and to its place                                      and to its place
  *   `max-w-full` alone as `w-fit`, up to its place      as nothing                  as nothing                as nothing
  *   `max-w-none`       as nothing, but it may be wider than its place, whichever it is
- *   `sm:w-80`          goes over what holds below `sm`, whichever it is
+ *   `sm:w-80`, `sm:w-fit`  from there on what the plain class is, over what holds below, whichever it is
  *
- * Beside a neighbour in a row a field with our width holds it. One made of parts that go to a second line (`holds`: two
- * dates, a pad) holds it as long as the row leaves 10rem to the others, so that words wrap first and a phone's button
- * still has its place. Nothing gets lower than it is in a column that has too little room.
+ * In a row a field gives way like any other box, to a field, a button and to words: two of them share a phone's row, and
+ * `flex-1` shares any. (No least width of ours: it ran them out of the row. A sentence beside a field narrows it as well as
+ * itself; where the field is to hold, say `shrink-0`.) Nothing gets lower than it is in a column that has too little room.
  */
 
 /**
@@ -141,35 +141,57 @@ export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-fu
  * goes before any width, and in a column it says how high.
  */
 export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className)
-/** Whether that is a word for its content: `w-fit`, `w-auto`, `w-min`, `w-max`. */
-const byContent = (className: string) => /(^|\s)!?(w|size)-(fit|auto|min|max)!?(\s|$)/.test(className)
+/** Where you ask for the width of its content (`w-fit`, `w-auto`, `w-min`, `w-max`): '' for at all times, `sm:` from there on. */
+const byContent = (className: string) => [...className.matchAll(/(?:^|\s)([\w-]+:)?!?(?:w|size)-(?:fit|auto|min|max)(?=!|\s|$)/g)].map(([, at = '']) => at)
 /** The same as `ownWidth` where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
 export const fitWidth = (className: string) => ownWidth(className) || /(^|\s)!?max-w-full/.test(className)
 /** How wide it may be at most, unless you say it: Tailwind writes `max-w-60` before `max-w-full` in its sheet, whose word would be the last. (As it does `w-60` before `w-full`, which is why a default always goes for yours.) */
 export const noWider = (className: string, most = 'max-w-full') => (/(^|\s)!?max-w-/.test(className) ? '' : most)
 /** The same for what has no width of its own and is as wide as its content where nothing stretches it. (Not with a margin of yours that pulls it out over its place, `-mx-3`: there it is meant to be wider.) */
 export const inPlace = (className: string) => (/(^|\s)!?-m[xselr]?-/.test(className) ? '' : noWider(className))
+/** In what folds and may be as wide as its content (a grid of one column, `justify-items-start`): as wide as all of it was, or, folded, it would never have room again. */
+export const FullWidth = ({ of }: { of: number }) => <span aria-hidden className="col-start-1 row-start-1 h-0 max-w-full" style={{ width: of }} />
+/** Whether a row of words is ever as wide as they are: then it is that grid. */
+export const isFit = (className: string) => fitWidth(className) || byContent(className).length > 0
 /** Whether you say only how wide it may be at most (`max-w-60`). */
 export const onlyMost = (className: string) => !fitWidth(className) && /(^|\s)!?max-w-(?!none)/.test(className)
 /** For what is as wide as its content, with a most of yours alone: no wider than its place either. (A grid whose column may be less than what is in it. A row is never less than that, and yours has taken the place of `max-w-full`.) */
 export const FITS_PLACE = 'inline-grid grid-cols-[minmax(0,1fr)] min-w-0 shrink!'
-/** A share of the place (`w-full`, `w-1/2`) gives way beside a neighbour in a row, or it would push that one out. (Not where you say `shrink-0`, nor with a height of yours: what gives way in a row does so in a low column too, and there it would lose that.) */
+/** A share of the place (`w-full`, `w-1/2`) gives way beside a neighbour in a row, or it would push that one out: for what else holds its width. (Not where you say `shrink-0`, nor with a height of yours: what gives way in a row does so in a low column too, and there it would lose that.) */
 export const givesWay = (className: string) => (!ownHeight(className) && /(^|[\s:])!?w-(full|\d+\/\d+|\[[\d.]+%\])(!|\s|$)/.test(className) && !/(^|[\s:])!?(shrink|flex-none)/.test(className) ? 'min-w-0 shrink!' : '')
-/** `holds` (see `upTo`), unless you say anything about a width, at any width of the window: a least one would go over that. */
-export const holding = (className: string, holds: string) => (/(^|[\s:])!?(w-|size-|min-w-|max-w-(?!full))/.test(className) ? '' : holds)
-/**
- * The width of a field, as classes. `width` is ours. `holds`: a least width for a row, `min-w-[min(20rem,calc(100%-10rem))]`
- * for one of 20rem. `whole`: what is in it says nothing of how wide it is (it lies over it, or is measured by it), so this is its
- * width where you ask for that of its content; with a `!`, since yours may stand after it in Tailwind's sheet.
- */
-export const upTo = (className: string, width: string, { holds = '', whole = '' } = {}) => {
-  if (ownWidth(className) && !byContent(className)) return givesWay(className)
-  if (fitWidth(className)) return whole || (ownWidth(className) || ownHeight(className) ? '' : 'min-w-0 shrink!')
-  if (onlyMost(className)) return 'w-full min-w-0 shrink!'
-  return `${width} ${noWider(className)} ${holding(className, holds)}`
+/** `--glass-own` as its width there: over your `w-fit`, whichever it is, and under a width of yours that begins further up (`w-fit sm:w-80`, which a `!` would beat). */
+const OWN: Record<string, string> = {
+  '': 'supports-[width:0]:w-(--glass-own)',
+  'sm:': 'sm:supports-[width:0]:w-(--glass-own)',
+  'md:': 'md:supports-[width:0]:w-(--glass-own)',
+  'lg:': 'lg:supports-[width:0]:w-(--glass-own)',
+  'xl:': 'xl:supports-[width:0]:w-(--glass-own)',
+  '2xl:': '2xl:supports-[width:0]:w-(--glass-own)',
+  'max-sm:': 'max-sm:supports-[width:0]:w-(--glass-own)',
+  'max-md:': 'max-md:supports-[width:0]:w-(--glass-own)',
+  'max-lg:': 'max-lg:supports-[width:0]:w-(--glass-own)',
+  'max-xl:': 'max-xl:supports-[width:0]:w-(--glass-own)',
 }
-/** The width of a container, as classes: a size container (`@container`), or a part whose content lies over it, has no width of its content's. */
-export const fills = (className: string) => (byContent(className) ? 'w-full!' : ownWidth(className) ? '' : 'w-full')
+/**
+ * For what has nothing in it to be as wide as (it lies over it, or is measured by it, or it is a size container): its width
+ * wherever you ask for that of its content, or it would be gone. `own` says which: `[--glass-own:20rem]`.
+ */
+export const noContent = (className: string, own: string) => {
+  const at = byContent(className).map((one) => OWN[one] ?? '')
+  return at.length ? `${own} ${at.join(' ')}` : ''
+}
+/**
+ * All a field says about its width, as classes: it gives way in a row and is no wider than its place. `width` is ours; with
+ * `max-w-full` alone it is as wide as its content, or `bare`, where that has no width.
+ */
+export const upTo = (className: string, width: string, bare = '') =>
+  `min-w-0 ${noWider(className)} ${ownWidth(className) ? '' : onlyMost(className) ? 'w-full' : fitWidth(className) ? bare : width}`
+/** For a row of choices on a ground of its own, a segmented control: as wide as they are, also in a column or a grid, which would stretch it and leave the ground empty after the last. (`w-full` stretches it.) */
+export const hugs = (className: string) => (ownWidth(className) ? '' : 'w-fit')
+/** For what fills its place unless you say how wide: with `w-fit` it is as wide as its content, and no wider than its place. */
+export const placed = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${byContent(className).length ? noWider(className) : ''}`
+/** The width of a container, as classes: a size container (`@container`), or a part whose content lies over it, has none of its content's. */
+export const fills = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${noContent(className, '[--glass-own:100%]')}`
 /** And how high. */
 export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
 /**
@@ -519,6 +541,87 @@ export function useValue<T>(value: T | undefined, initial: T, onChange?: (value:
   return [controlled ? value : own, set] as const
 }
 
+/** How long a parent that keeps the text may take to answer before what was written is taken for refused (ms). */
+const ANSWER = 300
+/**
+ * For a field that keeps its own text beside a `value` of yours: that may answer late (a transition, a request),
+ * when more has been written. Gives the function that is told each new text, before your handler is. `put` makes
+ * the text what `value` says: another one than was told, or one that was refused. (`waits`: some was still on its way.)
+ */
+export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: boolean) => void) {
+  // (`prompt`: this parent has answered at once.)
+  const told = useRef({ all: [] as T[], turn: 0, value, prompt: false })
+  const [turn, setTurn] = useState(0)
+  useLayoutEffect(() => {
+    const t = told.current
+    const said = t.turn !== turn
+    const moved = t.value !== value
+    Object.assign(t, { turn, value })
+    if (value === undefined) return
+    const back = () => {
+      const waits = t.all.length > 0
+      t.all = []
+      put(waits)
+    }
+    if (moved) {
+      const echo = t.all.indexOf(value)
+      // (Not what was said here: it is a text of the parent's own.)
+      if (echo < 0 && value !== now()) back()
+      else t.all.splice(0, echo < 0 ? t.all.length : echo + 1)
+      if (said && !t.all.length) t.prompt = true
+    }
+    if (!t.all.length || value === now()) return
+    // One that answers at once and has not is one that refused; another is given a moment.
+    if (t.prompt && said && !moved) return back()
+    const timer = setTimeout(back, ANSWER)
+    return () => clearTimeout(timer)
+  }, [value, turn])
+  return (text: T) => {
+    if (value === undefined) return
+    told.current.all.push(text)
+    setTurn((n) => n + 1)
+  }
+}
+
+type OnInput<E> = DOMAttributes<E>['onInput']
+/**
+ * The text of a field while a letter is on its way. UI SDK hears of a letter at the field itself, React only
+ * at the root of the page, and what one of the two is told may render the field in between: React would write
+ * the old `value` over the letter and then have no change to tell of. So from the letter until React has told
+ * of it, a render leaves the field as it is; after that the value is yours again, taken or refused.
+ */
+function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>(value: ComponentProps<'input'>['value'], onInputCapture: OnInput<E>, onInput: OnInput<E>) {
+  const typing = useRef<E | null>(null)
+  const kept = useRef(false)
+  const [, again] = useState(0)
+  const done = () => {
+    typing.current = null
+    if (!kept.current) return
+    kept.current = false
+    again((n) => n + 1)
+  }
+  if (value !== undefined && typing.current) {
+    kept.current = true
+    value = typing.current.value
+  }
+  return {
+    value,
+    onInputCapture: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      typing.current = event.currentTarget
+      // (Somebody on the way may stop the event: React never hears of it then.)
+      setTimeout(done)
+      onInputCapture?.(event)
+    },
+    onInput: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
+      done()
+      onInput?.(event)
+    },
+  }
+}
+/** The native input and textarea of every field whose `value` may be yours: what goes in the `render` of UI SDK's. */
+export const TypedInput = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'input'>) => <input {...rest} {...useTyped(value, onInputCapture, onInput)} />
+export const TypedTextarea = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'textarea'>) => <textarea {...rest} {...useTyped(value, onInputCapture, onInput)} />
+
 const never = () => () => {}
 /** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
 export const usePageBody = () => useSyncExternalStore<HTMLElement | undefined>(never, () => document.body, () => undefined)
@@ -693,6 +796,48 @@ export const heedlessClick = (event: globalThis.MouseEvent | MouseEvent<HTMLElem
   event.preventDefault()
   event.stopPropagation()
 }
+
+// ── The click after a finger ────────────────────────────────────────────────
+
+const taps = new WeakMap<Element, () => void>()
+/**
+ * For what closes, goes or moves as a finger is lifted (`pointerup`). After that the browser sends a click, to whatever lies
+ * under the finger by then: the page, once a pane is gone from over it. Call what this gives as it goes, and none is sent.
+ * It cancels the `touchend`, which comes after the `pointerup` and before the click: no click and no mouse event follow one that is
+ * cancelled (the Touch Events specification, in Safari as elsewhere). It listens from the start and not once it is needed, for a browser
+ * asks as the finger comes down whether anything can cancel its touch. And it is never taken off: what goes with the finger still on it
+ * hears the `touchend` out of the page.
+ * `gone` is asked then too, for what others take away or move.
+ */
+export function ownsTap(el: HTMLElement, gone?: (touch: Touch) => boolean) {
+  const known = taps.get(el)
+  if (known) return known
+  let spent = false
+  el.addEventListener('touchstart', () => void (spent = false), { capture: true, passive: true })
+  el.addEventListener(
+    'touchend',
+    (event) => {
+      if ((spent || gone?.(event.changedTouches[0])) && event.cancelable) event.preventDefault()
+      spent = false
+    },
+    { passive: false },
+  )
+  const spend = () => void (spent = true)
+  taps.set(el, spend)
+  return spend
+}
+/**
+ * For a control that has answered by the time the finger is lifted, and has no use for the click: its page may have taken it away or
+ * moved it for that (the last one of a row's count, a switch that opens something over itself). The click is only sent where the control still is.
+ */
+export const keepsTap = (el: HTMLElement | null) =>
+  void (
+    el &&
+    ownsTap(el, ({ clientX, clientY }) => {
+      const at = el.isConnected && document.elementFromPoint(clientX, clientY)
+      return !at || !el.contains(at)
+    })
+  )
 
 /**
  * Whether `el` goes along as `box` (the page, or a box around it) is scrolled, so that nothing of it goes by

@@ -76,7 +76,7 @@ export type GlassEditableTextProps = {
   errorLabel?: string | ((error: unknown) => string)
   /** On the element: its font, its size, its colour, its width. */
   className?: string
-} & Omit<ComponentProps<'span'>, 'children' | 'className' | 'defaultValue'>
+} & Omit<ComponentProps<'span'>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 /** The field over the text, in the same font and on the same lines. (A pixel wider, or a text as wide as its box could break a word sooner than the box did.) */
 const OVER =
