@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { LocateFixedIcon, MinusIcon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass/glass-button-group'
 
 // `orientation="vertical"` stacks the items, and the separators turn with them. Here it is
 // the zoom control of a map drawn in flat colour: blocks, a park, water and two roads.
