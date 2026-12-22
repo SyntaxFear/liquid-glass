@@ -80,10 +80,12 @@ const GENERIC = /^(ui-(sans-serif|serif|monospace|rounded)|system-ui|sans-serif|
 const cssOf = ({ family, css }: GlassFont) => `${css ?? (GENERIC.test(family) ? family : JSON.stringify(family))}, var(--font-sans, system-ui, sans-serif)`
 
 /** A name that begins so, one with a word that does, one that has it inside, and then all of a category. */
+const joined = (text: string) => plainName(text).replaceAll(' ', '')
 const found: GlassFieldFilter = ({ label = '', keywords = NONE }, typed) => {
   const query = plainName(typed)
   if (!query) return true
-  const place = placeOf(plainName(label), query)
+  // (`jetbrainsmono` as well, as its file is called.)
+  const place = placeOf(plainName(label), query) || (joined(label).startsWith(joined(typed)) ? 2 : 0)
   // (The family and the category, or the heading of the suggested, which finds none. A category from its beginning alone: `serif` is not to find what has none.)
   const [family, category = ''] = keywords
   return place ? place + 1 : placeOf(plainName(family), query) || placeOf(plainName(category), query) === 3 ? 1 : 0

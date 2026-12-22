@@ -164,3 +164,4 @@ check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the
 Opening 600 fonts with the glass drawn by the processor: 0.8 s until the first frame.
 Not tried: Safari, Firefox, a real phone, a screen reader. The fetched example was not seen with its fonts: no test may reach the outside, so its list was seen in the page's font, and `loadFont` was tried with a stand-in. Georgia, Verdana and Trebuchet are not on the test machine either.
 Judged by judge-2 at fd4a93c9 with 94: "serif" found the sans serif ones; repaired, with a case.
+Then 98 and 98 at 31444a09; the small ones they name are in as well.

@@ -23,7 +23,7 @@ export default function Demo() {
       <GlassField name="heading" className="w-72">
         <GlassFieldLabel>Headings</GlassFieldLabel>
         <GlassFontPicker fonts={fonts} loadFont={loadFont} suggested={['Inter', 'Lora']} suggestedLabel="In this document" className="w-full" />
-        <GlassFieldHint>Twenty-one fonts, fetched as you look at them</GlassFieldHint>
+        <GlassFieldHint>Twenty-one fonts, fetched from Google as you look</GlassFieldHint>
       </GlassField>
     </div>
   )
