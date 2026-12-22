@@ -203,7 +203,7 @@ export const selects = (onSelect: ((event: Event) => unknown) | undefined, stays
   onSelect &&
   ((event: Event) => {
     const work = onSelect(event)
-    if (!stays) return
+    if (!stays && !event.defaultPrevented) return
     void Promise.resolve(work).then()
     return work
   })
