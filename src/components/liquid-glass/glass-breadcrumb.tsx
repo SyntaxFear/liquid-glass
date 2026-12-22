@@ -195,7 +195,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     </li>
   )
   const trail = (
-    <ol ref={list} className={`flex min-w-0 items-center ${s.text} ${glass ? '' : '-ms-1.5'}`}>
+    <ol ref={list} className={`flex min-w-0 items-center ${s.text} ${glass ? '' : '-ms-1.5 max-w-[calc(100%+0.375rem)]'}`}>
       {levels.map((child, i) =>
         isFolded(i) ? (
           i === 1 && menu(more)
