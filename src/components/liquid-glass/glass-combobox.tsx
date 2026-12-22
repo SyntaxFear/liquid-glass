@@ -29,7 +29,7 @@
 import { Combobox, ComboboxClear, ComboboxCreate, ComboboxInput, ComboboxTrigger, type ComboboxProps } from '@ui-sdk/react/combobox'
 import { useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
 
-import { GlassFieldList, LIST_ROW, placed, useFieldOptions, type GlassFieldListProps, type GlassFieldOption, type GlassLoadOptions } from './glass-field-list'
+import { GlassFieldList, LIST_ROW, placed, useFieldOptions, type GlassFieldFilter, type GlassFieldListProps, type GlassFieldOption, type GlassLoadOptions } from './glass-field-list'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { Glyph } from './glass-parts'
 
@@ -40,6 +40,8 @@ export type GlassComboboxProps<V extends string = string> = {
   options?: GlassComboboxOption<V>[]
   /** Fetches the choices for what is typed; `signal` is aborted when that changes. With `options` as well, those are what the list begins with; without, it is asked with an empty text when the list opens. */
   loadOptions?: GlassLoadOptions<V>
+  /** What finds an option for what is typed, in place of its letters: `true` or `false`, or a score over 0 that ranks it. Default: its name, its second line, its group and its `keywords`. */
+  filter?: GlassFieldFilter
   /** The chosen value, when it is yours to keep. `null`: none. */
   value?: V | null
   /** The value chosen at first, when the field keeps it itself. */
@@ -86,6 +88,7 @@ export const FieldChevron = ({ readOnly }: { readOnly?: boolean }) => (
 export function GlassCombobox<V extends string = string>({
   options,
   loadOptions,
+  filter,
   value,
   defaultValue,
   onValueChange,
@@ -115,7 +118,7 @@ export function GlassCombobox<V extends string = string>({
   onClick,
   ...rest
 }: GlassComboboxProps<V>) {
-  const list = useFieldOptions(options, loadOptions, { custom: allowCustom })
+  const list = useFieldOptions(options, loadOptions, { custom: allowCustom, filter })
   const [chosen, setChosen] = useState<V | null>(defaultValue ?? null)
   const [yours, setYours] = useState(false)
   if (value !== undefined && !yours) setYours(true)

@@ -26,7 +26,7 @@
 
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
-import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
+import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxProps, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { SelectInput } from '@ui-sdk/react/select'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
@@ -58,6 +58,9 @@ export type GlassFieldOption<V extends string = string> = {
   keywords?: string[]
   disabled?: boolean
 }
+
+/** What is typed, against an option of yours: `true` or `false`, or a score over 0 by which those that match are ranked. */
+export type GlassFieldFilter = Extract<ComboboxProps['filter'], (...args: never[]) => unknown>
 
 /** Options that are fetched as you type: called with what is typed, and aborted when that changes. */
 export type GlassLoadOptions<V extends string = string> = (query: string, signal: AbortSignal) => Promise<GlassFieldOption<V>[]>
@@ -101,8 +104,9 @@ const isLeft = (reason: string) => reason === 'focus-out' || reason === 'outside
  *
  * An option whose whole name is written is chosen as the field is left. What the browser fills in is
  * chosen by its name or its value, or with `custom` as it is when no option has it. `max`: no more than that.
+ * `filter` finds the options in place of the letters they contain.
  */
-export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity }: { custom?: boolean; max?: number } = {}) {
+export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity, filter }: { custom?: boolean; max?: number; filter?: GlassFieldFilter } = {}) {
   const { controller } = useGoesAlong({}, () => createComboboxController<V, Multiple>())
   const loaded = useAsyncOptions<GlassFieldOption<V>>((text, { signal }) => (load ? load(text, signal) : Promise.resolve([])))
   // What is typed, until something is chosen or the list shuts; null while the field shows what is chosen.
@@ -191,7 +195,7 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       status,
       // What was fetched is right as it is. Until the next answer is here, the last one goes on
       // showing what still matches, so that Enter never takes an option that does not.
-      filter: fetches && status === 'idle' ? (false as const) : ('contains' as const),
+      filter: fetches && status === 'idle' ? (false as const) : (filter ?? ('contains' as const)),
       itemToLabel: (value: V) => met.get(value)?.label ?? value,
       onQueryChange: (next: string, { reason }: { reason: ComboboxQueryChangeReason }) => {
         const byHand = reason === 'input-change'
