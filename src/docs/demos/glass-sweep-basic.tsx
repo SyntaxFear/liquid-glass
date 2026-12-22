@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowUp02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassActionButton } from '@/components/liquid-glass'
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 // The wave's four colours, from the back of it to its front: deep, vivid, light, pale.
 const GREEN = ['#009646', '#35ba00', '#8ceb5a', '#c4ff78']
