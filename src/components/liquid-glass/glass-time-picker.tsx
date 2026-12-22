@@ -560,7 +560,7 @@ export function GlassTimePicker({
             popover.close()
           }}
           // (Where there is little room it is as tall as the room, down to four rows: with less than those it opens on the other side.)
-          className={columns ? `${PANE.className} text-[15px]` : `${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) flex-col`}
+          className={columns ? `${PANE.className} text-[15px]` : `${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) max-w-[calc(100vw-1rem)] flex-col`}
         >
           <GlassPopupSurface popup={popup} />
           <Pane
