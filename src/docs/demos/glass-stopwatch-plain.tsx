@@ -13,7 +13,7 @@ export default function Demo() {
       <div>
         <div className="text-[15px] font-semibold">Draw the invitation</div>
         <GlassText size="sm" tone="quiet">
-          {Math.round(spent / 60000)} minutes so far
+          {Math.floor(spent / 60000)} minutes so far
         </GlassText>
       </div>
       <GlassStopwatch
