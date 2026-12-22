@@ -167,3 +167,4 @@ check: PASS (on the joined files). props: PASS. consistent: nothing of this file
 Opening the list of 419 with the glass drawn by the processor: 0.62 s until the first frame (Country Picker's 250: 0.36 s); the first letter 0.35 s.
 Not tried: Safari, Firefox (it does not say which zones a country has, so countries find nothing there), a real phone, a screen reader.
 Judged by judge-2 at d2aabbb1 with 90: the four A and the three B are repaired, their cases are in the test. Countries' other names now stand in `glass-countries.tsx`, for both pickers.
+Then 96 from judge-1 and 98 from judge-2 at c109bb18; the small ones they name are in as well.
