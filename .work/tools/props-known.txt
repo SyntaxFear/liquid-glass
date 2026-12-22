@@ -203,3 +203,31 @@ notification-center: `icon` of GlassNotificationBell: default a bell, the code n
 gauge: `value` of GlassGauge: type number | null | undefined; not in the code: undefined 
 gauge: `color` of GlassGauge: default '#3291FF', the code names none
 card-stack: `countLabel` of GlassCardStack: no default told, the code has (card, count) => `${card} of ${count}`
+sign-in-buttons: `errorLabel` of GlassSignInButtons: default 'That did not work. Try again.', the code has FAILED
+like-button: `icon` of GlassLikeButton: no default told, the code has HEART
+back-to-top: `icon` of GlassBackToTop: no default told, the code has <Glyph name="arrow-up" />
+back-to-top: GlassBackToTop: not in the docs: tempo
+page-header: `surface` of GlassPageHeader: default 'frosted', the code names none
+footer: `aria-label` of GlassFooterLinks: default 'Footer', the code names none
+number-keypad: `maxLength` of GlassNumberKeypad: no default told, the code has Infinity
+calculator: `defaultValue` of GlassCalculator: type number | null; not in the code: null 
+month-picker: `placeholder` of GlassMonthPicker: no default told, the code has chooseLabel
+result-page: `level` of GlassResultPage: default 1, the code has size === 'lg' ? 1 : 2
+onboarding-checklist: `doneTitle` of GlassOnboardingChecklist: no default told, the code has title
+onboarding-checklist: `defaultValue` of GlassOnboardingChecklist: default [], the code has NONE
+onboarding-checklist: `progressLabel` of GlassOnboardingChecklist: no default told, the code has (done, total) => `${done} of ${total} done`
+treemap: `height` of GlassTreemap: default 320, the code names none
+treemap: `locale` of GlassTreemap: default <html lang>, the code names none
+scatter-plot: `locale` of GlassScatterPlot: default <html lang>, the code names none
+radar-chart: `legend` of GlassRadarChart: no default told, the code has series.length > 1
+radar-chart: `locale` of GlassRadarChart: default <html lang>, the code names none
+funnel-chart: `locale` of GlassFunnelChart: default <html lang>, the code names none
+candlestick-chart: `locale` of GlassCandlestickChart: default <html lang>, the code names none
+stopwatch: `defaultValue` of GlassStopwatch: default 0, the code names none
+stopwatch: `lapName` of GlassStopwatch: no default told, the code has (lap) => `Lap ${lap}`
+tilt-card: `tilt` of GlassTiltCard: default 10, the code has TILT
+spotlight-card: `reach` of GlassSpotlightCard: default 240, the code names none
+spotlight-card: `reach` of GlassSpotlightGroup: default 240, the code names none
+bento-grid: `rowHeight` of GlassBentoGrid: default 176, the code has ROW
+masonry-grid: `columnWidth` of GlassMasonryGrid: default 220, the code names none
+27 FAILED of 3057
