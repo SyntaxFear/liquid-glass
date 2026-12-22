@@ -103,7 +103,7 @@ const [icon, setIcon] = useState<string | null>('sun')
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass the button is made of.' },
           { name: 'tempo', type: "'default' | 'quick'", description: '`quick`: it opens in 250 ms and shuts in 200.' },
           { name: 'id / aria-label', type: 'string', description: 'On the button. What is chosen is said after its name; a GlassField\'s label names it too.' },
-          { name: 'className', type: 'string', description: 'On the button, or on the pane of GlassIconPanel: its size, its corners, its place. The panel takes everything above from `icons` to `disabled` as well.' },
+          { name: 'className', type: 'string', description: 'On the button, or on the pane of GlassIconPanel: its size, its corners, its place. The panel is always open and takes `icons`, `value`, `defaultValue`, `onValueChange`, `suggested`, `groupIcons`, `clearable`, `labels`, `name`, `form`, `required` and `disabled`, as the picker does.' },
         ],
       },
       h('Accessibility'),

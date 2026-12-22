@@ -6,7 +6,7 @@
 //   const ICONS = [{ name: 'sun', icon: <SunIcon />, group: 'Weather', keywords: ['day'] }, …]
 //
 // The icons are yours, of any set: the kit ships none. The value is an icon's `name`, or `null`. An icon is found
-// by its name (`arrow-left` and `ArrowLeft` are both “arrow left”), its `label`, its `keywords` and its `group`.
+// by its name (`cloud-rain` and `CloudRainIcon` are both “cloud rain”), its `label`, its `keywords` and its `group`.
 // GlassIconPanel is the pane alone, always open in the page.
 //
 // The board (the search, the rows, the keys, the kinds) is glass-picker-board.tsx, the one of GlassEmojiPicker;
