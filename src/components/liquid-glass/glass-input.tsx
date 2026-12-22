@@ -301,14 +301,16 @@ export function GlassInput({
 }
 
 export type GlassInputErrorProps = {
-  /** The message. Write it in the page's language. */
-  children: ReactNode
+  /** The message. Write it in the page's language. Left out: what the control itself says is wrong, or the browser. */
+  children?: ReactNode
   /** When it shows, as UI SDK's FieldError takes it: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own (with the Field's `invalid`), or left out for any problem. */
   match?: ComponentProps<typeof FieldError>['match']
   /** How long the pill stays before it goes up and out, in ms; `0` keeps it while the value is wrong. The message stays for screen readers either way. Default 2000. */
   hideAfter?: number
   /** Called with `true` as a pill comes in and `false` as the last one starts to go, on the same frame: the pill takes no room, so this is how what is below it makes room (a button under the field moves down). */
   onShownChange?: (shown: boolean) => void
+  /** Called, before paint, with the words the message has when none are written in it: the control's own, or the browser's. For what makes room for them. */
+  onSaid?: (words: string) => void
   /** On the pill: its colours, say. */
   className?: string
 }
@@ -320,7 +322,7 @@ type Pill = { key: number; content: ReactNode; leaving: boolean }
  * after the GlassInput inside UI SDK's Field: it takes no room of its own (the pill floats over
  * what is below, as a tooltip does), and the Field decides when it shows.
  */
-export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideAfter, onShownChange, className = '' }: GlassInputErrorProps) {
+export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideAfter, onShownChange, onSaid, className = '' }: GlassInputErrorProps) {
   // The Field's own error, out of sight: it is what describes the input to a screen reader. The
   // pill is a picture of it that comes and goes on its own time (it can go before the error does).
   const [carrier, setCarrier] = useState<HTMLElement | null>(null)
@@ -364,6 +366,7 @@ export function GlassInputError({ children, match, hideAfter = INPUT_ERROR.hideA
     said.current = words
     if (words ? (before ? words !== before && performance.now() - born.current > 100 : !newest) : newest && (before || carrier)) replace(!!words)
     if (words) last.current = content
+    if (words && children == null) onSaid?.(carrier!.textContent!)
   }
   useLayoutEffect(follow)
 
