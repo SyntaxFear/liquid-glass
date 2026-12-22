@@ -43,7 +43,7 @@ import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
-import { AsOpen, giveWay, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
+import { KEEPS_FOCUS, AsOpen, giveWay, heedless, heedlessClick, useClicks, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
@@ -201,17 +201,22 @@ const Modal = createContext<DialogProps['modal']>(true)
 export function GlassDialog(given: GlassDialogProps) {
   const props = useGoesAlong<object, { open?: boolean; controller?: object }>(given, given.alert ? createAlertDialogController : createDialogController) as GlassDialogProps
   if (props.alert) {
-    const { alert: _, children, ...options } = props
+    const { alert: _, children, onOpenChange, ...options } = props
     return (
-      <AlertDialog {...options}>
-        <Parts.Provider value={ALERT}>{children}</Parts.Provider>
+      <AlertDialog onOpenChange={heedless(onOpenChange)} {...options}>
+        <Parts.Provider value={ALERT}>
+          <Modal.Provider value>{children}</Modal.Provider>
+        </Parts.Provider>
       </AlertDialog>
     )
   }
   const { alert: _, children, modal = true, onOpenChange, ...options } = props
   return (
     <Dialog modal={modal} onOpenChange={heedless(onOpenChange)} {...options}>
-      <Modal.Provider value={modal}>{children}</Modal.Provider>
+      {/* (One that opens out of an alert is made of its own parts, and not of the alert's.) */}
+      <Parts.Provider value={DIALOG}>
+        <Modal.Provider value={modal}>{children}</Modal.Provider>
+      </Parts.Provider>
     </Dialog>
   )
 }
@@ -244,6 +249,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
     <>
       {modal !== false && dim > 0 && (
         <DialogBackdrop
+          {...KEEPS_FOCUS}
           // The glass pictures the page as it is, not its dim.
           data-glass-skip=""
           className={`${place} inset-0 m-0 size-auto border-0 bg-black/(--glass-dialog-dim) p-0 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:opacity-0`}
