@@ -14,10 +14,16 @@ const all = [
 // is the page's own, and the pile follows it. Put one aside with a flick to look at the next first.
 export default function Demo() {
   const [open, setOpen] = useState(all)
+  // (Begun again it is a new pile, with the first request on top.)
+  const [round, setRound] = useState(0)
+  const startAgain = () => {
+    setOpen(all)
+    setRound(round + 1)
+  }
   const answer = (id: string) => setOpen(open.filter((request) => request.id !== id))
   return (
     <div className="flex w-full flex-col items-center gap-6">
-      <GlassCardStack aria-label="Requests" className="min-h-60 max-w-80" empty="All answered">
+      <GlassCardStack key={round} aria-label="Requests" className="min-h-60 max-w-80" empty="All answered">
         {open.map(({ id, name, ask, note }) => (
           <article key={id} className="flex h-full flex-col gap-1">
             <h3 className="text-[17px] leading-6 font-semibold">{name}</h3>
@@ -34,7 +40,7 @@ export default function Demo() {
           </article>
         ))}
       </GlassCardStack>
-      <GlassButton size="sm" disabled={open.length === all.length} onClick={() => setOpen(all)}>
+      <GlassButton size="sm" disabled={open.length === all.length} onClick={startAgain}>
         Start again
       </GlassButton>
     </div>

@@ -135,11 +135,13 @@ swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards
 ## index
 export { GlassCardStack, type GlassCardStackProps } from './glass-card-stack'
 ## shared
-none
+`layerOf` of `glass-sortable.ts` is exported: what an element stands in that lies over the page.
 ## edges
 - Pointer: dragged to both sides, slowly and not far, a flick, up and down, past the end, Escape in the middle, taken away while held, the click that ends a drag, Enter right after one: tested. A finger, also right to left, and the page that scrolls under it (the browser's own pointercancel).
-- Keyboard: arrows, Home, End, at both ends, right to left, in a field (left to it), without the buttons; the focus goes along to the card that comes, also when the one it was in is taken out (from the last one to the whole), and stays on a button that is off.
+- Keyboard: arrows, Home, End, at both ends, right to left, in a field (left to it), without the buttons; the focus goes along to the card that comes, also when the one it was in is taken out (from the last one to the whole), also from a button that goes, and stays on a button that is off.
 - Values: past both ends, a fraction, NaN; a parent that refuses and one that is 80 ms late: a drag, five quick keys, four quick clicks, two back, refused and asked again.
+- What opens out of a card: a dialog and a popover keep their arrow keys, their drags and their text.
+- The page: the pile moved beside something without a new size, a neighbour on its right, the second slide of a scroller; the room for the flight is there only while something moves.
 - Data: none, one, two, three, five, a thousand; round and not; one more before, one taken away on top, all taken, and back; long words, a long text and Arabic.
 - In a form: its buttons send nothing, text in a field can be marked.
 - Where it stands: the nine places and eight looks of `edges.cjs`; a dialog (Escape gives up the drag first); a light panel at 500 and 320 px, measured on every frame; a phone.
@@ -147,7 +149,7 @@ none
 - Motion: three on and one back in a breath, with glass and without, reduced motion (nothing travels).
 - React and the server: `edges.cjs`; id, style, data and class arrive.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (70 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with a card on its way in both themes.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (84 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with a card on its way in both themes.
 Failed first and then repaired: no drag began at all, for the pile's own "no drag" for a drawer counted as its content's; white cards on each other were one white block before the glass is drawn; the caption of a picture was too pale.
 Broken on purpose, and caught: the focus that goes along, Escape in a drag, the room beside the pile, Enter after a drag.
 Broken on purpose, and not caught: the guard on the click that ends a drag. Chromium already gives that click to the pile and not to the button under it; the guard stays for browsers that do not.
