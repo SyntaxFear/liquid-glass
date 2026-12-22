@@ -144,6 +144,7 @@ const ITEMS: RegistryItem[] = [
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
+  { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
     title: 'GlassButtonGroup',
@@ -3365,6 +3366,95 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).',
           'The glass canvas is `aria-hidden`; only your content is read.',
           'Content that moves behind it should respect reduced motion: the rows above stop.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'card-stack',
+    group: 'components',
+    title: 'Card Stack',
+    name: 'GlassCardStack',
+    description: 'Cards in a pile, one on top of the other. Flick the top one away to either side and the next comes up from under it.',
+    verb: 'Flick',
+    signature: 'The top card goes with your hand, and the pile rises as it leaves.',
+    hero: 'glass-card-stack-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A few things that are read one at a time: tips, questions, requests to answer.',
+          'Pictures that are leafed through in little room.',
+        ],
+        avoid: [
+          'Things that are compared, or looked for: use a List or a Table, where all are seen.',
+          'A row where the next one shows at the side: use Carousel.',
+          'Messages that come by themselves: use Toast.',
+        ],
+      },
+      { type: 'install', item: 'card-stack' },
+      {
+        type: 'note',
+        text: 'The empty state stands on the kit\'s button, so Card Stack needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCardStack } from '@/components/liquid-glass/glass-card-stack'
+
+<GlassCardStack aria-label="Tips" className="max-w-72">
+  {tips.map((tip) => (
+    <article key={tip.id}>
+      <h3>{tip.title}</h3>
+      <p>{tip.text}</p>
+    </article>
+  ))}
+</GlassCardStack>`,
+      },
+      {
+        type: 'p',
+        text: 'Each child is a card. All are as large as the largest of the three that show, so give the pile a height where they differ much. Only those three are in the page, so there may be hundreds: what a visitor writes in a card is yours to keep.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-card-stack-photos', title: 'Pictures that go round' },
+      {
+        type: 'p',
+        text: 'With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. With `loop` the first one comes again after the last.',
+      },
+      { type: 'demo', id: 'glass-card-stack-review', title: 'Answered, and gone' },
+      {
+        type: 'p',
+        text: 'Take a card out of your list and the next one comes up in its place. Give each a `key`: the card on top is remembered by it, also when others come before it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'The cards, the first one on top. Give each a `key` where they come and go.' },
+          { name: 'value', type: 'number', description: 'The card on top, by its place among them, from 0 (yours to keep, with `onValueChange`).' },
+          { name: 'defaultValue', type: 'number', default: '0', description: 'The card on top at first.' },
+          { name: 'onValueChange', type: '(value: number) => void', description: 'Runs with the place of the card that comes on top. Not when your own list changes.' },
+          { name: 'loop', type: 'boolean', default: 'false', description: 'After the last card the first one comes again.' },
+          { name: 'variant', type: "'glass' | 'bare'", default: "'glass'", description: '`glass` lays each child on a GlassCard; `bare` takes it as it is.' },
+          { name: 'controls', type: 'boolean', default: 'true', description: 'The two buttons and how far one is. Without them the pile itself is the stop for Tab.' },
+          { name: 'previousLabel', type: 'string', default: "'Previous card'", description: 'The name of the button back.' },
+          { name: 'nextLabel', type: 'string', default: "'Next card'", description: 'The name of the button on.' },
+          { name: 'countLabel', type: '(card, count) => string', description: 'How far one is, for the eye and for a screen reader. "2 of 5" by default.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What stands there when there are no cards.' },
+          { name: 'cardClassName', type: 'string', description: 'On each GlassCard: its room at the edges, its corners.' },
+          { name: 'className', type: 'string', description: 'On the pile: its size.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Everything the hand does the buttons and the keys do too: the arrow keys, Home and End. In a right-to-left page the arrows turn round.',
+          'Only the top card can be reached. If the focus is in a card that goes, it moves to the one that comes.',
+          'How far one is ("2 of 5") is announced when it changes. Give the pile an `aria-label`.',
+          'Escape in the middle of a drag lays the card back.',
+          'With reduced motion the cards fade and nothing travels.',
         ],
       },
     ],
@@ -14199,6 +14289,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'data-table', text: 'Data Table: words that only a screen reader reads no longer make a narrow page wider than its window.' },
       { kind: 'fixed', page: 'field', text: 'Field: an error that is left to the browser\'s own words has its room under the field, like one with words of yours.' },
       { kind: 'new', page: 'card-input', text: 'Credit Card Input: number, date and security code in one field, which reads them however they are written and hands the caret on.' },
+      { kind: 'new', page: 'card-stack', text: 'Card Stack: cards in a pile. Flick the top one away and the next comes up from under it.' },
     ],
   },
   {

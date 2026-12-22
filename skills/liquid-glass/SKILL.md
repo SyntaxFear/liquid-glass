@@ -164,6 +164,7 @@ One need, one component. They never overlap.
 | Gauge | a measured value on a scale, with zones | `GlassGauge` | `gauge` |
 | Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
 | Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
+| Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
 
 ### When two come close
 

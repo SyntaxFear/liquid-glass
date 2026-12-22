@@ -54,7 +54,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
     id: 'content',
     title: 'Content and layout',
     pages: [
-      'card', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
+      'card', 'card-stack', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
       'compare-slider', 'sweep',
     ],
   },

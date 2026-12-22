@@ -45,6 +45,7 @@ export { GlassUserMenu, GlassUserMenuAccounts, type GlassUser, type GlassUserMen
 export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeTone, type GlassGaugeZone } from './glass-gauge'
 export { GlassHeatmap, GlassHeatmapDays, type GlassHeatmapCell, type GlassHeatmapDay, type GlassHeatmapDaysProps, type GlassHeatmapProps } from './glass-heatmap'
 export { GlassCardInput, type GlassCardBrand, type GlassCardDetails, type GlassCardInputProps, type GlassCardLabels, type GlassCardValue } from './glass-card-input'
+export { GlassCardStack, type GlassCardStackProps } from './glass-card-stack'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
