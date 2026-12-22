@@ -52,6 +52,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/marker.json
 ```
 
+The code on this page also uses Avatar and Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/message.json
+```
+
 > The lines are GlassSeparator, so Marker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -112,6 +118,12 @@ export default function Demo() {
     </GlassPanel>
   )
 }
+```
+
+This example also uses Scroll Area:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
 ```
 
 With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.

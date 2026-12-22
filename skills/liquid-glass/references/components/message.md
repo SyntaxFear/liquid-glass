@@ -5,6 +5,8 @@
 > One turn of a conversation: a friend's, yours, or an assistant's long answer. Messages by one person join into a run, and an answer that is on its way comes in word by word.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowTurnBackwardIcon } from '@hugeicons/core-free-icons'
@@ -82,6 +84,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
 ```
 
+The code on this page also uses Avatar, Copy Button and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/copy-button.json
+```
+
 > The bar of reactions opens in UI SDK's Popover, so Message needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no message, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -116,11 +125,13 @@ Give every message its `name`, `avatar` and `time`. Those that stand right after
 ### An answer being written
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ThumbsDownIcon, ThumbsUpIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCopyButton } from '@/components/liquid-glass/glass-copy-button'
 import { GlassMessage, GlassMessageAction } from '@/components/liquid-glass/glass-message'
 
@@ -205,6 +216,8 @@ export default function Demo() {
 ### Sending, sent, read
 
 ```tsx
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassMessage, type GlassMessageProps } from '@/components/liquid-glass/glass-message'
