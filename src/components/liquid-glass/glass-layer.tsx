@@ -353,6 +353,9 @@ ${TEMPO_CSS}
 @keyframes glass-spin{to{transform:rotate(1turn)}}
 [data-glass-spin]{animation:glass-spin .8s linear infinite}
 [data-glass-ready] [data-glass-fallback]{visibility:hidden}
+/* What closes stays for a frame, also where nothing of it fades (shut as it was only just opening, or at once): a form that closes the pane it is in would be out of the page before React hears its submit. (GlassPopup's surfaces have 'data-glass-hold'.) */
+@keyframes glass-stay{to{order:0}}
+[data-ending-style]>glass-canvas{animation:glass-stay 1ms}
 /* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
 [data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
 /* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
