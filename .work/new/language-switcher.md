@@ -61,7 +61,7 @@ const [language, setLanguage] = useState('en')
       },
       {
         type: 'p',
-        text: 'It says what was chosen; loading the words and setting `lang` on the page is your code\'s part. Without a `value` it shows the page\'s own `lang`, and follows it. A tag that is not in the list finds the nearest that is: `de-AT` finds `de`, `zh-TW` finds `zh-Hant`.',
+        text: 'It says what was chosen; loading the words and setting `lang` on the page is your code\'s part. Without a `value` it shows the page\'s own `lang`, and follows it. A tag that is not in the list finds the nearest that is: `de-AT` finds `de`, `zh-TW` finds `zh-Hant`. Where two are as near, your order decides.',
       },
       {
         type: 'p',
@@ -148,3 +148,4 @@ Nothing.
 check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 8 of 8. edges: ALL PASS (Basic, Many, Empty, Long). scenes: ALL PASS; three things taken out one at a time, each failed its own case.
 Not tried: Safari, Firefox, a real phone, a screen reader.
 Judged by judge-1 at b76fdf95 with 95 and one A: in a narrow button the icons stood outside. That, the new tab and the empty list are repaired, with cases. By judge-2 with 91 and two A (a promise about search engines that is not kept, a tag with an extension that threw): the promise is gone, and the tag and the nearer choices have cases.
+Then 97 from judge-2 at 22659681, no A; the page now says that the order decides between two as near.
