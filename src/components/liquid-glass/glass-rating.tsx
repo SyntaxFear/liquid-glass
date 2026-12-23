@@ -67,7 +67,7 @@ export type GlassRatingProps = {
   countLabel?: (count: number) => string
   /** On the whole of it: its place, and the size of the figures. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className' | 'onChange'>
 
 /**
  * The star, and the space between two of them: it is part of both, so there is no gap to fall into. Stars

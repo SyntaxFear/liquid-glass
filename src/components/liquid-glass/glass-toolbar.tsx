@@ -138,7 +138,7 @@ export type GlassToolbarToggleProps = {
   /** The keys that do the same (`mod+b`). They are shown, not bound. */
   shortcut?: string
 } & Tool &
-  Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'onSelect'>
+  Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'onSelect' | 'onChange'>
 
 export type GlassToolbarToggleGroupProps<V extends string = string, Multiple extends boolean = false> = {
   /** A GlassToolbarToggle with a `value` each. */

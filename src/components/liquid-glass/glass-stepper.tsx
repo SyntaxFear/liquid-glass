@@ -77,7 +77,7 @@ export type GlassStepperProps<T extends string = string> = {
   /** The panels, Next and Back, wherever you want them. */
   children?: ReactNode
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'color'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'color' | 'onChange'>
 
 export type GlassStepperPanelProps = {
   /** The step it belongs to. */

@@ -138,6 +138,13 @@ export function GlassPopconfirm({
 
   // (A script's press is always meant.)
   const tooSoon = (event?: Event) => event?.isTrusted !== false && performance.now() - asked.current < TOO_SOON
+  // (Nor does it take the focus back to the button, under the pane or beside it.)
+  const press = {
+    onMouseDown: (event: MouseEvent<HTMLButtonElement>) => {
+      rest.onMouseDown?.(event)
+      if (open && tooSoon(event.nativeEvent)) event.preventDefault()
+    },
+  }
   const answer = (agreed: boolean) => {
     if (running.current) return
     if (!agreed) return setOpen(false)
@@ -209,7 +216,7 @@ export function GlassPopconfirm({
     <Popover open={open} onOpenChange={(next, { reason, event }) => (next || reason !== 'trigger-press' || !tooSoon(event)) && setOpen(next)} dismissible={!busy}>
       {asChild ? (
         <>
-          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
+          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} {...press} />
           <PopoverContent {...content} onClickCapture={heedlessClick} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
             {inside}
           </PopoverContent>
@@ -221,6 +228,7 @@ export function GlassPopconfirm({
             disabled={disabled}
             className={`inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
             {...rest}
+            {...press}
           >
             <GlassPopupAnchor popup={popup} />
             {/* One element: the label goes as the glass leaves, and its text comes back letter by letter. */}

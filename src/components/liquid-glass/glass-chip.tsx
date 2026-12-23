@@ -55,7 +55,7 @@ export type GlassChipProps = {
   disabled?: boolean
   /** On the capsule: corners or a colour of your own (`rounded-*`, `bg-*`). */
   className?: string
-} & Omit<ComponentProps<'button'>, 'children' | 'className' | 'type' | 'value'>
+} & Omit<ComponentProps<'button'>, 'children' | 'className' | 'type' | 'value' | 'onChange'>
 
 export type GlassChipGroupProps = {
   children?: ReactNode
