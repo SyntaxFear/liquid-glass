@@ -23,8 +23,13 @@ export type PackageManager = (typeof PACKAGE_MANAGERS)[number]
 
 const RUNNERS: Record<PackageManager, string> = { pnpm: 'pnpm dlx', npm: 'npx', yarn: 'yarn dlx', bun: 'bunx --bun' }
 
-/** The shadcn CLI command that installs one registry item. */
-export const installCommand = (item: string, pm: PackageManager = 'npm') => `${RUNNERS[pm]} shadcn@${SHADCN_VERSION} add ${SITE_ORIGIN}/r/${item}.json`
+/** The shadcn CLI command that installs one registry item, or several. */
+export const installCommand = (item: string | string[], pm: PackageManager = 'npm') => `${RUNNERS[pm]} shadcn@${SHADCN_VERSION} add ${[item].flat().map((name) => `${SITE_ORIGIN}/r/${name}.json`).join(' ')}`
+
+const ADD: Record<PackageManager, string> = { pnpm: 'pnpm add', npm: 'npm install', yarn: 'yarn add', bun: 'bun add' }
+
+/** The commands for what shown code needs besides its page's component. (The packages first: the CLI may ask something, and would take a second line pasted after it for the answer.) */
+export const needsCommand = ({ items, packages }: { items: string[]; packages: string[] }, pm: PackageManager = 'npm') => [...(packages.length ? [`${ADD[pm]} ${packages.join(' ')}`] : []), ...(items.length ? [installCommand(items, pm)] : [])]
 
 /** A localized string. */
 export type L = { en: string; tr: string }
