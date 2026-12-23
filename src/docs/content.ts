@@ -4,6 +4,7 @@
 // Live examples are files in ./demos — the code shown on a page IS that file.
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
 import type { L } from '../site/i18n'
+import packageJson from '../../package.json' with { type: 'json' }
 import { byKind } from './kinds.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
 
@@ -911,6 +912,9 @@ export const REGISTRY: RegistryItem[] = [
   ...LIVE_ITEMS,
 ]
 
+/** What the whole folder imports, at the versions it is written for. */
+const UI_SDK = (['@ui-sdk/core', '@ui-sdk/react'] as const).map((name) => `${name}@${packageJson.dependencies[name]}`).join(' ')
+
 // ── Pages ───────────────────────────────────────────────────────────────────
 
 const t = (en: string, tr: string): L => ({ en, tr })
@@ -930,8 +934,8 @@ const EVERY_PAGE: DocPage[] = [
       {
         type: 'p',
         text: t(
-          'Liquid Glass UI is a set of React components drawn in WebGL2. Each does one thing the others don\'t. There is no npm package: you copy the files into your project, and they are yours.',
-          'Liquid Glass UI, WebGL2 ile çizilen React bileşenleridir. Her biri, diğerlerinin yapmadığı tek bir işi yapar. npm paketi yok: dosyaları projene kopyalarsın ve artık senindir.',
+          'Liquid Glass UI is a set of React components drawn in WebGL2. Each does one thing the others don\'t. It is not an npm package: you copy the files into your project, and they are yours.',
+          'Liquid Glass UI, WebGL2 ile çizilen React bileşenleridir. Her biri, diğerlerinin yapmadığı tek bir işi yapar. Bir npm paketi değil: dosyaları projene kopyalarsın ve artık senindir.',
         ),
       },
       { type: 'all' },
@@ -999,14 +1003,15 @@ const EVERY_PAGE: DocPage[] = [
       {
         type: 'p',
         text: t(
-          'Copy `src/components/liquid-glass/` from the repository into your project as `components/liquid-glass/`. Nothing else is needed: no npm package, no CSS file (the components inject the few rules they need).',
-          'Depodaki `src/components/liquid-glass/` klasörünü projene `components/liquid-glass/` olarak kopyala. Başka bir şey gerekmez: npm paketi yok, CSS dosyası yok (bileşenler ihtiyaç duydukları birkaç kuralı kendileri ekler).',
+          'Copy `src/components/liquid-glass/` from the repository into your project as `components/liquid-glass/`, and add the two packages most components take their behaviour from. UI SDK is in beta: keep the exact versions. There is no CSS file: the components inject the few rules they need.',
+          'Depodaki `src/components/liquid-glass/` klasörünü projene `components/liquid-glass/` olarak kopyala ve çoğu bileşenin davranışını aldığı iki paketi ekle. UI SDK beta aşamasında: tam bu sürümleri koru. CSS dosyası yok: bileşenler ihtiyaç duydukları birkaç kuralı kendileri ekler.',
         ),
       },
+      { type: 'code', title: 'terminal', code: `npm install ${UI_SDK}` },
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 export function Hero() {
   return <GlassButton material="tinted" className="bg-sky-500 text-white">Get started</GlassButton>
@@ -1024,8 +1029,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The files already start with `"use client"`. Import them from server components as usual.',
-          'Dosyalar zaten `"use client"` ile başlıyor. Sunucu bileşenlerinden her zamanki gibi içe aktar.',
+          'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state or hands a function to a component starts with it too, as the examples do.',
+          'Dosyalar zaten `"use client"` ile başlıyor. Sunucu bileşenlerinden her zamanki gibi içe aktar. Durum tutan ya da bir bileşene fonksiyon veren kendi dosyan da onunla başlar; örnekler de öyle.',
         ),
       },
     ],
@@ -1046,6 +1051,7 @@ export function Hero() {
           'Her bileşen sayfası tek bir camı tek başına gösterir. Gerçek bir ekranda (bir editör, bir pano, bir ayarlar sayfası) aynı anda pek çoğu durur ve yerleşim senindir: paneller, ızgara ve boşluklar kendi düz işaretlemen. Boylar ve cam butonlar arasındaki 8 px kitindir, her zaman geçerlidir. Boşluklar başlangıç değeridir: projenin bir boşluk ölçeği varsa onun değerlerini kullan.',
         ),
       },
+      { type: 'install', item: 'liquid-glass' },
       h('Three surfaces', 'Üç yüzey'),
       {
         type: 'p',
@@ -1120,7 +1126,8 @@ export function Hero() {
         title: 'toolbar.tsx',
         code: `import { HugeiconsIcon } from '@hugeicons/react'
 import { PlayIcon, Redo02Icon, ScissorsIcon, SkipBackIcon, SkipForwardIcon, Undo02Icon } from '@hugeicons/core-free-icons'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass/glass-button-group'
 
 // Good: one 40 px row. Actions that belong together share a group, icons carry the
 // actions, the action that cannot run is disabled, and one tinted button is the main action.
@@ -1363,7 +1370,7 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 <GlassButton>Get started</GlassButton>
 <GlassButton material="tinted" className="bg-sky-500 text-white">Save</GlassButton>
@@ -1525,7 +1532,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassActionButton } from '@/components/liquid-glass'
+        code: `import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 <GlassActionButton
   material="tinted"
@@ -1663,7 +1670,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassTabs } from '@/components/liquid-glass'
+        code: `import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 const [view, setView] = useState('week')
 
@@ -1790,7 +1797,7 @@ const [view, setView] = useState('week')
         title: 'app.tsx',
         code: `import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
 
-const [tab, setTab] = useState('home')
+const [tab, setTab] = useState<'home' | 'saved'>('home')
 
 <GlassTabBar
   aria-label="Sections"
@@ -2648,7 +2655,7 @@ const steps = [
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassBadge } from '@/components/liquid-glass'
+        code: `import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 <div className="relative">
   <Card />
@@ -3152,7 +3159,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassSlideToConfirm } from '@/components/liquid-glass'
+        code: `import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 <GlassSlideToConfirm
   pendingLabel="Sending"
@@ -3260,7 +3267,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassCard } from '@/components/liquid-glass'
+        code: `import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 <GlassCard className="w-64 p-5">
   <p className="font-semibold">Wednesday</p>
@@ -3643,7 +3650,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
   ]}
 />
 
-<GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />`,
+<GlassTimeline reversed groupByDay items={events} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />`,
       },
       {
         type: 'p',
@@ -7306,7 +7313,7 @@ const [speed, setSpeed] = useState<string | null>(null)
       {
         type: 'code',
         title: 'menu.tsx',
-        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup()
 
@@ -8115,12 +8122,7 @@ const [cards, setCards] = useState([
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import {
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-  GlassButtonGroupText,
-} from '@/components/liquid-glass'
+        code: `import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass/glass-button-group'
 
 <GlassButtonGroup aria-label="Message">
   <GlassButtonGroupItem onClick={archive}>Archive</GlassButtonGroupItem>
@@ -9202,7 +9204,7 @@ const [align, setAlign] = useState<string | null>('left')
       {
         type: 'code',
         title: 'menu.tsx',
-        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup({ opening: 'morph' })
 
@@ -9481,10 +9483,10 @@ import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/gla
 
 <GlassContextMenu>
   <GlassContextMenuTrigger asChild>
-    <button onClick={open}>Itinerary.pdf</button>
+    <button onClick={openFile}>Itinerary.pdf</button>
   </GlassContextMenuTrigger>
   <GlassContextMenuContent aria-label="Itinerary.pdf">
-    <GlassMenuItem onSelect={open}>Open</GlassMenuItem>
+    <GlassMenuItem onSelect={openFile}>Open</GlassMenuItem>
     <GlassMenuItem onSelect={rename}>Rename</GlassMenuItem>
     <GlassMenuSeparator />
     <GlassMenuItem destructive onSelect={remove}>Delete</GlassMenuItem>
@@ -9582,7 +9584,7 @@ useShortcut('mod+s', save)
   <GlassMenubarMenu>
     <GlassMenubarTrigger>File</GlassMenubarTrigger>
     <GlassMenubarContent>
-      <GlassMenuItem onSelect={open}>Open…</GlassMenuItem>
+      <GlassMenuItem onSelect={openFile}>Open…</GlassMenuItem>
       <GlassMenuItem shortcut="mod+s" onSelect={save}>Save <GlassMenuShortcut /></GlassMenuItem>
     </GlassMenubarContent>
   </GlassMenubarMenu>
@@ -11597,7 +11599,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
   maxSize={10_000_000}
   hint="Pictures and PDF, up to 10 MB"
   upload={send}
-  onUploaded={(id, file) => add(id)}
+  onUploaded={(id, file) => add({ id, name: file.name })}
 />`,
       },
       {
@@ -12009,7 +12011,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
         code: `<GlassDialogContent>
   <GlassDialogTitle>Rename Board</GlassDialogTitle>
   <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
-    <input name="name" required defaultValue={name} />
+    <input name="name" required defaultValue={board.name} />
     <GlassDialogFooter>
       <GlassDialogClose>Cancel</GlassDialogClose>
       <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
@@ -14309,9 +14311,9 @@ const [day, setDay] = useState<string | null>('2026-10-16')
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassEventCalendar } from '@/components/liquid-glass/glass-event-calendar'
+        code: `import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
 
-const [events, setEvents] = useState([
+const [events, setEvents] = useState<GlassEventCalendarEvent[]>([
   { value: 'dentist', label: 'Dentist', start: '2026-10-13T10:00', end: '2026-10-13T10:45', tone: 'red' },
   { value: 'porto', label: 'Mei is in Porto', start: '2026-10-14', end: '2026-10-16', tone: 'green' }, // whole days
 ])
@@ -14902,7 +14904,7 @@ import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
       {
         type: 'code',
         title: 'open.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 function open(button: Element) {
@@ -14958,7 +14960,7 @@ SWEEP.colors = GREEN`,
         title: 'hero.tsx',
         code: `import { useEffect, useRef } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
