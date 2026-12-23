@@ -32,14 +32,14 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, createNavigationMenuController, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
-import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { FOCUS_INSIDE, giveWay, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus } from './glass-parts'
+import { FOCUS_INSIDE, giveWay, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -317,7 +317,7 @@ export function GlassNavigationMenuContent({ children, className = '', align, si
 
 /** Your element or an `<a>`, as UI SDK's link: pressed, it closes the panel. */
 function Anchor({ asChild, children, inside, current, className, row = false, ...rest }: Omit<GlassNavigationMenuLinkProps, 'icon' | 'description'> & { inside: (words: ReactNode) => ReactNode; /** A row of a panel, and no word of the bar. */ row?: boolean }) {
-  const child = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : <a />
+  const child = asChild ? onlyChild<{ children?: ReactNode }>(children) : <a />
   return (
     <NavigationMenuLink current={current} render={child} className={className} {...(row ? { 'data-glass-item': '' } : { 'data-glass-pick': '' })} {...rest}>
       {inside(asChild ? child.props.children : children)}
@@ -328,7 +328,7 @@ function Anchor({ asChild, children, inside, current, className, row = false, ..
 /** The child of yours with an icon before its words. */
 const withIcon = (icon: ReactNode, asChild: boolean, children: ReactNode) => {
   if (!icon) return children
-  const child = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : null
+  const child = asChild ? onlyChild<{ children?: ReactNode }>(children) : null
   return child ? (
     cloneElement(child, undefined, icon, child.props.children)
   ) : (

@@ -62,13 +62,13 @@ import {
   type MenuSubProps,
 } from '@ui-sdk/react/menu'
 import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
-import { Children, createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode, type RefObject } from 'react'
 
 import { GlassCard } from './glass-card'
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
-import { cutWords, giveWay, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
+import { cutWords, giveWay, onlyChild, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassMenuProps = MenuProps & {
@@ -127,7 +127,7 @@ export function GlassMenu({ children, tempo, surface, ...options }: GlassMenuPro
  */
 export function GlassMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} />
   return (
     <MenuTrigger
       data-glass-host=""
@@ -176,7 +176,7 @@ const noChange = () => () => {}
 
 /** An action. Pressing it runs `onSelect` and closes the menu. `destructive` paints it red. */
 export function GlassMenuItem({ children, asChild = false, shortcut, className = '', onSelect, ...rest }: GlassMenuItemProps) {
-  const own = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : undefined
+  const own = asChild ? onlyChild<{ children?: ReactNode }>(children) : undefined
   const apple = useSyncExternalStore(noChange, isApple, () => false)
   return (
     // (Not UI SDK's own `shortcut`: that one also writes the keys at the end by itself, in no style and beside the GlassMenuShortcut.)

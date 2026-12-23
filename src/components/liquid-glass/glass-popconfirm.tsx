@@ -26,12 +26,12 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
-import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useValue, useOpenAlong } from './glass-parts'
+import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useValue, useOpenAlong, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -216,7 +216,7 @@ export function GlassPopconfirm({
     <Popover open={open} onOpenChange={(next, { reason, event }) => (next || reason !== 'trigger-press' || !tooSoon(event)) && setOpen(next)} dismissible={!busy}>
       {asChild ? (
         <>
-          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} {...press} />
+          <PopoverTrigger disabled={disabled} render={onlyChild(children)} className={className || undefined} {...rest} {...press} />
           <PopoverContent {...content} onClickCapture={heedlessClick} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
             {inside}
           </PopoverContent>
