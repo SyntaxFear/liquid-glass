@@ -30,6 +30,7 @@ export function Driven() {
   return (
     <div className="mx-auto w-72 pt-10">
       <GlassFlipCard
+        ref={(el) => void ((w() as unknown as { el: unknown }).el = el)}
         id="mine"
         data-mine=""
         style={{ marginTop: 7 }}

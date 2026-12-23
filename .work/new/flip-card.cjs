@@ -8,7 +8,7 @@ module.exports = async ({ open, ok, settle }) => {
 
   let p = await open('flip-card/Driven', { nogl: true })
   let n = await now(p); ok('the front is up, the back is out of reach', n.up === 'front' && n.inert === 'back' && n.said === 'false' && n.a === 0, S(n))
-  const own = await p.evaluate(() => { const e = document.getElementById('mine'); return [e.dataset.mine, e.style.marginTop, e.getAttribute('role'), e.offsetHeight] }); ok('id, data, style and class arrive', S(own) === S(['', '7px', 'group', 224]), S(own))
+  const own = await p.evaluate(() => { const e = document.getElementById('mine'); return [e.dataset.mine, e.style.marginTop, e.getAttribute('role'), e.offsetHeight, window.el === e] }); ok('id, data, style, class and ref arrive', S(own) === S(['', '7px', 'group', 224, true]), S(own))
   const box = await p.locator('#mine').boundingBox()
   await p.mouse.click(box.x + 150, box.y + 180); let seen = await film(p, 900); n = await now(p)
   ok('a press on the card turns it', n.up === 'back' && n.inert === 'front' && n.said === 'true' && n.a === 0 && (await told(p)) === '[true]', S(n) + (await told(p)))

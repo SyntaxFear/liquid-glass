@@ -20,7 +20,7 @@
 // place. Pressed again on its way it turns back from where it is. Under reduced motion the sides fade.
 // Without WebGL2 it is GlassCard's plain look, and turns all the same. COPY VERBATIM. MIT, see LICENSE.
 
-import { useEffect, useLayoutEffect, useRef, type FormEvent, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ComponentProps, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
@@ -50,7 +50,7 @@ export type GlassFlipCardProps = {
   toggleLabel?: string
   /** On the card: its size, its room at the edges, its corners. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>
+} & Omit<ComponentProps<'div'>, 'children' | 'className'>
 
 /** How far off the eye is (× the card's width): the edge that turns away is then a fifth smaller at most. */
 const EYE = 4
