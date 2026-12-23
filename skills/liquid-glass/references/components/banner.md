@@ -11,6 +11,7 @@ import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+import { FOCUS_INSIDE } from '@/components/liquid-glass/glass-parts'
 import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-bar'
 
 const trains = [
@@ -29,7 +30,7 @@ export default function Demo() {
   return (
     // A page
     <div className="w-full max-w-xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
-      <div className={`h-96 overflow-y-auto ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
+      <div className={`h-96 overflow-y-auto rounded-[19px] ${FOCUS_INSIDE} ${NO_BARS}`} tabIndex={0} role="group" aria-label="The page">
         <GlassBanner open={open} onOpenChange={setOpen} dismissible action={<GlassBannerAction>Timetable</GlassBannerAction>}>
           Night trains are back
         </GlassBanner>
