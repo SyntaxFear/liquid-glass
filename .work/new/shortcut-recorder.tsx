@@ -33,7 +33,7 @@ export const Rules = () => (
 export const Narrow = () => (
   <div className="grid w-40 gap-4">
     <GlassShortcutRecorder aria-label="Narrow" className="w-full" defaultValue="mod+alt+shift+meta+pagedown" />
-    <GlassShortcutRecorder aria-label="Words" className="w-full" placeholder="Press here to record a new shortcut" />
+    <GlassShortcutRecorder aria-label="Words" className="w-full" placeholder="Press here to record a new shortcut" refuse={() => 'Used by Start a new conversation'} />
   </div>
 )
 export const InForm = () => {

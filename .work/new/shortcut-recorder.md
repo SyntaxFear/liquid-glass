@@ -19,7 +19,7 @@ A field whose value is a shortcut. Kbd shows one and `useShortcut` binds one; th
 | how keys are written, and whether they are heard again | UI SDK's `ariaKeyshortcuts` and `matchesShortcut` |
 | late and refusing parents | `useAnswers` |
 
-Every shortcut is held against UI SDK's `matchesShortcut` before it is taken: what stands in the field is what `useShortcut` will hear. So Option K on a Mac, which writes `˚`, is `alt+k`, a Georgian keyboard's `კ` is `k`, and a `+`, which has no way to be written, is refused with a word. `mod` is written for ⌘ on a Mac and Ctrl elsewhere, and the other of the two as `ctrl` or `meta`. While it listens it hears every key before the page does (capture, on the window), and until the last one is let go of: otherwise Ctrl S would save the page as it is recorded, and Space press the field again. Escape, Tab, Backspace and Delete alone are the ways out and are not recorded, with `bare` neither. A letter alone is refused, for it would run while somebody writes. Nothing is cut in a narrow field: `⌘ ⇧` and `⌘ ⇧ K` would look alike.
+Every shortcut is held against UI SDK's `matchesShortcut` before it is taken: what stands in the field is what `useShortcut` will hear. So Option K on a Mac, which writes `˚`, is `alt+k`, a Georgian keyboard's `კ` is `k`, and a `+`, which has no way to be written, is refused with a word. `mod` is written for ⌘ on a Mac and Ctrl elsewhere, and the other of the two as `ctrl` or `meta`. While it listens it hears every key before the page does (capture, on the window), and until the last one is let go of: otherwise Ctrl S would save the page as it is recorded, and Space press the field again. Escape, Tab, Backspace and Delete alone are the ways out and are not recorded, with `bare` neither. A letter alone is refused, for it would run while somebody writes. Nothing is cut in a narrow field: `⌘ ⇧` and `⌘ ⇧ K` would look alike. The caps get smaller; words keep their size and end in dots.
 ## page
 ```ts
 {
@@ -138,4 +138,5 @@ None.
 - `scenes.cjs main shortcut-recorder`: ALL PASS. `edges.cjs main shortcut-recorder`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at light and dark.
 - `check.cjs`: CHECK PASS. `consistent.cjs main shortcut-recorder`: CONSISTENT, with one `kit-ok` for the button over the field. `hooks.sh main`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: five faults put in on purpose (the page hears the keys too, a key that is still down, the letter on the key not asked for, a cut field, `mod` for the wrong key on a Mac) were each found.
+- Repaired after the first judging (95 and 96): the words shrank with the caps; the settings example lay on a card and did not line up on a phone.
 - Not tried here: Safari, Firefox, a real Mac (its keys were imitated), a screen reader.

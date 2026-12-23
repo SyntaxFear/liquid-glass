@@ -274,7 +274,7 @@ export function GlassShortcutRecorder({
     had.current = false
   }, [off])
 
-  // Four modifiers and a long word in a narrow field: the caps are made smaller. Cut, one shortcut would look like another.
+  // Four modifiers and a long word in a narrow field: the caps are made smaller. Cut, one shortcut would look like another. (Words keep their size, and end in dots.)
   const caps = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = caps.current
@@ -289,13 +289,17 @@ export function GlassShortcutRecorder({
     const watch = new ResizeObserver(fit)
     watch.observe(room)
     return () => watch.disconnect()
-  }, [keys, held, recording, size])
+  }, [keys, held, recording, why, size])
 
   const made = useId()
   const at = { button: id ?? made, name: `${made}-name`, keys: `${made}-keys` }
   const props = field?.props({ id: at.button, 'aria-describedby': describedBy }) as { 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: 'true' } | undefined
   const names = labelledBy ?? (label ? at.name : (props?.['aria-labelledby'] ?? ''))
-  const cap = size === 'sm' ? 'sm' : 'md'
+  const shown = (which: string) => (
+    <span ref={caps} className="flex w-max shrink-0">
+      <GlassKbd keys={which} size={size === 'sm' ? 'sm' : 'md'} />
+    </span>
+  )
   return (
     <GlassInputGroup
       ref={host}
@@ -356,20 +360,22 @@ export function GlassShortcutRecorder({
             {label}
           </span>
         )}
-        <span ref={caps} id={at.keys} className="flex w-max shrink-0 items-center gap-2 whitespace-nowrap">
+        {/* (One line high: words that have no room beside the caps go to the next, out of sight.) */}
+        <span id={at.keys} className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 overflow-clip [overflow-clip-margin:3px] ${size === 'sm' ? 'h-5 leading-5' : 'h-6 leading-6'}`}>
           {recording ? (
             <>
-              {held && !why && <GlassKbd keys={held} size={cap} />}
-              <span className={why ? 'font-medium' : 'text-current/50'}>{why || labels.press}</span>
+              {held && !why && shown(held)}
+              <span title={why || undefined} className={`min-w-0 truncate ${why ? 'font-medium' : 'text-current/50'}`}>{why || labels.press}</span>
             </>
           ) : keys ? (
-            <GlassKbd keys={keys} size={cap} />
+            shown(keys)
           ) : (
-            <span className="text-current/50">{placeholder}</span>
+            <span className="min-w-0 truncate text-current/50">{placeholder}</span>
           )}
         </span>
       </button>
-      {recording && <GlassKbd keys="esc" size="sm" aria-hidden className="shrink-0 opacity-60" />}
+      {/* (Escape is the way out alone, and not with a key that is held.) */}
+      {recording && !held && !why && <GlassKbd keys="esc" size="sm" aria-hidden className="shrink-0 opacity-60" />}
       <span role="status" className="sr-only">
         {said}
       </span>
