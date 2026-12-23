@@ -17,7 +17,9 @@ const LOOK = () => {
   // (Words for a screen reader alone, held by nothing of the component's: far down in a box that scrolls they make the page longer.)
   for (const e of D.querySelectorAll('[data-place] .sr-only')) if (getComputedStyle(e).position === 'absolute' && !(e.offsetParent && e.offsetParent !== D.body && e.offsetParent.closest('[data-place]') && !e.offsetParent.hasAttribute('data-place'))) { bad.push('sr-only without fixed!: ' + e.outerHTML.slice(0, 90)); break }
   // What is a row of the kit's glass inside another glass.
-  for (const h of D.querySelectorAll('[data-place] [data-glass-host] [data-glass-host]')) if (seen(h) && !h.closest('[data-glass-popup],[role=dialog]')) { bad.push('glass on glass: ' + h.outerHTML.slice(0, 110)); break }
+  // (GlassToggle's flood is the control's own second glass, and the first is not shown while it covers it: no glass lies on another.)
+  const flood = (h) => { const up = h.parentElement, under = up.querySelector(':scope > glass-canvas'); return h.matches('span[aria-hidden]') && up.matches('[data-glass-host]') && (!under || getComputedStyle(under).opacity === '0') }
+  for (const h of D.querySelectorAll('[data-place] [data-glass-host] [data-glass-host]')) if (seen(h) && !h.closest('[data-glass-popup],[role=dialog]') && !flood(h)) { bad.push('glass on glass: ' + h.outerHTML.slice(0, 110)); break }
   return [...new Set(bad)]
 }
 S.run(t, slugs, async ({ open, ok, html, settle }) => {

@@ -137,9 +137,9 @@ export function useFlood(fill: RefObject<HTMLElement | null>, on: boolean) {
  * The blue glass over the clear one: a second glass in the same button, which hears the button's
  * pointer and so swells exactly as the first does (its own scale is the button's already, hence
  * none). Off, it is in no other glass's picture of the page, and the flash of a press belongs to the
- * clear glass (`data-disabled`).
+ * clear glass (`data-disabled`). GlassFollowButton's too, which has it the other way round.
  */
-function Flood() {
+export function Flood() {
   const { on, tone } = useContext(Pressed)
   const fill = useRef<HTMLSpanElement>(null)
   useFlood(fill, on)
@@ -150,7 +150,7 @@ function Flood() {
   )
 }
 /** By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else. */
-const Pressed = createContext<{ on: boolean; tone: GlassTone }>({ on: false, tone: 'blue' })
+export const Pressed = createContext<{ on: boolean; tone: GlassTone }>({ on: false, tone: 'blue' })
 
 /** Covered, the clear glass goes: its shadow and its rim would show round the blue. It is back at once as the blue runs out. */
 const COVERED = '[&>glass-canvas]:transition-opacity [&>glass-canvas]:duration-0 data-pressed:[&>glass-canvas]:opacity-0 data-pressed:[&>glass-canvas]:delay-150 data-pressed:[&>glass-canvas]:duration-150'
