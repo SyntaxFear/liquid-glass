@@ -5,9 +5,11 @@
 > A small glass badge with its text flowing through the lens.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 // A plain card with one orange badge on its corner. Hover the card: the text flows faster.
 export default function Demo() {
@@ -43,7 +45,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/badge.json
 ## Usage
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 <div className="relative">
   <Card />
@@ -60,7 +62,7 @@ The text is drawn beneath the glass, so the rim bends the letters as they pass. 
 ### Your colours
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const apps = [
   { name: 'Notes', tile: 'bg-[#ffd60a]', badge: 'bg-neutral-900 text-white', dot: '#ffd60a', label: 'Beta' },
@@ -93,7 +95,7 @@ The badge takes its colour from its own classes: `bg-*` is the glass, `text-*` t
 ### A palette
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const swatches = [
   { label: 'Open', badge: 'bg-emerald-600 text-white', dot: '#a7f3d0' },
@@ -127,7 +129,7 @@ Any `bg-*` works as the glass. Pair it with a `text-*` that reads on it (dark te
 ### On a product, for a sale
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 // A rose badge on the corner of a product. Half of it hangs over the yellow cover and
 // half over the page, so both show through the glass.
@@ -163,7 +165,7 @@ A rose badge hangs off the corner of the cover. Half of it is over the yellow an
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Home01Icon, LibraryIcon, Search01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
 
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const items = [
   { label: 'Home', icon: Home01Icon, active: true },
@@ -199,12 +201,18 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 Put the badge inside the button and give the button `relative`: the orange badge then speeds up when that item is hovered, not the whole dock.
 
 ### Clearer glass over colour
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const bands = ['bg-[#0a84ff]', 'bg-[#ff375f]', 'bg-[#ffd60a]', 'bg-[#30d158]']
 
@@ -233,7 +241,7 @@ export default function Demo() {
 ### Inline, next to a label
 
 ```tsx
-import { GlassBadge } from '@/components/liquid-glass'
+import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 const plans = [
   { name: 'Starter', price: '$0', note: 'One project, community support' },
