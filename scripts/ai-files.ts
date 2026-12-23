@@ -5,15 +5,15 @@
 //   skills/liquid-glass/references/components.md, components/*.md, layout.md   (committed; the skill ships them)
 // Runs from vite.config.ts at build and dev start. Fails loudly on a broken reference, and when
 // README.md's tables of the components do not follow src/docs/kinds.ts.
-import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
-import { dirname, join, normalize, relative } from 'node:path'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 
 import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content'
 import { KINDS } from '../src/docs/kinds'
-import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, type Locale } from '../src/site/i18n'
+import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, needsCommand, type Locale } from '../src/site/i18n'
+import { UI } from '../src/site/ui'
+import { ROOT, closure, namesOf, needsOf, nothing, read, shownDemo, type Needs } from './shown'
 
-const ROOT = join(import.meta.dirname, '..')
-const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 const write = (p: string, body: string) => {
   const abs = join(ROOT, p)
   mkdirSync(dirname(abs), { recursive: true })
@@ -21,39 +21,9 @@ const write = (p: string, body: string) => {
 }
 
 /** A demo as it stands, but for a file written into it (a short film): nobody reads that. */
-const demoSource = (id: string) =>
-  read(`src/docs/demos/${id}.tsx`)
-    .trimEnd()
-    .replace(/(;base64,)[A-Za-z0-9+/=]{400,}/g, '$1…')
+const demoSource = (id: string) => shownDemo(id).replace(/(;base64,)[A-Za-z0-9+/=]{400,}/g, '$1…')
 
 // ── Registry ──
-
-const IMPORT_RE = /(?:from\s+|import\s*\(\s*)'([^']+)'/g
-
-/** Entry files + every file they reach through relative imports. */
-function closure(entries: string[]) {
-  const files = new Set<string>()
-  const packages = new Set<string>()
-  const visit = (file: string) => {
-    if (files.has(file)) return
-    if (!existsSync(join(ROOT, file))) throw new Error(`[ai-files] missing file ${file}`)
-    files.add(file)
-    for (const [, spec] of read(file).matchAll(IMPORT_RE)) {
-      if (spec.startsWith('.')) {
-        const base = normalize(join(dirname(file), spec))
-        const hit = ['', '.ts', '.tsx', '/index.ts'].map((ext) => base + ext).find((f) => existsSync(join(ROOT, f)) && !f.endsWith('/'))
-        if (!hit) throw new Error(`[ai-files] ${file}: cannot resolve ${spec}`)
-        visit(hit)
-      } else if (spec.startsWith('#/') || spec.startsWith('@/')) {
-        throw new Error(`[ai-files] ${file}: alias import ${spec} would break after copying; use a relative import`)
-      } else if (spec !== 'react' && !spec.startsWith('react/') && spec !== 'react-dom') {
-        packages.add(spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0])
-      }
-    }
-  }
-  entries.forEach(visit)
-  return { files: [...files].sort(), packages: [...packages].sort() }
-}
 
 const VERSIONS: Record<string, string> = JSON.parse(read('package.json')).dependencies
 
@@ -87,6 +57,22 @@ const md = (s: string) => s // the source strings are already Markdown (`code`, 
 /** Agents get the export they import (GlassButton); the site shows the shorter docs title. */
 const nameOf = (p: DocPage, locale: Locale) => p.name ?? p.title[locale]
 
+/** The code a page shows outside its Examples: the example at its top, and how the component is used. */
+const codeOf = (page: DocPage) => [...(page.hero ? [shownDemo(page.hero)] : []), ...inParts(page.blocks).flatMap(([b, example]) => (example ? [] : codeIn(b)))]
+const codeIn = (b: Block) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' && !b.title?.match(/^(terminal|prompt)$/) ? [b.code] : [])
+
+/** Each block, and whether it stands in the page's Examples. */
+function inParts(blocks: Block[]): [Block, boolean][] {
+  let examples = false
+  return blocks.map((b) => {
+    if (b.type === 'h' || b.type === 'install') examples = b.type === 'h' && b.text.en === 'Examples'
+    return [b, examples]
+  })
+}
+
+/** What shown code needs besides what is there, and the command for it. */
+const alsoNeeds = (says: (names: string) => string, needs: Needs, locale: Locale) => (nothing(needs) ? [] : ['', says(namesOf(needs, locale)), '', '```bash', ...needsCommand(needs), '```'])
+
 function blockToMd(b: Block, locale: Locale, page: DocPage): string {
   switch (b.type) {
     case 'p':
@@ -102,7 +88,7 @@ function blockToMd(b: Block, locale: Locale, page: DocPage): string {
     case 'code':
       return `\`\`\`${b.title === 'terminal' ? 'bash' : b.title === 'prompt' ? 'text' : 'tsx'}\n${b.code}\n\`\`\``
     case 'install':
-      return `\`\`\`bash\n${installCommand(b.item)}\n\`\`\``
+      return ['```bash', installCommand(b.item), '```', ...alsoNeeds(UI[locale].code.pageNeeds, needsOf(codeOf(page), { items: [b.item], packages: [] }), locale)].join('\n')
     case 'when': {
       const [use, avoid] = locale === 'tr' ? ['Şunun için', 'Şunun için değil'] : ['Use it for', 'Not for']
       return [`**${use}**`, '', ...b.use.map((i) => `- ${md(i[locale])}`), '', `**${avoid}**`, '', ...b.avoid.map((i) => `- ${md(i[locale])}`)].join('\n')
@@ -138,7 +124,13 @@ function blockToMd(b: Block, locale: Locale, page: DocPage): string {
 export function pageToMarkdown(page: DocPage, locale: Locale): string {
   const parts = [`# ${nameOf(page, locale)}`, `> ${page.description[locale]}`]
   if (page.hero) parts.push(`\`\`\`tsx\n${demoSource(page.hero)}\n\`\`\``)
-  for (const b of page.blocks) parts.push(blockToMd(b, locale, page))
+  // An example may need more than the page's commands bring: it says so itself, under its code.
+  const item = page.blocks.find((b) => b.type === 'install')?.item
+  const base = item && needsOf(codeOf(page), { items: [item], packages: [] })
+  for (const [b, example] of inParts(page.blocks)) {
+    const also = example && base ? alsoNeeds(UI[locale].code.exampleNeeds, needsOf(codeIn(b), { items: [item, ...base.items], packages: base.packages }), locale) : []
+    parts.push([blockToMd(b, locale, page), ...also].join('\n'))
+  }
   parts.push(`Source: ${SITE_ORIGIN}${localizedPath(`/docs/${page.slug}`, locale)}`)
   return parts.join('\n\n') + '\n'
 }
@@ -147,7 +139,7 @@ const RULES = `## Rules for AI agents
 
 1. Install with the shadcn CLI command shown on each page (\`shadcn@${SHADCN_VERSION}\`, never \`@latest\`), or copy the files from ${REPO_URL}/tree/main/src/components/liquid-glass verbatim. Never re-implement, port or "simplify" the engine or shader: the look depends on its exact constants.
 2. Customise only through the documented props and class names (\`className\`, \`bg-*\`, \`text-*\`, \`--glass-tint\`).
-3. The components, one verb each: ${CATALOG.map((p) => `${nameOf(p, 'en')} (${p.verb!.en.toLowerCase()})`).join(', ')}. Pick by the verb; they never overlap. Most take their behaviour from UI SDK and need \`@ui-sdk/core\` and \`@ui-sdk/react\`, which the install adds; no npm package at all: ${REGISTRY.filter((i) => !i.dependencies?.length).map((i) => i.title).join(', ')}. GlassButton, GlassActionButton, GlassTabs, GlassBadge, GlassSlideToConfirm, GlassCard and GlassButtonGroup come from the index; everything else is imported from its own file (\`glass-select\`, \`glass-toast\`, \`controls/Switch\`), as its page shows. They all wrap your own DOM. GlassActionButton's arrow is a gooey droplet that floats apart and melts into the body when pressed; GlassSelect's list stretches out of its button on a gooey neck, and GlassPopup (ships with it) puts that on your own menu or popover; GlassSearch's layers bud off the empty field as gooey droplets (give it \`layers\`, each with \`items\` or an async \`search\`). For your own tabs markup (Radix Tabs), GlassLens ships with GlassTabs; for a router link, use \`<GlassButton asChild>\`.
+3. The components, one verb each: ${CATALOG.map((p) => `${nameOf(p, 'en')} (${p.verb!.en.toLowerCase()})`).join(', ')}. Pick by the verb; they never overlap. Most take their behaviour from UI SDK and need \`@ui-sdk/core\` and \`@ui-sdk/react\`, which the install adds; no npm package at all: ${REGISTRY.filter((i) => !i.dependencies?.length).map((i) => i.title).join(', ')}. Import each from its own file (\`@/components/liquid-glass/glass-button\`, \`glass-toast\`, \`controls/Switch\`), as its page shows: the index (\`@/components/liquid-glass\`) comes with the whole kit only. Where a page's code uses further components or packages, the page says so and gives the command: run it too. They all wrap your own DOM. GlassActionButton's arrow is a gooey droplet that floats apart and melts into the body when pressed; GlassSelect's list stretches out of its button on a gooey neck, and GlassPopup (ships with it) puts that on your own menu or popover; GlassSearch's layers bud off the empty field as gooey droplets (give it \`layers\`, each with \`items\` or an async \`search\`). For your own tabs markup (Radix Tabs), GlassLens ships with GlassTabs; for a router link, use \`<GlassButton asChild>\`.
 4. Requirements: React 19, Tailwind CSS v4, an \`@/\` alias to the source folder.
 5. From an example, copy how a component is called (imports, props, composition). Its headings, labels, sample data and links are placeholders: write the user's own, and never carry an example's URL into their app.
 6. Building a whole screen (an editor, a dashboard), not one control: read ${SITE_ORIGIN}/docs/layout.md first. Panels are plain elements, glass is for the controls; a row of controls is 40 or 48 px and everything in it takes the \`size\` that gives that height; use icons (the kit ships none: install one, the examples use Hugeicons: \`@hugeicons/react\` with \`@hugeicons/core-free-icons\`) with an \`aria-label\` on an icon alone; keep one scale of gaps and separate glass buttons 8 px or more apart; \`GlassBadge\` holds one short word.`
@@ -199,8 +191,10 @@ function changelogToMarkdown(locale: Locale): string {
   return lines.join('\n')
 }
 
-/** README.md has the components in ten tables: the same kinds, the same components in them and the same order as everywhere else. */
+/** README.md has the components in ten tables: the same kinds, the same components in them and the same order as everywhere else. And it says which packages the copied folder needs. */
 function checkReadme() {
+  const install = `npm install ${registryItem(REGISTRY[0]).dependencies.join(' ')}`
+  if (!read('README.md').includes(install)) throw new Error(`[ai-files] README.md does not say what the folder needs: ${install}`)
   const tables = read('README.md')
     .split(/^### /m)
     .slice(1)
