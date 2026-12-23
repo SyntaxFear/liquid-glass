@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { AlarmClockIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
