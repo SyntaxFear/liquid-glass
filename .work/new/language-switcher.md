@@ -71,7 +71,7 @@ const [language, setLanguage] = useState('en')
       { type: 'demo', id: 'glass-language-switcher-footer', title: 'Links in a footer' },
       {
         type: 'p',
-        text: 'With an `href` each row is a real link: search engines follow it, and it opens in a new tab as any other. `onValueChange` runs just before, to remember the choice. On a panel of glass the button is plain, and the menu opens upwards.',
+        text: 'With an `href` each row is a real link, and it opens in a new tab as any other. The rows are on the page only while the menu is open: a search engine learns of the other pages from the `<link rel="alternate" hreflang>` in your page\'s head. `onValueChange` runs just before, to remember the choice. On a panel of glass the button is plain, and the menu opens upwards.',
       },
       h('API reference'),
       {
@@ -147,3 +147,4 @@ Nothing.
 ## results
 check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 8 of 8. edges: ALL PASS (Basic, Many, Empty, Long). scenes: ALL PASS; three things taken out one at a time, each failed its own case.
 Not tried: Safari, Firefox, a real phone, a screen reader.
+Judged by judge-1 at b76fdf95 with 95 and one A: in a narrow button the icons stood outside. That, the new tab and the empty list are repaired, with cases. By judge-2 with 91 and two A (a promise about search engines that is not kept, a tag with an extension that threw): the promise is gone, and the tag and the nearer choices have cases.

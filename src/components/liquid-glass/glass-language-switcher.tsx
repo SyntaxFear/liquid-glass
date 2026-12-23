@@ -6,7 +6,8 @@
 //
 // Every language is written in itself, so that whoever needs it can read it, with its name in the page's language
 // quietly after it. No flags: a language is not a country. Give a language an `href` and its row is a real link to the
-// page in it, which a search engine follows and a middle press opens in a new tab.
+// page in it, which a middle press opens in a new tab. (The rows are on the page only while the menu is open: a search
+// engine learns of the other pages from the `<link rel="alternate" hreflang>` in your page's head.)
 //
 // The value is a language tag (`de`, `pt-BR`). One that is not in the list finds the nearest: `de-AT` is `de`,
 // `zh-TW` is `zh-Hant`. Without a value it is the page's own `lang`.
@@ -19,7 +20,7 @@ import type { GlassTempo } from './engine'
 import { countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
-import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
+import { giveWay, Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
@@ -98,31 +99,34 @@ const capital = (text: string, locale: string) => text.replace(/^(?!\p{Script=Ge
 function ownName(tag: string, alone: boolean): string {
   const locale = tagOf(tag)
   if (!locale) return tag
-  const { language, script, region } = locale
+  // (Without its extensions, `ar-u-nu-latn`: a language has no name with them.)
+  const { language, script, region, baseName } = locale
   const base = NAMES[language]
   // (Chinese is written in two ways, and says which.)
-  const exact = NAMES[locale.toString()]
+  const exact = NAMES[baseName]
   if (exact && (language === 'zh' || script || !alone)) return exact
   if (base && (alone || !region) && !script) return base
-  if (base && region && !script) return `${base} (${countryNames(locale.toString()).of(region)})`
-  return capital(new Intl.DisplayNames(locale.toString(), { type: 'language' }).of(locale.toString()) ?? tag, locale.toString())
+  if (base && region && !script) return `${base} (${countryNames(baseName).of(region)})`
+  return capital(new Intl.DisplayNames(baseName, { type: 'language' }).of(baseName) ?? tag, baseName)
 }
 /** The same in the page's language. */
 function namedIn(page: string, tag: string, alone: boolean): string {
   const locale = tagOf(tag)
   if (!locale) return tag
-  return capital(new Intl.DisplayNames(page, { type: 'language' }).of(alone && !locale.script && locale.language !== 'zh' ? locale.language : locale.toString()) ?? tag, page)
+  return capital(new Intl.DisplayNames(page, { type: 'language' }).of(alone && !locale.script && locale.language !== 'zh' ? locale.language : locale.baseName) ?? tag, page)
 }
 
-/** The one of `tags` that is nearest to a language: the same, then the same in the same script and country, in the same script, or in any. */
+/** (Norwegian without more is Bokmål, nearly always.) */
+const spoken = (language: string) => (language === 'no' ? 'nb' : language)
+/** The one of `tags` that is nearest to a language: the same, then the same as it is written there: of the same country, of none, of another. Then in another script. */
 function nearest(tags: string[], wanted: string) {
   const full = (tag: string) => tagOf(tag)?.maximize()
   const asked = full(wanted)
   const near = (tag: string) => {
-    if (tag.replaceAll('_', '-').toLowerCase() === wanted.replaceAll('_', '-').toLowerCase()) return 4
+    if (tag.replaceAll('_', '-').toLowerCase() === wanted.replaceAll('_', '-').toLowerCase()) return 5
     const own = full(tag)
-    if (!asked || own?.language !== asked.language) return 0
-    return own.script !== asked.script ? 1 : own.region !== asked.region ? 2 : 3
+    if (!asked || !own || spoken(own.language) !== spoken(asked.language)) return 0
+    return own.script !== asked.script ? 1 : own.region === asked.region ? 4 : tagOf(tag)?.region ? 2 : 3
   }
   const best = Math.max(0, ...tags.map(near))
   return best ? tags.find((tag) => near(tag) === best) : undefined
@@ -167,24 +171,24 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
       {icon ?? <Globe />}
       {shown && (
         // (A server may know the name of a rare language that this browser does not: what it wrote stays.)
-        <span suppressHydrationWarning lang={display === 'name' ? current.value : undefined} className="max-w-48 truncate">
+        <span suppressHydrationWarning lang={display === 'name' ? current.value : undefined} className="max-w-48 min-w-0 truncate">
           {display === 'name' ? nameOf(current) : (alone(current.value) ? baseOf(current.value) : current.value).toUpperCase()}
         </span>
       )}
       {shown && <Glyph name="chevron-down" className="opacity-60" />}
     </>
   )
-  const button = { id, disabled, 'aria-label': current ? `${label}, ${nameOf(current)}` : label, suppressHydrationWarning: true }
+  const button = { id, disabled: disabled || !list.length, 'aria-label': current ? `${label}, ${nameOf(current)}` : label, suppressHydrationWarning: true }
   const s = SIZES[size]
   return (
     <GlassMenu {...{ open, defaultOpen, onOpenChange, surface, tempo }}>
       {variant === 'glass' ? (
-        <GlassMenuTrigger {...button} className={`${s.box} ${s.text} ${shown ? s.pad : s.round} ${className}`}>
+        <GlassMenuTrigger {...button} className={`*:min-w-0 *:max-w-full ${giveWay(className, `${s.box} ${s.text} ${shown ? s.pad : s.round}`)} ${className}`}>
           {inside}
         </GlassMenuTrigger>
       ) : (
         <GlassMenuTrigger asChild>
-          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`data-[open]:opacity-100 ${className}`}>
+          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`data-[open]:opacity-100 *:min-w-0 *:max-w-full ${className}`}>
             {inside}
           </GlassSoftButton>
         </GlassMenuTrigger>
@@ -204,8 +208,14 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
                 {words}
               </GlassMenuRadioItem>
             ) : (
-              <GlassMenuItem key={one.value} asChild onSelect={() => setValue(one.value)}>
-                <a href={one.href} hrefLang={one.value} aria-current={one.value === tag ? 'true' : undefined}>
+              <GlassMenuItem key={one.value} asChild>
+                <a
+                  href={one.href}
+                  hrefLang={one.value}
+                  aria-current={one.value === tag ? 'true' : undefined}
+                  // (With one of these keys it opens somewhere else, and this page stays in its language.)
+                  onClick={(event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || setValue(one.value)}
+                >
                   {words}
                   {one.value === tag && (
                     <span className="ms-auto ps-4">
