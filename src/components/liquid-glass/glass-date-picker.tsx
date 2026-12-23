@@ -150,7 +150,7 @@ export function DateSegments({ segments, locale, time = false, min, max }: { seg
               }}
             />
           )}
-          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
+          className={`absolute inset-0 w-full min-w-0 bg-transparent caret-transparent outline-none selection:bg-transparent focus:bg-[#1e6ef4] forced-colors:focus:bg-[Highlight] focus:text-white focus:placeholder:text-white/80 disabled:cursor-not-allowed ${hint ? 'placeholder:text-[max(0.75em,12px)]' : ''} placeholder:font-normal placeholder:text-current/50 ${cell}`}
         />
       </span>
     )
