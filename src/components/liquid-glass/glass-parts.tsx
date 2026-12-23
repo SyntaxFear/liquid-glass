@@ -9,6 +9,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
@@ -577,7 +578,7 @@ export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: b
     if (!t.all.length || value === now()) return
     // One that answers at once and has not is one that refused; another is given a moment.
     if (t.prompt && said && !moved) return back()
-    const timer = setTimeout(back, ANSWER)
+    const timer = setTimeout(() => flushSync(back), ANSWER)
     return () => clearTimeout(timer)
   }, [value, turn])
   return (text: T) => {

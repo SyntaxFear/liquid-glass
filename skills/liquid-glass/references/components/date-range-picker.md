@@ -86,6 +86,8 @@ const [stay, setStay] = useState<GlassDateRange | null>(null)
 </GlassField>
 ```
 
+In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
+
 The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was.
 
 ## Examples

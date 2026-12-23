@@ -126,7 +126,7 @@ export function DocsShell({ locale, children }: { locale: Locale; children: Reac
   return (
     <div className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:pl-0 xl:gap-14`}>
       <DocsSidebar locale={locale} />
-      <main className="flex min-w-0 flex-1">{children}</main>
+      <main id="content" className="flex min-w-0 flex-1">{children}</main>
     </div>
   )
 }
@@ -507,7 +507,7 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
           </div>
         </header>
         <ComponentNews slug={slug} news={page.news} locale={locale} />
-        {page.hero && <Preview id={page.hero} demo={demos[page.hero]} locale={locale} tempo={parts.tempo} />}
+        {page.hero && <Preview key={page.hero} id={page.hero} demo={demos[page.hero]} locale={locale} tempo={parts.tempo} />}
         {page.blocks.map((b, k) => (
           <BlockView key={k} block={b} demos={demos} parts={parts} locale={locale} />
         ))}

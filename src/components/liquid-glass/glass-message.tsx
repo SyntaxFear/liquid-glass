@@ -170,7 +170,7 @@ function part(one: Element | null | undefined) {
 
 // ── Words on their way ──────────────────────────────────────────────────────
 
-/** How long a word takes to come in, how often its shade is drawn again, and how far apart the words of one arrival set off, all of them within `most` (ms). */
+/** How long a word takes to come in, how often its shade is drawn again, and how far apart the words set off, all that wait within `most` (ms). */
 const FADE = { time: 320, every: 40, apart: 24, most: 240 }
 /** The caret is still while words come, and breathes this long after the last (ms). */
 const REST = 500
@@ -270,7 +270,10 @@ function useArriving(body: RefObject<HTMLElement | null>, caret: RefObject<HTMLE
       const now = performance.now()
       if (text.length > length) {
         const words = [...text.slice(length).matchAll(/\s*\S+/g)]
-        const apart = Math.min(FADE.apart, FADE.most / words.length)
+        // (Those that still wait count too, and are called sooner: a fast writer would be ever further ahead of what is seen.)
+        const waiting = fresh.filter((word) => word.born > now)
+        const apart = Math.min(FADE.apart, FADE.most / (waiting.length + words.length))
+        for (const [i, word] of waiting.entries()) word.born = Math.min(word.born, now + (i + 1) * apart)
         const first = Math.max(now, (fresh.at(-1)?.born ?? 0) + apart)
         for (const [i, word] of words.entries()) fresh.push({ from: length + word.index, to: length + word.index + word[0].length, born: first + i * apart })
       } else fresh = fresh.filter((word) => word.to <= text.length)
@@ -451,7 +454,7 @@ function ReactionRow({ list, lands, me, plain, onReact, onGone }: Parameters<typ
     const run = el?.animate(still() ? { height: ['24px', '24px'] } : room.reverse(), { ...SLIDE, duration: 150, fill: 'forwards' })
     run?.finished.then(onGone, () => {})
     return () => run?.cancel()
-  }, [some]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [some])
   return (
     // (As wide as the message whoever it is from, so that those that stay are not moved by its edge.)
     <div ref={row} className={`pointer-events-none relative z-1 flex w-full flex-wrap gap-1 px-2.5 *:pointer-events-auto ${me ? 'justify-end' : ''} ${plain ? '' : '-mt-1.5 mb-1'}`}>

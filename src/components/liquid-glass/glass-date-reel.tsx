@@ -609,7 +609,6 @@ function ReelColumn({
   const lens = useRef<HTMLSpanElement>(null)
   const spec = useMemo(
     () => specOf(segment, locale, step, years),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [segment.type, segment.min, segment.max, locale, step, years[0], years[1]],
   )
 
@@ -649,7 +648,7 @@ function ReelColumn({
     reel.lens = Array.from(lens.current?.children ?? []) as HTMLElement[]
     reel.shown = []
     reels.draw(reel)
-  }, [reels, segment.type, spec]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [reels, segment.type, spec])
 
   useEffect(() => () => void reels.reels.delete(segment.type), [reels, segment.type])
 

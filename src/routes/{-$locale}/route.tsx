@@ -28,7 +28,7 @@ function LocaleLayout() {
       </a>
       {home && <GazaBand locale={locale} />}
       <SiteHeader locale={locale} />
-      <div id="content" className="flex-1">
+      <div className="flex-1">
         <Outlet />
       </div>
       <SiteFooter locale={locale} />

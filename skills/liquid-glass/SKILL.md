@@ -16,7 +16,7 @@ Writing a shader, restyling the glass or changing how a component moves is not t
 1. **Install, never re-implement.** Use the shadcn command below, or copy the files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components/liquid-glass byte for byte. Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
 2. **Do not edit files in `components/liquid-glass/`.** Customise only through documented props, `className` (`bg-*`, `text-*`, sizes, position) and the `--glass-tint` CSS variable.
 3. **Copy how the examples call a component, not what they say.** The code in `references/components/<item>.md` is the exact source of each live demo: keep its imports, props and composition. Its headings, labels, sample data and links are placeholders: write the user's own, and never carry a demo's URL into their app.
-4. **Check the stack first.** React 19, Tailwind CSS v4 and an `@/` import alias to the source folder. The files already start with `"use client"`.
+4. **Check the stack first.** React 19, Tailwind CSS 4.1 or newer and an `@/` import alias to the source folder. The files already start with `"use client"`.
 
 ## Pick by the verb
 
@@ -170,6 +170,10 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 Keep the CLI's version as written here, never `@latest`.
 
 Most take their behaviour from UI SDK and need `@ui-sdk/core` and `@ui-sdk/react`, which the install adds. UI SDK is in beta: keep the exact versions it adds. The rest have no npm dependencies, `badge`, `card`, `chip`, `table`, `alert`, `skeleton`, `kanban` and `typography` among them; the component's page says which.
+
+The project needs React 19, Tailwind CSS 4.1 or newer with its reset (Preflight) and no prefix, and an `@/` alias. In a JavaScript project set `"tsx": true` in `components.json` first: the files are TypeScript. Its own rules for plain elements (`button`, `p`, `svg`) belong in `@layer base`: outside a layer they win over the kit's classes. Under a Content Security Policy it needs `style-src 'unsafe-inline'` and `img-src data: blob:`. In Next.js with Cache Components, `GlassDatePicker`, `GlassDateRangePicker` and `GlassDateReel` go in a `<Suspense>`.
+
+The files come under two lines, `/* eslint-disable */` and `// @ts-nocheck`, so that the project's linter and compiler options leave them alone: keep both. The project's own code is still checked against their props.
 
 An item brings every file it is made of (Data Table brings Input, Menu and Pagination), and items share files. When the CLI asks whether to overwrite one of the kit's own files, say yes: they are never edited here, and all of them have to be of one version. After an update, add every item the app has again.
 

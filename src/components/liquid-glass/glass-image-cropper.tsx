@@ -767,7 +767,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
           <GlassStyles />
           {/* The rim, before the glass draws and for good without WebGL2. */}
           <span aria-hidden className={`absolute -inset-[10px] border-10 border-white/35 group-data-[glass-ready]/frame:hidden ${round ? 'rounded-full' : 'rounded-[12px]'}`} />
-          <canvas ref={canvas} aria-hidden className="pointer-events-none absolute max-w-none" style={{ width: 0, height: 0 }} />
+          <canvas ref={canvas} aria-hidden className="pointer-events-none absolute max-w-none" style={{ width: 0, height: 0, maxWidth: 'none' }} />
           <div className={`absolute inset-0 overflow-hidden ${corners}`}>
             <div ref={inside} className="absolute top-0 left-0 origin-top-left">
               {/* (UI SDK places it for a frame of its own: here it fills the box that is moved.) */}
