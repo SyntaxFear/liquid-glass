@@ -20,12 +20,14 @@
 // What a sum is stands in glass-sum.ts, how the keys are pressed in glass-keys.tsx, the pane is GlassPanel's.
 // Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
 
-import { useImperativeHandle, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 import { usePageLocale } from './glass-dates'
 import { PAD_SIZES, PadKey, usePad, type PadSize } from './glass-keys'
 import { GlassPanel, type GlassPanelProps } from './glass-panel'
-import { Glyph, QUIET, ownHeight, upTo, useAnswers } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, QUIET, ownHeight, upTo, useAnswers } from './glass-parts'
+import { NO_BARS } from './glass-scroll-bar'
+import { useSideFade } from './glass-side-fade'
 import { MOST, clearsEntry, pressKey, shownOf, sumOf, type Operator, type Sum, type SumKey } from './glass-sum'
 
 export type GlassCalculatorSize = PadSize
@@ -96,7 +98,6 @@ function writer(locale: string) {
   const sign = parts.find((part) => part.type === 'minusSign')?.value ?? '-'
   const point = parts.find((part) => part.type === 'decimal')?.value ?? '.'
   const digits = Array.from({ length: 10 }, (_, i) => whole.format(i))
-  const group = whole.formatToParts(1234567).find((part) => part.type === 'group')?.value ?? ''
   const number = (n: number) => {
     const far = Math.abs(n)
     return (n !== 0 && (far >= 1e12 || far < 1e-6) ? short : plain).format(n || 0)
@@ -105,22 +106,41 @@ function writer(locale: string) {
     const [front, part] = text.replace('-', '').split('.')
     return `${text.startsWith('-') ? sign : ''}${whole.format(Number(front))}${part === undefined ? '' : point + [...part].map((digit) => digits[+digit]).join('')}`
   }
-  /** A number out of a text that was pasted, or null. */
-  const read = (text: string) => {
-    const said = [...text.trim()].map((char) => (digits.includes(char) ? String(digits.indexOf(char)) : char)).join('').replace(/[\s\u200e\u200f\u061c]/g, '').replace(/[−–]/, '-')
-    const tidy = (group.trim() ? said.replaceAll(group, '') : said).replace(point, '.').replace(/^[^\d.-]+|[^\d]+$/g, '')
-    return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(tidy) ? Number(tidy) : null
-  }
+  const read = (text: string) => readNumber([...text].map((char) => (digits.includes(char) ? String(digits.indexOf(char)) : char)).join(''), point)
   return { number, entry, read, digits, point }
+}
+
+/**
+ * A number out of a text that was pasted, with its currency or its unit; or null. `1,5` and `1.5` are the same one, for
+ * people paste from pages of other languages: a sign stands for thousands only where three digits follow it (two
+ * in India's way), and is `point` in the page's language where it could be both. What is not sure is not a number.
+ */
+function readNumber(text: string, point: string) {
+  const plain = text.trim().replace(/[\u200e\u200f\u061c]/g, '').replaceAll('−', '-').replaceAll('٫', '.').replaceAll('٬', "'")
+  // (Up to three letters in front, with a point of their own: `Rs.500`. A single letter behind is another number: `5k`.)
+  const found = /^([-+]?)\s*(?:\p{Sc}|\p{L}{1,3}(?:\.|\p{Sc}|(?=[\s-])))?\s*([-+]?)(\d[\d.,'’\s]*|\.\d+)(e[-+]?\d+)?\s*(?:\p{Sc}|\s\p{L}{2,3}\.?)?$/iu.exec(plain)
+  if (!found || (found[1] && found[2])) return null
+  const body = found[3].trim().replace(/\s/g, ' ').replaceAll('’', "'")
+  const signs: string[] = body.match(/[.,' ]/g) ?? []
+  const last = signs.at(-1)
+  const [front, behind] = last ? [body.slice(0, body.lastIndexOf(last)), body.slice(body.lastIndexOf(last) + 1)] : [body, '']
+  const thousands = (part: string, by: string) => part.split(by).every((some, i, all) => (i === 0 ? /^[1-9]\d{0,2}$/.test(some) : i === all.length - 1 ? /^\d{3}$/.test(some) : /^\d{2,3}$/.test(some)))
+  const make = (whole: string, rest = '') => Number(`${found[1] || found[2]}${whole || 0}.${rest || 0}${found[4] ?? ''}`)
+  if (!last) return make(body)
+  // All of them the same sign, and thousands by what follows: unless it is the point of the page's language, standing alone.
+  if (signs.every((sign) => sign === last) && thousands(body, last) && !(signs.length === 1 && last === (point === ',' ? ',' : '.'))) return make(body.replaceAll(last, ''))
+  const by = signs[0]!
+  if (!/[.,]/.test(last) || !/^\d*$/.test(behind) || signs.lastIndexOf(last) !== signs.indexOf(last) || !signs.slice(0, -1).every((sign) => sign === by)) return null
+  return signs.length === 1 ? make(front, behind) : thousands(front, by) ? make(front.replaceAll(by, ''), behind) : null
 }
 
 /** The number as it is told: as many digits as are seen. */
 const told = (n: number) => (Number.isFinite(n) ? Number(n.toPrecision(MOST)) : null)
 
-/** As large as it goes on one line, and never cut. A digit is as wide as 0.66 of its height at the most, what stands between them half of that. */
-const fits = (text: string, most: number): CSSProperties => {
+/** As large as it goes on one line, and never under `least`. A digit is as wide as 0.66 of its height at the most, what stands between them half of that. */
+const fits = (text: string, most: number, least = 0): CSSProperties => {
   const wide = [...text].reduce((sum, char) => sum + (/[\p{Nd}\p{L}−-]/u.test(char) ? 0.66 : 0.36), 0)
-  return { fontSize: `min(${most}px, ${(100 / Math.max(1, wide)).toFixed(2)}cqw)` }
+  return { fontSize: `clamp(${least}px, ${(100 / Math.max(1, wide)).toFixed(2)}cqw, ${most}px)` }
 }
 
 export function GlassCalculator({
@@ -196,6 +216,12 @@ export function GlassCalculator({
   const screen = SCREEN[size]
   const large = sum.result === null && sum.entry && !sum.made ? write.entry(sum.entry) : show(shownOf(sum))
   const over = line(sum)
+  // A long sum does not fit at 11 px either: its end is seen, where it is written, and it scrolls.
+  const paper = useRef<HTMLDivElement>(null)
+  const scrolls = useSideFade(paper)
+  useLayoutEffect(() => {
+    if (paper.current) paper.current.scrollLeft = paper.current.scrollWidth
+  }, [over])
   const key = (value: SumKey, content: ReactNode, label?: string, variant: 'quiet' | 'bare' | 'solid' = 'quiet', word = false) => (
     <PadKey key={value} value={value} size={size} variant={variant} down={down === value} disabled={disabled} word={word} aria-label={label}>
       {content}
@@ -229,9 +255,11 @@ export function GlassCalculator({
       {/* (A sum reads from the left in every language, and stands at the right as on paper.) */}
       <div dir="ltr" className="px-4 pt-3 pb-1">
         <div className="@container flex flex-col items-end tabular-nums">
-          <span className={`flex h-6 max-w-full items-center leading-6 whitespace-pre ${QUIET}`} style={fits(over, 15)}>
-            {over}
-          </span>
+          <div ref={paper} tabIndex={scrolls ? 0 : undefined} className={`max-w-full overflow-x-auto overflow-y-clip rounded ${NO_BARS} ${FOCUS_INSIDE}`}>
+            <div className={`flex h-6 w-max items-center leading-6 whitespace-pre ${QUIET}`} style={fits(over, 15, 11)}>
+              {over}
+            </div>
+          </div>
           <span className="flex max-w-full items-center font-semibold tracking-tight whitespace-pre" style={{ height: screen.line, ...fits(large, screen.number) }}>
             {large}
           </span>
