@@ -234,8 +234,8 @@ export function GlassMaskedInput({
     onValueChange?.(say, { text: writeMask(next).text, complete: isWhole(next) })
   }
 
-  // Begun and not whole: the browser holds the form back.
-  const wrong = held.chars.length > 0 && !isWhole(held) ? incompleteLabel : ''
+  // Begun and not whole, if only with what the mask begins with: the browser holds the form back.
+  const wrong = text !== '' && !isWhole(held) ? incompleteLabel : ''
   useLayoutEffect(() => {
     const el = input.current
     // (Not by its `validationMessage`: that of a field that is off is empty.)
@@ -297,7 +297,7 @@ export function GlassMaskedInput({
           className={`h-[1lh]! w-full rtl:text-right ${inputClassName}`}
         />
         {left && (
-          <span aria-hidden className={`pointer-events-none absolute inset-0 flex items-center overflow-clip whitespace-pre select-none rtl:hidden ${inputClassName}`}>
+          <span aria-hidden className={`pointer-events-none absolute inset-0 flex items-center overflow-clip bg-transparent! whitespace-pre select-none rtl:hidden ${inputClassName}`}>
             <span className={`invisible ${/(^|\s)!?font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(?!\S)/.test(inputClassName) ? '' : 'font-medium'}`}>{text}</span>
             {/* (Open places next to each other are not to look like one line.) */}
             <span className={`font-normal text-current/50 ${placeholder === undefined ? 'tracking-[0.12em]' : ''}`}>{left}</span>

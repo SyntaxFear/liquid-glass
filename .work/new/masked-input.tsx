@@ -75,6 +75,8 @@ export const Typed = () => {
   w.set = set
   return <GlassMaskedInput key={mask} aria-label="Typed" mask={mask} onValueChange={said} />
 }
+/** Two that begin differently. */
+export const Fronts = () => <GlassMaskedInput aria-label="Phone" mask={['+1 (###) ###-####', '+44 #### ######']} literals onValueChange={said} />
 /** Off or read-only while its text comes. */
 export const Waits = () => {
   const [{ v, ...rest }, set] = useState<any>({ v: 'AB' })
@@ -83,7 +85,7 @@ export const Waits = () => {
 }
 export const Classes = () => (
   <div className="grid w-80 gap-3">
-    {['', 'font-mono', 'tracking-widest', 'text-lg', 'font-bold', 'pl-4', 'text-center', 'text-end'].map((name) => (
+    {['', 'font-mono', 'tracking-widest', 'text-lg', 'font-bold', 'pl-4', 'bg-yellow-200', 'text-center', 'text-end'].map((name) => (
       <GlassMaskedInput key={name} aria-label={name} mask="##-####" defaultValue="123" className="w-full" inputClassName={name} />
     ))}
   </div>
