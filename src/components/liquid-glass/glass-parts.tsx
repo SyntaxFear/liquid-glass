@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 // ── Words ───────────────────────────────────────────────────────────────────
@@ -265,6 +265,32 @@ export const cutWords = (children: ReactNode) => {
   close()
   return parts
 }
+
+/**
+ * What a server component handed over, without the wrapper it may come in. An element from there can be a
+ * `react.lazy` in place of itself (in Next.js' development a plain `<a>` often is), and so is the type of
+ * every component with `"use client"`. React opens it as it draws; who reads `props` or `type` before that
+ * opens it here, as UI SDK does for its `render`. One that has not arrived yet is waited for (React's `use`).
+ */
+export function settled<T>(value: T): T {
+  let own = value
+  for (;;) {
+    const lazy = own as { $$typeof?: symbol; _init?: (payload: unknown) => T; _payload?: unknown } | null | undefined
+    if (lazy?.$$typeof !== Symbol.for('react.lazy')) return own
+    let waits: PromiseLike<unknown> | undefined
+    try {
+      own = lazy._init!(lazy._payload)
+    } catch (thrown) {
+      if (typeof (thrown as PromiseLike<unknown> | null)?.then !== 'function') throw thrown
+      waits = thrown as PromiseLike<unknown>
+    }
+    // (What it gives is not read: the next turn opens the wrapper, which is ready by then. `use`, alone of the hooks, may stand in a loop and in a function that a component calls as it draws; the linter's rule only knows it by its name.)
+    if (waits) waitFor(waits)
+  }
+}
+
+/** The one element of yours that a part is put on (`asChild`). Two of them, or a text, are React's own error. */
+export const onlyChild = <P = unknown,>(children: unknown) => Children.only(settled(children) as ReactNode) as ReactElement<P>
 
 /** The words on a surface that has opened, dark or light by the tone of its glass, where it is not a list of those rows (a date picker's pane, a question). */
 export const SURFACE_INK = 'text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'

@@ -23,14 +23,14 @@
 // marked `aria-current`); its menu is GlassMenu, which needs UI SDK's packages. Without WebGL2 the
 // glass is a plain frosted pill. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { clamp } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
-import { fitWidth, FOCUS, FullWidth, Glyph, INK, isFit, noWider, QUIET, QUIET_ON_GLASS } from './glass-parts'
+import { fitWidth, FOCUS, FullWidth, Glyph, INK, isFit, noWider, onlyChild, QUIET, QUIET_ON_GLASS } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassSoftButton } from './glass-soft-button'
@@ -242,7 +242,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
 /** One level: a link with `href` (or your own, with `asChild`), plain words without. The last one is the page itself. */
 export function GlassBreadcrumbItem({ children, icon, asChild = false, className = '', ...rest }: GlassBreadcrumbItemProps) {
   const { at, current, size, glass } = useContext(PlaceContext)
-  const own = asChild ? (Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>) : null
+  const own = asChild ? onlyChild<{ className?: string; children?: ReactNode }>(children) : null
   const name = own ? own.props.children : children
   const link = own ?? (rest.href === undefined ? null : <a />)
 

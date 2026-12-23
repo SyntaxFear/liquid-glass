@@ -29,10 +29,10 @@
 // it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { MenuContextTrigger } from '@ui-sdk/react/menu'
-import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { useContext, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassMenu, GlassMenuContent, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
-import { FOCUS } from './glass-parts'
+import { FOCUS, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export { createMenuController } from '@ui-sdk/react/menu'
@@ -67,7 +67,7 @@ const TARGET =
 /** What the menu is about: an area, or your own element (`asChild`). Where nothing in it takes the focus, give it a `tabIndex={0}` for the keyboard. */
 export function GlassContextMenuTrigger({ children, asChild = false, className = '', onContextMenu, ...rest }: GlassContextMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
-  const own = asChild ? (Children.only(children) as ReactElement<{ className?: string }>) : undefined
+  const own = asChild ? onlyChild<{ className?: string }>(children) : undefined
   const place = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(`${own?.props.className ?? ''} ${className}`) ? '' : 'relative'
   return (
     <MenuContextTrigger
