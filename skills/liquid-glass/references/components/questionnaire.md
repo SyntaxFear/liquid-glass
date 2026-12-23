@@ -5,6 +5,8 @@
 > A few questions, one at a time, on one card of glass. Press an answer or its number, and the next question slides in while the glass takes its size.
 
 ```tsx
+'use client'
+
 import { GlassQuestionnaire, type GlassQuestion } from '@/components/liquid-glass/glass-questionnaire'
 
 const questions: GlassQuestion[] = [
@@ -110,6 +112,8 @@ The answers are an object with one entry for each question, by its `id`: the opt
 ### One question in a conversation
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
@@ -139,6 +143,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
 ```
 
 With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.

@@ -66,6 +66,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/scroll-area.json
 ```
 
+The code on this page also uses Avatar and Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/card.json
+```
+
 > The behaviour (the thumb and its track, when they are seen, the tab stop, following the end of a chat) comes from UI SDK's Scroll Area, so Scroll Area needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -100,6 +106,8 @@ import { GlassScrollBar, NO_BARS } from '@/components/liquid-glass/glass-scroll-
 ### A strip with buttons
 
 ```tsx
+'use client'
+
 import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 
 /** A flat picture where you would have a photo: a window, and what is seen from it. */

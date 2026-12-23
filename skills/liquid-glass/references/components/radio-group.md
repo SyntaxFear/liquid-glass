@@ -5,6 +5,8 @@
 > One answer out of a few, all of them in view. Each option is a round well under a cap of clear glass; choose one and its dot grows in as the last one's goes.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { RadioGroup } from '@/components/liquid-glass/controls/RadioGroup'
