@@ -228,7 +228,8 @@ export function GlassPhoneInput({
   const wrong = text !== '' && !complete(held) ? incompleteLabel : ''
   useLayoutEffect(() => {
     const el = input.current
-    if (!el || el.validationMessage === wrong) return
+    // (Not by its `validationMessage`: that of a field that is off is empty.)
+    if (!el) return
     const was = el.validity.customError
     el.setCustomValidity(wrong)
     // (A GlassField has looked already, as the digit was written: it looks again.)
