@@ -5,6 +5,8 @@
 > A look at what is behind a link before following it. Rest the pointer on the link and a small card of glass grows out of it, and stays while you are on it.
 
 ```tsx
+'use client'
+
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
 
@@ -86,6 +88,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/hover-card.json
 ```
 
+The code on this page also uses Avatar:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 > The behaviour (the delay, the way from the link to the card, the placement, Escape) comes from UI SDK's Hover Card, so Hover Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -113,6 +121,8 @@ The card opens once the pointer has rested on the link for 400 ms, on the spring
 ### Beside a list
 
 ```tsx
+'use client'
+
 import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
 import { GlassChip } from '@/components/liquid-glass/glass-chip'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
@@ -170,11 +180,19 @@ export default function Demo() {
 }
 ```
 
+This example also uses Card and Chip:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/chip.json
+```
+
 `asChild` puts the trigger on your own link, here a whole row, and `side="right"` opens the card beside the list, so that it never covers the next row.
 
 ### Asked for when it opens
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
@@ -235,6 +253,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Skeleton:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/skeleton.json
 ```
 
 What is in the card is made when it opens, so that is the moment to fetch it. The glass grows around whatever comes later.
