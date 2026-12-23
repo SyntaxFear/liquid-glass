@@ -4,6 +4,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
 import { GlassNumberKeypad } from '@/components/liquid-glass/glass-number-keypad'
 import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassSheet, GlassSheetContent } from '@/components/liquid-glass/glass-sheet'
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 
 const w = (typeof window === 'undefined' ? {} : window) as any
@@ -72,6 +73,18 @@ export const Goes = () => {
       {!gone && <GlassNumberKeypad className="absolute! inset-0" maxLength={2} onComplete={() => go(true)} />}
     </div>
   )
+}
+export const InSheet = () => (
+  <GlassSheet defaultOpen>
+    <GlassSheetContent aria-label="PIN">
+      <GlassNumberKeypad className="mx-auto" defaultValue="12345678901234567890" onValueChange={log('said')} />
+    </GlassSheetContent>
+  </GlassSheet>
+)
+/** What stands over it gets taller with every digit. */
+export const Pushed = () => {
+  const [n, set] = useState(0)
+  return <><div style={{ height: n * 30 }} /><GlassNumberKeypad onValueChange={() => set((x) => x + 1)} /></>
 }
 export const Own = () => (
   <div className="grid w-80 gap-4">
