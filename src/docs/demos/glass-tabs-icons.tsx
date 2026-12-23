@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutGridIcon, ListIcon, Rows3Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 // What each layout looks like: how many blocks, in how many columns, how tall.
 const layouts = {
