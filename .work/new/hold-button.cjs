@@ -73,6 +73,8 @@ module.exports = async ({ open, ok, settle }) => {
     const d = await open('hold-button/Off', { nogl: true })
     for (const q of ['[data-at=off]', '[data-at=set]']) { const b = await d.locator(q).boundingBox(); await d.mouse.move(b.x + 20, b.y + 9); await d.mouse.down(); await settle(d, 350); await d.mouse.up() }
     ok('off: it cannot be held', !(await yes(d)))
+    // (As in Safari, where a press gives a button no focus: there is none to be lost.)
+    await d.evaluate(() => document.querySelector('[data-at=turns]').addEventListener('mousedown', (e) => e.preventDefault()))
     await d.locator('[data-at=turns]').hover(); await d.mouse.down(); await settle(d, 200); await d.evaluate(() => window.off(true)); await settle(d, 100); await d.evaluate(() => window.off(false)); await settle(d, 900); await d.mouse.up()
     ok('switched off and on while it is held: not done', !(await yes(d)) && (await at(d, '[data-at=turns]')).state === 'idle' && !(await at(d, '[data-at=turns]')).there, JSON.stringify(await at(d, '[data-at=turns]')))
     await settle(d, 450); await d.locator('[data-at=turns]').hover(); await d.mouse.down(); ok('and it can be held again', await till(d, 'success', '[data-at=turns]')); await d.mouse.up(); await d.done()

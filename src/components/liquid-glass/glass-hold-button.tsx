@@ -224,6 +224,8 @@ export function GlassHoldButton({
     const el = button.current
     if (!el) return
     const { runs, from, to: goal } = way.current
+    // (It is back already.)
+    if (!to && !goal && !runs.length) return
     const at = runs[0]?.playState === 'running' ? from + (goal - from) * (runs[0].effect?.getComputedTiming().progress ?? 1) : goal
     const parts = ['fill', 'lit', 'ink'].map((name) => el.querySelector<HTMLElement>(`[data-hold=${name}]`)!)
     const [fill, lit] = parts
