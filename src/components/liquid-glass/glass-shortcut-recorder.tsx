@@ -296,8 +296,11 @@ export function GlassShortcutRecorder({
   const props = field?.props({ id: at.button, 'aria-describedby': describedBy }) as { 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: 'true' } | undefined
   const names = labelledBy ?? (label ? at.name : (props?.['aria-labelledby'] ?? ''))
   const shown = (which: string) => (
-    <span ref={caps} className="flex w-max shrink-0">
-      <GlassKbd keys={which} size={size === 'sm' ? 'sm' : 'md'} />
+    // (As high as the line, or smaller caps would stand at its top.)
+    <span className="flex h-full shrink-0 items-center">
+      <span ref={caps} className="flex w-max">
+        <GlassKbd keys={which} size={size === 'sm' ? 'sm' : 'md'} />
+      </span>
     </span>
   )
   return (
