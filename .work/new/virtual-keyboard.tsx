@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
 
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
 import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
 import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-keyboard'
@@ -62,3 +65,25 @@ export const Georgian = () => (
   <><GlassInput aria-label="Name" /><GlassVirtualKeyboard layout={{ rows: ['ქწერტყუიოპ', 'ასდფგჰჯკლ', 'ზხცვბნმ'], shifted: ['ქჭეღთყუიოპ', 'აშდფგჰჟკლ', 'ძხჩვბნმ'] }} labels={{ keyboard: 'Georgian', space: 'ქართული' }} /></>
 )
 export const Own = () => <><GlassInput aria-label="Name" /><GlassVirtualKeyboard id="mine" data-x="1" className="h-72 w-full rounded-none" /></>
+const FRUIT = ['Apple', 'Apricot', 'Banana', 'Bandana'].map((label) => ({ value: label.toLowerCase(), label }))
+/** Beside whatever opens: a press on a key is none outside of it. */
+export const Lists = () => (
+  <div className="grid gap-4">
+    <GlassCombobox aria-label="One" options={FRUIT} onValueChange={log('one')} />
+    <GlassMultiSelect aria-label="Many" options={FRUIT} onValueChange={log('many')} />
+    <p id="away">Away</p>
+    <GlassPopover><GlassPopoverTrigger>Rename</GlassPopoverTrigger><GlassPopoverContent aria-label="Rename"><GlassInput aria-label="New name" /></GlassPopoverContent></GlassPopover>
+    <div className="h-60" />
+    <GlassVirtualKeyboard className="fixed! inset-x-0 bottom-0 mx-auto" size="sm" />
+  </div>
+)
+/** The line of the page. */
+export const Page = () => (<><GlassInput aria-label="Name" inputMode="none" /><GlassVirtualKeyboard className="fixed bottom-4 left-1/2 w-[min(40rem,calc(100%-2rem))] -translate-x-1/2" /></>)
+export const Extras = () => (
+  <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <GlassInput aria-label="Name" />
+    {[['@'], ['@', '.com'], ['www.', '.com', '.org'], ['@', '.com', '.org', '-'], ['ä', 'ö', 'ü', 'ß', 'é'], ['1', '2', '3', '4', '5', '6', '7']].map((extra, i) => <GlassVirtualKeyboard key={i} className={i % 2 ? 'w-80' : 'w-full'} extra={extra} />)}
+  </div>
+)
+export const Accents = () => (<><GlassInput aria-label="Name" /><GlassVirtualKeyboard layout="azerty" /><GlassVirtualKeyboard layout="qwertz" id="de" /></>)
+export const Aside = () => (<><input type="number" aria-label="Count" step="any" /><div id="edit" contentEditable suppressContentEditableWarning className="min-h-10">rich</div><GlassVirtualKeyboard /></>)

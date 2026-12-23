@@ -5,13 +5,13 @@ import { GlassVirtualKeyboard, type GlassVirtualKeyboardProps } from '@/componen
 import { GlassToggleGroup, GlassToggleGroupItem } from '@/components/liquid-glass/glass-toggle-group'
 
 const LAYOUTS: Record<string, GlassVirtualKeyboardProps['layout']> = {
-  Greek: { rows: ['ςερτυθιοπ', 'ασδφγηξκλ', 'ζχψωβνμ'] },
+  Greek: { rows: ['άέήίόύώ', 'ςερτυθιοπ', 'ασδφγηξκλ', 'ζχψωβνμ'] },
   // Georgian has no capitals: Shift has the letters that share a key.
   Georgian: { rows: ['ქწერტყუიოპ', 'ასდფგჰჯკლ', 'ზხცვბნმ'], shifted: ['ქჭეღთყუიოპ', 'აშდფგჰჟკლ', 'ძხჩვბნმ'] },
   French: 'azerty',
 }
 
-// Another alphabet is three rows of letters. The keys share the width, however many there are.
+// Another alphabet is three rows of letters, or four with their accents. The keys share the width, however many there are.
 export default function Demo() {
   const [name, setName] = useState('Greek')
   return (
