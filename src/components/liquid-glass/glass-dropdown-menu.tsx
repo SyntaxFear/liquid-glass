@@ -31,10 +31,10 @@
 // Without WebGL2 it is a plain frosted list.
 
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, createMenuController, type MenuProps } from '@ui-sdk/react/menu'
-import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type PointerEvent, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { cutWords, giveWay, noWider, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
+import { cutWords, giveWay, noWider, onlyChild, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -109,7 +109,7 @@ export function GlassDropdownMenuTrigger({ children, asChild = false, className 
       if (over) keepPress(event)
     },
   }
-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} {...press} />
+  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} {...press} />
   return (
     <MenuTrigger
       data-glass-host=""

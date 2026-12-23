@@ -32,14 +32,14 @@
 // WebGL2 the pane and the menu are plain frosted ones.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone } from './glass-parts'
+import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -519,7 +519,7 @@ export function GlassItem({
   const off = disabled ? { 'aria-disabled': true, role: 'link', tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : undefined
   let main = <div id={`${id}-title`}>{title}</div>
   if (asChild) {
-    const child = Children.only(children) as ReactElement<{ className?: string; onClick?: MouseEventHandler<HTMLElement> }>
+    const child = onlyChild<{ className?: string; onClick?: MouseEventHandler<HTMLElement> }>(children)
     const press: MouseEventHandler<HTMLElement> = (event) => {
       child.props.onClick?.(event)
       onClick?.(event)
