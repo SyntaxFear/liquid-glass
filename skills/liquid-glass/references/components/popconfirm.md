@@ -5,6 +5,8 @@
 > "Delete this row?", asked right where the button was pressed. The button unfolds into a small question with two answers and folds back once one is given.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { MailSend01Icon } from '@hugeicons/core-free-icons'
@@ -75,6 +77,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popconfirm.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (the top layer, the placement, the focus, Escape, the outside press and the ARIA) comes from UI SDK's Popover, so Popconfirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -101,6 +109,8 @@ The title asks, the button that does it answers with a verb, and the other one c
 ### In the rows of a list
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon } from '@hugeicons/core-free-icons'
@@ -172,6 +182,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Item:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
 ```
 
 `asChild` puts it on your own button, and the question opens beside that button on a card of its own. Nothing is drawn until it is asked, so every row of a long table can have one. `align="end"` lines it up with the end of the row, and what the row does when it is pressed is not set off by the answers.
