@@ -15420,6 +15420,13 @@ const EVERY_RELEASE: Release[] = [
           'Action Bar, bir iletişim kutusundaki sorudan sonra da odağı geri veriyor; zorunlu renklerde odak Emoji Picker\'da, boş bir tarihte ve tablo sütununun kenarında görünüyor. Bir yanıt yazılırken kodun bir mesaja gidebiliyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'On a phone: Dialog and Sheet stand over the keyboard, and a thumb that scrolls the page a little slanted no longer moves a Slider, a video\'s timeline or the cropper\'s zoom.',
+          'Telefonda: Dialog ve Sheet klavyenin üstünde duruyor; sayfayı biraz eğik kaydıran parmak artık Slider\'ı, videonun zaman çizgisini ya da kırpıcının yakınlaştırmasını oynatmıyor.',
+        ),
+      },
     ],
   },
   {
