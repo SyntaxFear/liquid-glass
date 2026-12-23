@@ -15427,6 +15427,13 @@ const EVERY_RELEASE: Release[] = [
           'Telefonda: Dialog ve Sheet klavyenin üstünde duruyor; sayfayı biraz eğik kaydıran parmak artık Slider\'ı, videonun zaman çizgisini ya da kırpıcının yakınlaştırmasını oynatmıyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Message Scroller holds the place of whoever reads while an answer comes as HTML from a string (marked and others), and lets a finger go. A Code Block that is being written keeps where it was scrolled to, and an answer that goes on does not fade in anew.',
+          'Message Scroller, yanıt bir dizeden HTML olarak gelirken de (marked ve benzerleri) okuyanın yerini koruyor ve parmağı bırakıyor. Yazılmakta olan bir Code Block kaydırıldığı yerde kalıyor; süren bir yanıt baştan belirmiyor.',
+        ),
+      },
     ],
   },
   {
