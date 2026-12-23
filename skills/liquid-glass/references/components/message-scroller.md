@@ -120,6 +120,10 @@ Give it a height, and the messages, the oldest first. It looks at what is in the
 
 `onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.
 
+- Give each message one `key` for good. A message of yours whose key changes when the server answers is a new one to it: it lands again, and takes you to the end.
+- Where one box shows several conversations, give the scroller the conversation's own key (`key={chat.id}`), so that each opens at its end.
+- To go to a message from your own code (a search result, a quote), call `scrollIntoView({ block: 'center' })` on its element, without `behavior: 'smooth'`: a smooth way ends early if something above it changes its height meanwhile.
+
 ## Examples
 
 ### An answer that grows

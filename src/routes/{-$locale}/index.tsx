@@ -119,7 +119,7 @@ function Home() {
 
   return (
     // Pulled up under the transparent header, so the rails run to the top of the page.
-    <main className="-mt-16">
+    <main id="content" className="-mt-16">
       {/* ── Hero: one promise, then the glass ── */}
       <section className="relative overflow-hidden">
         <div className={`${column} bg-background`}>
