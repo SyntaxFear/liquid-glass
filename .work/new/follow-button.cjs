@@ -47,7 +47,9 @@ module.exports = async ({ open, ok, settle }) => {
   const finger = async () => {
     const p = await open('follow-button/Basic', { nogl: true, touch: true, width: 390 })
     await p.locator(B).tap(); await settle(p, 200); ok('a tap: Following', (await at(p)).word === 'Following', (await at(p)).word)
-    await p.locator('[data-next]').tap(); await settle(p, 60); ok('a finger never sees Unfollow', (await at(p)).word === 'Following')
+    await p.locator('[data-next]').tap(); await settle(p, 60); ok('after a tap elsewhere: Following', (await at(p)).word === 'Following')
+    const b = await p.locator(B).boundingBox(), c = await p.context().newCDPSession(p), to = [{ x: b.x + 20, y: b.y + 15 }]
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: to }); await settle(p, 200); ok('a finger held on it does not see Unfollow', (await at(p)).word === 'Following', (await at(p)).word); await c.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
     await p.locator(B).tap(); await settle(p, 200); ok('a tap: Follow', (await at(p)).word === 'Follow' && (await says(p)).join() === 'true,false', await says(p))
     await p.done()
   }

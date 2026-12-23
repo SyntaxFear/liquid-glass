@@ -155,6 +155,6 @@ Done on this branch, in a commit of its own that changes no look: `glass-toggle.
 ## results
 check: PASS. consistent: CONSISTENT. tsc: the known error only. hooks: PASS. shoot: ALL PASS (light, dark, phone, no WebGL). edges: ALL PASS. scenes: ALL PASS; parts broken on purpose fail their own cases.
 Unfollow in red, as drawn with WebGL2: #c10007 on the light glass, #ffa2a2 on the dark, by the glass's own tone.
-`edges.cjs` now lets a flood be, where the first glass under it is not shown: GlassToggle that is pressed failed there too.
+`edges.cjs` now lets a flood be (the second glass of one control), where the first glass under it is not shown.
 Not tried: Safari, Firefox, a real phone, a screen reader.
 Unsure: after a press the keyboard's user sees Following until they come back, though Enter would unfollow; the state is read aloud.
