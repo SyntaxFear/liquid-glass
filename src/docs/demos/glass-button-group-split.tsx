@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, CopyIcon, GitBranchIcon } from '@hugeicons/core-free-icons'
 
-import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from '@/components/liquid-glass'
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from '@/components/liquid-glass/glass-button-group'
 
 // Clear glass on the page's own colour, with nothing behind it to bend. Top: a split button, the main action
 // and its options in one body. Bottom: text that is not a button, and the three sizes.
