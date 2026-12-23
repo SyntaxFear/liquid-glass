@@ -231,7 +231,7 @@ export function RangeSlider({
     const d = drag.current
     if (d && e.pointerId !== d.id) return
     // A touch the page took for a scroll leaves the value as it found it.
-    if (d && e.type === 'pointercancel' && !d.moved) setOwn(d.before)
+    if (d && e.type === 'pointercancel') setOwn(d.before)
     if (own.current.told) tellForm(hidden(), 'change')
     own.current.told = false
     // (The keys go on from here, unless it was a finger that scrolled the page. A ring round it is for them alone.)
