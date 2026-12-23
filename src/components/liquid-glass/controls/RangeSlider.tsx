@@ -11,7 +11,7 @@ import { useEffect, useRef, type PointerEvent } from 'react'
 
 import { GlassCounter } from '../glass-counter'
 import { usePageLocale } from '../glass-dates'
-import { OFF_AROUND } from '../glass-parts'
+import { keepsTap, OFF_AROUND } from '../glass-parts'
 import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
 import { glassTokens } from './glass/tokens'
@@ -199,6 +199,8 @@ export function RangeSlider({
     const raw = min + saturate(f) * (max - min)
     setOwn(scrubTo(raw, { min, max, step }).value)
   }
+  useEffect(() => keepsTap(areaRef.current), [areaRef])
+
   const localX = (e: PointerEvent<HTMLDivElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {

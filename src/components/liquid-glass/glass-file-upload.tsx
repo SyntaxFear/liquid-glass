@@ -808,7 +808,7 @@ export function GlassFileUpload<Result = unknown>({
     () => ({ waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale }),
     [waitingLabel, uploadingLabel, uploadedLabel, errorLabel, retryLabel, cancelLabel, removeLabel, locale],
   )
-  const width = avatar ? upTo(className, 'w-48', { holds: 'min-w-[min(12rem,calc(100%-10rem))]' }) : upTo(className, 'w-96', { holds: 'min-w-[min(24rem,calc(100%-10rem))]' })
+  const width = upTo(className, avatar ? 'w-48' : 'w-96')
   return (
     <FileInput
       ref={root}
@@ -825,7 +825,7 @@ export function GlassFileUpload<Result = unknown>({
         setLeft({ open: true, files })
         if (shake && !matchMedia('(prefers-reduced-motion: reduce)').matches) well()?.animate(INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x}px)`, easing: INPUT_SHAKE.ease })), { duration: INPUT_SHAKE.ms })
       }}
-      className={`min-w-0 ${width} ${className}`}
+      className={`${width} ${className}`}
       {...rest}
     >
       {({ value: files, disabled: off }) => (

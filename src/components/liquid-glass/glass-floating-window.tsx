@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, usePaneGlass } from './glass-dialog'
-import { FOCUS_INSIDE, Glyph, PANES, POP, openedOver, SLIDE, still, Going, useAsOpen, useHold, useOpenAlong, usePageBody, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, ownsTap, PANES, POP, openedOver, SLIDE, still, Going, useAsOpen, useHold, useOpenAlong, usePageBody, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -310,6 +310,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
   // ── A drag ──
   let drag: { id: number; sides: Sides | null; x: number; y: number; box: Box; place: Place; size: typeof size; moved: boolean; el: HTMLElement } | null = null
   let trail: { x: number; y: number; t: number }[] = []
+  const spend = ownsTap(host)
   const box = (): Box => ({ x: now.x.x, y: now.y.x, w: now.w.x, h: now.h.x })
 
   const down = (event: PointerEvent, el: HTMLElement, sides: Sides | null) => {
@@ -396,7 +397,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     Object.assign(now, { x: { x, v: 0 }, y: { x: clamp(y, room.y, room.y + room.h - h), v: 0 }, w: { x: w, v: 0 }, h: { x: h, v: 0 } })
     draw()
   }
-  /** The click that may follow a drag is heard by nobody. After a finger's none comes: what waits for it goes with the next press. */
+  /** The click that may follow a drag is heard by nobody: not by the pill or the title, and after a finger's, which may have left the window behind, not by the page either. What waits for one that does not come goes with the next press. */
   let deaf: (() => void) | null = null
   const drop = () => {
     if (!drag) return
@@ -416,6 +417,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     if (event.type === 'pointercancel') return cancel()
     drop()
     if (!moved) return go(PACE.land)
+    spend()
     // The press that ends a drag is not one on the pill.
     const hush = (click: MouseEvent) => {
       // (A key's click has no `detail`: it is always meant.)

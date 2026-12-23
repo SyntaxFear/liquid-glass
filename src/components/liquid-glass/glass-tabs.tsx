@@ -20,7 +20,7 @@ import type { ReactNode } from 'react'
 
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { SURFACE_INK } from './glass-parts'
+import { hugs, SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }
@@ -106,7 +106,7 @@ export function GlassTabs<T extends string>({
       orientation={orientation}
       name={name}
       data-glass-host=""
-      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
+      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}

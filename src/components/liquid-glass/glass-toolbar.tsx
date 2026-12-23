@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, OFF_AS_ONE, type GlassLayerProps } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
-import { Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
+import { FullWidth, Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassToggleGroup, GlassToggleGroupItem, ToggleRow } from './glass-toggle-group'
@@ -138,7 +138,7 @@ export type GlassToolbarToggleProps = {
   /** The keys that do the same (`mod+b`). They are shown, not bound. */
   shortcut?: string
 } & Tool &
-  Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'onSelect'>
+  Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'onSelect' | 'onChange'>
 
 export type GlassToolbarToggleGroupProps<V extends string = string, Multiple extends boolean = false> = {
   /** A GlassToolbarToggle with a `value` each. */
@@ -387,7 +387,7 @@ export function GlassToolbar({
       {...rest}
     >
       {/* (Where the place is only as wide as what is in it, it stays as wide as the whole bar: or there would never be room again.) */}
-      {fit && !vertical && <span aria-hidden className="col-start-1 row-start-1 h-0 max-w-full" style={{ width: fit.full }} />}
+      {fit && !vertical && <FullWidth of={fit.full} />}
       <BarContext.Provider value={bar}>
         <Tips.Provider value={tips}>
           <GroupBar.Provider value>

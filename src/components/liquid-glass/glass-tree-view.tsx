@@ -48,7 +48,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue, ownWidth } from './glass-parts'
+import { EASE, FRAMED, Glyph, LINE, LIST_ROWS, QUIET, ROW_CORNERS, SLIDE, TONE, still, useValue, placed } from './glass-parts'
 import { LIFTED_GLASS, LIFTED_SLACK } from './glass-sortable-list'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassSpinner } from './glass-spinner'
@@ -128,7 +128,7 @@ export type GlassTreeViewProps<Multiple extends boolean = false> = {
   controller?: TreeController
   /** On the panel: its size (`w-64`, `h-80`), its corners (`rounded-*`). As wide as what it stands in by default. */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'defaultChecked' | 'children' | 'className'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'defaultChecked' | 'children' | 'className' | 'onChange'>
 
 // ── The items ───────────────────────────────────────────────────────────────
 
@@ -743,7 +743,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
       {said}
     </span>
   )
-  const width = ownWidth(className) ? '' : 'w-full'
+  const width = placed(className)
   if (variant === 'glass') {
     return (
       <GlassCard {...SURFACE_CARD} className={`flex min-w-0 flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>

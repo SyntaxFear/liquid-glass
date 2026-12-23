@@ -32,7 +32,7 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger, type GlassDropdownMenuContentProps } from './glass-dropdown-menu'
 import { GlassMenuRadioGroup, GlassMenuRadioItem } from './glass-menu'
-import { Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
+import { Glyph, ownWidth, QUIET_ON_GLASS, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 
 export type GlassSplitButtonAction<V extends string = string> = {
@@ -102,7 +102,7 @@ export function GlassSplitButton<V extends string = string>({
   tempo,
   side,
   align,
-  className,
+  className = '',
   ...rest
 }: GlassSplitButtonProps<V>) {
   const id = useId()
@@ -134,7 +134,7 @@ export function GlassSplitButton<V extends string = string>({
   /** There are others. */
   const more = actions.length > 1
   // (On a colour, white that is let through a little is too faint to read.)
-  const made = material ?? (/(^|\s)!?bg-/.test(className ?? '') ? 'tinted' : 'clear')
+  const made = material ?? (/(^|\s)!?bg-/.test(className) ? 'tinted' : 'clear')
   const quiet = made === 'tinted' ? '' : QUIET_ON_GLASS
   const face = (action: GlassSplitButtonAction<V>) => (
     <>
@@ -149,7 +149,7 @@ export function GlassSplitButton<V extends string = string>({
   const s = PARTS[size]
   return (
     <GlassDropdownMenu surface={surface} tempo={tempo}>
-      <GlassButtonGroup data-glass-split={id} size={size} material={material} surface={surface} tint={tint} tempo={tempo} disabled={disabled} className={className} {...rest}>
+      <GlassButtonGroup data-glass-split={id} size={size} material={material} surface={surface} tint={tint} tempo={tempo} disabled={disabled} className={`${ownWidth(className) ? '' : 'w-auto'} ${className}`} {...rest}>
         {/* (Busy, it is not dimmed: it is the one at work. A press on it then does nothing, and leaves the focus where it is.) */}
         <GlassButtonGroupItem aria-busy={busy || undefined} aria-disabled={busy || main.disabled || disabled || undefined} onClick={() => !busy && !main.disabled && run(main.value)} className={`flex-1 ${more ? `${s[made]} ${s.main}` : ''} ${busy ? 'pointer-events-auto! cursor-progress! opacity-100!' : ''}`}>
           {busy ? <GlassSpinner size={size === 'sm' ? 'xs' : 'sm'} label="" /> : main.icon}

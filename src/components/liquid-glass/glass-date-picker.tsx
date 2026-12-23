@@ -39,7 +39,7 @@ import { GlassCalendarMonths, type GlassCalendarLook } from './glass-calendar'
 import { dayOf, inFullYear, readDayHours, timeOf, usePageLocale, weekdaysOf } from './glass-dates'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton } from './glass-input-group'
-import { FIELD_BOX, Glyph, SURFACE_INK, softButton, upTo, useGoesAlong, useValue, noWider } from './glass-parts'
+import { FIELD_BOX, Glyph, SURFACE_INK, softButton, upTo, useGoesAlong, useValue } from './glass-parts'
 import { GlassPopupContext, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import type { GlassSurface } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -217,10 +217,10 @@ export const PANE = {
   'data-glass-popup': '',
   'data-glass-skip': '',
   sideOffset: 12,
-  className: `group/glass flex max-h-[max(var(--available-height),min(15rem,50dvh-4rem))] flex-col rounded-[32px] ${SURFACE_INK}`,
+  className: `group/glass flex max-h-[max(var(--available-height),min(15rem,50dvh-4rem))] max-w-[calc(100vw-1rem)] flex-col rounded-[32px] ${SURFACE_INK}`,
 } as const
 /** What stands on it: as wide as the calendar (more presets than fit go on a second line), and it scrolls where the window has less room than it is tall, as on a phone in a dialog. */
-export const INSIDE = `min-h-0 w-min overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`
+export const INSIDE = `min-h-0 w-min max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-3 ${NO_BARS}`
 /**
  * UI SDK's date parts tell the form around them nothing of a change: it is told here, of what the
  * visitor types or chooses. (Not of what your code sets or a reset puts back, as with every control.)
@@ -301,7 +301,7 @@ export function GlassDatePicker({
     setValue(first)
   })
   const now = today ?? todayDate(options.timeZone)
-  const width = upTo(className, 'w-72', { holds: 'min-w-[min(18rem,calc(100%-10rem))]' })
+  const width = upTo(className, 'w-72')
 
   return (
     <DatePicker
@@ -322,7 +322,7 @@ export function GlassDatePicker({
       today={today}
       closeOnSelect={!withTime}
       fixedWeeks
-      className={`min-w-0 ${noWider(className)} ${width} ${className}`}
+      className={`${width} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a browser's own date field opens.

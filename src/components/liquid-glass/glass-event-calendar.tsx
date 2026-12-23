@@ -992,7 +992,8 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   const home = homes.find((day) => day === (spot?.day ?? here)) ?? homes.find((day) => day >= here) ?? homes.at(-1)
   const morning = today && startOf(today) === home ? (minuteOf(now?.slice(11)) ?? 480) : 480
   const list = home === undefined ? undefined : stops.get(home)
-  const current = (spot?.id && spot.day === home && list?.find(({ id }) => id === spot.id)) || nearest(list, spot?.at ?? (timed ? morning : -200))
+  const height = spot?.at ?? (timed ? morning : -200)
+  const current = (spot?.id && spot.day === home && list?.find(({ id }) => id === spot.id)) || nearest(list, height)
   const tab = current?.id
 
   /** Space on it lifts it. (On any other it is a press.) */
@@ -1004,7 +1005,14 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const stop = (event.target as HTMLElement).closest<HTMLElement>('[data-event-stop]')
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !stop || home === undefined || !list || !current) return
+    const page = event.key === 'PageDown' ? 1 : event.key === 'PageUp' ? -1 : 0
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
+    // (Nothing on this page: the board itself has the focus, and the pages turn on from there.)
+    if (page && event.target === event.currentTarget) {
+      event.preventDefault()
+      return go(startOf(turned(date, view, page)), height)
+    }
+    if (!stop || home === undefined || !list || !current) return
     if (event.key === ' ' && lifts(stop)) {
       // (Its click, on the way up, is not one.)
       event.preventDefault()
@@ -1013,7 +1021,6 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1
     const x = event.key === 'ArrowRight' ? rtl : event.key === 'ArrowLeft' ? -rtl : 0
     const y = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
-    const page = event.key === 'PageDown' ? 1 : event.key === 'PageUp' ? -1 : 0
     const row = startOf(startOfWeek(dayAt(home), weekStartsOn))
     if (y) {
       const next = list[list.indexOf(current) + y]
@@ -1022,7 +1029,12 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
       else if (over !== undefined) go(over, -FAR * y)
     } else if (x && !lists) go(home + x * DAY, current.at)
     else if (page) go(startOf(turned(dayAt(home), view, page)), current.at)
-    else if ((event.key === 'Home' || event.key === 'End') && (month || view === 'week')) go(event.key === 'Home' ? row : row + 6 * DAY, current.at)
+    else if (event.key === 'Home' || event.key === 'End') {
+      const end = event.key === 'End'
+      if (month || view === 'week') go(end ? row + 6 * DAY : row, current.at)
+      // (One day, or a list of them: its first and its last.)
+      else go(view === 'agenda' ? (homes.at(end ? -1 : 0) as number) : home, end ? FAR : -FAR)
+    }
     else return
     event.preventDefault()
   }
@@ -1030,13 +1042,16 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   // The focus goes where the keys have gone; and on, when what had it was taken away.
   const within = useRef(false)
   useLayoutEffect(() => {
-    const lost = within.current && !held && document.activeElement === document.body
+    const at = document.activeElement
+    const none = tab === undefined
+    const lost = within.current && !held && (at === document.body || (at === root.current && !none))
     if (!take.current && !lost) return
-    const el = all(root.current, '[data-event-stop]').find((one) => one.dataset.eventStop === tab)
+    // (With nothing on the page the board has it, for the next key; not from the small month, which keeps its own.)
+    const el = !none ? all(root.current, '[data-event-stop]').find((one) => one.dataset.eventStop === tab) : take.current || view !== 'month' ? root.current : null
     if (!el) return
     take.current = false
     el.focus({ preventScroll: true })
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (!none) el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   })
 
   // The one that was made opens, once it is there and has landed.
@@ -1144,7 +1159,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   return (
     <Popover controller={control} onPayloadChange={(next) => setPayload(String(next ?? ''))} onOpenChange={change}>
       {/* (Cut 1 px inside the pane, whose line at the edge nothing may cover.) */}
-      <div ref={root} {...board} className="relative h-full overflow-clip rounded-[19px]">
+      <div ref={root} {...board} {...(tab === undefined && { tabIndex: -1, role: 'group', 'aria-label': labels.empty })} className={`relative h-full overflow-clip rounded-[19px] ${RINGED}`}>
         {timed ? <Hours {...props} date={date} narrow={narrow} weekStartsOn={weekStartsOn} view={view} setDate={setDate} recall={recall} /> : month ? <Month {...props} month={date.slice(0, 7)} weekStartsOn={weekStartsOn} /> : <Agenda month={view === 'month'} date={date} setDate={setDate} groups={agenda} today={today} tab={tab} weekStartsOn={weekStartsOn} items={items} recall={recall} />}
         {held && (
           <div
@@ -1196,6 +1211,10 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
     </Popover>
   )
 }
+
+/** The board's own focus, drawn over what lies on it. */
+const RINGED =
+  "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-40 focus-visible:after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-[#3291FF] focus-visible:after:content-['']"
 
 /** The room the details take beside an event (px): their width, and 8 on either side. */
 const DETAILS = 304
