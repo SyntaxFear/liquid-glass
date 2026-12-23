@@ -1,4 +1,4 @@
-import { Fragment, Suspense, memo, use, useEffect, useRef, useState, type ComponentType } from 'react'
+import { Fragment, Suspense, memo, use, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { tiles } from 'virtual:docs/tiles'
@@ -64,13 +64,23 @@ function Demo({ demo }: { demo: ComponentType | Promise<ComponentType> }) {
 }
 
 /** Memo: a boundary that waits is drawn anew, empty, when what is around it is rendered again with other props. */
+/** How tall a tile's demo was as its page was left, for when one comes back to it: empty and shorter, it would put another component under the reader's eyes. */
+const tall = new Map<string, number>()
+
 const Stage = memo(function Stage({ slug, className }: { slug: string; className: string }) {
   const box = useRef<HTMLDivElement>(null)
   const [{ demo, come }] = useState(() => lazyDemo(slug))
   useEffect(() => whenNear(box.current!, come), [come])
+  useLayoutEffect(() => {
+    const el = box.current!
+    return () => {
+      const { paddingTop, paddingBottom } = getComputedStyle(el)
+      tall.set(slug, el.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom))
+    }
+  }, [slug])
   return (
     <div ref={box} className={className}>
-      <Suspense>
+      <Suspense fallback={<div style={{ height: tall.get(slug) }} />}>
         <Demo demo={demo} />
       </Suspense>
     </div>
