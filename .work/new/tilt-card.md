@@ -58,7 +58,11 @@ Open, and decided: the side under the pointer goes down and none comes up, so th
       },
       {
         type: 'p',
-        text: 'It is a GlassCard, and `className` is that card\'s: its size, its room at the edges, its corners. It never stands out of its place as it leans, so it may lie at the edge of the page.',
+        text: 'It is a GlassCard, and `className` is that card\'s: its size, its room at the edges, its corners. It never stands out of its place as it leans, so it may lie at the edge of the page. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
+      },
+      {
+        type: 'p',
+        text: 'A card that is a link as a whole: put the link round it. The leaning card draws back from the edge of its place, and a link inside it would miss a press there.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-tilt-card-picture', title: 'Pictures with depth' },
@@ -113,7 +117,7 @@ none
 ## edges
 - Value: `tilt` NaN, below 0, 900, changed while it leans. It has no value and stands in no form; a field and a button on it work.
 - Data: empty, a long word, Arabic, a long text, twelve on one page (only the one under the pointer leans).
-- Pointer: the corner, the hair between its place and its leaning edge, a pane laid over it, scrolled away from under a mouse at rest, the window losing the focus; a finger that rests, is lifted, and that scrolls the page.
+- Pointer: the corner, the hair between its place and its leaning edge, a pane laid over it, scrolled away from under a mouse at rest, the window losing the focus; a link round the card, pressed at the very corner; a finger that rests, is lifted, and that scrolls the page.
 - Keyboard and screen reader: nothing to reach, nothing said; what is on it is as on any card.
 - Open and close: does not apply, nothing opens.
 - Where it stands: the nine places and eight looks of `edges.cjs`; as wide as the page at 500 and 320 px with 20 degrees, measured on every frame.
@@ -121,7 +125,7 @@ none
 - Motion: no jump, reduced motion, also turned on while it leans.
 - React and the server: `edges.cjs`; taken away while it leans; id, style, data, class, ref and handlers arrive.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (27 lines). edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at, also leaning to two sides in both themes.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (28 lines). edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at, also leaning to two sides in both themes.
 Failed first and then repaired: leaning both ways a wide card stood 15 px above its own height; scrolled away from under a mouse at rest it stayed leaning.
 Broken on purpose, and caught: the smaller size of a wide card, its place measured without the lean, the pane over it, scrolled away, the window's focus, `tilt` changed while it leans, reduced motion turned on.
 Broken on purpose, and not caught: `pointercancel`. Chromium sends a `pointerleave` right after it, which lets go too.
