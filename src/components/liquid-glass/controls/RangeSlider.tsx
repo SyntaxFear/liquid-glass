@@ -117,8 +117,8 @@ export function RangeSlider({
   const fraction = partOf(current)
 
   const sim = useRef({ value: { x: fraction, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring, stretch: 0, pressed: false })
-  // One pointer at a time (a second finger changes nothing). `before`: the value the press found, put back if the browser takes the touch for a scroll before it has moved the thumb.
-  const drag = useRef<{ id: number; startX: number; startFraction: number; before: number; moved: boolean } | null>(null)
+  // One pointer at a time (a second finger changes nothing). `before`: the value the press found, put back if the browser takes the touch for a scroll.
+  const drag = useRef<{ id: number; startX: number; startFraction: number; before: number } | null>(null)
   // A value of the pointer's is told to the form once it stands, and `change` as the pointer lets go of one.
   const own = useRef({ set: false, told: false })
   const hidden = () => areaRef.current?.parentElement?.querySelector('[data-slot="slider-input"]') ?? areaRef.current
@@ -216,7 +216,7 @@ export function RangeSlider({
       start = x / areaW
       setFraction(start)
     }
-    drag.current = { id: e.pointerId, startX: x, startFraction: start, before: current, moved: false }
+    drag.current = { id: e.pointerId, startX: x, startFraction: start, before: current }
     e.preventDefault()
   }
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -224,7 +224,6 @@ export function RangeSlider({
     // (Turned off while it is held, it goes no further.)
     if (!d || e.pointerId !== d.id || e.currentTarget.hasAttribute('data-disabled')) return
     const dx = localX(e) - d.startX
-    if (Math.abs(dx) > 3) d.moved = true
     setFraction(d.startFraction + dx / areaW)
   }
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
