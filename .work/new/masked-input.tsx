@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassMaskedInput, type GlassMaskDetails } from '@/components/liquid-glass/glass-masked-input'
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
 
 const w = (typeof window === 'undefined' ? {} : window) as any
 const log = (name: string) => (v: unknown) => void (w[name] = [...(w[name] ?? []), v])
@@ -68,3 +69,34 @@ export const Wrong = () => (
     <GlassPanel className="w-72 p-5"><GlassField name="a"><GlassFieldLabel>Plate</GlassFieldLabel><GlassMaskedInput mask="@@-###" defaultValue="AB" className="w-full" /><GlassFieldError /></GlassField><button>Save</button></GlassPanel>
   </form>
 )
+/** Shapes that begin with letters or digits of their own. */
+export const Typed = () => {
+  const [mask, set] = useState('#')
+  w.set = set
+  return <GlassMaskedInput key={mask} aria-label="Typed" mask={mask} onValueChange={said} />
+}
+/** Off or read-only while its text comes. */
+export const Waits = () => {
+  const [{ v, ...rest }, set] = useState<any>({ v: 'AB' })
+  w.set = set
+  return <GlassMaskedInput aria-label="Waits" name="a" mask="@@-###" value={v} onValueChange={(next) => set({ v: next })} {...rest} />
+}
+export const Classes = () => (
+  <div className="grid w-80 gap-3">
+    {['', 'font-mono', 'tracking-widest', 'text-lg', 'font-bold', 'pl-4', 'text-center', 'text-end'].map((name) => (
+      <GlassMaskedInput key={name} aria-label={name} mask="##-####" defaultValue="123" className="w-full" inputClassName={name} />
+    ))}
+  </div>
+)
+/** Takes no 7, in the middle either. */
+export const Middle = () => {
+  const [v, set] = useState('123456')
+  return <GlassMaskedInput aria-label="No 7" mask="##-##-##-##" value={v} onValueChange={(next) => next.includes('7') || set(next)} />
+}
+export const Small = () => <GlassMaskedInput aria-label="Small" mask="hh_hh" tokens={{ h: /[0-9a-f]/ }} uppercase onValueChange={said} />
+/** Phone Input has the same rule. */
+export const WaitsPhone = () => {
+  const [rest, set] = useState<any>({ value: '+1201' })
+  w.set = set
+  return <GlassPhoneInput aria-label="Phone" {...rest} onValueChange={(value: any) => set({ value })} />
+}

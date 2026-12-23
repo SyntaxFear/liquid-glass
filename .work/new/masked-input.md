@@ -77,7 +77,7 @@ import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
         type: 'props',
         rows: [
           { name: 'mask', type: 'string | string[]', description: 'The shape: `#` a digit, `@` a letter, `*` either, everything else as it is. Several, from short to long, where the text may have more than one.' },
-          { name: 'tokens', type: '{ [character]: RegExp }', description: 'Characters of your own in the mask, each with what may stand in its place: `{ h: /[0-9a-f]/i }`.' },
+          { name: 'tokens', type: '{ [character]: RegExp }', description: 'Characters of your own in the mask, each with what may stand in its place: `{ h: /[0-9a-f]/i }`. A `_` cannot be written: it is a place left open.' },
           { name: 'uppercase', type: 'boolean', default: 'false', description: 'Letters are written as capitals.' },
           { name: 'literals', type: 'boolean', default: 'false', description: '`value`, what you are told and what a form sends have the mask\'s own characters in them.' },
           { name: 'value / defaultValue', type: 'string', description: 'The text, when it is yours to keep, or what the field begins with. It is put into the mask, with or without the mask\'s own characters.' },
@@ -101,7 +101,8 @@ import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
           'One native input. A mask of digits alone brings the keyboard of digits on a phone; set `autoComplete` where the browser may know the text (`postal-code`).',
           'The caret stays where you write. Backspace after a dash takes the character before it, Delete before one the character after it.',
           'What is left of the shape is only seen: say the shape in the label or a GlassFieldHint if somebody has to know it before they write.',
-          'It reads from the left in every language, and stands at the field\'s start.',
+          'It reads from the left in every language, and stands at the field\'s start. On a page that runs right to left, and where `inputClassName` moves the text to the middle or the end, what is left of the shape is not shown.',
+          'An input method is waited for. A phone\'s keyboard that puts letters together first, as many on Android do, gets the dashes and the capitals once the word is finished; one for digits gets them at once.',
         ],
       },
     ],
@@ -131,11 +132,12 @@ mask|input mask|pattern input|formatted input|plate|serial number|tax number|zip
 | `GlassMaskedInput`, `maskText` | `glass-masked-input` | `mask`, `tokens`, `uppercase`, `literals`, `value` / `defaultValue` / `onValueChange(value, { text, complete })` |
 ## agents
 - `glass-masked-input.tsx` (shape): one GlassInputGroupInput that keeps its own text, as Phone Input's. What the browser changed is found by comparing with the text that was there and with where the caret was before (`stood`, the browser's own `beforeinput`: React's is another event); without it the text is taken for a whole new one, as a browser fills it in. What is left of the shape lies over the input, whose own words are unseen in it: the input is one line tall for that. A place left open is `_` everywhere, in the value too, or a parent that gives the value back would close it.
+- `keys` holds what was typed since the field was empty: whoever types `+1 (555`, or `2031` into `20##`, means the mask's own front and not its first places (`readKeys`). Any other edit forgets it.
 - `glass-mask.ts`: what a mask is, without React. `takeOut` and `putIn` never lose a character that was not meant; keep that.
 ## index
 export { GlassMaskedInput, maskText, type GlassMaskDetails, type GlassMaskTokens, type GlassMaskedInputProps } from './glass-masked-input'
 ## shared
-none
+`glass-phone-input.tsx`, the effect that says that a number is not whole: `if (!el || el.validationMessage === wrong) return` → `if (!el) return`. The message of a field that is off is always empty, so a number that became whole meanwhile stayed wrong for good. Made in a commit of its own; its case is `WaitsPhone` in this test.
 ## edges
 - The value: refused, 80 ms late while it is written, `null`, `undefined`, a number, untidy, too long, with and without the mask's own characters; a mask that changes and changes back.
 - Data: no mask, several, digits of its own (`20##`), prefix, brackets, tokens of yours with a `g`; Arabic and full-width digits, an emoji, accents.
@@ -151,4 +153,5 @@ none
 - `scenes.cjs main masked-input`: ALL PASS. `edges.cjs main masked-input`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at, also beside Phone Input and Input Group.
 - `check.cjs`: CHECK PASS. `consistent.cjs main masked`: CONSISTENT. `hooks.sh`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: five faults put in on purpose (no open places, no waiting for a refusal, a fixed character that stops Backspace, no caret from before, no waiting for an input method) were each found, by 9, 3, 2, 1 and 1 cases.
+- Repaired after the first judging (90 and 91): the mask's own front typed by hand, a field that was off while its text came, a pasted `_`, a font of one's own on the input, the caret after a refusal, open places that ran together. 23 cases that fail on 08289ef6.
 - Not tried here: Safari, Firefox, the keyboards of real phones, a screen reader.
