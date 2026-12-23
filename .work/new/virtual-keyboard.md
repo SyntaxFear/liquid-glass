@@ -54,7 +54,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
       },
       {
         type: 'p',
-        text: 'There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine\'s own keyboard away on a touch screen.',
+        text: 'There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine\'s own keyboard away on a touch screen.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-virtual-keyboard-email', title: 'An address' },
@@ -134,4 +134,5 @@ export { GlassVirtualKeyboard, type GlassVirtualKeyboardLabels, type GlassVirtua
 - `check.cjs`: CHECK PASS. `consistent.cjs main virtual-keyboard glass-keys`: CONSISTENT. `hooks.sh`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: five faults put in on purpose (a press that takes the focus, a key the field refused, Shift that lets go too early, `maxLength` without the focus, writing that moves the focus) were each found.
 - Repaired after the first judging (90 and 88): it could not write in a field with a list, the usage line ran out of a phone, three keys of your own took the space bar, French and German letters were missing, a native number was emptied from the keys, an editor took the focus, `#+=` had no name. Each has a case; four of these repairs taken out again were each found.
+- After the second judging (97): the words about a dialog.
 - Not tried here: Safari and Firefox (both know `insertText`; where one says no, the text is set by hand), a real touch screen, a screen reader.

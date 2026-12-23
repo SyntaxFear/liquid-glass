@@ -223,7 +223,7 @@ export function GlassVirtualKeyboard({
     return () => document.removeEventListener('focusin', onFocus)
   }, [])
 
-  // Somebody writes with it in what is open: to UI SDK a press on it is none outside of that, and a modal pane does not shut it off.
+  // Somebody writes with it in what is open: to UI SDK a press on it is none outside of that. (Under the dim of a dialog it cannot be pressed: there it goes into the dialog.)
   useEffect(() => bindPersistentLayer(root.current!), [])
 
   // Shift: when it was pressed last, and whether something was written while a finger was on it.
