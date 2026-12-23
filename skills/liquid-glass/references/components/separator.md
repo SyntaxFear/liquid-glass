@@ -54,6 +54,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/separator.json
 ```
 
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 > What it says to a screen reader comes from UI SDK's Separator, so Separator needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -116,6 +122,13 @@ export default function Demo() {
     </ul>
   )
 }
+```
+
+This example also uses Avatar and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
 ```
 
 A margin of your own (`ms-11`) starts the line where the text does; `inset` stops it short of both ends. Where the page already says that things are apart, as a list does, `decorative` keeps it from a screen reader.
