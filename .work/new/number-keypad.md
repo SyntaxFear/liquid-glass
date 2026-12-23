@@ -144,4 +144,5 @@ export { GlassNumberKeypad, type GlassNumberKeypadLabels, type GlassNumberKeypad
 - `check.cjs`: CHECK PASS. `consistent.cjs main number-keypad glass-keys`: CONSISTENT, with one `kit-ok` for the key's `<button>`. `hooks.sh`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: six faults put in on purpose (keys that wait for the click, the click after the pad has gone, no waiting for a parent, the focus after it was off, the focus taken from a field, delete that runs on off its key) were each found.
 - Repaired after the first judging (93): a pull on a sheet under the pad wrote the digit it began on, and held delete ran on under a finger that had left it.
+- After the second judging (97 and 98): a telephone number that is only a plus counts as nothing in a form, and held delete does not go on by itself after the pad was off. Each with a case that failed before.
 - Not tried here: Safari, Firefox, real thumbs on a real phone, a screen reader.
