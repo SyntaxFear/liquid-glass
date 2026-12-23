@@ -88,28 +88,28 @@ const SIZES: Record<GlassProgressCircleSize, { box: number; ring: number; many: 
   lg: { box: 96, ring: 8, many: 6, gap: 2, check: 36, text: 'text-xl' },
 }
 /** Progress' design units: a track of 32 in a tube of 68. */
-const TRACK = 32
-const TUBE = 68
-const MARGIN = { x: 40, top: 50, bottom: 150 }
+export const TRACK = 32
+export const TUBE = 68
+export const MARGIN = { x: 40, top: 50, bottom: 150 }
 // The fill is this component's motion, and Progress' own.
 /** Progress' spring, and the same as a CSS timing function over 0.7 s. */
-const FILL = { omega: 9, zeta: 0.85 }
-const FILL_CSS = 'linear(0,0.041,0.139,0.261,0.389,0.511,0.619,0.712,0.788,0.849,0.896,0.931,0.957,0.976,0.988,0.997,1.002,1.005,1.006,1.006,1)'
+export const FILL = { omega: 9, zeta: 0.85 }
+export const FILL_CSS = 'linear(0,0.041,0.139,0.261,0.389,0.511,0.619,0.712,0.788,0.849,0.896,0.931,0.957,0.976,0.988,0.997,1.002,1.005,1.006,1.006,1)'
 /** The running stretch: its share of the ring, and the seconds it takes for one turn. */
 const RUN = { length: 0.4, seconds: 1.4 }
-const COLOURS = ['#3291FF', '#34c759', '#ff8d28', '#ff383c']
+export const COLOURS = ['#3291FF', '#34c759', '#ff8d28', '#ff383c']
 
 type Ring = { radius: number; part: number; color?: string }
 type DialProps = { box: number; thick: number; hole: number; rings: Ring[]; segments: number; running: boolean }
 
 /** How much of a circle this length is. */
-const share = (length: number, radius: number) => length / (2 * Math.PI * Math.max(radius, 1))
+export const share = (length: number, radius: number) => length / (2 * Math.PI * Math.max(radius, 1))
 
 /** How far a ring has come, from 0 to 1. */
 const shareOf = ({ value, max }: { value: number; max: number }) => saturate(value / max) || 0
 
 /** From one piece of the ring to the next, middle line to middle line, in shares of a turn: their round ends, and what is seen between those. */
-const apart = (thick: number, radius: number) => share(thick + Math.max(2, thick * 0.5), radius)
+export const apart = (thick: number, radius: number) => share(thick + Math.max(2, thick * 0.5), radius)
 
 /** The middle line of each piece of the ring, in shares of a turn from the top. Its ends are round and go past it by half the ring's thickness. */
 function piecesOf(segments: number, thick: number, radius: number): [from: number, to: number][] {
@@ -123,32 +123,46 @@ const upTo = ({ part, radius }: Ring, thick: number, segments: number) => (part 
 
 /** The rings in plain SVG: small ones, `tube={false}`, and all of them without WebGL2. */
 function Plain({ box, thick, rings, segments, running }: DialProps) {
+  const id = useId()
   const point = (at: number, r: number) => `${(Math.sin(at * 2 * Math.PI) * r).toFixed(3)} ${(-Math.cos(at * 2 * Math.PI) * r).toFixed(3)}`
   const way = (from: number, to: number, r: number) => `M${point(from, r)}A${r} ${r} 0 0 1 ${point((from + to) / 2, r)}A${r} ${r} 0 0 1 ${point(to, r)}`
   const svg = { 'aria-hidden': true, viewBox: `${-box / 2} ${-box / 2} ${box} ${box}`, fill: 'none', strokeWidth: thick, strokeLinecap: 'round', className: 'pointer-events-none absolute inset-0 size-full' } as const
   return (
     <>
       <svg {...svg}>
-        {rings.map((ring, i) =>
-          piecesOf(segments, thick, ring.radius).map(([from, to], n) => {
-            const full = running ? 0 : saturate(upTo(ring, thick, segments) * segments - n)
-            const d = way(from, to, ring.radius)
-            return (
-              <g key={`${i}-${n}`}>
-                <path d={d} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
-                {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
-                <path
-                  d={d}
-                  pathLength={1}
-                  strokeDasharray="2 2"
-                  stroke={ring.color ?? glassTokens.light.accent}
-                  className="motion-reduce:transition-none!"
-                  style={{ strokeDashoffset: 2 - full, opacity: full > 0.001 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, opacity 0s ${full > 0.001 || running ? 0 : 0.4}s` }}
-                />
-              </g>
-            )
-          }),
-        )}
+        {rings.map((ring, i) => {
+          const pieces = piecesOf(segments, thick, ring.radius)
+          const part = running ? 0 : saturate(upTo(ring, thick, segments))
+          // The fill is one length that runs behind the pieces: no piece shows colour before the one ahead of it is full. It ends inside a piece, never in a gap.
+          const last = Math.max(Math.ceil(part * segments - 0.001) - 1, 0)
+          const full = saturate(part * segments - last)
+          const [start, stop] = [pieces[0][0], pieces[segments - 1][1]]
+          const end = part * segments > 0.001 ? (pieces[last][0] + (pieces[last][1] - pieces[last][0]) * full - start) / (stop - start) : 0
+          return (
+            <g key={i}>
+              {pieces.map(([from, to], n) => (
+                <path key={n} d={way(from, to, ring.radius)} className="stroke-[#c6c5c9] dark:stroke-[#34353b]" />
+              ))}
+              {segments > 1 && (
+                <mask id={`${id}-${i}`} maskUnits="userSpaceOnUse" x={-box / 2} y={-box / 2} width={box} height={box}>
+                  {pieces.map(([from, to], n) => (
+                    <path key={n} d={way(from, to, ring.radius)} stroke="#fff" />
+                  ))}
+                </mask>
+              )}
+              {/* (A dash of no length would still show its round ends: it goes out once it has run back.) */}
+              <path
+                d={way(start, stop, ring.radius)}
+                mask={segments > 1 ? `url(#${id}-${i})` : undefined}
+                pathLength={1}
+                strokeDasharray="2 2"
+                stroke={ring.color ?? glassTokens.light.accent}
+                className="motion-reduce:transition-none!"
+                style={{ strokeDashoffset: 2 - end, opacity: end > 0 ? 1 : 0, transition: `stroke-dashoffset .7s ${FILL_CSS}, opacity 0s ${end > 0 || running ? 0 : 0.4}s` }}
+              />
+            </g>
+          )
+        })}
       </svg>
       {running && (
         <svg {...svg} data-glass-spin="" className={`${svg.className} [animation-duration:1.4s]! transition-opacity duration-150 starting:opacity-0`}>
