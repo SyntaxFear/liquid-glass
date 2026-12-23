@@ -74,7 +74,7 @@ export type GlassFieldRowProps = { className?: string } & Omit<HTMLAttributes<HT
 // it) and one that takes another's place takes its room too. The space between the rows is the
 // rows' own (a grid's `gap` would lie around the empty ones as well).
 const LAYOUT = {
-  vertical: 'grid-cols-[minmax(0,1fr)] [&>*+*]:mt-2 [&>[data-slot=field-label]+[data-slot=field-description]]:mt-0',
+  vertical: 'content-start grid-cols-[minmax(0,1fr)] [&>*+*]:mt-2 [&>[data-slot=field-label]+[data-slot=field-description]]:mt-0',
   // The control is what is neither a label, a hint nor a message. It stands beside the label, or
   // beside the label and the hint; the two words stay together at its middle.
   horizontal:

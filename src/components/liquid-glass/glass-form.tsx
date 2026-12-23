@@ -38,7 +38,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import { flushSync, useFormStatus } from 'react-dom'
 
 import { GlassAlert } from './glass-alert'
 import { GlassButton, type GlassButtonProps } from './glass-button'
@@ -284,7 +284,8 @@ const Spinner = () => <GlassSpinner size="sm" label="" />
 
 /** What the button says: letter by letter, as every glass button's label changes. (An element of its own: the GlassSwap around a button's label sees it stay the same.) */
 function Words({ idle, pending, sent }: { idle: string; pending: string; sent: string }) {
-  const { state } = useContext(FormContext)
+  const { state: own } = useContext(FormContext)
+  const state = useFormStatus().pending ? 'pending' : own
   const row = 'col-start-1 row-start-1 inline-flex items-center gap-2'
   return (
     <span className="grid place-items-center">
@@ -304,7 +305,8 @@ function Words({ idle, pending, sent }: { idle: string; pending: string; sent: s
 
 /** The button that sends the form: Apple's blue, unless you bring a `bg-*` of your own or `material="clear"`. */
 export function GlassFormSubmit({ children = 'Submit', pendingLabel = 'Sending', successLabel = 'Sent', material = 'tinted', className = '', onClick, ...rest }: GlassFormSubmitProps) {
-  const { state } = useContext(FormContext)
+  const { state: own } = useContext(FormContext)
+  const state = useFormStatus().pending ? 'pending' : own
   const pending = state === 'pending'
   const colour = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? TONE.blue.solid : ''
   return (

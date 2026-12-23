@@ -28,6 +28,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { NumberInput, NumberInputControl, NumberInputDecrement, NumberInputIncrement, type NumberInputOptions } from '@ui-sdk/react/number-input'
 import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
 
+import { usePageLocale } from './glass-dates'
 import { GlassCounter } from './glass-counter'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
 import { GlassInputGroup, GlassInputGroupButton, type GlassInputGroupProps } from './glass-input-group'
@@ -113,6 +114,7 @@ export function GlassNumberInput({
   onKeyDown,
   ...rest
 }: GlassNumberInputProps) {
+  const lang = usePageLocale(locale)
   const [mode, setMode] = useState<Mode>('drums')
   // Drums that come back after a number was written are new ones, at rest on it.
   const [written, setWritten] = useState(0)
@@ -193,7 +195,7 @@ export function GlassNumberInput({
   const width = upTo(className, widths[size])
   return (
     <NumberInput
-      {...{ value, defaultValue, onValueCommit, min, max, step, largeStep, smallStep, format, locale, wheel, disabled, readOnly, required, name, form, controller }}
+      {...{ value, defaultValue, onValueCommit, min, max, step, largeStep, smallStep, format, locale: lang, wheel, disabled, readOnly, required, name, form, controller }}
       onValueChange={change}
       render={<GlassInputGroup ref={host} size={size} disabled={disabled} material={material} surface={surface} shake={shake} className={`${width} ${className}`} />}
     >

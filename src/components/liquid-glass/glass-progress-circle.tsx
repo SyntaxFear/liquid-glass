@@ -27,6 +27,7 @@ import { pressedLens, saturate, stepSpring, type Spring } from './controls/glass
 import { glassTokens } from './controls/glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
+import { usePageLocale } from './glass-dates'
 import { GlassStyles } from './glass-layer'
 import { Glyph, INK, noWider } from './glass-parts'
 
@@ -243,7 +244,7 @@ export function GlassProgressCircle({
   children,
   showValue = true,
   format,
-  locale,
+  locale: ownLocale,
   celebrate = false,
   color,
   tube = true,
@@ -251,6 +252,7 @@ export function GlassProgressCircle({
   'aria-labelledby': labelledBy,
   ...rest
 }: GlassProgressCircleProps) {
+  const locale = usePageLocale(ownLocale)
   const id = useId()
   const s = SIZES[size]
   const small = size === 'xs' || size === 'sm'
