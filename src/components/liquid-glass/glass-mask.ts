@@ -16,6 +16,8 @@ export type Mask = {
   fixed: string[]
   /** An example of it, for a placeholder: `00-AA`. */
   shape: string
+  /** The same with its places open: `__-__`. */
+  open: string
   /** Whether nothing but digits is written in it. */
   digits: boolean
 }
@@ -35,7 +37,7 @@ const TOKENS: Record<string, { takes: (char: string) => boolean; example: string
 }
 
 function parseMask(text: string, tokens: GlassMaskTokens = {}): Mask {
-  const mask: Mask = { slots: [], fixed: [''], shape: '', digits: true }
+  const mask: Mask = { slots: [], fixed: [''], shape: '', open: '', digits: true }
   const all = [...text]
   for (let i = 0; i < all.length; i++) {
     const own = Object.hasOwn(tokens, all[i]) ? tokens[all[i]] : undefined
@@ -44,12 +46,14 @@ function parseMask(text: string, tokens: GlassMaskTokens = {}): Mask {
       mask.slots.push(known.takes)
       mask.fixed.push('')
       mask.shape += known.example
+      mask.open += HOLE
       mask.digits &&= known.takes === isDigit
       continue
     }
     if (all[i] === '\\' && i + 1 < all.length) i++
     mask.fixed[mask.fixed.length - 1] += all[i]
     mask.shape += all[i]
+    mask.open += all[i]
   }
   return mask
 }

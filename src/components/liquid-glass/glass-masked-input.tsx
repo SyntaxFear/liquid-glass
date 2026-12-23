@@ -3,7 +3,7 @@
 // GlassMaskedInput — a field for a text that always has the same shape: a number plate, a serial number, a tax number.
 //
 //   ( AB-12|3 CD         )     mask="@@-### @@": the dash and the space come by themselves
-//   ( SN-20|26-0000      )     what is still to come stands there, faint
+//   ( SN-20|__-____      )     what is still to come stands there, faint
 //
 //   <GlassField name="plate">
 //     <GlassFieldLabel>Number plate</GlassFieldLabel>
@@ -57,7 +57,7 @@ export type GlassMaskedInputProps = {
   defaultValue?: string
   /** Runs with every change, with the text as it is seen and whether it is whole. An open place in the middle is a `_`. */
   onValueChange?: (value: string, details: GlassMaskDetails) => void
-  /** What stands in it while it is empty. As long as the mask (`MM/YYYY`), what is left of it stays while one writes. Default an example of the mask, `AA-000`. */
+  /** What stands in it while it is empty. As long as the mask (`MM/YYYY`), what is left of it stays while one writes. Default an example of the mask, `AA-000`, whose places are then open ones, `AB-1__`. */
   placeholder?: string
   /** What a form without words of its own (a GlassFieldError's) says of a text that is not whole. Default `This is not complete.` */
   incompleteLabel?: string
@@ -219,10 +219,11 @@ export function GlassMaskedInput({
 
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
-  const hint = placeholder ?? held.mask.shape
+  // (Once something is written its places are open ones: zeros after it would be read as part of it.)
+  const hint = placeholder ?? held.mask.open
   // (While an input method writes, its letters are in the field and not in here.)
   const [writes, setWrites] = useState(false)
-  const left = text && !writes && hint.length === held.mask.shape.length ? hint.slice(text.length) : ''
+  const left = text && !writes && hint.length === held.mask.open.length ? hint.slice(text.length) : ''
   return (
     <GlassInputGroup size={size} disabled={disabled} shake={shake} material={material} surface={surface} className={className}>
       {start && <GlassInputGroupText>{start}</GlassInputGroupText>}
@@ -240,7 +241,7 @@ export function GlassMaskedInput({
           form={form}
           name=""
           defaultValue={first}
-          placeholder={hint}
+          placeholder={placeholder ?? held.mask.shape}
           disabled={disabled}
           readOnly={readOnly}
           onInput={(event) => {
