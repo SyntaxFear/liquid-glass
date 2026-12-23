@@ -5,6 +5,8 @@
 > A field that collects several values out of a list. Each one becomes a chip before the caret, and when a line is full the glass grows down by another.
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
 
@@ -56,6 +58,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/multi-select.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the values, the keys of the list and of the chips, the form, positioning, ARIA) comes from UI SDK's Combobox, so Multi Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -90,6 +98,8 @@ It is Combobox for many: the same field, the same list, and the same `options` a
 ### A limit, and a count
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
 
