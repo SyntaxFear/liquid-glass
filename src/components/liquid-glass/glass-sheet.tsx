@@ -93,8 +93,8 @@ type Side = NonNullable<DrawerProps['side']>
  * 24rem wide at most. (Its place and its `translate` are UI SDK's: only margins and a size here.)
  */
 const PLACE = {
-  vertical: 'mx-auto w-[min(32rem,calc(100%-1rem))] max-h-[calc(100dvh-var(--keyboard-inset,0px)-2.5rem)]',
-  horizontal: 'my-2 w-[min(24rem,calc(100%-3rem))] max-h-[calc(100dvh-1rem)]',
+  vertical: 'mx-auto w-[min(32rem,calc(100%-1rem))] max-h-[calc(100dvh-var(--keyboard-inset,0px)-2rem-max(0.5rem,env(safe-area-inset-top)+env(safe-area-inset-bottom)))]',
+  horizontal: 'mt-[max(0.5rem,env(safe-area-inset-top))] mb-[max(0.5rem,env(safe-area-inset-bottom))] w-[min(24rem,calc(100%-3rem))] max-h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]',
 }
 /** A width or a height of yours keeps to the screen as ours do. */
 const MOST = { vertical: 'max-w-[calc(100%-1rem)]', horizontal: 'max-w-[calc(100%-3rem)]' }
