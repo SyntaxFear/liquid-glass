@@ -15246,6 +15246,41 @@ const EVERY_RELEASE: Release[] = [
           'Kapalı bir Button Group, Toggle Group, Split Button, Toolbar ya da Menubar tek parça olarak soluyor ve Toolbar\'da yan yana basılı iki araç birleşiyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'What you copy from a page now compiles after the commands that page shows: every example imports from the component\'s own file, and where it uses another component or an icon set the page says so, with the command. A new Vite project builds with the kit as it is, and examples that need `"use client"` in Next.js have it.',
+          'Bir sayfadan kopyaladığın kod artık o sayfadaki komutlardan sonra derleniyor: her örnek bileşenin kendi dosyasından içe aktarıyor; başka bir bileşen ya da ikon seti kullanıyorsa sayfa bunu komutuyla birlikte söylüyor. Yeni bir Vite projesi kitle olduğu gibi derleniyor, Next.js\'te `"use client"` gereken örneklerde de bu satır var.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Fields written the way React\'s own are, with `value` and `onChange`, no longer lose letters while you type.',
+          'React\'in kendi alanları gibi `value` ve `onChange` ile yazılan alanlar artık yazarken harf kaybetmiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A tap that closes a Lightbox no longer presses the page behind it, a menu closes before the question it asks, and Sidebar\'s sheet closes once a page is chosen.',
+          'Lightbox\'ı kapatan dokunuş artık arkadaki sayfaya basmıyor, menü sorduğu sorudan önce kapanıyor ve Sidebar\'ın sheet\'i sayfa seçilince kapanıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Message Scroller holds the line you are reading whatever goes, folds or grows around it, and a sentence copied by hand is only what is seen.',
+          'Message Scroller, çevresinde ne silinir, katlanır ya da büyürse büyüsün okuduğun satırı tutuyor; elle kopyalanan cümle de yalnızca görünenden oluşuyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Fields side by side share the row on a phone, and Tabs, Toggle Group, Button Group and Chip are only as wide as what is in them in a column.',
+          'Yan yana alanlar telefonda satırı paylaşıyor; Tabs, Toggle Group, Button Group ve Chip bir sütunda yalnızca içindekiler kadar geniş.',
+        ),
+      },
     ],
   },
   {
