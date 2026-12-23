@@ -251,6 +251,11 @@ export function GlassDownloadButton({
 }: GlassDownloadButtonProps) {
   const locale = usePageLocale(ownLocale)
   const [said, setSaid] = useState<Said>('idle')
+  const file = `${href} ${filename}`
+  /** The file it speaks of: that of the last press. */
+  const [spoken, setSpoken] = useState(file)
+  // (Given another, it says nothing of the one before. One under way goes on, and is saved.)
+  if (spoken !== file && (said === 'success' || said === 'failed')) setSaid('idle')
   // (In whole per cent, so that a thousand pieces are a hundred renders.)
   const [share, setShare] = useState<number | null>(null)
   const button = useRefusal(said === 'failed')
@@ -271,6 +276,7 @@ export function GlassDownloadButton({
     running.current = run
     const { signal } = run
     const mine = () => running.current === run
+    setSpoken(file)
     setShare(null)
     const shows = setTimeout(() => mine() && setSaid('pending'), PATIENCE)
     const progress = (now: number | null) => {
@@ -279,10 +285,10 @@ export function GlassDownloadButton({
     try {
       const own = onDownload ? await onDownload({ signal, progress }) : undefined
       if (!mine()) return
-      const file = onDownload ? own && (own instanceof Response ? { blob: await read(own, { signal, progress }), name: nameOf(own) } : { blob: own, name: own instanceof File ? own.name : undefined }) : href ? await fetchFile(href, { signal, progress }) : undefined
+      const got = onDownload ? own && (own instanceof Response ? { blob: await read(own, { signal, progress }), name: nameOf(own) } : { blob: own, name: own instanceof File ? own.name : undefined }) : href ? await fetchFile(href, { signal, progress }) : undefined
       if (!mine()) return
-      if (file) save(file.blob, filename || file.name || endOf(href ?? '') || 'download')
-      if (file === null) {
+      if (got) save(got.blob, filename || got.name || endOf(href ?? '') || 'download')
+      if (got === null) {
         // Handed over: how it goes on is the browser's to show. (In a tab of its own, or a picture would take the place of this page.)
         Object.assign(document.createElement('a'), { href, download: filename ?? '', target: '_blank', rel: 'noopener' }).click()
         setSaid('idle')
