@@ -130,6 +130,7 @@ const ALSO: Record<string, string> = {
   stopwatch: 'timer|chronometer|laps|time tracker|elapsed time',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
+  'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',
   'card-stack': 'swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards',
   avatar: 'profile picture|user photo|initials|user image',
   'avatar-group': 'facepile|stacked avatars|members|collaborators',

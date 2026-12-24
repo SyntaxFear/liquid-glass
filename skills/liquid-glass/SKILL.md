@@ -188,6 +188,7 @@ One need, one component. They never overlap.
 | Track | how much of a long text has gone by | `GlassScrollProgress` | `scroll-progress` |
 | Enter | several ways to sign in, one at a time | `GlassSignInButtons` | `sign-in-buttons` |
 | Time | How long something takes, started and stopped by hand, with laps | `GlassStopwatch` | `stopwatch` |
+| Tilt Card | one card that may show off, leaning under the pointer | `GlassTiltCard` | `tilt-card` |
 
 ### When two come close
 

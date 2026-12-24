@@ -153,6 +153,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
+  { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
@@ -3978,6 +3979,77 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'In a form both sides are sent. If a field that must be filled in is on the side that is away, the card turns to it.',
           'Give the card an `aria-label`.',
           'With reduced motion nothing turns: the other side fades in.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'tilt-card',
+    group: 'components',
+    title: 'Tilt Card',
+    name: 'GlassTiltCard',
+    description: 'A card that leans under the pointer, with layers that float above it.',
+    verb: 'Lean',
+    signature: 'The side under your hand goes down, and what floats above the card goes along by more.',
+    hero: 'glass-tilt-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'One card that may show off: a ticket, a cover, a member\'s card.',
+          'A few pictures in a row, each a card.',
+        ],
+        avoid: [
+          'Cards that are read or filled in one after the other: a Card that lies still is calmer.',
+          'A long list or a table of cards.',
+          'To say that something can be pressed: give it a button or a link.',
+        ],
+      },
+      { type: 'install', item: 'tilt-card' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTiltCard, GlassTiltLayer } from '@/components/liquid-glass/glass-tilt-card'
+
+<GlassTiltCard className="w-72 p-5">
+  <GlassTiltLayer depth={40}>
+    <h3>Night at the opera</h3>
+  </GlassTiltLayer>
+  <p>Row 4, seat 12</p>
+</GlassTiltCard>`,
+      },
+      {
+        type: 'p',
+        text: 'It is a GlassCard, and `className` is that card\'s: its size, its room at the edges, its corners. It never stands out of its place as it leans, so it may lie at the edge of the page. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
+      },
+      {
+        type: 'p',
+        text: 'A card that is a link as a whole: put the link round it. The leaning card draws back from the edge of its place, and a link inside it would miss a press there.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-tilt-card-picture', title: 'Pictures with depth' },
+      {
+        type: 'p',
+        text: 'With `variant="bare"` what you bring is the card, without glass. A layer with a `depth` below 0 lies under the card. Let layers that fill a picture reach a little past its edge, and cut the picture with `overflow-hidden`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassTiltCard tilt', type: 'number', default: '10', description: 'How far it leans at its edge, in degrees, up to 20. `0` holds it still.' },
+          { name: 'GlassTiltCard variant', type: "'glass' | 'bare'", default: "'glass'", description: '`glass` is a GlassCard; `bare` takes what you bring as the card.' },
+          { name: 'GlassTiltCard className', type: 'string', description: 'On the card: its size, its room at the edges, its corners.' },
+          { name: 'GlassTiltLayer depth', type: 'number', default: '24', description: 'How far above the card it floats, in px. Below 0 it lies under it.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The lean says nothing and does nothing, so nobody misses anything without it. Buttons, links and fields on the card work as on any other.',
+          'A finger that touches the card leans it, and the page still scrolls under it.',
+          'With reduced motion the card lies still.',
         ],
       },
     ],
@@ -16417,6 +16489,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'scroll-progress', text: 'Scroll Progress: a thin line along the top that says how much of a page, an article or a box that scrolls has gone by, with a bead of glass at its head.' },
       { kind: 'new', page: 'sign-in-buttons', text: 'Sign-in Buttons: the ways to sign in, one under another or side by side. One is busy while the others wait, what went wrong stands under them, and it says which was used the last time.' },
       { kind: 'new', page: 'stopwatch', text: 'Stopwatch: how long something takes, with laps of which the fastest and the slowest are named.' },
+      { kind: 'new', page: 'tilt-card', text: 'Tilt Card: a card that leans under the pointer, with layers that float above it.' },
     ],
   },
   {
