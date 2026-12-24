@@ -227,7 +227,7 @@ export const LOUPE: GlassOptics = { ...RIM, bendDepth: 0.35, refraction: 1, zoom
 const PLAIN = { adaptive: false }
 /** In a pane that opens (Dialog's, Popover's) glass sees nothing of what the pane holds, for that is left out of every picture of the page. There the picture is of the drawing alone. */
 const IN_PANE = `:is(${PANES}) :has(> [data-glass-reading])`
-/** And the lens is told the colour of such a pane, which is glass and has none to be read. (Clipped to letters, of which there are none, it is never seen.) */
+/** And the lens is told the colour of such a pane, which is glass and has none to be read. (Clipped to letters, of which there are none, it is never seen.) kit-ok: the greys of the panes themselves. */
 const PANE_GROUND =
   'bg-clip-text [:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#f7f7f9] dark:[:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#070809] [[data-glass-tone=light]:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#f7f7f9] [[data-glass-tone=dark]:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#070809]'
 /** Between the lens and the pane with the values, and as far as that may reach past the chart. */

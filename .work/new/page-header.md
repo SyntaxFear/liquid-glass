@@ -86,7 +86,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           { name: 'children', type: 'ReactNode', description: 'Anything more under the words, that goes with the page: chips, tabs.' },
           { name: 'level', type: '1 | 2 | 3 | 4 | 5 | 6', default: '1', description: 'What the name is on the page, `h1` to `h6`. Its size stays.' },
           { name: 'sticky', type: 'boolean', default: 'true', description: 'The bar comes, and stays at the top of the window, as the page is scrolled.' },
-          { name: 'surface', type: "'liquid' | 'frosted' | 'hybrid'", default: "'frosted'", description: 'Which glass the bar is.' },
+          { name: 'surface', type: "'frosted' | 'clear' | 'liquid' | 'hybrid'", default: "'frosted'", description: 'Which glass the bar is, as on Card.' },
           { name: 'className', type: 'string', description: 'On the whole of it: its room, its layer, and with `top-*` how far from the top the bar stays.' },
           { name: 'GlassPageHeaderBack children', type: 'ReactNode', description: 'The name of the page it goes to. In a header under 480 px only the chevron is seen.' },
           { name: 'GlassPageHeaderBack asChild', type: 'boolean', default: 'false', description: 'Puts it on the single child element: a router\'s link, or a button.' },

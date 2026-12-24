@@ -83,7 +83,7 @@ Left open and decided: no search for a place (that is Time Zone Picker's) and no
       {
         type: 'props',
         rows: [
-          { name: 'cities', type: '{ timeZone: string; name?: string }[]', required: true, description: 'The places, in the order they stand in.' },
+          { name: 'cities', type: '{ timeZone: string; name?: string }[]', description: 'The places, in the order they stand in.' },
           { name: 'at', type: 'Date | number | string', description: 'The moment they show. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
           { name: 'home', type: 'string', description: 'The time zone the others are measured from. By default the visitor\'s own.' },
           { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether the seconds are shown.' },

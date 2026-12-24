@@ -95,7 +95,7 @@ Left open and decided: names as in Slide to Confirm and Action Button (`onConfir
           { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and it cannot be held. A hold under way counts no more.' },
-          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / string / boolean', description: 'Button\'s own, for the `glass` variant.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / number / boolean', description: 'Button\'s own, for the `glass` variant.' },
           { name: 'className', type: 'string', description: 'On the button.' },
         ],
       },
