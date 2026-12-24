@@ -82,7 +82,7 @@ Open, and decided: bars and not slanted sides alone, for the width of a slanted 
           { name: 'ofPreviousLabel', type: 'string', default: "'Of the one before'", description: 'What its share of the step before is called.' },
           { name: 'valueLabel', type: 'string', default: "'Value'", description: 'What the numbers are (`Guests`), over their column in the table a screen reader has.' },
           { name: 'xLabel', type: 'string', description: 'What the steps are (`Step`), over the first column of that table.' },
-          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written. Shares are always per cent.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written: `{ maximumFractionDigits: 0 }` for people, where they may come with a fraction. Shares are always per cent.' },
           { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no step has a number.' },
           { name: 'active', type: 'number | null', description: 'The step that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
