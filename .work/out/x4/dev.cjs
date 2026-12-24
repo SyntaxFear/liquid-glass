@@ -1,0 +1,4 @@
+module.exports=async({open,ok})=>{const W=(p,t)=>p.waitForTimeout(t)
+ for(const d of ['x4-dates','x4-filters','x4-type','glass-popconfirm-basic','glass-popconfirm-rows','glass-emoji-picker-basic','glass-date-range-picker-basic','glass-tour-basic','glass-floating-window-basic','glass-date-picker-time']){try{const errs=[];const p=await open(d,{nogl:true,theme:'dark'});p.setDefaultTimeout(4000);p.on('console',m=>['error','warning'].includes(m.type())&&errs.push(m.text().slice(0,250)))
+ const ts=await p.locator('[data-stage] [aria-haspopup], [data-stage] button').count();for(let i=0;i<Math.min(ts,2);i++){await p.locator('[data-stage] [aria-haspopup], [data-stage] button').nth(i).click({force:true}).catch(()=>{});await W(p,600);await p.keyboard.press('Escape');await W(p,500)}
+ console.log(d,'tried',ts,'warnings',errs.length,errs[0]??'');await p.context().close()}catch(e){console.log(d,'ERR',e.message.slice(0,200))}}}

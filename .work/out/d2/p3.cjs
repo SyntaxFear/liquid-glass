@@ -1,0 +1,1 @@
+module.exports = async ({ open, D, w }) => { const p = await open('scene:empties', { theme:'dark', nogl: true }); await p.waitForTimeout(400); await p.locator('main > section').screenshot({ path: `${D}R6.10-${w}.png` }); await p.context().close(); await require('./r.cjs')({ open, D, w, ok: (...a) => console.log(...a) }) }

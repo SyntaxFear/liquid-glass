@@ -1,0 +1,11 @@
+const NG=()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}
+module.exports=async({browser,url})=>{
+ for(const h of (process.env.H||'sheet,dialog,popover,window').split(','))for(const i of ['glass','plain'])for(const [vw,vh] of (process.env.V?JSON.parse(process.env.V):[[390,844],[900,700],[900,380]])){
+  const c=await browser.newContext({viewport:{width:vw,height:vh},colorScheme:'dark',...(vw<500?{hasTouch:true,isMobile:true}:{})});await c.addInitScript(NG);const p=await c.newPage();p.setDefaultTimeout(8000);p.on('console',m=>m.type()==='error'&&!/404|favicon/.test(m.text())&&console.log('CONSOLE',m.text().slice(0,250)));p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)))
+  try{await p.goto(`${url}index.html?d=form&theme=dark&h=${h}&i=${i}`);await p.waitForSelector('[data-stage] button');await p.waitForTimeout(400);await p.locator('button').first().click();await p.waitForTimeout(900)
+  const save=p.getByRole('button',{name:'Save'});const where=(s)=>p.evaluate((s)=>{const e=s==='save'?[...document.querySelectorAll('button')].find(b=>b.textContent==='Save'):document.activeElement;const r=e.getBoundingClientRect(),m=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return `${e.getAttribute('aria-label')||e.textContent.slice(0,8)} ${Math.round(r.y)}-${Math.round(r.bottom)}/${innerHeight}${m&&(e.contains(m)||m.contains(e))?' seen':' HIDDEN'}`},s)
+  let o=await where('save');await p.getByLabel('Notes',{exact:true}).last().focus();await p.waitForTimeout(300);o+=' | focus '+await where();await save.scrollIntoViewIfNeeded();await save.click();await p.waitForTimeout(700)
+  o+=' | empty sent: '+await where();o+=` ${await p.evaluate(()=>__log.splice(0).join(','))}`
+  await p.getByLabel('Full name',{exact:true}).last().fill('Nino');await p.getByLabel('Notes',{exact:true}).last().fill('x');await save.click();await p.waitForTimeout(900);o+=` | sent [${await p.evaluate(()=>__log.splice(0).join(','))}] panes ${await p.evaluate(()=>[...document.querySelectorAll('[role$=dialog]')].filter(e=>e.checkVisibility()).length)}`
+  console.log(h,i,vw+'x'+vh,o)}catch(e){console.log('FAILED',h,i,vh,e.message.slice(0,200).replace(/\n/g,' '))}await c.close()}
+}

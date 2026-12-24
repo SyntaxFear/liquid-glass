@@ -1,0 +1,13 @@
+const D='/home/user/liquid-glass/.work/out/hunt/r2-6/'
+module.exports = async ({ open }) => {
+ // fixes tried by CSS
+ let p = await open('scene:weeks', { theme:'dark', nogl:true, phone:true }); await p.addStyleTag({ content:'[class*="line-clamp-2"][class*="wrap-anywhere"]{overflow-wrap:break-word!important;hyphens:auto!important} li>span.min-w-12{padding-inline-start:10px!important}' }); await p.waitForTimeout(400); await p.screenshot({ path:D+'d-weeks-fix.png', fullPage:true }); await p.context().close()
+ p = await open('scene:meters', { theme:'dark', nogl:true, phone:true }); await p.addStyleTag({ content:'[role=progressbar].shrink-0{max-width:100%} ' }); await p.waitForTimeout(400); console.log('sw', await p.evaluate(()=>document.documentElement.scrollWidth)); await p.screenshot({ path:D+'d-meters-fix.png', fullPage:true }); await p.context().close()
+ // stack phone: detail, choose
+ p = await open('scene:tableStack', { theme:'dark', nogl:true, phone:true }); await p.getByRole('button',{name:/Details of/}).nth(1).tap(); await p.locator('tbody input').nth(0).tap(); await p.waitForTimeout(600); await p.screenshot({ path:D+'d-stack.png', fullPage:true }); await p.screenshot({ path:D+'d-stackv.png' }); await p.getByRole('button',{name:'Amount'}).tap(); await p.waitForTimeout(500); await p.screenshot({ path:D+'d-stacks.png' }); await p.context().close()
+ // empty in stack on a phone, loading
+ p = await open('glass-data-table-server', { theme:'dark', nogl:true, phone:true }); await p.screenshot({ path:D+'d-server1.png' }); await p.waitForTimeout(900); await p.screenshot({ path:D+'d-server2.png' }); await p.getByRole('textbox').fill('zz'); await p.waitForTimeout(1500); await p.screenshot({ path:D+'d-server3.png' }); await p.context().close()
+ // hundred: choose all, loading, scroll
+ p = await open('scene:tableHundred', { theme:'dark', nogl:true, height:700 }); const names=()=>p.evaluate(()=>[...document.querySelectorAll('tbody tr')].length); await p.locator('thead input').click(); await p.waitForTimeout(500); await p.screenshot({ path:D+'d-h1.png' }); await p.getByText('load',{exact:true}).click(); await p.waitForTimeout(400); await p.screenshot({ path:D+'d-h2.png' }); await p.getByText('load',{exact:true}).click(); await p.getByRole('button',{name:'Name'}).click(); await p.getByRole('textbox').fill('Name 11'); await p.waitForTimeout(500); await p.screenshot({ path:D+'d-h3.png' }); await p.context().close()
+ p = await open('scene:table', { theme:'dark', nogl:true, dir:'rtl' }); await p.getByRole('button',{name:/Details of/}).first().click(); await p.locator('tbody input').first().click(); await p.waitForTimeout(600); await p.screenshot({ path:D+'d-rtl.png' }); await p.context().close()
+}

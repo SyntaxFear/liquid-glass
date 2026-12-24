@@ -1,0 +1,5 @@
+const {run}=require('./h.cjs')
+run(async({each})=>{for(const w of ['menu','dropdown'])for(const k of ['on','glass','soft','plain'])await each(`kid-${w}-${k}`,{},async h=>{const r=[];for(let i=0;i<2;i++){await h.press(h.p.locator('[data-stage] button').first(),900);r.push(await h.at('menu'));await h.keys('Escape');await h.wait(500)}console.log('opens',r.join())})
+ for(const n of ['off-filters','ok-filters'])await each(n,{},async h=>{const m=await h.p.evaluate(()=>{const e=[...document.querySelectorAll('form button')].find(e=>/contains/.test(e.innerText)&&e.innerText.length<20);const r=e.getBoundingClientRect();return{x:r.x+r.width*.7,y:r.y+r.height/2}});await h.press({x:m.x,y:m.y},1000);console.log('menu',await h.at('menuitemradio'))})
+ await each('kid-prompt',{},async h=>{const b=h.p.locator('button').filter({hasText:'Model A'});console.log(await b.count(),await b.count()&&await b.first().isDisabled());if(await b.count()){const q=await b.first().boundingBox();await h.press({x:q.x+q.width/2,y:q.y+q.height/2},900);console.log('menu',await h.at('menu'))}})
+})

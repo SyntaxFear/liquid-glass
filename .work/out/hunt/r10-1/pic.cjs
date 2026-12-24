@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('OffDoc', { nogl: false, width: 420, height: 220, shape: 2 }); const r = await p.locator('button').boundingBox(); await p.mouse.click(r.x + 10, r.y + 10); await p.waitForTimeout(2500); await p.screenshot({ path: __dirname + '/A-unit.png' }); await p.context().close() }

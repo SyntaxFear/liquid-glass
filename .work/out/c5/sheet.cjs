@@ -1,0 +1,1 @@
+const l=require('/home/user/liquid-glass/.work/tools/lib.cjs');(async()=>{const b=await l.launch();await l.montage(b,__dirname+'/sheet.png',3,400,['photo','trace','end'].flatMap(k=>['start','before','after'].map(w=>[k+' '+w,__dirname+`/R5-5.1-${k}-${w}.png`])));await b.close()})()

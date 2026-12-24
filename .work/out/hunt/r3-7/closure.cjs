@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),zlib=require('zlib')
+const res={}
+for(const [t,r] of [['before','.work/trees/before'],['main','.']]){const d=path.join('/home/user/liquid-glass',r,'src/components/liquid-glass');const files=[...fs.readdirSync(d).filter(f=>/\.tsx?$/.test(f)),...['Checkbox','Progress','RadioGroup','RangeSlider','Switch'].map(x=>'controls/'+x+'.tsx')]
+const deps=f=>{const s=fs.readFileSync(f,'utf8');return [...s.matchAll(/^(?:import|export)(?! type)[^'"]*?from ['"](\.[^'"]+)['"]/gm),...s.matchAll(/^import ['"](\.[^'"]+)['"]/gm)].map(m=>{const b=path.resolve(path.dirname(f),m[1]);return [b+'.tsx',b+'.ts',b].find(x=>fs.existsSync(x)&&fs.statSync(x).isFile())}).filter(Boolean)}
+for(const f of files){const seen=new Set,go=x=>{if(seen.has(x))return;seen.add(x);deps(x).forEach(go)};go(path.join(d,f));(res[f]??={})[t]={engine:[...seen].some(x=>x.endsWith('/engine.ts')),kb:Math.round([...seen].reduce((a,x)=>a+fs.statSync(x).size,0)/1024),n:seen.size,set:new Set([...seen].map(x=>path.relative(d,x)))}}}
+for(const [f,r] of Object.entries(res)) if(r.before&&r.main&&(r.main.engine!==r.before.engine||r.main.kb>r.before.kb+60)) console.log(f,'engine',r.before.engine,'->',r.main.engine,r.before.kb,'->',r.main.kb,'kB', 'new:',[...r.main.set].filter(x=>!r.before.set.has(x)).slice(0,6).join(' '))

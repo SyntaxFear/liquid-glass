@@ -1,0 +1,5 @@
+module.exports=async({open})=>{for(const [w,h] of [[900,760],[900,560],[900,420],[1280,600],[390,664]]){const p=await open('glass-event-calendar-basic',{width:w,height:h,theme:'dark',nogl:true});
+await p.evaluate(()=>{document.body.style.paddingTop='500px';document.body.style.paddingBottom='900px'});await p.waitForTimeout(300)
+const at=()=>p.evaluate(()=>{const e=document.activeElement,b=e.getBoundingClientRect();let q=e.parentElement,ins=[];while(q){if(q.scrollTop)ins.push(q.tagName+q.scrollTop|0);q=q.parentElement}return [(e.getAttribute('aria-label')||e.textContent).slice(0,40),'y='+Math.round(b.y),'page='+Math.round(scrollY)].join(' ')})
+await p.evaluate(()=>scrollTo(0,400));console.log('##',w,h);for(let i=0;i<4;i++){await p.keyboard.press('Tab');await p.waitForTimeout(700);console.log('  ',await at())}
+await p.keyboard.press('Shift+Tab');await p.waitForTimeout(700);console.log('  back',await at());await p.screenshot({path:__dirname+`/ez-${w}x${h}.png`});await p.context().close()}}

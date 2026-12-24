@@ -1,0 +1,637 @@
+diff -ru a/src/components/liquid-glass/glass-breadcrumb.tsx b/src/components/liquid-glass/glass-breadcrumb.tsx
+--- a/src/components/liquid-glass/glass-breadcrumb.tsx	2026-12-25 08:40:10.563314652 +0000
++++ b/src/components/liquid-glass/glass-breadcrumb.tsx	2026-12-25 08:42:49.446100420 +0000
+@@ -30,7 +30,7 @@
+ import { GROUP_BODIES } from './glass-button-group'
+ import { GlassLayer } from './glass-layer'
+ import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from './glass-menu'
+-import { fitWidth, FOCUS, FullWidth, Glyph, INK, isFit, noWider, QUIET, QUIET_ON_GLASS } from './glass-parts'
++import { fitWidth, FOCUS, FullWidth, Glyph, INK, isFit, noWider, QUIET, QUIET_ON_GLASS, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ import { GlassSoftButton } from './glass-soft-button'
+@@ -242,7 +242,7 @@
+ /** One level: a link with `href` (or your own, with `asChild`), plain words without. The last one is the page itself. */
+ export function GlassBreadcrumbItem({ children, icon, asChild = false, className = '', ...rest }: GlassBreadcrumbItemProps) {
+   const { at, current, size, glass } = useContext(PlaceContext)
+-  const own = asChild ? (Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>) : null
++  const own = asChild ? (onlyChild(children) as ReactElement<{ className?: string; children?: ReactNode }>) : null
+   const name = own ? own.props.children : children
+   const link = own ?? (rest.href === undefined ? null : <a />)
+ 
+diff -ru a/src/components/liquid-glass/glass-button-group.tsx b/src/components/liquid-glass/glass-button-group.tsx
+--- a/src/components/liquid-glass/glass-button-group.tsx	2026-12-25 08:40:10.563334984 +0000
++++ b/src/components/liquid-glass/glass-button-group.tsx	2026-12-25 08:42:49.453811351 +0000
+@@ -52,7 +52,7 @@
+ import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, OFF_AS_ONE, followGlass, type GlassMaterial } from './glass-layer'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+-import { hugs } from './glass-parts'
++import { hugs, onlyChild } from './glass-parts'
+ 
+ export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
+ export type GlassButtonGroupOrientation = 'horizontal' | 'vertical'
+@@ -262,14 +262,14 @@
+   // when it was focused last. A link stays a link. (The child's own classes are merged in.)
+   if (bar) {
+     return (
+-      <ToolbarButton render={asChild ? (Children.only(children) as ReactElement) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
++      <ToolbarButton render={asChild ? onlyChild(children) : undefined} type={type} className={`${classes} ${shape} ${className}`} {...reach}>
+         {asChild ? undefined : face}
+       </ToolbarButton>
+     )
+   }
+   // On its own, outside any group: a plain button.
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<{ className?: string }>
++    const child = onlyChild(children) as ReactElement<{ className?: string }>
+     return cloneElement(child, { ...rest, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
+   }
+   return (
+diff -ru a/src/components/liquid-glass/glass-button.tsx b/src/components/liquid-glass/glass-button.tsx
+--- a/src/components/liquid-glass/glass-button.tsx	2026-12-25 08:40:10.563355015 +0000
++++ b/src/components/liquid-glass/glass-button.tsx	2026-12-25 08:42:49.454282416 +0000
+@@ -20,11 +20,11 @@
+ // and @ui-sdk/react. COPY VERBATIM. MIT.
+ 
+ import { Button } from '@ui-sdk/react/button'
+-import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
++import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+ 
+ import type { GlassTempo } from './engine'
+ import { GlassLayer, GlassSwap, offProps, type GlassLayerProps, type GlassMaterial } from './glass-layer'
+-import { giveWay } from './glass-parts'
++import { giveWay, onlyChild } from './glass-parts'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ 
+ export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
+@@ -94,7 +94,7 @@
+ }: GlassButtonProps) {
+   // A pill unless you bring your own corners: any `rounded-*` class replaces `rounded-full`
+   // (the stylesheet's order, not the class order, would otherwise decide which one wins). So do a height and a room at the sides of yours.
+-  const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
++  const own = asChild ? `${(onlyChild(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
+   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
+   const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:opacity-40 aria-busy:cursor-progress [&_svg]:shrink-0 ${giveWay(own, sizes[size])} ${fallback[material]}`
+   // (A tint of yours, how much or its colour, is that of `liquid`.)
+@@ -110,7 +110,7 @@
+     </>
+   )
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
++    const child = onlyChild(children) as ReactElement<{ className?: string; children?: ReactNode }>
+     const { disabled, ...others } = rest
+     return cloneElement(
+       child,
+diff -ru a/src/components/liquid-glass/glass-collapsible.tsx b/src/components/liquid-glass/glass-collapsible.tsx
+--- a/src/components/liquid-glass/glass-collapsible.tsx	2026-12-25 08:40:10.563587092 +0000
++++ b/src/components/liquid-glass/glass-collapsible.tsx	2026-12-25 08:42:49.482569616 +0000
+@@ -26,10 +26,10 @@
+ // MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
+-import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
++import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
+ 
+ import { GlassStyles, followGlass } from './glass-layer'
+-import { FOCUS_INSIDE, Glyph, ownWidth, SLIDE, TURNS, still, useValue } from './glass-parts'
++import { FOCUS_INSIDE, Glyph, ownWidth, SLIDE, TURNS, still, useValue, onlyChild } from './glass-parts'
+ import { GlassSoftButton } from './glass-soft-button'
+ 
+ export { createCollapsibleController } from '@ui-sdk/react/collapsible'
+@@ -82,7 +82,7 @@
+ 
+ /** The row that shows and hides it: its children, and a chevron at the end. */
+ export function GlassCollapsibleTrigger({ children, asChild = false, className = '', ...rest }: GlassCollapsibleTriggerProps) {
+-  if (asChild) return <CollapsibleTrigger render={Children.only(children) as ReactElement} className={className} {...rest} />
++  if (asChild) return <CollapsibleTrigger render={onlyChild(children)} className={className} {...rest} />
+   return (
+     <CollapsibleTrigger
+       data-glass-item=""
+diff -ru a/src/components/liquid-glass/glass-context-menu.tsx b/src/components/liquid-glass/glass-context-menu.tsx
+--- a/src/components/liquid-glass/glass-context-menu.tsx	2026-12-25 08:40:10.563703786 +0000
++++ b/src/components/liquid-glass/glass-context-menu.tsx	2026-12-25 08:42:49.491590425 +0000
+@@ -29,10 +29,10 @@
+ // it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { MenuContextTrigger } from '@ui-sdk/react/menu'
+-import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
++import { useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+ 
+ import { GlassMenu, GlassMenuContent, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
+-import { FOCUS } from './glass-parts'
++import { FOCUS, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ 
+ export { createMenuController } from '@ui-sdk/react/menu'
+@@ -67,7 +67,7 @@
+ /** What the menu is about: an area, or your own element (`asChild`). Where nothing in it takes the focus, give it a `tabIndex={0}` for the keyboard. */
+ export function GlassContextMenuTrigger({ children, asChild = false, className = '', onContextMenu, ...rest }: GlassContextMenuTriggerProps) {
+   const popup = useContext(GlassPopupContext)
+-  const own = asChild ? (Children.only(children) as ReactElement<{ className?: string }>) : undefined
++  const own = asChild ? (onlyChild(children) as ReactElement<{ className?: string }>) : undefined
+   const place = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(`${own?.props.className ?? ''} ${className}`) ? '' : 'relative'
+   return (
+     <MenuContextTrigger
+diff -ru a/src/components/liquid-glass/glass-dialog.tsx b/src/components/liquid-glass/glass-dialog.tsx
+--- a/src/components/liquid-glass/glass-dialog.tsx	2026-12-25 08:40:10.563890335 +0000
++++ b/src/components/liquid-glass/glass-dialog.tsx	2026-12-25 08:42:49.493131501 +0000
+@@ -37,13 +37,13 @@
+ 
+ import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, createAlertDialogController, createConfirm, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
+ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'
+-import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
++import { Children, createContext, useContext, useEffect, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type FocusEvent, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+ 
+ import { GlassButton, type GlassButtonProps } from './glass-button'
+ import { GlassCard, type GlassCardProps } from './glass-card'
+ import { useFullWindow } from './glass-gutter'
+ import type { GlassOptics } from './glass-layer'
+-import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED } from './glass-parts'
++import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED, onlyChild } from './glass-parts'
+ import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
+ 
+ export { createAlertDialogController, createConfirm }
+@@ -224,7 +224,7 @@
+ /** The button that opens the dialog: a GlassButton, with its props. Outside the dialog, connect it with `controller`. */
+ export function GlassDialogTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassDialogTriggerProps) {
+   const { Trigger: DialogTrigger } = useContext(Parts)
+-  if (asChild) return <DialogTrigger render={Children.only(children) as ReactElement} {...rest} />
++  if (asChild) return <DialogTrigger render={onlyChild(children)} {...rest} />
+   return (
+     <DialogTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
+       {children}
+diff -ru a/src/components/liquid-glass/glass-dropdown-menu.tsx b/src/components/liquid-glass/glass-dropdown-menu.tsx
+--- a/src/components/liquid-glass/glass-dropdown-menu.tsx	2026-12-25 08:40:10.563918817 +0000
++++ b/src/components/liquid-glass/glass-dropdown-menu.tsx	2026-12-25 08:42:49.493344153 +0000
+@@ -31,10 +31,10 @@
+ // Without WebGL2 it is a plain frosted list.
+ 
+ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, createMenuController, type MenuProps } from '@ui-sdk/react/menu'
+-import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type PointerEvent, type ReactElement, type ReactNode } from 'react'
++import { Children, cloneElement, createContext, isValidElement, useContext, type CSSProperties, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
+ 
+ import type { GlassTempo } from './engine'
+-import { cutWords, giveWay, noWider, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
++import { cutWords, giveWay, noWider, OPENED_ROOM, selects, useGoesAlong, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ import type { GlassSurface } from './glass-surface'
+@@ -109,7 +109,7 @@
+       if (over) keepPress(event)
+     },
+   }
+-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} {...press} />
++  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} {...press} />
+   return (
+     <MenuTrigger
+       data-glass-host=""
+diff -ru a/src/components/liquid-glass/glass-emoji-picker.tsx b/src/components/liquid-glass/glass-emoji-picker.tsx
+--- a/src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-25 08:40:10.564043577 +0000
++++ b/src/components/liquid-glass/glass-emoji-picker.tsx	2026-12-25 08:42:49.498902235 +0000
+@@ -32,7 +32,6 @@
+ import { createLocalStorage, isComposing } from '@ui-sdk/core'
+ import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
+ import {
+-  Children,
+   memo,
+   useCallback,
+   useId,
+@@ -47,7 +46,7 @@
+   type HTMLAttributes,
+   type KeyboardEvent,
+   type PointerEvent,
+-  type ReactElement,
++ 
+   type ReactNode,
+ } from 'react'
+ 
+@@ -58,7 +57,7 @@
+ import { EMOJI_DATA } from './glass-emoji-data'
+ import type { GlassTempo } from './engine'
+ import { glide } from './glass-listbox'
+-import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap } from './glass-parts'
++import { FIELD_BOX, FIELD_TEXT, FOCUS, Glyph, GROUP_LABEL, noWider, onlyMost, ownHeight, ownWidth, POP, QUIET_ON_GLASS, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
+ import { useRoving } from './glass-roving'
+ import { GlassSoftButton } from './glass-soft-button'
+@@ -762,7 +761,7 @@
+     <Popover open={open} onOpenChange={setOpen}>
+       {asChild ? (
+         <>
+-          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} />
++          <PopoverTrigger disabled={disabled} render={onlyChild(children)} />
+           <PopoverContent {...content} className={`${content.className} p-[11px] overflow-visible! ${POP}`} render={<GlassCard {...SURFACE_CARD} />}>
+             {inside}
+           </PopoverContent>
+diff -ru a/src/components/liquid-glass/glass-hover-card.tsx b/src/components/liquid-glass/glass-hover-card.tsx
+--- a/src/components/liquid-glass/glass-hover-card.tsx	2026-12-25 08:40:10.564422563 +0000
++++ b/src/components/liquid-glass/glass-hover-card.tsx	2026-12-25 08:42:49.502219202 +0000
+@@ -28,12 +28,12 @@
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
+-import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
++import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+ 
+ import { getGlassEngine, stepSpring, type Spring } from './engine'
+ import { GlassCard } from './glass-card'
+ import { useGrow } from './glass-grow'
+-import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus } from './glass-parts'
++import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
+ import { SURFACE_CARD } from './glass-surface'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ 
+@@ -107,7 +107,7 @@
+     [id, card],
+   )
+   const mark = { [LINK]: id }
+-  if (asChild) return <HoverCardTrigger {...mark} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} />
++  if (asChild) return <HoverCardTrigger {...mark} render={onlyChild(children)} className={className || undefined} {...rest} />
+   return (
+     <HoverCardTrigger {...mark} className={`rounded-[2px] font-medium underline decoration-current/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current ${FOCUS} ${className}`} {...rest}>
+       {children}
+diff -ru a/src/components/liquid-glass/glass-input-group.tsx b/src/components/liquid-glass/glass-input-group.tsx
+--- a/src/components/liquid-glass/glass-input-group.tsx	2026-12-25 08:40:10.564473522 +0000
++++ b/src/components/liquid-glass/glass-input-group.tsx	2026-12-25 08:42:49.504124753 +0000
+@@ -41,12 +41,12 @@
+ import { useFieldControl } from '@ui-sdk/react/field'
+ import { Input, InputGroup } from '@ui-sdk/react/input'
+ import { Textarea } from '@ui-sdk/react/textarea'
+-import { Children, cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
++import { cloneElement, createContext, useContext, useImperativeHandle, useMemo, useRef, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+ 
+ import { useGrow } from './glass-grow'
+ import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
+ import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
+-import { AUTOFILL, LINE, ownHeight, softButton, upTo, TypedInput, TypedTextarea } from './glass-parts'
++import { AUTOFILL, LINE, ownHeight, softButton, upTo, TypedInput, TypedTextarea, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ import { TEXTAREA_SIZES } from './glass-textarea'
+@@ -209,7 +209,7 @@
+     className: `${look} after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:-outline-offset-2! group-has-[:is(input,textarea):disabled]/glass:opacity-100! ${className}`,
+   }
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<{ className?: string }>
++    const child = onlyChild(children) as ReactElement<{ className?: string }>
+     return cloneElement(child, { ...shared, ...offProps(child, disabled || off || undefined), className: `${shared.className} ${child.props.className ?? ''}` } as Record<string, unknown>)
+   }
+   return (
+diff -ru a/src/components/liquid-glass/glass-item.tsx b/src/components/liquid-glass/glass-item.tsx
+--- a/src/components/liquid-glass/glass-item.tsx	2026-12-25 08:40:10.564514763 +0000
++++ b/src/components/liquid-glass/glass-item.tsx	2026-12-25 08:42:49.504779845 +0000
+@@ -32,14 +32,14 @@
+ // WebGL2 the pane and the menu are plain frosted ones.
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+-import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
++import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
+ 
+ import { FOLD } from './glass-alert'
+ import { followGlass } from './glass-layer'
+ import { slideMark } from './glass-listbox'
+ import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
+ import { GlassPanel } from './glass-panel'
+-import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone } from './glass-parts'
++import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ import { GlassSoftButton } from './glass-soft-button'
+ 
+@@ -519,7 +519,7 @@
+   const off = disabled ? { 'aria-disabled': true, role: 'link', tabIndex: -1, onClick: (event: MouseEvent) => event.preventDefault() } : undefined
+   let main = <div id={`${id}-title`}>{title}</div>
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<{ className?: string; onClick?: MouseEventHandler<HTMLElement> }>
++    const child = onlyChild(children) as ReactElement<{ className?: string; onClick?: MouseEventHandler<HTMLElement> }>
+     const press: MouseEventHandler<HTMLElement> = (event) => {
+       child.props.onClick?.(event)
+       onClick?.(event)
+diff -ru a/src/components/liquid-glass/glass-menu.tsx b/src/components/liquid-glass/glass-menu.tsx
+--- a/src/components/liquid-glass/glass-menu.tsx	2026-12-25 08:40:10.564764701 +0000
++++ b/src/components/liquid-glass/glass-menu.tsx	2026-12-25 08:42:49.514654560 +0000
+@@ -62,13 +62,13 @@
+   type MenuSubProps,
+ } from '@ui-sdk/react/menu'
+ import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'
+-import { Children, createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react'
++import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react'
+ 
+ import { GlassCard } from './glass-card'
+ import type { GlassTempo } from './engine'
+ import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
+ import type { GlassSurface } from './glass-surface'
+-import { cutWords, giveWay, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
++import { cutWords, giveWay, OPENED_ROOM, selects, useGoesAlong, onlyChild } from './glass-parts'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ 
+ export type GlassMenuProps = MenuProps & {
+@@ -127,7 +127,7 @@
+  */
+ export function GlassMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassMenuTriggerProps) {
+   const popup = useContext(GlassPopupContext)
+-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
++  if (asChild || !popup) return <MenuTrigger render={onlyChild(children)} {...rest} />
+   return (
+     <MenuTrigger
+       data-glass-host=""
+@@ -176,7 +176,7 @@
+ 
+ /** An action. Pressing it runs `onSelect` and closes the menu. `destructive` paints it red. */
+ export function GlassMenuItem({ children, asChild = false, shortcut, className = '', onSelect, ...rest }: GlassMenuItemProps) {
+-  const own = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : undefined
++  const own = asChild ? (onlyChild(children) as ReactElement<{ children?: ReactNode }>) : undefined
+   const apple = useSyncExternalStore(noChange, isApple, () => false)
+   return (
+     // (Not UI SDK's own `shortcut`: that one also writes the keys at the end by itself, in no style and beside the GlassMenuShortcut.)
+diff -ru a/src/components/liquid-glass/glass-message.tsx b/src/components/liquid-glass/glass-message.tsx
+--- a/src/components/liquid-glass/glass-message.tsx	2026-12-25 08:40:10.564834338 +0000
++++ b/src/components/liquid-glass/glass-message.tsx	2026-12-25 08:42:49.515317326 +0000
+@@ -33,14 +33,14 @@
+ 
+ import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
+ import { TooltipTrigger } from '@ui-sdk/react/tooltip'
+-import { Children, cloneElement, createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
++import { cloneElement, createContext, createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+ 
+ import { useComings } from './glass-chip'
+ import { GlassCounter } from './glass-counter'
+ import { GlassReactionBar } from './glass-emoji-picker'
+ import { GlassStyles, GlassSwap } from './glass-layer'
+ import { FROST_PILL, GlassMarkerAction } from './glass-marker'
+-import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SLIDE, SPRING, TONE, still } from './glass-parts'
++import { FOCUS, Glyph, INK, PICKED, PLATE, POP, PRESS, QUIET, SLIDE, SPRING, TONE, still, onlyChild } from './glass-parts'
+ import { GlassSoftButton } from './glass-soft-button'
+ import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
+ import { GlassProse } from './glass-typography'
+@@ -335,7 +335,7 @@
+   const controller = useContext(Tips)
+   // (The tooltip shows the name the button already has: a screen reader is not told it twice.)
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<ComponentProps<'button'>>
++    const child = onlyChild(children) as ReactElement<ComponentProps<'button'>>
+     // (The child's own handlers go to the trigger, which runs them beside its own.)
+     return <TooltipTrigger controller={controller} payload={label} aria-label={label} {...rest} {...child.props} render={({ 'aria-describedby': _, ...props }: ComponentProps<'button'>) => cloneElement(child, props)} />
+   }
+diff -ru a/src/components/liquid-glass/glass-navbar.tsx b/src/components/liquid-glass/glass-navbar.tsx
+--- a/src/components/liquid-glass/glass-navbar.tsx	2026-12-25 08:40:10.564898065 +0000
++++ b/src/components/liquid-glass/glass-navbar.tsx	2026-12-25 08:42:49.518745803 +0000
+@@ -39,7 +39,7 @@
+ import { GlassCard, type GlassCardProps } from './glass-card'
+ import { followGlass } from './glass-layer'
+ import { GlassLens } from './glass-lens'
+-import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth } from './glass-parts'
++import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth, onlyChild } from './glass-parts'
+ import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
+ import { GlassSoftButton } from './glass-soft-button'
+ 
+@@ -300,7 +300,7 @@
+ 
+ /** The look on the child of yours, or on an element of the bar's own. Both presses run. */
+ function put(own: ReactElement, asChild: boolean, children: ReactNode, props: Record<string, unknown> & { className: string; onClick?: (event: MouseEvent<HTMLAnchorElement & HTMLButtonElement>) => void }, inside: (words: ReactNode) => ReactNode) {
+-  const child = asChild ? (Children.only(children) as ReactElement<{ className?: string; children?: ReactNode; onClick?: typeof props.onClick }>) : null
++  const child = asChild ? (onlyChild(children) as ReactElement<{ className?: string; children?: ReactNode; onClick?: typeof props.onClick }>) : null
+   if (!child) return cloneElement(own, props, inside(children))
+   const press = child.props.onClick
+   const { onClick } = props
+diff -ru a/src/components/liquid-glass/glass-navigation-menu.tsx b/src/components/liquid-glass/glass-navigation-menu.tsx
+--- a/src/components/liquid-glass/glass-navigation-menu.tsx	2026-12-25 08:40:10.564921823 +0000
++++ b/src/components/liquid-glass/glass-navigation-menu.tsx	2026-12-25 08:42:49.519141257 +0000
+@@ -32,14 +32,14 @@
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, createNavigationMenuController, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
+-import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
++import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
+ 
+ import { BUTTON_FALLBACK } from './glass-button'
+ import { GlassLayer } from './glass-layer'
+ import { MENU_SCROLLS } from './glass-menu'
+ import { MENUBAR_SIZES, createJourney } from './glass-menubar'
+ import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
+-import { FOCUS_INSIDE, giveWay, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus } from './glass-parts'
++import { FOCUS_INSIDE, giveWay, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ import { GlassScrollBar } from './glass-scroll-bar'
+@@ -317,7 +317,7 @@
+ 
+ /** Your element or an `<a>`, as UI SDK's link: pressed, it closes the panel. */
+ function Anchor({ asChild, children, inside, current, className, row = false, ...rest }: Omit<GlassNavigationMenuLinkProps, 'icon' | 'description'> & { inside: (words: ReactNode) => ReactNode; /** A row of a panel, and no word of the bar. */ row?: boolean }) {
+-  const child = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : <a />
++  const child = asChild ? (onlyChild(children) as ReactElement<{ children?: ReactNode }>) : <a />
+   return (
+     <NavigationMenuLink current={current} render={child} className={className} {...(row ? { 'data-glass-item': '' } : { 'data-glass-pick': '' })} {...rest}>
+       {inside(asChild ? child.props.children : children)}
+@@ -328,7 +328,7 @@
+ /** The child of yours with an icon before its words. */
+ const withIcon = (icon: ReactNode, asChild: boolean, children: ReactNode) => {
+   if (!icon) return children
+-  const child = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : null
++  const child = asChild ? (onlyChild(children) as ReactElement<{ children?: ReactNode }>) : null
+   return child ? (
+     cloneElement(child, undefined, icon, child.props.children)
+   ) : (
+diff -ru a/src/components/liquid-glass/glass-parts.tsx b/src/components/liquid-glass/glass-parts.tsx
+--- a/src/components/liquid-glass/glass-parts.tsx	2026-12-25 08:40:10.566585949 +0000
++++ b/src/components/liquid-glass/glass-parts.tsx	2026-12-25 08:42:49.520557732 +0000
+@@ -8,7 +8,7 @@
+ // Tailwind reads class names from the source as they are written.)
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
++import { Children, createContext, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+ import { flushSync } from 'react-dom'
+ 
+ // ── Words ───────────────────────────────────────────────────────────────────
+@@ -900,3 +900,9 @@
+   }, [root, on])
+   return down
+ }
++
++/** The one child an `asChild` part is put on. From a server component a plain element can come as a lazy one (in Next.js' development always), which React's `Children.only` does not take. */
++export const onlyChild = (children: unknown) => {
++  const lazy = children as { $$typeof?: symbol; _payload?: PromiseLike<ReactNode> } | null | undefined
++  return Children.only(lazy?.$$typeof === Symbol.for('react.lazy') && lazy._payload && 'then' in lazy._payload ? use(lazy._payload) : (children as ReactNode)) as ReactElement
++}
+diff -ru a/src/components/liquid-glass/glass-popconfirm.tsx b/src/components/liquid-glass/glass-popconfirm.tsx
+--- a/src/components/liquid-glass/glass-popconfirm.tsx	2026-12-25 08:40:10.565089382 +0000
++++ b/src/components/liquid-glass/glass-popconfirm.tsx	2026-12-25 08:42:49.521219847 +0000
+@@ -26,12 +26,12 @@
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
+-import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+ 
+ import type { GlassTempo } from './engine'
+ import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
+ import { GlassCard } from './glass-card'
+-import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useValue, useOpenAlong } from './glass-parts'
++import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useValue, useOpenAlong, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ import { GlassSoftButton } from './glass-soft-button'
+@@ -216,7 +216,7 @@
+     <Popover open={open} onOpenChange={(next, { reason, event }) => (next || reason !== 'trigger-press' || !tooSoon(event)) && setOpen(next)} dismissible={!busy}>
+       {asChild ? (
+         <>
+-          <PopoverTrigger disabled={disabled} render={Children.only(children) as ReactElement} className={className || undefined} {...rest} {...press} />
++          <PopoverTrigger disabled={disabled} render={onlyChild(children)} className={className || undefined} {...rest} {...press} />
+           <PopoverContent {...content} onClickCapture={heedlessClick} sideOffset={8} render={<GlassCard {...SURFACE_CARD} className={`${QUESTION} ${WORDS} ${OPENED_ROOM} overflow-visible! ${POP}`} />}>
+             {inside}
+           </PopoverContent>
+diff -ru a/src/components/liquid-glass/glass-sheet.tsx b/src/components/liquid-glass/glass-sheet.tsx
+--- a/src/components/liquid-glass/glass-sheet.tsx	2026-12-25 08:40:10.565503384 +0000
++++ b/src/components/liquid-glass/glass-sheet.tsx	2026-12-25 08:42:49.523864593 +0000
+@@ -31,13 +31,13 @@
+ // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
+-import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
++import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+ 
+ import { GlassButton, type GlassButtonProps } from './glass-button'
+ import { GlassCard, type GlassCardProps } from './glass-card'
+ import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
+ import { followGlass } from './glass-layer'
+-import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody, KEEPS_FOCUS } from './glass-parts'
++import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody, KEEPS_FOCUS, onlyChild } from './glass-parts'
+ import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+ 
+ export { createDrawerController }
+@@ -137,7 +137,7 @@
+ 
+ /** The button that opens the sheet: a GlassButton, with its props. Outside the sheet, connect it with `controller`. */
+ export function GlassSheetTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassSheetTriggerProps) {
+-  if (asChild) return <DrawerTrigger render={Children.only(children) as ReactElement} {...rest} />
++  if (asChild) return <DrawerTrigger render={onlyChild(children)} {...rest} />
+   return (
+     <DrawerTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
+       {children}
+diff -ru a/src/components/liquid-glass/glass-sidebar.tsx b/src/components/liquid-glass/glass-sidebar.tsx
+--- a/src/components/liquid-glass/glass-sidebar.tsx	2026-12-25 08:40:10.565536753 +0000
++++ b/src/components/liquid-glass/glass-sidebar.tsx	2026-12-25 08:42:49.524064846 +0000
+@@ -55,7 +55,7 @@
+ import { followGlass } from './glass-layer'
+ import { slideMark } from './glass-listbox'
+ import { GlassPanel } from './glass-panel'
+-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
++import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
+ import { GlassSoftButton } from './glass-soft-button'
+@@ -512,7 +512,7 @@
+ 
+ /** One row: your element, a link, or a button. `also`: another part's props for the same element (the tooltip's), whose handlers run too. */
+ function Row({ asChild, children, href, disabled, also, more, ...props }: RowProps & { also?: Record<string, unknown>; more?: ReactNode }) {
+-  const child = asChild ? (Children.only(children) as ReactElement<Partial<RowProps>>) : null
++  const child = asChild ? (onlyChild(children) as ReactElement<Partial<RowProps>>) : null
+   // A row of the list, where it goes nowhere: a row's look, and no button on it
+   const own = child ?? (href === undefined ? <button type="button" disabled={disabled} /> : <a href={disabled ? undefined : href} />)
+   const refs = [child?.props.ref, props.ref, also?.ref as RowProps['ref']]
+@@ -666,7 +666,7 @@
+     },
+   }
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<HTMLAttributes<HTMLButtonElement>>
++    const child = onlyChild(children) as ReactElement<HTMLAttributes<HTMLButtonElement>>
+     const own = child.props
+     return cloneElement(child, { ...props, 'aria-label': own['aria-label'] ?? label, className: `${own.className ?? ''} ${className}`, onClick: (event) => (own.onClick?.(event), props.onClick(event)) })
+   }
+diff -ru a/src/components/liquid-glass/glass-soft-button.tsx b/src/components/liquid-glass/glass-soft-button.tsx
+--- a/src/components/liquid-glass/glass-soft-button.tsx	2026-12-25 08:40:10.566571800 +0000
++++ b/src/components/liquid-glass/glass-soft-button.tsx	2026-12-25 08:42:49.524720532 +0000
+@@ -15,10 +15,10 @@
+ // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
+ // whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+-import { Children, cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
++import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+ 
+ import { GlassSwap, offProps } from './glass-layer'
+-import { giveWay, softButton, type SoftSize, type SoftVariant } from './glass-parts'
++import { giveWay, softButton, type SoftSize, type SoftVariant, onlyChild } from './glass-parts'
+ 
+ export type GlassSoftButtonProps = {
+   /** 28, 32, 40 or 48 px tall: beside a line of text, on a toast or a row, on a popover, on a dialog. Default `md`. */
+@@ -39,7 +39,7 @@
+ 
+ export function GlassSoftButton({ size = 'md', variant = 'quiet', iconOnly = false, asChild = false, className = '', type = 'button', children, ...rest }: GlassSoftButtonProps) {
+   if (asChild) {
+-    const child = Children.only(children) as ReactElement<{ className?: string }>
++    const child = onlyChild(children) as ReactElement<{ className?: string }>
+     const { disabled, ...others } = rest
+     return cloneElement(child, { ...others, ...offProps(child, disabled), 'data-glass-pick': '', className: `${giveWay(`${child.props.className ?? ''} ${className}`, softButton(size, variant, iconOnly))} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>)
+   }
+diff -ru a/src/components/liquid-glass/glass-toolbar.tsx b/src/components/liquid-glass/glass-toolbar.tsx
+--- a/src/components/liquid-glass/glass-toolbar.tsx	2026-12-25 08:40:10.566230491 +0000
++++ b/src/components/liquid-glass/glass-toolbar.tsx	2026-12-25 08:42:49.532113696 +0000
+@@ -44,7 +44,7 @@
+ import { GROUP_BODIES, GROUP_STACKED, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GroupBar, GroupRow, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
+ import { GlassLayer, GlassSwap, OFF_AS_ONE, type GlassLayerProps } from './glass-layer'
+ import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from './glass-menu'
+-import { FullWidth, Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth } from './glass-parts'
++import { FullWidth, Glyph, PRESS, useValue, type GlassTone, ownHeight, ownWidth, onlyChild } from './glass-parts'
+ import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+ import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+ import { GlassToggleGroup, GlassToggleGroupItem, ToggleRow } from './glass-toggle-group'
+@@ -566,7 +566,7 @@
+ /** One action. */
+ export function GlassToolbarButton({ label, icon, showLabel = !icon, onSelect, shortcut, destructive = false, disabled = false, asChild = false, children, className = '', priority: _, ...rest }: GlassToolbarButtonProps) {
+   const { at, off, glass } = useBar()
+-  const link = asChild ? (Children.only(children) as ReactElement<{ children?: ReactNode }>) : null
++  const link = asChild ? (onlyChild(children) as ReactElement<{ children?: ReactNode }>) : null
+   if (at === 'menu')
+     return (
+       <GlassMenuItem asChild={asChild} disabled={disabled || off} destructive={destructive} shortcut={shortcut} label={label} onSelect={() => onSelect?.()}>
+diff -ru a/src/components/liquid-glass/glass-tooltip.tsx b/src/components/liquid-glass/glass-tooltip.tsx
+--- a/src/components/liquid-glass/glass-tooltip.tsx	2026-12-25 08:40:10.566260103 +0000
++++ b/src/components/liquid-glass/glass-tooltip.tsx	2026-12-25 08:42:49.534613123 +0000
+@@ -22,11 +22,11 @@
+ // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+ import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
+-import { Children, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
++import { useState, type ComponentProps, type ReactNode } from 'react'
+ 
+ import { GlassButton, type GlassButtonProps } from './glass-button'
+ import { GlassCard } from './glass-card'
+-import { giveWay, noWider, ownHeight, ownWidth, POP, useGoesAlong } from './glass-parts'
++import { giveWay, noWider, ownHeight, ownWidth, POP, useGoesAlong, onlyChild } from './glass-parts'
+ import { SURFACE_CARD } from './glass-surface'
+ 
+ export { createTooltipController }
+@@ -52,7 +52,7 @@
+ 
+ /** The control the words are about: a GlassButton, with its props. */
+ export function GlassTooltipTrigger({ children, asChild = false, className, material, size, icon, iconPosition, tint, pull, ...rest }: GlassTooltipTriggerProps) {
+-  if (asChild) return <TooltipTrigger render={Children.only(children) as ReactElement} {...rest} />
++  if (asChild) return <TooltipTrigger render={onlyChild(children)} {...rest} />
+   return (
+     <TooltipTrigger render={<GlassButton material={material} size={size} icon={icon} iconPosition={iconPosition} tint={tint} pull={pull} className={className} />} {...rest}>
+       {children}
+diff -ru a/src/components/liquid-glass/glass-typography.tsx b/src/components/liquid-glass/glass-typography.tsx
+--- a/src/components/liquid-glass/glass-typography.tsx	2026-12-25 08:40:10.566353901 +0000
++++ b/src/components/liquid-glass/glass-typography.tsx	2026-12-25 08:42:49.536049473 +0000
+@@ -23,9 +23,9 @@
+ // on a panel and on glass. No glass and no packages: React alone. Under reduced motion the stroke and the
+ // line are simply there. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ 
+-import { Children, cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
++import { cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
+ 
+-import { FOCUS, TONE, type GlassTone } from './glass-parts'
++import { FOCUS, TONE, type GlassTone, onlyChild } from './glass-parts'
+ 
+ export type GlassProseSize = 'sm' | 'md' | 'lg'
+ 
+@@ -180,7 +180,7 @@
+ 
+ /** Puts the look, and what else was given, on the one element of yours. */
+ function dress(children: ReactNode, className: string, rest: { style?: CSSProperties }) {
+-  const child = Children.only(children) as ReactElement<{ className?: string; style?: CSSProperties }>
++  const child = onlyChild(children) as ReactElement<{ className?: string; style?: CSSProperties }>
+   return cloneElement(child, { ...rest, style: { ...rest.style, ...child.props.style }, className: `${className} ${child.props.className ?? ''}` })
+ }
+ 

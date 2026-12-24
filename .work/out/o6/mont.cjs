@@ -1,0 +1,1 @@
+const lib=require('../../tools/lib.cjs'),fs=require('fs');(async()=>{const b=await lib.launch();const f=['1','2','3','4','5-phone','5-date','5-select'].flatMap(k=>['before','after'].map(w=>[k+' '+w,`${__dirname}/R6-2.${k}-${w}.png`]));await lib.montage(b,__dirname+'/all.png',4,420,f);await b.close()})()

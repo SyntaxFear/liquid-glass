@@ -1,0 +1,3 @@
+module.exports = async ({ open }) => { for (const nogl of [true,false]) { const p = await open('glass-accordion-tiles', { theme: 'dark', width: 640, height: 480, nogl }); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500)
+ console.log(await p.evaluate(() => [...document.querySelectorAll('[data-glass-accordion-item]')].slice(0,2).map((i) => { const a = i.getBoundingClientRect(), b = i.querySelector('h3>button').getBoundingClientRect(); return [a.top, a.bottom, b.top, b.bottom, i.style.cssText, getComputedStyle(i).overflow, getComputedStyle(i).zIndex] + '' })))
+ await p.screenshot({ path: '/tmp/r'+nogl+'.png' }); await p.context().close() } }

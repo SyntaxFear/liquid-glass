@@ -1,0 +1,678 @@
+
+### action-button
+skip GlassActionButton.children | ReactNode
+skip GlassActionButton.onAction | () => unknown
+skip GlassActionButton.onActionError | (error) => void
+NOEFFECT GlassActionButton.pendingLabel | ReactNode |  
+NOEFFECT GlassActionButton.successLabel | ReactNode |  
+NOEFFECT GlassActionButton.errorLabel | ReactNode |  
+NOEFFECT GlassActionButton.resetAfter | number |  
+skip GlassActionButton.resetKey | unknown
+same GlassActionButton.icon | ReactNode | ok(glass-action-button-basic) effect 10 
+NOEFFECT GlassActionButton.sweep | boolean | { change?: () => unknown; from?: SweepFrom; colors |  
+same GlassActionButton.material | 'clear' | 'tinted' | ok(glass-action-button-basic) effect 10 
+NOEFFECT GlassActionButton.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassActionButton.size | 'sm' | 'md' | 'lg' | ok(glass-action-button-basic) effect 110 
+skip GlassActionButton.…rest | UI SDK Button props
+time 22s
+
+### table-of-contents
+DIFF GlassTableOfContents.from | string | RefObject<HTMLElement> | ok(glass-table-of-contents-basic) effect 10
+   LATER "Zebra": +6 -6
+      now   8 h2 class=scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 d… id=getting-there {143,81,614,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 h2 class=scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 d… {143,81,614,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTableOfContents.levels | number[] | ok(glass-table-of-contents-basic) effect 111 
+   ERR PAGE levels.map is not a function
+DIFF GlassTableOfContents.items | { id: string; label: string; level?: number }[] | ok(glass-table-of-contents-basic) effect 0000001
+   LATER []: +6 -6
+      now   8 h2 class=scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 d… id=getting-there {143,81,614,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 h2 class=scroll-mt-16 font-semibold text-neutral-900 sm:scroll-mt-6 d… {143,81,614,28 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTableOfContents.variant | 'rail' | 'pill' | ok(glass-table-of-contents-basic) effect 11 
+same GlassTableOfContents.label | string | ok(glass-table-of-contents-basic) effect 10 
+same GlassTableOfContents.progress | boolean | ok(glass-table-of-contents-basic) effect 11 
+NOEFFECT GlassTableOfContents.hash | boolean |  
+same GlassTableOfContents.size | 'sm' | 'md' | 'lg' | ok(glass-table-of-contents-basic) effect 101 
+NOEFFECT GlassTableOfContents.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassTableOfContents.className | string | ok(glass-table-of-contents-basic) effect 11 
+time 53s
+
+### input-group
+same GlassInputGroup.size | 'sm' | 'md' | 'lg' | ok(glass-input-group-basic) effect 110 
+same GlassInputGroup.disabled | boolean | ok(glass-input-group-basic) effect 10 
+NOEFFECT GlassInputGroup.shake | boolean |  
+skip GlassInputGroup.droplet | object
+same GlassInputGroup.material | 'clear' | 'tinted' | ok(glass-input-group-basic) effect 01 
+NOEFFECT GlassInputGroup.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassInputGroup.className | string | ok(glass-input-group-basic) effect 11 
+skip GlassInputGroupInput.… | UI SDK Input
+same GlassInputGroupTextarea.rows | number | ok(glass-input-group-textarea) effect 11 
+NOEFFECT GlassInputGroupTextarea.maxRows | number |  
+skip GlassInputGroupTextarea.… | UI SDK Textarea
+same GlassInputGroupButton.asChild | boolean | ok(glass-input-group-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassInputGroupButton.className | string | ok(glass-input-group-basic) effect 10 
+skip GlassInputGroup.GlassInputGroupText | span props
+skip GlassInputGroup.GlassInputGroupSeparator | className
+time 35s
+
+### rich-text-editor
+NOEFFECT GlassRichTextEditor.value | string |  
+same GlassRichTextEditor.defaultValue | string | ok(glass-rich-text-editor-basic) effect 11 
+skip GlassRichTextEditor.onValueChange | (value: string) => void
+same GlassRichTextEditor.variant | 'glass' | 'plain' | ok(glass-rich-text-editor-basic) effect 01 
+same GlassRichTextEditor.size | 'sm' | 'md' | 'lg' | ok(glass-rich-text-editor-basic) effect 101 
+same GlassRichTextEditor.rows | number | ok(glass-rich-text-editor-basic) effect 010 
+DIFF GlassRichTextEditor.maxRows | number | ok(glass-rich-text-editor-basic) effect 101
+   LATER 28: +2 -2
+      now   8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {723,218,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {163,218,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {723,218,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {163,218,14,0 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassRichTextEditor.toolbar | ReactNode | false | ok(glass-rich-text-editor-basic) effect 110 
+NOEFFECT GlassRichTextEditor.bubble | boolean |  
+same GlassRichTextEditor.maxLength | number | ok(glass-rich-text-editor-basic) effect 111 
+same GlassRichTextEditor.placeholder | string | ok(glass-rich-text-editor-basic) effect 11 
+same GlassRichTextEditor.name | string | ok(glass-rich-text-editor-basic) effect 10 
+same GlassRichTextEditor.form | string | ok(glass-rich-text-editor-basic) effect 10 
+same GlassRichTextEditor.required | boolean | ok(glass-rich-text-editor-basic) effect 10 
+same GlassRichTextEditor.disabled | boolean | ok(glass-rich-text-editor-basic) effect 10 
+same GlassRichTextEditor.readOnly | boolean | ok(glass-rich-text-editor-basic) effect 10 
+NOEFFECT GlassRichTextEditor.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassRichTextEditor.labels | Partial<GlassRichTextEditorLabels> | ok(glass-rich-text-editor-basic) effect 1 
+same GlassRichTextEditor.className | string | ok(glass-rich-text-editor-basic) effect 10 
+skip GlassRichTextEditor.… | div props
+skip GlassRichTextEditorTool.tool | GlassEditorTool
+skip GlassRichTextEditor.useGlassRichTextEditor() | { run, isOn, can, insertText, focus, length }
+same GlassRichText.html | string | ok(glass-rich-text-editor-comment) effect 11 
+   ERR PAGE Cannot read properties of undefined (reading 'matchAll')
+time 69s
+
+### select
+NOEFFECT GlassSelect.tempo | 'default' | 'quick' |  
+NOEFFECT GlassSelect.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassSelect.label | ReactNode | ok(glass-select-basic) effect 111 
+DIFF GlassSelect.options | { value: string; label: ReactNode; disabled?: boolean; group | ok(glass-select-search) effect 0000100
+   LATER {"$":"one"}: +2 -2
+      now   6 span class=min-w-0 truncate text-start data-slot=select-value id=ui-sdk-#0-value {343,137,51,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 span class=min-w-0 truncate text-start data-slot=select-value id=ui-sdk-#0-value {343,137,35,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +2 -2
+      now   6 span class=min-w-0 truncate text-start data-slot=select-value id=ui-sdk-#0-value {343,137,51,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 span class=min-w-0 truncate text-start data-slot=select-value id=ui-sdk-#0-value {343,137,35,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassSelect.search | string | ok(glass-select-basic pressed) effect 10 
+NOEFFECT GlassSelect.empty | ReactNode |  
+NOEFFECT GlassSelect.announcement | (change) => string | null |  
+same GlassSelect.value | string | null | ok(glass-select-basic) effect 110 
+NOEFFECT GlassSelect.defaultValue | string | null |  
+skip GlassSelect.onValueChange | (value: string | null) => void
+same GlassSelect.placeholder | string | ok(glass-select-basic) effect 11 
+same GlassSelect.name | string | ok(glass-select-basic) effect 10 
+same GlassSelect.required | boolean | ok(glass-select-basic) effect 10 
+same GlassSelect.disabled | boolean | ok(glass-select-basic) effect 10 
+same GlassSelect.className | string | ok(glass-select-basic) effect 10 
+NOEFFECT GlassSelect.useGlassPopup({ matchWidth }) | boolean |  
+time 79s
+
+### toolbar
+DIFF GlassToolbar.variant | 'glass' | 'plain' | ok(glass-toolbar-basic) effect 01
+   LATER back: +73 -72
+      now   5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {213,287,475,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {217,287,467,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassToolbar.size | 'sm' | 'md' | 'lg' | ok(glass-toolbar-basic) effect 101
+   LATER "sm": +3 -2
+      now   9 span data-glass-in= {381,304,12,14 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg aria-hidden=true class= shrink-0  size-3.5! opacity-60 -ms-0.5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {379,304,14,14 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "md": +3 -2
+      now   9 span data-glass-in= {372,299,14,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg aria-hidden=true class= shrink-0  size-4! opacity-60 -ms-0.5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {370,299,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "lg": +3 -2
+      now   9 span data-glass-in= {372,295,14,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg aria-hidden=true class= shrink-0  size-4! opacity-60 -ms-0.5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {370,295,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +3 -2
+      now   9 span data-glass-in= {372,299,14,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg aria-hidden=true class= shrink-0  size-4! opacity-60 -ms-0.5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {370,299,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassToolbar.orientation | 'horizontal' | 'vertical' | ok(glass-toolbar-basic) effect 01
+   LATER back: +3 -2
+      now   9 span data-glass-in= {372,299,14,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg aria-hidden=true class= shrink-0  size-4! opacity-60 -ms-0.5 fill=none stroke-linecap=round stroke-linejoin=round stroke-width=2 stroke=currentColor viewBox=0 0 24 24 {370,299,16,16 0.6 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassToolbar.tone | 'blue' | 'neutral' | 'green' | 'orange' | 'red' | ok(glass-toolbar-basic) effect 01111 
+same GlassToolbar.aria-label | string | ok(glass-toolbar-basic) effect 11 
+NOEFFECT GlassToolbar.moreLabel | string |  
+same GlassToolbar.disabled | boolean | ok(glass-toolbar-basic) effect 10 
+NOEFFECT GlassToolbar.loop | boolean |  
+skip GlassToolbar.controller | ToolbarController
+NOEFFECT GlassToolbar.slack | number | { x?: number; y?: number } |  
+same GlassToolbar.tempo | 'default' | 'quick' | ok(glass-toolbar-basic) effect 11 
+NOEFFECT GlassToolbar.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassToolbar.className | string | ok(glass-toolbar-basic) effect 11 
+same GlassToolbar.priority | number | ok(glass-toolbar-basic) effect 111 
+same GlassToolbarGroup.label | string | ok(glass-toolbar-basic) effect 11 
+same GlassToolbarGroup.disabled | boolean | ok(glass-toolbar-basic) effect 10 
+same GlassToolbarButton.label | string | ok(glass-toolbar-basic) effect 11 
+DIFF GlassToolbarButton.icon | ReactNode | ok(glass-toolbar-basic) effect 11
+   LATER {"$":"svg"}: +12 -8
+      now   9 span data-glass-in= {229,299,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg data-z= height=24 viewBox=0 0 24 24 width=24 {229,299,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +22 -2
+      now   9 span aria-hidden=true {219,297,36,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8  "Undo"
+   LATER back: +8 -6
+      now   9 span data-glass-in= {229,299,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 svg class= color=currentColor fill=none height=24 viewBox=0 0 24 24 width=24 xmlns=http://www.w3.org/2000/svg {229,299,16,16 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassToolbarButton.shortcut | string | ok(glass-toolbar-basic) effect 11 
+DIFF GlassToolbarButton.showLabel | boolean | ok(glass-toolbar-basic) effect 10
+   LATER false: +60 -75
+      now   5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {179,287,542,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {217,287,467,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +60 -75
+      now   5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {179,287,542,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 span aria-hidden=true class=col-start-1 row-start-1 h-0 max-w-full {217,287,467,0 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassToolbarButton.onSelect | () => void
+same GlassToolbarButton.destructive | boolean | ok(glass-toolbar-basic) effect 10 
+same GlassToolbarButton.disabled | boolean | ok(glass-toolbar-basic) effect 11 
+same GlassToolbarButton.asChild | boolean | ok(glass-toolbar-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassToolbarToggle.pressed | boolean | ok(glass-toolbar-basic) effect 11 
+NOEFFECT GlassToolbarToggle.defaultPressed | boolean |  
+skip GlassToolbarToggle.onPressedChange | (pressed: boolean) => void
+same GlassToolbarToggle.value | string | ok(glass-toolbar-basic) effect 11 
+same GlassToolbarToggleGroup.value | string | null (string[] with multiple) | ok(glass-toolbar-basic) effect 11 
+NOEFFECT GlassToolbarToggleGroup.defaultValue | string | null (string[] with multiple) |  
+skip GlassToolbarToggleGroup.onValueChange | string | null (string[] with multiple)
+NOEFFECT GlassToolbarToggleGroup.multiple | boolean |  
+NOEFFECT GlassToolbarToggleGroup.deselectable | boolean |  
+DIFF GlassToolbarSelect.options | { value, label, icon?, disabled? }[] | ok(glass-toolbar-basic) effect 1111111
+   LATER {"$":"droplast"}: +8 -7
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +12 -11
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +10 -9
+      now   9 span data-glass-in= {312,297,49,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {312,297,49,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +6 -5
+      now   9 span data-glass-in= {319,297,35,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {319,297,35,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +4 -3
+      now   9 span data-glass-in= {319,297,35,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {319,297,35,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassToolbarSelect.value | string | null | ok(glass-toolbar-basic) effect 111
+   LATER {"$":"nth","n":1}: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"nth","n":0}: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER null: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +10 -9
+      now   9 span data-glass-in= {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 span class=grid justify-items-start {308,297,57,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassToolbarSelect.defaultValue | string | null |  
+skip GlassToolbarSelect.onValueChange | string | null
+skip GlassToolbarMenu.children | ReactNode
+time 142s
+
+### popconfirm
+same GlassPopconfirm.title | ReactNode | ok(glass-popconfirm-basic open) effect 111 
+same GlassPopconfirm.description | ReactNode | ok(glass-popconfirm-basic open) effect 111 
+same GlassPopconfirm.confirmLabel | ReactNode | ok(glass-popconfirm-basic open) effect 111 
+DIFF GlassPopconfirm.cancelLabel | ReactNode | ok(glass-popconfirm-basic open) effect 111
+   LATER "Zebra": +13 -1
+      now   8 span aria-hidden=true {361,297,40,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7  "Zebra"
+   LATER {"$":"node"}: +3 -2
+      now   8 span data-glass-in= {360,297,41,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 8 b data-z= {360,297,41,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +15 -1
+      now   8 span aria-hidden=true {357,297,47,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7  "Cancel"
+   LATER back: +16 -1
+      now   8 span aria-hidden=true {357,297,49,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7  "Not yet" 
+same GlassPopconfirm.tone | 'blue' | 'red' | ok(glass-popconfirm-basic open) effect 01 
+skip GlassPopconfirm.onConfirm | () => unknown
+NOEFFECT GlassPopconfirm.pendingLabel | string |  
+NOEFFECT GlassPopconfirm.errorLabel | ReactNode |  
+same GlassPopconfirm.asChild | boolean | ok(glass-popconfirm-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassPopconfirm.size | 'sm' | 'md' | 'lg' | ok(glass-popconfirm-basic open) effect 110 
+same GlassPopconfirm.side | 'top' | 'bottom' | ok(glass-popconfirm-basic open) effect 10 
+same GlassPopconfirm.align | 'start' | 'center' | 'end' | ok(glass-popconfirm-basic open) effect 101 
+same GlassPopconfirm.open | boolean | ok(glass-popconfirm-basic open) effect 01 
+skip GlassPopconfirm.defaultOpen | (open) => void
+skip GlassPopconfirm.onOpenChange | boolean
+DIFF GlassPopconfirm.disabled | boolean | ok(glass-popconfirm-basic open) effect 10
+   LATER false: +1 -21
+      now   4 button aria-expanded=false aria-haspopup=dialog class=inline-flex shrink-0 cursor-pointer items-center justify-cen… data-closed= data-glass-host= data-slot=popover-trigger id=ui-sdk-#0-trigger type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh 4 button aria-controls=ui-sdk-#0-content aria-expanded=true aria-haspopup=dialog class=inline-flex shrink-0 cursor-pointer items-center justify-cen… data-glass-host= data-open= data-slot=popover-trigger id=ui-sdk-#0-trigger type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+   LATER back: +1 -21
+      now   4 button aria-expanded=false aria-haspopup=dialog class=inline-flex shrink-0 cursor-pointer items-center justify-cen… data-closed= data-glass-host= data-slot=popover-trigger id=ui-sdk-#0-trigger type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh 4 button aria-controls=ui-sdk-#0-content aria-expanded=true aria-haspopup=dialog class=inline-flex shrink-0 cursor-pointer items-center justify-cen… data-glass-host= data-open= data-slot=popover-trigger id=ui-sdk-#0-trigger type=button {359,192,182,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v= 
+NOEFFECT GlassPopconfirm.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassPopconfirm.tempo | 'default' | 'quick' |  
+skip GlassPopconfirm.… | button props
+time 74s
+
+### color-picker
+DIFF GlassColorPicker.value | string | ok(glass-color-picker-form open) effect 11
+   LATER {"$":"nth","n":1}: +15 -15
+      now   13 div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=11.0672 aria-valuetext=11%, 99% class=size-[26px] -translate-1/2 rounded-full rtl:translate-x-1/2 … data-area-thumb= data-slot=color-picker-area-thumb role=slider tabindex=0 {587,164,26,26 1 oklch(0.205 0 no
+      fresh 13 div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=100 aria-valuetext=100%, 100% class=size-[26px] -translate-1/2 rounded-full rtl:translate-x-1/2 … data-area-thumb= data-slot=color-picker-area-thumb role=slider tabindex=0 {783,163,26,26 1 oklch(0.205 0 none
+   LATER {"$":"nth","n":0}: +15 -15
+      now   13 div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=11.0672 aria-valuetext=11%, 99% class=size-[26px] -translate-1/2 rounded-full rtl:translate-x-1/2 … data-area-thumb= data-slot=color-picker-area-thumb role=slider tabindex=0 {587,164,26,26 1 oklch(0.205 0 no
+      fresh 13 div aria-label=Saturation and brightness aria-roledescription=2D slider aria-valuemax=100 aria-valuemin=0 aria-valuenow=100 aria-valuetext=100%, 100% class=size-[26px] -translate-1/2 rounded-full rtl:translate-x-1/2 … data-area-thumb= data-slot=color-picker-area-thumb role=slider tabindex=0 {783,163,26,26 1 oklch(0.205 0 none 
+same GlassColorPicker.defaultValue | string | ok(glass-color-picker-basic open) effect 11 
+skip GlassColorPicker.onValueChange | (value: string) => void
+skip GlassColorPicker.onValueCommit | (value: string) => void
+same GlassColorPicker.alpha | boolean | ok(glass-color-picker-basic open) effect 01 
+same GlassColorPicker.swatches | (string | { value; label })[] | ok(glass-color-picker-basic open) effect 1111111 
+DIFF GlassColorPicker.format | 'hex' | 'rgb' | 'hsl' | ok(glass-color-picker-basic open) effect 011
+   LATER "rgb": +3 -3
+      now   11 input aria-label=Color autocapitalize=off autocomplete=off autocorrect=off class=h-full tracking-tight tabular-nums disabled:cursor-not-allow… dir=ltr spellcheck=false value=#6155F5 {367,461,126,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=#6155F5
+      fresh 11 input aria-label=Color autocapitalize=off autocomplete=off autocorrect=off class=h-full tracking-tight tabular-nums disabled:cursor-not-allow… dir=ltr spellcheck=false value=97 85 245 {367,461,126,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=97 85 245
+   LATER "hsl": +4 -4
+      now   11 input aria-label=Color autocapitalize=off autocomplete=off autocorrect=off class=h-full tracking-tight tabular-nums disabled:cursor-not-allow… dir=ltr spellcheck=false value=#6155F5 {367,461,126,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=#6155F5
+      fresh 11 input aria-label=Color autocapitalize=off autocomplete=off autocorrect=off class=h-full tracking-tight tabular-nums disabled:cursor-not-allow… dir=ltr spellcheck=false value=245 89% 65% {367,461,126,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=245 89% 65% 
+same GlassColorPicker.disabled | boolean | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.readOnly | boolean | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.name | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.form | string | ok(glass-color-picker-basic open) effect 10 
+DIFF GlassColorPicker.areaLabel | string | ok(glass-color-picker-basic open) effect 10
+   LATER "Zebra": +1 -1
+      now   9 div aria-label=Swatches aria-orientation=horizontal class=grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-… data-slot=color-picker-swatches role=listbox {327,513,246,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 9 div aria-label=Swatches aria-orientation=horizontal class=grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-… data-slot=color-picker-swatches role=listbox {327,513,246,24 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassColorPicker.hueLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.alphaLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.valueLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.formatLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.pickLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.swatchesLabel | string | ok(glass-color-picker-basic open) effect 10 
+same GlassColorPicker.size | 'sm' | 'md' | 'lg' | ok(glass-color-picker-basic open) effect 110 
+same GlassColorPicker.showValue | boolean | ok(glass-color-picker-basic open) effect 01 
+same GlassColorPicker.chooseLabel | string | ok(glass-color-picker-basic open) effect 10 
+DIFF GlassColorPicker.open | boolean | ok(glass-color-picker-basic open) effect 01
+   LATER false: +3 -3
+      now   5 div class=group/field grid w-full transition-opacity duration-150 iner… data-focused= data-name=color data-orientation=vertical data-slot=field {314,136,272,76 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 5 div class=group/field grid w-full transition-opacity duration-150 iner… data-name=color data-orientation=vertical data-slot=field {314,136,272,76 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +4 -84
+      now   5 div class=group/field grid w-full transition-opacity duration-150 iner… data-focused= data-name=color data-orientation=vertical data-slot=field {314,136,272,76 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 5 div class=group/field grid w-full transition-opacity duration-150 iner… data-name=color data-orientation=vertical data-slot=field {314,136,272,76 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+same GlassColorPicker.defaultOpen | boolean | ok(glass-color-picker-basic open) effect 01 
+skip GlassColorPicker.onOpenChange | (open) => void
+NOEFFECT GlassColorPicker.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassColorPicker.tempo | 'default' | 'quick' |  
+same GlassColorPicker.className | string | ok(glass-color-picker-basic open) effect 11 
+time 101s
+
+### badge
+skip GlassBadge.children | string
+same GlassBadge.dotColor | string | ok(glass-badge-basic) effect 11 
+NOEFFECT GlassBadge.speed | number |  
+NOEFFECT GlassBadge.tint | number |  
+same GlassBadge.className | string | ok(glass-badge-basic) effect 11 
+time 16s
+
+### banner
+skip GlassBanner.children | ReactNode
+same GlassBanner.action | ReactNode | ok(glass-banner-basic) effect 111 
+same GlassBanner.messages | { text, action? }[] | ok(glass-banner-basic) effect 0000001 
+NOEFFECT GlassBanner.interval | number |  
+same GlassBanner.tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-banner-basic) effect 11111 
+same GlassBanner.side | 'top' | 'bottom' | ok(glass-banner-basic) effect 01 
+same GlassBanner.sticky | boolean | ok(glass-banner-basic) effect 01 
+same GlassBanner.dismissible | boolean | ok(glass-banner-basic) effect 01 
+skip GlassBanner.storageKey | string
+same GlassBanner.open | boolean | ok(glass-banner-basic) effect 01 
+same GlassBanner.defaultOpen | boolean | ok(glass-banner-messages) effect 01 
+skip GlassBanner.onOpenChange | (open: boolean) => void
+same GlassBanner.closeLabel | string | ok(glass-banner-basic) effect 10 
+same GlassBanner.pauseLabel | string | ok(glass-banner-messages) effect 10 
+NOEFFECT GlassBanner.playLabel | string |  
+same GlassBanner.surface | 'frosted' | 'clear' | 'liquid' | 'hybrid' | ok(glass-banner-basic) effect 0111 
+same GlassBanner.className | string | ok(glass-banner-basic) effect 10 
+same GlassBannerAction.asChild | boolean | ok(glass-banner-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+time 42s
+
+### kbd
+same GlassKbd.keys | string | ok(glass-kbd-basic) effect 11 
+skip GlassKbd.children | ReactNode
+same GlassKbd.size | 'sm' | 'md' | ok(glass-kbd-basic) effect 10 
+NOEFFECT GlassKbd.listen | boolean |  
+same GlassKbd.label | string | ok(glass-kbd-basic) effect 10 
+same GlassKbd.className | string | ok(glass-kbd-basic) effect 10 
+time 11s
+
+### kanban
+DIFF GlassKanban.columns | { value; label; limit? }[] | ok(glass-kanban-basic) effect 1111111
+   LATER {"$":"dropfirst"}: +2 -2
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,426,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,56,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"droplast"}: +2 -2
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,426,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,56,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +2 -2
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,426,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,56,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +2 -2
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,426,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {36,56,0,14 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassKanban.defaultColumns | column[]
+skip GlassKanban.onColumnsChange | (columns) => void
+same GlassKanban.cards | { value; label; column; description?; icon?; trailing?; disa | ok(glass-kanban-basic) effect 1111111 
+skip GlassKanban.defaultCards | card[]
+skip GlassKanban.onCardsChange | (cards) => void
+skip GlassKanban.onMove | (value, to, from) => void
+same GlassKanban.renderCard | (card) => ReactNode | ok(glass-kanban-basic) effect 110 
+   ERR PAGE renderCard is not a function
+skip GlassKanban.onAdd | (column) => void
+same GlassKanban.collapsed | string[] | ok(glass-kanban-cards) effect 11 
+same GlassKanban.defaultCollapsed | string[] | ok(glass-kanban-cards) effect 11 
+skip GlassKanban.onCollapsedChange | (collapsed) => void
+NOEFFECT GlassKanban.empty | ReactNode |  
+same GlassKanban.disabled | boolean | ok(glass-kanban-basic) effect 10 
+same GlassKanban.handleLabel | string | ok(glass-kanban-basic) effect 10 
+same GlassKanban.addLabel | string | ok(glass-kanban-cards) effect 11 
+same GlassKanban.foldLabel | string | ok(glass-kanban-basic) effect 10 
+same GlassKanban.unfoldLabel | string | ok(glass-kanban-basic) effect 10 
+same GlassKanban.countLabel | (count, limit?) => string | ok(glass-kanban-basic) effect 1 
+skip GlassKanban.announce | { help?; lift?; move?; drop?; cancel? }
+same GlassKanban.className | string | ok(glass-kanban-basic) effect 11 
+same GlassKanban.listClassName | string | ok(glass-kanban-basic) effect 11 
+skip GlassKanban.… | ul props
+time 43s
+
+### scroll-area
+same GlassScrollArea.orientation | 'vertical' | 'horizontal' | 'both' | ok(glass-scroll-area-basic) effect 011 
+same GlassScrollArea.edges | 'fade' | 'blur' | 'line' | 'none' | ok(glass-scroll-area-basic) effect 0110 
+same GlassScrollArea.aria-label | string | ok(glass-scroll-area-basic) effect 10 
+same GlassScrollArea.aria-labelledby | string | ok(glass-scroll-area-basic) effect 11 
+same GlassScrollArea.snap | 'start' | 'center' | ok(glass-scroll-area-basic) effect 11 
+same GlassScrollArea.arrows | boolean | ok(glass-scroll-area-strip) effect 01 
+same GlassScrollArea.previousLabel | string | ok(glass-scroll-area-strip) effect 10 
+same GlassScrollArea.nextLabel | string | ok(glass-scroll-area-strip) effect 10 
+DIFF GlassScrollArea.type | 'hover' | 'scroll' | 'auto' | 'always' | ok(glass-scroll-area-basic) effect 0011
+   LATER back: +1 -1
+      now   5 div aria-hidden=true class=group/bar z-2 opacity-0 transition-opacity duration-150 data… data-orientation=vertical data-overflow-y= data-slot=scroll-area-scrollbar data-visible= {628,104,14,288 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 div aria-hidden=true class=group/bar z-2 opacity-0 transition-opacity duration-150 data… data-orientation=vertical data-overflow-y= data-slot=scroll-area-scrollbar {628,104,14,288 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassScrollArea.stickToEnd | boolean | ok(glass-scroll-area-basic) effect 10
+   LATER false: +85 -85
+      now   4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-x-end= data-at-x-start= data-at-y-end= data-overflow-y= data-slot=scroll-area {258,104,384,288 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-start= data-at-x-end= data-at-x-start= data-at-y-start= data-overflow-y= data-slot=scroll-area {258,104,384,288 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +85 -85
+      now   4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-x-end= data-at-x-start= data-at-y-end= data-overflow-y= data-slot=scroll-area {258,104,384,288 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-start= data-at-x-end= data-at-x-start= data-at-y-start= data-overflow-y= data-slot=scroll-area {258,104,384,288 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassScrollArea.controller | ScrollAreaController
+DIFF GlassScrollArea.className | string | ok(glass-scroll-area-basic) effect 11
+   LATER {"$":"undef"}: +1 -1
+      now   4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {258,104,384,572 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 4 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area {258,104,384,572 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassScrollArea.contentClassName | string | ok(glass-scroll-area-basic) effect 11 
+skip GlassScrollArea.onScroll | (event) => void
+time 33s
+
+### event-calendar
+DIFF GlassEventCalendar.events | GlassEventCalendarEvent[] | ok(glass-event-calendar-basic) effect 1101111
+   LATER {"$":"dropfirst"}: +14 -14
+      now   13 button aria-describedby=#0 aria-expanded=false aria-haspopup=dialog aria-label=Kick-off, Monday, October 12, 10:00 – 11:30 class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29862720/kickoff data-event-value=kickoff data-slot=popover-trigger id=ui-sdk-#1-trigger tabindex=-1 type=b
+      fresh 13 button aria-describedby=#0 aria-expanded=false aria-haspopup=dialog aria-label=Kick-off, Monday, October 12, 10:00 – 11:30 class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29862720/kickoff data-event-value=kickoff data-slot=popover-trigger tabindex=-1 type=button {123,265,91,76 
+   LATER {"$":"droplast"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassEventCalendar.defaultEvents | GlassEventCalendarEvent[]
+skip GlassEventCalendar.onEventsChange | (events) => void
+skip GlassEventCalendar.onEventChange | (event, was) => void
+skip GlassEventCalendar.onCreate | ({ start, end }) => event | void
+DIFF GlassEventCalendar.renderEvent | (event) => ReactNode | ok(glass-event-calendar-basic) effect 010
+   LATER "Zebra": +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassEventCalendar.event value | string |  
+NOEFFECT GlassEventCalendar.event label | string |  
+NOEFFECT GlassEventCalendar.event start | string |  
+NOEFFECT GlassEventCalendar.event end | string |  
+NOEFFECT GlassEventCalendar.event tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' |  
+NOEFFECT GlassEventCalendar.event description | ReactNode |  
+NOEFFECT GlassEventCalendar.event locked | boolean |  
+DIFF GlassEventCalendar.view | 'day' | 'week' | 'month' | 'agenda' | ok(glass-event-calendar-basic) effect 1011
+   LATER "day": +3 -3
+      now   6 input aria-hidden=true data-slot=segmented-control-input tabindex=-1 type=radio value=day {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=day chk
+      fresh 6 input aria-hidden=true checked= data-slot=segmented-control-input tabindex=-1 type=radio value=day {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=day chk
+   LATER "week": +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "month": +2 -2
+      now   6 input aria-hidden=true checked= data-slot=segmented-control-input tabindex=-1 type=radio value=week {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=week
+      fresh 6 input aria-hidden=true data-slot=segmented-control-input tabindex=-1 type=radio value=week {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=week
+   LATER "agenda": +2 -2
+      now   6 input aria-hidden=true checked= data-slot=segmented-control-input tabindex=-1 type=radio value=week {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=week
+      fresh 6 input aria-hidden=true data-slot=segmented-control-input tabindex=-1 type=radio value=week {554,76,1,1 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=week 
+same GlassEventCalendar.defaultView | 'day' | 'week' | 'month' | 'agenda' | ok(glass-event-calendar-basic) effect 1011 
+skip GlassEventCalendar.onViewChange | 'day' | 'week' | 'month' | 'agenda'
+DIFF GlassEventCalendar.views | GlassEventCalendarView[] | ok(glass-event-calendar-basic) effect 0000001
+   LATER {"$":"dropfirst"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"droplast"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"grow"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"one"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER []: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassEventCalendar.date | string |  
+NOEFFECT GlassEventCalendar.defaultDate | string |  
+skip GlassEventCalendar.onDateChange | string
+DIFF GlassEventCalendar.from | string | ok(glass-event-calendar-details) effect 11
+   LATER "Zebra": +86 -86
+      now   7 div class=relative flex data-event-body= role=row {163,202,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=relative flex data-event-body= role=row {163,-204,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +86 -86
+      now   7 div class=relative flex data-event-body= role=row {163,202,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=relative flex data-event-body= role=row {163,-204,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassEventCalendar.to | string | ok(glass-event-calendar-details) effect 11 
+NOEFFECT GlassEventCalendar.step | number |  
+DIFF GlassEventCalendar.weekStartsOn | number | ok(glass-event-calendar-basic) effect 011
+   LATER 1: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 200: +79 -79
+      now   7 div class=relative flex data-event-body= role=row {69,-256,762,1248 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 7 div class=relative flex data-event-body= role=row {69,-204,762,1248 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassEventCalendar.hourCycle | 12 | 24 | ok(glass-event-calendar-basic) effect 10
+   LATER 12: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 24: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassEventCalendar.locale | string | ok(glass-event-calendar-basic) effect 1011
+   LATER "tr": +21 -2
+      now   6 span aria-hidden=true {72,64,98,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "Ekim 2026"
+   LATER "ka": +27 -2
+      now   6 span aria-hidden=true {72,64,128,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "October 2026"
+   LATER "ar-EG": +74 -9
+      now   6 span aria-hidden=true {72,64,96,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "أكتوبر ٢٠٢٦"
+   LATER "ja": +69 -9
+      now   6 span aria-hidden=true {72,64,109,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "2026年10月"
+   LATER back: +76 -9
+      now   6 span aria-hidden=true {72,64,128,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "October 2026" 
+DIFF GlassEventCalendar.now | string | ok(glass-event-calendar-basic) effect 11
+   LATER "Zebra": +103 -76
+      now   5 h2 aria-live=polite class=relative me-auto truncate px-1 text-xl leading-10 font-semib… {68,56,158,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 h2 aria-live=polite class=relative me-auto truncate px-1 text-xl leading-10 font-semib… {68,56,157,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +103 -76
+      now   5 h2 aria-live=polite class=relative me-auto truncate px-1 text-xl leading-10 font-semib… {68,56,158,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5 h2 aria-live=polite class=relative me-auto truncate px-1 text-xl leading-10 font-semib… {68,56,157,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +27 -2
+      now   6 span aria-hidden=true {72,64,128,24 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 5  "October 2026" 
+DIFF GlassEventCalendar.readOnly | boolean | ok(glass-event-calendar-basic) effect 10
+   LATER true: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +17 -17
+      now   13 button aria-describedby=#1 aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29865600/porto data-event-value=porto data-glass-pick= data-slot=popover-trigger id=ui-sdk-
+      fresh 13 button aria-describedby=#0 aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29865600/porto data-event-value=porto data-glass-pick= data-slot=popover-trigger id=ui-sdk-
+   LATER back: +17 -17
+      now   13 button aria-describedby=#1 aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29865600/porto data-event-value=porto data-glass-pick= data-slot=popover-trigger id=ui-sdk-
+      fresh 13 button aria-describedby=#0 aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day class=absolute z-10 cursor-pointer rounded-[11px] p-0 text-start t… data-closed= data-event-stop=29865600/porto data-event-value=porto data-glass-pick= data-slot=popover-trigger id=ui-sdk- 
+DIFF GlassEventCalendar.labels | Partial<GlassEventCalendarLabels> | ok(glass-event-calendar-basic) effect 1
+   LATER {"$":"labels","v":{"today":false,"previous":false,"next":fal: +18 -2
+      now   7 span aria-hidden=true {396,66,52,20 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6  "Z:today"
+   LATER back: +17 -5
+      now   5 div aria-label=October 2026 aria-orientation=horizontal class=inline-flex shrink-0 data-disabled:opacity-40 data-disabled:… data-glass-host= data-orientation=horizontal data-slot=toolbar role=toolbar {402,56,142,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh 5 div aria-label=October 2026 aria-orientation=horizontal class=inline-flex shrink-0 data-disabled:opacity-40 data-disabled:… data-glass-host= data-orientation=horizontal data-slot=toolbar role=toolbar {402,56,141,40 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+DIFF GlassEventCalendar.className | string | ok(glass-event-calendar-basic) effect 10
+   LATER "opacity-50 w-[210px] bg-pink-500": +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {437,213,14,450 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {437,213,14,450 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= {817,109,14,554 0 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh 6 div aria-hidden=true class=group/bar pointer-events-none absolute top-0 left-0 z-2 m-0!… data-glass-scroll-bar= data-glass-skip= data-visible= {817,109,14,554 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassEventCalendar.… | HTMLAttributes
+time 216s
+
+### message-scroller
+skip GlassMessageScroller.children | ReactNode
+DIFF GlassMessageScroller.aria-label | string | ok(glass-message-scroller-basic) effect 11
+   LATER {"$":"undef"}: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.986145 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995062 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.979913 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.aria-labelledby | string | ok(glass-message-scroller-basic) effect 11
+   LATER "Zebra": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999469 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995048 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995103 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995123 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.991129 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+skip GlassMessageScroller.onReachStart | () => void | Promise<unknown>
+DIFF GlassMessageScroller.newLabel | (count: number) => string | ok(glass-message-scroller-basic) effect 1
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995073 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.jumpLabel | string | ok(glass-message-scroller-basic) effect 11
+   LATER "Zebra": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.979824 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995079 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.930002 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.99783 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.830326 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999459 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.loadingLabel | string | ok(glass-message-scroller-basic) effect 11
+   LATER "Zebra": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.991186 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.997843 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.986139 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.942471 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.997826 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.edges | 'fade' | 'blur' | 'line' | 'none' | ok(glass-message-scroller-basic) effect 1111
+   LATER "fade": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999459 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER "blur": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.997856 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.997822 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER "line": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995111 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999455 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER "none": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.979906 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999459 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.963749 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.className | string | ok(glass-message-scroller-basic) effect 11
+   LATER {"$":"undef"}: +1 -1
+      now   5 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area data-sticking= {226,56,448,1416 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 5 div class=isolate flex max-w-full min-w-0 flex-col [--glass-scroll-bac… data-arriving= data-at-end= data-at-start= data-at-x-end= data-at-x-start= data-at-y-end= data-at-y-start= data-slot=scroll-area data-sticking= {226,56,448,1416 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +154 -35
+      now   7 div class=   flex min-h-full flex-col justify-end data-at-end= data-at-x-end= data-at-x-start= data-at-y-end= data-overflow-y= data-slot=scroll-area-content data-sticking= {227,-997,446,1416 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 7 div class=   flex min-h-full flex-col justify-end data-at-end= data-at-x-end= data-at-x-start= data-at-y-end= data-overflow-y= data-slot=scroll-area-content data-sticking= {227,-325,446,744 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+DIFF GlassMessageScroller.contentClassName | string | ok(glass-message-scroller-basic) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999466 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995063 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.997845 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.999456 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.972378 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh 10 svg aria-hidden=true class=shrink-0 transition-opacity duration-150 starting:opacity-0 … data-glass-spin= fill=none height=20 stroke-linecap=round stroke-width=2.25 stroke=currentColor viewBox=0 0 24 24 width=20 {440,-315,20,20 0.995062 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+time 96s

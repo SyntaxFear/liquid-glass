@@ -1,0 +1,2 @@
+const { page } = require('../r6-1/util.cjs')
+module.exports = async ({ browser, url }) => { for (const id of ['choice-own', 'choice-null', 'radio-own']) { const p = await page(browser, url, id); const o = []; for (const i of [1, 0]) { await p.evaluate(() => (n = 0)); await p.getByRole('radio').nth(i).click({ force: true }); await p.waitForTimeout(200); o.push(await p.evaluate(() => n)) } console.log(id, 'input events at the first choice, the second:', o.join(), p.errs.join(' ')) } }

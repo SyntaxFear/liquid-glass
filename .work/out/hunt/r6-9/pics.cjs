@@ -1,0 +1,5 @@
+// The pictures of the A: the same send, left alone. And with glass, and React's development build: errors, the button of glass.
+module.exports = async ({ ok, page }) => { for (const phone of [0, 1]) { const p = await page({ gl: true, phone: !!phone, width: 720, height: 640 }); const n = (process.env.NAME ?? 'main') + (phone ? '-phone' : '')
+  await p.evaluate(async () => { mount({ n: 20 }); await w(1500); A.text = LONG }); const f = p.locator('textarea').last(); await f.click(); await p.keyboard.type('Which way is best?'); if (phone) await p.getByRole('button', { name: /send/i }).last().click(); else await p.keyboard.press('Enter')
+  await p.waitForTimeout(2000); await p.screenshot({ path: `${__dirname}/A1-${n}-1.png` }); await p.waitForTimeout(6000); await p.screenshot({ path: `${__dirname}/A1-${n}-2.png` })
+  const g = await p.evaluate(() => [Math.round(gap()), away()]); ok(`[glass${phone ? ', phone' : ''}] the answer is followed`, !g[1], `${g[0]} px from the end`); ok('no error', !p.errors.length, p.errors[0]); await p.context().close() } }

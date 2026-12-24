@@ -1,0 +1,4 @@
+const {S,stage}=require('./h.cjs')
+module.exports=async({open,ok})=>{
+ for(const theme of ['light','dark']){const all=[['glass-event-calendar-basic',async p=>{await p.locator('[data-event-scroll]').evaluate(e=>e.scrollTop+=30)}],['zz-r3'],['glass-tags-input-basic'],['glass-multi-select-basic'],['glass-tour-basic'],['glass-listbox-basic',async p=>{await p.locator('[role=listbox]').evaluate(e=>e.scrollTop=26)}]]; for(let i=0;i<all.length;i+=2) await Promise.all(all.slice(i,i+2).map(async([d,f])=>{const p=await open(d,{theme,deviceScaleFactor:2,height:900}); await f?.(p); await p.waitForTimeout(800); await stage(p,`g-${d}-${theme}.png`); if(d==='zz-r3'){const w=await p.locator('[data-glass-chip]').evaluateAll(a=>a.map(e=>e.getBoundingClientRect().width)); ok('chip: same width on and off',[0,3,6].every(i=>Math.abs(w[i]-w[i+1])<.1),w.map(x=>x.toFixed(1)).join())} await p.context().close()}))}
+}
