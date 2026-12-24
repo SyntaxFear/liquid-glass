@@ -148,7 +148,7 @@ export function GlassOnboardingChecklist<T extends string>({
     const before = was.current
     was.current = { known, at }
     // (Kept from now on: what gets done is not closed before the focus is out of it.)
-    if (chosen === undefined && at !== null) setChosen(at)
+    if (at !== null && chosen !== at) setChosen(at)
     if (keyOf(before.known) === keyOf(known)) return
     setSaid(true)
     const from = steps.findIndex((step) => step.value === before.at)

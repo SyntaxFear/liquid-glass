@@ -101,3 +101,18 @@ export function InDialog() {
     />
   )
 }
+/** The open step is taken away (`less`), and the one that opens in its place is done by its button. */
+export function Fewer() {
+  const [done, setDone] = useState<string[]>([])
+  const [from, setFrom] = useState(0)
+  useEffect(() => void ((window as Window & { less?: () => void }).less = () => setFrom(1)), [])
+  return (
+    <GlassOnboardingChecklist
+      id="mine"
+      title="Get started"
+      value={done}
+      onValueChange={setDone}
+      steps={steps.slice(from).map((step) => ({ ...step, action: <GlassSoftButton onClick={() => setDone((was) => [...was, step.value])}>Do {step.label}</GlassSoftButton> }))}
+    />
+  )
+}
