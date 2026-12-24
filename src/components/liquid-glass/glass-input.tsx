@@ -301,8 +301,8 @@ export function GlassInput({
 }
 
 export type GlassInputErrorProps = {
-  /** The message. Write it in the page's language. */
-  children: ReactNode
+  /** The message. Write it in the page's language. Left out: what the control itself says is wrong, or the browser. */
+  children?: ReactNode
   /** When it shows, as UI SDK's FieldError takes it: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own (with the Field's `invalid`), or left out for any problem. */
   match?: ComponentProps<typeof FieldError>['match']
   /** How long the pill stays before it goes up and out, in ms; `0` keeps it while the value is wrong. The message stays for screen readers either way. Default 2000. */
