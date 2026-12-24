@@ -75,7 +75,7 @@ export default function Demo() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `checked` | `boolean` | `true` | Checked or not. |
-| `onChange` | `(checked: boolean) => void` | — | Called with the new state. |
+| `onChange` | `(checked: boolean) => void` | — | Called with the new state. Keep it and hand it back: what you do not take is not shown. |
 | `label` | `string` | `'Remember this device'` | Text beside the box; an empty string leaves the box alone. |
 | `description` | `string` | — | A second, quieter line under the label. |
 | `name` | `string` | — | Submits with the form around it under this name. |
