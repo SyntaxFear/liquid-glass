@@ -198,6 +198,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'language-switcher',
+    title: 'GlassLanguageSwitcher',
+    description: 'Translate: a button that says the language of the page and grows into a menu of the others, each written in itself, as a value or as real links. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-language-switcher.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'tooltip',
     title: 'GlassTooltip',
     description: 'Whisper: a few words on a small pane of glass that grows out of the control they are about, with the next one along a row there at once (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -10053,6 +10060,93 @@ const popup = useGlassPopup({ opening: 'morph' })
     ],
   },
   {
+    slug: 'language-switcher',
+    tempo: true,
+    group: 'components',
+    title: 'Language Switcher',
+    name: 'GlassLanguageSwitcher',
+    description: 'A button that says which language the page is in, and grows into a menu of the others. Every language is written in itself, so whoever needs it can read it.',
+    verb: 'Translate',
+    signature: 'A globe and a name that swell into every language the page speaks, each in its own letters.',
+    hero: 'glass-language-switcher-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The language of a site or an app, in its header, its footer or its settings.',
+          'Pages that exist once in each language: give each an `href`.',
+          'A bar that is glass already: `variant="plain"`.',
+        ],
+        avoid: [
+          'A language in a form, such as the ones somebody speaks: use Select, or Multi Select for several.',
+          'Hundreds of languages: use Combobox, which has a search.',
+          'A country: use Country Picker.',
+        ],
+      },
+      { type: 'install', item: 'language-switcher' },
+      {
+        type: 'note',
+        text: 'The behaviour (the arrow keys, typing to find a row, focus, positioning, ARIA) comes from UI SDK\'s Menu, so Language Switcher needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLanguageSwitcher } from '@/components/liquid-glass/glass-language-switcher'
+
+const [language, setLanguage] = useState('en')
+
+<GlassLanguageSwitcher languages={['en', 'de', 'ka', 'pt-BR']} value={language} onValueChange={setLanguage} />`,
+      },
+      {
+        type: 'p',
+        text: 'It says what was chosen; loading the words and setting `lang` on the page is your code\'s part. Without a `value` it shows the page\'s own `lang`, and follows it. A tag that is not in the list finds the nearest that is: `de-AT` finds `de`, `zh-TW` finds `zh-Hant`. Where two are as near, your order decides.',
+      },
+      {
+        type: 'p',
+        text: 'A language is called by its name in itself, with its country only where the list has the same language twice (`pt-BR` and `pt-PT`). For a name of your own pass `{ value, label }`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-language-switcher-footer', title: 'Links in a footer' },
+      {
+        type: 'p',
+        text: 'With an `href` each row is a real link, and it opens in a new tab as any other. The rows are on the page only while the menu is open: a search engine learns of the other pages from the `<link rel="alternate" hreflang>` in your page\'s head. `onValueChange` runs just before, to remember the choice. On a panel of glass the button is plain, and the menu opens upwards.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'languages', type: '(string | { value; label?; href? })[]', description: 'The languages, in your order. `value` is the tag, `label` the name where the one from the tag is not yours, `href` the page in it.' },
+          { name: 'value', type: 'string', description: 'The language the page is in (controlled).' },
+          { name: 'defaultValue', type: 'string', description: 'The one at first, when the switcher keeps it itself. Without it, the page\'s `lang`.' },
+          { name: 'onValueChange', type: '(value: string) => void', description: 'Called with the `value` of the language that is chosen.' },
+          { name: 'display', type: "'name' | 'code' | 'icon'", default: "'name'", description: 'What the button shows after the globe: the name, `DE`, or nothing.' },
+          { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: a button without glass, for a bar or a panel that is glass.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+          { name: 'icon', type: 'ReactNode', description: 'In place of the globe.' },
+          { name: 'locale', type: 'string', description: 'The language of the quiet names. Default the page\'s `lang`.' },
+          { name: 'side / align', type: 'UI SDK Menu', description: 'Where the menu lies against the button. Default `bottom` and `start`; it flips where there is no room.' },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: 'Whether the menu is open: yours to control, or only at first.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and opens nothing.' },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass the button is made of.' },
+          { name: 'tempo', type: "'default' | 'quick'", description: '`quick`: the menu opens in 250 ms and shuts in 200.' },
+          { name: 'id / aria-label', type: 'string', default: "'Language'", description: 'On the button. `aria-label` is what is switched here; the language is said after it.' },
+          { name: 'className', type: 'string', description: 'On the button: its width, its corners, its place.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The button is read as “Language, Deutsch”, and each name is marked with its own `lang`, so a screen reader says it with the right voice.',
+          'Enter, Space or ↓ open the menu; the arrow keys move through it, the first letters of a name go to it, Enter takes one and Escape shuts it. The focus returns to the button.',
+          'The language the page is in is the checked row, or for links the current one. A list longer than the window opens at it.',
+          'With reduced motion the menu fades in place; without WebGL2 it is a plain frosted list.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'context-menu',
     tempo: true,
     group: 'components',
@@ -15326,6 +15420,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'funnel-chart', text: 'Funnel Chart: how many are left after each step, with their share of the first and of the one before, read with the lens of Chart.' },
       { kind: 'new', page: 'hold-button', text: 'Hold Button: a colour runs over it for as long as it is held, and what cannot be undone happens only at the end.' },
       { kind: 'new', page: 'icon-picker', text: 'Icon Picker: a pane of your own icons that swells out of the one that is chosen, with a search, their kinds and a value for your form.' },
+      { kind: 'new', page: 'language-switcher', text: 'Language Switcher: the language of the page in a button that grows into the others, each written in itself. As a value, or as a real link to each page.' },
     ],
   },
   {

@@ -176,6 +176,7 @@ One need, one component. They never overlap.
 | Sift | how many are left after each step | `GlassFunnelChart` | `funnel-chart` |
 | Confirm | One button for what cannot be undone, held until its colour is full | `GlassHoldButton` | `hold-button` |
 | Symbolize | One icon out of your own set, held as a value | `GlassIconPicker`, `GlassIconPanel` | `icon-picker` |
+| Translate | The language the page is in, and the way to the others | `GlassLanguageSwitcher` | `language-switcher` |
 
 ### When two come close
 

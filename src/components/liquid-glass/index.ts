@@ -57,6 +57,7 @@ export { GlassFooter, GlassFooterActions, GlassFooterBrand, GlassFooterEnd, Glas
 export { GlassFunnelChart, type GlassFunnelChartProps, type GlassFunnelStep } from './glass-funnel-chart'
 export { GlassHoldButton, type GlassHoldButtonProps, type GlassHoldButtonSize, type GlassHoldState } from './glass-hold-button'
 export { GlassIconPanel, GlassIconPicker, type GlassIcon, type GlassIconPanelProps, type GlassIconPickerLabels, type GlassIconPickerProps } from './glass-icon-picker'
+export { GlassLanguageSwitcher, type GlassLanguage, type GlassLanguageSwitcherProps } from './glass-language-switcher'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
