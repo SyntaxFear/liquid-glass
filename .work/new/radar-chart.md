@@ -68,7 +68,7 @@ const marks = [
       },
       {
         type: 'p',
-        text: 'A row is a spoke, from the top clockwise, and a series is a shape. Rows, series and numbers are said as in Chart. Every spoke has the same scale from the middle out: say `max` where the best there can be is known, or the best of the data stands near the rim and looks like it.',
+        text: 'A row is a spoke, from the top clockwise, and a series is a shape. Rows, series and numbers are said as in Chart. Every spoke has the same scale from the middle out: say `max` where the best there can be is known, or the best of the data stands near the rim and looks like it. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-radar-chart-compare', title: 'Two shapes, and one that is open' },
@@ -134,6 +134,7 @@ export { GlassRadarChart, type GlassRadarChartProps } from './glass-radar-chart'
 - `export` before what Heatmap also needs (already on `consistency`), and before `DASHES`, `RIM`, `Tracks`, `useMoves`, `useAxis`, `Sample`, `layOut`.
 - the axis is a component of its own (`Axis`), same elements in the same places; `layOut` takes `bands`.
 - `Spot` may say `side` (which side the values stand on), `xs` (points beside each other) and `width`, `height` (the lens goes to another size); `ReadingGlass` takes `least` (what its numbers cannot do without).
+- repairs that Chart gets as well: a finger that has rested reads whichever way it then goes, and the page does not scroll with it (`useReading`; the ring of the Donut lost it going down); the Donut's keys go clockwise from right to left too (`dir="ltr"` on what takes them); names in the legend and on the pane are cut at their own end from right to left (`dir="auto"`).
 Checked: every path, name, lens and pane of Chart's four demos, wide and on a phone, at 30 stops of the pointer, is where it was before, to a tenth of a px.
 ## edges
 - The value: `active` refused, 80 ms late, a row that is not there, given at first, changed from outside: tested.
@@ -148,5 +149,5 @@ Checked: every path, name, lens and pane of Chart's four demos, wide and on a ph
 - React and the server: `edges.cjs`.
 ## results
 CHECK, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at.
-Failed first and then repaired: names cut by a hair ("Server"), a long word out of the pane, out of ten the rim was twelve, a number past the end of the pane at 320 px. Eight breaks put in on purpose (rim, open shapes, names, pane side, reveal) made 16 lines fail.
+Failed first and then repaired: a finger at the side that goes round downwards, the keys from right to left, a long word torn in two, a name under the lens (judges); names cut by a hair ("Server"), a long word out of the pane, out of ten the rim was twelve, a number past the end of the pane at 320 px. Eight breaks put in on purpose (rim, open shapes, names, pane side, reveal) made 16 lines fail.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
