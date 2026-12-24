@@ -9,7 +9,7 @@ export type Theme = 'light' | 'dark'
 // canvas without a handler, yet still follows the prop when it changes. A form
 // that resets puts the prop back: what the control began with, or where the
 // value is yours, what you say.
-export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | undefined, root: RefObject<HTMLElement | null>) {
+export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | undefined, root: RefObject<HTMLElement | null>, given = true) {
   const [state, setState] = useState(value)
   // (While it renders, not in an effect after it: a value that moves on every frame, a video's time, would be a render
   // behind each time, and where frames are late React takes the effects for a loop, "Maximum update depth exceeded".)
@@ -19,7 +19,8 @@ export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | und
     setState(value)
   }
   const update = (next: T) => {
-    setState(next)
+    // (With a value and a handler of yours the value is yours: one your code refuses is not shown.)
+    if (!given || !onChange) setState(next)
     onChange?.(next)
   }
   useReset(root, () => Object.is(state, value) || update(value))
