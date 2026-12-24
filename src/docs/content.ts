@@ -882,6 +882,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
+    name: 'world-clock',
+    title: 'GlassWorldClock',
+    description: 'Tell: what time it is in several places at once, with the day there and how far each is from here, now or at a moment of yours, on rows whose digits roll. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-world-clock.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'collapsible',
     title: 'GlassCollapsible',
     description: 'Fold: one part of a page that is shown or put away, a plain row whose chevron turns and content that opens to its own height and is still found by the browser; and GlassReadMore, a text cut after a few lines with a button for the rest. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -6117,6 +6124,95 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'Both buttons keep the focus while their words change.',
           'The fastest and the slowest lap have a word beside their colour.',
           'With reduced motion only whole seconds go by, and the rest is there once it stops. Without WebGL2 the card is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'world-clock',
+    group: 'components',
+    title: 'World Clock',
+    name: 'GlassWorldClock',
+    description: 'What time it is in several places at once: the hour, the day and how far each is from here. Now, or at a moment of yours.',
+    verb: 'Tell',
+    signature: 'The hour in every place, and whether they are asleep there.',
+    hero: 'glass-world-clock-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A team, offices or friends in several time zones.',
+          'Finding an hour that suits everybody (`at`).',
+        ],
+        avoid: [
+          'Choosing a time: use Time Picker.',
+          'The time until something: use Number Ticker with `until`.',
+          'What happens at which hour: use Event Calendar.',
+        ],
+      },
+      { type: 'install', item: 'world-clock' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so World Clock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWorldClock } from '@/components/liquid-glass/glass-world-clock'
+
+<GlassWorldClock
+  aria-label="Our offices"
+  cities={[
+    { timeZone: 'America/New_York' },
+    { timeZone: 'Asia/Kolkata', name: 'Mumbai' },
+  ]}
+/>
+
+// At a moment of yours, measured from London:
+<GlassWorldClock aria-label="The call" at="2026-10-16T09:00Z" home="Europe/London" cities={cities} />`,
+      },
+      {
+        type: 'p',
+        text: 'A place is an IANA time zone, and is called after its city unless you give it a `name`. The browser knows every zone\'s summer and winter time, so the weeks in which one place has changed its clocks and another has not are right too. A zone it does not know shows a dash.',
+      },
+      {
+        type: 'p',
+        text: 'With `onRemove` every row has a menu, and on a touch screen a swipe, that takes it off the list: give `cities` back without it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-world-clock-meeting', title: 'An hour that suits everybody' },
+      {
+        type: 'p',
+        text: 'Drag the slider: `at` moves every place at once, and each says which day it is there.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'cities', type: '{ timeZone: string; name?: string }[]', required: true, description: 'The places, in the order they stand in.' },
+          { name: 'at', type: 'Date | number | string', description: 'The moment they show. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
+          { name: 'home', type: 'string', description: 'The time zone the others are measured from. By default the visitor\'s own.' },
+          { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether the seconds are shown.' },
+          { name: 'hour12', type: 'boolean', description: 'Twelve hours twice, or twenty-four. By default as the language has it.' },
+          { name: 'onRemove', type: '(city) => void', description: 'Somebody takes a place off the list. Without it the rows have no menu.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Rows of 48, 56 or 64 px, with a time of 17, 20 or 24 px.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'sameLabel / emptyLabel', type: 'string', default: '\'same time\' / \'No places yet\'', description: 'What stands at a place whose clock shows the same, and what stands there without any place.' },
+          { name: 'removeLabel / moreLabel', type: 'string', default: '\'Remove\' / \'More\'', description: 'The words of the menu, and the accessible name of its button.' },
+          { name: 'locale', type: 'string', description: 'The language of the times and the days. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the list: its width (that of its place by default), its corners.' },
+          { name: '…', type: 'ul props', description: 'Every other native prop goes to the list: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a list. Each time is read as one, and the way to a place in whole words: +5 hours, 30 minutes.',
+          'It does not speak up when a minute has gone by.',
+          'The sun and the moon only repeat what the hour says, so a screen reader passes over them.',
+          'With reduced motion the digits do not roll. Without WebGL2 the pane is a frosted one.',
         ],
       },
     ],
@@ -16758,6 +16854,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'time-zone-picker', text: 'Time Zone Picker: one time zone, found by a city, a country, PST or +5:30, with the visitor\'s own first. `date` shows how far each is from Greenwich on another day.' },
       { kind: 'new', page: 'treemap', text: 'Treemap: what a whole is made of, each part a tile as large as it counts, read with glass that takes its size.' },
       { kind: 'new', page: 'virtual-keyboard', text: 'Virtual Keyboard: a keyboard on the screen, for a till or a wall. It writes in any field that has the focus.' },
+      { kind: 'new', page: 'world-clock', text: 'World Clock: what time it is in several places at once, now or at a moment of yours.' },
     ],
   },
   {

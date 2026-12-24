@@ -147,6 +147,7 @@ const TASKS: Record<string, string> = {
   gauge: 'Show the server\'s load on a gauge that turns orange above 60 and red above 85.',
   'number-ticker': 'Count down to the opening day on my launch page.',
   stopwatch: 'Add a stopwatch to my running page that keeps the laps and saves them when I stop.',
+  'world-clock': 'Show on our contact page what time it is in our three offices and whether that is today or tomorrow there.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',
