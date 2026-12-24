@@ -127,6 +127,7 @@ const ALSO: Record<string, string> = {
   stat: 'kpi|metric|metrics|dashboard numbers|figures|statistic|revenue',
   gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
+  stopwatch: 'timer|chronometer|laps|time tracker|elapsed time',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
   'card-stack': 'swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards',

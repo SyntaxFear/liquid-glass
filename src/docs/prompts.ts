@@ -143,6 +143,7 @@ const TASKS: Record<string, string> = {
   stat: 'Show revenue, orders and refunds of this month at the top of my dashboard, each against last month.',
   gauge: 'Show the server\'s load on a gauge that turns orange above 60 and red above 85.',
   'number-ticker': 'Count down to the opening day on my launch page.',
+  stopwatch: 'Add a stopwatch to my running page that keeps the laps and saves them when I stop.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',

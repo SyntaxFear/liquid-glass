@@ -865,6 +865,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'stopwatch',
+    title: 'GlassStopwatch',
+    description: 'Time: how long something takes, started and stopped by hand, with laps of which the fastest and the slowest are named, by the clock and not by frames. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-stopwatch.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'collapsible',
     title: 'GlassCollapsible',
     description: 'Fold: one part of a page that is shown or put away, a plain row whose chevron turns and content that opens to its own height and is still found by the browser; and GlassReadMore, a text cut after a few lines with a button for the rest. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -5865,6 +5872,89 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'With `until` it is a `timer`, which reads the time left when it is reached and does not call out every second. Give it an `aria-label`, and say what has happened at the end in a `role="status"`.',
           'With reduced motion the number is simply there. Without WebGL2 the card is a plain frosted panel.',
           'Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'stopwatch',
+    group: 'components',
+    title: 'Stopwatch',
+    name: 'GlassStopwatch',
+    description: 'How long something takes, with its laps. Start and Stop are one button, Lap and Reset the other; the fastest and the slowest lap are named.',
+    verb: 'Time',
+    signature: 'Start, stop, take laps: the fastest and the slowest find their own names.',
+    hero: 'glass-stopwatch-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Something that is timed by hand: a run, an exercise, a round of a game.',
+          'The time that goes into a task (`precision={0}`, `lappable={false}`).',
+        ],
+        avoid: [
+          'The time until a day: use Number Ticker with `until`.',
+          'A length of time that somebody chooses: use Duration Picker.',
+          'How far something has come: use Progress Circle.',
+        ],
+      },
+      { type: 'install', item: 'stopwatch' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so Stopwatch needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassStopwatch } from '@/components/liquid-glass/glass-stopwatch'
+
+<GlassStopwatch aria-label="Run" onLapsChange={setLaps} />
+
+// Whole seconds, no laps, on a surface of your own:
+<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} />`,
+      },
+      {
+        type: 'p',
+        text: 'Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-stopwatch-plain', title: 'The time in a task' },
+      {
+        type: 'p',
+        text: 'In whole seconds the digits roll, as in Number Ticker. Without laps there is one button while it runs.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'defaultValue', type: 'number', default: '0', description: 'The time that has gone by already, in ms.' },
+          { name: 'running / defaultRunning', type: 'boolean', default: 'false', description: 'Whether it runs: yours to keep, or only from the start.' },
+          { name: 'onRunningChange', type: '(running: boolean, ms: number) => void', description: 'Called at Start and at Stop, with the time on it.' },
+          { name: 'laps / defaultLaps', type: 'number[]', description: 'How long each lap took, the first one first: yours to keep, or only from the start.' },
+          { name: 'onLapsChange', type: '(laps: number[]) => void', description: 'Called with every lap, and with none at Reset.' },
+          { name: 'onReset', type: '() => void', description: 'Called at Reset.' },
+          { name: 'precision', type: '0 | 1 | 2', default: '2', description: 'How many places it has after the second. With 0 its digits roll.' },
+          { name: 'lappable', type: 'boolean', default: 'true', description: 'Whether it takes laps.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'A number of 32, 48 or 56 px. With hours on it, it is smaller where it would not fit.' },
+          { name: 'variant', type: '\'glass\' | \'plain\'', default: '\'glass\'', description: '`plain` leaves the card out, for a panel or a dialog of your own.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Its buttons cannot be pressed.' },
+          { name: 'startLabel / stopLabel / lapLabel / resetLabel', type: 'string', default: '\'Start\' / \'Stop\' / \'Lap\' / \'Reset\'', description: 'The words on its buttons.' },
+          { name: 'lapName', type: '(lap: number) => string', description: 'The name of a lap. By default `Lap 3`.' },
+          { name: 'lapsLabel / fastestLabel / slowestLabel', type: 'string', default: '\'Laps\' / \'Fastest\' / \'Slowest\'', description: 'The accessible name of the list, and what stands at two of them once there are three.' },
+          { name: 'locale', type: 'string', description: 'The language of the digits and of what is read out. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'Its width (18rem by default, 15 or 20 for the other sizes), its room (`p-*`) and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the card: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The number is a timer: a screen reader does not follow it, and may be asked for it. When it stops, and at each lap, the time is said in words.',
+          'Both buttons keep the focus while their words change.',
+          'The fastest and the slowest lap have a word beside their colour.',
+          'With reduced motion only whole seconds go by, and the rest is there once it stops. Without WebGL2 the card is a frosted one.',
         ],
       },
     ],
@@ -16326,6 +16416,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'scatter-plot', text: 'Scatter Plot: whether two numbers go together, a point for each thing or a bubble for a third number, read with the lens of Chart.' },
       { kind: 'new', page: 'scroll-progress', text: 'Scroll Progress: a thin line along the top that says how much of a page, an article or a box that scrolls has gone by, with a bead of glass at its head.' },
       { kind: 'new', page: 'sign-in-buttons', text: 'Sign-in Buttons: the ways to sign in, one under another or side by side. One is busy while the others wait, what went wrong stands under them, and it says which was used the last time.' },
+      { kind: 'new', page: 'stopwatch', text: 'Stopwatch: how long something takes, with laps of which the fastest and the slowest are named.' },
     ],
   },
   {
