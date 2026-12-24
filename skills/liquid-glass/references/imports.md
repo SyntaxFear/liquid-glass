@@ -142,3 +142,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassFontPicker`, `SYSTEM_FONTS` | `glass-font-picker` | `fonts`, `loadFont`, `value` / `defaultValue` / `onValueChange` (families), `suggested`, and all of `GlassCombobox`'s field props |
 | `GlassFooter`, `GlassFooterBrand`, `GlassFooterLinks`, `GlassFooterGroup`, `GlassFooterLink`, `GlassFooterEnd`, `GlassFooterActions` | `glass-footer` | `variant`; `title`, `defaultOpen`; `current`, `asChild`; `description` |
 | `GlassFunnelChart` | `glass-funnel-chart` | `data`, `tone`, `height`, `shares`, `ofFirstLabel`, `ofPreviousLabel`, `valueLabel`, `format`, `active` |
+| `GlassHoldButton` | `glass-hold-button` | `onConfirm` (a promise keeps it waiting), `duration`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `tone`, `icon`, `iconOnly`, `variant`, `size` |
