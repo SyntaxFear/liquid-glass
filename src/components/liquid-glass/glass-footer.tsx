@@ -128,7 +128,8 @@ export function GlassFooter({ children, variant = 'plain', className = '', ref, 
   const all = `not-prose @container/footer ${fills(className)}`
   if (variant === 'plain')
     return (
-      <footer ref={ref} className={`${all} border-t ${EDGE} ${INK} ${giveWay(className, 'px-6 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))]')} ${className}`} {...rest}>
+      // (A row of a folded group is a little wider than its words. With little room of yours at the edges it ends there, and not past the page.)
+      <footer ref={ref} className={`${all} overflow-x-clip border-t ${EDGE} ${INK} ${giveWay(className, 'px-6 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))]')} ${className}`} {...rest}>
         {inside}
       </footer>
     )

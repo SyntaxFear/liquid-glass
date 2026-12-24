@@ -114,3 +114,9 @@ export function Driven() {
     </div>
   )
 }
+/** Less room at the sides than the docs ask for. */
+export const Tight = () => (
+  <GlassFooter className="px-2">
+    <Groups of={{ Trips: ['Svaneti', 'Lofoten'] }} />
+  </GlassFooter>
+)
