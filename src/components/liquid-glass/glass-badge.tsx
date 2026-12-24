@@ -246,7 +246,7 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
   return (
     <span
       data-glass-host=""
-      className={`pointer-events-none inline-flex h-[22px] w-16 items-center overflow-visible rounded-full bg-[#3291FF] text-xs leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
+      className={`pointer-events-none inline-flex h-[22px] w-16 items-center motion-reduce:min-w-fit overflow-visible rounded-full bg-[#3291FF] text-xs leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
     >
       <GlassStyles />
       <GlassCanvas ref={canvasRef} z={0} />
@@ -266,7 +266,7 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
           ))}
         </span>
       </span>
-      <span aria-hidden data-glass-fallback="" className="hidden w-full text-center motion-reduce:block">
+      <span aria-hidden data-glass-fallback="" className="hidden w-full px-2 text-center whitespace-nowrap motion-reduce:block">
         {children}
       </span>
     </span>
