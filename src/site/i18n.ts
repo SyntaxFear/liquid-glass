@@ -1,7 +1,11 @@
 // Locales and URLs. English lives at the root (/docs/…), Turkish under /tr (/tr/docs/…).
 // Plain TS (no React): also imported by vite.config.ts to list the pages to prerender.
+// SITE_ORIGIN and REPO are the only places that know the site's address and the repository: every command,
+// page, prompt and agent setup is made from them, and the build checks README.md and the skill against them.
 export const SITE_ORIGIN = 'https://liquidglass.onemorethink.dev'
-export const REPO_URL = 'https://github.com/bilalgursen/liquid-glass'
+/** The repository the kit and its skill are installed from. */
+export const REPO = 'SyntaxFear/liquid-glass'
+export const REPO_URL = `https://github.com/${REPO}`
 /** The shadcn CLI every install command runs, pinned: `@latest` would run a CLI no one has reviewed. Bump it by hand. */
 export const SHADCN_VERSION = '4.24.1'
 
