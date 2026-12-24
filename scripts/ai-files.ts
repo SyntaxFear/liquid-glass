@@ -1,18 +1,22 @@
 // Generates every machine-readable file from the docs source (src/docs/content.ts)
 // and the real component files, so they can never drift from the site:
 //   public/llms.txt, public/llms-full.txt, public/docs/*.md, public/tr/docs/*.md,
+//   public/prompts/*.md, public/tr/prompts/*.md         (the prompt of each component)
 //   public/r/registry.json, public/r/<item>.json      (gitignored, rebuilt on every build)
 //   skills/liquid-glass/references/components.md, components/*.md, layout.md   (committed; the skill ships them)
 // Runs from vite.config.ts at build and dev start. Fails loudly on a broken reference, and when
 // README.md's tables of the components do not follow src/docs/kinds.ts.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, UI_SDK, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content'
-import { KINDS } from '../src/docs/kinds'
-import { REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, needsCommand, type Locale } from '../src/site/i18n'
-import { UI } from '../src/site/ui'
-import { ROOT, closure, namesOf, needsOf, nothing, read, shownDemo, type Needs } from './shown'
+import { AGENT_NAME, MCP } from '../src/docs/agents.ts'
+import { CATALOG, CHANGE_KINDS, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, UI_SDK, minorOf, pageBySlug, type Block, type DocPage, type RegistryItem } from '../src/docs/content.ts'
+import { KINDS } from '../src/docs/kinds.ts'
+import { langOf } from '../src/docs/lang.ts'
+import { promptFor } from '../src/docs/prompts.ts'
+import { REPO, REPO_URL, SHADCN_VERSION, SITE_ORIGIN, installCommand, localizedPath, needsCommand, type Locale } from '../src/site/i18n.ts'
+import { UI } from '../src/site/ui.ts'
+import { ROOT, closure, namesOf, needsOf, nothing, read, shownDemo, type Needs } from './shown.ts'
 
 const write = (p: string, body: string) => {
   const abs = join(ROOT, p)
@@ -32,7 +36,7 @@ const wanted = (name: string) => (VERSIONS[name] ?? 'latest').replace(/^(?=\d)/,
 /** Over every file of the kit as the CLI brings it, so that the linter and the compiler options of a project do not judge it. Its types still count where the project uses it. */
 const HEADER = '/* eslint-disable */\n// @ts-nocheck\n'
 
-function registryItem(item: RegistryItem) {
+export function registryItem(item: RegistryItem) {
   const { files, packages } = closure(item.entries)
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -66,7 +70,7 @@ const nameOf = (p: DocPage, locale: Locale) => p.name ?? p.title[locale]
 
 /** The code a page shows outside its Examples: the example at its top, and how the component is used. */
 const codeOf = (page: DocPage) => [...(page.hero ? [shownDemo(page.hero)] : []), ...inParts(page.blocks).flatMap(([b, example]) => (example ? [] : codeIn(b)))]
-const codeIn = (b: Block) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' && !b.title?.match(/^(terminal|prompt)$/) ? [b.code] : [])
+const codeIn = (b: Block) => (b.type === 'demo' ? [shownDemo(b.id)] : b.type === 'code' && typeof b.code === 'string' && langOf(b.title) === 'tsx' ? [b.code] : [])
 
 /** Each block, and whether it stands in the page's Examples. */
 function inParts(blocks: Block[]): [Block, boolean][] {
@@ -93,7 +97,8 @@ function blockToMd(b: Block, locale: Locale, page: DocPage): string {
     case 'demo':
       return `${b.title ? `### ${b.title[locale]}\n\n` : ''}\`\`\`tsx\n${demoSource(b.id)}\n\`\`\``
     case 'code':
-      return `\`\`\`${b.title === 'terminal' ? 'bash' : b.title === 'prompt' ? 'text' : 'tsx'}\n${b.code}\n\`\`\``
+      // (A file is named over its code: which one it is matters.)
+      return `${b.title && /\.(json|md)$/.test(b.title) ? `\`${b.title}\`:\n\n` : ''}\`\`\`${langOf(b.title)}\n${typeof b.code === 'string' ? b.code : b.code[locale]}\n\`\`\``
     case 'install':
       return ['```bash', installCommand(b.item), '```', ...alsoNeeds(UI[locale].code.pageNeeds, needsOf(codeOf(page), { items: [b.item], packages: [] }), locale)].join('\n')
     case 'when': {
@@ -116,8 +121,9 @@ function blockToMd(b: Block, locale: Locale, page: DocPage): string {
           ...k.pages.map((slug) => pageBySlug(slug)!).map((p) => `- **${p.verb?.[locale]}** — [${nameOf(p, locale)}](${SITE_ORIGIN}${localizedPath(`/docs/${p.slug}`, locale)}): ${(p.signature ?? p.description)[locale]}`),
         ].join('\n'),
       ).join('\n\n')
-    case 'all': {
-      const all = pageBySlug('components')!
+    case 'all':
+    case 'link': {
+      const all = pageBySlug(b.type === 'link' ? b.page : 'components')!
       return `[${all.title[locale]}](${SITE_ORIGIN}${localizedPath(`/docs/${all.slug}`, locale)})`
     }
     case 'props': {
@@ -142,7 +148,7 @@ export function pageToMarkdown(page: DocPage, locale: Locale): string {
   return parts.join('\n\n') + '\n'
 }
 
-const RULES = `## Rules for AI agents
+export const RULES = `## Rules for AI agents
 
 1. Install with the shadcn CLI command shown on each page (\`shadcn@${SHADCN_VERSION}\`, never \`@latest\`), or copy the files from ${REPO_URL}/tree/main/src/components/liquid-glass verbatim (then leave the folder out in the project's linter). Without a terminal the CLI's questions stop it: in a project without a \`components.json\` run \`npx shadcn@${SHADCN_VERSION} init -d\` first, and end every \`add\` with \`--overwrite\`, also when adding a component later (items share files, all of one version). Never re-implement, port or "simplify" the engine or shader: the look depends on its exact constants.
 2. Customise only through the documented props and class names (\`className\`, \`bg-*\`, \`text-*\`, \`--glass-tint\`).
@@ -165,6 +171,14 @@ function llmsIndex(): string {
     for (const p of PAGES.filter((x) => x.group === g.id)) lines.push(`- [${nameOf(p, 'en')}](${SITE_ORIGIN}/docs/${p.slug}.md): ${p.description.en}`)
     lines.push('')
   }
+  lines.push(
+    '## For your harness',
+    '',
+    `- MCP server \`${MCP.name}\`: \`${MCP.command}\` (tools: ${MCP.tools.map((x) => `\`${x.name}\``).join(', ')}). How each harness takes it: ${SITE_ORIGIN}/docs/ai.md`,
+    `- Skill: \`npx skills add ${REPO}\``,
+    `- A ready prompt for every component: ${SITE_ORIGIN}/prompts/<component>.md; for whole screens: ${SITE_ORIGIN}/docs/prompts.md`,
+    '',
+  )
   lines.push('## Optional', '', `- [Full documentation in one file](${SITE_ORIGIN}/llms-full.txt)`, `- [Changelog](${SITE_ORIGIN}/changelog.md)`, `- [Türkçe dokümantasyon](${SITE_ORIGIN}/tr/docs/introduction.md)`, `- [Source code](${REPO_URL})`, '')
   return lines.join('\n')
 }
@@ -213,14 +227,44 @@ function checkReadme() {
     if (line(tables[i]) !== line(kinds[i])) throw new Error(`[ai-files] README.md's tables do not follow src/docs/kinds.ts.\n  README.md has  ${line(tables[i])}\n  kinds.ts has   ${line(kinds[i])}`)
 }
 
+/** The table of imports the skill keeps by hand names files that are there. */
+function checkImports() {
+  for (const [, cell] of read('skills/liquid-glass/references/imports.md').matchAll(/^\| `[^|]*\| ([^|]*) \|/gm))
+    for (const [, file] of cell.matchAll(/`([\w/-]+)`/g)) if (!['.tsx', '.ts'].some((ext) => existsSync(join(ROOT, `src/components/liquid-glass/${file}${ext}`)))) throw new Error(`[ai-files] references/imports.md: there is no file ${file}`)
+}
+
+/** What a skill has to be for the tools that read it: its first lines are YAML, where an unquoted text with a colon in it is an error, and the description has 1024 letters at most. The skills CLI leaves out one that is not. */
+function checkSkill() {
+  const [, head] = /^---\n([\s\S]*?)\n---\n/.exec(read('skills/liquid-glass/SKILL.md')) ?? []
+  const [, name, said] = /^name: ([a-z0-9-]+)\ndescription: ("(?:[^"\\]|\\.)*")$/.exec(head ?? '') ?? []
+  if (name !== AGENT_NAME || !said || JSON.parse(said).length > 1024) throw new Error(`[ai-files] SKILL.md begins with name: ${AGENT_NAME} and a description in double quotes of 1024 letters at most, and nothing else`)
+}
+
+/** README.md and the skill are written by hand and name the site and the repository: the ones of i18n.ts. (README.md thanks the project the kit comes from, and the shields of its first lines are that project's.) */
+function checkAddresses() {
+  for (const [file, must] of [
+    ['README.md', [`npx skills add ${REPO}`, MCP.command]],
+    ['skills/liquid-glass/SKILL.md', [REPO_URL, SITE_ORIGIN]],
+  ] as const) {
+    const text = read(file)
+    for (const m of must) if (!text.includes(m)) throw new Error(`[ai-files] ${file} does not say ${m}`)
+    const other = [...text.matchAll(/npx skills add (\S+)|(https:\/\/[\w.-]+)\/(?:r\/|docs\/|llms|mcp\.tgz)/g)].find((x) => (x[1] ? x[1].replace(/`$/, '') !== REPO : x[2] !== SITE_ORIGIN))
+    if (other) throw new Error(`[ai-files] ${file} names another address than src/site/i18n.ts: ${other[0]}`)
+  }
+}
+
 const GENERATED = '<!-- Generated from src/docs/content.ts by scripts/ai-files.ts. Do not edit by hand. -->'
 
 export function generateAiFiles() {
   checkReadme()
+  checkAddresses()
+  checkImports()
+  checkSkill()
   // Start clean so a removed page or registry item never lingers in the output.
-  for (const dir of ['public/r', 'public/docs', 'public/tr/docs', 'skills/liquid-glass/references/components']) rmSync(join(ROOT, dir), { recursive: true, force: true })
+  for (const dir of ['public/r', 'public/docs', 'public/tr/docs', 'public/prompts', 'public/tr/prompts', 'skills/liquid-glass/references/components']) rmSync(join(ROOT, dir), { recursive: true, force: true })
   for (const locale of ['en', 'tr'] as const) {
     for (const p of PAGES) write(`public${localizedPath(`/docs/${p.slug}`, locale)}.md`, pageToMarkdown(p, locale))
+    for (const p of CATALOG) write(`public${localizedPath(`/prompts/${p.slug}`, locale)}.md`, `${promptFor(p.slug, locale)}\n`)
   }
   for (const locale of ['en', 'tr'] as const) write(`public${localizedPath('/changelog', locale)}.md`, changelogToMarkdown(locale))
   write('public/llms.txt', llmsIndex())
