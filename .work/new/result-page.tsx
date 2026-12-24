@@ -4,7 +4,7 @@ import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassResultPage, GlassResultPageAction, type GlassResultPageProps } from '@/components/liquid-glass/glass-result-page'
 
-type W = Window & { el?: unknown; refs?: number; pressed?: number; set?: (o: Partial<GlassResultPageProps>) => void }
+type W = Window & { el?: unknown; refs?: number; pressed?: number; go?: () => void; set?: (o: Partial<GlassResultPageProps>) => void }
 const w = () => window as W
 
 const facts = (
@@ -84,3 +84,18 @@ export const Kinds = () => (
     ))}
   </div>
 )
+/** "Try again" goes with the error; the answer comes after 300 ms. */
+export function Again() {
+  const [kind, setKind] = useState<'error' | 'pending' | 'done'>('error')
+  const go = () => {
+    setKind('pending')
+    setTimeout(() => setKind('done'), 300)
+  }
+  useEffect(() => void (w().go = go), [])
+  return (
+    <>
+      <GlassResultPage kind={kind} title={{ error: 'Refused', pending: 'Waiting', done: 'Paid' }[kind]} actions={kind === 'error' && <GlassResultPageAction onClick={go}>Try again</GlassResultPageAction>} />
+      <button id="else">Elsewhere</button>
+    </>
+  )
+}
