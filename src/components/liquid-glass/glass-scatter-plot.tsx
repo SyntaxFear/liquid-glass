@@ -225,7 +225,7 @@ export function GlassScatterPlot<Row extends object>({
     if (real(xMax) > hi) hi = real(xMax)
     if (!(hi > lo)) hi = lo + 1
     const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor((right - left) / 90), 1, 6), !numbersX.options?.style && along.every(Number.isInteger))
-    const short = numbersX.options && new Intl.NumberFormat(locale, { ...numbersX.options, ...tickFormat(ticks, step) })
+    const short = numbersX.options && new Intl.NumberFormat(locale, { ...numbersX.options, ...tickFormat(ticks, step, numbersX.options.style) })
     const [from, to] = [ticks[0], ticks[ticks.length - 1]]
     const [low, high] = [lines[0].value, lines[lines.length - 1].value]
     const xAt = (value: number) => {
@@ -306,13 +306,13 @@ export function GlassScatterPlot<Row extends object>({
   const lens = Math.max(LENS.round, 2 * (atR + NEAR.around))
   const where = (at: number, across: number): Spot => ({ x: at, y: across, width: lens, height: lens })
 
-  // The pane is as wide as its longest number, so that it stands still while they change.
+  // The pane is as wide as its longest number and the longest word of a name, so that it stands still while they change.
   const roomy = useMemo(() => {
     const longest = (texts: string[]) => texts.reduce((most, text) => (text.length > most.length ? text : most), '')
-    if (!place) return { label: 0, value: 0 }
+    if (!place) return { word: 0, label: 0, value: 0 }
     const first = grouped ? 1 : 0
-    return { label: Math.ceil(widthOf(longest(heads.slice(first)), place.font, false) * 1.12), value: Math.ceil(widthOf(longest(cells.flatMap((row) => row.slice(first))), place.font) * 1.16) }
-  }, [heads, cells, grouped, place])
+    return { word: Math.ceil(widthOf(longest(points.flatMap(({ name }) => name.split(/\s+/))), place.font, false) + 2), label: Math.ceil(widthOf(longest(heads.slice(first)), place.font, false) * 1.12), value: Math.ceil(widthOf(longest(cells.flatMap((row) => row.slice(first))), place.font) * 1.16) }
+  }, [points, heads, cells, grouped, place])
   const caption = label ?? (labelledBy ? undefined : [yLabel, xLabel].filter(Boolean).join(', ') || undefined)
   const row = read === null ? null : points[read]
 
@@ -362,7 +362,7 @@ export function GlassScatterPlot<Row extends object>({
                 optics={LOUPE}
                 keyed={reading.keyed}
                 follow={follow}
-                least={roomy.value + Math.min(roomy.label, 64)}
+                least={Math.max(roomy.value + Math.min(roomy.label, 64) + 6, Math.min(roomy.word, 120))}
               >
                 {title && <p dir="auto" className="text-xs leading-4 wrap-anywhere opacity-70">{title}</p>}
                 {grouped && (
