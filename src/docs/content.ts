@@ -402,6 +402,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-empty-state.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'result-page', title: 'GlassResultPage', description: 'Result Page: how a payment, a booking or a form went, with the facts to keep and where to go from here.', entries: [liquid('glass-result-page.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'combobox',
     title: 'GlassCombobox',
@@ -14812,6 +14813,95 @@ export function Header() {
     ],
   },
   {
+    slug: 'result-page',
+    group: 'components',
+    title: 'Result Page',
+    name: 'GlassResultPage',
+    description: 'How it went, after something was paid, booked or sent: a mark, what it came to, the facts to keep and where to go from here. It may still be on its way as the page comes.',
+    verb: 'Conclude',
+    signature: 'A drop of glass runs round its ring until it is known, and then a check draws itself on glass of its colour.',
+    hero: 'glass-result-page-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The page after an order, a payment, a booking or a form.',
+          'The last step in a dialog or a panel.',
+        ],
+        avoid: [
+          'Nothing here yet, or nothing found: use Empty State.',
+          'Good news about something small, while one goes on working: use Toast.',
+          'A line about the page one is on: use Alert.',
+        ],
+      },
+      { type: 'install', item: 'result-page' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-glass/glass-description-list'
+import { GlassResultPage, GlassResultPageAction } from '@/components/liquid-glass/glass-result-page'
+
+<GlassResultPage
+  kind={order.paid ? 'done' : 'pending'}
+  title={order.paid ? 'You are going to Svaneti' : 'Waiting for your bank'}
+  details={
+    <GlassDescriptionList>
+      <GlassDescriptionItem label="Booking" copy>{order.number}</GlassDescriptionItem>
+      <GlassDescriptionItem label="Paid">{order.sum}</GlassDescriptionItem>
+    </GlassDescriptionList>
+  }
+  actions={<GlassResultPageAction asChild><a href="/trips">To my trips</a></GlassResultPageAction>}
+>
+  The tickets are on their way to your mail.
+</GlassResultPage>`,
+      },
+      {
+        type: 'p',
+        text: 'Leave it where it is and give it another `kind` when the answer comes: the mark changes, the words come in, and a screen reader is told. If it takes the place of a form on the same page, `autoFocus` puts the focus on its title, or it would be lost with the button that was pressed.',
+      },
+      {
+        type: 'note',
+        text: 'The buttons are UI SDK\'s underneath, so Result Page needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-result-page-panel', title: 'In a panel' },
+      {
+        type: 'p',
+        text: '`size="md"` is for a dialog, a panel or a card. Those are glass, so it has none of its own, and its list of facts is `variant="bare"`. If something went wrong, say what did not happen ("Nothing was paid") and let the first button be the way out.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'kind', type: "'done' | 'pending' | 'warning' | 'error'", default: "'done'", description: 'How it went. It brings the mark and its colour.' },
+          { name: 'title', type: 'ReactNode', description: 'What it came to, in a few words: a heading.' },
+          { name: 'children', type: 'ReactNode', description: 'One or two lines more: what happens next, or what to do.' },
+          { name: 'details', type: 'ReactNode', description: 'The facts to keep: a GlassDescriptionList.' },
+          { name: 'actions', type: 'ReactNode', description: 'Where to go from here: one GlassResultPageAction, and a `quiet` one beside it.' },
+          { name: 'size', type: "'md' | 'lg'", default: "'lg'", description: '`lg` for a page, `md` in a dialog, a panel or a card.' },
+          { name: 'icon', type: 'ReactNode', description: 'An icon of yours on the disc.' },
+          { name: 'art', type: 'ReactNode', description: 'A picture of yours in place of the disc.' },
+          { name: 'level', type: '1 | 2 | 3 | 4 | 5 | 6', default: '1', description: 'What the title is on the page, `h1` to `h6`; 2 in `md`. Its size stays.' },
+          { name: 'autoFocus', type: 'boolean', default: 'false', description: 'Puts the focus on the title as it comes.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its room (`py-*`), its height, its width.' },
+          { name: 'GlassResultPageAction variant', type: "'solid' | 'quiet'", default: "'solid'", description: 'The main one, in blue, or another way.' },
+          { name: 'GlassResultPageAction asChild', type: 'boolean', default: 'false', description: 'Puts it on the single child element: a link.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'What is there from the start is read with the page. What it becomes later is said: an error at once, the rest when there is a pause.',
+          'The mark and its colour are for the eye. Say in the title how it went.',
+          'On paper there are the facts, and no buttons.',
+          'Under reduced motion the check is there at once and the words only fade.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'banner',
     group: 'components',
     title: 'Banner',
@@ -15967,6 +16057,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'number-keypad', text: 'Number Keypad: large keys for a PIN, an amount or a telephone number. Two thumbs may overlap, and held delete runs back.' },
       { kind: 'new', page: 'page-header', text: 'Page Header: the way back, a name in large letters and what can be done. As the page is scrolled the name goes into a slim bar of glass.' },
       { kind: 'new', page: 'radar-chart', text: 'Radar Chart: marks out of ten or the months of a year as a shape around a middle, read with the lens of Chart.' },
+      { kind: 'new', page: 'result-page', text: 'Result Page: how a payment, a booking or a form went, with the facts to keep and where to go from here. It may come while that is not known yet, and turns into the answer.' },
     ],
   },
   {
