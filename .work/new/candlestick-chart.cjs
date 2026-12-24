@@ -63,6 +63,14 @@ module.exports = async ({ open, ok, settle }) => {
       ok(`${scene}, ${width} px, ${dir}, ${key}: numbers inside the pane, names apart, the page no wider`, !r.laid && !r.cut && r.page <= width && r.right <= width + 1 && r.left >= -1, JSON.stringify(r)) } await q.done()
   }
 
+  // In a pane that opens the lens still shows what is under it, on the pane's own ground.
+  for (const [scene, o] of [['Basic', {}], ['Basic', { in: 'Dialog' }], ['Basic', { in: 'Dialog', theme: 'dark' }], ['Basic', { in: 'Sheet' }], ['Popped', {}]]) {
+    const q = await open(`candlestick-chart/${scene}`, { ...o, width: 700, height: 460 }); await settle(q, 700); const e = await q.locator(S).boundingBox(); await q.mouse.move(e.x + e.width * 0.45, e.y + 60); await q.mouse.move(e.x + e.width * 0.46, e.y + 60); await settle(q, 1500)
+    const lens = (await glass(q)).sort((a, b) => a.right - a.left - (b.right - b.left))[0], shot = (await q.screenshot()).toString('base64')
+    const r = await q.evaluate(async ([shot, l]) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d', { willReadFrequently: true }), k = i.width / innerWidth; c.drawImage(i, 0, 0); const at = (x, y) => [...c.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3); let red = 0; for (let y = l.top + 8; y < l.bottom - 8; y++) { const [r, g, b] = at((l.left + l.right) / 2, y); if (r > g + 60 && r > b + 60) red++ } const inside = at(l.x + 9, l.bottom - 25), out = at(l.left - 8, l.bottom - 25); return { red, off: Math.max(...inside.map((v, i) => Math.abs(v - out[i]))), inside, out } }, [shot, lens])
+    ok(`${scene} ${JSON.stringify(o)}: the candle is seen through the lens, on the ground it stands on`, r.red > 20 && r.off < 9, JSON.stringify(r)); await q.done()
+  }
+
   // Motion: drawn from the first on; new prices go to their place on a spring; neither under reduced motion.
   const film = async (page, o, ms) => page.evaluate(async ([o, ms]) => { const out = [], e = document.querySelector('#mine [data-mark="bodies up"]'); window.use(o); const t = performance.now(); while (performance.now() - t < ms) { await new Promise((r) => requestAnimationFrame(r)); out.push(e.getBBox().height) } return out }, [o, ms])
   const a = await open('candlestick-chart/Driven', {}); await settle(a, 1200)

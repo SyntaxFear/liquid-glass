@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { GlassCandlestickChart, type GlassCandle, type GlassCandlestickChartProps } from '@/components/liquid-glass/glass-candlestick-chart'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 
 type Row = GlassCandle & { day: string }
 type Props = GlassCandlestickChartProps<Row>
@@ -28,6 +29,15 @@ export const Empty = () => (
   </div>
 )
 export const Long = () => <GlassCandlestickChart aria-label="Long" data={walk(40, 123456)} x="day" openLabel="Eröffnungskurs am Morgen" format={{ style: 'currency', currency: 'EUR' }} />
+
+export const Popped = () => (
+  <GlassPopover defaultOpen>
+    <GlassPopoverTrigger>Price</GlassPopoverTrigger>
+    <GlassPopoverContent className="w-90">
+      <Basic />
+    </GlassPopoverContent>
+  </GlassPopover>
+)
 
 /** Everything can be changed from the test. */
 export const Driven = () => {
