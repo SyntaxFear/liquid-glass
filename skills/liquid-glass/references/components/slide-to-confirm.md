@@ -109,7 +109,7 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-co
 
 - **Idle.** The thumb rests at the start as clear glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).
 - **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.
-- **Let go early.** Below `threshold` the thumb springs back; the fill's tail follows and is absorbed after it.
+- **Let go early.** Below `threshold` the thumb springs back, unless it was flicked past half the way, which confirms too; the fill's tail follows and is absorbed after it.
 - **The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.
 - **Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron's place, until the promise from `onConfirm` settles.
 - **Success.** The white glass takes the fill's colour and the chevron's stroke bends into a check, beside `successLabel`; the thumb swells and settles as the check appears. It stays confirmed, unless you set `resetAfter`: then the track opens first, `successLabel` leaving with its edge, and the thumb flies home after it, squashing a little as it lands against the start.
@@ -150,7 +150,7 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 | `pendingLabel` | `string` | — | Written beside the spinner while `onConfirm` runs. |
 | `successLabel` | `string` | — | Written beside the check after it succeeds. |
 | `errorLabel` | `string` | — | Replaces the instruction after a failure, until the next slide. |
-| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms. The end itself confirms without letting go. |
+| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms; a quick flick needs half of the track. The end itself confirms without letting go. |
 | `resetAfter` | `number` | `0` | Milliseconds after a success before the track opens again. `0` stays confirmed. |
 | `hint` | `boolean` | `true` | Nudges the thumb every few seconds until it has been touched. Off with reduced motion. |
 | `shimmer` | `boolean` | `true` | The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion. |
