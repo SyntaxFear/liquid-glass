@@ -40,6 +40,7 @@ const TASKS: Record<string, string> = {
   tabs: 'Add Day, Week and Month tabs that switch the range of my chart.',
   breadcrumb: 'Show where the open folder is: a link for each folder above it and its own name last, with my router\'s links.',
   'table-of-contents': 'Add a table of contents beside my articles that follows the heading being read.',
+  'scroll-progress': 'Show at the top of my blog post how far the reader has come, counting the article alone and not the comments under it.',
   pagination: 'Page my list of orders, 20 on a page, with real links so that a page can be shared.',
   stepper: 'Split my checkout into Address, Delivery and Payment, where Next checks the step before it goes on.',
   command: 'Add a command palette under ⌘K with going to each page, creating a project and switching the theme.',

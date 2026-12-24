@@ -828,6 +828,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-table-of-contents.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'scroll-progress', title: 'GlassScrollProgress', description: 'Scroll Progress: a line along the top that says how much of a page, an article or a box has gone by, with a bead of glass at its head.', entries: [liquid('glass-scroll-progress.tsx')] },
   {
     name: 'progress-circle',
     title: 'GlassProgressCircle',
@@ -2834,6 +2835,77 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
           'After a jump the focus is on the heading: a screen reader reads on from there, and so does Tab.',
           'The pill says its name and the heading, and opens a dialog with the list, the focus on the heading being read. Escape closes it and puts the focus back.',
           'With reduced motion the page and the bar are there at once; without WebGL2 the pill is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'scroll-progress',
+    group: 'components',
+    title: 'Scroll Progress',
+    name: 'GlassScrollProgress',
+    description: 'A thin line along the top that says how much of a long text has gone by, with a bead of clear glass at its head. For the page, for one article in it, or for a box that scrolls.',
+    verb: 'Track',
+    signature: 'The line is tied to the page: it goes exactly as far as you do, and the drop of glass bends what passes under it.',
+    hero: 'glass-scroll-progress-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'An article, a story, a long set of terms: something read from its top to its end.',
+          'A page that looks endless and is not.',
+        ],
+        avoid: [
+          'A text with headings one jumps between: use Table of Contents.',
+          'A page that is on its way: use Top Loading Bar.',
+          'Work with an end, such as an upload: use Progress.',
+        ],
+      },
+      { type: 'install', item: 'scroll-progress' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassScrollProgress } from '@/components/liquid-glass/glass-scroll-progress'
+
+// The whole page
+<GlassScrollProgress />
+
+// The article alone, under a bar of 56 px
+<GlassScrollProgress from="article" className="top-14" />
+
+// A box that scrolls
+<div className="relative">
+  <div className="h-96 overflow-y-auto">…</div>
+  <GlassScrollProgress className="absolute" />
+</div>`,
+      },
+      {
+        type: 'p',
+        text: 'It finds what scrolls by itself: the box that it lies in or over, or else the page. At the top there is no line yet, and on a page that does not scroll there is none at all. Pictures that load, comments that are added: it measures again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-scroll-progress-article', title: 'One text on the page' },
+      {
+        type: 'p',
+        text: 'With `from` it goes by one text, and not by what stands above and under it: empty until the top of the text reaches the top, and full as its last line comes into view. `color` is any CSS colour.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'from', type: 'string | RefObject<HTMLElement | null>', description: 'Which text: a CSS selector or a ref. Without it, the whole of what scrolls.' },
+          { name: 'color', type: 'string', description: 'The colour of the line and the bead, any CSS colour. Without it, the kit\'s blue.' },
+          { name: 'className', type: 'string', description: 'Its place and its layer: `top-14` under a bar, `absolute` for the top of a box that is `relative`, `sticky top-0` inside of one that scrolls.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is for the eye alone and is not read out: a screen reader says by itself where in a text one is.',
+          'It never takes a press, and is not printed.',
+          'Under reduced motion there is the line without the bead.',
         ],
       },
     ],
@@ -16153,6 +16225,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'radar-chart', text: 'Radar Chart: marks out of ten or the months of a year as a shape around a middle, read with the lens of Chart.' },
       { kind: 'new', page: 'result-page', text: 'Result Page: how a payment, a booking or a form went, with the facts to keep and where to go from here. It may come while that is not known yet, and turns into the answer.' },
       { kind: 'new', page: 'scatter-plot', text: 'Scatter Plot: whether two numbers go together, a point for each thing or a bubble for a third number, read with the lens of Chart.' },
+      { kind: 'new', page: 'scroll-progress', text: 'Scroll Progress: a thin line along the top that says how much of a page, an article or a box that scrolls has gone by, with a bead of glass at its head.' },
     ],
   },
   {
