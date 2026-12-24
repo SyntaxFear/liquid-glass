@@ -81,6 +81,7 @@ const TASKS: Record<string, string> = {
   'date-range-picker': 'Add the dates of a stay to my booking form, arrival and departure, two nights at least.',
   'time-picker': 'Add a pick-up time to my order form, every half hour from 09:00 to 18:00.',
   'date-reel': 'Add wheels for a day and a time to my "Send later" sheet, in steps of 5 minutes, never in the past.',
+  'duration-picker': 'Let people set how long their workout rest is, between 30 seconds and 5 minutes, in steps of 5 seconds.',
   'event-calendar': 'Show my bookings on a week, where they can be moved and made longer by hand and the change is saved.',
   // What opens
   'dropdown-menu': 'Put Rename, Duplicate and Delete behind the three dots of my project card.',

@@ -68,6 +68,7 @@ const ALSO: Record<string, string> = {
   'date-range-picker': 'date range|check-in check-out|booking dates|from to dates|report period|trip dates',
   'time-picker': 'time field|opening hours|appointment time|time slot',
   'date-reel': 'wheel picker|scroll wheel date|ios date picker|drum picker|reminder time',
+  'duration-picker': 'timer|time span|length of time|hours and minutes|countdown setter',
   'event-calendar': 'scheduler|week view|agenda|appointments|bookings calendar|google calendar',
   'dropdown-menu': 'three dots|kebab menu|more actions|overflow menu|ellipsis|actions menu',
   menu: 'submenu|checkable menu|view options|menu with checkboxes',
