@@ -53,9 +53,9 @@ Open, and decided: a group has a colour and a shape, so the colours are not need
         code: `import { GlassScatterPlot } from '@/components/liquid-glass/glass-scatter-plot'
 
 const houses = [
-  { name: 'Mill House', km: 2.4, price: 140, place: 'In town' },
-  { name: 'Pier House', km: 0.9, price: 210, place: 'By the water' },
-  { name: 'Summit House', km: 7.8, price: 65, place: 'In the hills' },
+  { km: 2.4, price: 140, name: 'Mill House', place: 'In town' },
+  { km: 0.9, price: 210, name: 'Pier House', place: 'By the water' },
+  { km: 7.8, price: 65, name: 'Summit House', place: 'In the hills' },
 ]
 
 <GlassScatterPlot
