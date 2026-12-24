@@ -199,6 +199,7 @@ One need, one component. They never overlap.
 | Welcome | the first things to do in an app, in any order | `GlassOnboardingChecklist` | `onboarding-checklist` |
 | Bind | A shortcut somebody chooses | `GlassShortcutRecorder` | `shortcut-recorder` |
 | Spotlight Card | a few feature cards with one light under the pointer | `GlassSpotlightCard` in a `GlassSpotlightGroup` | `spotlight-card` |
+| Bento Grid | a few different things, the main one larger | `GlassBentoGrid`, `GlassBentoTile` | `bento-grid` |
 
 ### When two come close
 

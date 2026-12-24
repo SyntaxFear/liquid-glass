@@ -167,3 +167,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassOnboardingChecklist` | `glass-onboarding-checklist` | `steps`, `title`, `doneTitle`, `value`, `onValueChange`, `readOnly`, `open`, `onOpenChange`, `onDismiss`, `variant` (`plain`, `glass`, `bare`) |
 | `GlassShortcutRecorder` | `glass-shortcut-recorder` | `value` / `defaultValue` / `onValueChange` (`mod+k`), `refuse`, `bare`, `size` |
 | `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
+| `GlassBentoGrid`, `GlassBentoTile` | `glass-bento-grid` | `columns`, `rowHeight`, `variant`; `across`, `down`, `title`, `description`, `media` |

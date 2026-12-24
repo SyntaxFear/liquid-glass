@@ -219,6 +219,7 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-onboarding-checklist.tsx` (welcome): hand-written, on GlassCollapsible, GlassProgressCircle and `CheckboxPlain`. What is ticked is seen at once and goes through `useAnswers`. Which step is open is state of its own: closed in the same render in which it gets done, UI SDK would give the focus back to its row before it can go on to the next one.
 - `glass-shortcut-recorder.tsx` (bind): `hear` is every key while it listens, before the page has it, and `swallow` what comes after the last one until it is let go of. Take nothing that `matchesShortcut` does not hear again. The input in it is what a form reads and where a Field's label leads; the button over the whole glass is what is pressed.
 - `glass-spotlight-card.tsx` (spotlight-card): not a light of the glass but the hover fill (`bg-current/10`) through a round mask, so it keeps the rule that no component draws a light. Its place is written on its two panes and never on the card, or everything in the card is styled anew at each move. All cards are read first and written after.
+- `glass-bento-grid.tsx` (bento-grid): the breakpoints are the board's own (a container query), three times over: `COLUMNS`, `PLACE` and the page's text say the same px. With two columns `fit` lays the tiles as the browser does (`dense`) and gives what stays empty to a neighbour, in `--glass-fit-across` and `-down`, which no class and no `style` of React's writes. It reads `data-across` and `data-down` from the page, never `children`.
 
 ## Rules
 
