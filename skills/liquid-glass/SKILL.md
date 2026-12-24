@@ -181,6 +181,7 @@ One need, one component. They never overlap.
 | Shape | A text of a fixed shape: a plate, a serial number, a postcode | `GlassMaskedInput` | `masked-input` |
 | Settle | A whole month as a value: a billing month, a statement, the start of a contract | `GlassMonthPicker` | `month-picker` |
 | Tap | A PIN, an amount or a number on large keys | `GlassNumberKeypad` | `number-keypad` |
+| Head | the name of one page, the way back and its actions | `GlassPageHeader` | `page-header` |
 
 ### When two come close
 

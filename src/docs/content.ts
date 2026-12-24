@@ -781,6 +781,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-navbar.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'page-header', title: 'GlassPageHeader', description: 'Page Header: the top of a page, whose large name goes into a slim bar of glass as it is scrolled.', entries: [liquid('glass-page-header.tsx')] },
   { name: 'footer', title: 'GlassFooter', description: 'Footer: the end of a page, with groups of links that lie side by side or fold by the room there is.', entries: [liquid('glass-footer.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'sidebar',
@@ -2169,6 +2170,89 @@ const [tab, setTab] = useState<'home' | 'saved'>('home')
           'The first stop for Tab is a link past the bar, seen when it is reached; it puts the focus on the page\'s content.',
           'The sheet is a `dialog`: the focus goes in and comes back to the button, and Escape, the cross, a press outside or a link close it.',
           'With reduced motion it changes its size at once, the highlight jumps, and out of the way it only fades. Without WebGL2 it is a plain frosted bar.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'page-header',
+    group: 'components',
+    title: 'Page Header',
+    name: 'GlassPageHeader',
+    description: 'The top of a page: the way back, its name in large letters, and what can be done. Scrolled, it is a slim bar of glass.',
+    verb: 'Head',
+    signature: 'As the large name goes by under the top, a bar of glass comes and the name stands in it.',
+    hero: 'glass-page-header-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page of an app that has a name, a way back and a thing or two to do.',
+          'A long page on a phone, where one wants to know where one is.',
+        ],
+        avoid: [
+          'The links of a whole site: use Navbar.',
+          'What is selected in a list and can be moved or deleted: use Action Bar.',
+          'A dialog or a sheet: they have a title of their own.',
+        ],
+      },
+      { type: 'install', item: 'page-header' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPageHeader, GlassPageHeaderBack } from '@/components/liquid-glass/glass-page-header'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+
+<main className="px-4">
+  <GlassPageHeader
+    title="Svaneti"
+    description="Six days on foot, from Mestia to Ushguli."
+    back={<GlassPageHeaderBack href="/trips">Trips</GlassPageHeaderBack>}
+    actions={<GlassSoftButton size="lg">Share</GlassSoftButton>}
+  />
+  …
+</main>`,
+      },
+      {
+        type: 'p',
+        text: 'Put it first in the box that holds the page: the bar stays at the top of the window for as long as that box is there, so the headers of two parts follow each other. It also works in a box that scrolls. Under a Navbar, `className="top-20"` says how far from the top the bar stays.',
+      },
+      {
+        type: 'p',
+        text: 'Back and the actions are the same elements all the time, so a menu that is open or a button with the focus is not lost as the bar comes. Make them GlassSoftButtons of `size="lg"`: glass never lies on glass. Give the page `scroll-pt-20`, so that what is jumped to does not end up under the bar.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-page-header-plain', title: 'The heading of a part' },
+      {
+        type: 'p',
+        text: 'With `sticky={false}` all of it goes with the page and there is no glass; without a way back the actions stand beside the name. `level` says which heading the name is, and what you put in it stands under the words.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'The page\'s name: its heading, and in the bar too once the page is scrolled.' },
+          { name: 'description', type: 'ReactNode', description: 'A line or two under it.' },
+          { name: 'back', type: 'ReactNode', description: 'The way back: a GlassPageHeaderBack.' },
+          { name: 'actions', type: 'ReactNode', description: 'What can be done with the page: GlassSoftButtons of `size="lg"`. On a phone there is room for one or two with words; more are icons, or a menu.' },
+          { name: 'children', type: 'ReactNode', description: 'Anything more under the words, that goes with the page: chips, tabs.' },
+          { name: 'level', type: '1 | 2 | 3 | 4 | 5 | 6', default: '1', description: 'What the name is on the page, `h1` to `h6`. Its size stays.' },
+          { name: 'sticky', type: 'boolean', default: 'true', description: 'The bar comes, and stays at the top of the window, as the page is scrolled.' },
+          { name: 'surface', type: "'liquid' | 'frosted' | 'hybrid'", default: "'frosted'", description: 'Which glass the bar is.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its room, its layer, and with `top-*` how far from the top the bar stays.' },
+          { name: 'GlassPageHeaderBack children', type: 'ReactNode', description: 'The name of the page it goes to. In a header under 480 px only the chevron is seen.' },
+          { name: 'GlassPageHeaderBack asChild', type: 'boolean', default: 'false', description: 'Puts it on the single child element: a router\'s link, or a button.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `<header>` with one heading. The name in the bar is for the eye alone and is not read out a second time.',
+          'Back always has its whole name, also where only the chevron is seen.',
+          'Tab to something under the name that has gone by with the page, and the page scrolls back to it.',
+          'Under reduced motion the bar and the name in it only fade.',
         ],
       },
     ],
@@ -15793,6 +15877,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'masked-input', text: 'Masked Input: a field for a text of a fixed shape. The dashes come by themselves, and a correction in the middle loses nothing.' },
       { kind: 'new', page: 'month-picker', text: 'Month Picker: a month of a year in a form, chosen from the twelve that swell out of its field.' },
       { kind: 'new', page: 'number-keypad', text: 'Number Keypad: large keys for a PIN, an amount or a telephone number. Two thumbs may overlap, and held delete runs back.' },
+      { kind: 'new', page: 'page-header', text: 'Page Header: the way back, a name in large letters and what can be done. As the page is scrolled the name goes into a slim bar of glass.' },
     ],
   },
   {

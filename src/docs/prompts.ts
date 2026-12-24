@@ -30,6 +30,7 @@ const TASKS: Record<string, string> = {
   'action-bar': 'When rows of my list are ticked, show a bar at the foot of the window with how many, and Move, Export and Delete.',
   // Finding one's way
   navbar: 'Build the top bar of my site: my logo, links to my pages with the current one marked, and a Sign in button; on a phone the links go into a menu.',
+  'page-header': 'Give the page of a trip a header with a way back, a large title and a Book button, that turns into a slim glass bar when I scroll.',
   footer: 'Give my site a footer with its name, three groups of links, the legal links and a language picker, that folds on a phone.',
   'navigation-menu': 'Give my site a menu where Products and Resources open panels of links with an icon and a line of text each, and Pricing is a plain link.',
   sidebar: 'Build the sidebar of my app from my routes, in groups, with the current page marked; it folds to icons and is a sheet on a phone.',
