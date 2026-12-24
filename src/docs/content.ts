@@ -703,6 +703,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'time-zone-picker',
+    title: 'GlassTimeZonePicker',
+    description: 'Sync: a field that takes one time zone, by its city, its country, letters such as PST or its distance from Greenwich, with the visitor\'s own first. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-time-zone-picker.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'choice-card',
     title: 'GlassChoiceCard',
     description: 'Compare: choices that need explaining, as cards with a title, a few words, a price, a picture and a well in the corner; the blue edge goes over from the last chosen card to the next. One or any number of them, in as many columns as fit, plain or in glass over a picture (RadioGroup and Checkbox included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -16162,6 +16169,108 @@ import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
     ],
   },
   {
+    slug: 'time-zone-picker',
+    tempo: true,
+    group: 'components',
+    title: 'Time Zone Picker',
+    name: 'GlassTimeZonePicker',
+    description: 'A field that takes one time zone. Each stands under its city with its name and how far it is from Greenwich that day, and is found by a city, a country, PST or +5:30.',
+    verb: 'Sync',
+    signature: 'Every time zone from west to east, the visitor\'s own first, found by “mumbai”, “pst” or “+5:30”.',
+    hero: 'glass-time-zone-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The time zone of an account, a calendar, a team.',
+          'Where the other side of a call is: `date` shows the distance on that day.',
+          'Several zones: `useTimeZoneOptions` gives the same list to Multi Select.',
+        ],
+        avoid: [
+          'A time of day: use Time Picker.',
+          'The country of an address: use Country Picker.',
+          'Asking at all, where the visitor\'s own is right: the browser knows it.',
+        ],
+      },
+      { type: 'install', item: 'time-zone-picker' },
+      {
+        type: 'note',
+        text: 'The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK\'s Combobox, so Time Zone Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassTimeZonePicker } from '@/components/liquid-glass/glass-time-zone-picker'
+
+<GlassField name="zone">
+  <GlassFieldLabel>Time zone</GlassFieldLabel>
+  <GlassTimeZonePicker defaultValue="local" onValueChange={save} className="w-full" />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: 'The value is the zone\'s IANA name, `Asia/Tbilisi`, which `Intl` and every date library take. `defaultValue="local"` begins at the visitor\'s own, which only the browser knows: a page from a server fills it in as it comes alive, and `onValueChange` is not called for it. The form sends it as any other. Where a city was renamed, the value is the name of today, `Asia/Kolkata`, and the old one is understood.',
+      },
+      {
+        type: 'p',
+        text: 'A zone is found by its city, by the big cities on the same clock (Mumbai, San Francisco), by its country, by its name, by letters such as PST or CET, and by its distance: `+4`, `utc+5:30`. When many are found alike, the best known come first. Countries are found where the browser can say which zones they have.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-time-zone-picker-meeting', title: 'For the day of a call' },
+      {
+        type: 'p',
+        text: 'Summer time moves a zone by an hour, and not on the same day everywhere. With `date` the list shows how far each is from Greenwich on that day, and not today.',
+      },
+      { type: 'demo', id: 'glass-time-zone-picker-several', title: 'Several zones' },
+      {
+        type: 'p',
+        text: '`useTimeZoneOptions` takes `zones`, `suggested`, `suggestedLabel`, `allLabel`, `date` and `locale`, and `chosen`, the zones that are chosen now, so that the server writes their cities, and one that was stored under an old name is known by it. It returns the `options` and the `filter` that Multi Select and Combobox take.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string | null', description: 'The IANA name of the zone (controlled). `null`: none.' },
+          { name: 'defaultValue', type: 'string | null', description: 'The zone at first, when the field keeps it itself; `local` is the visitor\'s own.' },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: 'Called with the IANA name of the zone that is chosen, `null` when it is cleared.' },
+          { name: 'date', type: 'string', description: 'The day whose distances from Greenwich are shown, `2026-07-01`. Default today.' },
+          { name: 'zones', type: 'string[]', description: 'Only these, by their IANA names. Default all the browser knows, and `UTC`.' },
+          { name: 'suggested', type: 'string[]', description: 'The ones that stand first, in your order; `local` is the visitor\'s own, and the default. An empty list: none.' },
+          { name: 'suggestedLabel', type: 'string', description: 'The heading over them. Default `Your time zone`, and `Suggested` where you give `suggested`.' },
+          { name: 'allLabel', type: 'string', default: "'All time zones'", description: 'The heading over the rest, where some are suggested.' },
+          { name: 'locale', type: 'string', description: 'The language of the zones\' names. Default the page\'s (`<html lang>`). The cities are in English.' },
+          { name: 'placeholder', type: 'string', default: "'Time zone'", description: 'Shown while none is chosen.' },
+          { name: 'empty', type: 'ReactNode', default: "'No time zone found'", description: 'Shown when nothing matches.' },
+          { name: 'start', type: 'ReactNode', description: 'The icon before the text. Default a clock.' },
+          { name: 'clearable', type: 'boolean', default: 'true', description: 'A clear button that pinches off the field\'s end while there is text.' },
+          { name: 'clearLabel', type: 'string', default: "'Clear'", description: 'The clear button\'s accessible name.' },
+          { name: 'announcement', type: '(change) => string | null', description: 'What a screen reader hears as the list changes, in your language; UI SDK\'s own option. Default its English words (`3 results`).' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: 'Dimmed and not interactive; keeps its value and does not open; the form is not sent without a zone.' },
+          { name: 'name / form', type: 'string', description: 'Submits the zone under this name; a GlassField\'s `name` does it too. `form` is the id of a form elsewhere on the page.' },
+          { name: 'shake', type: 'boolean', default: 'true', description: 'Shake from side to side when the value fails its check, as Input does.' },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.' },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass the field is made of, as on Input; the list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.' },
+          { name: 'className', type: 'string', description: 'On the glass: its width (18rem by default) and its corners.' },
+          { name: 'inputClassName', type: 'string', description: 'On the native input inside.' },
+          { name: '…', type: 'input props', description: 'Every other native prop goes to the input: `aria-label`, `autoComplete`, `autoFocus`, `onBlur`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField\'s label or an `aria-label`.',
+          '↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted zone, Escape shuts the list and puts the last choice back, Tab moves on.',
+          'A row is read with its city, the zone\'s name and its distance from Greenwich.',
+          'With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'carousel',
     group: 'components',
     title: 'Carousel',
@@ -16490,6 +16599,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'sign-in-buttons', text: 'Sign-in Buttons: the ways to sign in, one under another or side by side. One is busy while the others wait, what went wrong stands under them, and it says which was used the last time.' },
       { kind: 'new', page: 'stopwatch', text: 'Stopwatch: how long something takes, with laps of which the fastest and the slowest are named.' },
       { kind: 'new', page: 'tilt-card', text: 'Tilt Card: a card that leans under the pointer, with layers that float above it.' },
+      { kind: 'new', page: 'time-zone-picker', text: 'Time Zone Picker: one time zone, found by a city, a country, PST or +5:30, with the visitor\'s own first. `date` shows how far each is from Greenwich on another day.' },
     ],
   },
   {

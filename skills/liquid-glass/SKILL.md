@@ -189,6 +189,7 @@ One need, one component. They never overlap.
 | Enter | several ways to sign in, one at a time | `GlassSignInButtons` | `sign-in-buttons` |
 | Time | How long something takes, started and stopped by hand, with laps | `GlassStopwatch` | `stopwatch` |
 | Tilt Card | one card that may show off, leaning under the pointer | `GlassTiltCard` | `tilt-card` |
+| Sync | One time zone, found by city, country, letters or offset, the visitor's own first | `GlassTimeZonePicker` | `time-zone-picker` |
 
 ### When two come close
 
