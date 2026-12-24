@@ -154,6 +154,7 @@ const ITEMS: RegistryItem[] = [
   },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
+  { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
   { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
@@ -4083,6 +4084,73 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'The lean says nothing and does nothing, so nobody misses anything without it. Buttons, links and fields on the card work as on any other.',
           'A finger that touches the card leans it, and the page still scrolls under it.',
           'With reduced motion the card lies still.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'spotlight-card',
+    group: 'components',
+    title: 'Spotlight Card',
+    name: 'GlassSpotlightCard',
+    description: 'A card with a soft light where the pointer is. In a group one light goes over all of them.',
+    verb: 'Spotlight',
+    signature: 'The light goes from card to card with the pointer, and the edges near it show first.',
+    hero: 'glass-spotlight-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A few cards side by side that say what a thing can do.',
+          'One card that is meant before the others: a price, an offer.',
+        ],
+        avoid: [
+          'Cards one chooses from: use Choice Card, which says what is chosen.',
+          'Rows of a list or a table: they have a fill of their own under the pointer.',
+          'To say something: on a phone and with the keys the light is not seen.',
+        ],
+      },
+      { type: 'install', item: 'spotlight-card' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSpotlightCard, GlassSpotlightGroup } from '@/components/liquid-glass/glass-spotlight-card'
+
+<GlassSpotlightGroup className="grid grid-cols-2 gap-3">
+  <GlassSpotlightCard className="p-5">Everywhere</GlassSpotlightCard>
+  <GlassSpotlightCard className="p-5">Locked</GlassSpotlightCard>
+</GlassSpotlightGroup>`,
+      },
+      {
+        type: 'p',
+        text: 'The group is a plain element: how the cards stand is yours, and there may be anything between them. A card needs no group, and then has a light of its own. The light is in the colour of the words, a shade on a light page and a shine on a dark one.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-spotlight-card-glass', title: 'One card over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` the card is a GlassCard. `reach` says how far the light goes from the pointer.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassSpotlightCard variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a GlassPanel; `glass` is a GlassCard, for a card over a picture.' },
+          { name: 'GlassSpotlightCard reach', type: 'number', default: '240', description: 'How far the light reaches from the pointer, in px. By default the group\'s.' },
+          { name: 'GlassSpotlightCard className', type: 'string', description: 'On the card: its size, its room at the edges, its corners.' },
+          { name: 'GlassSpotlightGroup reach', type: 'number', default: '240', description: 'The same for all cards in it.' },
+          { name: 'GlassSpotlightGroup className', type: 'string', description: 'On the group: how the cards stand.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The light says nothing, so nobody misses anything without it, and a screen reader does not hear of it.',
+          'A finger has it as long as it touches.',
+          'With reduced motion nothing goes along with the pointer: the card under it has a fill, evenly.',
+          'In forced colours there is none.',
         ],
       },
     ],
@@ -17305,6 +17373,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'follow-button', text: 'Follow Button: blue glass that runs out when it is pressed and says Following, then Unfollow when you come back to it.' },
       { kind: 'new', page: 'onboarding-checklist', text: 'Onboarding Checklist: the first things to do in an app, in any order, with a ring that shows how many are done. As one gets done the next opens.' },
       { kind: 'new', page: 'shortcut-recorder', text: 'Shortcut Recorder: a field that takes a shortcut by hearing it pressed. No key reaches the page while it listens.' },
+      { kind: 'new', page: 'spotlight-card', text: 'Spotlight Card: a soft light where the pointer is, one for a whole group of cards.' },
     ],
   },
   {

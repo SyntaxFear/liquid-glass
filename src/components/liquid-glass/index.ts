@@ -79,6 +79,7 @@ export { GlassCalculator, type GlassCalculatorLabels, type GlassCalculatorProps,
 export { GlassFollowButton, type GlassFollowButtonProps, type GlassFollowButtonSize } from './glass-follow-button'
 export { GlassOnboardingChecklist, type GlassOnboardingChecklistProps, type GlassOnboardingStep } from './glass-onboarding-checklist'
 export { GlassShortcutRecorder, type GlassShortcutRecorderLabels, type GlassShortcutRecorderProps } from './glass-shortcut-recorder'
+export { GlassSpotlightCard, GlassSpotlightGroup, type GlassSpotlightCardProps, type GlassSpotlightGroupProps } from './glass-spotlight-card'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
