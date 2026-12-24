@@ -330,7 +330,7 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
 
   const known = time !== undefined && time > 0
   return (
-    <div className={`${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 ${className}`} {...rest}>
+    <div className={`not-prose ${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
           {/* A line of text that is pressed, as the lines of its steps are */}
@@ -401,7 +401,7 @@ export function GlassTraceSources({ sources: own, max = 6, moreLabel = (count) =
   }, [all, max])
   if (!sources.length) return null
   const chips = (
-    <ul ref={list} aria-label={label} className={`flex flex-wrap gap-1.5 pointer-coarse:gap-y-4 ${className}`} {...rest}>
+    <ul ref={list} aria-label={label} className={`not-prose flex flex-wrap gap-1.5 pointer-coarse:gap-y-4 ${className}`} {...rest}>
       {(cut ? sources.slice(0, max) : sources).map((source, i) => {
         const link = (
           <a href={source.url} target="_blank" rel="noreferrer" data-glass-pick="" className={chip}>
@@ -478,7 +478,7 @@ export type GlassCitationProps = {
 export function GlassCitation({ n, label = 'Source', className = '', ...rest }: GlassCitationProps) {
   const source = useContext(Cited)?.[n - 1]
   // (While an answer is written its number may come before its page has.)
-  const look = `relative -top-px mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-xs leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
+  const look = `not-prose relative -top-px mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-xs leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
   if (!source) return <span className={`${look} bg-current/10`}>{n}</span>
   return (
     <GlassHoverCardTrigger asChild payload={source}>
