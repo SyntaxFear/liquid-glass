@@ -182,6 +182,7 @@ One need, one component. They never overlap.
 | Settle | A whole month as a value: a billing month, a statement, the start of a contract | `GlassMonthPicker` | `month-picker` |
 | Tap | A PIN, an amount or a number on large keys | `GlassNumberKeypad` | `number-keypad` |
 | Head | the name of one page, the way back and its actions | `GlassPageHeader` | `page-header` |
+| Weigh | several measures of one thing on one scale, as a shape | `GlassRadarChart` | `radar-chart` |
 
 ### When two come close
 
