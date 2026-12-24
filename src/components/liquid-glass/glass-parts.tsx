@@ -914,8 +914,9 @@ export function goesWith(el: Element, box: Element) {
  * what is jumped to (`scroll-pt-20`), and to a browser a button that is stuck in that room is one that is out of
  * sight: at each focus in the bar Chromium moves the page by half a window. So what is in the bar takes that room
  * back, exactly as much as the page keeps (`useStays` measures it), and one that has gone by is still gone back to.
+ * (What opens out of the bar lies in it, and is no part of it.)
  */
-export const STAYS = '**:[scroll-margin-block:calc(-1*var(--glass-stays-top,0px))_calc(-1*var(--glass-stays-bottom,0px))]'
+export const STAYS = '**:[scroll-margin-block:calc(-1*var(--glass-stays-top,0px))_calc(-1*var(--glass-stays-bottom,0px))] [&_:is([popover],dialog)]:[--glass-stays-top:0px] [&_:is([popover],dialog)]:[--glass-stays-bottom:0px]'
 /** With it, on a box in the bar that scrolls by itself: there what STAYS takes away is given back. */
 export const STAYS_IN = '[scroll-padding-block:var(--glass-stays-top,0px)_var(--glass-stays-bottom,0px)]'
 /** How much room the page, or the box around `root` that scrolls, keeps free at its ends, on `root` as `--glass-stays-top` and `-bottom`: where `root` stays, by itself or by something around it. `there` is whether it is on the page. */
