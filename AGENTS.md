@@ -175,6 +175,7 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-card-number.ts`: what it knows of cards, without React.
 - `glass-card-stack.tsx` (flick): its pile is Toast's, its hand Item's, its band Sortable's: change them there first. The card on top is kept by its key; a list that changes is no `onValueChange`. Only three cards and those on their way out are in the page. The styles `translate`, `scale`, `opacity` and `z-index` of a card are written by its `paint`, never by a class. It is drawn past its place by padding with a negative margin and `overflow-x: clip`, so the page gets no wider.
 - `glass-back-to-top.tsx` (return): GlassButton in GlassFloatingActionButton's place. It hears every scroll of the page and takes the outermost box that goes by under it (`boxOf`); do not have it told by a prop. The root is always there, empty, since its place is what is compared. The focus goes to what was scrolled, by a tab index that goes again with the focus. The way up is the browser's `scrollTo`.
+- `glass-candlestick-chart.tsx` (trade): candles on Chart's own scale and axis (`layOut` with `bands`, `Axis`). Four paths for all candles, whatever is asked for; up is hollow and down is filled, and that stays, for it is what tells them apart without colour. The lines stop at the body, or a hollow one would have a line through it.
 
 ## Rules
 

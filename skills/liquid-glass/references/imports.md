@@ -134,3 +134,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCardInput` | `glass-card-input` | `value` / `defaultValue` / `onValueChange(value, { brand, complete })`, `brands`, `labels`, `required` |
 | `GlassCardStack` | `glass-card-stack` | `value`, `defaultValue`, `onValueChange`, `loop`, `variant`, `controls`, `cardClassName` |
 | `GlassBackToTop` | `glass-back-to-top` | `after`, `showProgress`, `extended`, `label`, `position`, `size`, `className` (its place), `buttonClassName` |
+| `GlassCandlestickChart` | `glass-candlestick-chart` | `data` (`open`, `high`, `low`, `close`), `x`, `format`, `upTone`, `downTone`, `min`, `max`, `children`, `active` |

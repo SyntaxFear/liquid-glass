@@ -484,6 +484,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'candlestick-chart', title: 'GlassCandlestickChart', description: 'Trade: a price over time as candles, hollow for up and filled for down, on the scale of GlassChart and read with its lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-candlestick-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'heatmap', title: 'GlassHeatmap', description: 'Shade: numbers on a grid as steps of one colour, or a year of days, read with a clear lens and a pane beside it.', entries: [liquid('glass-heatmap.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'command',
@@ -4554,6 +4555,94 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'candlestick-chart',
+    group: 'components',
+    title: 'Candlestick Chart',
+    name: 'GlassCandlestickChart',
+    description: 'A price over time: where each day opened and closed, and how far it went. A pane of clear glass stands over a day, and beside it roll its four prices.',
+    verb: 'Trade',
+    signature: 'Hollow for up and filled for down, so it is read without the colours too.',
+    hero: 'glass-candlestick-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A price that moves within a day, a week or a month: a share, a currency, a room.',
+          'Where how far it went matters as much as where it ended.',
+          'Up to one candle for every 4 px of width: three months by day in a wide place.',
+        ],
+        avoid: [
+          'One price a day: use Chart with a line.',
+          'Many years by day: put the days of a week or a month together first.',
+          'For people who do not know candles: use Chart with an area.',
+        ],
+      },
+      { type: 'install', item: 'candlestick-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCandlestickChart } from '@/components/liquid-glass/glass-candlestick-chart'
+
+const days = [
+  { day: '2026-10-01', open: 212, high: 218, low: 209, close: 216 },
+  { day: '2026-10-02', open: 216, high: 217, low: 204, close: 206 },
+  { day: '2026-10-05', open: 206, high: 213, low: 205, close: 211 },
+]
+
+<GlassCandlestickChart
+  aria-label="Coffee, price by day"
+  data={days}
+  x="day"
+  format={{ style: 'currency', currency: 'USD' }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The body goes from the opening to the closing price, and the thin line through it from the lowest to the highest. Hollow closed higher than it opened, filled lower. Rows stand one after the other, so days with no trade leave no hole; a row with no opening or closing price leaves one. The scale begins where the prices do. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-candlestick-chart-range', title: 'Weeks or months, and a line of your own' },
+      {
+        type: 'p',
+        text: 'New rows go to their places on a spring, from the shape the old ones had. What you return from `children` is drawn over the candles in SVG: it is given `x(index)`, `y(price)` and the edges of the drawing.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'Row[]', description: 'The rows, from the earliest to the latest, each with its `open`, `high`, `low` and `close`.' },
+          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: 'What a row is of: a day as `2026-10-16`, with a time or without, a Date, or a name.' },
+          { name: 'upTone', type: 'GlassChartTone', default: "'green'", description: 'The colour of a row that closed higher than it opened, or the same.' },
+          { name: 'downTone', type: 'GlassChartTone', default: "'red'", description: 'The colour of a row that closed lower.' },
+          { name: 'openLabel, highLabel, lowLabel, closeLabel', type: 'string', default: "'Open', 'High', 'Low', 'Close'", description: 'What the prices are called, on the pane and in the table.' },
+          { name: 'changeLabel', type: 'string', default: "'Change'", description: 'What the way from the opening to the closing price is called, in per cent.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How prices are written. With options, the scale shortens its own.' },
+          { name: 'xFormat', type: '(x) => string', description: 'How a row\'s name is written. Dates are written by the language on their own.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers and dates.' },
+          { name: 'min, max', type: 'number', description: 'The scale takes in at least these prices. They never cut the data.' },
+          { name: 'height', type: 'number', default: '240', description: 'How tall it is with its axis, in px. The width is that of its place.' },
+          { name: 'children', type: '(plot) => ReactNode', description: 'SVG of your own over the candles, as in Chart: a mean, a line at a price.' },
+          { name: 'xLabel', type: 'string', description: 'What the rows are of (`Day`), for the table a screen reader has.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no row has a price.' },
+          { name: 'active', type: 'number | null', description: 'The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings its prices as a table for screen readers. Give it an `aria-label`: it names the table and the chart.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from row to row and say its prices, Page Up and Page Down go by a tenth, Home and End to the ends, Escape puts the lens away.',
+          'On a touch screen a tap reads and stays, and a finger that goes sideways reads along; one that goes up or down scrolls the page.',
+          'Up and down differ in hollow and filled, and not only in colour. Bodies thinner than 5 px are all filled: there only the pane and the table say it.',
+          'With reduced motion the candles fade in and the lens is at each one at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -14360,6 +14449,7 @@ const EVERY_RELEASE: Release[] = [
     title: 'Thirty-six new components: charts, pickers, keys, buttons, cards, clocks and whole parts of a page.',
     changes: [
       { kind: 'new', page: 'back-to-top', text: 'Back to Top: a button that comes up once you are down a long page, with a ring for how much has been read.' },
+      { kind: 'new', page: 'candlestick-chart', text: 'Candlestick Chart: where a price opened and closed each day and how far it went, read with the lens of Chart.' },
     ],
   },
   {

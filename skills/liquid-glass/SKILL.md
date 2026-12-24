@@ -166,6 +166,7 @@ One need, one component. They never overlap.
 | Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
 | Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
 | Return | The way back up a long page | `GlassBackToTop` | `back-to-top` |
+| Trade | a price with where it opened, closed and how far it went | `GlassCandlestickChart` | `candlestick-chart` |
 
 ### When two come close
 
