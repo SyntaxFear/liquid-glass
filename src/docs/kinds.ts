@@ -48,7 +48,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'lists',
     title: 'Lists and figures',
-    pages: ['table', 'data-table', 'filters', 'item', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'radar-chart', 'funnel-chart', 'candlestick-chart', 'heatmap', 'stat', 'gauge', 'number-ticker'],
+    pages: ['table', 'data-table', 'filters', 'item', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'scatter-plot', 'radar-chart', 'funnel-chart', 'candlestick-chart', 'heatmap', 'stat', 'gauge', 'number-ticker'],
   },
   {
     id: 'content',

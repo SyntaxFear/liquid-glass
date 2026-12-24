@@ -528,6 +528,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'funnel-chart', title: 'GlassFunnelChart', description: 'Sift: how many are left after each step, as bars on one middle line with their shares, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-funnel-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'candlestick-chart', title: 'GlassCandlestickChart', description: 'Trade: a price over time as candles, hollow for up and filled for down, on the scale of GlassChart and read with its lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-candlestick-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -4980,6 +4981,99 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'scatter-plot',
+    group: 'components',
+    title: 'Scatter Plot',
+    name: 'GlassScatterPlot',
+    description: 'Two numbers of a great many things, a point each, to see whether they go together. A round lens goes to the nearest point, and beside it stand its name and its numbers.',
+    verb: 'Relate',
+    signature: 'Each group has a colour and a shape of its own, so it is read without the colours too.',
+    hero: 'glass-scatter-plot-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Whether two numbers go together: price and distance, age and weight, time and marks.',
+          'Finding the odd one: a point that stands far from the rest.',
+          'A third number as the size of a bubble, for up to about thirty things.',
+        ],
+        avoid: [
+          'One number over time: use Chart with a line.',
+          'One number for each of a few things: use Chart with bars, for lengths are easier to compare.',
+          'So many points that they lie on each other everywhere: count them in squares with Heatmap.',
+        ],
+      },
+      { type: 'install', item: 'scatter-plot' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassScatterPlot } from '@/components/liquid-glass/glass-scatter-plot'
+
+const houses = [
+  { km: 2.4, price: 140, name: 'Mill House', place: 'In town' },
+  { km: 0.9, price: 210, name: 'Pier House', place: 'By the water' },
+  { km: 7.8, price: 65, name: 'Summit House', place: 'In the hills' },
+]
+
+<GlassScatterPlot
+  aria-label="Houses by distance and price"
+  data={houses}
+  x="km"
+  xLabel="Distance"
+  y="price"
+  yLabel="A night"
+  label="name"
+  group="place"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Both scales have round numbers and begin at zero, unless that would press the points into a corner. A point with no `x` or no `y` is left out. Several on the same spot are named together on the pane. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-scatter-plot-bubbles', title: 'Bubbles, and a line of your own' },
+      {
+        type: 'p',
+        text: '`size` makes the points bubbles whose area is the number. In new data a point with the same `label` is the same one and goes to its new place on a spring. What you return from `children` is drawn over the points in SVG: it is given `x(value)`, `y(value)` and the edges of the drawing.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'Row[]', description: 'The things, in any order.' },
+          { name: 'x, y', type: 'keyof Row | (row) => number', description: 'The number along the lower axis, and the one up the other.' },
+          { name: 'size', type: 'keyof Row | (row) => number', description: 'A third number, told by the area of the point. Without it all are alike.' },
+          { name: 'label', type: 'keyof Row | (row) => string', description: 'What a point is, over its numbers on the pane.' },
+          { name: 'group', type: 'keyof Row | (row) => string', description: 'What it belongs to: each has a colour and a shape.' },
+          { name: 'groups', type: '{ key, label?, tone?, color? }[]', description: 'The groups in their order, with names and colours. Without it they come as in `data`.' },
+          { name: 'xLabel, yLabel', type: 'string', default: "'x', 'y'", description: 'What the numbers are called: at the axes if you give them, on the pane and in the table.' },
+          { name: 'sizeLabel, groupLabel', type: 'string', default: "'Size', 'Group'", description: 'The same for the size, and for the groups in the table.' },
+          { name: 'format, xFormat, sizeFormat', type: 'NumberFormatOptions | (value) => string', description: 'How the upright numbers, the lower ones and the sizes are written.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'min, max, xMin, xMax', type: 'number', description: 'The scales take in at least these values. They never cut the data.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall the drawing is with its numbers, in px. The width is that of its place.' },
+          { name: 'legend', type: 'boolean', description: 'The names of the groups over the drawing. On its own: where there is more than one.' },
+          { name: 'children', type: '(area) => ReactNode', description: 'SVG of your own over the points: a line through them, a field.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no point has both numbers.' },
+          { name: 'active', type: 'number | null', description: 'The point that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings its numbers as a table for screen readers. Give it an `aria-label`: it names the table and the plot.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from point to point along the lower axis and say each one, Page Up and Page Down go by a tenth, Home and End to the ends, Escape puts the lens away.',
+          'On a touch screen a tap reads the nearest point and stays, and a finger that goes sideways, or that rested first, reads along; one that goes up or down at once scrolls the page.',
+          'Groups differ in shape and not only in colour. There are six shapes and six colours: more groups than that begin again with the shapes and are grey.',
+          'With reduced motion the points fade in and the lens is at each one at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -16058,6 +16152,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'page-header', text: 'Page Header: the way back, a name in large letters and what can be done. As the page is scrolled the name goes into a slim bar of glass.' },
       { kind: 'new', page: 'radar-chart', text: 'Radar Chart: marks out of ten or the months of a year as a shape around a middle, read with the lens of Chart.' },
       { kind: 'new', page: 'result-page', text: 'Result Page: how a payment, a booking or a form went, with the facts to keep and where to go from here. It may come while that is not known yet, and turns into the answer.' },
+      { kind: 'new', page: 'scatter-plot', text: 'Scatter Plot: whether two numbers go together, a point for each thing or a bubble for a third number, read with the lens of Chart.' },
     ],
   },
   {
