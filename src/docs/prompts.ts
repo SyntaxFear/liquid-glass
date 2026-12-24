@@ -73,6 +73,7 @@ const TASKS: Record<string, string> = {
   slider: 'Add a volume slider from 0 to 100 to my player.',
   knob: 'Add knobs for gain, bass and treble to my audio settings, side by side.',
   'color-picker': 'Let people choose a colour for a label, from my swatches or any other, and keep it as hex.',
+  'font-picker': 'Add a font picker for the headings of my editor, with the fonts of my own server.',
   rating: 'Ask for a rating of one to five stars after an order, and show the average beside the product\'s name.',
   'emoji-picker': 'Let people react to a post with an emoji, and show the reactions with their counts.',
   // Dates and times

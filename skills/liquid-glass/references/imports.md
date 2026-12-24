@@ -139,3 +139,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassDownloadButton` | `glass-download-button` | `href` or `onDownload` (`signal`, `progress`), `filename`, `onDownloaded`, `onDownloadError`, `label`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `iconOnly`, `variant`, `size` |
 | `GlassDurationPicker` | `glass-duration-picker` | `value` / `defaultValue` / `onValueChange` (ms or `null`), `units`, `step`, `min`, `max`, `name` |
 | `GlassFlipCard` | `glass-flip-card` | `front`, `back`, `flipped`, `defaultFlipped`, `onFlippedChange`, `pressable`, `controls`, `variant` |
+| `GlassFontPicker`, `SYSTEM_FONTS` | `glass-font-picker` | `fonts`, `loadFont`, `value` / `defaultValue` / `onValueChange` (families), `suggested`, and all of `GlassCombobox`'s field props |

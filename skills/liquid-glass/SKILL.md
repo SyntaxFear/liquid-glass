@@ -171,6 +171,7 @@ One need, one component. They never overlap.
 | Fetch | Downloading a file with its progress, a stop and a retry | `GlassDownloadButton` | `download-button` |
 | Allot | How long something takes, in hours and minutes or other units | `GlassDurationPicker` | `duration-picker` |
 | Flip Card | a card with something on its back | `GlassFlipCard` | `flip-card` |
+| Typeset | One font out of many, each name in its own letters, fetched as it is seen | `GlassFontPicker` | `font-picker` |
 
 ### When two come close
 
