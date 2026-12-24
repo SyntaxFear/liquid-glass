@@ -489,6 +489,8 @@ export function GlassTimePicker({
   const popover = pane.controller
   const [value, setValue] = useValue(given, defaultValue ?? null, onValueChange)
   const off = !!useFieldControl()?.disabled || disabled
+  // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
+  useLayoutEffect(() => void (value && field.setValue(value)), [hourCycle, locale])
 
   const change = (next: string | null, details: { reason: string }) => {
     if (next === value) return
