@@ -394,7 +394,8 @@ export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolea
       )
     }
     // (Heard on the glass: the input in it may be put in anew, with a `key`, or come later.)
-    const wrong = () => !!glass.querySelector('[aria-invalid="true"]')
+    const WRONG = '[aria-invalid="true"]'
+    const wrong = () => glass.matches(WRONG) || !!glass.querySelector(WRONG)
     let was = wrong()
     const watch = new MutationObserver(() => {
       const now = wrong()
@@ -402,10 +403,12 @@ export function useInputShake(host: RefObject<HTMLElement | null>, shake: boolea
       was = now
     })
     watch.observe(glass, { subtree: true, childList: true, attributeFilter: ['aria-invalid'] })
-    // (What a form reads of a Select stands beside it, not in it.)
+    // (What a form reads of a Select or a Combobox stands beside it, not in it, after its list.)
     const around = glass.parentElement ?? glass
     const refused = ({ target }: Event) => {
-      if (target instanceof Element && (glass.contains(target) || (target === glass.nextElementSibling && target.matches('[data-slot="select-form-input"]')))) play()
+      let beside = glass.nextElementSibling
+      while (beside?.matches('[data-glass-popup]')) beside = beside.nextElementSibling
+      if (target instanceof Element && (glass.contains(target) || (target === beside && target.matches('[data-slot$="-form-input"]')))) play()
     }
     around.addEventListener('invalid', refused, true)
     return () => {
@@ -606,7 +609,8 @@ function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>(value: Compo
     value = typing.current.value
   }
   return {
-    value,
+    // (`null`, as a server says that there is none, is an empty text: React would leave the old one there.)
+    value: value === null ? '' : value,
     onInputCapture: (event: Parameters<NonNullable<OnInput<E>>>[0]) => {
       typing.current = event.currentTarget
       // (Somebody on the way may stop the event: React never hears of it then.)

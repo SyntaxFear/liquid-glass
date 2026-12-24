@@ -476,7 +476,7 @@ export function GlassCompareSlider({
       orientation={orientation}
       disabled={disabled}
       format={(at) => `${vertical ? 100 - at : at}%`}
-      className={`group/compare relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
+      className={`not-prose group/compare relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
     >
       <GlassStyles />
       <div ref={two} className={SIDE}>
