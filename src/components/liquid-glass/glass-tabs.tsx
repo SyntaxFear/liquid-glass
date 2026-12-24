@@ -18,7 +18,7 @@
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import type { ReactNode } from 'react'
 
-import { GlassLayer } from './glass-layer'
+import { OFF_AS_ONE, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { hugs, SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -106,7 +106,7 @@ export function GlassTabs<T extends string>({
       orientation={orientation}
       name={name}
       data-glass-host=""
-      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
+      className={`relative isolate inline-flex ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}
@@ -118,7 +118,7 @@ export function GlassTabs<T extends string>({
             key={o.value}
             value={o.value}
             aria-label={o['aria-label']}
-            className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
+            className={`relative inline-flex cursor-pointer aria-disabled:cursor-not-allowed items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
               frosted
                 ? ''
                 : selected

@@ -668,8 +668,10 @@ export function GlassRichTextEditor({
       // (Somebody may still stop it.)
       setTimeout(() => {
         if (event.defaultPrevented) return
+        const was = editor.html()
         if (latest.current.value === undefined) editor.load(latest.current.defaultValue)
         follow()
+        if (latest.current.value === undefined && editor.html() !== was) latest.current.onValueChange?.(editor.html())
       })
     }
     document.addEventListener('reset', onReset, true)
