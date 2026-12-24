@@ -220,7 +220,7 @@ export function GlassTreemap({
       // (A name with more lines than there are, or a word that is too long, is cut at its end.)
       if (needs > down && across < WORDS.least) return []
       const rows = needs > down ? (needs === Infinity ? 1 : down) : needs
-      return { i, rows, number: rows < down && wide(say(tiles[i].value)) <= across }
+      return { i, rows, cut: needs > down, number: rows < down && wide(say(tiles[i].value)) <= across }
     })
 
     const goal: Tracks = {}
@@ -341,10 +341,11 @@ export function GlassTreemap({
                   </span>
                 </p>
               ))}
-              {layout.named.map(({ i, rows, number }) => (
+              {layout.named.map(({ i, rows, cut, number }) => (
                 <div key={tiles[i].id} data-at={tiles[i].id} className="absolute top-0 left-0 overflow-hidden">
                   <div className="px-2 py-1.5">
-                    <p dir="auto" className="line-clamp-(--rows) font-medium rtl:text-right" style={{ '--rows': rows } as object}>
+                    {/* (On one line it is cut within a word, or of `4 Winterreifen` there would be the 4. What is cut stands at its beginning, whichever way the page goes.) */}
+                    <p dir="auto" className={`font-medium ${rows > 1 ? 'line-clamp-(--rows)' : 'truncate'} ${cut ? '' : 'rtl:text-right'}`} style={{ '--rows': rows } as object}>
                       {tiles[i].label}
                     </p>
                     {number && <p className={`whitespace-nowrap tabular-nums ${QUIET}`}><bdi>{say(tiles[i].value)}</bdi></p>}
