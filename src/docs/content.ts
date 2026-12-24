@@ -1079,6 +1079,71 @@ export function Hero() {
           'Dosyalar zaten `"use client"` ile başlıyor. Sunucu bileşenlerinden her zamanki gibi içe aktar. Durum tutan ya da bir bileşene fonksiyon veren kendi dosyan da onunla başlar; örnekler de öyle.',
         ),
       },
+      h('Beside another library', 'Başka bir kütüphanenin yanında'),
+      {
+        type: 'p',
+        text: t(
+          'What opens over the page here (Dialog, Sheet, Popover, a menu) stands in the browser\'s top layer, which no `z-index` reaches. A Select or a menu of another library (Radix, shadcn/ui) that opens from inside one is drawn into `body`, and so lies behind the pane. Hand it the pane as its `container`:',
+          'Burada sayfanın üstünde açılan ne varsa (Dialog, Sheet, Popover, bir menü) tarayıcının en üst katmanında durur; hiçbir `z-index` oraya ulaşmaz. İçinden açılan başka bir kütüphanenin Select\'i ya da menüsü (Radix, shadcn/ui) `body` içine çizilir ve bu yüzden panonun arkasında kalır. Ona `container` olarak panoyu ver:',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `const [pane, setPane] = useState<HTMLElement | null>(null)
+
+<GlassDialogContent ref={setPane}>
+  <Select.Root>
+    <Select.Trigger><Select.Value placeholder="Role" /></Select.Trigger>
+    <Select.Portal container={pane}>
+      <Select.Content position="popper">…</Select.Content>
+    </Select.Portal>
+  </Select.Root>
+</GlassDialogContent>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'In a GlassPopover the `ref` goes on a `<div>` of yours inside the content. shadcn/ui\'s `SelectContent` and `DropdownMenuContent` keep their Portal to themselves: give them a `container` prop in your copy and pass it on. For toasts, GlassToaster is seen over a pane; one of another library lies under its dim. A copy that follows the pointer (`DragOverlay` of dnd-kit) takes `data-glass-skip`, so that the glass under it does not picture it.',
+          'GlassPopover\'da `ref`, içeriğin içindeki kendi `<div>`ine konur. shadcn/ui\'ın `SelectContent` ve `DropdownMenuContent` bileşenleri Portal\'larını dışarı açmaz: kendi kopyanda onlara bir `container` prop\'u ekle ve ilet. Bildirimlerde GlassToaster panonun üstünde görünür; başka bir kütüphaneninki panonun karartmasının altında kalır. İşaretçiyi izleyen bir kopya (dnd-kit\'in `DragOverlay`\'i) `data-glass-skip` alır; böylece altındaki cam onu resmine katmaz.',
+        ),
+      },
+      h('In tests', 'Testlerde'),
+      {
+        type: 'p',
+        text: t(
+          'jsdom has no layout, no top layer and no animations, so what opens is not found there. With this in the setup file of Vitest or Jest, Testing Library finds and presses the kit as a visitor would; only Video Player and Audio Player want a real browser. In happy-dom nearly everything works without it.',
+          'jsdom\'da yerleşim, en üst katman ve animasyon yoktur; bu yüzden açılanlar orada bulunmaz. Vitest ya da Jest\'in kurulum dosyasında bu olunca Testing Library kiti bir ziyaretçi gibi bulur ve basar; yalnızca Video Player ve Audio Player gerçek bir tarayıcı ister. happy-dom\'da neredeyse her şey bunlar olmadan da çalışır.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'vitest.setup.ts',
+        code: `class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() { return [] }
+}
+const animation = { finished: Promise.resolve(), ready: Promise.resolve(), cancel() {}, play() {}, pause() {}, finish() {}, reverse() {}, commitStyles() {}, addEventListener() {}, removeEventListener() {} }
+
+Object.assign(globalThis, { ResizeObserver: Observer, IntersectionObserver: Observer })
+window.matchMedia = ((media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} })) as never
+Object.assign(document, { timeline: { currentTime: 0 }, fonts: Object.assign(new EventTarget(), { ready: Promise.resolve() }) })
+Object.assign(Element.prototype, {
+  animate: () => ({ ...animation }),
+  getAnimations: () => [],
+  scrollTo() {},
+  scrollIntoView() {},
+  hasPointerCapture: () => false,
+  setPointerCapture() {},
+  releasePointerCapture() {},
+  showPopover() {},
+  hidePopover() {},
+})
+Object.assign(SVGElement.prototype, { getTotalLength: () => 0 })
+document.head.append(Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }))`,
+      },
     ],
   },
   {
@@ -12086,6 +12151,13 @@ const cropper = useRef<GlassImageCropperHandle>(null)
         ],
       },
       { type: 'demo', id: 'glass-dialog-stack', title: t('Three answers, stacked', 'Alt alta üç yanıt') },
+      {
+        type: 'p',
+        text: t(
+          'A Select or a menu of another library in the pane needs the pane as its `container`, or it opens behind it: see "Beside another library" on the Installation page. The kit\'s own need nothing.',
+          'Panonun içinde başka bir kütüphanenin Select\'i ya da menüsü varsa ona `container` olarak panoyu ver, yoksa panonun arkasında açılır: Kurulum sayfasında "Başka bir kütüphanenin yanında". Kitin kendi bileşenleri bir şey istemez.',
+        ),
+      },
       h('Forms', 'Formlar'),
       {
         type: 'p',
@@ -15518,6 +15590,21 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'A disabled button of yours no longer opens its Menu or Dropdown Menu, nor does a disabled Filters. In Calendar and Date Range Picker a range that has begun gives way to a later day it cannot reach: before, only the Escape key let go of it. A video in Lightbox closes at once.',
           'Devre dışı bir düğmen artık Menu\'sünü ya da Dropdown Menu\'sünü açmıyor; devre dışı Filters da öyle. Calendar ve Date Range Picker\'da başlamış bir aralık, ulaşamadığı daha geç bir güne basınca yerini yenisine bırakıyor; önceden onu yalnız Escape bırakıyordu. Lightbox\'taki video hemen kapanıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A button that is off by what is around it (a disabled Input Group, Field or fieldset) keeps its Menu or Dropdown Menu shut too. A side Sheet takes a vertical margin of yours again (`mt-16` under a header), a Field `content-center`, a Dialog a negative place. With reduced motion too, a message at the foot of a scrolling form is brought into sight. A toast can be pressed while a dialog of another library is open.',
+          'Çevresi yüzünden kapalı olan bir düğme (devre dışı bir Input Group, Field ya da fieldset) Menu\'sünü ya da Dropdown Menu\'sünü kapalı tutuyor. Yandaki Sheet dikey boşluğunu yeniden dinliyor (bir başlığın altında `mt-16`), Field `content-center`\'ı, Dialog eksi bir yeri. Azaltılmış harekette de, kayan bir formun dibindeki mesaj görünür yere getiriliyor. Başka bir kütüphanenin diyaloğu açıkken bildirime basılabiliyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'installation',
+        text: t(
+          'How a Select or a menu of another library opens over a Dialog, a Sheet or a Popover instead of behind it, and what a test in jsdom needs.',
+          'Başka bir kütüphanenin Select\'i ya da menüsü bir Dialog\'un, Sheet\'in ya da Popover\'ın arkasında değil üstünde nasıl açılır ve jsdom\'daki bir testin neye ihtiyacı var.',
         ),
       },
     ],
