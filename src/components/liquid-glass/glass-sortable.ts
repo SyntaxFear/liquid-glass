@@ -783,7 +783,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const control = inside(target.closest(CONTROL))
     if (off(list, row) || (handle && !grip) || (control && control !== grip)) return
     stop()
-    const touch = event.pointerType === 'touch'
+    const touch = event.pointerType !== 'mouse'
     const from = { x: event.clientX, y: event.clientY }
     let at = from
     /** The click at the end is not one on the row. It comes when the button is let go, whatever has put the row down before (Escape, new rows), and after a finger a while later. (A mouse that only pressed a handle has clicked what is there.) */
