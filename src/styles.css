@@ -318,6 +318,48 @@
   }
 }
 
+/* ── The landing page (src/site/landing) ────────────────────────────────────
+   What comes up as it is scrolled to is a scroll timeline, so it costs the page nothing and
+   goes with the hand; where a browser has none, everything is simply there. Reduced motion:
+   nothing moves, and the words are all lit. */
+.no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.arrive {
+  animation: fade-in 400ms ease-out both;
+}
+@keyframes rise-view {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0.16;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise-view var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .read {
+      view-timeline-name: --read;
+    }
+    .read > span {
+      animation: light-up linear both;
+      animation-timeline: --read;
+      animation-range: cover calc(24% + var(--at) * 34%) cover calc(30% + var(--at) * 34%);
+    }
+  }
+}
+
 /* ── Overlays (shadcn on Radix) ─────────────────────────────────────────────
    Radix keeps a closing overlay mounted until its animation ends, so enter and exit are
    keyframes on data-state. The header panel pops in and morphs between menus (its size
