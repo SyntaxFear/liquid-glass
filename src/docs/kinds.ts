@@ -21,7 +21,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
     id: 'forms',
     title: 'Forms and fields',
     pages: [
-      'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'card-input', 'otp-input', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
+      'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'masked-input', 'card-input', 'otp-input', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
       'image-cropper', 'signature-pad',
     ],
   },
