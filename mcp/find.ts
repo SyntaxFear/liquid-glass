@@ -18,6 +18,7 @@ const ALSO: Record<string, string> = {
   toolbar: 'editor tools|overflow tools|ribbon',
   'action-bar': 'selected rows|ticked rows|items are selected|rows are selected|bulk delete|bulk actions|selection bar|unsaved changes|batch',
   navbar: 'header|top bar|site header|app bar|navigation bar|hamburger',
+  footer: 'footer|site footer|sitemap|legal links|copyright line|bottom of the page',
   'navigation-menu': 'mega menu|flyout menu',
   sidebar: 'admin navigation|navigation for an app|side navigation|side nav|drawer navigation|rail',
   'user-menu': 'account menu|profile menu|avatar menu|account switcher|profile dropdown|user button',

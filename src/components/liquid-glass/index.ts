@@ -53,6 +53,7 @@ export { GlassDownloadButton, type GlassDownload, type GlassDownloadButtonProps,
 export { GlassDurationPicker, type GlassDurationPickerProps, type GlassDurationUnit } from './glass-duration-picker'
 export { GlassFlipCard, type GlassFlipCardProps } from './glass-flip-card'
 export { GlassFontPicker, SYSTEM_FONTS, type GlassFont, type GlassFontPickerProps } from './glass-font-picker'
+export { GlassFooter, GlassFooterActions, GlassFooterBrand, GlassFooterEnd, GlassFooterGroup, GlassFooterLink, GlassFooterLinks, type GlassFooterProps, type GlassFooterGroupProps } from './glass-footer'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

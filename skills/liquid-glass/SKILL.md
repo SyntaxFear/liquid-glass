@@ -172,6 +172,7 @@ One need, one component. They never overlap.
 | Allot | How long something takes, in hours and minutes or other units | `GlassDurationPicker` | `duration-picker` |
 | Flip Card | a card with something on its back | `GlassFlipCard` | `flip-card` |
 | Typeset | One font out of many, each name in its own letters, fetched as it is seen | `GlassFontPicker` | `font-picker` |
+| End | all the places of a site and the small print, last in the page | `GlassFooter` | `footer` |
 
 ### When two come close
 
