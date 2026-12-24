@@ -57,3 +57,27 @@ export function Nothing() { return <div className="flex w-80 flex-col gap-4 p-5"
 import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
 import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 export function Words() { return <div className="p-5"><GlassPhoneInput aria-label="Phone" defaultCountry="JP" onValueChange={(v: any) => { w.phone = v }} /><div dir="rtl" className="mt-4 w-80"><RangeSlider label="Light" startIcon="moon" endIcon="sun" value={40} /></div><div className="mt-4 w-72"><GlassSlideToConfirm size="xl">Desliza para detener</GlassSlideToConfirm></div><div className="mt-4 flex w-60 gap-3">{['Aufenthaltsgenehmigung', 'Staat'].map((t) => <GlassField key={t} className="min-w-0 flex-1"><GlassFieldLabel>{t}</GlassFieldLabel><GlassInput /></GlassField>)}</div></div> }
+
+// round 11
+import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
+import { GlassDatePicker } from '@/components/liquid-glass/glass-date-picker'
+import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassAlert } from '@/components/liquid-glass/glass-alert'
+import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionList, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
+import { Progress } from '@/components/liquid-glass/controls/Progress'
+import { GlassKanban } from '@/components/liquid-glass/glass-kanban'
+const Long = () => <p>A long sentence that tells what is to come and takes more than one line of this row, as such sentences do.</p>
+export function Beside() { return <div className="flex w-[420px] flex-col gap-4 p-1">
+  <div className="flex items-center gap-4"><GlassInput className="w-full" aria-label="Search" /><Switch label="Notifications" /></div>
+  <div className="flex items-center gap-4"><Long /><Checkbox label="Remember me" /></div>
+  <div className="flex items-center gap-4"><Long /><RadioGroup label="Billing" options={[{ value: 'a', label: 'Monthly' }, { value: 'b', label: 'Yearly' }]} /></div></div> }
+export function Empty() { return <div className="w-72 p-5"><Checkbox label="A" checked={null as any} /><Switch label="B" checked={null as any} /><RangeSlider label="C" value={null as any} /></div> }
+export function FootLink() { return <GlassDialog defaultOpen><GlassDialogContent><GlassDialogTitle>New</GlassDialogTitle><GlassDialogFooter stack><GlassDialogClose>Later</GlassDialogClose><a href="#x" className="text-center text-sm underline">Learn more</a></GlassDialogFooter></GlassDialogContent></GlassDialog> }
+export function Hover() { return <div className="p-5"><GlassSoftButton className="bg-red-500 hover:bg-red-600">Mine</GlassSoftButton><i className="bg-red-600" data-red="" /></div> }
+export function Clock() { return <form className="flex w-96 flex-col gap-4 p-5"><GlassTimePicker name="time" aria-label="Time" defaultValue="13:30" /><GlassDatePicker name="date" aria-label="Date" withTime defaultValue="2026-10-16T13:30" /><GlassDateReel name="reel" aria-label="Reel" defaultValue="2026-10-16T13:30" /></form> }
+export function Wide() { const bar = <Progress label="" aria-label="Sent" value={40} />; return <div className="flex w-[480px] flex-col gap-4 p-5"><GlassMessage name="Mei">{bar}</GlassMessage><GlassAlert tone="blue" title="Sending">{bar}</GlassAlert><GlassAccordion defaultValue={['a']}><GlassAccordionList><GlassAccordionItem value="a"><GlassAccordionTrigger>Sent</GlassAccordionTrigger><GlassAccordionContent>{bar}</GlassAccordionContent></GlassAccordionItem></GlassAccordionList></GlassAccordion></div> }
+export function Behind() { return <div className="p-5"><GlassActionButton>Add to cart</GlassActionButton><GlassDialog defaultOpen><GlassDialogContent><GlassDialogTitle>Your cart</GlassDialogTitle><GlassDialogFooter><GlassDialogClose>Close</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog></div> }
+export function Board() { return <div className="p-5" style={{ height: 3000, paddingTop: 500 }}><GlassKanban aria-label="Board" defaultColumns={[{ value: 'a', label: 'To do' }]} defaultCards={['One', 'Two', 'Three', 'Four'].map((label) => ({ value: label, label, column: 'a' }))} onMove={() => { w.moved = 1 }} onCardsChange={() => { w.moved = 1 }} /></div> }
