@@ -72,6 +72,7 @@ const ALSO: Record<string, string> = {
   calendar: 'month view|pick days|availability|days off',
   'date-picker': 'due date|date field|birthday|date input|deadline',
   'date-range-picker': 'date range|check-in check-out|booking dates|from to dates|report period|trip dates',
+  'month-picker': 'month|month field|billing month|year and month|period',
   'time-picker': 'time field|opening hours|appointment time|time slot',
   'date-reel': 'wheel picker|scroll wheel date|ios date picker|drum picker|reminder time',
   'duration-picker': 'timer|time span|length of time|hours and minutes|countdown setter',

@@ -179,6 +179,7 @@ One need, one component. They never overlap.
 | Translate | The language the page is in, and the way to the others | `GlassLanguageSwitcher` | `language-switcher` |
 | Like | A press that joins everybody else's: like, star, save, helpful, with the number | `GlassLikeButton` | `like-button` |
 | Shape | A text of a fixed shape: a plate, a serial number, a postcode | `GlassMaskedInput` | `masked-input` |
+| Settle | A whole month as a value: a billing month, a statement, the start of a contract | `GlassMonthPicker` | `month-picker` |
 
 ### When two come close
 

@@ -33,7 +33,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'dates',
     title: 'Dates and times',
-    pages: ['calendar', 'date-picker', 'date-range-picker', 'time-picker', 'date-reel', 'duration-picker', 'event-calendar'],
+    pages: ['calendar', 'date-picker', 'date-range-picker', 'month-picker', 'time-picker', 'date-reel', 'duration-picker', 'event-calendar'],
   },
   {
     id: 'overlays',
