@@ -1679,7 +1679,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const el = glassHostOf(canvas)
     const ctx = canvas?.getContext('2d')
     if (!canvas || !el || !ctx) return () => {}
-    const e = getGlassEngine()
+    // (The control's engine lost its context: its springs run no more, and a surface on a new engine would wait for them unseen.)
+    const now = getGlassEngine()
+    const e = triggerView && engine !== now ? null : now
     if (!e) {
       el.dataset.glassOff = ''
       return () => {}
