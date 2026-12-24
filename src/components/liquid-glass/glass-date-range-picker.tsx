@@ -241,7 +241,7 @@ export function GlassDateRangePicker({
     if (!open || value || !begun) return
     picker.setMonth(monthToOpen(begun, shows, min, max))
     picker.focus(begun)
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open])
 
   const input = (end: 0 | 1) => (
     <DateInput
