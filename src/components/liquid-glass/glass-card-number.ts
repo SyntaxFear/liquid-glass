@@ -48,13 +48,21 @@ export function isCardNumber(digits: string) {
   const { lengths, unchecked } = brand ? CARD_BRANDS[brand] : { lengths: CARD_BRANDS.maestro.lengths, unchecked: false }
   return lengths.includes(digits.length) && !/^0+$/.test(digits) && (!!unchecked || fits(digits))
 }
-/** Whether it has as many digits as nearly all of its brand: nobody has to write on. */
-export const isUsualLength = (digits: string) => digits.length === CARD_BRANDS[cardBrand(digits) ?? 'visa'].usual
+/** Whether it has as many digits as nearly all of its brand: nobody has to write on. (Where no last digit says that a shorter one is whole, as many as there can be: a UnionPay number may have 16 to 19.) */
+export const isUsualLength = (digits: string) => {
+  const { usual, unchecked, lengths } = CARD_BRANDS[cardBrand(digits) ?? 'visa']
+  return digits.length === (unchecked ? Math.max(...lengths) : usual)
+}
 
-/** The number's digits, no more than there can be. `pasted`: with something after it (`4242 4242 4242 4242 12/28`), the number is its first digits that fit. */
+/** A number at the beginning of a text, as its groups say, with no stroke of a date behind it: `6212 3456 7890 0000 003`, or 16 to 19 digits in one, or 6 and 13. */
+const AT_FIRST = /^\D*(\d{16,19}|\d{6}[\s-]\d{13}|\d{4}([\s-])\d{4}\2\d{4}\2\d{4}(?:\2\d{3}|\2\d{1,2}(?!\s*[/.-]))?)(?![\d/])/
+
+/** The number's digits, no more than there can be. `pasted`: with something after it (`4242 4242 4242 4242 12/28`), the number is its first digits that fit, or its first groups where no last digit says it. */
 export function readCardNumber(text: string, pasted = false) {
   const all = cardDigits(text)
-  const usual = CARD_BRANDS[cardBrand(all) ?? 'visa'].usual
+  const { usual, unchecked } = CARD_BRANDS[cardBrand(all) ?? 'visa']
+  const [, first] = (pasted && unchecked && AT_FIRST.exec(text.replace(/\p{Nd}/gu, cardDigits))) || []
+  if (first) return cardDigits(first)
   return pasted && all.length > usual && !isCardNumber(all) && isCardNumber(all.slice(0, usual)) ? all.slice(0, usual) : all.slice(0, longest(all))
 }
 /** As it stands on the card: `4242 4242 4242 4242`, `3782 822463 10005`. */

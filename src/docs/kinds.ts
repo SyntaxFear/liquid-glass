@@ -15,20 +15,20 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'navigation',
     title: 'Finding one\'s way',
-    pages: ['navbar', 'navigation-menu', 'sidebar', 'tab-bar', 'tabs', 'breadcrumb', 'table-of-contents', 'pagination', 'stepper', 'command', 'search'],
+    pages: ['navbar', 'navigation-menu', 'sidebar', 'user-menu', 'tab-bar', 'dock', 'tabs', 'breadcrumb', 'table-of-contents', 'pagination', 'stepper', 'command', 'search'],
   },
   {
     id: 'forms',
     title: 'Forms and fields',
     pages: [
-      'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'otp-input', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
+      'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'card-input', 'otp-input', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
       'image-cropper', 'signature-pad',
     ],
   },
   {
     id: 'choosing',
     title: 'Choosing',
-    pages: ['switch', 'checkbox', 'radio-group', 'choice-card', 'select', 'native-select', 'combobox', 'multi-select', 'listbox', 'tree-view', 'slider', 'knob', 'color-picker', 'rating', 'emoji-picker'],
+    pages: ['switch', 'checkbox', 'radio-group', 'choice-card', 'select', 'native-select', 'combobox', 'multi-select', 'listbox', 'wheel-picker', 'tree-view', 'slider', 'knob', 'color-picker', 'rating', 'emoji-picker'],
   },
   {
     id: 'dates',
@@ -38,23 +38,23 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'overlays',
     title: 'What opens',
-    pages: ['dropdown-menu', 'menu', 'context-menu', 'menubar', 'popover', 'tooltip', 'hover-card', 'popconfirm', 'dialog', 'sheet', 'floating-window', 'lightbox', 'tour'],
+    pages: ['dropdown-menu', 'menu', 'context-menu', 'menubar', 'popover', 'dynamic-island', 'control-center', 'tooltip', 'hover-card', 'popconfirm', 'dialog', 'sheet', 'floating-window', 'lightbox', 'tour'],
   },
   {
     id: 'news',
     title: 'News and waiting',
-    pages: ['toast', 'alert', 'banner', 'empty-state', 'progress', 'progress-circle', 'top-loading-bar', 'spinner', 'skeleton', 'status-dot', 'badge'],
+    pages: ['toast', 'notification-center', 'alert', 'banner', 'empty-state', 'progress', 'progress-circle', 'top-loading-bar', 'spinner', 'skeleton', 'status-dot', 'badge'],
   },
   {
     id: 'lists',
     title: 'Lists and figures',
-    pages: ['table', 'data-table', 'filters', 'item', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'stat', 'number-ticker'],
+    pages: ['table', 'data-table', 'filters', 'item', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'heatmap', 'stat', 'gauge', 'number-ticker'],
   },
   {
     id: 'content',
     title: 'Content and layout',
     pages: [
-      'card', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
+      'card', 'card-stack', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
       'compare-slider', 'sweep',
     ],
   },

@@ -25,11 +25,11 @@
 // plain frosted list. COPY VERBATIM. MIT, see LICENSE.
 
 import { MenuGroup, MenuGroupLabel } from '@ui-sdk/react/menu'
-import type { ButtonHTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import { Children, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassAvatar, type GlassAvatarProps } from './glass-avatar'
 import { GlassMenu, GlassMenuContent, GlassMenuGroup, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
-import { FOCUS, Glyph, PRESS } from './glass-parts'
+import { FITS_PLACE, FOCUS, Glyph, PRESS } from './glass-parts'
 
 export type GlassUser = {
   name?: string
@@ -122,7 +122,7 @@ export function GlassUserMenu({
     </>
   )
   // (No wider than its place: a long name gives way.)
-  const shape = `${written ? `${s.row} max-w-full min-w-0 shrink!` : s.disc} ${className}`
+  const shape = `${written ? `${s.row} ${FITS_PLACE}` : s.disc} ${className}`
   return (
     <GlassMenu {...{ open, defaultOpen, onOpenChange, controller, tempo, surface }}>
       {trigger ? (
@@ -140,7 +140,7 @@ export function GlassUserMenu({
             data-glass-pick=""
             className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 data-[open]:bg-current/10 ${PRESS} ${FOCUS} ${shape}`}
           >
-            {inside}
+            {written ? <span className="flex w-full min-w-0 items-center gap-[inherit]">{inside}</span> : inside}
           </button>
         </GlassMenuTrigger>
       ) : (
@@ -158,7 +158,7 @@ export function GlassUserMenu({
               <Who user={user} look="text-[15px] leading-5 font-semibold" status />
             </MenuGroupLabel>
           )}
-          {known && head && children && <GlassMenuSeparator />}
+          {known && head && Children.toArray(children).length > 0 && <GlassMenuSeparator />}
           {children}
         </MenuGroup>
       </GlassMenuContent>

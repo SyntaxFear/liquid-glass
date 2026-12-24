@@ -28,7 +28,7 @@
 
 import { createTypeahead, isTypeaheadKey } from '@ui-sdk/core'
 import { useFieldControl } from '@ui-sdk/react/field'
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import { INK, OFF_AROUND, SHAPED, hugs, noWider, still, useAnswers } from './glass-parts'
@@ -98,6 +98,8 @@ const entryOf = (option: GlassWheelOption): Entry =>
 const alike = (a: Entry[], b: Entry[]) => a.length === b.length && a.every((e, i) => Object.is(e.value, b[i].value) && e.label === b[i].label && e.disabled === b[i].disabled)
 
 const HEIGHT = 2 * DATE_REEL.radius * DATE_REEL.row
+/** More than four wheels (the band is the first `div`) give way where they have to: what is out of the page cannot be reached. */
+const MANY = '[&:has(>[data-wheel]:nth-of-type(6))>[data-wheel]]:min-w-0! [&:has(>[data-wheel]:nth-of-type(6))>[data-wheel]]:shrink!'
 /** Entries on each side of the band that are in the page for a screen reader: past them a row has turned away. */
 const NEAR = 4
 /** A list may have thousands of entries: a wheel is as wide as the widest of its longest. */
@@ -107,6 +109,18 @@ const PAGE = 5
 
 type Group = { reels: Reels; turned: Map<string, (index: number) => void>; off: boolean; readOnly: boolean; settling: { count: number } }
 const GroupContext = createContext<Group | null>(null)
+
+/** The same function from render to render, or a `ref` of yours would be called on each of them. */
+function useHold(own: { current: HTMLDivElement | null }, ref?: Ref<HTMLDivElement>) {
+  return useCallback(
+    (el: HTMLDivElement | null) => {
+      own.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [own, ref],
+  )
+}
 
 export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
   children,
@@ -133,6 +147,7 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
   const [turned] = useState(() => new Map<string, (index: number) => void>())
   const [settling] = useState(() => ({ count: 0 }))
   const root = useRef<HTMLDivElement | null>(null)
+  const hold = useHold(root, ref)
   const [waits, setWaits] = useState(intro)
   reels.commit = (wheel, index) => turned.get(wheel)?.(index)
 
@@ -178,14 +193,10 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
       <div
         {...others}
         {...(one ? {} : { role: 'group', ...said })}
-        ref={(el) => {
-          root.current = el
-          if (typeof ref === 'function') return ref(el)
-          if (ref) ref.current = el
-        }}
+        ref={hold}
         data-wheels=""
         data-wheel-waits={waits ? '' : undefined}
-        className={`relative isolate inline-flex min-w-0 justify-center select-none ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
+        className={`relative isolate inline-flex min-w-0 justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
       >
         {/* The band: one flat fill across every wheel, behind the entry each one holds. */}
         <div
@@ -243,6 +254,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
   const { reels, turned, settling } = group
   const key = useId()
   const el = useRef<HTMLDivElement | null>(null)
+  const hold = useHold(el, ref)
   const drum = useRef<HTMLSpanElement>(null)
   const lens = useRef<HTMLSpanElement>(null)
   const sent = useRef<HTMLInputElement>(null)
@@ -532,6 +544,22 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
     }
   }
 
+  /** A flick and then Save: what it is about to land on is told now, before the press on Save is one. */
+  const hurry = useCallback(() => {
+    const reel = reels.reels.get(key)
+    if (!reel?.commit) return
+    if (reel.motion === 'wheel') reel.target = reels.land(reel, reel.wheelTarget)
+    reels.tell(reel)
+  }, [reels, key])
+  // (Turned with a mouse's wheel it never had the focus, and has none to lose.)
+  useEffect(() => {
+    const press = (event: Event) => {
+      if (!el.current?.contains(event.target as Node)) hurry()
+    }
+    addEventListener('pointerdown', press, true)
+    return () => removeEventListener('pointerdown', press, true)
+  }, [hurry])
+
   // ── What is drawn ─────────────────────────────────────────────────────────
 
   // (Going round, none twice: with five entries that is two on each side.)
@@ -544,11 +572,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
   return (
     <div
       {...rest}
-      ref={(node) => {
-        el.current = node
-        if (typeof ref === 'function') return ref(node)
-        if (ref) ref.current = node
-      }}
+      ref={hold}
       role="listbox"
       tabIndex={off ? -1 : 0}
       aria-activedescendant={stands < 0 ? undefined : `${key}${stands}`}
@@ -562,11 +586,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
       onBlur={(e) => {
         onBlur?.(e)
         delete e.currentTarget.dataset.pressed
-        // (A flick and then Save: what it is about to land on is told now, before the press on Save is one.)
-        const reel = reels.reels.get(key)
-        if (!reel?.commit) return
-        if (reel.motion === 'wheel') reel.target = reels.land(reel, reel.wheelTarget)
-        reels.tell(reel)
+        hurry()
       }}
       onPointerDown={down}
       onPointerMove={move}

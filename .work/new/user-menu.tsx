@@ -19,7 +19,9 @@ const long = { name: 'Wolfeschlegelsteinhausenbergerdorff the Elder of a Very Lo
 export const Basic = () => <GlassUserMenu user={ana} onOpenChange={log('opened')}>{items}</GlassUserMenu>
 export const Empty = () => <GlassUserMenu user={null}><GlassMenuItem>Sign in</GlassMenuItem></GlassUserMenu>
 export const Long = () => <GlassUserMenu details user={long}>{items}</GlassUserMenu>
-export const Bare = () => <GlassUserMenu user={ana} />
+/** In a form that is a plain grid, whose column is as wide as the least of what is in it. */
+export const Grid = () => <form className="grid gap-2">{(['sm', 'md', 'lg'] as const).flatMap((size) => (['glass', 'plain'] as const).map((variant) => <div key={size + variant} className="flex items-center gap-2"><GlassUserMenu details user={long} size={size} variant={variant}>{items}</GlassUserMenu><i data-beside="">x</i></div>))}</form>
+export const Bare = () => <GlassUserMenu user={ana}>{false}{null}</GlassUserMenu>
 export const Kinds = () => (
   <div className="flex gap-3">
     <GlassUserMenu user={{ email: 'only@example.com' }}>{items}</GlassUserMenu>
