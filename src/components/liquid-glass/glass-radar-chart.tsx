@@ -314,7 +314,7 @@ export function GlassRadarChart<Row extends object>({
             <div aria-hidden className={`absolute inset-0 text-xs ${QUIET}`}>
               {layout.rings.map(({ value, radius, text }) => (
                 <span key={value} className="absolute -translate-y-1/2 leading-4 whitespace-nowrap tabular-nums" style={{ top: layout.cy - radius, right: layout.width - layout.cx + BESIDE }}>
-                  {text}
+                  <bdi>{text}</bdi>
                 </span>
               ))}
               {layout.labels.map(({ i, text, left, top, w, h, one, side, pad }) => (
