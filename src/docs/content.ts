@@ -15352,6 +15352,27 @@ const EVERY_RELEASE: Release[] = [
           'shadcn CLI ile kurulan bileşenler artık bu sitedeki dosyaların aynısı: CLI, base stillerinde onları yeniden yazıyordu; Split Button ve Item bozuk çıkıyordu. `next build` geçiyor, linter\'ın ve derleyici ayarların dosyalara karışmıyor, yeni bir kurulum UI SDK\'nın tam sürümünü koruyor. Checkbox, Slider, Switch ve öteki kontroller, başka bir şey belirlemiyorsa sistemin karanlık modunu izliyor. Bir JavaScript projesinde artık `components.json` içinde `"tsx": true` gerekiyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Error messages: one that changes while it shows is seen to change, one with no words takes no room, and of two at once the first is shown. A `null` value is an empty field, not an error.',
+          'Hata mesajları: görünürken değişen mesaj artık değişmiş olarak görünüyor, sözü olmayan yer kaplamıyor, aynı anda iki mesajdan ilki gösteriliyor. `null` değer artık hata değil, boş alan.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Prompt Input\'s menu of models closes at the choice; Timeline, Stepper, Breadcrumb, Stat, Chart and others keep their look inside an article; Checkbox and Switch stand in the middle of a table\'s row.',
+          'Prompt Input\'un model menüsü seçince kapanıyor; Timeline, Stepper, Breadcrumb, Stat, Chart ve diğerleri bir yazının içinde kendi görünümünü koruyor; Checkbox ve Switch tablo satırının ortasında duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A finger that scrolls the page from a Switch no longer flips it, and a slide by finger takes no later press.',
+          'Bir Switch\'in üstünden sayfayı kaydıran parmak artık onu çevirmiyor ve parmakla kaydırmak sonraki dokunuşu yutmuyor.',
+        ),
+      },
     ],
   },
   {
