@@ -395,7 +395,7 @@ export function GlassTableOfContents({
   const look =
     variant === 'pill'
       ? `mx-auto ${noWider(className)} ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${ownWidth(className) ? '' : 'w-64'} ${className}`
-      : `flex ${inPlace(className)} min-w-0 flex-col gap-2 self-start ${placed} ${className}`
+      : `not-prose flex ${inPlace(className)} min-w-0 flex-col gap-2 self-start ${placed} ${className}`
   // (Until they are found its place is kept, or the text would move as it comes.)
   if (!items.length)
     return found ? null : (
