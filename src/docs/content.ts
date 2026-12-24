@@ -675,6 +675,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-otp-input.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'number-keypad', title: 'GlassNumberKeypad', description: 'Tap: the ten digits as large keys for a PIN, an amount or a telephone number, for two thumbs and a real keyboard.', entries: [liquid('glass-number-keypad.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'tags-input',
     title: 'GlassTagsInput',
@@ -11874,6 +11875,86 @@ const [answer, setAnswer] = useState<'right' | 'wrong' | null>(null)
     ],
   },
   {
+    slug: 'number-keypad',
+    group: 'components',
+    title: 'Number Keypad',
+    name: 'GlassNumberKeypad',
+    description: 'The ten digits as keys for a thumb: a PIN, an amount, a telephone number. Two thumbs may overlap and no digit is lost, held delete runs back, and a real keyboard writes too.',
+    verb: 'Tap',
+    signature: 'Large keys, one pane. What is written stands where you put it.',
+    hero: 'glass-number-keypad-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A PIN, an amount or a number on a phone, a till or a terminal, where the keys are the page.', 'A place where the phone\'s own keyboard should not come up and cover half of it.'],
+        avoid: [
+          'A number in a form among other fields: use Number Input, which brings the phone\'s own digits.',
+          'A code out of a message: use OTP Input alone, which the phone fills in by itself.',
+          'Sums: use Calculator.',
+        ],
+      },
+      { type: 'install', item: 'number-keypad' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassNumberKeypad } from '@/components/liquid-glass/glass-number-keypad'
+import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
+
+const [pin, setPin] = useState('')
+
+<GlassOtpInput aria-label="PIN" length={4} mask value={pin} onValueChange={setPin} />
+<GlassNumberKeypad value={pin} onValueChange={setPin} maxLength={4} onComplete={unlock} />`,
+      },
+      {
+        type: 'p',
+        text: 'The pad writes a text and shows none of it. Share the text with an OTP Input, or write it large in an `<output>`, which a screen reader reads out as it changes.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-number-keypad-amount', title: 'An amount' },
+      {
+        type: 'p',
+        text: '`type="decimal"` has a key for the decimal point, written as the page\'s language writes it, and takes `places` digits after it. `maxLength` is then how many go before it. You are told the text as it stands, so `12.` is possible while somebody writes; `Number(value)` reads it, and a form gets `12`.',
+      },
+      { type: 'demo', id: 'glass-number-keypad-phone', title: 'A telephone number' },
+      {
+        type: 'p',
+        text: '`type="phone"` has a plus, which only goes in front, and `letters` writes the letters of a telephone under the digits. A pad for digits alone has an empty place at the bottom left: `corner` puts something of yours there, a way out or a sign-in without the PIN.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue', type: 'string', description: 'What is written, when it is yours to keep, or at first: 0 to 9, a point, a plus.' },
+          { name: 'onValueChange', type: '(value: string) => void', description: 'Runs with every key that wrote or deleted something.' },
+          { name: 'type', type: "'digits' | 'decimal' | 'phone'", default: "'digits'", description: 'Digits alone, where a zero in front stays; an amount with a point; a number with a plus in front.' },
+          { name: 'maxLength', type: 'number', description: 'So many digits may be written; in an amount, before the point. The digits are faint once they are.' },
+          { name: 'places', type: 'number', default: '2', description: 'In an amount: so many after the point. With 0 there is no key for it.' },
+          { name: 'onComplete', type: '(value: string) => void', description: 'Runs as the last of `maxLength` digits is pressed. Not for an amount.' },
+          { name: 'letters', type: 'boolean', default: 'false', description: 'The letters of a telephone under the digits.' },
+          { name: 'corner', type: 'ReactNode', description: 'Something of yours at the bottom left of a pad for digits, such as a bare GlassSoftButton.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Keys of 40, 48 or 64 px. With a height of yours (`h-96`) they share it: let each row have 40 px at least, 64 with `letters` at `lg`.' },
+          { name: 'locale', type: 'string', description: 'The language of the digits and the point. Without it, the page\'s.' },
+          { name: 'name, form, required', type: 'string, string, boolean', description: 'In a form it is a control of its own. A GlassField brings its name, label and errors.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be pressed, and nothing is sent. Afterwards the focus is where it was.' },
+          { name: 'labels', type: '{ pad, delete, decimal, plus }', description: 'The pad\'s own words, for a screen reader.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width (`w-full`), its height, its corners.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the pane.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A group of buttons with one tab stop. The arrow keys go from key to key, Enter and Space press one, Home and End go to the first and the last.',
+          'With the focus on it a real keyboard writes: digits, the point or the comma, the plus, Backspace. Whoever is writing in a field beside it stays in that field as they press the keys.',
+          'The pad does not say what is written, which would be wrong for a PIN. An `<output>` with the amount does.',
+          'A key that can do nothing now says so and keeps the focus.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tags-input',
     tempo: true,
     group: 'components',
@@ -15711,6 +15792,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'like-button', text: 'Like Button: a heart that fills when it is pressed, with the number of everybody who did. A press that cannot be saved is taken back.' },
       { kind: 'new', page: 'masked-input', text: 'Masked Input: a field for a text of a fixed shape. The dashes come by themselves, and a correction in the middle loses nothing.' },
       { kind: 'new', page: 'month-picker', text: 'Month Picker: a month of a year in a form, chosen from the twelve that swell out of its field.' },
+      { kind: 'new', page: 'number-keypad', text: 'Number Keypad: large keys for a PIN, an amount or a telephone number. Two thumbs may overlap, and held delete runs back.' },
     ],
   },
   {

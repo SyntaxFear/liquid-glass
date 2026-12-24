@@ -197,6 +197,9 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-mask.ts`: what a mask is, without React. `takeOut` and `putIn` never lose a character that was not meant; keep that.
 - `glass-month-picker.tsx` (settle): Date Picker's pane on Input's field, with Calendar's own pages of months and years (`CalendarChoices`, `CalendarPage`): change those there. The field is one button, since UI SDK's Date Input knows no date without a day. Two inputs out of sight: a hidden one is what the form gets, a date input on the first of the month is what the browser checks. The form is told only once the field holds the month, so that a parent that answers late is told of truly.
 
+- `glass-keys.tsx` (not a component): `PadKey`, a soft button of 40, 48 or 64 px, and `usePad`, how a pad of them is pressed. A key answers on `pointerup`, each finger by itself, and a click only counts where no finger was: two thumbs overlap, and of two such touches a browser sends no click. Do not turn it into `onClick`. `keepsTap` is there because the last digit may take the pad away. 400 and 60 ms are UI SDK's repeat.
+- `glass-number-keypad.tsx` (tap): one GlassPanel, `write()` is every rule about what may follow what. `latest` is ahead of the render on purpose. What cannot be written is `aria-disabled` and not `disabled`, or the focus would be lost with the last digit. The input in it is what a form reads and where a Field's label and a missing value lead.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.
