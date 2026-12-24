@@ -19,7 +19,7 @@ const WEEKS = {
 }
 
 // The step that loses the most has a colour of its own: the one place where a second colour says something.
-// Change it: every bar goes over into its new width, and its numbers with it.
+// Change it: every bar goes over into its new width.
 export default function Demo() {
   const [shown, setShown] = useState<'before' | 'after'>('before')
   return (

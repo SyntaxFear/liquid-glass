@@ -139,5 +139,5 @@ Nothing of its own: what Radar Chart lists.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at.
 Nine breaks put in on purpose made 14 lines fail; one of them (scaled by the first step and not by the largest) was not seen, and has a line of its own now.
-In a short chart the pane does not fit under a middle row and stands over it, as in Chart; there it may reach a few px past the top of the chart.
+In a short chart the pane fits neither under a middle row nor over it: it stands under it and reaches past the foot, never past the top.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
