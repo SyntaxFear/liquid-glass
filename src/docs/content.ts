@@ -121,6 +121,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-action-button.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'sign-in-buttons', title: 'GlassSignInButtons', description: 'Sign-in Buttons: the ways to sign in, one press at a time, with what went wrong under them.', entries: [liquid('glass-sign-in-buttons.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'tab-bar',
@@ -1815,6 +1816,104 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           'While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.',
           'A `role="status"` region announces the pending, success and error labels.',
           'With reduced motion the droplet does not move and the labels only fade, and `sweep` plays nothing: the page just turns.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sign-in-buttons',
+    group: 'components',
+    title: 'Sign-in Buttons',
+    name: 'GlassSignInButtons',
+    description: 'The ways to sign in, one under another or side by side. One press at a time: that button is busy, the others wait, and what went wrong stands under them.',
+    verb: 'Enter',
+    signature: 'A spinner takes the place of the icon and nothing moves; the others step back until it is over.',
+    hero: 'glass-sign-in-buttons-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page or a dialog where one signs in or up, and there are several ways to do it.',
+          'Any few actions that lead to the same end, of which one is taken.',
+        ],
+        avoid: [
+          'One action alone: use Action Button.',
+          'Name and password: use Form, and these above or under it.',
+          'Something chosen now and sent later: use Choice Card.',
+        ],
+      },
+      { type: 'install', item: 'sign-in-buttons' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSignInButton, GlassSignInButtons } from '@/components/liquid-glass/glass-sign-in-buttons'
+
+<GlassSignInButtons onSignIn={(way) => auth.signIn(way)} last={lastWay}>
+  <GlassSignInButton value="email" icon={<Mail />}>Continue with email</GlassSignInButton>
+  <GlassSignInButton value="passkey" icon={<Fingerprint />}>Continue with a passkey</GlassSignInButton>
+  <GlassSignInButton value="work" icon={<Building />} asChild>
+    <a href="/auth/work">Continue with work</a>
+  </GlassSignInButton>
+</GlassSignInButtons>`,
+      },
+      {
+        type: 'p',
+        text: '`onSignIn` is told which one was pressed. Return its promise: until it settles that button is busy and the others wait. If it fails, a line under them says so; `errorLabel` is your own words, or a function that finds them from the error. One that was called off, with an `AbortError`, says nothing.',
+      },
+      {
+        type: 'p',
+        text: 'A passkey window that is closed is a `NotAllowedError` in browsers, and so is one whose time ran out. If that should say nothing too: `errorLabel={(error) => (error instanceof Error && /Abort|NotAllowed/.test(error.name) ? null : "That did not work. Try again.")}`.',
+      },
+      {
+        type: 'p',
+        text: 'If the page is left for the sign-in, give a promise that never ends, so that the button stays busy to the last moment. Someone who comes back with the browser finds all of them ready. On the page that one comes back to, `pending` and `error` say what you know there.',
+      },
+      {
+        type: 'note',
+        text: 'The marks are yours to bring. A service that lets people sign in has rules for its mark, its colours and its words: look at them before you put it on a button.',
+      },
+      {
+        type: 'note',
+        text: 'The buttons on the page take their look from Button, so Sign-in Buttons needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-sign-in-buttons-glass', title: 'Side by side, on the page' },
+      {
+        type: 'p',
+        text: '`variant="glass"` is for the page or a picture; on a card or a panel leave it out, glass never lies on glass. `layout="row"` is for short names. Which one was `last` is yours to keep, in a cookie for instance.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'One GlassSignInButton for each way.' },
+          { name: 'onSignIn', type: '(value: string) => unknown', description: 'Runs on a press, with the `value` of the button. Return a promise, and the others wait until it settles.' },
+          { name: 'last', type: 'string | null', description: 'The `value` of the way that was taken the last time: it says so.' },
+          { name: 'lastLabel', type: 'string', default: "'Last used'", description: 'The words for that.' },
+          { name: 'layout', type: "'stack' | 'row'", default: "'stack'", description: 'One under another, or side by side, as many as there is room for.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: 'Soft buttons for a card or a panel, or buttons of glass for the page.' },
+          { name: 'size', type: "'md' | 'lg'", default: "'lg'", description: '40 or 48 px tall.' },
+          { name: 'pending', type: 'string | null', description: 'The `value` of the one that is under way, where you know it better.' },
+          { name: 'pendingLabel', type: 'string', default: "'Signing in'", description: 'What a screen reader is told meanwhile.' },
+          { name: 'errorLabel', type: 'ReactNode | ((error: unknown) => ReactNode)', default: "'That did not work. Try again.'", description: 'What stands under them when it failed. A function answers `null` for nothing.' },
+          { name: 'error', type: 'ReactNode', description: 'What went wrong, where you know it from elsewhere. It stands until the next press.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'None of them can be pressed.' },
+          { name: 'label', type: 'string', default: "'Ways to sign in'", description: 'What the group is called for a screen reader.' },
+          { name: 'className', type: 'string', description: 'On the group: how wide it is.' },
+          { name: 'GlassSignInButton value', type: 'string', description: 'Which way this is: what `onSignIn` is told, and what `last` and `pending` name.' },
+          { name: 'GlassSignInButton icon', type: 'ReactNode', description: 'Its mark. The spinner takes its place while it is busy.' },
+          { name: 'GlassSignInButton asChild', type: 'boolean', default: 'false', description: 'Your own element, a link, with the look. It goes where it goes, and `onSignIn` is not told.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A group with a name, and each way is a button or a link of its own that Tab goes to.',
+          'While one is under way that is said once; the others stay where Tab finds them, and say that they cannot be pressed.',
+          'What went wrong is read out at once, and the focus stays on the button, for another try.',
+          '"Last used" is part of the button\'s name.',
         ],
       },
     ],
@@ -16226,6 +16325,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'result-page', text: 'Result Page: how a payment, a booking or a form went, with the facts to keep and where to go from here. It may come while that is not known yet, and turns into the answer.' },
       { kind: 'new', page: 'scatter-plot', text: 'Scatter Plot: whether two numbers go together, a point for each thing or a bubble for a third number, read with the lens of Chart.' },
       { kind: 'new', page: 'scroll-progress', text: 'Scroll Progress: a thin line along the top that says how much of a page, an article or a box that scrolls has gone by, with a bead of glass at its head.' },
+      { kind: 'new', page: 'sign-in-buttons', text: 'Sign-in Buttons: the ways to sign in, one under another or side by side. One is busy while the others wait, what went wrong stands under them, and it says which was used the last time.' },
     ],
   },
   {
