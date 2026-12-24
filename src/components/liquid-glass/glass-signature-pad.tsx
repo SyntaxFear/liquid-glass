@@ -33,7 +33,7 @@ import { tellForm } from './controls/shared'
 import { getGlassEngine } from './engine'
 import { INPUT_GLASS, useInputShake } from './glass-input'
 import { GlassLayer } from './glass-layer'
-import { AUTOFILL, Glyph, LINE, ownHeight, upTo, useValue } from './glass-parts'
+import { AUTOFILL, Glyph, LINE, noContent, ownHeight, upTo, useValue } from './glass-parts'
 import { SCRIPT, createPen, inkPath, signatureToPng, type GlassSignature, type GlassSignatureStroke } from './glass-signature-ink'
 import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -97,7 +97,7 @@ export type GlassSignaturePadProps = {
   labels?: Partial<GlassSignaturePadLabels>
   /** On the sheet: its width (24rem by default), its height (`h-*`, 12rem), its corners (`rounded-*`). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 /** The line to sign on stands this far from the foot of the sheet (px): over the buttons, and lower where there are none. On a low sheet it is no higher than this share of it. */
 const BASE = { px: 60, share: 0.4 }
@@ -109,6 +109,8 @@ const SHADE = 80
 const BACK = { undo: 0.25, clear: 0.45 }
 /** A typed name is this large (px), or as large as fits. */
 const TYPED = 46
+/** What stays free after ink that makes its pad wider (px). */
+const ROOM = 12
 
 /** Turned off, the whole sheet dims, and its buttons not once more. */
 const ONCE = 'disabled:opacity-100!'
@@ -304,8 +306,11 @@ export function GlassSignaturePad({
     host.current?.toggleAttribute('data-signing', false)
     if (keep && !still) {
       const was = latest.current && 'strokes' in latest.current ? latest.current : null
-      const { width, height } = place(null)
-      take({ width: was?.width ?? width, height: was?.height ?? height, strokes: [...strokesOf(was), hand.pen.end()] })
+      const { width, height, k } = place(was)
+      const stroke = hand.pen.end()
+      // (Signed on where the pad has got wider: its own is then as wide as the ink, or that would be out of sight on the old one.)
+      const far = Math.max(...stroke.map(([x]) => x)) + ROOM
+      take({ width: was ? Math.max(was.width, Math.min(width / k, far)) : width, height: was?.height ?? height, strokes: [...strokesOf(was), stroke] })
     }
     draw()
   }
@@ -390,7 +395,7 @@ export function GlassSignaturePad({
   // (An id of its own: the Field's goes to the text area a form reads, and its label leads there.)
   const props: Record<string, unknown> = field ? field.props({ id, ...rest }) : rest
   // (A pad has nothing in it that has a width: asked for that of its content, it is as wide as its place.)
-  const width = upTo(className, 'w-96', { holds: 'min-w-[min(24rem,calc(100%-10rem))]', whole: 'w-full!' })
+  const width = `${upTo(className, 'w-96', 'w-full')} ${noContent(className, '[--glass-own:100%]')}`
   const height = ownHeight(className) ? '' : `h-48 ${/(^|\s)!?max-h-/.test(className) ? '' : 'min-h-48'}`
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
   return (

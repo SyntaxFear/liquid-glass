@@ -5,6 +5,8 @@
 > Two versions of a picture, one under the other, parted by a line that is moved by a round lens of clear glass.
 
 ```tsx
+'use client'
+
 import { GlassCompareSlider } from '@/components/liquid-glass/glass-compare-slider'
 
 /** A flat picture where you would have a photo: the same bay, at noon and in the evening. */
@@ -119,6 +121,8 @@ export default function Demo() {
 ### Up and down, and set from outside
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -164,6 +168,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 `value` is how much of `before` shows, from 0 to 100. Set it yourself and the line glides there. For two videos add `live`, and the lens shows them moving.

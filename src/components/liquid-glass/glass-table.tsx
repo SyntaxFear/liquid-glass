@@ -19,7 +19,7 @@
 // The parts are the table's own elements, so it is read out as a table, copied and printed as one.
 // `numeric` puts figures at the end of their column, digit under digit. A table wider than its place
 // scrolls sideways and fades out where there is more; `stickyColumn` keeps the first column there, with
-// a hairline at its edge once something is under it. `stack` makes every row a card on the pane in a place
+// a hairline at its edge once something is under it (not where it would cover most of the box: `PINS`). `stack` makes every row a card on the pane in a place
 // narrower than 520 px: each cell stands on a line of its own beside its `label`.
 // `stickyHeader` holds inside the table's own box, so give that a height (`max-h-96`).
 //
@@ -43,7 +43,7 @@ export type GlassTableProps = {
   variant?: 'panel' | 'bare'
   /** The header stays at the top of the table's box while the rows go by under it, as frosted glass. Give the box a height (`max-h-96`). Default false. */
   stickyHeader?: boolean
-  /** The first column stays at its side while the others go by under it. Default false. */
+  /** The first column stays at its side while the others go by under it, unless it takes more than two thirds of the table's box. Default false. */
   stickyColumn?: boolean
   /** In a place narrower than 520 px every row is a card on the pane, each cell on a line beside its `label`, and the header is only read out. Default false. */
   stack?: boolean
@@ -110,6 +110,14 @@ const TWICE =
 const IN_CORNER =
   'in-data-[glass-table-corner]:[--glass-table-top:0px] in-data-[glass-table-corner]:[--glass-table-start:0px] in-data-[glass-table-corner]:[--glass-table-line:0px] in-data-[glass-table-corner]:[--glass-table-head:var(--glass-table-corner)]'
 
+/**
+ * The first column stays only while it leaves the others room to be read in: from more than two thirds of the
+ * table's box on it goes along with them. Once it goes along it stays again only from a little less, so that a hand
+ * on an edge does not turn it on and off. (It still sticks, to nothing sideways: a header's cell stays at the top.)
+ */
+const PINS = { until: 2 / 3, again: 0.62 }
+const LOOSE = 'first:in-data-[glass-table-loose]:start-auto'
+
 /** (Glass near the table does not picture that cell: its picture would show it past the table's edge too, once it has scrolled out there.) */
 const unseen = (cell: HTMLTableCellElement | null) => {
   if (cell?.cellIndex === 0) cell.setAttribute('data-glass-skip', '')
@@ -162,6 +170,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
     let bars = [0, 0]
     let mask = ''
     let side = false
+    let pins = stickyColumn
     let cornered = false
     let round = 0
     /** The pinned cells that are gone under the header, where their own frosts would stick out of its round corner: they begin below that. */
@@ -189,7 +198,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
     const onScroll = () => {
       const from = Math.min(far, Math.max(0, el.scrollLeft * way))
       // (Every first cell looks for it, so it is written only as it turns.)
-      const now = stickyColumn && from > 0
+      const now = pins && from > 0
       if (now !== side) el.toggleAttribute('data-glass-table-side', (side = now))
       const top = table.tHead?.offsetTop ?? 0
       if (frost.current) frost.current.style.visibility = el.scrollTop > top ? 'visible' : 'hidden'
@@ -199,7 +208,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       cornered = corner
       under(now && !!frost.current && el.scrollTop > top)
       // (gradient-ok: a mask, in px. A scrollbar that takes room of its own is left out of it.)
-      const start = stickyColumn ? 0 : Math.min(FADE, from)
+      const start = pins ? 0 : Math.min(FADE, from)
       const end = Math.min(FADE, far - from)
       // (A frost in a mask finds nothing behind it: where something stays, the sides go out of focus under one of their own.)
       if (starts.current) starts.current.style.opacity = `${start / FADE}`
@@ -215,6 +224,12 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       far = el.scrollWidth - el.clientWidth
       if (far < 2) far = 0
       el.toggleAttribute('data-glass-table-wide', far > 0)
+      if (stickyColumn) {
+        // (A cell over several columns says nothing of the first.)
+        const first = [...table.rows].find((row) => row.cells[0]?.colSpan === 1)?.cells[0].offsetWidth ?? 0
+        pins = first <= el.clientWidth * (pins ? PINS.until : PINS.again)
+        el.toggleAttribute('data-glass-table-loose', !pins)
+      }
       bars = [el.clientLeft, el.offsetWidth - el.clientWidth - el.clientLeft]
       const [before, after] = way > 0 ? bars : [bars[1], bars[0]]
       if (starts.current) starts.current.style.insetInlineStart = `${before}px`
@@ -235,6 +250,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       around.style.maskImage = ''
       el.removeAttribute('data-glass-table-side')
       el.removeAttribute('data-glass-table-wide')
+      el.removeAttribute('data-glass-table-loose')
       under(false)
     }
   }, [stays, stickyHeader, stickyColumn])
@@ -264,7 +280,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
         </div>
       </div>
       {/* (gradient-ok: masks, of the frost at the two sides.) */}
-      {stickyHeader && !stickyColumn && <span ref={starts} aria-hidden data-glass-skip="" className={`${SIDE} start-0 rounded-s-[inherit] [mask-image:linear-gradient(to_left,transparent,#000)] rtl:[mask-image:linear-gradient(to_right,transparent,#000)]`} />}
+      {stays && <span ref={starts} aria-hidden data-glass-skip="" className={`${SIDE} start-0 rounded-s-[inherit] [mask-image:linear-gradient(to_left,transparent,#000)] rtl:[mask-image:linear-gradient(to_right,transparent,#000)]`} />}
       {stays && <span ref={ends} aria-hidden data-glass-skip="" className={`${SIDE} end-0 rounded-e-[inherit] [mask-image:linear-gradient(to_right,transparent,#000)] rtl:[mask-image:linear-gradient(to_left,transparent,#000)]`} />}
     </div>
   )
@@ -337,7 +353,7 @@ export function GlassTableHead({ numeric = false, scope = 'col', className = '',
       ref={stickyColumn && !column ? unseen : undefined}
       role={stack ? (column ? 'columnheader' : 'rowheader') : undefined}
       scope={scope}
-      className={`border-b px-3 first:ps-4 last:pe-4 ${DENSITY[density].row} ${column ? `border-current/21 [--glass-table-edge:21%] ${stickyColumn ? IN_CORNER : ''} text-[13px] font-medium ${QUIET_WORDS}` : `border-current/15 font-medium ${DENSITY[density].room} ${LAST}`} ${numeric ? 'text-end tabular-nums' : 'text-start'} ${stickyColumn ? `${PINNED} ${TWICE}` : ''} ${column && stickyHeader ? 'sticky top-0 z-4 first:z-5' : ''} ${stack && !column ? STACK.cell : ''} ${className}`}
+      className={`border-b px-3 first:ps-4 last:pe-4 ${DENSITY[density].row} ${column ? `border-current/21 [--glass-table-edge:21%] ${stickyColumn ? IN_CORNER : ''} text-[13px] font-medium ${QUIET_WORDS}` : `border-current/15 font-medium ${DENSITY[density].room} ${LAST}`} ${numeric ? 'text-end tabular-nums' : 'text-start'} ${stickyColumn ? `${PINNED} ${LOOSE} ${TWICE}` : ''} ${column && stickyHeader ? 'sticky top-0 z-4 first:z-5' : ''} ${stack && !column ? STACK.cell : ''} ${className}`}
       {...rest}
     />
   )
@@ -351,7 +367,7 @@ export function GlassTableCell({ numeric = false, label, className = '', ...rest
       ref={stickyColumn ? unseen : undefined}
       role={stack ? 'cell' : undefined}
       data-label={label}
-      className={`border-b px-3 first:ps-4 last:pe-4 border-current/15 ${LAST} ${DENSITY[density].row} ${DENSITY[density][words ? 'words' : 'room']} ${numeric ? 'text-end tabular-nums' : ''} ${stickyColumn ? `${PINNED} ${TWICE}` : ''} ${stack ? `${STACK.cell} ${label ? STACK.label : ''}` : ''} ${className}`}
+      className={`border-b px-3 first:ps-4 last:pe-4 border-current/15 ${LAST} ${DENSITY[density].row} ${DENSITY[density][words ? 'words' : 'room']} ${numeric ? 'text-end tabular-nums' : ''} ${stickyColumn ? `${PINNED} ${LOOSE} ${TWICE}` : ''} ${stack ? `${STACK.cell} ${label ? STACK.label : ''}` : ''} ${className}`}
       {...rest}
     />
   )

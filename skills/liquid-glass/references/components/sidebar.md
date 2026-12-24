@@ -5,6 +5,8 @@
 > The navigation of an app, down its side: links in groups, with counts and links under them. It folds to a strip of icons that keep their place, and on a phone it is a sheet.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, CargoShipIcon, InboxIcon, Invoice01Icon, Route01Icon, Settings01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
@@ -111,6 +113,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sidebar.json
 ```
 
+The code on this page also uses Avatar and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+```
+
 > The sheet on a phone, the names beside the icons and ⌘B are UI SDK's Drawer, Tooltip and Shortcuts, so Sidebar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -154,6 +163,8 @@ The parts have the names of shadcn/ui's Sidebar with `Glass` before them, so an 
 ### Glass over a map
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Bicycle01Icon, Bus01Icon, Logout01Icon, Settings01Icon, Train01Icon, Tree06Icon, WalkingIcon } from '@hugeicons/core-free-icons'
@@ -237,6 +248,12 @@ export default function Demo() {
 }
 ```
 
+This example also uses Menu:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
+```
+
 By default it is a GlassPanel along the edge of the page, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
 
 ## From your own code
@@ -265,7 +282,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 | `GlassSidebarGroup / MenuItem collapsible` | `boolean` | `false` | A group folds under its label, and an item under its row. |
 | `GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | `true / false` | Whether it is open: at first a group is, and an item is not. |
 | `GlassSidebarMenuButton href` | `string` | — | Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it. |
-| `GlassSidebarMenuButton current` | `boolean` | `false` | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. |
+| `GlassSidebarMenuButton current` | `boolean` | `false` | It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. A button without `href` that is a place says it too, `current={page === 'inbox'}`: a press then puts the phone's sheet away, as a link does. |
 | `GlassSidebarMenuButton size` | `'md' \| 'lg'` | `'md'` | 40 px, or 48 for an avatar and two lines. In the sheet 44 and 48. |
 | `GlassSidebarMenuButton disabled` | `boolean` | `false` | It cannot be pressed, and is dimmed. The sub-links' button takes it too. |
 | `GlassSidebarMenuButton target / rel` | `string` | — | Of its link, as on an `<a>`. |

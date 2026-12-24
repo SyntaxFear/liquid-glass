@@ -5,9 +5,11 @@
 > What an assistant did on the way to its answer: what it thought, looked for, read and ran. It is open while it works, and folds into one line when it is done.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
 import { GlassTrace, type GlassSource, type GlassTraceStep } from '@/components/liquid-glass/glass-trace'
 
@@ -88,6 +90,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/trace.json
 ```
 
+The code on this page also uses Message:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+```
+
 > The folding is Collapsible's and the card Hover Card's, which stand on UI SDK, so Trace needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -112,6 +120,8 @@ A light runs over the step that is at work, and its `detail` is open: thoughts c
 ### Numbers in the answer
 
 ```tsx
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { GlassCitation, GlassCitations, GlassTraceSources, type GlassSource } from '@/components/liquid-glass/glass-trace'
@@ -168,6 +178,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Code Block:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/code-block.json
 ```
 
 `detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.

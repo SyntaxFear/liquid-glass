@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 // Press Upload: how long it takes is not known at first, so a stretch of colour runs round in the tube.

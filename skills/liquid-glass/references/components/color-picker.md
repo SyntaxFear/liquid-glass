@@ -5,6 +5,8 @@
 > A colour chosen by hand: a button that shows it, and a pane with the area, the hue and the opacity, whose thumbs are drops of clear glass that show the colour under them larger.
 
 ```tsx
+'use client'
+
 import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
@@ -68,6 +70,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/color-picker.json
 ```
 
+The code on this page also uses Field:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+```
+
 > The behaviour (the drag, the keys on each axis, the pipette, the swatches, the pane, the form, ARIA) comes from UI SDK's Color Picker and Popover, so Color Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -92,6 +100,8 @@ Give it any CSS colour; it answers in hex, `#1e6ef4`, or `#1e6ef4cc` when the co
 ### The pane alone
 
 ```tsx
+'use client'
+
 import { contrastRatio, parseColor } from '@ui-sdk/react/color'
 import { useState } from 'react'
 
@@ -107,7 +117,7 @@ export default function Demo() {
   return (
     <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 sm:flex-row sm:gap-12">
       <div className="flex h-60 w-40 flex-col items-center justify-between rounded-3xl px-5 pt-5 pb-6" style={{ backgroundColor: color, color: inkOn(color) }}>
-        <span aria-hidden className="size-6 rounded-full bg-stage" />
+        <span aria-hidden className="size-6 rounded-full bg-[#ececee] dark:bg-[#121315]" />
         <span className="flex flex-col items-center gap-1">
           <span className="text-3xl font-semibold tracking-tight">TBS</span>
           <span className="text-sm font-medium">Tbilisi</span>
@@ -125,6 +135,8 @@ GlassColorPanel is the same pane, always open in the page, for an editor or a si
 ### In a row of settings
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'

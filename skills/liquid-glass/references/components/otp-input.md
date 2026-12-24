@@ -5,6 +5,8 @@
 > A one-time code, with a cell of glass for each of its characters. A digit drops into its cell while the lit rim moves on to the next; a code that is right sends a light across them all.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
@@ -91,6 +93,8 @@ const [answer, setAnswer] = useState<'right' | 'wrong' | null>(null)
 ### Letters, a PIN, a form
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldError, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
 import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
@@ -120,6 +124,12 @@ export default function Demo() {
     </GlassForm>
   )
 }
+```
+
+This example also uses Form:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
 ```
 
 `pattern` says which characters are taken: `digits`, `letters`, `alphanumeric` or an expression for one of them. `groups` puts a dash between the cells that stand apart. In a form a code that is not whole holds it back, and a GlassField's error turns the cells red as `invalid` does. For anything that is not sent in a message, turn the autofill off with `autoComplete="off"`.

@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FlameIcon, HeadphonesIcon, SmartWatch01Icon, SmartphoneIcon } from '@hugeicons/core-free-icons'
 
-import { GlassCard } from '@/components/liquid-glass'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 // A home screen of widgets over a still wallpaper: bands of colour and three hard-edged discs,
 // all plain CSS, and the rims bend them. Nothing moves behind the cards, so they need no

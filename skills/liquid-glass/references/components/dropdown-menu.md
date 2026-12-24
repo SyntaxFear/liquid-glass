@@ -5,6 +5,8 @@
 > A menu of actions that swells out of the control that opens it as one body of glass: a button of its own, or a whole Button Group.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
@@ -85,6 +87,13 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 ```
 
+The code on this page also uses Button Group and Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json
+```
+
 > The behaviour (keyboard, typeahead, focus, positioning, ARIA) comes from UI SDK, so Dropdown Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -118,6 +127,8 @@ Leave `over` out for Select's motion: the list swells out of the whole trigger, 
 ### A list that stretches out of its button
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
@@ -202,10 +213,12 @@ Wrap one group and the content in the menu, and put the trigger on one of the gr
 ### The three dots of a toolbar
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
-import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
+import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
@@ -314,7 +327,7 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 | `GlassDropdownMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own. |
 | `GlassDropdownMenuContent side / align` | `'top' \| 'bottom' / 'start' \| 'center' \| 'end'` | `'bottom' / 'center'` | Where the list opens against the trigger: below and centred by default. It flips when there is no room. |
 | `GlassDropdownMenuContent sideOffset` | `number` | `12` | The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself. |
-| `GlassDropdownMenuItem onSelect` | `() => void` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open). |
+| `GlassDropdownMenuItem onSelect` | `(event) => unknown` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs. |
 | `GlassDropdownMenuItem destructive` | `boolean` | `false` | Paints the item red, for Delete. |
 | `GlassDropdownMenuItem disabled` | `boolean` | `false` | Dimmed and skipped by the keyboard. |
 | `GlassDropdownMenuSeparator` | `className` | — | A hairline between items. |

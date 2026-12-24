@@ -4,6 +4,7 @@
 // Live examples are files in ./demos — the code shown on a page IS that file.
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
 import type { L } from '../site/i18n'
+import packageJson from '../../package.json' with { type: 'json' }
 import { byKind } from './kinds.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
 
@@ -911,6 +912,9 @@ export const REGISTRY: RegistryItem[] = [
   ...LIVE_ITEMS,
 ]
 
+/** What the whole folder imports, at the versions it is written for. */
+const UI_SDK = (['@ui-sdk/core', '@ui-sdk/react'] as const).map((name) => `${name}@${packageJson.dependencies[name]}`).join(' ')
+
 // ── Pages ───────────────────────────────────────────────────────────────────
 
 const t = (en: string, tr: string): L => ({ en, tr })
@@ -930,8 +934,8 @@ const EVERY_PAGE: DocPage[] = [
       {
         type: 'p',
         text: t(
-          'Liquid Glass UI is a set of React components drawn in WebGL2. Each does one thing the others don\'t. There is no npm package: you copy the files into your project, and they are yours.',
-          'Liquid Glass UI, WebGL2 ile çizilen React bileşenleridir. Her biri, diğerlerinin yapmadığı tek bir işi yapar. npm paketi yok: dosyaları projene kopyalarsın ve artık senindir.',
+          'Liquid Glass UI is a set of React components drawn in WebGL2. Each does one thing the others don\'t. It is not an npm package: you copy the files into your project, and they are yours.',
+          'Liquid Glass UI, WebGL2 ile çizilen React bileşenleridir. Her biri, diğerlerinin yapmadığı tek bir işi yapar. Bir npm paketi değil: dosyaları projene kopyalarsın ve artık senindir.',
         ),
       },
       { type: 'all' },
@@ -999,14 +1003,15 @@ const EVERY_PAGE: DocPage[] = [
       {
         type: 'p',
         text: t(
-          'Copy `src/components/liquid-glass/` from the repository into your project as `components/liquid-glass/`. Nothing else is needed: no npm package, no CSS file (the components inject the few rules they need).',
-          'Depodaki `src/components/liquid-glass/` klasörünü projene `components/liquid-glass/` olarak kopyala. Başka bir şey gerekmez: npm paketi yok, CSS dosyası yok (bileşenler ihtiyaç duydukları birkaç kuralı kendileri ekler).',
+          'Copy `src/components/liquid-glass/` from the repository into your project as `components/liquid-glass/`, and add the two packages most components take their behaviour from. UI SDK is in beta: keep the exact versions. There is no CSS file: the components inject the few rules they need.',
+          'Depodaki `src/components/liquid-glass/` klasörünü projene `components/liquid-glass/` olarak kopyala ve çoğu bileşenin davranışını aldığı iki paketi ekle. UI SDK beta aşamasında: tam bu sürümleri koru. CSS dosyası yok: bileşenler ihtiyaç duydukları birkaç kuralı kendileri ekler.',
         ),
       },
+      { type: 'code', title: 'terminal', code: `npm install ${UI_SDK}` },
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 export function Hero() {
   return <GlassButton material="tinted" className="bg-sky-500 text-white">Get started</GlassButton>
@@ -1024,8 +1029,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The files already start with `"use client"`. Import them from server components as usual.',
-          'Dosyalar zaten `"use client"` ile başlıyor. Sunucu bileşenlerinden her zamanki gibi içe aktar.',
+          'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state or hands a function to a component starts with it too, as the examples do.',
+          'Dosyalar zaten `"use client"` ile başlıyor. Sunucu bileşenlerinden her zamanki gibi içe aktar. Durum tutan ya da bir bileşene fonksiyon veren kendi dosyan da onunla başlar; örnekler de öyle.',
         ),
       },
     ],
@@ -1046,6 +1051,7 @@ export function Hero() {
           'Her bileşen sayfası tek bir camı tek başına gösterir. Gerçek bir ekranda (bir editör, bir pano, bir ayarlar sayfası) aynı anda pek çoğu durur ve yerleşim senindir: paneller, ızgara ve boşluklar kendi düz işaretlemen. Boylar ve cam butonlar arasındaki 8 px kitindir, her zaman geçerlidir. Boşluklar başlangıç değeridir: projenin bir boşluk ölçeği varsa onun değerlerini kullan.',
         ),
       },
+      { type: 'install', item: 'liquid-glass' },
       h('Three surfaces', 'Üç yüzey'),
       {
         type: 'p',
@@ -1102,8 +1108,8 @@ export function Hero() {
             'Sıkışık, 32 px\'lik satır: `GlassButton`, `GlassActionButton` ve `GlassButtonGroup` `sm` boyda. `GlassTabs` `sm` boyda 36 px\'tir; `GlassFilters` ise ötekilerden bir basamak alçaktır: `md` boyda 32, `lg` boyda 40 px.',
           ),
           t(
-            '`Switch` (22, 28, 36 px) and `Checkbox` (18, 22, 28 px) sit centred in the row. `RangeSlider` and `GlassSlideToConfirm` fill the width of their container; `GlassSelect` is 256 px wide unless `className` gives it a width (`w-full`), and `GlassSearch` takes its width from `className`.',
-            '`Switch` (22, 28, 36 px) ve `Checkbox` (18, 22, 28 px) satırın ortasında durur. `RangeSlider` ve `GlassSlideToConfirm` kabının genişliğini doldurur; `GlassSelect`, `className` bir genişlik vermedikçe (`w-full`) 256 px enindedir, `GlassSearch` enini `className`\'den alır.',
+            '`Switch` (22, 28, 36 px) and `Checkbox` (18, 22, 28 px) sit centred in the row. `GlassSlideToConfirm` fills the width of its container, and so do `RangeSlider` and `Progress`, up to 448 px; `GlassSelect` is 256 px wide unless `className` gives it a width (`w-full`), and `GlassSearch` takes its width from `className`.',
+            '`Switch` (22, 28, 36 px) ve `Checkbox` (18, 22, 28 px) satırın ortasında durur. `GlassSlideToConfirm` kabının genişliğini doldurur; `RangeSlider` ile `Progress` de öyle, en çok 448 px\'e kadar; `GlassSelect`, `className` bir genişlik vermedikçe (`w-full`) 256 px enindedir, `GlassSearch` enini `className`\'den alır.',
           ),
         ],
       },
@@ -1120,7 +1126,8 @@ export function Hero() {
         title: 'toolbar.tsx',
         code: `import { HugeiconsIcon } from '@hugeicons/react'
 import { PlayIcon, Redo02Icon, ScissorsIcon, SkipBackIcon, SkipForwardIcon, Undo02Icon } from '@hugeicons/core-free-icons'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass/glass-button-group'
 
 // Good: one 40 px row. Actions that belong together share a group, icons carry the
 // actions, the action that cannot run is disabled, and one tinted button is the main action.
@@ -1363,7 +1370,7 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 <GlassButton>Get started</GlassButton>
 <GlassButton material="tinted" className="bg-sky-500 text-white">Save</GlassButton>
@@ -1525,7 +1532,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassActionButton } from '@/components/liquid-glass'
+        code: `import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 
 <GlassActionButton
   material="tinted"
@@ -1663,7 +1670,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassTabs } from '@/components/liquid-glass'
+        code: `import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 const [view, setView] = useState('week')
 
@@ -1790,7 +1797,7 @@ const [view, setView] = useState('week')
         title: 'app.tsx',
         code: `import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
 
-const [tab, setTab] = useState('home')
+const [tab, setTab] = useState<'home' | 'saved'>('home')
 
 <GlassTabBar
   aria-label="Sections"
@@ -1919,8 +1926,8 @@ const [tab, setTab] = useState('home')
       {
         type: 'p',
         text: t(
-          'Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs\' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links.',
-          'Onu sayfanın başına koy. Orada kendi yerini alır, sayfa geçerken pencerenin tepesinden 12 px uzakta kalır ve sayfa kayınca 250 ms içinde 56\'dan 48 px\'e iner; içindekiler yol boyunca onunla eş merkezli kalır, sayfada hiçbir şey oynamaz. Geçerli bağlantı Tabs\'ın vurgusunun altındadır: başka bir bağlantıya bir mercek olarak yol alır. Basılı tutulursa bağlantılar boyunca sürüklenebilir.',
+          'Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs\' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.',
+          'Onu sayfanın başına koy. Orada kendi yerini alır, sayfa geçerken pencerenin tepesinden 12 px uzakta kalır ve sayfa kayınca 250 ms içinde 56\'dan 48 px\'e iner; içindekiler yol boyunca onunla eş merkezli kalır, sayfada hiçbir şey oynamaz. Geçerli bağlantı Tabs\'ın vurgusunun altındadır: başka bir bağlantıya bir mercek olarak yol alır. Basılı tutulursa bağlantılar boyunca sürüklenebilir. Arka planı olan kendi düz kabının içindeyse kaba `flow-root` ver: 12 px bir margin\'dir, yoksa kabı da kendisiyle aşağı iter.',
         ),
       },
       {
@@ -2092,7 +2099,7 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
           { name: 'GlassSidebarGroup / MenuItem collapsible', type: 'boolean', default: 'false', description: t('A group folds under its label, and an item under its row.', 'Grup etiketinin altına, öğe satırının altına katlanır.') },
           { name: 'GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', default: 'true / false', description: t('Whether it is open: at first a group is, and an item is not.', 'Açık olup olmadığı: başlangıçta grup açık, öğe kapalıdır.') },
           { name: 'GlassSidebarMenuButton href', type: 'string', description: t('Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it.', 'Gittiği yer. Yoksa bir `<button>`\'dır; katlanan bir öğede de onu katlayan düğmedir.') },
-          { name: 'GlassSidebarMenuButton current', type: 'boolean', default: 'false', description: t('It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them.', 'Bulunulan sayfa odur: vurgu onun üstündedir. Alt bağlantılar da alır; katlandıklarında vurguyu onların yerine öğeleri taşır.') },
+          { name: 'GlassSidebarMenuButton current', type: 'boolean', default: 'false', description: t('It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. A button without `href` that is a place says it too, `current={page === \'inbox\'}`: a press then puts the phone\'s sheet away, as a link does.', 'Bulunulan sayfa odur: vurgu onun üstündedir. Alt bağlantılar da alır; katlandıklarında vurguyu onların yerine öğeleri taşır. `href` almayan ama bir yer olan düğme de bunu söyler, `current={page === \'inbox\'}`: o zaman basmak, bir bağlantı gibi, telefondaki paneli kapatır.') },
           { name: 'GlassSidebarMenuButton size', type: "'md' | 'lg'", default: "'md'", description: t('40 px, or 48 for an avatar and two lines. In the sheet 44 and 48.', '40 px ya da avatar ve iki satır için 48. Panelde 44 ve 48.') },
           { name: 'GlassSidebarMenuButton disabled', type: 'boolean', default: 'false', description: t('It cannot be pressed, and is dimmed. The sub-links\' button takes it too.', 'Basılamaz ve soluktur. Alt bağlantıların butonu da alır.') },
           { name: 'GlassSidebarMenuButton target / rel', type: 'string', description: t('Of its link, as on an `<a>`.', 'Bağlantısının, bir `<a>`\'daki gibi.') },
@@ -2607,7 +2614,7 @@ const steps = [
           { name: 'color', type: 'string', default: '\'#1e6ef4\'', description: t('The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable.', 'Yuvalar ve dolgu: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
           { name: 'doneLabel', type: 'string', default: '\'Completed\'', description: t('Read out after the name of a done step.', 'Bitmiş bir adımın adından sonra okunur.') },
           { name: 'errorLabel', type: 'string', default: '\'Needs attention\'', description: t('Read out after the name of a step with an `error`.', '`error`\'u olan bir adımın adından sonra okunur.') },
-          { name: 'GlassStepperPanel value', type: 'string', description: t('The step it belongs to: it shows while that one is current.', 'Ait olduğu adım: o adım geçerliyken görünür.') },
+          { name: 'GlassStepperPanel value', type: 'string', description: t('The step it belongs to: it shows while that one is current. Side by side, it begins 24 px under the steps (a `pt-*` of yours replaces it).', 'Ait olduğu adım: o adım geçerliyken görünür. Yan yana dizilişte adımların 24 px altında başlar (kendi `pt-*` sınıfın onun yerini alır).') },
           { name: 'GlassStepperPanel keepMounted', type: 'boolean', default: 'true', description: t('Keeps it in the page while another step is current, with what was written in it.', 'Başka bir adım geçerliyken onu, içine yazılanlarla birlikte sayfada tutar.') },
           { name: 'GlassStepperNext', type: 'GlassButton props', description: t('On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form. Apple\'s blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it.', 'Sonraki adıma geçer. `onClick`\'i adımı yerinde tutabilir (`false`) ya da bekletebilir (bir Promise). Promise sürerken yazısının yerinde bir spinner durur. Son adımda `type="submit"` formu gönderir. Kendi `bg-*` rengini ya da `material="clear"` vermezsen Apple\'ın mavisidir. İçine başka bir şey yazmazsan Next der.') },
           { name: 'GlassStepperPrevious', type: 'GlassButton props', description: t('Back to the step before. Says Back unless you write something else in it.', 'Önceki adıma döner. İçine başka bir şey yazmazsan Back der.') },
@@ -2648,7 +2655,7 @@ const steps = [
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassBadge } from '@/components/liquid-glass'
+        code: `import { GlassBadge } from '@/components/liquid-glass/glass-badge'
 
 <div className="relative">
   <Card />
@@ -3152,7 +3159,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassSlideToConfirm } from '@/components/liquid-glass'
+        code: `import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 
 <GlassSlideToConfirm
   pendingLabel="Sending"
@@ -3260,7 +3267,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassCard } from '@/components/liquid-glass'
+        code: `import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 <GlassCard className="w-64 p-5">
   <p className="font-semibold">Wednesday</p>
@@ -3416,8 +3423,8 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       {
         type: 'p',
         text: t(
-          'A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its hairline comes only once something is under it.',
-          'Yerinden geniş bir tablo yana kayar ve devamı olan yanda silikleşir. `stickyColumn` ilk sütunu yerinde tutar; ince çizgisi ancak altına bir şey girince gelir.',
+          'A table wider than its place scrolls sideways and fades out where there is more. `stickyColumn` keeps the first column there; its hairline comes only once something is under it. Where that column takes more than two thirds of the table\'s box, as on a phone, it goes along with the others, so that these can be read.',
+          'Yerinden geniş bir tablo yana kayar ve devamı olan yanda silikleşir. `stickyColumn` ilk sütunu yerinde tutar; ince çizgisi ancak altına bir şey girince gelir. O sütun tablo kutusunun üçte ikisinden fazlasını kaplıyorsa, telefonda olduğu gibi, diğerleri okunabilsin diye onlarla birlikte kayar.',
         ),
       },
       { type: 'demo', id: 'glass-table-stack', title: t('Rows as cards', 'Kart olan satırlar') },
@@ -3435,7 +3442,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'density', type: '\'compact\' | \'default\' | \'relaxed\'', default: '\'default\'', description: t('Rows of 36, 44 or 52 px. In a `compact` table wider than its place the last one is 4 px taller, for the scroll bar.', '36, 44 ya da 52 px\'lik satırlar. Yerinden geniş `compact` bir tabloda sonuncusu, kaydırma çubuğu için 4 px daha yüksektir.') },
           { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: t('On a GlassPanel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`.', 'Kendi GlassPanel\'inde ya da altında hiçbir şey olmadan ve çevresindeki yazının renginde, kendi kartın ya da panelin için. Kayan bir `bare` tabloya üstünde durduğu rengi söyle: `[--glass-table-ground:#f7f7f8]`.') },
           { name: 'stickyHeader', type: 'boolean', default: 'false', description: t('The header stays at the top of the table\'s box, frosted while rows are under it. Give the box a height.', 'Başlık tablonun kutusunun üstünde kalır, altında satır varken buzludur. Kutuya bir yükseklik ver.') },
-          { name: 'stickyColumn', type: 'boolean', default: 'false', description: t('The first column stays at its side while the others go by under it.', 'Diğerleri altından geçerken ilk sütun yanında kalır.') },
+          { name: 'stickyColumn', type: 'boolean', default: 'false', description: t('The first column stays at its side while the others go by under it, unless it takes more than two thirds of the table\'s box.', 'Diğerleri altından geçerken ilk sütun yanında kalır; tablo kutusunun üçte ikisinden fazlasını kaplıyorsa kalmaz.') },
           { name: 'stack', type: 'boolean', default: 'false', description: t('In a place narrower than 520 px every row is a card, and the header is only read out.', '520 px\'ten dar bir yerde her satır bir karttır ve başlık yalnızca ekran okuyucuya okunur.') },
           { name: 'className', type: 'string', description: t('On the table\'s box: its width (that of its place by default), its height, its corners (`rounded-*`).', 'Tablonun kutusunda: genişliği (varsayılan, durduğu yerinki), yüksekliği, köşeleri (`rounded-*`).') },
           { name: 'GlassTableRow selected', type: 'boolean', description: t('It is chosen: a soft fill, and a screen reader says so.', 'Seçilidir: yumuşak bir zemin alır ve ekran okuyucu bunu söyler.') },
@@ -3529,8 +3536,8 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
       {
         type: 'p',
         text: t(
-          '`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: chosen in the menu, the row stays as it is while you ask or a server answers, and folds when your list has lost it. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles. Where you ask first, write `removes: false`, and the row waits for the answer.',
-          '`swipeActions` parmakla çekince yumuşak butonlar olarak açığa çıkar; herkes için aynıları üç noktanın ardındadır. İlki, sonuna kadar çekilince çalışandır. Satırı listenden `onSelect` içinde ya da daha sonra çıkar: menüden seçildiğinde, sen sorarken ya da sunucu yanıtlarken satır olduğu gibi kalır ve listen onu kaybettiğinde katlanır. Parmakla çekince `red` olan ya da `removes` alan, satırı da götürür: satır yana kayar, yeri katlanır, sonra `onSelect` çalışır. Bundan sonra hâlâ listendeyse geri gelir; yanıtı sunucu verecekse Promise\'i döndür, satır o sonuçlanana kadar görünmez. Önce soruyorsan `removes: false` yaz, satır yanıtı bekler.',
+          '`swipeActions` are uncovered by a finger as soft buttons; everyone else has the same ones behind three dots. The first is what a full swipe runs. Take a row out of your list in `onSelect`, or later: the row stays as it is while you ask or a server answers, and folds as your list loses it, if that is within two or three seconds, or of the Promise you returned. Under a finger one that is `red`, or `removes`, takes the row along: it goes off to the side, its place folds, and then `onSelect` runs. A row that is still in your list after that comes back; where a server has to answer, return the Promise, and it stays away until that settles; one that fails brings the row back, and the error is still yours to catch. Where you ask first, write `removes: false`, and the row waits for the answer.',
+          '`swipeActions` parmakla çekince yumuşak butonlar olarak açığa çıkar; herkes için aynıları üç noktanın ardındadır. İlki, sonuna kadar çekilince çalışandır. Satırı listenden `onSelect` içinde ya da daha sonra çıkar: sen sorarken ya da sunucu yanıtlarken satır olduğu gibi kalır ve listen onu iki üç saniye içinde ya da döndürdüğün Promise sonuçlanınca kaybederse katlanır. Parmakla çekince `red` olan ya da `removes` alan, satırı da götürür: satır yana kayar, yeri katlanır, sonra `onSelect` çalışır. Bundan sonra hâlâ listendeyse geri gelir; yanıtı sunucu verecekse Promise\'i döndür, satır o sonuçlanana kadar görünmez; başarısız olursa satır geri gelir, hatayı yakalamak yine sana düşer. Önce soruyorsan `removes: false` yaz, satır yanıtı bekler.',
         ),
       },
       {
@@ -3643,7 +3650,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
   ]}
 />
 
-<GlassTimeline reversed groupByDay items={history} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />`,
+<GlassTimeline reversed groupByDay items={events} onLoadMore={hasMore ? loadMore : undefined} aria-label="History" />`,
       },
       {
         type: 'p',
@@ -4326,7 +4333,7 @@ const columns: GlassDataTableColumn<Order>[] = [
           { name: 'empty', type: 'ReactNode', description: t('Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`.', 'Hiç satır yokken görünür: `size="sm"` bir `GlassEmptyState`.') },
           { name: 'manual', type: 'boolean', default: 'false', description: t('The rows come sorted, filtered and cut to one page already, by your server.', 'Satırlar sunucundan sıralanmış, süzülmüş ve tek sayfaya kesilmiş gelir.') },
           { name: 'total', type: 'number', description: t('With `manual`: how many rows there are on all pages.', '`manual` ile: bütün sayfalardaki satır sayısı.') },
-          { name: 'toolbar', type: 'ReactNode', description: t('Controls of your own, between the filter and the column menu.', 'Süzgeç ile sütun menüsü arasında kendi kontrollerin.') },
+          { name: 'toolbar', type: 'ReactNode', description: t('Controls of your own, between the filter and the column menu. Where they leave the filter less than 160 px, it has a line of its own.', 'Süzgeç ile sütun menüsü arasında kendi kontrollerin. Süzgece 160 px\'ten az yer bırakırlarsa o kendi satırına geçer.') },
           { name: 'labels', type: 'Partial<GlassDataTableLabels>', description: t('The table\'s own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.', 'Tablonun kendi sözleri, senin dilinde: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.') },
           { name: 'locale', type: 'string', description: t('The language whose alphabet sorts text. By default the page\'s.', 'Yazıları alfabesine göre sıralayan dil. Varsayılan olarak sayfanınki.') },
           { name: 'className', type: 'string', description: t('On the whole: its width and its height (`max-h-120`), in which the rows scroll.', 'Bütünün üzerinde: genişliği ve satırların içinde kaydığı yüksekliği (`max-h-120`).') },
@@ -5877,7 +5884,7 @@ const [volume, setVolume] = useState(60)
           { name: 'disabled', type: 'boolean', default: 'false', description: t('It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.', 'Oynatılamaz ve soluktur. Kapalı bir Field ya da fieldset de bunu yapar.') },
           { name: 'name', type: 'string', description: t('Submits the value under this name with the form around it.', 'Değeri, çevresindeki formla bu adla gönderir.') },
           { name: 'showValue', type: 'boolean', default: 'true', description: t('Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.', 'Değeri etiketin yanında gösterir. Basamakları yeni değere tambur üzerinde, değerin gittiği yöne dönerek geçer (GlassCounter, `glass-counter.tsx`).') },
-          { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 8, 12, 18 or 26 px; the glass scales with it.', 'Ray yüksekliği 8, 12, 18 ya da 26 px; cam onunla ölçeklenir.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px.', 'Ray yüksekliği 8, 12, 18 ya da 26 px; cam onunla ölçeklenir. Kabı kadar geniştir, en çok 448 px.') },
           { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: t('Icons at either end of the track.', 'Rayın iki ucundaki ikonlar.') },
           { name: 'color', type: 'string', default: "'#3291FF'", description: t('The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.', 'Rayın dolu kısmı: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
           { name: 'theme', type: "'light' | 'dark'", description: t('Overrides the page theme for this slider.', 'Bu kaydırıcı için sayfa temasını ezer.') },
@@ -6852,7 +6859,7 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           { name: 'ariaLabel', type: 'string', description: t('The bar\'s name for a screen reader where there is no `label`.', '`label` yoksa çubuğun ekran okuyucudaki adı.') },
           { name: 'showValue', type: 'boolean', default: 'true', description: t('The percentage over its end, on drums that roll to it.', 'Sonunun üstünde, dönerek gelen basamaklarla yüzde.') },
           { name: 'locale', type: 'string', description: t('The language of the percentage. By default the page\'s.', 'Yüzdenin dili. Varsayılan olarak sayfanınki.') },
-          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Track height 6, 10 or 16 px.', 'Ray yüksekliği 6, 10 ya da 16 px.') },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: t('Track height 6, 10 or 16 px. It is as wide as its container, up to 448 px.', 'Ray yüksekliği 6, 10 ya da 16 px. Kabı kadar geniştir, en çok 448 px.') },
           { name: 'color', type: 'string', default: '\'#3291FF\'', description: t('The filled part: a hex, `rgb()` or named colour, not a CSS variable.', 'Dolu kısım: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
           { name: 'tube', type: 'boolean', default: 'true', description: t('The glass tube around the track; `false` leaves the track alone.', 'Rayın çevresindeki cam tüp; `false` rayı yalnız bırakır.') },
           { name: 'fillBounce', type: 'number', default: '0.15', description: t('How far the fill runs past its value before it settles (0 = not at all).', 'Dolgunun yerine oturmadan önce değerini ne kadar geçtiği (0 = hiç).') },
@@ -7306,7 +7313,7 @@ const [speed, setSpeed] = useState<string | null>(null)
       {
         type: 'code',
         title: 'menu.tsx',
-        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup()
 
@@ -7338,7 +7345,7 @@ const popup = useGlassPopup()
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassSelect` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
-          { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
+          { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button; it needs no GlassField. It begins at the button\'s edge: among GlassFields, whose labels begin 16 px in, write `label={<span className="ps-4">Role</span>}`.', 'Alanın butona bağlı etiketi; GlassField gerekmez. Butonun kenarında başlar: etiketleri 16 px içeride başlayan GlassField\'ların arasında `label={<span className="ps-4">Rol</span>}` yaz.') },
           { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]', description: t('The choices, in order. Those with the same `group`, next to each other, stand under its name.', 'Seçenekler, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır.') },
           { name: 'search', type: 'string', description: t('Puts a search field over the list; the text is its placeholder and its name.', 'Listenin üstüne bir arama alanı koyar; metin alanın yer tutucusu ve adıdır.') },
           { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches the search.', 'Aramayla hiçbir şey eşleşmediğinde görünür.') },
@@ -8051,7 +8058,7 @@ const [cards, setCards] = useState([
           { name: 'defaultCards', type: 'card[]', description: t('The cards at first, when the board keeps them itself.', 'Kartları pano kendisi tutarken baştakiler.') },
           { name: 'onCardsChange', type: '(cards) => void', description: t('Called with the cards after a move. Leave them as they were and the card glides back.', 'Bir taşımadan sonra kartlarla çağrılır. Olduğu gibi bırakırsan kart geri süzülür.') },
           { name: 'onMove', type: '(value, to, from) => void', description: t('Called with the one card that moved; `to` and `from` are `{ column, index }`, counted without it.', 'Taşınan tek kartla çağrılır; `to` ve `from`, o sayılmadan `{ column, index }` olur.') },
-          { name: 'renderCard', type: '(card) => ReactNode', description: t('What is on a card, in place of its icon, name and second line.', 'Kartın üstünde ne olduğu; ikonunun, adının ve ikinci satırının yerine.') },
+          { name: 'renderCard', type: '(card) => ReactNode', description: t('What is on a card, in place of its icon, name and second line. It brings its own room at the edges (`p-3.5`).', 'Kartın üstünde ne olduğu; ikonunun, adının ve ikinci satırının yerine. Kenar boşluğunu kendi getirir (`p-3.5`).') },
           { name: 'onAdd', type: '(column) => void', description: t('Gives every column a button for a new card.', 'Her sütuna yeni kart için bir buton verir.') },
           { name: 'collapsed / defaultCollapsed / onCollapsedChange', type: 'string[] / string[] / (collapsed) => void', description: t('The columns that are folded: yours to control, or only at first.', 'Katlanmış sütunlar: senin kontrolünde ya da yalnızca başta.') },
           { name: 'empty', type: 'ReactNode', default: "'No cards'", description: t('Shown in a column with no cards.', 'Kartı olmayan bir sütunda görünür.') },
@@ -8115,12 +8122,7 @@ const [cards, setCards] = useState([
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import {
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-  GlassButtonGroupText,
-} from '@/components/liquid-glass'
+        code: `import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass/glass-button-group'
 
 <GlassButtonGroup aria-label="Message">
   <GlassButtonGroupItem onClick={archive}>Archive</GlassButtonGroupItem>
@@ -9112,7 +9114,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'GlassDropdownMenuTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own.', 'Tetikleyiciyi kendi cam butonu yerine tek çocuğuna (bir `GlassButtonGroupItem`) koyar.') },
           { name: 'GlassDropdownMenuContent side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'center'", description: t('Where the list opens against the trigger: below and centred by default. It flips when there is no room.', 'Listenin tetikleyiciye göre nerede açıldığı: varsayılan olarak altta ve ortalı. Yer yoksa öbür tarafa döner.') },
           { name: 'GlassDropdownMenuContent sideOffset', type: 'number', default: '12', description: t('The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself.', 'Kontrol ile liste arasındaki, boynun esnediği boşluk. `over="center"` ile verilirse menüyü kendin konumlandırırsın.') },
-          { name: 'GlassDropdownMenuItem onSelect', type: '() => void', description: t('Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open).', 'Öğeye basılınca çalışır; ardından menü kapanır (`closeOnSelect={false}` açık tutar).') },
+          { name: 'GlassDropdownMenuItem onSelect', type: '(event) => unknown', description: t('Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.', 'Öğeye basılınca çalışır; ardından menü kapanır (`closeOnSelect={false}` açık tutar), Promise\'in hâlâ sürüyor olsa da.') },
           { name: 'GlassDropdownMenuItem destructive', type: 'boolean', default: 'false', description: t('Paints the item red, for Delete.', 'Öğeyi kırmızıya boyar; Sil için.') },
           { name: 'GlassDropdownMenuItem disabled', type: 'boolean', default: 'false', description: t('Dimmed and skipped by the keyboard.', 'Soluk; klavye onu atlar.') },
           { name: 'GlassDropdownMenuSeparator', type: 'className', description: t('A hairline between items.', 'Öğeler arasında ince bir çizgi.') },
@@ -9202,7 +9204,7 @@ const [align, setAlign] = useState<string | null>('left')
       {
         type: 'code',
         title: 'menu.tsx',
-        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup({ opening: 'morph' })
 
@@ -9413,7 +9415,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'GlassMenuContent side', type: "'bottom' | 'top' | 'left' | 'right'", default: "'bottom'", description: t('Where the menu lies against its button. It flips when there is no room.', 'Menünün butona göre nerede durduğu. Yer yoksa öbür tarafa döner.') },
           { name: 'GlassMenuContent align', type: "'start' | 'center' | 'end'", default: "'start'", description: t('How the menu lines up with the button along that side.', 'Menünün o kenar boyunca butonla nasıl hizalandığı.') },
           { name: 'GlassMenuContent sideOffset', type: 'number', default: '8', description: t('The gap between the button and the menu, in px.', 'Buton ile menü arasındaki boşluk, px olarak.') },
-          { name: 'GlassMenuItem onSelect', type: '() => void', description: t('Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open).', 'Öğeye basılınca çalışır; ardından menü kapanır (`closeOnSelect={false}` açık tutar).') },
+          { name: 'GlassMenuItem onSelect', type: '(event) => unknown', description: t('Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.', 'Öğeye basılınca çalışır; ardından menü kapanır (`closeOnSelect={false}` açık tutar), Promise\'in hâlâ sürüyor olsa da.') },
           { name: 'GlassMenuItem destructive / disabled', type: 'boolean', default: 'false', description: t('`destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it.', '`destructive` öğeyi kırmızıya boyar; Sil için. `disabled` onu soluklaştırır, klavye de atlar.') },
           { name: 'GlassMenuItem asChild', type: 'boolean', default: 'false', description: t('Puts the item on your own element: a link, a router\'s `<Link>`.', 'Öğeyi kendi elemanına koyar: bir bağlantı, bir router\'ın `<Link>`\'i.') },
           { name: 'GlassMenuItem shortcut', type: 'string', description: t('The item\'s keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them.', 'Öğenin tuşları, `Mod+R` biçiminde. Göstermek için öğenin içine bir `GlassMenuShortcut` koy.') },
@@ -9481,10 +9483,10 @@ import { GlassMenuItem, GlassMenuSeparator } from '@/components/liquid-glass/gla
 
 <GlassContextMenu>
   <GlassContextMenuTrigger asChild>
-    <button onClick={open}>Itinerary.pdf</button>
+    <button onClick={openFile}>Itinerary.pdf</button>
   </GlassContextMenuTrigger>
   <GlassContextMenuContent aria-label="Itinerary.pdf">
-    <GlassMenuItem onSelect={open}>Open</GlassMenuItem>
+    <GlassMenuItem onSelect={openFile}>Open</GlassMenuItem>
     <GlassMenuItem onSelect={rename}>Rename</GlassMenuItem>
     <GlassMenuSeparator />
     <GlassMenuItem destructive onSelect={remove}>Delete</GlassMenuItem>
@@ -9582,7 +9584,7 @@ useShortcut('mod+s', save)
   <GlassMenubarMenu>
     <GlassMenubarTrigger>File</GlassMenubarTrigger>
     <GlassMenubarContent>
-      <GlassMenuItem onSelect={open}>Open…</GlassMenuItem>
+      <GlassMenuItem onSelect={openFile}>Open…</GlassMenuItem>
       <GlassMenuItem shortcut="mod+s" onSelect={save}>Save <GlassMenuShortcut /></GlassMenuItem>
     </GlassMenubarContent>
   </GlassMenubarMenu>
@@ -10313,7 +10315,7 @@ const palette = createCommandController()
           { name: 'GlassCommandItem description / icon / keywords', type: 'string / ReactNode / string[]', description: t('A second, quieter line; an icon or a `sm` Avatar; more words it is found by.', 'İkinci, daha sakin bir satır; bir ikon ya da `sm` bir Avatar; bulunmasını sağlayan başka sözcükler.') },
           { name: 'GlassCommandItem group', type: 'string', description: t('The heading it stands under.', 'Altında durduğu başlık.') },
           { name: 'GlassCommandItem shortcut', type: 'string', description: t('Keys that run it, like `mod+shift+l`, written at its end as a Kbd.', 'Onu çalıştıran tuşlar, `mod+shift+l` gibi; sonunda Kbd olarak yazar.') },
-          { name: 'GlassCommandItem onSelect', type: '() => unknown', description: t('Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays.', 'Komutu çalıştırır. Promise, sonuçlanana kadar onu meşgul tutar; başarısız olursa palet açık kalır.') },
+          { name: 'GlassCommandItem onSelect', type: '() => unknown', description: t('Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. To ask in a dialog, return none: `() => void ask()`.', 'Komutu çalıştırır. Promise, sonuçlanana kadar onu meşgul tutar; başarısız olursa palet açık kalır. Bir dialog\'da sormak için Promise döndürme: `() => void ask()`.') },
           { name: 'GlassCommandItem items / loadItems', type: 'GlassCommandItem[] / (query, signal) => Promise<GlassCommandItem[]>', description: t('A page of its own: its commands, or a function that fetches them.', 'Kendi sayfası: komutları ya da onları getiren bir fonksiyon.') },
           { name: 'GlassCommandItem placeholder', type: 'string', description: t('The words in the empty field on its page.', 'Sayfasındaki boş alanda yazan.') },
           { name: 'GlassCommandItem disabled', type: 'boolean', default: 'false', description: t('Dimmed, and passed over by the keys.', 'Soluk; tuşlar üstünden atlar.') },
@@ -11597,7 +11599,7 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
   maxSize={10_000_000}
   hint="Pictures and PDF, up to 10 MB"
   upload={send}
-  onUploaded={(id, file) => add(id)}
+  onUploaded={(id, file) => add({ id, name: file.name })}
 />`,
       },
       {
@@ -12009,7 +12011,7 @@ const cropper = useRef<GlassImageCropperHandle>(null)
         code: `<GlassDialogContent>
   <GlassDialogTitle>Rename Board</GlassDialogTitle>
   <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
-    <input name="name" required defaultValue={name} />
+    <input name="name" required defaultValue={board.name} />
     <GlassDialogFooter>
       <GlassDialogClose>Cancel</GlassDialogClose>
       <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
@@ -13292,7 +13294,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.', 'Hangi cam, Input\'taki gibi. Verilmezse en yakın `GlassSurfaceProvider` belirler.') },
           { name: 'labels', type: 'Partial<GlassPromptInputLabels>', description: t('Its words, in the page\'s language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (from how many a list offers, what a screen reader hears), and Voice Input\'s under `voice`.', 'Sözcükleri, sayfanın dilinde: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (bir listenin sunduğu öneri sayısından ekran okuyucunun duyacağı söz) ve `voice` altında Voice Input\'unkiler.') },
           { name: 'className / boxClassName', type: 'string', description: t('On the whole of it: its width, its place; and on the glass: its corners.', 'Bütününün üzerinde: genişliği, yeri; camın üzerinde: köşeleri.') },
-          { name: '…', type: 'textarea props', description: t('Every other prop goes to the native textarea: `placeholder`, `aria-label`, `autoFocus`, `maxLength`…', 'Diğer her prop yerel textarea\'ya gider: `placeholder`, `aria-label`, `autoFocus`, `maxLength`…') },
+          { name: '…', type: 'textarea props', description: t('Every other prop goes to the native textarea: `ref`, `placeholder`, `aria-label`, `autoFocus`, `maxLength`…', 'Diğer her prop yerel textarea\'ya gider: `ref`, `placeholder`, `aria-label`, `autoFocus`, `maxLength`…') },
           { name: 'GlassPromptTool icon', type: 'ReactNode', description: t('Its mark. On a box under 30rem it stands alone, and the word is read out.', 'İşareti. 30rem\'den dar bir kutuda tek başına durur, sözcüğü ekran okuyucu söyler.') },
           { name: 'GlassPromptTool pressed / defaultPressed / onPressedChange', type: 'boolean / boolean / (pressed) => void', description: t('Whether it is on. Without all three it is a button for your `onClick`.', 'Açık olup olmadığı. Üçü de yoksa senin `onClick`\'in için bir butondur.') },
           { name: 'GlassPromptModel models', type: '{ value, label, description, disabled }[]', description: t('The models to choose from.', 'Aralarından seçilecek modeller.') },
@@ -14053,7 +14055,7 @@ page?.end()`,
           { name: 'dismissible', type: 'boolean', default: 'false', description: t('Gives it a button that closes it.', 'Ona kendisini kapatan bir buton ekler.') },
           { name: 'storageKey', type: 'string', description: t('Remembers under this name, in this browser, that it was closed. A new name shows it again; where `open` is yours, it is remembered once you have closed it.', 'Kapatıldığını bu tarayıcıda, bu adla hatırlar. Yeni bir ad onu yeniden gösterir; `open` sendeyse, sen kapattığında hatırlanır.') },
           { name: 'open / defaultOpen', type: 'boolean', default: 'true', description: t('Whether it is there: yours to keep, or only what it starts with.', 'Orada olup olmadığı: sen yönetirsin ya da yalnızca başlangıcını verirsin.') },
-          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs with `false` when it is closed with its button.', 'Butonuyla kapatılınca `false` ile çalışır.') },
+          { name: 'onOpenChange', type: '(open: boolean) => void', description: t('Runs with `false` when it is closed with its button. A sticky bar under it (a GlassNavbar with `top-14`) gives up its `top-14` here.', 'Butonuyla kapatılınca `false` ile çalışır. Altındaki yapışkan bir çubuk (`top-14` alan bir GlassNavbar) `top-14`\'ünü burada bırakır.') },
           { name: 'closeLabel / pauseLabel / playLabel', type: 'string', default: '\'Close\' / \'Pause\' / \'Play\'', description: t('What a screen reader says for its buttons. Write them in the page\'s language.', 'Ekran okuyucunun butonları için söyledikleri. Sayfanın dilinde yaz.') },
           { name: 'surface', type: '\'frosted\' | \'clear\' | \'liquid\' | \'hybrid\'', default: '\'frosted\'', description: t('Which glass, as on Card. Frosted keeps the line readable over any page.', 'Hangi cam, Card\'daki gibi. Buzlu olan, satırı her sayfanın üstünde okunur tutar.') },
           { name: 'className', type: 'string', description: t('Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default).', 'Kendi başlığının altındaki yeri (`top-14`), katmanı (`z-*`, varsayılan 40).') },
@@ -14309,9 +14311,9 @@ const [day, setDay] = useState<string | null>('2026-10-16')
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassEventCalendar } from '@/components/liquid-glass/glass-event-calendar'
+        code: `import { GlassEventCalendar, type GlassEventCalendarEvent } from '@/components/liquid-glass/glass-event-calendar'
 
-const [events, setEvents] = useState([
+const [events, setEvents] = useState<GlassEventCalendarEvent[]>([
   { value: 'dentist', label: 'Dentist', start: '2026-10-13T10:00', end: '2026-10-13T10:45', tone: 'red' },
   { value: 'porto', label: 'Mei is in Porto', start: '2026-10-14', end: '2026-10-16', tone: 'green' }, // whole days
 ])
@@ -14397,7 +14399,7 @@ const [events, setEvents] = useState([
       {
         type: 'list',
         items: [
-          t('The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, Page Up and Page Down a page back and on.', 'Günler, Tab tuşunun tek durağı olan bir ızgaradır. Yukarı ve aşağı oklar bir günün içinde, etkinliklerinden boş yarım saatlerine gider; sol ve sağ oklar başka bir günde aynı saate, oradan da öteki haftaya geçer. Home ve End haftanın uçlarına, Page Up ve Page Down bir sayfa geri ve ileri gider.'),
+          t('The days are a grid with one stop of the Tab key. Up and down go through a day, from its events to the half hours nothing is on; left and right go to the same time on another day, and on into the next week. Home and End go to the ends of the week, or to the first and the last of a day or a list; Page Up and Page Down a page back and on, also where nothing is on it.', 'Günler, Tab tuşunun tek durağı olan bir ızgaradır. Yukarı ve aşağı oklar bir günün içinde, etkinliklerinden boş yarım saatlerine gider; sol ve sağ oklar başka bir günde aynı saate, oradan da öteki haftaya geçer. Home ve End haftanın uçlarına, bir günde ya da listede ilkine ve sonuncusuna gider; Page Up ve Page Down, sayfada hiçbir şey olmasa da, bir sayfa geri ve ileri gider.'),
           t('Enter opens an event, or makes one in an empty place. Space lifts an event: then the arrow keys move it, with Shift its end, Space lets it go and Escape puts it back. Everything a hand can do has a key.', 'Enter bir etkinliği açar ya da boş bir yerde yenisini yapar. Boşluk bir etkinliği kaldırır: sonra ok tuşları onu, Shift ile sonunu taşır; Boşluk bırakır, Escape geri koyar. Elin yapabildiği her şeyin bir tuşu vardır.'),
           t('An event is read with its name, its day and its time, and every step of a move is read out. Its colour is never the only sign.', 'Bir etkinlik adı, günü ve saatiyle okunur; taşımanın her adımı da söylenir. Rengi hiçbir zaman tek işaret değildir.'),
           t('A finger lifts an event after it has rested on it for a fifth of a second; one that moves sooner scrolls.', 'Parmak, bir etkinliğin üstünde saniyenin beşte biri kadar durunca onu kaldırır; daha önce hareket ederse kaydırır.'),
@@ -14902,7 +14904,7 @@ import { GlassTimePicker } from '@/components/liquid-glass/glass-time-picker'
       {
         type: 'code',
         title: 'open.tsx',
-        code: `import { GlassButton } from '@/components/liquid-glass'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 function open(button: Element) {
@@ -14958,7 +14960,7 @@ SWEEP.colors = GREEN`,
         title: 'hero.tsx',
         code: `import { useEffect, useRef } from 'react'
 
-import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
@@ -15242,6 +15244,41 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'A Button Group, Toggle Group, Split Button, Toolbar or Menubar that is off dims as one, and two pressed tools side by side in a Toolbar join.',
           'Kapalı bir Button Group, Toggle Group, Split Button, Toolbar ya da Menubar tek parça olarak soluyor ve Toolbar\'da yan yana basılı iki araç birleşiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'What you copy from a page now compiles after the commands that page shows: every example imports from the component\'s own file, and where it uses another component or an icon set the page says so, with the command. A new Vite project builds with the kit as it is, and examples that need `"use client"` in Next.js have it.',
+          'Bir sayfadan kopyaladığın kod artık o sayfadaki komutlardan sonra derleniyor: her örnek bileşenin kendi dosyasından içe aktarıyor; başka bir bileşen ya da ikon seti kullanıyorsa sayfa bunu komutuyla birlikte söylüyor. Yeni bir Vite projesi kitle olduğu gibi derleniyor, Next.js\'te `"use client"` gereken örneklerde de bu satır var.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Fields written the way React\'s own are, with `value` and `onChange`, no longer lose letters while you type.',
+          'React\'in kendi alanları gibi `value` ve `onChange` ile yazılan alanlar artık yazarken harf kaybetmiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A tap that closes a Lightbox no longer presses the page behind it, a menu closes before the question it asks, and Sidebar\'s sheet closes once a page is chosen.',
+          'Lightbox\'ı kapatan dokunuş artık arkadaki sayfaya basmıyor, menü sorduğu sorudan önce kapanıyor ve Sidebar\'ın sheet\'i sayfa seçilince kapanıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Message Scroller holds the line you are reading whatever goes, folds or grows around it, and a sentence copied by hand is only what is seen.',
+          'Message Scroller, çevresinde ne silinir, katlanır ya da büyürse büyüsün okuduğun satırı tutuyor; elle kopyalanan cümle de yalnızca görünenden oluşuyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Fields side by side share the row on a phone, and Tabs, Toggle Group, Button Group and Chip are only as wide as what is in them in a column.',
+          'Yan yana alanlar telefonda satırı paylaşıyor; Tabs, Toggle Group, Button Group ve Chip bir sütunda yalnızca içindekiler kadar geniş.',
         ),
       },
     ],

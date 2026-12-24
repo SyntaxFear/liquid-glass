@@ -5,6 +5,8 @@
 > A floating bar of glass for the main sections of an app.
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FavouriteIcon, LibraryIcon, MusicNote03Icon, UserIcon } from '@hugeicons/core-free-icons'
 
@@ -67,6 +69,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tab-bar.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 > The behaviour (one tab stop, arrow keys, each tab tied to its panel) comes from UI SDK's Tabs, so Tab Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -74,7 +82,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tab-bar.json
 ```tsx
 import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
 
-const [tab, setTab] = useState('home')
+const [tab, setTab] = useState<'home' | 'saved'>('home')
 
 <GlassTabBar
   aria-label="Sections"

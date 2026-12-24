@@ -284,7 +284,7 @@ export function GlassSheetFooter({ className = '', ...rest }: ComponentProps<typ
 export function GlassSheetClose({ variant = 'quiet', className = '', type, action, ...rest }: GlassSheetCloseProps) {
   if (type === 'submit') return <GlassDialogClose type="submit" variant={variant} className={className} {...(rest as Omit<GlassDialogCloseProps, 'type' | 'action'>)} />
   // A press lights the pane where it lands, as a choice in a menu does.
-  return <DrawerClose data-glass-pick="" action={action} className={`${paneButton(variant)} ${className}`} {...rest} />
+  return <DrawerClose data-glass-pick="" action={action} className={`${giveWay(className, paneButton(variant))} ${className}`} {...rest} />
 }
 
 export default GlassSheet

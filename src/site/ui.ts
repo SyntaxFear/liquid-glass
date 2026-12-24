@@ -5,7 +5,7 @@ export const UI = {
     band: { text: 'Save Children', label: 'Save Children: donate to Gaza through IHH (opens in a new tab)' },
     lang: { label: 'Language', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Toggle theme', light: 'Light', dark: 'Dark' },
-    code: { copy: 'Copy', copied: 'Copied', preview: 'Preview', code: 'Code', packageManager: 'Package manager', example: 'Example' },
+    code: { copy: 'Copy', copied: 'Copied', preview: 'Preview', code: 'Code', packageManager: 'Package manager', example: 'Example', pageNeeds: (names: string) => `The code on this page also uses ${names}:`, exampleNeeds: (names: string) => `This example also uses ${names}:` },
     tempo: { label: 'Speed', default: 'Default', quick: 'Quick', quickHint: 'Emil Kowalski\'s timings: in by 250 ms, out by 200' },
     docs: {
       pagination: 'Previous and next page',
@@ -115,7 +115,7 @@ export const UI = {
     band: { text: 'Çocukları kurtar', label: 'Çocukları kurtar: İHH üzerinden Gazze\'ye bağış yap (yeni sekmede açılır)' },
     lang: { label: 'Dil', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Temayı değiştir', light: 'Açık', dark: 'Koyu' },
-    code: { copy: 'Kopyala', copied: 'Kopyalandı', preview: 'Önizleme', code: 'Kod', packageManager: 'Paket yöneticisi', example: 'Örnek' },
+    code: { copy: 'Kopyala', copied: 'Kopyalandı', preview: 'Önizleme', code: 'Kod', packageManager: 'Paket yöneticisi', example: 'Örnek', pageNeeds: (names: string) => `Bu sayfadaki kod ayrıca şunları kullanır: ${names}.`, exampleNeeds: (names: string) => `Bu örnek ayrıca şunları kullanır: ${names}.` },
     tempo: { label: 'Hız', default: 'Varsayılan', quick: 'Hızlı', quickHint: 'Emil Kowalski\'nin süreleri: 250 ms\'de açılır, 200 ms\'de kapanır' },
     docs: {
       pagination: 'Önceki ve sonraki sayfa',

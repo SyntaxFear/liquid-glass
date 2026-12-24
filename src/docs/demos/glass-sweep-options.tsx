@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
 
 // Sets of four to start from, each read from the back of the wave to its front.

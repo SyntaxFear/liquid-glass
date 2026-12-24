@@ -51,6 +51,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/marquee.json
 ```
 
+The code on this page also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 ## Usage
 
 ```tsx
@@ -72,6 +78,8 @@ Give it each thing once. It measures them and repeats the row as often as its wi
 ### Two rows to take by hand
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { BUTTON_SQUARE, GlassButton } from '@/components/liquid-glass/glass-button'
@@ -129,6 +137,8 @@ With `draggable` it follows the hand, glides on when it is thrown, either way, a
 ### A column
 
 ```tsx
+'use client'
+
 import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
 import { FOCUS_INSIDE, INK, PLATE, QUIET } from '@/components/liquid-glass/glass-parts'
 

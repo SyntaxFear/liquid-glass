@@ -5,6 +5,8 @@
 > A message that stays on the page, where it matters: over the form it is about or at the head of a list. Close it and it folds away while what is under it moves up into its place.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassAlert, GlassAlertAction } from '@/components/liquid-glass/glass-alert'
@@ -60,6 +62,12 @@ export default function Demo() {
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/alert.json
+```
+
+The code on this page also uses Card:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 ## Usage

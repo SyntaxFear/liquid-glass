@@ -495,6 +495,8 @@ export function createEditor(first: string, options: Options) {
   let fresh = true
   // A step has the caret as it was before it and after it: an undo goes back to the first, a redo to the second.
   let step: Step = { doc, selection, before: null }
+  /** An undo has selected these words, not the visitor: no tools come up over them, where the button for the next undo may be. */
+  let stepped = false
   const stack = createUndoStack(step)
   const listeners = new Set<() => void>()
 
@@ -566,7 +568,7 @@ export function createEditor(first: string, options: Options) {
       kind: lines.every((line) => line.kind === lines[0].kind) ? lines[0].kind : null,
       empty: isEmpty(doc),
       length: count(doc),
-      selected: equal(from, to) ? '' : `${from.line}.${from.at}-${to.line}.${to.at}`,
+      selected: stepped || equal(from, to) ? '' : `${from.line}.${from.at}-${to.line}.${to.at}`,
       focused: !!el && document.activeElement === el,
       can: { undo: stack.canUndo(), redo: stack.canRedo(), indent: nested(1) !== doc, outdent: nested(-1) !== doc },
     }
@@ -634,6 +636,7 @@ export function createEditor(first: string, options: Options) {
     const next = { anchor: pointOf(now.anchorNode, now.anchorOffset), focus: pointOf(now.focusNode, now.focusOffset) }
     if (selection && equal(next.anchor, selection.anchor) && equal(next.focus, selection.focus)) return
     selection = next
+    stepped = false
     pending = null
     stack.seal()
     tell()
@@ -715,6 +718,7 @@ export function createEditor(first: string, options: Options) {
     const changed = now !== made
     const was = selection
     made = now
+    stepped = !record
     selection = after
     pending = null
     if (drawn) shown = write(doc, true)

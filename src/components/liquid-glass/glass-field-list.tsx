@@ -415,7 +415,7 @@ export function GlassFieldList({
         side={held ?? side}
         sideOffset={12}
         // (Where there is little room it is as tall as the room, down to four rows: with less than those it opens on the other side.)
-        className={`${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) flex-col`}
+        className={`${LIST_SURFACE} flex ${OPENED_ROOM} w-(--anchor-width) max-w-[calc(100vw-1rem)] flex-col`}
       >
         {(state: State) => (
           <>

@@ -46,7 +46,7 @@ import { Children, cloneElement, createContext, useContext, useImperativeHandle,
 import { useGrow } from './glass-grow'
 import { GlassInputDroplet, GlassInputRoom, INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputDropletProps, type GlassInputSize } from './glass-input'
 import { GlassLayer, GlassSwap, offProps, type GlassMaterial } from './glass-layer'
-import { AUTOFILL, LINE, softButton, upTo } from './glass-parts'
+import { AUTOFILL, LINE, ownHeight, softButton, upTo, TypedInput, TypedTextarea } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -146,7 +146,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
     <InputGroup
       ref={host}
       data-glass-host=""
-      className={`group/glass relative inline-flex shrink-0 cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
@@ -169,7 +169,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
 /** The input: UI SDK's, with every native prop. It takes the room that is left. */
 export function GlassInputGroupInput({ disabled, className = '', ...rest }: GlassInputGroupInputProps) {
   const group = useContext(GroupContext)
-  return <Input disabled={disabled || group.disabled} className={`h-full flex-1 text-ellipsis ${INPUT_TEXT} ${className}`} {...rest} />
+  return <Input render={<TypedInput />} disabled={disabled || group.disabled} className={`h-full flex-1 text-ellipsis ${INPUT_TEXT} ${className}`} {...rest} />
 }
 
 /** A text of more than one line, as GlassTextarea's. The controls after it stand in a bar under it. */
@@ -179,6 +179,7 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
     // (Out over the bar's 3 px on both sides: the text stands where an input's does.)
     <div className={`-mx-[3px] w-[calc(100%+6px)] shrink-0 ${TEXTAREA_SIZES[group.size].above}`}>
       <Textarea
+        render={<TypedTextarea />}
         autoResize
         rows={rows}
         disabled={disabled || group.disabled}

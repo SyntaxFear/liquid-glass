@@ -1416,8 +1416,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       ctx,
       dirty: true,
       visible: bare,
-      // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`).
-      choices: grows,
+      // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`). And around the button in a field, which has none of its own.
+      choices: grows || field,
       // Shut, the control is a button, pulled after the pointer that holds it (see stepSwell).
       pull: !field && !bare,
       grow: 1,

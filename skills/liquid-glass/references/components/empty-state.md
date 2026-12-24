@@ -69,9 +69,11 @@ Say what will stand here, not only that there is nothing, and give one button th
 ### Five reasons
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassEmptyState, GlassEmptyStateAction, type GlassEmptyStateKind } from '@/components/liquid-glass/glass-empty-state'
 
 const kinds = [
@@ -98,9 +100,17 @@ export default function Demo() {
 }
 ```
 
+This example also uses Tabs:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+```
+
 ### In a list
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
@@ -135,6 +145,12 @@ export default function Demo() {
     </div>
   )
 }
+```
+
+This example also uses Card and Input:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/input.json
 ```
 
 `size="sm"` stands in something: a card, a table, a list that has opened. It has no glass of its own, takes the colour of the text around it, and its buttons are soft pills, so it may lie on glass.

@@ -42,7 +42,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
-import { fills, SHAPED } from './glass-parts'
+import { fills, SHAPED, ownsTap } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -897,6 +897,8 @@ export function GlassSlideToConfirm({
       },
     }
 
+    // (Confirmed, it may be gone from under the finger.)
+    const spend = ownsTap(root)
     const usable = () => !locked && !root.hasAttribute('data-disabled') && live.current.state === 'idle'
     const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
     const onMove = (e: PointerEvent) => {
@@ -907,7 +909,10 @@ export function GlassSlideToConfirm({
       while (trail.length > 2 && t - trail[0].t > FLICK.window) trail.shift()
       // The end confirms by itself, without waiting for the finger to lift: a touch that ends
       // in a system gesture or outside the window may never send its `pointerup`.
-      if (dragGoal >= travel) commit()
+      if (dragGoal >= travel) {
+        spend()
+        commit()
+      }
       wake()
     }
     const onUp = (e: PointerEvent) => {
@@ -918,8 +923,10 @@ export function GlassSlideToConfirm({
       const first = trail[0]
       const speed = first && e.timeStamp - first.t > 0 && e.timeStamp - first.t <= FLICK.window * 2 ? (dragGoal - first.x) / (e.timeStamp - first.t) : 0
       trail = []
-      if (e.type === 'pointerup' && (way >= live.current.threshold || (way >= FLICK.from && speed >= FLICK.speed))) commit()
-      else {
+      if (e.type === 'pointerup' && (way >= live.current.threshold || (way >= FLICK.from && speed >= FLICK.speed))) {
+        spend()
+        commit()
+      } else {
         input = 'none'
         setValue(0)
       }

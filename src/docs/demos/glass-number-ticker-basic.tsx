@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 
 // It counts up as it comes into view: each digit rolls on a drum of its own to its place, one after the

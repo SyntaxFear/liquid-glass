@@ -39,7 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { MENU_SCROLLS } from './glass-menu'
 import { MENUBAR_SIZES, createJourney } from './glass-menubar'
 import { GlassNavbarMenu, NavbarAnchor, WITH_ROOM, useNavbar, type GlassNavbarLinksProps } from './glass-navbar'
-import { FOCUS_INSIDE, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus } from './glass-parts'
+import { FOCUS_INSIDE, giveWay, Glyph, LIST_SURFACE, noWider, ownWidth, QUIET_ON_GLASS, SLIDE, TURNS, Holding, useHold, useHoldsFocus } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassScrollBar } from './glass-scroll-bar'
@@ -255,9 +255,9 @@ export function GlassNavigationMenuItem({ value, className = '', ...rest }: Glas
 }
 
 /** A word in the bar: Menubar's at each size, or a link's of the GlassNavbar, which has no fill under the pointer, as Tabs'. */
-const useWord = () => {
+const useWord = (className = '') => {
   const size = useContext(BarContext)
-  return `relative inline-flex shrink-0 cursor-pointer items-center rounded-full whitespace-nowrap select-none transition-[background-color] duration-150 ${size ? `font-medium hover:bg-current/10 ${MENUBAR_SIZES[size].word}` : 'h-10 gap-1.5 px-4 text-sm font-semibold'} ${FOCUS_INSIDE}`
+  return `relative inline-flex shrink-0 cursor-pointer items-center rounded-full whitespace-nowrap select-none transition-[background-color] duration-150 ${giveWay(className, size ? `font-medium hover:bg-current/10 ${MENUBAR_SIZES[size].word}` : 'h-10 gap-1.5 px-4 text-sm font-semibold')} ${FOCUS_INSIDE}`
 }
 
 /** The word that opens a panel: under the pointer, with a press, or with ↓. */
@@ -265,7 +265,7 @@ export function GlassNavigationMenuTrigger({ children, className = '', ...rest }
   const { closeSheet } = useNavbar()
   const { popup } = useContext(ItemContext)
   const size = useContext(BarContext)
-  const word = useWord()
+  const word = useWord(className)
   // In the sheet its links are in sight, under its name; those of a word that is off are not there either.
   if (closeSheet) return <p data-off={rest.disabled ? '' : undefined} className={`px-4 pt-4 pb-1 text-[13px] leading-5 font-medium ${rest.disabled ? 'opacity-40' : QUIET_ON_GLASS}`}>{children}</p>
   return (
@@ -343,7 +343,7 @@ const withIcon = (icon: ReactNode, asChild: boolean, children: ReactNode) => {
 export function GlassNavigationMenuLink({ children, icon, description, current = false, asChild = false, className = '', ...rest }: GlassNavigationMenuLinkProps) {
   const { inBar, closeSheet } = useNavbar()
   const panel = useContext(InPanel)
-  const word = useWord()
+  const word = useWord(className)
   if (closeSheet)
     return (
       <NavbarAnchor current={current} asChild={asChild} className={`[&>svg]:size-5 [&>svg]:shrink-0 ${className}`} {...rest}>

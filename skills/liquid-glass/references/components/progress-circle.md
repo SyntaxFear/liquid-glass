@@ -5,9 +5,11 @@
 > Progress bent round: a ring that fills in a tube of clear glass, with the value rolling in the middle. Four sizes, from one that stands in a line of text to one of its own; several rings can lie one in another.
 
 ```tsx
+'use client'
+
 import { useEffect, useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 // Press Upload: how long it takes is not known at first, so a stretch of colour runs round in the tube.
@@ -45,6 +47,12 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress-circle.json
 ```
 
+The code on this page also uses Button:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+```
+
 > What a screen reader hears comes from UI SDK's Progress, so Progress Circle needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
@@ -66,11 +74,13 @@ The track, the colours, the tube and the spring are those of Progress. The fill 
 ### Rings in rings
 
 ```tsx
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { DropletIcon, MountainIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 // Three goals of one day on the trail, one ring in another under a single pane of glass, with an icon in
@@ -108,14 +118,22 @@ export default function Demo() {
 }
 ```
 
+This example also uses Hugeicons:
+
+```bash
+npm install @hugeicons/core-free-icons @hugeicons/react
+```
+
 `rings` go from the outside in and lie under one pane of glass, a disc with a hole in it. Each has a name for a screen reader; for the eye, write beside them which is which. `children` stand in the middle.
 
 ### In a list, and in steps
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 const maps = [

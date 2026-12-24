@@ -5,6 +5,8 @@
 > A select whose list swells out of its button as one body of glass, holds on by a neck that stretches and snaps, and closes by the same motion played backwards.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
@@ -95,6 +97,8 @@ Give the options a `group` and they stand under its name; keep the options of on
 ### Search and groups
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
@@ -141,7 +145,7 @@ export default function Demo() {
 The stretch is not tied to a select. `GlassPopup`, which ships with it, puts the same motion on any control and the surface it opens (a menu, a popover):
 
 ```tsx
-import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass'
+import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup()
 
@@ -171,7 +175,7 @@ const popup = useGlassPopup()
 | --- | --- | --- | --- |
 | `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`. |
-| `label` | `ReactNode` | — | The field's label, tied to the button. |
+| `label` | `ReactNode` | — | The field's label, tied to the button; it needs no GlassField. It begins at the button's edge: among GlassFields, whose labels begin 16 px in, write `label={<span className="ps-4">Role</span>}`. |
 | `options` | `{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
 | `search` | `string` | — | Puts a search field over the list; the text is its placeholder and its name. |
 | `empty` | `ReactNode` | `'No results'` | Shown when nothing matches the search. |

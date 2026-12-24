@@ -205,7 +205,7 @@ export type GlassFiltersProps<Row> = {
   locale?: string
   /** On the whole: its width (that of its place by default). */
   className?: string
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue'>
+} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── What a condition says of a row ──────────────────────────────────────────
 
@@ -496,7 +496,7 @@ function Condition({ field, filter, draft, was, open, onOpen, onFilter, onRemove
               <span className={`truncate font-normal opacity-70 ${CUT.how(compares, isBare(operator))}`}>{compares}</span>
             )}
             {!isBare(operator) && (
-              <PopoverTrigger ref={what} disabled={disabled} className={`${softButton('sm', 'bare')} ${CUT.what(says)} opacity-100! ${s.part} ${PART}`}>
+              <PopoverTrigger ref={what} data-glass-pick="" disabled={disabled} className={`${softButton('sm', 'bare')} ${CUT.what(says)} opacity-100! ${s.part} ${PART}`}>
                 <span className="max-w-48 truncate">{says}</span>
               </PopoverTrigger>
             )}
@@ -704,7 +704,7 @@ export function GlassFilters<Row>({
               disabled={disabled}
               aria-label={`${word}, ${match === 'all' ? labels.all : labels.any}`}
               onClick={() => setMatch(match === 'all' ? 'any' : 'all')}
-              className={`px-2! font-normal! ${INK} ${n ? '-mx-1' : 'absolute! end-full me-1 opacity-0!'}`}
+              className={`px-2! font-normal! ${INK} ${n ? '-mx-1' : 'absolute! end-full me-1 opacity-0! motion-reduce:transition-none!'}`}
             >
               {word}
             </GlassSoftButton>
