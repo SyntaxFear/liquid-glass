@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass, joined } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, ownWidth, QUIET, ROW_CORNERS, STAYS, STAYS_IN, TURNS, useStays, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -269,6 +269,12 @@ function useHighlight() {
 export function GlassSidebar({ children, label = 'Sidebar', side = 'start', variant = 'plain', className = '', ...rest }: GlassSidebarProps) {
   const { open, openMobile, setOpenMobile, storageKey } = useAround()
   const root = useRef<HTMLDivElement>(null)
+  // (What stays is the panel in it.)
+  const panes = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    panes.current = root.current?.querySelector<HTMLElement>(':scope > .sticky') ?? null
+  }, [variant])
+  useStays(panes)
   const written = useWritten()
   const [controller] = useState(createTooltipController)
   const [name, about] = useState('')
@@ -283,7 +289,7 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
 
   const glass = variant === 'glass'
   const width = WIDTH[variant]
-  const inside = 'sticky flex flex-col'
+  const inside = `sticky flex flex-col ${STAYS}`
   return (
     <>
       <div
@@ -344,7 +350,7 @@ export function GlassSidebarFooter({ className = '', ...rest }: Box) {
 export function GlassSidebarContent({ className = '', 'aria-label': label = 'Main', ...rest }: Box) {
   return (
     <>
-      <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto px-3 py-1 ${NO_BARS} ${className}`} {...rest} />
+      <nav aria-label={label} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-x-clip overflow-y-auto px-3 py-1 ${STAYS_IN} ${NO_BARS} ${className}`} {...rest} />
       <GlassScrollBar className="in-data-[sidebar-folded]:hidden" />
     </>
   )

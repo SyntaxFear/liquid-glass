@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { FOLD, useFold } from './glass-alert'
 import { GlassButtonGroupText } from './glass-button-group'
 import { GlassCounter } from './glass-counter'
-import { Glyph, Going, hugs, openedOver, useAsOpen } from './glass-parts'
+import { Glyph, Going, hugs, openedOver, STAYS, useAsOpen, useStays } from './glass-parts'
 import { GlassToolbar, GlassToolbarButton, type GlassToolbarProps, type GlassToolbarSize } from './glass-toolbar'
 
 export type GlassActionBarProps = {
@@ -110,6 +110,7 @@ export function GlassActionBar({
   const bar = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(bar, open)
   useRise(bar, there)
+  useStays(place, there)
 
   // (On its way out it says what it said.)
   const said = useAsOpen(open, { count, children })
@@ -176,7 +177,7 @@ export function GlassActionBar({
           {...rest}
         >
           <Going open={open}>
-            <div ref={bar} className="min-h-0">
+            <div ref={bar} className={`min-h-0 ${STAYS}`}>
               <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK}>
                 {/* (What the bar is about, and over any colour: not stepped back.) */}
                 <GlassButtonGroupText className="tabular-nums opacity-100!">
