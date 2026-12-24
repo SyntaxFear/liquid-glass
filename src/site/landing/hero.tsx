@@ -120,14 +120,21 @@ function Drop() {
   }
   useEffect(() => () => release.current?.(), [])
 
-  // Its place is the word that says what it does.
+  // Its place is the word that says what it does; on a phone, whose words are too small for it, the ridge under them.
   useLayoutEffect(() => {
     const el = drop.current!
     const words = el.parentElement!
     const home = () => {
       const word = words.querySelector<HTMLElement>('[data-word]')!
-      el.style.left = `${word.offsetLeft + (word.offsetWidth - el.offsetWidth) / 2}px`
-      el.style.top = `${word.offsetTop + (word.offsetHeight - el.offsetHeight) / 2}px`
+      let left = word.offsetLeft + (word.offsetWidth - el.offsetWidth) / 2
+      let top = word.offsetTop + (word.offsetHeight - el.offsetHeight) / 2
+      if (matchMedia('(width < 40rem)').matches) {
+        const [above, below] = ['[data-above]', '[data-below]'].map((part) => words.closest('section')!.querySelector(part)!.getBoundingClientRect())
+        left = (words.offsetWidth - el.offsetWidth) / 2
+        top = (above.bottom + below.top - el.offsetHeight) / 2 - words.getBoundingClientRect().top
+      }
+      el.style.left = `${left}px`
+      el.style.top = `${top}px`
     }
     home()
     const size = new ResizeObserver(home)
@@ -173,7 +180,7 @@ function Drop() {
       onPointerMove={carry}
       onPointerUp={letGo}
       onPointerCancel={letGo}
-      className="absolute left-1/2 z-10 h-[1.3em] w-[3.1em] cursor-grab sm:size-[1.44em] touch-none rounded-full select-none active:cursor-grabbing"
+      className="absolute left-1/2 z-10 size-[1.9em] cursor-grab touch-none rounded-full transition-opacity duration-300 select-none not-has-data-glass-ready:opacity-0 active:cursor-grabbing sm:size-[1.44em]"
     >
       <GlassCard surface="clear" adaptive={false} className="size-full rounded-full" />
     </div>
@@ -213,7 +220,7 @@ export function Hero({ locale }: { locale: Locale }) {
           <Drop />
         </div>
         <p className="mt-7 max-w-[34rem] text-[17px] leading-[1.45] font-medium tracking-[-0.01em] text-balance sm:text-[21px]">{t.lead(CATALOG.length)}</p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div data-above="" className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <GlassButton asChild size="lg" material="tinted" className="bg-[#0071e3] text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
             <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: 'installation' }}>
               {t.start}
@@ -239,7 +246,7 @@ export function Hero({ locale }: { locale: Locale }) {
             <p className="text-[13px] font-medium opacity-70">{t.sky[sky]}</p>
           </div>
         </GlassCard>
-        <GlassCard className="flex w-full max-w-[26rem] flex-col gap-3 rounded-[30px] px-5 py-4 lg:h-[136px] lg:justify-between lg:p-5">
+        <GlassCard data-below="" className="flex w-full max-w-[26rem] flex-col gap-3 rounded-[30px] px-5 py-4 lg:h-[136px] lg:justify-between lg:p-5">
           <p className="flex items-baseline justify-between text-[15px] font-semibold">
             <span>{t.time}</span>
             <span className="tabular-nums">{hour === null ? '\u00a0' : clock(now)}</span>
