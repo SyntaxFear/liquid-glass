@@ -250,9 +250,10 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     if (control.isSticking() && !easing && !pressed && !fingers) note()
     else hold()
     // (What folds takes the box up with it. UI SDK takes that for somebody who scrolls, and lets go of the end; a real hand has ended `easing` first.)
-    if (easing && !control.isSticking()) control.scrollToEnd()
+    // (One that had to be taken back has not arrived, wherever it stands: the fold goes on.)
     const far = gap()
-    if (far < 2) easing = false
+    if (easing && !control.isSticking()) control.scrollToEnd()
+    else if (far < 2) easing = false
     if ((isWithEnd() || far < 2) && count) tell.onNew((count = 0))
     const gone = !isWithEnd() && far > (count ? 2 : AWAY)
     if (gone !== away) tell.onAway((away = gone))
