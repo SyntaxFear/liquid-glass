@@ -725,6 +725,8 @@ function Avatar({ size, file, src, job, words, children, mark, plain, look, corn
 /** So many reasons are written out; the heading over them counts them all. */
 const REASONS = 5
 
+const NONE: File[] = []
+
 export function GlassFileUpload<Result = unknown>({
   variant = 'well',
   size = 'md',
@@ -735,6 +737,7 @@ export function GlassFileUpload<Result = unknown>({
   list = true,
   upload,
   onUploaded,
+  value: given,
   onValueChange,
   onReject,
   accept = variant === 'avatar' ? 'image/*' : undefined,
@@ -765,6 +768,8 @@ export function GlassFileUpload<Result = unknown>({
   ref,
   ...rest
 }: GlassFileUploadProps<Result>) {
+  // (`null`, as a server says that there is none, is an empty one.)
+  const value = given === null ? NONE : given
   const locale = usePageLocale(ownLocale)
   const root = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => root.current as HTMLDivElement, [])
@@ -813,7 +818,7 @@ export function GlassFileUpload<Result = unknown>({
   return (
     <FileInput
       ref={root}
-      {...{ accept, multiple: !one, directory: directory && !avatar, maxFiles, maxSize, minSize }}
+      {...{ value, accept, multiple: !one, directory: directory && !avatar, maxFiles, maxSize, minSize }}
       onValueChange={(next, details) => {
         onValueChange?.(next, details)
         if (!details.rejected.length) setLeft((was) => (was.open ? { ...was, open: false } : was))

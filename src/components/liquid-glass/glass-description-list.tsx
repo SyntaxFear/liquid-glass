@@ -100,7 +100,7 @@ export function GlassDescriptionList({ children, columns = 1, layout = columns =
       </dl>
     </div>
   )
-  if (variant === 'bare') return <div className={`min-w-0 ${width} ${className}`}>{list}</div>
+  if (variant === 'bare') return <div className={`not-prose min-w-0 ${width} ${className}`}>{list}</div>
   return <GlassPanel className={`min-w-0 ${width} ${has('p') || has('px') ? '' : 'px-4'} ${className}`}>{list}</GlassPanel>
 }
 
