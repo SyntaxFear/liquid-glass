@@ -165,6 +165,7 @@ One need, one component. They never overlap.
 | Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
 | Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
 | Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
+| Return | The way back up a long page | `GlassBackToTop` | `back-to-top` |
 
 ### When two come close
 

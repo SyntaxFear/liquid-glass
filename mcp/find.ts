@@ -13,6 +13,7 @@ const ALSO: Record<string, string> = {
   'split-button': 'button with dropdown|send later|merge options',
   'copy-button': 'clipboard|copy to clipboard|copy link',
   'floating-action-button': 'fab|speed dial|plus button',
+  'back-to-top': 'scroll to top|go to top|jump to top|return to top|up button',
   toolbar: 'editor tools|overflow tools|ribbon',
   'action-bar': 'selected rows|ticked rows|items are selected|rows are selected|bulk delete|bulk actions|selection bar|unsaved changes|batch',
   navbar: 'header|top bar|site header|app bar|navigation bar|hamburger',
