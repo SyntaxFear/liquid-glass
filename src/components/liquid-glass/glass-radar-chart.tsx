@@ -46,6 +46,8 @@ export type GlassRadarChartProps<Row> = {
 const NAMES = { gap: 10, line: 16, share: 0.3 }
 /** From the first spoke to the numbers of the scale. */
 const BESIDE = 5
+/** What a value's sample and the least gap after it take beside its number. */
+const SAMPLE = 34
 /** The shape is no smaller than this, whatever the names want (px from the middle to the rim). */
 const LEAST = 36
 /** Rings are drawn with corners at the spokes while those can be told apart, and round from here on. */
@@ -67,6 +69,16 @@ function radiusAt(radii: number[], turns: number): number {
   const angle = TURN / n
   const down = from * Math.sin(share * angle) + to * Math.sin((1 - share) * angle)
   return down > 1e-6 ? (from * to * Math.sin(angle)) / down : down === down ? 0 : NaN
+}
+
+/** The numbers of the rings. Out of ten the rim is ten and not twelve: round steps that end where the scale does come first. */
+function ringsOf(lo: number, hi: number, most: number, whole: boolean) {
+  for (let n = most; n > 0; n--) {
+    const step = Number(((hi - lo) / n).toPrecision(12))
+    const lead = Number((step / 10 ** Math.floor(Math.log10(step) + 1e-9)).toPrecision(9))
+    if ([1, 2, 2.5, 5].includes(lead) && (!whole || Number.isInteger(step))) return { ticks: Array.from({ length: n + 1 }, (_, i) => Number((lo + i * step).toPrecision(12))), step }
+  }
+  return niceTicks(lo, hi, most, whole)
 }
 
 /** The outline through the corners that are there, as far as it goes; `closed` only if all are. */
@@ -153,7 +165,7 @@ export function GlassRadarChart<Row extends object>({
     })
     radius = clamp(radius, LEAST, Math.max(LEAST, Math.min(cx, cy) - NAMES.gap))
 
-    const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor(radius / 26), 1, 5), counts)
+    const { ticks, step } = ringsOf(lo, hi, clamp(Math.floor(radius / 26), 1, 5), counts)
     const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step) })
     const [from, to] = [ticks[0], ticks[ticks.length - 1]]
     const out = (value: number) => ((value - from) / (to - from)) * radius
@@ -185,7 +197,11 @@ export function GlassRadarChart<Row extends object>({
       const box = { top, bottom: top + h, left, right: left + w }
       if (boxes.some((other) => box.top < other.bottom && other.top < box.bottom && box.left < other.right + 6 && other.left < box.right + 6)) return []
       boxes.push(box)
-      return [{ i, text, left, top, w, h, side: upright ? 'text-center' : dx > 0 ? 'text-left' : 'text-right' }]
+      const one = wide[i] <= most
+      // (The dots at its end stand past its last letter, in the gap to the rim: there is no other place for them where the lines end there.)
+      const over = one || upright ? 0 : NAMES.gap
+      const pad = dx > 0 ? { paddingLeft: over } : { paddingRight: over }
+      return [{ i, text, left: dx > 0 ? left - over : left, top, w: w + over, h, one, pad, side: upright ? 'text-center' : dx > 0 ? 'text-left' : 'text-right' }]
     })
     const goal: Tracks = {}
     const born: Tracks = {}
@@ -287,22 +303,22 @@ export function GlassRadarChart<Row extends object>({
                 </g>
               ))}
             </svg>
-            <div aria-hidden className={`absolute inset-0 text-xs tabular-nums ${QUIET}`}>
+            <div aria-hidden className={`absolute inset-0 text-xs ${QUIET}`}>
               {layout.rings.map(({ value, radius, text }) => (
-                <span key={value} className="absolute -translate-y-1/2 leading-4 whitespace-nowrap" style={{ top: layout.cy - radius, right: layout.width - layout.cx + BESIDE }}>
+                <span key={value} className="absolute -translate-y-1/2 leading-4 whitespace-nowrap tabular-nums" style={{ top: layout.cy - radius, right: layout.width - layout.cx + BESIDE }}>
                   {text}
                 </span>
               ))}
-              {layout.labels.map(({ i, text, left, top, w, h, side }) => (
-                <span key={i} dir="auto" className={`absolute line-clamp-2 leading-4 wrap-break-word ${side}`} style={{ left, top, width: w, maxHeight: h }}>
+              {layout.labels.map(({ i, text, left, top, w, h, one, side, pad }) => (
+                <span key={i} dir="auto" className={`absolute leading-4 ${one ? 'whitespace-nowrap' : 'line-clamp-2 wrap-break-word'} ${side}`} style={{ left, top, width: w, maxHeight: h, ...pad }}>
                   {text}
                 </span>
               ))}
             </div>
             <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {read !== null && (
-              <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow}>
-                <p className="text-xs leading-4 opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>
+              <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow} least={roomy.value + (series.length > 1 ? SAMPLE : 0)}>
+                <p className="text-xs leading-4 wrap-anywhere opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>
                   {names[read]}
                 </p>
                 {series.map(({ key }, s) => (
