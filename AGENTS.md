@@ -213,6 +213,9 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-world-clock.tsx` (tell): GlassItems whose time is in the `actions` slot (`meta` is quiet and small), on GlassCounter's drums. The day and the distance are the difference of two wall clocks at that very moment (`wallOf`), never an offset that is kept: zones change theirs on different days. A zone the browser does not know throws in `Intl`; `formatter` turns that into a dash.
 - `glass-booking-slots.tsx` (book): GlassCalendar without its glass, and the times of a day in a listbox of soft buttons, on one GlassCard. The day that is looked at is not the value: only a press on a time chooses. The value counts only while its time is in `slots` and free; seen, read out and sent, it is none otherwise. The month that is shown is held here (`month`): never give the calendar a `key`, or it goes back and loses the focus while times are fetched. The two sides wrap by themselves (no container query, which would give the pane no width of its own in a row).
 
+- `glass-calculator.tsx` (reckon): what is seen, said, copied and pasted. `fits` makes a long number smaller by its container's width (`cqw`), without measuring; do not cut one. `walks` decides what Enter is.
+- `glass-sum.ts` (not a component): `pressKey(sum, key)` is all the arithmetic, and has no React. `KEPT` (15) is what is worked with and `MOST` (12) what is shown: the three between them hide what a computer rounds. A difference is rounded by the larger of its two numbers, and not by itself. Never read a sum with `eval`.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.

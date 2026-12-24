@@ -690,6 +690,7 @@ const ITEMS: RegistryItem[] = [
   },
   { name: 'number-keypad', title: 'GlassNumberKeypad', description: 'Tap: the ten digits as large keys for a PIN, an amount or a telephone number, for two thumbs and a real keyboard.', entries: [liquid('glass-number-keypad.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   { name: 'virtual-keyboard', title: 'GlassVirtualKeyboard', description: 'Spell: a keyboard on the screen that writes in whichever field has the focus, with Shift, signs and alphabets of your own.', entries: [liquid('glass-virtual-keyboard.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
+  { name: 'calculator', title: 'GlassCalculator', description: 'Reckon: the four sums, a percentage and a sign on one pane, with the sum over its result.', entries: [liquid('glass-calculator.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'tags-input',
     title: 'GlassTagsInput',
@@ -12821,6 +12822,77 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
     ],
   },
   {
+    slug: 'calculator',
+    group: 'components',
+    title: 'Calculator',
+    name: 'GlassCalculator',
+    description: 'A calculator on one pane: the four sums, a percentage, a sign. What is written stands over the result, 0.1 + 0.2 is 0.3, and a real keyboard writes, copies and pastes.',
+    verb: 'Reckon',
+    signature: 'The sum stays over its result.',
+    hero: 'glass-calculator-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A sum somebody needs on the way: a price, a share, a tip, hours by a rate.', 'Beside a number field, in a popover, so that nobody has to leave the page.'],
+        avoid: [
+          'A number that is only typed: use Number Input, or Number Keypad for a thumb.',
+          'A sum the page knows how to do: do it, and show the result.',
+          'Roots, powers and brackets: it has none.',
+        ],
+      },
+      { type: 'install', item: 'calculator' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCalculator } from '@/components/liquid-glass/glass-calculator'
+
+<GlassCalculator onResult={(result) => setTotal(result)} />`,
+      },
+      {
+        type: 'p',
+        text: 'Times and divided by go before plus and minus: 2 + 3 × 4 is 14. Pressing `=` once more does the last step again. 200 + 10 % is 220, for a percentage after plus or minus is of what stands before it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-calculator-field', title: 'Beside a field' },
+      {
+        type: 'p',
+        text: '`onResult` runs as `=` is pressed, with the number and the sum it came from. `defaultValue` is the number it begins with; the first digit begins another one, and a sign goes on with it.',
+      },
+      { type: 'demo', id: 'glass-calculator-tape', title: 'With a tape' },
+      {
+        type: 'p',
+        text: 'The second word that `onResult` brings is the sum as it is written. Keep it, and you have a tape.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue', type: 'number | null', description: 'The number that is seen large, when it is yours to keep, or at first. Another `value` from you begins a new sum with it.' },
+          { name: 'onValueChange', type: '(value: number | null) => void', description: 'Runs whenever another number is seen large, with every digit and with a result. Null: the sum cannot be done.' },
+          { name: 'onResult', type: '(value: number, sum: string) => void', description: 'Runs as `=` is pressed. Not for a sum that cannot be done.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Keys of 40, 48 or 64 px, on a pane of 240, 288 or 352 px. With a height of yours (`h-120`) they share it.' },
+          { name: 'locale', type: 'string', description: 'The language of the digits, the point and the thousands. Without it, the page\'s.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'No key can be pressed. Afterwards the focus is where it was.' },
+          { name: 'labels', type: '{ calculator, delete, allClear, clear, percent, sign, point, divide, times, minus, plus, equals, error }', description: 'The names of its keys, for a screen reader. `error` is seen, in place of a result that there is none of.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width (`w-full`), its height, its corners.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the pane.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A group of buttons with one tab stop. The arrow keys go from key to key, Home and End to the first and the last.',
+          'With the focus on it a real keyboard writes: digits, `+ - * /`, the point or the comma, `%`, Backspace. Delete clears, F9 changes the sign.',
+          'Enter is `=` for somebody who types, and presses the key for somebody who went to it with Tab or the arrows. Space always presses the key.',
+          'Copy takes the number without its thousands, paste reads one with its thousands and its currency, from a page of another language too. What is not clearly a number, such as `5%`, is left out.',
+          'A result is read out, the digits on the way to it are not.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tags-input',
     tempo: true,
     group: 'components',
@@ -16957,6 +17029,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'virtual-keyboard', text: 'Virtual Keyboard: a keyboard on the screen, for a till or a wall. It writes in any field that has the focus.' },
       { kind: 'new', page: 'world-clock', text: 'World Clock: what time it is in several places at once, now or at a moment of yours.' },
       { kind: 'new', page: 'booking-slots', text: 'Booking Slots: an appointment out of the free ones, a month of free days with the times of each beside it.' },
+      { kind: 'new', page: 'calculator', text: 'Calculator: the four sums, a percentage and a sign. The sum stands over its result, and a real keyboard writes, copies and pastes.' },
     ],
   },
   {

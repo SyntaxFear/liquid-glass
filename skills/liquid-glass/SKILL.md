@@ -194,6 +194,7 @@ One need, one component. They never overlap.
 | Spell | A keyboard on a screen that has none | `GlassVirtualKeyboard` | `virtual-keyboard` |
 | Tell | What time it is in several places at once, now or at a moment of yours | `GlassWorldClock` | `world-clock` |
 | Book | One time out of the free ones (a visit, a table, a class), by day | `GlassBookingSlots` | `booking-slots` |
+| Reckon | A sum somebody does on the page | `GlassCalculator` | `calculator` |
 
 ### When two come close
 
