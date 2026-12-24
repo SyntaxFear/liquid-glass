@@ -395,6 +395,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'country-picker',
+    title: 'GlassCountryPicker',
+    description: 'Settle: a field that takes one country, with every flag and every name in the page\'s language, found by a name, a code or what people call it. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-country-picker.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'listbox',
     title: 'GlassListbox',
     description: 'List: a list of choices that is always in view, one or several, whose flat highlight slides to the row you choose; on a glass panel, or a pane that floats over a map (GlassCard included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -7603,6 +7610,109 @@ const [teams, setTeams] = useState<string[]>(['guides'])
     ],
   },
   {
+    slug: 'country-picker',
+    tempo: true,
+    group: 'components',
+    title: 'Country Picker',
+    name: 'GlassCountryPicker',
+    description: 'A field that takes one country. All of them are in it, with their flags and their names in the page\'s language, and one is found by its name, its code or what people call it.',
+    verb: 'Settle',
+    signature: 'Every country, under its flag and in the page\'s language, found by a name, a code or “uk”.',
+    hero: 'glass-country-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The country of an address, a passport, a company.',
+          'A few countries that you serve, out of all: `countries`.',
+          'Several countries: `useCountryOptions` gives the same list to Multi Select.',
+        ],
+        avoid: [
+          'A telephone number: use Phone Input, which has the countries in it.',
+          'The language of a page, which is no country.',
+          'Three or four countries: use Select or Radio Group, where they are seen without typing.',
+        ],
+      },
+      { type: 'install', item: 'country-picker' },
+      {
+        type: 'note',
+        text: 'The behaviour (the arrow keys, the filter, the form, positioning, ARIA) comes from UI SDK\'s Combobox, so Country Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCountryPicker } from '@/components/liquid-glass/glass-country-picker'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+
+const [country, setCountry] = useState<string | null>(null)
+
+<GlassField name="country">
+  <GlassFieldLabel>Country</GlassFieldLabel>
+  <GlassCountryPicker value={country} onValueChange={setCountry} suggested={['GE', 'TR']} className="w-full" />
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: 'The value is the country\'s ISO code of two letters, `FR`, and that is what the form sends. The names are the browser\'s own, in the language of the page (`<html lang>`) and in that language\'s order; the flags are its emoji, so on Windows most browsers show the two letters instead.',
+      },
+      {
+        type: 'p',
+        text: 'A country is found by its name, by its English name on a page in another language, by its code, and by what else it is called: UK, Holland, Ivory Coast. Marks, points and an `&` need not be typed: “cote d\'ivoire” and “trinidad and tobago” are found. A code or such a name written whole comes first, then the names that begin with what is typed, then the others; and written whole it is taken as the field is left, as a name is.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-country-picker-form', title: 'A few countries, in a form' },
+      {
+        type: 'p',
+        text: '`countries` are the only ones there, in any order. A country that is held and no longer among them keeps its name and can\'t be chosen again. With `autoComplete="country"` or `"country-name"` the browser may fill it in: both the code and the name are understood.',
+      },
+      { type: 'demo', id: 'glass-country-picker-several', title: 'Several countries' },
+      {
+        type: 'p',
+        text: '`useCountryOptions` takes `countries`, `suggested`, `suggestedLabel`, `allLabel` and `locale`, and `chosen`, the codes that are chosen now, so that the server writes their names. It returns the `options` and the `filter` that Multi Select and Combobox take.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string | null', description: 'The ISO code of the country (controlled), in capitals or not. `null`: none.' },
+          { name: 'defaultValue', type: 'string | null', description: 'The country at first, when the field keeps it itself.' },
+          { name: 'onValueChange', type: '(value: string | null) => void', description: 'Called with the code of the country that is chosen, `null` when it is cleared.' },
+          { name: 'countries', type: 'string[]', description: 'Only these, by their codes; one that is no country\'s is passed over. Default all, which `COUNTRIES` lists: those of ISO 3166-1, and Kosovo.' },
+          { name: 'suggested', type: 'string[]', description: 'The ones that stand first, in your order.' },
+          { name: 'suggestedLabel', type: 'string', default: "'Suggested'", description: 'The heading over them.' },
+          { name: 'allLabel', type: 'string', default: "'All countries'", description: 'The heading over the rest, where some are suggested.' },
+          { name: 'locale', type: 'string', description: 'The language of the names. Default the page\'s (`<html lang>`).' },
+          { name: 'placeholder', type: 'string', default: "'Country'", description: 'Shown while none is chosen.' },
+          { name: 'empty', type: 'ReactNode', default: "'No country found'", description: 'Shown when nothing matches.' },
+          { name: 'start', type: 'ReactNode', description: 'The icon while none is chosen. Default a globe; the flag takes its place.' },
+          { name: 'clearable', type: 'boolean', default: 'true', description: 'A clear button that pinches off the field\'s end while there is text.' },
+          { name: 'clearLabel', type: 'string', default: "'Clear'", description: 'The clear button\'s accessible name.' },
+          { name: 'announcement', type: '(change) => string | null', description: 'What a screen reader hears as the list changes, in your language; UI SDK\'s own option. Default its English words (`3 results`).' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: 'Dimmed and not interactive; keeps its value and does not open; the form is not sent without a country.' },
+          { name: 'name / form', type: 'string', description: 'Submits the code under this name; a GlassField\'s `name` does it too. `form` is the id of a form elsewhere on the page.' },
+          { name: 'shake', type: 'boolean', default: 'true', description: 'Shake from side to side when the value fails its check, as Input does.' },
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page\'s tempo.' },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass the field is made of, as on Input; the list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.' },
+          { name: 'className', type: 'string', description: 'On the glass: its width (18rem by default) and its corners.' },
+          { name: 'inputClassName', type: 'string', description: 'On the native input inside.' },
+          { name: '…', type: 'input props', description: 'Every other native prop goes to the input: `aria-label`, `autoComplete`, `autoFocus`, `onBlur`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The WAI-ARIA combobox pattern: an input with `role="combobox"` that opens a `listbox` named as the field is. Name it with a GlassField\'s label or an `aria-label`.',
+          '↓ and ↑ open the list and move through it while the caret stays in the field; Enter takes the highlighted country, Escape shuts the list and puts the last choice back, Tab moves on.',
+          'The flags are hidden from screen readers: the name beside each says the same.',
+          'With reduced motion the list is there and gone at once and the droplet does not travel; without WebGL2 it is a plain frosted field and list.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'listbox',
     group: 'components',
     title: 'Listbox',
@@ -14450,6 +14560,7 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       { kind: 'new', page: 'back-to-top', text: 'Back to Top: a button that comes up once you are down a long page, with a ring for how much has been read.' },
       { kind: 'new', page: 'candlestick-chart', text: 'Candlestick Chart: where a price opened and closed each day and how far it went, read with the lens of Chart.' },
+      { kind: 'new', page: 'country-picker', text: 'Country Picker: one country out of all, with its flag, found by its name, its code or what people call it. `useCountryOptions` gives the same list to Multi Select.' },
     ],
   },
   {

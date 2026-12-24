@@ -65,6 +65,7 @@ const TASKS: Record<string, string> = {
   'native-select': 'Add a country select to my address form that opens the phone\'s own list and works before scripts load.',
   combobox: 'Add a customer field that finds people by name from my API as I type.',
   'multi-select': 'Let people put several team members on a task, from a list they can search.',
+  'country-picker': 'Add a country field to my address form, with Georgia and Turkey first and the rest below.',
   listbox: 'Show my folders as a list that stays in view, where the chosen one decides which notes are shown.',
   'wheel-picker': 'Add a cooking timer to my kitchen page: a wheel for the hours and one for the minutes, in steps of 5.',
   'tree-view': 'Show the files of the project as a tree with folders that open, where a file can be chosen and renamed.',
