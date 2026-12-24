@@ -73,7 +73,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       { type: 'demo', id: 'glass-page-header-plain', title: 'The heading of a part' },
       {
         type: 'p',
-        text: 'With `sticky={false}` all of it goes with the page and there is no glass. `level` says which heading the name is, and what you put in it stands under the words.',
+        text: 'With `sticky={false}` all of it goes with the page and there is no glass; without a way back the actions stand beside the name. `level` says which heading the name is, and what you put in it stands under the words.',
       },
       h('API reference'),
       {
@@ -138,8 +138,8 @@ none
 - Motion: reduced motion travels nowhere.
 - React and the server: `edges.cjs`; ref, id, data, style and an element of the user's arrive. Without a script it goes with the page, and all of it is there.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (27 lines). edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at, also scrolled, light, dark and on a phone.
-Seen in the pictures and changed: the words under the name stood still behind the bar and showed at its round ends.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (28 lines). edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at, also scrolled, light, dark and on a phone.
+Seen in the pictures and changed: the words under the name stood still behind the bar and showed at its round ends; without a bar the actions stood alone on a line of their own.
 Failed first and then repaired: with a name alone the bar had come from the start and stood 16 px too low; Tab went to a chip behind the bar.
 Broken on purpose, and caught: the way back to what has the focus, the place of the bar, what is hidden behind it, the tone given back, presses under the bar, the pane that goes too early, right to left, back as a disc.
 Broken on purpose, and not caught: the name in the bar that rises 4 px, under reduced motion, before it is seen.
