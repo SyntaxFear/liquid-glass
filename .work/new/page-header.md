@@ -143,5 +143,6 @@ Seen in the pictures and changed: the words under the name stood still behind th
 Failed first and then repaired: with a name alone the bar had come from the start and stood 16 px too low; Tab went to a chip behind the bar.
 Broken on purpose, and caught: the way back to what has the focus, the place of the bar, what is hidden behind it, the tone given back, presses under the bar, the pane that goes too early, right to left, back as a disc.
 Broken on purpose, and not caught: the name in the bar that rises 4 px, under reduced motion, before it is seen.
-Found by a judge and repaired, each with a case that failed first (`kit-bars.cjs`): Tab in the bar moved a page that has `scroll-pt-20`; a trail as the way back made the page 327 px wide at 320.
+Found by a judge and repaired, each with a case that failed first (`kit-bars.cjs`): Tab in the bar moved a page that has `scroll-pt-20`; a trail as the way back made the page 327 px wide at 320; a long menu opened out of the bar lost its lit item; at 320 px the name in the bar was a stump of one letter.
+The kit's older tests over the shared change: sizes, taps and ground ALL PASS.
 Not tried, for it cannot be here: Safari (a `sticky` in a `sticky`), Firefox, a real phone, a real screen reader, smoothness on a real screen.

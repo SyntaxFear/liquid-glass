@@ -81,3 +81,19 @@ export const Sections = () => (
     ))}
   </>
 )
+/** Little room between the way back and two buttons with words. */
+export const Tight = () => (
+  <>
+    <GlassPageHeader
+      title="Svaneti"
+      back={<GlassPageHeaderBack href="#back">Trips</GlassPageHeaderBack>}
+      actions={
+        <>
+          <GlassSoftButton size="lg">Share it</GlassSoftButton>
+          <GlassSoftButton size="lg">Save it</GlassSoftButton>
+        </>
+      }
+    />
+    <div className="h-[1600px]" />
+  </>
+)
