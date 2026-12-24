@@ -49,7 +49,7 @@ export default function Demo() {
           <div role="group" aria-label="Colour" className="flex justify-between">
             {/* A swatch is its own colour, with a check on the one that is taken, as Color Picker's. */}
             {colours.map(({ name, value }) => (
-              <button key={value} type="button" aria-label={name} aria-pressed={value === colour} onClick={() => setColour(value)} className={`grid size-7 cursor-pointer place-items-center rounded-full text-black ${PRESS} ${FOCUS}`} style={{ background: value }}>
+              <button key={value} type="button" aria-label={name} aria-pressed={value === colour} onClick={() => setColour(value)} className={`grid size-7 cursor-pointer place-items-center rounded-full text-black forced-color-adjust-none ${PRESS} ${FOCUS}`} style={{ background: value }}>
                 {value === colour && <Glyph name="check" />}
               </button>
             ))}
