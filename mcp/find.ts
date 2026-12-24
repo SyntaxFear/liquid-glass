@@ -66,6 +66,7 @@ const ALSO: Record<string, string> = {
   'font-picker': 'typeface|font family|font select|google fonts|typography picker',
   rating: 'stars|star rating|review score|feedback score',
   'emoji-picker': 'emoji|reactions|emoticon',
+  'icon-picker': 'icon select|symbol picker|glyph picker|folder icon|icon chooser',
   calendar: 'month view|pick days|availability|days off',
   'date-picker': 'due date|date field|birthday|date input|deadline',
   'date-range-picker': 'date range|check-in check-out|booking dates|from to dates|report period|trip dates',

@@ -175,6 +175,7 @@ One need, one component. They never overlap.
 | End | all the places of a site and the small print, last in the page | `GlassFooter` | `footer` |
 | Sift | how many are left after each step | `GlassFunnelChart` | `funnel-chart` |
 | Confirm | One button for what cannot be undone, held until its colour is full | `GlassHoldButton` | `hold-button` |
+| Symbolize | One icon out of your own set, held as a value | `GlassIconPicker`, `GlassIconPanel` | `icon-picker` |
 
 ### When two come close
 

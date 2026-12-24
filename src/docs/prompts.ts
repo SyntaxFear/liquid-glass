@@ -78,6 +78,7 @@ const TASKS: Record<string, string> = {
   'font-picker': 'Add a font picker for the headings of my editor, with the fonts of my own server.',
   rating: 'Ask for a rating of one to five stars after an order, and show the average beside the product\'s name.',
   'emoji-picker': 'Let people react to a post with an emoji, and show the reactions with their counts.',
+  'icon-picker': 'Let people choose an icon for each of my folders, from the icon set that my app uses.',
   // Dates and times
   calendar: 'Show a month where people choose the day of their visit, with the days we are closed turned off.',
   'date-picker': 'Add a due date to my task form that can be typed or picked, and cannot be in the past.',
