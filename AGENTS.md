@@ -179,6 +179,7 @@ What the components share in looks, so that none of it is drawn twice:
 
 - `glass-country-picker.tsx` (settle): GlassCombobox with the countries in it. It holds codes and no names: `Intl.DisplayNames` has them, and `ALSO` only what people write and neither a name nor a code says. `found` gives points (UI SDK ranks by them): a code or another name written whole, then a name that begins so, then one that has it. The headings are in an option's keywords and must find nothing. The first render has only the country that is held (`useWritten`): the server may spell the others otherwise.
 - `glass-countries.tsx`: a country's flag, the globe that stands for none, and the names in a language. Phone Input and Country Picker share it.
+- `glass-download-button.tsx` (fetch): GlassProgressCircle `xs` and GlassCounter in GlassButton or GlassSoftButton. Each download has an AbortController of its own, and only the one in `running` is heard: what a stopped one still says must not come through. Nothing says that it runs for the first 200 ms (`PATIENCE`), and until then a press stops nothing, or a double click would. A length that the server packed or got wrong is no length. What is not `ok` is an error and never saved.
 
 ## Rules
 

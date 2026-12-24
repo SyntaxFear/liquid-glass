@@ -21,6 +21,7 @@ const TASKS: Record<string, string> = {
   'toggle-group': 'Add bold, italic and underline toggles over my text field, where any of them can be on together.',
   'split-button': 'Turn my Send button into one with a list behind a chevron: Send later and Send quietly.',
   'copy-button': 'Add a button that copies the invite link and says so on itself, or says that it could not.',
+  'download-button': 'Add a download button to the report page that shows the progress and lets people stop it.',
   'floating-action-button': 'Add a floating plus button to the corner of my notes screen that opens into New note, Photo and Voice memo.',
   'back-to-top': 'Add a button that appears when someone scrolls down my article and takes them back to the top.',
   toolbar: 'Give my editor one toolbar with undo and redo, text styles, alignment and insert tools, that folds what does not fit into a menu.',
