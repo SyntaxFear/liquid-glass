@@ -168,3 +168,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassShortcutRecorder` | `glass-shortcut-recorder` | `value` / `defaultValue` / `onValueChange` (`mod+k`), `refuse`, `bare`, `size` |
 | `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
 | `GlassBentoGrid`, `GlassBentoTile` | `glass-bento-grid` | `columns`, `rowHeight`, `variant`; `across`, `down`, `title`, `description`, `media` |
+| `GlassMasonryGrid` | `glass-masonry-grid` | `columns`, `columnWidth` |

@@ -142,6 +142,7 @@ const ALSO: Record<string, string> = {
   'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',
   'spotlight-card': 'glow card|hover glow|cursor light|mouse follow card|magic card|feature cards',
   'bento-grid': 'bento|bento box|bento layout|feature grid|tile grid|widget board',
+  'masonry-grid': 'masonry|masonry layout|pinterest grid|waterfall layout|photo wall|staggered grid',
   'card-stack': 'swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards',
   avatar: 'profile picture|user photo|initials|user image',
   'avatar-group': 'facepile|stacked avatars|members|collaborators',
