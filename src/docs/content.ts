@@ -144,6 +144,7 @@ const ITEMS: RegistryItem[] = [
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
+  { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
@@ -3395,6 +3396,87 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).',
           'The glass canvas is `aria-hidden`; only your content is read.',
           'Content that moves behind it should respect reduced motion: the rows above stop.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'flip-card',
+    group: 'components',
+    title: 'Flip Card',
+    name: 'GlassFlipCard',
+    description: 'A card with two sides. Press it and it turns over, in the place it has.',
+    verb: 'Turn over',
+    signature: 'The whole pane turns to its edge, and comes round with the other side on it.',
+    hero: 'glass-flip-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A question and its answer, a word and its meaning.',
+          'A widget with its settings on the back.',
+          'A picture with what there is to say about it.',
+        ],
+        avoid: [
+          'What everybody has to read: put it on a Card, where it is seen at once.',
+          'Two views that are compared or changed often: use Tabs.',
+          'More than two sides: use Card Stack.',
+        ],
+      },
+      { type: 'install', item: 'flip-card' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFlipCard } from '@/components/liquid-glass/glass-flip-card'
+
+<GlassFlipCard
+  aria-label="Porto"
+  className="h-56 w-72 p-5"
+  front={<h3 className="pe-8">Porto</h3>}
+  back={<p className="pe-8">Three nights, two trains, one long lunch.</p>}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Both sides lie in the same box, which is as large as the larger one, so nothing around the card moves. `className` is the card\'s: its size, its room at the edges, its corners. Leave room for the button in the corner: `pe-8` on a title. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-flip-card-actions', title: 'Settings on the back' },
+      {
+        type: 'p',
+        text: 'Links, buttons and fields on a card keep their own press. Where a side is full of them, take the press off the card with `pressable={false}` and let the button turn it.',
+      },
+      { type: 'demo', id: 'glass-flip-card-pictures', title: 'Pictures' },
+      {
+        type: 'p',
+        text: 'With `variant="bare"` each side is a whole card of its own, without glass. With `controls={false}` the button is out of sight; Tab still reaches it, and the ring is then round the card.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'front', type: 'ReactNode', description: 'What is on the side one sees first.' },
+          { name: 'back', type: 'ReactNode', description: 'What is on the other side.' },
+          { name: 'flipped', type: 'boolean', description: 'Whether the back is up (yours to keep, with `onFlippedChange`).' },
+          { name: 'defaultFlipped', type: 'boolean', default: 'false', description: 'Whether the back is up at first.' },
+          { name: 'onFlippedChange', type: '(flipped: boolean) => void', description: 'Runs with the side that comes up: `true` for the back.' },
+          { name: 'pressable', type: 'boolean', default: 'true', description: 'A press anywhere on the card turns it. Without it only the button does.' },
+          { name: 'controls', type: 'boolean', default: 'true', description: 'The button in the corner. Without it there is one for the keys and a screen reader, out of sight, as long as the card is `pressable`.' },
+          { name: 'variant', type: "'glass' | 'bare'", default: "'glass'", description: '`glass` lays both sides on one GlassCard; `bare` takes each as it is.' },
+          { name: 'toggleLabel', type: 'string', default: "'Turn over'", description: 'The name of the button.' },
+          { name: 'className', type: 'string', description: 'On the card: its size, its room at the edges, its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The button does all that a press on the card does, with Enter or Space, and says whether the card is turned. The focus stays on it.',
+          'The side that is away can be neither reached with Tab nor read. If the focus was in it, it moves to the button.',
+          'In a form both sides are sent. If a field that must be filled in is on the side that is away, the card turns to it.',
+          'Give the card an `aria-label`.',
+          'With reduced motion nothing turns: the other side fades in.',
         ],
       },
     ],
@@ -14755,6 +14837,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'country-picker', text: 'Country Picker: one country out of all, with its flag, found by its name, its code or what people call it. `useCountryOptions` gives the same list to Multi Select.' },
       { kind: 'new', page: 'download-button', text: 'Download Button: the arrow turns into a ring that fills as the file comes. Press again to stop it.' },
       { kind: 'new', page: 'duration-picker', text: 'Duration Picker: how long something takes, turned in on wheels of hours and minutes.' },
+      { kind: 'new', page: 'flip-card', text: 'Flip Card: a card with two sides. Press it and it turns over in its place.' },
     ],
   },
   {

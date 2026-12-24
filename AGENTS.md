@@ -181,6 +181,7 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-countries.tsx`: a country's flag, the globe that stands for none, and the names in a language. Phone Input and Country Picker share it.
 - `glass-download-button.tsx` (fetch): GlassProgressCircle `xs` and GlassCounter in GlassButton or GlassSoftButton. Each download has an AbortController of its own, and only the one in `running` is heard: what a stopped one still says must not come through. Nothing says that it runs for the first 200 ms (`PATIENCE`), and until then a press stops nothing, or a double click would. A length that the server packed or got wrong is no length. What is not `ok` is an error and never saved.
 - `glass-duration-picker.tsx` (allot): GlassWheels whose numbers add up to one value in ms. A turn is reckoned from what was last turned to (`latest`), not from what was last drawn, since two wheels may land together. The wheels' own fields are silenced for the form (`quiet`), which hears of one. Each wheel is named by itself (`aria-labelledby` is its own id), or a Field gives the first one the label of them all.
+- `glass-flip-card.tsx` (flip-card): one pane of glass, and never one for each side. The `transform` of the card and the `visibility` of its sides are written by its `paint`, never by a class. It is pushed back by as much as its near edge would come forward, so it is never larger than its place. A press on something with a press of its own, or one that marks words, does not turn it.
 
 ## Rules
 
