@@ -559,6 +559,7 @@ export function ReadingGlass({
   optics,
   keyed,
   follow,
+  least = 0,
   children,
 }: {
   open: boolean
@@ -585,6 +586,8 @@ export function ReadingGlass({
   keyed: RefObject<boolean>
   /** Is given what puts it in its place again, for when the line under it moves. */
   follow: RefObject<(() => void) | null>
+  /** What its values cannot do without, in px: where half of the drawing is less, they come over the lens before a number is cut. */
+  least?: number
   children?: ReactNode
 }) {
   const lens = useRef<HTMLDivElement>(null)
@@ -725,7 +728,7 @@ export function ReadingGlass({
           </div>
         </div>
         {children && (
-          <div ref={card} className="absolute top-0 left-0 w-max" style={{ maxWidth: lying ? room.width : `calc(${most - CLOSE}px + min(${BESIDE}px, var(--glass-chart-reach)))` }}>
+          <div ref={card} className="absolute top-0 left-0 w-max" style={{ minWidth: least ? Math.min(least + 26, room.width) : undefined, maxWidth: lying ? room.width : `calc(${most - CLOSE}px + min(${BESIDE}px, var(--glass-chart-reach)))` }}>
             <GlassCard
               {...SURFACE_CARD}
               slack={{ x: 96, y: 48 }}
