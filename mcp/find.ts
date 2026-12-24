@@ -10,6 +10,7 @@ const ALSO: Record<string, string> = {
   'hold-button': 'hold to confirm|long press button|press and hold|hold to delete|hold to submit|confirm button',
   'button-group': 'segmented buttons|icon buttons|actions row|map controls',
   toggle: 'mute|toggle button|favourite|favorite|bookmark|like button|star button',
+  'like-button': 'heart button|favorite button|favourite|upvote|star button|bookmark button|helpful button|reaction count',
   'toggle-group': 'bold italic underline|text alignment|formatting buttons',
   'split-button': 'button with dropdown|send later|merge options',
   'copy-button': 'clipboard|copy to clipboard|copy link',

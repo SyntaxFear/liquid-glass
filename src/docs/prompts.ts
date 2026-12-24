@@ -19,6 +19,7 @@ const TASKS: Record<string, string> = {
   'hold-button': 'Make people hold the delete button for a second before the project is deleted.',
   'button-group': 'Put Reply, Archive and Delete for the open message into one group of glass icon buttons, each with a name for screen readers.',
   toggle: 'Add a Mute button to my call screen that stays pressed while the microphone is off.',
+  'like-button': 'Let people like a post and see how many others did, and undo it if saving fails.',
   'toggle-group': 'Add bold, italic and underline toggles over my text field, where any of them can be on together.',
   'split-button': 'Turn my Send button into one with a list behind a chevron: Send later and Send quietly.',
   'copy-button': 'Add a button that copies the invite link and says so on itself, or says that it could not.',
