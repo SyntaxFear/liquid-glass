@@ -48,6 +48,7 @@ const ALSO: Record<string, string> = {
   'card-input': 'payment|credit card|debit card|checkout|cvv|cvc|expiry',
   'otp-input': 'verification code|one-time code|2fa|pin code|two-factor|sms code',
   'number-keypad': 'pin pad|numpad|numeric keypad|dial pad|dialer|passcode|keypad|pin entry|amount entry',
+  'virtual-keyboard': 'on-screen keyboard|onscreen keyboard|osk|soft keyboard|touch keyboard|kiosk keyboard',
   'tags-input': 'token input|keywords|add tags|email recipients',
   'editable-text': 'inline edit|edit in place|rename title|click to edit',
   'rich-text-editor': 'wysiwyg|text editor|tiptap|markdown editor|format text',

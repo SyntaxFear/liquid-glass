@@ -682,6 +682,7 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   { name: 'number-keypad', title: 'GlassNumberKeypad', description: 'Tap: the ten digits as large keys for a PIN, an amount or a telephone number, for two thumbs and a real keyboard.', entries: [liquid('glass-number-keypad.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
+  { name: 'virtual-keyboard', title: 'GlassVirtualKeyboard', description: 'Spell: a keyboard on the screen that writes in whichever field has the focus, with Shift, signs and alphabets of your own.', entries: [liquid('glass-virtual-keyboard.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'tags-input',
     title: 'GlassTagsInput',
@@ -12644,6 +12645,79 @@ const [pin, setPin] = useState('')
     ],
   },
   {
+    slug: 'virtual-keyboard',
+    group: 'components',
+    title: 'Virtual Keyboard',
+    name: 'GlassVirtualKeyboard',
+    description: 'A keyboard on the screen for a till, a wall or a television. It writes where the caret is, in any field, and to the field it is a real one: it can refuse a key, count its characters and undo.',
+    verb: 'Spell',
+    signature: 'Put it on the page. It writes in the field that has the focus.',
+    hero: 'glass-virtual-keyboard-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A screen without a keyboard: a till, a check-in, a sign in a museum, a television.', 'An alphabet that the machine\'s own keyboard does not have.'],
+        avoid: [
+          'A page for phones and tablets: their own keyboard knows the language, corrects and swipes.',
+          'Digits alone: use Number Keypad.',
+          'Showing somebody a shortcut: use Kbd.',
+        ],
+      },
+      { type: 'install', item: 'virtual-keyboard' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-keyboard'
+
+<GlassInput aria-label="Name" inputMode="none" />
+<GlassVirtualKeyboard className="fixed bottom-4 left-1/2 w-[min(40rem,calc(100%-2rem))] -translate-x-1/2" />`,
+      },
+      {
+        type: 'p',
+        text: 'There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine\'s own keyboard away on a touch screen.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-virtual-keyboard-email', title: 'An address' },
+      {
+        type: 'p',
+        text: '`extra` puts keys of yours beside the space bar, each with the text it writes. In a form the last key sends, as Return does; say so on it with `labels`. Five keys have room; more are not shown.',
+      },
+      { type: 'demo', id: 'glass-virtual-keyboard-alphabet', title: 'Other alphabets' },
+      {
+        type: 'p',
+        text: '`qwerty`, `azerty` (with a row of accents) and `qwertz` (with ä, ö, ü and ß) are known by name. Any other is `rows` of letters, one text for each row, three or more; Shift has their capitals in the page\'s language, or what `shifted` says.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'target', type: 'RefObject<HTMLElement>', description: 'The field it writes in. Without it, the one that has the focus or had it last.' },
+          { name: 'layout', type: "'qwerty' | 'azerty' | 'qwertz' | { rows, shifted }", default: "'qwerty'", description: 'Its letters, by name or as rows of your own.' },
+          { name: 'extra', type: 'string[]', description: 'Keys beside the space bar, each with the text it writes: `[\'@\', \'.com\']`. Five have room, of four letters each at the most.' },
+          { name: 'listen', type: 'boolean', default: 'false', description: 'A key goes down as its real one does, while somebody types in a field.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Keys of 40, 48 or 64 px. With a height of yours (`h-80`) they share it.' },
+          { name: 'locale', type: 'string', description: 'Whose capitals the letters have. Without it, the page\'s language.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'No key can be pressed.' },
+          { name: 'labels', type: '{ keyboard, shift, capsLock, delete, space, enter, more }', description: 'Its own words. `space` and `enter` are seen, the others are for a screen reader.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width (40rem by default, never more than its place), its height, its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the pane.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A press never takes the focus out of the field, so a screen reader reads the text as it is written.',
+          'It is a group with one tab stop. The arrow keys go from key to key, Enter and Space press one, and the focus stays on it.',
+          'Shift says whether it is pressed, and is Caps lock by name once it is locked.',
+          'Down to a width of 288 px every key is 24 px wide or more and 48 px tall. A narrower place is too small for ten keys in a row.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tags-input',
     tempo: true,
     group: 'components',
@@ -16683,6 +16757,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'tilt-card', text: 'Tilt Card: a card that leans under the pointer, with layers that float above it.' },
       { kind: 'new', page: 'time-zone-picker', text: 'Time Zone Picker: one time zone, found by a city, a country, PST or +5:30, with the visitor\'s own first. `date` shows how far each is from Greenwich on another day.' },
       { kind: 'new', page: 'treemap', text: 'Treemap: what a whole is made of, each part a tile as large as it counts, read with glass that takes its size.' },
+      { kind: 'new', page: 'virtual-keyboard', text: 'Virtual Keyboard: a keyboard on the screen, for a till or a wall. It writes in any field that has the focus.' },
     ],
   },
   {

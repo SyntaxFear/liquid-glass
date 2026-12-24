@@ -191,6 +191,7 @@ One need, one component. They never overlap.
 | Tilt Card | one card that may show off, leaning under the pointer | `GlassTiltCard` | `tilt-card` |
 | Sync | One time zone, found by city, country, letters or offset, the visitor's own first | `GlassTimeZonePicker` | `time-zone-picker` |
 | Pack | many parts of one whole, in groups | `GlassTreemap` | `treemap` |
+| Spell | A keyboard on a screen that has none | `GlassVirtualKeyboard` | `virtual-keyboard` |
 
 ### When two come close
 
