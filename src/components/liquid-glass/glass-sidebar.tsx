@@ -519,7 +519,6 @@ function Row({ asChild, children, href, disabled, also, more, ...props }: RowPro
       if (typeof one === 'function') one(el)
       else if (one) one.current = el
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, refs)
   const all: Record<string, unknown> = { 'data-glass-item': '', ...also, ...props, ref, className: `${props.className} ${child?.props.className ?? ''}` }
   for (const name of new Set([...Object.keys(also ?? {}), 'onClick'])) {
@@ -697,7 +696,7 @@ function useDrag(rail: RefObject<HTMLElement | null>) {
     followGlass(side)
   }
   // (Taken away, or grown into a phone's sheet, under the hand.)
-  useEffect(() => end, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => end, [])
   return {
     moved,
     onPointerDown: (event: PointerEvent<HTMLElement>) => {

@@ -451,7 +451,7 @@ function ReactionRow({ list, lands, me, plain, onReact, onGone }: Parameters<typ
     const run = el?.animate(still() ? { height: ['24px', '24px'] } : room.reverse(), { ...SLIDE, duration: 150, fill: 'forwards' })
     run?.finished.then(onGone, () => {})
     return () => run?.cancel()
-  }, [some]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [some])
   return (
     // (As wide as the message whoever it is from, so that those that stay are not moved by its edge.)
     <div ref={row} className={`pointer-events-none relative z-1 flex w-full flex-wrap gap-1 px-2.5 *:pointer-events-auto ${me ? 'justify-end' : ''} ${plain ? '' : '-mt-1.5 mb-1'}`}>
