@@ -534,8 +534,8 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   }
 }
 
-/** Where the lens is, and how high the points in it are (`dots`), or where they are both ways (with `xs`). With a size it is as large as that, and goes to it on its spring. */
-export type Spot = { x: number; y: number; dots?: number[]; xs?: number[]; width?: number; height?: number }
+/** Where the lens is, and how high the points in it are (`dots`), or where they are both ways (with `xs`). With a size it is as large as that, and goes to it on its spring. `side`: where the values rather stand, after it (1) or before it (-1), if there is room. */
+export type Spot = { x: number; y: number; dots?: number[]; xs?: number[]; width?: number; height?: number; side?: 1 | -1 }
 
 /**
  * The reading glass: a clear lens at `where(at)`, and beside it the values on the glass of every small
@@ -609,7 +609,8 @@ export function ReadingGlass({
     /** Where the pane with the values goes: beside the lens, on the side it was on while there is room; level with a round lens, and at the top beside a tall one. */
     const beside = () => {
       const { at, across, where, room, lying, rtl } = latest.current
-      const { x, y, width = latest.current.width, height = latest.current.height } = where(at, across)
+      const { x, y, width = latest.current.width, height = latest.current.height, side = me.side } = where(at, across)
+      me.side = side
       const w = card.current?.offsetWidth ?? 0
       const h = card.current?.offsetHeight ?? 0
       if (lying) {
