@@ -195,6 +195,7 @@ One need, one component. They never overlap.
 | Tell | What time it is in several places at once, now or at a moment of yours | `GlassWorldClock` | `world-clock` |
 | Book | One time out of the free ones (a visit, a table, a class), by day | `GlassBookingSlots` | `booking-slots` |
 | Reckon | A sum somebody does on the page | `GlassCalculator` | `calculator` |
+| Subscribe | Following a person, a team or a topic; join and leave, subscribe and unsubscribe | `GlassFollowButton` | `follow-button` |
 
 ### When two come close
 

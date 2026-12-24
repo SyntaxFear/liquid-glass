@@ -215,6 +215,7 @@ What the components share in looks, so that none of it is drawn twice:
 
 - `glass-calculator.tsx` (reckon): what is seen, said, copied and pasted. `fits` makes a long number smaller by its container's width (`cqw`), without measuring; do not cut one. `walks` decides what Enter is.
 - `glass-sum.ts` (not a component): `pressKey(sum, key)` is all the arithmetic, and has no React. `KEPT` (15) is what is worked with and `MOST` (12) what is shown: the three between them hide what a computer rounds. A difference is rounded by the larger of its two numbers, and not by itself. Never read a sum with `eval`.
+- `glass-follow-button.tsx` (subscribe): UI SDK's Toggle on GlassButton or GlassSoftButton with GlassToggle's `Flood` turned round: it is there while the button is NOT pressed. `near` is set when a mouse or the keyboard comes, and a press ends it, so Following is not covered by Unfollow at once. The word lies over unseen copies of all three: letters that come in one by one are a hair wider than the word, and must not widen the button. The press that is taken back is `glass-pressed.ts`, Like Button's too.
 
 ## Rules
 

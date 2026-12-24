@@ -12,6 +12,7 @@ const ALSO: Record<string, string> = {
   'button-group': 'segmented buttons|icon buttons|actions row|map controls',
   toggle: 'mute|toggle button|favourite|favorite|bookmark|like button|star button',
   'like-button': 'heart button|favorite button|favourite|upvote|star button|bookmark button|helpful button|reaction count',
+  'follow-button': 'subscribe button|join button|connect button|unfollow|following|add friend',
   'toggle-group': 'bold italic underline|text alignment|formatting buttons',
   'split-button': 'button with dropdown|send later|merge options',
   'copy-button': 'clipboard|copy to clipboard|copy link',
