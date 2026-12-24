@@ -138,7 +138,7 @@ export { GlassTreemap, type GlassTreemapNode, type GlassTreemapProps } from './g
 - React and the server: `edges.cjs`.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for both demos, pictures looked at.
-Fifteen breaks put in on purpose: twelve made a line fail. Two of the other three got a line of their own since (what is under zero counts for nothing, the smallest are drawn too); the last, that the last row goes to the very edge, changes nothing that can be seen.
+Fifteen breaks put in on purpose: thirteen make a line fail, three of them by lines that were added for it. The other two change nothing that can be seen (the search for a tile that does not stop at the first, the last row to the very edge).
 3,000 tiles: forty steps of the pointer in 0.5 s here, without a graphics card.
 Where hundreds of tiles are a few px each they become dots with no words; the pane still reads every one.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
