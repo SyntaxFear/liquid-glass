@@ -336,7 +336,7 @@ export function GlassTreemap({
           <>
             <svg ref={svg} aria-hidden width={layout.width} height={height} className="absolute inset-0 overflow-visible transition-opacity duration-[250ms] print:opacity-100!" style={{ opacity: seen ? undefined : 0 }}>
               {inks.map((ink, g) => (
-                <path key={g} {...ink} data-mark={g} fill={INK} fillOpacity={0.26} />
+                <path key={g} {...ink} data-mark={g} fill={INK} fillOpacity={0.22} />
               ))}
             </svg>
             <div ref={words} aria-hidden className="absolute inset-0 text-xs leading-4 transition-opacity duration-[250ms] print:opacity-100!" style={{ opacity: seen ? undefined : 0 }}>
