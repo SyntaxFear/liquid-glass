@@ -872,7 +872,7 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
         }
         swell(event.currentTarget, null)
       }}
-      className={`touch-none ${className}`}
+      className={`touch-pan-y ${className}`}
     >
       {list.map((emoji, i) => (
         <GlassButtonGroupItem
