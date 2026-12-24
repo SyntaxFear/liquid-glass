@@ -81,8 +81,8 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
         rows: [
           { name: 'title', type: 'ReactNode', description: 'The page\'s name: its heading, and in the bar too once the page is scrolled.' },
           { name: 'description', type: 'ReactNode', description: 'A line or two under it.' },
-          { name: 'back', type: 'ReactNode', description: 'The way back: a GlassPageHeaderBack, or a GlassBreadcrumb.' },
-          { name: 'actions', type: 'ReactNode', description: 'What can be done with the page: GlassSoftButtons of `size="lg"`.' },
+          { name: 'back', type: 'ReactNode', description: 'The way back: a GlassPageHeaderBack.' },
+          { name: 'actions', type: 'ReactNode', description: 'What can be done with the page: GlassSoftButtons of `size="lg"`. On a phone there is room for one or two with words; more are icons, or a menu.' },
           { name: 'children', type: 'ReactNode', description: 'Anything more under the words, that goes with the page: chips, tabs.' },
           { name: 'level', type: '1 | 2 | 3 | 4 | 5 | 6', default: '1', description: 'What the name is on the page, `h1` to `h6`. Its size stays.' },
           { name: 'sticky', type: 'boolean', default: 'true', description: 'The bar comes, and stays at the top of the window, as the page is scrolled.' },
@@ -126,7 +126,7 @@ page header|large title|title bar|app bar|top app bar|page title|collapsing head
 ## index
 export { GlassPageHeader, GlassPageHeaderBack, type GlassPageHeaderProps, type GlassPageHeaderBackProps } from './glass-page-header'
 ## shared
-none
+`STAYS`, `STAYS_IN` and `useStays` in `glass-parts.tsx`, used by Navbar, Banner, Action Bar, Tab Bar, Sidebar and Table of Contents too: its own commit, "Shared: a focus in a bar that stays does not move the page". For AGENTS.md, with the parts: "`STAYS`, `useStays`: for every bar that stays while the page goes by. A page keeps room free at its ends (`scroll-pt-20`), and to Chromium a control stuck in that room is out of sight: at each focus it moves the page half a window. What is in the bar takes back exactly what the page keeps; `STAYS_IN` gives it back in a box of the bar that scrolls by itself. Cases: `.work/new/kit-bars.cjs`." For the changelog: "Navbar, Banner, Action Bar, Tab Bar, Sidebar, Table of Contents: Tab in a bar that stays no longer moves the page."
 ## edges
 - Value: it has none and stands in no form.
 - Data: a name alone; very long names, words and back; sixty sentences given while it is scrolled.
@@ -143,4 +143,5 @@ Seen in the pictures and changed: the words under the name stood still behind th
 Failed first and then repaired: with a name alone the bar had come from the start and stood 16 px too low; Tab went to a chip behind the bar.
 Broken on purpose, and caught: the way back to what has the focus, the place of the bar, what is hidden behind it, the tone given back, presses under the bar, the pane that goes too early, right to left, back as a disc.
 Broken on purpose, and not caught: the name in the bar that rises 4 px, under reduced motion, before it is seen.
+Found by a judge and repaired, each with a case that failed first (`kit-bars.cjs`): Tab in the bar moved a page that has `scroll-pt-20`; a trail as the way back made the page 327 px wide at 320.
 Not tried, for it cannot be here: Safari (a `sticky` in a `sticky`), Firefox, a real phone, a real screen reader, smoothness on a real screen.
