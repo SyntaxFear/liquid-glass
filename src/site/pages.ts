@@ -17,6 +17,7 @@ export type Demo = { Component: ComponentType; source: string }
 export type PageParts = {
   index?: ComponentType<{ locale: Locale; kinds: Extract<SiteBlock, { type: 'index' }>['kinds'] }>
   playground?: ComponentType<{ locale: Locale }>
+  prompt?: ComponentType<{ locale: Locale; code: string }>
   tempo?: ComponentType<{ locale: Locale; children: (quick: boolean, control: ReactNode) => ReactNode }>
 }
 

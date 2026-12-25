@@ -6,6 +6,7 @@
 //   virtual:docs/page/<locale>/<slug>    one page in one language, with its demos and their source
 //   virtual:docs/releases/<locale>       the changelog
 //   virtual:docs/table/<locale>          where the two above are
+//   virtual:docs/prompt/<locale>/<slug>  the prompt of a component for a coding agent (`prompt`), and what it asks for (`task`)
 //   virtual:docs/entries                 how to get at the table: it is long, and the landing page needs it only once a link is reached for
 //   virtual:docs/tiles                   the demo of each component, for the page of all of them
 // In the browser entries, table and tiles are lazy imports. On the server they are all there: nothing is
@@ -16,7 +17,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 import { shownDemo } from './shown'
-import { SLUGS, demosOf, heroes, navData, sitePage, siteReleases } from '../src/docs/site-data'
+import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteReleases } from '../src/docs/site-data'
 import { LOCALES, type Locale } from '../src/site/i18n'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -31,6 +32,7 @@ const PARTS: Record<string, [file: string, name: string]> = {
   index: ['src/site/component-grid.tsx', 'ComponentGrid'],
   playground: ['src/site/card-playground.tsx', 'CardPlayground'],
   tempo: ['src/site/tempo.tsx', 'Tempo'],
+  prompt: ['src/site/agent-prompt.tsx', 'AgentPrompt'],
 }
 
 function pageModule(slug: string, locale: Locale) {
@@ -70,6 +72,8 @@ export function docsData(): Plugin {
           // (Its code stands in the module as text: written anew, it is served anew.)
           for (const id of demosOf(sitePage(slug, locale as Locale))) this.addWatchFile(demo(id))
           return pageModule(slug, locale as Locale)
+        case 'prompt':
+          return Object.entries(sitePrompt(slug, locale as Locale)).map(([k, v]) => `export const ${k} = ${json(v)}`).join('\n')
         case 'releases':
           return `export const releases = ${json(siteReleases(locale as Locale))}`
         case 'table':

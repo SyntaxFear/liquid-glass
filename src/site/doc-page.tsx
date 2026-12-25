@@ -307,6 +307,15 @@ function BlockView({ block, demos, parts, locale }: { block: SiteBlock; demos: R
           <Install item={block.item} needs={block.needs} more={block.more} locale={locale} />
         </>
       )
+    case 'prompt':
+      return (
+        <>
+          <h2 id="prompt" className={h2}>
+            {UI[locale].docs.prompt}
+          </h2>
+          {parts.prompt && <parts.prompt locale={locale} code={block.code} />}
+        </>
+      )
     case 'when':
       return <When use={block.use} avoid={block.avoid} locale={locale} />
     case 'props':
@@ -314,14 +323,17 @@ function BlockView({ block, demos, parts, locale }: { block: SiteBlock; demos: R
     case 'index':
       return parts.index ? <parts.index locale={locale} kinds={block.kinds} /> : null
     case 'all':
+    case 'link': {
+      const page = pageBySlug(block.type === 'link' ? block.page : 'components')!
       return (
         <p className="text-body">
-          <DocLink page={pageBySlug('components')!} locale={locale} className="group inline-flex items-center gap-1 text-foreground">
-            {UI[locale].nav.allComponents}
+          <DocLink page={page} locale={locale} className="group inline-flex items-center gap-1 text-foreground">
+            {page.title[locale]}
             <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
           </DocLink>
         </p>
       )
+    }
     case 'frameworks':
       return <Frameworks locale={locale} />
     case 'playground':
@@ -337,6 +349,8 @@ function tocOf(page: SitePage, locale: Locale) {
       ? [{ id: b.id, label: b.text }]
       : b.type === 'install'
         ? [{ id: 'installation', label: UI[locale].docs.install }]
+        : b.type === 'prompt'
+          ? [{ id: 'prompt', label: UI[locale].docs.prompt }]
         : b.type === 'index'
           ? b.kinds.map((k) => ({ id: k.id, label: k.title }))
           : [],
