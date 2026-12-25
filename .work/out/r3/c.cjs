@@ -1,0 +1,12 @@
+const {S,contrast,stage}=require('./h.cjs')
+module.exports=async({open,ok})=>{
+ await Promise.all(['light','dark'].map(async theme=>{
+  let p=await open('glass-rating-basic',{theme,deviceScaleFactor:3}); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900); await stage(p,`rating-${theme}.png`); await p.context().close()
+  p=await open('glass-video-player-basic',{theme,deviceScaleFactor:3}); await p.waitForTimeout(800); const v=await p.locator('[class*="group/video"]').boundingBox(); await p.screenshot({path:S+`video-${theme}.png`,clip:{x:v.x-6,y:v.y-6,width:90,height:60}}); await p.context().close()
+  p=await open('glass-empty-state-kinds',{theme}); await p.getByRole('tab',{name:'Error'}).click().catch(()=>p.getByText('Error').click()); await p.waitForTimeout(900); await stage(p,`empty-${theme}.png`); await p.context().close()
+  p=await open('glass-marquee-quotes',{theme}); await stage(p,`marquee-${theme}.png`); if(theme==='light'){const b=p.getByRole('button',{name:'Pause'}); ok('one round pause',await b.count()===1); const r=await b.boundingBox(); ok('pause is 32 round',r.width===32&&r.height===32,`${r.width}`); await b.click(); await p.waitForTimeout(900); const at=()=>p.locator('[data-glass-marquee]').evaluateAll(a=>a.map(e=>e.querySelector('figure').getBoundingClientRect().x)); const a=await at(); await p.waitForTimeout(500); ok('both stand',JSON.stringify(a)===JSON.stringify(await at()),JSON.stringify(a)); await p.getByRole('button',{name:'Play'}).click(); await p.waitForTimeout(700); ok('both run again',JSON.stringify(a)!==JSON.stringify(await at()))} await p.context().close()
+ }))
+ for(const theme of ['light','dark']){const p=await open('glass-resizable-panels-basic',{theme,phone:true}); await stage(p,`resize-${theme}.png`); const cut=await p.locator('[role=option] .truncate:first-child').evaluateAll(a=>a.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)); ok('phone: no name is cut',!cut.length,cut.join()); await p.context().close()}
+ {const p=await open('glass-resizable-panels-basic'); ok('desktop: times are there',await p.getByText('09:12').isVisible()); await p.context().close()}
+ {const p=await open('glass-scroll-area-strip'); const n=await p.getByRole('button').evaluateAll(a=>a.map(e=>e.getAttribute('aria-label'))); ok('arrows are Previous / Next',n.some(x=>x==='Next')&&!n.some(x=>/Scroll/.test(x||'')),n.join()); await p.context().close()}
+}

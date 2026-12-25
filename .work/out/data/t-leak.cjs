@@ -1,0 +1,6 @@
+const S=__dirname+'/'
+module.exports = async ({ open }) => {
+  const p = await open('glass-table-columns', { phone: true }); await p.locator('table >> xpath=../..').evaluate((e) => e.scrollTo(120, 0)); await p.waitForTimeout(1500)
+  const css = { base: '', noradius: '[data-glass-panel]>div{border-radius:0!important}', noclip: '[data-glass-panel]>div{overflow:visible!important;border-radius:0!important}', notrans: 'th::after,td::after{transition:none!important}', nosides: '[data-glass-panel]>div>span{display:none!important}', noopacity: 'th::after,td::after{opacity:1!important;visibility:visible!important;transition:none!important}', allofit: '[data-glass-panel]>div{border-radius:0!important}[data-glass-panel]>div>span{display:none!important}th::after,td::after{transition:none!important}' , nobg:'th::after,td::after{background:none!important}', nobgnoradius:'th::after,td::after{background:none!important}[data-glass-panel]>div{border-radius:0!important}'}
+  for (const [n, c] of Object.entries(css)) { await p.evaluate((c) => { let s = document.getElementById('xx') ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: 'xx' })); s.textContent = c }, c); await p.waitForTimeout(700); await p.locator('main').screenshot({ path: S + `l-${n}.png`, clip: undefined }) }
+}

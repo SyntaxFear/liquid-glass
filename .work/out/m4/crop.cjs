@@ -1,0 +1,1 @@
+const lib=require('/home/user/liquid-glass/.work/tools/lib.cjs');(async()=>{const b=await lib.launch();await lib.montage(b,'crop.png',2,720,[['removeAttr','R4-9.2-removeAttr.png'],['nowidth','R4-9.2-p3.png']]);await b.close()})()

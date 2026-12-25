@@ -1,0 +1,7 @@
+s=open('toast.cjs').read()
+s=s.replace("for(let i=0;i<6;i++){await tap(cx,cy);await p.waitForTimeout(350)}await p.waitForTimeout(1200)","for(let i=0;i<5;i++){await tap(cx,cy);await p.waitForTimeout(80)}await p.waitForTimeout(900)")
+s=s.replace("await tap(195,95);","{const l=p.locator('li',{has:p.locator('button')}).filter({hasText:/created|sent|joined/}).last();const n=await p.locator('li').filter({hasText:/^.{0,3}(Event created|Message sent|Hollis|Invoice sent)/}).count();console.log('toasts',n);await tap(cx,cy);await tap(150,45);}")
+open('toast.cjs','w').write(s)
+s=open('dt.cjs').read()
+s=s.replace("const cb=st.locator('[role=checkbox]');","const cb=st.locator('tbody input[type=checkbox], tbody [role=checkbox]');console.log('boxes',await cb.count());").replace("cb.nth(2).click()","cb.nth(2).click({force:true})").replace("cb.nth(3).click()","cb.nth(3).click({force:true})")
+open('dt.cjs','w').write(s)

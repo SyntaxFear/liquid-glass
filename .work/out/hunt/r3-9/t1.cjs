@@ -1,0 +1,5 @@
+const {samp}=require('./s.cjs')
+module.exports=async({open})=>{ for(const nogl of [true,false]){ const p=await open('z-banner',{nogl,theme:'dark'}); const go=p.getByText('go',{exact:true}); await p.screenshot({path:'ban0.png'})
+ const f=()=>[...document.querySelectorAll('[class*=grid-rows]')].map(e=>{const r=e.getBoundingClientRect(),c=[...e.querySelectorAll('*')].find(x=>/words here/.test(x.textContent)&&!x.children.length)?.getBoundingClientRect();return [Math.round(r.top),Math.round(r.height),c&&Math.round(c.top),getComputedStyle(e).clipPath.slice(0,5),(+getComputedStyle(e).opacity).toFixed(2)].join('/')}).join(' ')
+ console.log(nogl,'open',await samp(p,f,()=>go.click(),900,14)); console.log('close',await samp(p,f,()=>go.click(),900,10)) 
+ const cd=await p.context().newCDPSession(p); await cd.send('Animation.enable'); await cd.send('Animation.setPlaybackRate',{playbackRate:.05}); await go.click(); await p.waitForTimeout(1300); await p.screenshot({path:`ban-${nogl?'nogl':'gl'}.png`}); await p.context().close() } }

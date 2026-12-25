@@ -1,0 +1,1 @@
+i=${2:-0}; while :; do o=$(timeout 200 node steps.cjs $1 $i $ONLY 2>&1); echo "$o"; n=$(echo "$o"|sed -n 's/^next \([0-9]*\).*/\1/p'); [ -z "$n" ] && n=$((i+1)); [ $n -ge ${3:-117} ] && break; i=$n; done; echo FIN

@@ -1,0 +1,19 @@
+module.exports=async({open,browser})=>{
+ const samp=(p,fn,act,ms=600,n=16)=>(async()=>{ await p.evaluate((f)=>{window.__s=[];const g=eval(f);const t0=performance.now();window.__go=true;const l=()=>{if(!__go)return;let v;try{v=g()}catch(e){v=null};__s.push([Math.round(performance.now()-t0),v]);requestAnimationFrame(l)};l()},`(${fn})`); await act(); await p.waitForTimeout(ms); return p.evaluate((n)=>{__go=false;const o=[];let q;for(const [t,v] of __s){const j=JSON.stringify(v);if(j!==q)o.push(t+':'+j);q=j}return o.slice(0,n).join('  ')},n)})()
+ const O={nogl:true}; let p
+ const T=async(name,f)=>{p=null;try{await f()}catch(e){console.log(name,'ERR',e.message.slice(0,160))}finally{await p?.context().close()}}
+ const press=async(l,off)=>{const b=await l.boundingBox();await p.mouse.move(b.x+(off??b.width/2),b.y+b.height/2);await p.waitForTimeout(350);await p.mouse.down();await p.mouse.up()}
+ await T('item',async()=>{p=await open('glass-item-basic',O); const f=()=>[...document.querySelectorAll('[data-glass-item-row]')].map(r=>[r,...r.querySelectorAll('div,span')].filter(e=>e.getBoundingClientRect().width>300&&!e.dataset.glassFrost).map(c=>{const m=getComputedStyle(c).backgroundColor;return m==='rgba(0, 0, 0, 0)'?'':m.replace(/.*[ ,/]([\d.]+)\)$/,'$1')}).filter(Boolean).join('+')||'-').join(' ')
+   await press(p.locator('[data-glass-item-row]').nth(1)); await p.waitForTimeout(500); await p.screenshot({path:'item-a.png',clip:{x:200,y:180,width:500,height:420}})
+   console.log('ITEM', await samp(p,f,()=>press(p.locator('[data-glass-item-row]').nth(3)),500)); await p.screenshot({path:'item-b.png',clip:{x:200,y:180,width:500,height:420}})})
+ await T('chart',async()=>{p=await open('glass-chart-bars',O); const f=()=>{const l=[...document.querySelectorAll('[data-stage] span')].filter(e=>/€/.test(e.textContent)&&e.children.length===0).map(e=>e.textContent+'@'+Math.round(e.getBoundingClientRect().top)+'/'+(+getComputedStyle(e).opacity));const b=document.querySelector('[data-mark^="bar"]');return [l.join(' '),Math.round(b.getBoundingClientRect().height)]}
+   const b=p.getByRole('button',{name:'Stacked'}).or(p.getByText('Stacked')).first(); console.log('CHART',await samp(p,f,()=>press(b),700,14))})
+ await T('plain',async()=>{p=await open('glass-data-table-long',O); const f=()=>{const s=document.querySelectorAll('tbody input[type=checkbox]')[0]?.parentElement; return s&&[getComputedStyle(s.children[1]).backgroundColor,+(+getComputedStyle(s.querySelector('svg')).opacity).toFixed(2)]}
+   console.log('PLAINCHECK',await samp(p,f,()=>press(p.locator('tbody input[type=checkbox]').first()),500))})
+ await T('compare',async()=>{p=await open('glass-compare-slider-vertical',O); const f=()=>[...document.querySelectorAll('[data-slot=slider] span')].filter(e=>/^(2019|Today)$/.test(e.textContent)).map(e=>e.textContent+' op '+getComputedStyle(e).opacity+' vis '+getComputedStyle(e).visibility+' clip '+getComputedStyle(e).clipPath.slice(0,40)+' '+e.checkVisibility())
+   console.log('COMPARE',await samp(p,f,()=>press(p.getByRole('button',{name:'2019'})),500))})
+ await T('msg',async()=>{p=await open('glass-message-basic',O); const f=()=>[...document.querySelectorAll('button')].filter(b=>/❤️/.test(b.textContent)).map(b=>[Math.round(b.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().left)])
+   console.log('REACTION',await samp(p,f,()=>press(p.locator('button',{hasText:'❤️'}).first()),500))})
+ await T('upload',async()=>{p=await open('glass-file-upload-basic',O); await p.waitForTimeout(300); const f=()=>[...document.querySelectorAll('[data-glass-file]')].map(r=>[r.innerText.replace(/\s+/g,' ').slice(-34),!!r.querySelector('[role=progressbar]'),[...r.querySelectorAll('button')].length].join('|'))
+   console.log('UPLOAD',await samp(p,f,async()=>{},6000,40))})
+}

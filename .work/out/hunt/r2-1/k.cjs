@@ -1,0 +1,14 @@
+const D=__dirname+'/'
+module.exports = async ({ open, browser }) => {
+ const p=await open('f&cols=3',{theme:'dark',width:1100,height:1300,nogl:true}); p.setDefaultTimeout(5000)
+ await p.addStyleTag({content:'main{max-width:1080px!important}'})
+ const S=async(n)=>console.log(n,await p.evaluate(()=>[JSON.stringify([...new FormData(document.querySelector('form'))].filter(x=>x[1])),'SHOWN '+[...document.querySelectorAll('[data-h]')].map(f=>f.dataset.h+'='+([...f.querySelectorAll('input:not([type=hidden])')].filter(i=>i.offsetWidth>5).map(i=>i.value).join('/'))).join(' '),'OPEN '+[...document.querySelectorAll('[aria-expanded=true]')].map(e=>e.closest('[data-h]')?.dataset.h),document.activeElement.closest('[data-h]')?.dataset.h].join('\n  ')))
+ const fill=(k,v)=>p.evaluate(([k,v])=>{const i=[...document.querySelectorAll(`[data-h=${k}] input:not([type=hidden])`)].filter(i=>i.offsetWidth>5).pop();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))},[k,v])
+ for(const [k,v] of [['input','A'],['group','b'],['combobox','Beta'],['multi','Beta'],['password','Abc1'],['number','5'],['numberstack','6'],['otp','123456'],['tags','a@b.co']]) await fill(k,v)
+ for(const v of ['+995555123456','2025550123','(202) 555-0123','12025550123','00995555123456','+49 1512 3456789']){await fill('phone',v);await p.waitForTimeout(60);console.log('phone',v,'->',await p.evaluate(()=>[new FormData(document.querySelector('form')).get('phone'),document.querySelector('[data-h=phone] input[type=tel]').value,document.querySelector('[data-h=phone] button').textContent].join(' ; ')))}
+ await p.waitForTimeout(600); await S('AUTO'); await p.screenshot({path:D+'k-auto.png',fullPage:true})
+ await p.click('button[type=submit]'); await p.waitForTimeout(700); await S('AFTER SUBMIT'); await p.screenshot({path:D+'k-submit.png',fullPage:true})
+ await p.keyboard.press('Escape'); await p.click('button[type=reset]').catch(()=>{}); await p.waitForTimeout(500); await S('RESET')
+ // typed exactly, then Tab / click away
+ for(const k of ['combobox','multi','tags']) for(const [t,way] of [['Beta','tab'],['zzz','tab'],['Beta','away'],['Beta','submit']]){ await p.locator(`[data-h=${k}] input:visible`).last().click(); await p.keyboard.type(t); await p.waitForTimeout(250); if(way==='tab')await p.keyboard.press('Tab'); else if(way==='away')await p.mouse.click(3,3); else await p.keyboard.press('Enter'); await p.waitForTimeout(400); console.log(k,t,way,await p.evaluate(k=>[JSON.stringify(new FormData(document.querySelector('form')).getAll(k)),[...document.querySelectorAll(`[data-h=${k}] input:not([type=hidden])`)].map(i=>i.value).join('/')].join(' shown '),k)); await p.keyboard.press('Escape'); await p.mouse.click(3,3); await p.click('button[type=reset]'); await p.waitForTimeout(300)}
+}

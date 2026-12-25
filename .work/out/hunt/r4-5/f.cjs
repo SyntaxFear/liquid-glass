@@ -1,0 +1,2 @@
+module.exports=async({open})=>{const p=await open('s:3:reels',{nogl:true,theme:'dark',width:900,height:1400});
+ for(const id of ['s1','s5','s15','h24'])for(const [seg,t] of [['minute','30'],['minute','45'],['minute','15'],['minute','07'],['hour','1130'],['hour','1045'],['hour','1430'],['hour','2145']]){const c=p.locator(`[data-r=${id}]`);await c.locator(`input[data-type=${seg}]`).focus();await p.keyboard.type(t,{delay:90});await p.waitForTimeout(500);console.log(id,seg,t,'->',await c.locator('output').textContent())}}

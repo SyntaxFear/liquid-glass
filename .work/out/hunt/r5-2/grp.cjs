@@ -1,0 +1,4 @@
+const { page } = require('./util.cjs')
+module.exports = async ({ browser, url }) => { for (const strict of [1, 0]) for (const gl of [false, true]) for (const how of ['click', 'key', 'js']) { const p = await page(browser, url, 'glass-dropdown-menu-group', { strict, gl }); const t = p.locator('button[aria-label=More]'); const l = []
+ for (let i = 0; i < 3; i++) { if (how === 'click') await t.click(); else if (how === 'key') { await t.focus(); await p.keyboard.press('Enter') } else await t.evaluate((e) => e.click()); await p.waitForTimeout(700); l.push(await t.getAttribute('aria-expanded') + ' ' + await p.evaluate(() => document.querySelectorAll('[role=menuitem]').length + ' ' + document.activeElement.outerHTML.slice(0, 30))); await p.keyboard.press('Escape'); await p.waitForTimeout(600) }
+ console.log('strict', strict, 'gl', gl, how, l.join(' | '), p.errs); await p.context().close() } }

@@ -1,0 +1,3 @@
+module.exports = async ({ open }) => { const p = await open('Refs', { theme: 'dark', nogl: true })
+  console.log(await p.evaluate(async () => { const out = []; for (const id of Object.keys({ Radio: 1, Cards: 1, CardsMany: 1, Listbox: 1, Select: 1, Combobox: 1, Multi: 1, Native: 1, Rating: 1, Date: 1, Range: 1, Time: 1, Check: 1, Number: 1, Otp: 1, Tags: 1, Phone: 1, Sign: 1, File: 1, Area: 1 })) { document.activeElement.blur?.(); const e = window.refs[id]; e?.focus?.(); await new Promise((r) => setTimeout(r, 30)); const f = document.activeElement.closest('[data-slot=field][data-name]')?.dataset.name; out.push(`${id}: ${e ? (e.tagName ?? typeof e) : 'no ref'} ${f === id ? 'FOCUS' : 'no focus'}`) } return out.join('\n') }))
+}

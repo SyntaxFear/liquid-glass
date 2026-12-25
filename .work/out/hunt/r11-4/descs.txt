@@ -1,0 +1,2181 @@
+
+### button
+tempo|'default'|On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+material|'clear'|Clear bends the page; tinted uses the background colour.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.
+size|'md'|Height 32, 40, 48 or 64 px.
+icon||An icon element (e.g. a Hugeicons icon).
+iconPosition|'end'|Which side the icon sits on.
+tint|0.6|Clear glass only: how much tint covers the backdrop (0–1). Left out, glass with text behind it covers 0.85 and blurs by 3 px, as Card does, so the label reads.
+asChild|false|Put the glass on the single child element instead of a `<button>`.
+pull|true|Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go.
+…rest||Passed to the button: `onClick`, `disabled`, `type`, and UI SDK's `pendingAnnouncement` and `focusableWhenDisabled`.
+GlassSoftButton size|'md'|Height 28, 32, 40 or 48 px: beside a line of text, in a row, on a popover, on a dialog.
+GlassSoftButton variant|'quiet'|`quiet`: a soft fill. `bare`: no fill, for a close or one of many. `solid`: blue, the one that is meant. `destructive`: red words on the soft fill.
+GlassSoftButton iconOnly|false|An icon alone, in a circle; give it an `aria-label`.
+GlassSoftButton asChild|false|Puts the look on your own element, a link for one. Every other prop is the button's.
+
+### action-button
+children||The idle label, and the button's accessible name.
+onAction||Required. Runs on press; return a promise to stay pending until it settles.
+onActionError||Called when `onAction` throws; the button returns to idle.
+pendingLabel|children|Label while `onAction` runs.
+successLabel|children|Label after it succeeds.
+errorLabel|children|Replaces the idle label after a failure, until the next press. Say what went wrong and that a press tries again.
+resetAfter|0|Milliseconds before splitting off again after a success. `0` stays merged.
+resetKey||Change it to return to idle: the droplet splits off again. A running action's result is dropped.
+icon|arrow|The droplet's idle icon.
+sweep|false|Turns the page on a success: when the action is done the page is drawn a little towards where the wave will leave from, then a wave of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep.
+material|'clear'|As on GlassButton.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.
+size|'md'|Height 32, 40 or 48 px.
+…rest||Passed to UI SDK's Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`).
+
+### slide-to-confirm
+children||The instruction in the track, and the slider's accessible name.
+onConfirm||Required. Runs once the thumb reaches the end; return a promise to stay pending until it settles.
+onConfirmError||Called when `onConfirm` throws; the thumb springs back.
+pendingLabel||Written beside the spinner while `onConfirm` runs.
+successLabel||Written beside the check after it succeeds.
+errorLabel||Replaces the instruction after a failure, until the next slide.
+threshold|0.9|Share of the track the thumb must pass before letting go confirms; a quick flick needs half of the track. The end itself confirms without letting go.
+resetAfter|0|Milliseconds after a success before the track opens again. `0` stays confirmed.
+hint|true|Nudges the thumb every few seconds until it has been touched. Off with reduced motion.
+shimmer|true|The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion.
+icon|chevron|The thumb's idle icon.
+size|'md'|Track height 40, 48, 56 or 96 px.
+fillClassName|'bg-[#3291FF] text-white'|Classes of the fill: its colour and the colour of the text on it.
+fill|true|`false` leaves the track bare: no fill behind the thumb; `fillClassName` colours the success alone.
+mirror|false|The held thumb's rim mirrors the page around the track: a colourful neighbour lights the rim that faces it, and the icon glows.
+disabled|false|Dims the control and ignores pointer and keyboard.
+className||Width and position of the track.
+
+### button-group
+bare|false|On `GlassButtonGroup`: no glass of its own, for a group that lies in another body of glass (a Toolbar).
+backdrop||On `GlassButtonGroup`, clear glass: CSS selector of an ancestor whose content it bends, for a group that lies on something of its own. Default: the page.
+tempo|'default'|On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+orientation|'horizontal'|Side by side or stacked.
+size|'md'|Height of a horizontal group: 32, 40 or 48 px. The items follow.
+material|'clear'|Clear bends the page. A `bg-*` class of your own makes it `tinted`, in that colour; `tinted` without one is white.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.
+tint|0.6|Clear glass only: how much tint covers the backdrop (0–1).
+disabled|false|Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop.
+loop|true|Whether the arrow keys wrap from the last item to the first. Set it on the outermost group.
+…rest||Passed to the group (`aria-label`, `className`…).
+GlassButtonGroupItem asChild|false|Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed.
+GlassButtonGroupItem reveal||The word of an item that is an icon: under the pointer or the keyboard's focus it comes in beside the icon, and goes again after; under a finger it stays a moment. It is the item's `aria-label` too, unless you give one. `--glass-open: 1` on the item keeps the word shown (`sm:[--glass-open:1]`). Not with `asChild`.
+GlassButtonGroupSeparator||A hairline between two items. It turns with the group.
+GlassButtonGroupText||Text that is not a button.
+
+### toggle
+pressed||Whether it is pressed, when it is yours to keep.
+defaultPressed|false|Whether it is pressed at first, when it keeps that itself.
+onPressedChange||Runs with the new state. `details.cancel()` leaves it as it was.
+icon||An icon element. Alone, the button is square and needs an `aria-label`.
+pressedIcon|icon|The icon while it is pressed.
+iconPosition|'start'|The side of the word the icon stands on.
+tone|'blue'|The glass it takes while it is pressed. `neutral` is black on a light page and white on a dark one.
+size|'md'|32, 40, 48 or 64 px tall, as Button.
+disabled|false|Dimmed, and it keeps its state.
+surface|'hybrid'|Which glass it is while it is up. Without it, the nearest `GlassSurfaceProvider` decides.
+tint||While it is up: how much tint covers what lies behind (0–1).
+pull|true|Held and dragged, it follows the pointer a little way, as Button does.
+tempo|'default'|`quick`: the icon changes in 250 ms. Left out: the page's tempo.
+controller||Presses it from anywhere; made with `createToggleController()`.
+className||On the button: a width or corners of your own.
+…||Every other native prop goes to the button.
+
+### toggle-group
+multiple|false|Several can be pressed at once: the value is then an array.
+value||What is pressed, when it is yours to keep. `null`: none.
+defaultValue||What is pressed at first, when the group keeps it itself.
+onValueChange||Runs with the new value.
+deselectable|true|Without `multiple`: whether pressing the pressed one lets it go.
+tone|'blue'|The colour of what is pressed, as Toggle's.
+size|'md'|Button Group's sizes: 32, 40 or 48 px tall, its items 28, 32 or 40.
+orientation|'horizontal'|Side by side, or stacked.
+disabled|false|No item can be pressed. The arrow keys still reach them.
+loop|true|Whether the arrow keys go on from the last item to the first.
+surface|'hybrid'|Which glass the body is. Without it, the nearest `GlassSurfaceProvider` decides.
+tint||How much tint covers what lies behind (0–1).
+tempo|'default'|`quick`: an icon changes in 250 ms. Left out: the page's tempo.
+controller||Presses items from anywhere; made with `createToggleGroupController()`.
+className||On the body: its place, or corners of your own.
+GlassToggleGroupItem value||What it adds to the group's value.
+GlassToggleGroupItem icon||An icon before the word. Alone, the item is square and needs an `aria-label`.
+GlassToggleGroupItem pressedIcon|icon|The icon while it is pressed.
+GlassToggleGroupItem disabled|false|It cannot be pressed.
+GlassToggleGroup bare|false|No glass of its own, for a group that lies in another body of glass (a Toolbar).
+GlassToggleGroupItem pressed||Whether it is on, where your own code keeps each item's state instead of the group's `value`.
+
+### split-button
+actions||The usual action first, then its variations. `destructive` makes a row red.
+onAction||Does the action with this value. Return a promise and the button is busy until it settles.
+remember|false|The list says which action the button does, and does none itself.
+value||With `remember`: the action the button does, when it is yours to keep.
+defaultValue|actions[0].value|With `remember`: the action it does at first.
+onValueChange||With `remember`: runs with the new choice.
+pendingLabel||What the button says while it is busy, and what a screen reader hears. Default: its label.
+menuLabel|'More options'|What a screen reader says for the chevron. Write it in the page's language.
+size|'md'|32, 40 or 48 px tall, as Button Group.
+material|'clear'|`tinted` takes the colour of the `bg-*` class in `className`.
+surface|'hybrid'|Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.
+tint||Clear glass: how much tint covers what lies behind (0–1).
+disabled|false|Neither part can be pressed.
+side|'bottom'|The side the list opens on. It flips when there is no room.
+align|'center'|How the list lines up with the button.
+tempo|'default'|`quick`: the list opens in 250 ms and shuts in 200. Left out: the page's tempo.
+className||On the body: its place, its width, its colour with `tinted`.
+
+### copy-button
+value||The text to copy, or a function that gives it when the button is pressed.
+variant|'glass'|On the page, inside another surface, or the text itself.
+label|'Copy'|What it says, and its name.
+copiedLabel|'Copied'|What it says once the text is copied.
+errorLabel|'Not copied'|What it says when it could not be.
+iconOnly|false|The icon alone, in a square; the labels are for a screen reader then.
+children||With `text`: the words to show, when they are not the value.
+size|'md'|32, 40 or 48 px tall; `soft` 28, 32 or 40. `text` is as large as the text around it.
+resetAfter|2000|How long it says so (ms). `0` stays.
+onCopied||Runs with the text once it is copied.
+onCopyError||Runs with the reason when it could not be.
+material|'clear'|With `glass`: `tinted` takes the colour of your own `bg-*` class.
+surface|'hybrid'|With `glass`: which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.
+tint||With `glass`: how much tint covers what lies behind (0–1).
+pull|true|With `glass`: held and dragged, it follows the pointer a little way.
+tempo|'default'|`quick`: the words change in 250 ms. Left out: the page's tempo.
+className||On the button.
+…||Every other native prop goes to the button. A press you prevent in `onClick` copies nothing.
+
+### floating-action-button
+label||What it does: its name, and what it shows when `extended`.
+icon||An icon element. Default: a plus, which turns into a cross.
+onClick||The action, where there is one. Return a promise and the button waits for it.
+actions||Several actions in place of one, the first nearest to the button.
+open||Whether the actions are out, when it is yours to keep.
+defaultOpen|false|Whether they are out at first.
+onOpenChange||Runs as they come out and go back in.
+extended|false|Shows the label beside the icon.
+foldOnScroll|true|Whether that label folds away while one scrolls down.
+size|'md'|48 or 56 px. The actions are 40 or 48 px tall.
+position|'bottom-end'|Where it stands along the bottom edge.
+material|'clear'|`tinted` takes the colour of the `bg-*` class in `buttonClassName`.
+surface|'hybrid'|Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.
+tint||Clear glass: how much tint covers what lies behind (0–1).
+pull|true|Held and dragged, it follows the pointer a little way, as Button does.
+tempo|'default'|`quick`: an icon of yours changes in 250 ms. Left out: the page's tempo.
+disabled|false|It cannot be pressed.
+className||On its place: `bottom-24`, `absolute`, a margin.
+buttonClassName||On the glass, and that of the actions: its colour.
+…||Every other native prop goes to the button.
+
+### toolbar
+variant|'glass'|One floating body of glass, or a row as wide as its place in which each group is a body by itself.
+size|'md'|The height of all of it: 32, 40 or 48 px, as Button Group.
+orientation|'horizontal'|Across, or down the side of what it is for.
+tone|'blue'|The colour of a tool that is on, as Toggle's.
+aria-label|'Tools'|Names the bar for a screen reader.
+moreLabel|'More tools'|What a screen reader says for the three dots, and their tooltip.
+disabled|false|No tool can be used. They can still be reached.
+loop|true|Whether the arrow keys go round from the last tool to the first.
+controller||`createToolbarController()`: puts the focus on the bar from outside, for Alt+F10.
+slack|0|`glass`: room in its picture of the page (px), for a bar that stays while the page scrolls under it.
+tempo|'default'|`quick`: what opens and what changes in it takes 250 ms. Left out: the page's tempo.
+surface|'hybrid'|Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the room it stands in (`w-full` by default, `h-full` down a side): it folds where it does not fit in it. `justify-items-center` puts it in the middle.
+priority|0|On whatever stands directly in the bar, a component of your own too: how long it stays. The lowest folds first; `Infinity` never does. What is not one of these parts (a field, faces) never folds.
+GlassToolbarGroup label||What its tools are for: for a screen reader, and over their rows in the menu.
+GlassToolbarGroup disabled|false|None of its tools can be used.
+GlassToolbarButton label / icon / shortcut||Its name, its icon, and the keys that do the same (`mod+z`): shown, not bound. A toggle takes them too, a select and a menu the first two.
+GlassToolbarButton showLabel||Writes the name in the bar, beside the icon. Default: where there is no icon.
+GlassToolbarButton onSelect||Runs when it is chosen, in the bar or in the menu.
+GlassToolbarButton destructive|false|Red, for what cannot be undone.
+GlassToolbarButton disabled|false|It cannot be used; the arrow keys still reach it. Every tool takes it.
+GlassToolbarButton asChild|false|Renders it on your own link, empty: `<GlassToolbarButton asChild label="Help"><a href="/help" /></GlassToolbarButton>`.
+GlassToolbarToggle pressed / defaultPressed / onPressedChange||By itself: whether it is on, yours to keep or its own.
+GlassToolbarToggle value||In a `GlassToolbarToggleGroup`: what it adds to the group's value.
+GlassToolbarToggleGroup value / defaultValue / onValueChange||What is on, yours to keep or its own.
+GlassToolbarToggleGroup multiple|false|Several can be on at once: the value is then an array.
+GlassToolbarToggleGroup deselectable|true|Without `multiple`: whether pressing the one that is on lets it go.
+GlassToolbarSelect options||What there is to choose from. The bar shows the chosen one and keeps room for the longest, so nothing beside it moves.
+GlassToolbarSelect value / defaultValue / onValueChange||The chosen one, yours to keep or its own. With none it shows its `label`.
+GlassToolbarMenu children||Menu's parts: items, checkboxes, radios, groups. See its page.
+
+### action-bar
+count||How many are chosen.
+children||What can be done: Toolbar's parts. See its page.
+onClear||Lets them all go: with it the bar has a cross, and Escape does the same.
+open||Whether it is there. Default: while `count` is not 0.
+selectedLabel|'3 selected'|What it says, for its count.
+clearLabel|'Clear the selection'|What a screen reader says for the cross, and its tooltip.
+moreLabel|'More actions'|The same for the three dots.
+size|'lg'|32, 40 or 48 px tall. At `lg` the actions are 40 px: enough for a thumb.
+disabled|false|No action can be used, while one of them is at work.
+tone|'blue'|The colour of a toggle in it that is on.
+tempo|'default'|`quick`: its menus open in 250 ms. Left out: the page's tempo.
+surface|'hybrid'|Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`.
+
+### navbar
+variant|'pill'|A pill that floats 12 px from the edges, or a strip from side to side.
+hideOnScroll|false|It goes out of the way while the page is scrolled down, and is back on the way up.
+skipTo|'#main'|Where the link past the bar goes, its first stop for Tab. `null` leaves it out.
+skipLabel|'Skip to content'|The words of that link. Write them in the page's language.
+surface|'frosted'|Which glass, as on Card. Frosted keeps the links readable over any page, and is the one that frosts more once scrolled.
+className||On the whole of it: its width (66rem at most by default), its place (`fixed` over a picture, `top-14` under a banner), its layer (`z-*`, 40 by default).
+GlassNavbarBrand href|'/'|Where the name goes.
+GlassNavbarLinks aria-label|'Main'|What a screen reader calls the links.
+GlassNavbarLinks menuLabel / closeLabel|'Menu' / 'Close'|The name of the button and of its sheet, and of the cross in it.
+GlassNavbarLink current|false|It is the page one is on: it lies under the highlight.
+GlassNavbarAction variant|'quiet'|A soft fill, or the one thing the site is for. An icon alone takes `px-0` and an `aria-label`.
+GlassNavbarBrand / Link / Action asChild|false|Puts it on your own element (a router's link). Its class and its `onClick` stay.
+GlassNavbarActions …||What stands at the end of the bar, on a phone too.
+
+### navigation-menu
+size|'md'|32, 40 or 48 px tall, as Menubar. In a Navbar its words are that bar's.
+aria-label|'Main'|What a screen reader calls the links.
+value / defaultValue||Which panel is open, by the `value` of its item: yours to keep, or what it starts with. `null`: none.
+onValueChange||Runs when a panel opens, changes or closes, with the reason. `details.cancel()` stops it.
+delay / closeDelay|50 / 50|How long the pointer rests on a word before its panel opens, and how long it may be away before it closes, in ms.
+openOnHover|true|`false`: panels open with a press alone.
+controller||`createNavigationMenuController()`: `setValue`, `close`, `focus` and `isOpen` from outside.
+surface|'hybrid'|Which glass the bar is; the panels are always frosted. Without it, the nearest `GlassSurfaceProvider` decides.
+menuLabel / closeLabel|'Menu' / 'Close'|In a Navbar: the name of the button that brings the sheet, and of the cross in it.
+GlassNavigationMenuItem value||What `value` calls it.
+GlassNavigationMenuTrigger disabled|false|Dims the word and keeps its panel shut.
+GlassNavigationMenuContent className||On what is in the panel, a grid: its width (`w-[30rem]`) and its columns (`sm:grid-cols-2`).
+GlassNavigationMenuContent align|'start'|How it lines up with its word. In a Navbar `center`. It stays inside the screen whatever it is.
+GlassNavigationMenuLink icon / description||In a panel: an icon before its name, and a line of text under it.
+GlassNavigationMenuLink current|false|It is the page one is on.
+GlassNavigationMenuCard media||What the card shows over its name: a picture, some shapes. It has `description` and `current` as a link has.
+GlassNavigationMenuLink / Card asChild|false|Puts it on your own element (a router's link). Its class and its `onClick` stay.
+
+### sidebar
+GlassSidebarProvider open / defaultOpen|true|Whether it is open: yours to keep, or what it starts with when this browser remembers nothing.
+GlassSidebarProvider onOpenChange||Runs when it folds and unfolds.
+GlassSidebarProvider storageKey|'glass-sidebar'|The name it is remembered under in this browser. `null` remembers nothing, and where `open` is yours nothing is read.
+GlassSidebarProvider shortcut|'mod+b'|The keys that fold it. Not in a text that is being edited, where ⌘B is bold.
+side|'start'|The side of the page it stands on, and its sheet comes from. Two sidebars on one page want a provider each.
+variant|'plain'|A panel along the edge of the page, or a card that floats 12 px from the edges.
+label|'Sidebar'|What a screen reader calls the sheet on a phone.
+className||Its width open (`w-72`; 16rem by default).
+GlassSidebarHeader / Content / Footer||What stays at the top, the links that scroll (a `<nav>`: name it with `aria-label`), and what stays at the foot.
+GlassSidebarInset||The page beside it, a `<main>`.
+GlassSidebarGroup / MenuItem collapsible|false|A group folds under its label, and an item under its row.
+GlassSidebarGroup / MenuItem open / defaultOpen / onOpenChange|true / false|Whether it is open: at first a group is, and an item is not.
+GlassSidebarMenuButton href||Where it goes. Without one it is a `<button>`, and in an item that folds, the button that folds it.
+GlassSidebarMenuButton current|false|It is the page one is on: the highlight lies on it. Sub-links take it too; folded away, their item has it for them. A button without `href` that is a place says it too, `current={page === 'inbox'}`: a press then puts the phone's sheet away, as a link does.
+GlassSidebarMenuButton size|'md'|40 px, or 48 for an avatar and two lines. In the sheet 44 and 48.
+GlassSidebarMenuButton disabled|false|It cannot be pressed, and is dimmed. The sub-links' button takes it too.
+GlassSidebarMenuButton target / rel||Of its link, as on an `<a>`.
+GlassSidebarMenuButton tooltip||Its name beside the folded sidebar. Default: the text of the row.
+GlassSidebarMenuButton toggleLabel|'Toggle'|Said before the row's name for the button that folds an item whose row is a link.
+GlassSidebarMenuButton / MenuSubButton asChild|false|Puts it on your own element (a router's link). Its class and its handlers stay.
+GlassSidebarMenuBadge||A count at the end of the row, which rolls when it is given as a number; a dot on the icon when the sidebar is folded.
+GlassSidebarMenuSub / MenuSubItem / MenuSubButton||The links under an item, in line with its name.
+GlassSidebarTrigger label / asChild|'Toggle sidebar' / false|The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class and its `onClick` stay. In a GlassNavbar it goes in GlassNavbarActions, as a `size="lg" variant="bare" iconOnly` one with your icon.
+GlassSidebarRail label|'Toggle sidebar'|The strip along its inner edge, to press or drag, and its name (aria-label). Put it last.
+
+### tab-bar
+items||The sections, in order. Icons are drawn at 28 px.
+value||Selected section (controlled).
+defaultValue|items[0].value|Where to start when the bar keeps its own value.
+onValueChange||Called with the new value, when the press is let go.
+aria-label||Required: names the bar for screen readers.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.
+tint|0.6|How much of the glass's own colour covers what is behind the bar (0–1). With neither this nor `blur`, a bar over text covers 0.85 and blurs by 3 px, as Card does.
+blur|0|How much the bar frosts what is behind it, in px.
+live|false|Read the page on every frame, for something that moves behind the bar by itself.
+optics||Fine-tuning of the bar's glass.
+className / style||Places and sizes the bar. `--tab-bar-accent` is the selected tab's colour (default: a deep blue, light on a dark page, that reads on the glass).
+GlassTabBarPanel value||The section this content belongs to.
+GlassTabBarPanel keepMounted|true|Keeps the section's state while another is shown.
+
+### tabs
+options||The segments.
+value||Selected value (controlled).
+onValueChange||Called with the new value.
+aria-label||Required: names the group for screen readers.
+name||Submits the selected value under this name with the form around it.
+size|'md'|Segment height 28, 32 or 40 px.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; `hybrid` and `frosted` make the track glass too. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you colour it with your own classes.
+orientation|'horizontal'|Side by side or stacked.
+highlightClassName|'bg-white dark:bg-neutral-700'|Classes of the resting pill; its background is the lens colour.
+GlassLens value||Your own markup: the selected value; any change moves the lens.
+GlassLens orientation||Drag axis. Omit to follow `aria-orientation` or the options' layout.
+GlassLens options|'[role="radio"], [role="tab"]'|CSS selector of the options, where they are neither radios nor tabs.
+GlassLens disabled|false|No lens; the highlight simply jumps.
+
+### breadcrumb
+maxItems||The most levels shown at once, the first and the last always among them (2 at least). Without it, as many as fit.
+variant|'plain'|Words on the page, or the whole trail in one clear body.
+size|'md'|Its text, 13, 14 or 15 px; in glass the body is 32, 40 or 48 px tall.
+moreLabel|'Show more'|The accessible name of the three dots. Write it in the page's language.
+surface|'hybrid'|Which glass the body and the three dots are. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the trail: its width (all there is by default), or `justify-center`.
+GlassBreadcrumbItem href||Where the level leads. Without it, it is plain words, as the page itself usually is.
+GlassBreadcrumbItem icon||An icon before the name.
+GlassBreadcrumbItem asChild|false|Puts the level on your own element: a router's `<Link>`.
+
+### table-of-contents
+from|'article'|Where the text is: a CSS selector or a ref. Its headings are found there, and `progress` goes by it.
+levels|[2, 3]|Which headings are found. Keep the array the same between renders.
+items||The headings, in order, instead of finding them. `level` is 2 for an h2; a deeper one stands under the one before it.
+variant|'rail'|A list beside the text, or one floating pill of glass that opens into it.
+label|'On this page'|Its name, over the list and for a screen reader.
+progress||A ring that fills as the text is read. Default: in the pill.
+hash|true|Puts the heading you go to in the address, as a link does.
+size|'md'|The text of the list (13, 14 or 15 px), and the pill's height: 32, 40 or 48 px.
+surface|'hybrid'|Which glass the pill is; its list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On its place: it is `sticky`, so `top-24` is how far from the top it stays; its width (the pill's is `w-64`); or `fixed`, `static`. With a `max-h-*` a long list scrolls.
+
+### pagination
+pages||How many pages there are. Or give `total` and `pageSize`.
+total||How many things the list has.
+pageSize|10|How many of them a page holds.
+page||The current page, from 1.
+defaultPage|1|The page it starts on, when it keeps its own.
+onPageChange||Called with the new page. `details.cancel()` keeps the old one.
+getHref||The address of a page: the numbers and the arrows are links then.
+siblings|1|How many pages show on each side of the current one.
+size|'md'|The height of the row: 32, 40 or 48 px.
+disabled|false|Stops every page and both arrows.
+surface|'hybrid'|Which glass, as on Tabs. Without it, the nearest `GlassSurfaceProvider` decides.
+summary|4 of 12|The words between the arrows where the numbers have no room, also read out when the page changes.
+pageLabel|Page 4|The accessible name of a page.
+previousLabel|'Previous page'|The accessible name of the button that goes back.
+nextLabel|'Next page'|The accessible name of the button that goes on.
+className||Where the row stands in its container (`justify-end`; in the middle by default) and the container's width.
+…||`boundaries`, `controller`, and the props of a `nav`.
+
+### stepper
+steps||The steps, in order. `done` overrules "every step before the current one", `error` asks to look at it again, and a `disabled` step is passed over.
+value / defaultValue||The current step, or the one it starts on (the first by default).
+onValueChange||Called with the step that was pressed, or gone to with Next and Back. With a `value` and without it, nothing can be pressed.
+orientation|'horizontal'|Side by side, or under each other with each step's panel under it.
+linear|true|The steps ahead cannot be pressed: they are reached with Next.
+size|'md'|Wells of 24, 28 or 36 px.
+color|'#1e6ef4'|The wells and the fill: a hex, `rgb()` or named colour, not a CSS variable.
+doneLabel|'Completed'|Read out after the name of a done step.
+errorLabel|'Needs attention'|Read out after the name of a step with an `error`.
+GlassStepperPanel value||The step it belongs to: it shows while that one is current. Side by side, it begins 24 px under the steps (a `pt-*` of yours replaces it).
+GlassStepperPanel keepMounted|true|Keeps it in the page while another step is current, with what was written in it.
+GlassStepperNext||On to the next step. Its `onClick` can keep the step (`false`), or take its time (a Promise). While a Promise runs, a spinner stands in the place of its words. On the last step `type="submit"` sends the form. Apple's blue, unless you give it a `bg-*` of your own or `material="clear"`. Says Next unless you write something else in it.
+GlassStepperPrevious||Back to the step before. Says Back unless you write something else in it.
+
+### command
+items||The commands, in order. Those with the same `group`, next to each other, stand under its name.
+GlassCommandItem value / label||What names the command (no two share one, on any page), and the name that is shown.
+GlassCommandItem description / icon / keywords||A second, quieter line; an icon or a `sm` Avatar; more words it is found by.
+GlassCommandItem group||The heading it stands under.
+GlassCommandItem shortcut||Keys that run it, like `mod+shift+l`, written at its end as a Kbd.
+GlassCommandItem onSelect||Runs it. A Promise keeps it busy until it settles; if it fails, the palette stays. To ask in a dialog, return none: `() => void ask()`.
+GlassCommandItem items / loadItems||A page of its own: its commands, or a function that fetches them.
+GlassCommandItem placeholder||The words in the empty field on its page.
+GlassCommandItem disabled|false|Dimmed, and passed over by the keys.
+loadItems||More commands for what is typed on the first page, after your own.
+recent||The values of the commands run last, newest first: on top while nothing is typed.
+recentLabel|'Recent'|The heading over them.
+onAction||Runs after a command's own `onSelect`, with the command. A Promise keeps it busy too.
+label|'Commands'|The accessible name of the palette and its field.
+placeholder|'Search commands'|The words in the empty field.
+query / defaultQuery / onQueryChange||What is typed: yours to keep, or only to begin with.
+pages / defaultPages / onPagesChange||The pages that are open, each by its command's `value`.
+empty|'No results'|Shown when nothing matches.
+announcement||What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+loadingLabel|'Loading'|Beside the spinner while commands are fetched.
+errorLabel|'Could not load'|What it says when fetching them failed.
+retryLabel|'Retry'|The button that asks again. Enter does it too.
+footer||What stands under the list in place of the keys; `null` for nothing. The keys are not shown on a touch screen.
+keyLabels||The words beside the keys, in your language: `Move`, `Run`, `Back`, `Close`.
+controller||`createCommandController()`: `push`, `pop`, `setQuery`, `run`, `focus` from outside.
+className||On the glass: its width (36rem at most) and its corners.
+GlassCommandDialog shortcut|'mod+k'|The keys that open it and close it from anywhere; `null` for none.
+GlassCommandDialog children||What opens it beside the keys: a `GlassDialogTrigger`.
+GlassCommandDialog open / defaultOpen / onOpenChange||Open it yourself, or let it keep its own state.
+GlassCommandDialog dim|0.3|How dark the page goes behind it, 0–1.
+…||Every other native prop goes to the element around the field and the list.
+
+### search
+tempo|'default'|On `GlassSearch`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+layers||What the field looks in, in order: `{ value, label, icon, items?, search? }`.
+layers[].items||Results known up front. Typing ranks them.
+layers[].search||Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again.
+label||The field's accessible name.
+placeholder||Shown while the field is empty. One too long for the field flows through it without end, as a marquee does.
+onAction||Called when a result is chosen (Enter or a press). Return a promise to keep the result pending. Success clears the field unless you have started another search.
+onQueryChange||Called with the text as it changes.
+defaultLayer|null|The layer the field looks in alone at first. `null` = every layer.
+onLayerChange||Called when one layer is chosen or let go.
+layersAfter|2000|How long the empty field waits, under focus or the pointer, before its layers bud off (ms).
+arrive|false|Play the field's arrival when it mounts: it comes in a little large, out of a blur. For a field that is summoned, in a dialog or on a shortcut.
+empty|'No results'|Shown when nothing matches. Write it in the page's language.
+announcement||What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+limit|50|The most results listed at once.
+material|'clear'|Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.
+tint|0.74|Clear glass: how much tint covers the backdrop (0–1).
+blur|3.5|Clear glass: how much the backdrop is frosted, in px.
+className||Sizes the field; it is 20rem wide by default and always 48px tall at rest. For tinted glass, its `bg-*` too.
+
+### form
+GlassForm onSubmit||Runs with the values once every check has passed. Left out, the form is the browser's own (`action`, `method`).
+GlassForm onSubmitError||Called with what `onSubmit` threw or rejected with, when that was not `{ name: message }`.
+GlassForm summary||A heading: with it, what is wrong is also listed over the fields.
+GlassForm …||Every native form prop: `onReset`, `noValidate`, `autoComplete`, `className`…
+GlassFormSubmit children|'Submit'|What the button says at rest.
+GlassFormSubmit pendingLabel|'Sending'|What it says while the form is being sent. Write it in the page's language.
+GlassFormSubmit successLabel|'Sent'|What it says once the form was sent, until a value changes. The button is as wide as the longest of the three from the start.
+GlassFormSubmit …||Tinted in Apple's blue by default; a `bg-*` of yours or `material="clear"` replaces it.
+GlassFormReset||Puts the first values back. Off while the form is being sent.
+GlassFormMessage sent||The line once the form was sent.
+GlassFormMessage failed|'That did not work. Try again.'|The line when it could not be sent and nothing else says why. Write it in the page's language.
+GlassFormMessage children||A line of your own, in place of the form's.
+GlassFormMessage tone|'red'|The colour of your own line: red is read out at once, green when there is a pause.
+
+### field
+GlassField name||The name the control submits under, and the one a Form's messages find the field by.
+GlassField orientation|'vertical'|The label over the control, or the words at the start and the control at the end.
+GlassField invalid||Your own verdict: `true` shows the errors now, `false` shows none. Without it the browser's checks show once a submit has failed.
+GlassField disabled|false|Turns the control off and dims the words.
+GlassFieldLabel optional||A quiet word after the label, for a field that may be left empty. Write it in the page's language.
+GlassFieldError match||When this message shows: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, which then shows for as long as there are words in it, whatever `invalid` says, or left out for any problem.
+GlassFieldError hideAfter|0|How long the message stays (ms); `0` keeps it while the value is wrong.
+GlassFieldError onShownChange||Called as the message comes in and as it starts to go.
+GlassFieldset disabled|false|Turns off every control in the group.
+GlassFieldHint||Describes its field; right in a `GlassFieldset`, the group.
+GlassFieldsetLegend||The group's name.
+GlassFieldRow||Fields side by side; two of them stand one under the other where the row is under 480 px.
+className||On any of the parts. A `w-*` of yours replaces the full width of the field, the fieldset and the row.
+
+### input
+size|'md'|32, 40 or 48 px tall.
+start||Inside the glass, before the text: an icon, or text such as `https://`. Not part of the value.
+end||Inside the glass, after the text and before the droplet.
+clearable|true|A clear button that pinches off the field's end as a droplet while there is text.
+clearLabel|'Clear'|The clear button's accessible name. Write it in the page's language.
+shake|true|Shake from side to side when the value fails its check: on a submit, and when the Field marks it invalid. Inside a Field the whole Field shakes, its label and its message too.
+value / defaultValue / onValueChange||As on UI SDK's Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was.
+controller||From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere.
+material|'clear'|Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.
+surface|'hybrid'|Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.
+tint|0.74|Clear glass: how much tint covers the backdrop (0–1).
+blur|3.5|Clear glass: how much the backdrop is frosted, in px.
+className||On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`.
+inputClassName||On the native input inside.
+GlassInputError match||When the message shows, as on UI SDK's FieldError: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem.
+GlassInputError hideAfter|2000|How long the pill stays before it goes up and out (ms); `0` keeps it while the value is wrong. The message stays for screen readers either way.
+GlassInputError onShownChange|—|Called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill takes no room, so this is how what is below makes room for it: the example moves its button down on a phone.
+…||Every native input prop goes to the input: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`…
+
+### input-group
+GlassInputGroup size|'md'|32, 40 or 48 px tall, as Input. What is in it follows.
+GlassInputGroup disabled|false|Turns off the input and every button in it.
+GlassInputGroup shake|true|Shake from side to side when the value fails its check, as Input does.
+GlassInputGroup droplet||A clear button that pinches off the group's end as a droplet, as Input's: `out` while there is something to clear, and the button's own props (`onClick`, an `aria-label`).
+GlassInputGroup material|'clear'|Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.
+GlassInputGroup surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides. Under a menu, the menu's own `surface` does.
+GlassInputGroup className||On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`.
+GlassInputGroupInput …||Every native input prop, and `value`, `defaultValue`, `onValueChange` and `controller` (from `createInputController()`).
+GlassInputGroupTextarea rows|2|The lines it has room for while empty.
+GlassInputGroupTextarea maxRows|8|The lines it grows to; past them the text scrolls.
+GlassInputGroupTextarea …||Every native textarea prop, and `submitShortcut` and `onSubmit` as on Textarea.
+GlassInputGroupButton asChild|false|Puts the button on your own element (a router link) instead of a `<button>`.
+GlassInputGroupButton className||`px-0` makes it a disc, for an icon; give it an `aria-label` then.
+GlassInputGroupText||What is only read: `https://`, a unit, a count, a shortcut. A press on it goes to the input.
+GlassInputGroupSeparator||A hairline between two of them.
+
+### textarea
+rows|3|The lines it has room for while empty.
+maxRows|8|The lines it grows to; past them the text scrolls.
+size|'md'|Input's sizes: one line is 32, 40 or 48 px tall.
+shake|true|Shake from side to side when the value fails its check, as Input does.
+value / defaultValue / onValueChange||The value, for a controlled field, or the one it starts with; and the change, with its reason.
+controller||From `createInputController()`: reads, writes, clears and focuses the field from anywhere.
+submitShortcut||Which keys submit. Without it, Enter always starts a new line.
+onSubmit||Runs on that shortcut. Without it, the shortcut submits the form around the field.
+material|'clear'|Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+tint|0.74|Clear glass: how much tint covers the backdrop (0–1).
+blur|3.5|Clear glass: how much the backdrop is frosted, in px.
+optics||Fine-tuning of the glass, as on Input.
+className||On the glass: its width (18rem by default), its corners and, for tinted glass, its `bg-*`.
+inputClassName||On the native textarea inside.
+…||Every native textarea prop goes to the textarea: `name`, `placeholder`, `required`, `maxLength`, `disabled`, `readOnly`…
+
+### number-input
+value / defaultValue / onValueChange||The number, `null` for an empty field: yours to control, or the one it starts with; and the change, with its reason (`increment-press`, `step-key`, `input-change`…).
+onValueCommit||Runs once an interaction has ended: a button or a key let go, a written number taken. For saving.
+min / max||The ends of the range. A written number past them is put back to the nearest.
+step|1|How far one step goes (0.01 for a percent).
+largeStep|10 steps|How far Page Up, Page Down and Shift with an arrow key or a button go.
+smallStep|a tenth of a step|How far Alt with an arrow key goes.
+format||How the number is written: `{ style: 'currency', currency: 'EUR' }`, a unit, a percent.
+locale||The language it is written in. Default: the page's.
+wheel|true|The wheel steps it, only while the field has the focus.
+layout|'split'|Minus and plus at the two ends, or two chevrons at the end.
+size|'md'|32, 40 or 48 px tall, as Input.
+decrementLabel|'Decrease'|The minus's accessible name. Write it in the page's language.
+incrementLabel|'Increase'|The plus's accessible name.
+name / form||Submits the number as it is, `1234.5`, never as it is written.
+disabled / readOnly / required|false|As on a native input.
+controller||From `createNumberInputController()`: reads, sets and steps it from anywhere.
+material / surface / shake||The glass, and the shake of a value that fails its check, as on Input Group.
+className||On the glass: its width (8, 10 or 12rem by `size`), its corners and, for tinted glass, its `bg-*`.
+inputClassName||On the native input inside.
+…||Every other native input prop goes to the input: `placeholder`, `aria-label`, `autoFocus`…
+
+### password-input
+strength|false|A meter under the field: four steps and a word.
+score|scorePassword|How strong a password is, from 1 to 4; 0 for nothing to say.
+strengthLabels|['Weak', 'Fair', 'Good', 'Strong']|The words of the four steps. Write them in the page's language.
+strengthLabel|'Password strength'|What a screen reader calls the meter.
+rules||What a password must have, as a list that is ticked while it is written. One that breaks a rule is not sent.
+metLabel|'met'|What a screen reader says after a rule that is met.
+unmetLabel|'not met'|And after one that is not.
+toggleLabel|'Show password'|The eye's accessible name. That it is pressed says the rest.
+capsLockLabel|'Caps Lock is on'|What the field says while Caps Lock is on; in a narrow field only its mark is seen.
+value / defaultValue / onValueChange||The password, for a controlled field, or the one it starts with; and the change, with its reason.
+visible / defaultVisible / onVisibleChange||Whether it is shown: yours to control, or as it starts; and the change, with its reason (`toggle-press`, `form-submit`…).
+autoComplete|'current-password'|For password managers. With `strength` or `rules` it is `new-password`.
+size|'md'|32, 40 or 48 px tall, as Input.
+shake|true|Shake from side to side when the password fails its check, as Input does.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+name / form||The password is sent with the form under this name; a GlassField's `name` does it too.
+disabled / readOnly / required|false|As on a native input. One that is read-only can still be shown.
+controller||From `createPasswordInputController()`: reads, sets, shows and hides it from anywhere.
+className||On the whole: its width (18rem by default) and the field's corners.
+inputClassName||On the native input inside.
+…||Every other native prop goes to the input: `aria-label`, `placeholder`, `onBlur`…
+
+### phone-input
+value||The number as E.164 has it (`+995555123456`), when it is yours to keep; an empty text for none.
+defaultValue|''|The number at first, when the field keeps it itself.
+onValueChange||Called with the number as far as it is written, its country and whether it is as long as that country's numbers are.
+defaultCountry|'US'|The country it begins with, by its ISO code. Give the visitor's, if you know it; it may come late. Without one it is the first of `countries` where the US is not among them.
+onCountryChange||Called with the ISO code when the country changes: chosen, or read off the number.
+countries||Only these countries, by their ISO codes. Default all.
+locale||The language of the countries' names, which are the browser's own. Default: the page's.
+countryLabel|'Country'|What a screen reader says before the country on its button. Write it in the page's language.
+searchLabel|'Search countries'|The placeholder and the name of the search over the list.
+incompleteLabel|'Enter a complete phone number.'|What the browser says of a number that is too short or too long, where no GlassFieldError does.
+empty|'No results'|Shown when no country matches.
+announcement||What a screen reader hears as the list is searched, in your language; UI SDK's own option.
+placeholder||Default: the shape of a number of the country, in noughts.
+size|'md'|32, 40 or 48 px tall, as Input.
+disabled / readOnly / required|false|As on a native input.
+name / form||The number is sent with the form under this name, with its plus and code; a GlassField's `name` does it too.
+shake|true|Shake from side to side when the number fails its check, as Input does.
+tempo|'default'|`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo.
+surface|'hybrid'|Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the glass: its width (18rem by default) and its corners.
+inputClassName||On the native input inside.
+…||Every other native prop goes to the input: `aria-label`, `autoFocus`, `onBlur`…
+
+### otp-input
+length|6|How many characters the code has, 4 to 8. With `groups`, as many as they say.
+groups||How many cells stand together, with a dash between: `[3, 3]`.
+onComplete||Called with the whole code when the last cell is filled.
+invalid|false|The code is wrong: red, shaken, and taken as a whole. A GlassField's `invalid` does it too.
+success|false|The code is right: green, and a light runs across.
+mask|false|Dots in place of the characters, for a PIN. Not a password field: the input holds the text as it is.
+pattern|'digits'|Which characters are taken; anything else is left out.
+value / defaultValue / onValueChange||The code, for a controlled field, or the one it starts with; and the change, with its reason.
+size|'md'|The cells are 36 × 44, 44 × 52 or 52 × 60 px. Where there is no room they get narrower.
+autoComplete|'one-time-code'|Has the phone offer the code out of its message.
+inputMode||The keyboard of a touch screen. Default: numbers for digits, letters otherwise.
+disabled / readOnly / required|false|As on a native input.
+name / form||The code is sent with the form under this name; a GlassField's `name` does it too.
+controller||From `createOTPInputController()`: reads, sets, empties and focuses it from anywhere.
+shake|true|Shake from side to side when the code fails its check, as Input does.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the row: the room between the cells (`gap-*`, 8 px by default).
+cellClassName||On each cell: a size or corners of your own.
+id / autoFocus / aria-*||Go to the input. Every other prop goes to the row.
+
+### tags-input
+value||The words (controlled), in their order.
+defaultValue||The words at first, when the field keeps them itself.
+onValueChange||Called with the new words.
+suggestions||Words to choose from in a list; any other word is taken too.
+validate||Returns what is wrong with a word, or nothing when it is right.
+max||How many there can be at most.
+maxLabel|'No more than …'|What the field says once they are there.
+duplicateLabel|'… is already there'|What a screen reader says of a word that is there already.
+editLabel|'Edit'|What a screen reader says for a chip, before its word.
+removeLabel|'Remove'|And for its remove button.
+announcement||What a screen reader hears as the list changes and a chip goes, in your language; UI SDK's own option. Default its English words.
+placeholder||Shown while there is no word.
+size|'md'|One line is 32, 40 or 48 px tall, as Input; the chips follow.
+disabled|false|Dimmed and not interactive.
+readOnly|false|It keeps its words: none is written, changed or removed.
+required|false|The form is not sent without a word.
+name||Submits each word under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+shake|true|Shake from side to side when a word is refused, as Input does.
+tempo|'default'|`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo.
+surface|'hybrid'|Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the glass: its width (18rem by default) and its corners.
+inputClassName||On the native input inside.
+…||Every other native prop goes to the input: `aria-label`, `inputMode`, `onBlur`…
+
+### editable-text
+value / defaultValue / onValueChange|''|The text. `onValueChange` runs once it is saved.
+onSave||Saves the new text; not called when nothing has changed. A Promise shows a spinner until it settles, and one that fails brings the old text back.
+as|'span'|The element the text is.
+multiline|false|Room for more than one line.
+submitOnBlur|true|Whether going somewhere else saves. `false` puts the old text back.
+required|false|An empty text is not taken: the field shakes and stays.
+maxLength||The most letters it takes.
+placeholder|'Add text'|Stands there quietly while there is no text.
+editing / defaultEditing / onEditingChange|false|Whether it is being written.
+disabled|false|It is text and nothing more: no pencil, and a press does nothing.
+label|'Text'|What the text is, for a screen reader in the field: `Board name`.
+editLabel|'Edit'|The pencil's name, read out before the text.
+pendingLabel|'Saving'|What a screen reader says while it is being saved.
+errorLabel|'Could not save'|The message when saving fails, or a function that makes one from what `onSave` threw.
+className||On the element: its font, its size, its colour, its width.
+…||Every other native prop goes to the element.
+
+### rich-text-editor
+value||The text as HTML (controlled). `''`: nothing is written.
+defaultValue|''|The text at first, when the editor keeps it itself; a form's reset goes back to it.
+onValueChange||Called with the new HTML on every change.
+variant|'glass'|In Textarea's glass, or on the page itself with the tools staying at the top.
+size|'md'|The text and its room, as Textarea's.
+rows|5|The lines it has room for while empty.
+maxRows|14|The lines it grows to; past them the text scrolls. On a `plain` page there is no end unless you give one.
+toolbar||Your own row of tools in place of the kit's, or none.
+bubble|true|The tools for some words come up over them when they are selected; on a phone under them.
+maxLength||The most letters it takes, a new line counted as one; how many there are is written under the text.
+placeholder||What it says while it is empty.
+name / form||Submits the HTML with the form under this name; a GlassField's `name` does it too.
+required|false|The form is not sent while nothing is written.
+disabled|false|Dimmed and not interactive, with its tools.
+readOnly|false|It can be read, selected and copied, and not changed: no tools. To show a text on a page, use GlassRichText.
+surface|'hybrid'|Which glass is under the text, as on Textarea.
+labels||Every word it brings itself (names of the tools, the link's field, the count), for a page in another language.
+className||On the whole of it: its width and its place.
+…||Everything else goes to the element that is written in: `id`, `aria-label`, `onKeyDown`, `onBlur`, `spellCheck`, `ref`…
+GlassRichTextEditorTool tool||`bold`, `italic`, `underline`, `strike`, `code`, `h1`, `h2`, `h3`, `bullets`, `numbers`, `quote`, `indent`, `outdent`, `link`, `undo` or `redo`. In a GlassButtonGroup in `toolbar`; its children take the place of the icon.
+useGlassRichTextEditor()||For a button of your own in `toolbar`: does what a tool does, says whether one is on or possible, writes at the caret.
+GlassRichText html||Shows such HTML on a page: only what the editor knows, whoever wrote it.
+
+### file-upload
+upload||Sends one file. Tell `onProgress` how far it is (0 to 1), stop when `signal` aborts, and settle when the file is there. A string it rejects with is the row's message.
+onUploaded||Runs with what `upload` returned, once a file is there.
+accept||What goes in, as the native attribute: `image/*`, `.pdf`. An `avatar` takes pictures by default.
+multiple|false|More than one file. Without it a new one takes the place of the last.
+maxFiles||How many in all.
+minSize / maxSize||The smallest and the largest file, in bytes.
+validate||A check of your own: what it returns is the reason the file is left out, written after its name.
+value / defaultValue / onValueChange||The files, when they are yours to keep, or the first ones; and the change, with what came and what went (`details.added`, `details.removed`).
+name||The form sends the files under this name.
+variant|'well'|A well, a Button alone, or a round well for one picture.
+size|'md'|A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128.
+children|'Drop files here, or choose them'|What it says; `Choose files` where there is no mouse to drop with. On an `avatar` only a screen reader says it.
+hint||A quiet line under it: what may go in.
+icon||An icon of yours in place of the arrow, or of the camera.
+src||`avatar`: the picture there is now.
+list|true|Show the files as rows.
+dropTarget|'element'|Where drops are taken: on the component, or anywhere on the page.
+pasteTarget||Where else pastes are taken; while the focus is in it they always are.
+shake|true|Shake as Input does when a required file is missing or one cannot go in.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+locale||The language of sizes and percentages. Default: the page's (`<html lang>`).
+dropLabel / refuseLabel|'Let go to add' / 'This cannot go here'|What the well says while files are over it.
+rejectLabel||Why a file was left out, in your words. `reason` is `file-type`, `file-too-large`, `file-too-small`, `too-many-files` or what `validate` returned.
+rejectedLabel / closeLabel|'3 files were left out' / 'Close'|The heading over several of those, and the button that closes them.
+waitingLabel / uploadingLabel / uploadedLabel / errorLabel|'Waiting' / 'Uploading' / 'Uploaded' / 'Not uploaded'|How a file stands, on its row and for a screen reader.
+retryLabel / cancelLabel / removeLabel|'Retry' / 'Cancel' / 'Remove'|A row's buttons. A screen reader says the file's name after them.
+className||On the whole of it: its width (24rem by default).
+wellClassName||On the glass: its height (`h-64`) and its corners (`rounded-*`).
+…||`required`, `disabled`, `directory`, `capture`, `form`, `onReject`, `announcement`, `controller`…
+GlassFileThumb file / src||The picture that a file is, or the mark of its kind in the kind's colour. `src` is a picture from your server. Its size is a class (`size-16`; 40 px by default).
+GlassFileName name||A name on one line, cut in its middle where there is no room, so its ending always shows.
+
+### image-cropper
+src||The picture: a File, a Blob or an address.
+alt||What it shows, for a screen reader.
+aspect|'free'|The frame's width over its height (`1`, `4 / 3`, `16 / 9`), or `free`. A round one is always 1.
+shape|'rect'|`round` for an avatar.
+ref getCropped||What is in the frame, as a file: `type` is `image/png` by default, `width` as many pixels as the picture has there. A round one is clear at its corners, except as a JPEG, which keeps the square.
+crop / defaultCrop||The crop in the picture's own pixels, when it is yours to keep, or the one it starts with. Default: as much of the picture as the frame can hold.
+onCropChange||Runs with the crop on every step it changes by, and once the picture is there.
+maxZoom|4|How far it zooms in: 1 is the most of the picture that the frame can hold.
+minWidth|1|The fewest pixels of the picture that may fill the frame's width, so a small one is not blown up.
+controls|true|The slider and the two buttons at the foot of the stage.
+controller||From `createImageCropperController()`: `rotate`, `flip`, `setZoom`, `setCrop` and `getCrop` from anywhere, for controls of your own.
+disabled|false|Nothing can be changed.
+cropLabel / zoomLabel / rotateLabel / flipLabel|'Crop' / 'Zoom' / 'Rotate' / 'Flip'|What a screen reader says for the frame, the slider and the two buttons, which show theirs in a tooltip too.
+edgeLabel||The same for the sides of a free frame. Default `Top edge`…
+positionLabel||What it says of where the frame is. Default `600 by 600 pixels, at 120, 40`.
+loadingLabel / errorLabel|'Loading' / 'This picture cannot be shown'|While the picture is on its way, and in place of one that cannot be shown.
+className||On the whole of it: its width (24rem by default).
+stageClassName||On the stage: its height (`aspect-square` by default, less in a low window; or `h-80`, `aspect-video`) and its corners (`rounded-*`).
+
+### signature-pad
+value / defaultValue / onValueChange|null|The signature: `{ width, height, strokes }`, or `{ text }` for a typed name. You are told after each stroke, letter, Undo and Clear.
+name||The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it.
+form||The id of a form elsewhere on the page.
+required|false|The form is not sent without it.
+disabled|false|Nothing can be done with it, and it is not sent.
+readOnly|false|It is shown and not changed: no buttons, and no × on the line.
+typing|true|Whether a name can be typed in place of drawing. Without it, whoever cannot draw needs another way to sign.
+surface|'hybrid'|Which glass the sheet is.
+labels||Its own words in your language: `pad`, `hint`, `signed`, `unsigned`, `undo`, `clear`, `type`, `draw`, `name`.
+className||On the sheet: its width (24rem by default), its height (`h-*`, 12rem), its corners (`rounded-*`).
+signatureToPng|2, #000000, —|A PNG in a data URL, cut to the ink; an empty text without one. In the browser only.
+signatureToSvg|#000000|The same as an SVG. In the browser only.
+
+### switch
+checked|false|On or off.
+onChange||Called with the new state. Keep it and hand it back: what you do not take is not shown.
+label|'Notifications'|Text beside the switch; an empty string leaves the switch alone.
+description||A second, quieter line under the label.
+name||Submits with the form around it under this name.
+required|false|The form is not sent until it is on; it says so and shakes.
+labelSide|'right'|Which side the label sits on.
+size|'md'|Track height 22, 28 or 36 px.
+color|'#3291FF'|The track while on: a hex, `rgb()` or named colour, not a CSS variable.
+theme||Overrides the page theme for this switch.
+disabled|false|Dimmed and not interactive.
+lensScale|1.55|Size of the travelling lens relative to the resting knob.
+refraction / knobBounce|26 / 0.3|How far the lens bends the track; how much the knob overshoots.
+
+### checkbox
+checked|true|Checked or not.
+onChange||Called with the new state. Keep it and hand it back: what you do not take is not shown.
+label|'Remember this device'|Text beside the box; an empty string leaves the box alone.
+description||A second, quieter line under the label.
+name||Submits with the form around it under this name.
+required|false|The form is not sent until it is checked; it says so and shakes.
+shape|'rounded'|A rounded square or a circle.
+size|'md'|Box size 18, 22 or 28 px.
+color|'#3291FF'|The box while checked: a hex, `rgb()` or named colour, not a CSS variable.
+theme||Overrides the page theme for this checkbox.
+disabled|false|Dimmed and not interactive.
+swell|1.18|How much the cap grows while pressed.
+
+### radio-group
+options||The answers, in reading order.
+value|the first option|The value of the chosen answer; one that no answer has (`""`) chooses none.
+onChange||Called with the new value. Keep it and hand it back: what you do not take is not shown.
+label||Names the group, over its answers. Without one, name the group with `ariaLabel`.
+ariaLabel||The group's name for a screen reader where there is no `label`.
+direction|'vertical'|One under the other, or side by side.
+size|'md'|Well size 18, 22 or 28 px, as Checkbox's.
+color|'#3291FF'|The well of the chosen answer: a hex, `rgb()` or named colour, not a CSS variable.
+name||Submits the value with the form around it under this name.
+required|false|The form is not sent until an answer is chosen; it says so and shakes. Begin with `value=""`, or the first one is.
+disabled|false|Blocks every answer; an option's own `disabled` blocks that one.
+swell|1.18|How far the cap swells while pressed.
+theme||Overrides the page's theme for this one.
+
+### choice-card
+GlassChoiceCardGroup value||What is chosen (controlled). `null`: nothing.
+GlassChoiceCardGroup defaultValue||What is chosen at first, and again when the form resets. By default nothing.
+GlassChoiceCardGroup onValueChange||Called with the new value.
+GlassChoiceCardGroup multiple|false|Any number can be chosen: the value is an array.
+GlassChoiceCardGroup variant|'plain'|Glass panels that lie on the page, or panes that float over what is behind them.
+GlassChoiceCardGroup name / form||Sends the value with the form under this name, one entry for each chosen card; a GlassField's `name` does it too.
+GlassChoiceCardGroup disabled / readOnly / required|false|For the whole group, as on a native control.
+GlassChoiceCardGroup className||On the grid: its columns (`grid-cols-1`), its `gap-*`, its width.
+GlassChoiceCard value||What the value becomes.
+GlassChoiceCard title||What it is called, and what a screen reader calls it. An icon can stand before the words.
+GlassChoiceCard description||What the name cannot say.
+GlassChoiceCard trailing||At the end of the title's line: a price, a time.
+GlassChoiceCard media||A picture over the words, as wide as the card.
+GlassChoiceCard children||Anything more, under the words.
+GlassChoiceCard disabled|false|This one cannot be chosen. Say why in its `description`.
+GlassChoiceCard className||On the card: its corners (`rounded-*`; the edge takes them too), its place in the grid.
+
+### select
+tempo|'default'|On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+surface|'hybrid'|On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.
+label||The field's label, tied to the button; it needs no GlassField. It begins at the button's edge: among GlassFields, whose labels begin 16 px in, write `label={<span className="ps-4">Role</span>}`.
+options||The choices, in order. Those with the same `group`, next to each other, stand under its name.
+search||Puts a search field over the list; the text is its placeholder and its name.
+empty|'No results'|Shown when nothing matches the search.
+announcement||With `search`: what a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+value||The selected value (controlled). `null` = nothing selected.
+defaultValue||The starting value when the select keeps its own state.
+onValueChange||Called with the new value.
+placeholder||Shown on the button while nothing is selected.
+name||Submits the value with a form under this name.
+required|false|The form is not sent until something is chosen; it says so and shakes.
+disabled|false|Dimmed and not interactive.
+className||Classes for the field (label and button); it is 16rem wide by default.
+useGlassPopup({ matchWidth })|false|Your own popup: keep the surface exactly as wide as its control.
+
+### native-select
+options||The choices, in order. Those with the same `group`, next to each other, stand under its name. `label` is text; without it the value is shown.
+children||`<option>` and `<optgroup>` elements, in place of `options`.
+value||What is chosen (controlled). `null`: nothing yet, the placeholder.
+defaultValue||What is chosen at first, and again when the form resets. By default the placeholder, else the first option.
+onValueChange||Called with the new value, or `null` for the placeholder; also when its form resets.
+placeholder||Shown while nothing is chosen.
+size|'md'|Input's sizes: 32, 40 or 48 px tall. The text is 16 px on a phone, or iOS would zoom in.
+variant|'glass'|A field on the page, or a quiet fill inside another surface.
+shake|true|Shakes when its check fails, as Input does.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the whole of it: its width (18rem by default) and its corners.
+…||Every other native prop goes to the select: `name`, `required`, `disabled`, `autoComplete`, `form`…
+
+### combobox
+options||The choices, in order. Those with the same `group`, next to each other, stand under its name.
+loadOptions||Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`.
+value||The chosen value (controlled). `null`: none.
+defaultValue||The value chosen at first, when the field keeps it itself.
+onValueChange||Called with the new value, `null` when it is cleared.
+allowCustom|false|A row at the end takes the text as it is, when no option has that name. With `loadOptions` it waits for the answer first: a name that is there is chosen.
+customLabel|'Add “…”'|The words of that row.
+start||An icon before the text. The chosen option's own takes its place.
+clearable|true|A clear button that pinches off the field's end while there is text.
+clearLabel|'Clear'|The clear button's accessible name.
+empty|'No results'|Shown when nothing matches.
+loadingLabel|'Loading'|Beside the spinner while options are fetched.
+errorLabel|'Could not load'|What the list says when fetching them failed.
+retryLabel|'Retry'|The button that asks again.
+announcement||What a screen reader hears as the list changes, in your language; UI SDK's own option. Default its English words (`3 results`).
+size|'md'|32, 40 or 48 px tall, as Input.
+disabled|false|Dimmed and not interactive.
+readOnly|false|It keeps its value and does not open.
+required|false|The form is not sent without a value.
+name||Submits the value under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+shake|true|Shake from side to side when the value fails its check, as Input does.
+tempo|'default'|`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo.
+surface|'hybrid'|Which glass the field is made of, as on Input; the list is always frosted. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the glass: its width (18rem by default) and its corners.
+inputClassName||On the native input inside.
+…||Every other native prop goes to the input: `placeholder`, `aria-label`, `autoFocus`, `onBlur`…
+
+### multi-select
+options||The choices, in order, as on Combobox. An option's icon stands in its chip too.
+loadOptions||Fetches the choices for what is typed, as on Combobox.
+value||The chosen values (controlled), in the order they were chosen.
+defaultValue||The values chosen at first, when the field keeps them itself.
+onValueChange||Called with the new values.
+selectAll|false|A row over the options that takes them all, or those that match, and gives them back.
+selectAllLabel|'Select all'|The words of that row.
+max||How many can be chosen at most.
+maxLabel|'No more than …'|What the list says once they are.
+summary|false|One line of text in place of the chips. `true` says `3 selected`; a function says it in your words.
+removeLabel|'Remove'|What a screen reader says for a chip's button, before the chip's own words.
+empty|'No results'|Shown when nothing matches.
+loadingLabel|'Loading'|Beside the spinner while options are fetched.
+errorLabel|'Could not load'|What the list says when fetching them failed.
+retryLabel|'Retry'|The button that asks again.
+announcement||What a screen reader hears as the list changes and a chip goes, in your language; UI SDK's own option. Default its English words.
+placeholder||Shown while nothing is chosen.
+size|'md'|One line is 32, 40 or 48 px tall, as Input; the chips follow.
+disabled|false|Dimmed and not interactive.
+readOnly|false|It keeps its values and does not open.
+required|false|The form is not sent without a value.
+name||Submits each value under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+shake|true|Shake from side to side when the value fails its check, as Input does.
+tempo|'default'|`quick`: the list opens in 250 ms and shuts in 200, the same motion played faster. Left out: the page's tempo.
+surface|'hybrid'|Which glass the field is made of, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the glass: its width (18rem by default) and its corners.
+inputClassName||On the native input inside.
+…||Every other native prop goes to the input: `aria-label`, `autoFocus`, `onBlur`…
+
+### listbox
+options||The choices, in order. `trailing` is quiet text at the row's end: a count, a date.
+multiple|false|Several can be chosen: the value is then an array.
+value||What is chosen (controlled). `null`: nothing.
+defaultValue||What is chosen at first, when the list keeps it itself.
+onValueChange||Called with the new value.
+activation|'automatic'|`automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.
+size|'md'|Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.
+variant|'plain'|A glass panel that lies on the page, or a pane that floats over what is behind it.
+marks|'fill'|How a chosen row is told: its ground, or a check at its end, as in the lists that open.
+empty|'Nothing here'|Shown while there are no options.
+disabled|false|Dimmed and not interactive.
+readOnly|false|It can be moved through and not changed.
+required|false|The form is not sent without a value.
+name||Submits the value, or each of them, under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+className||On the panel: its width (that of what it stands in by default), its height, its corners.
+…||Every other native prop goes to the list: `aria-label`, `onDoubleClick`…
+
+### tree-view
+items||The items, in order, each with what is in it. `openIcon` takes the icon's place while the folder is open; `trailing` is quiet text at the row's end.
+multiple|false|Several can be chosen: the value is then an array.
+checkboxes|false|With `multiple`: a box to tick before each item.
+value||What is chosen (controlled). `null`: nothing.
+defaultValue||What is chosen at first, when the tree keeps it itself.
+onValueChange||Called with the new value.
+activation|'automatic'|`automatic`: the arrow keys choose as they go, and with `multiple` a press takes one alone. `manual`: they only move; Space, Enter or a press chooses, and with `multiple` adds or takes away.
+expanded / defaultExpanded / onExpandedChange||The folders that are open: yours to control, or only at first.
+loadChildren||Fetches what is in an empty folder, the first time it opens. `signal` aborts if it is shut again meanwhile.
+onMove||Lets the rows be moved, and is called with where one is to go: into which folder (`null`: none), and its place there.
+onRename||Lets the items be renamed with F2, and is called with the new name.
+renaming / onRenamingChange||The item whose name is being written, to begin it from a menu or a button of yours.
+size|'sm'|Rows of 32, 40 or 48 px.
+variant|'plain'|A glass panel that lies on the page, or a pane that floats over what is behind it.
+empty|'Nothing here'|Shown in an open folder with nothing in it, and in a tree with no items.
+disabled|false|Dimmed and not interactive.
+controller||`createTreeController()`: `expandAll`, `collapseAll`, `reveal(value)`… from elsewhere.
+renameLabel / errorLabel|'Name' / 'Not loaded'|The accessible name of the field a name is written in, and the words beside a folder that could not be fetched.
+moveLabel|'Storm, 2 of 5 in The crossing'|What a screen reader hears once an item has moved.
+announcement||What a screen reader hears when a folder opens, shuts, loads or fails to: a few English words by default.
+className||On the panel: its width (that of what it stands in by default), its height, its corners.
+…||Every other native prop goes to the tree: `aria-label`, `onDoubleClick`…
+
+### slider
+value|50|Current value.
+onChange||Called with the new value. Keep it and hand it back: what you do not take is not shown.
+min / max / step|0 / 100 / 1|The range and its step.
+label|'Volume'|Label above the track; an empty string hides it.
+ariaLabel||Its name for a screen reader where none is shown (`label=""`).
+disabled|false|It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.
+name||Submits the value under this name with the form around it.
+showValue|true|Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.
+size|'md'|Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px.
+startIcon / endIcon|'none'|Icons at either end of the track.
+color|'#3291FF'|The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.
+theme||Overrides the page theme for this slider.
+restFrost|1|The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass.
+lensScale|1|Size of the lens while held: 1 is the full lens, down to 0.57, where it is no taller than the thumb at rest. Its optics shrink with it.
+refraction|37|How far the lens bends what lies beneath.
+dispersion / rimIntensity / magnification|0.12 / 0.55 / 0|Colour fringing, rim light and zoom of the lens.
+motionStretch / motionSmoothing|3 / 30|Squash and stretch with speed; how tightly the glass follows.
+pressSpeed / pressBounce|16 / 0.4|The spring that opens and closes the lens.
+trackColor||Colour of the part that is not filled: a hex, rgb() or named colour. Default: the kit's grey.
+buffered||A second coat of the track up to this value (what a film has loaded). It shows with a half-clear `trackColor`.
+format||How a screen reader says the value: `Intl.NumberFormat` options, or your own words ("1 minute 20 seconds" for 80).
+locale||The language of the value. By default the page's.
+
+### knob
+value||The value (controlled).
+defaultValue|min|The value at first, when the knob keeps it itself; what a double press and a form's reset go back to. Beside a `value` of yours it is for the double press.
+onValueChange||Called with the new value, all the while it turns.
+onValueCommit||Called once with the value it is left at.
+min / max / step|0 / 100 / 1|The range and its step.
+marks||Values it clicks into, each a dot on the ring.
+gesture|'vertical'|Drag up and down, or round the middle.
+size|'md'|A disc of 56, 80 or 112 px; with its ring 68, 96 or 132.
+format||How the value is written.
+locale||The language of the figure. By default the page's.
+showValue|true|The value in the middle, on drums that roll to it (GlassCounter).
+label||Its name, under it. Without one, name it with an `aria-label` or a GlassField.
+color|'#3291FF'|The filled part of the ring: a hex, `rgb()` or named colour, not a CSS variable.
+disabled / readOnly|false|It cannot be turned; `disabled` dims it too. A disabled Field or fieldset does the same.
+name / form||Sends the value with the form under this name; a GlassField's `name` does it too.
+className||On the whole of it: its place.
+…||Every other native prop goes to the whole of it: `id`, `title`, `onBlur`, `data-*`…
+
+### color-picker
+value||The colour, in any CSS form (controlled).
+defaultValue|'#0088ff'|The colour at first, when the picker keeps it itself; a form's reset goes back to it.
+onValueChange||Called with the new colour, in hex, all the while it changes.
+onValueCommit||Called once a drop is let go, a key pressed, a swatch or a written colour taken.
+alpha|true|Whether the colour can be less than opaque. `false`: no second track, and always six digits.
+swatches||Colours of your own, under the field. Without a `label` a screen reader hears a few English words that describe the colour.
+format|'hex'|How the field writes the colour at first; its button changes it. The value stays hex.
+disabled|false|Dimmed and not interactive.
+readOnly|false|It can be read and copied, and not changed.
+name||Submits the colour with the form under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+areaLabel / hueLabel / alphaLabel|'Saturation and brightness' / 'Hue' / 'Opacity'|The accessible names of the three drops.
+valueLabel / formatLabel|'Color' / 'Format'|The accessible names of the field and of the button at its end.
+pickLabel / swatchesLabel|'Pick from the screen' / 'Swatches'|The accessible names of the pipette and of your own colours.
+GlassColorPicker size|'md'|32, 40 or 48 px tall, as Input.
+GlassColorPicker showValue|true|Writes the colour beside its disc; without it the button is a disc itself.
+GlassColorPicker chooseLabel|'Choose a color'|The accessible name of the button, with the colour after it, and of the pane, where no `aria-label` says it.
+GlassColorPicker open / defaultOpen / onOpenChange||Whether the pane is open: yours to control, or only at first.
+GlassColorPicker surface|'hybrid'|Which glass the button is made of.
+GlassColorPicker tempo||`quick`: it opens in 250 ms and shuts in 200.
+className||On the button, or on the pane of GlassColorPanel: its width, its corners, its place.
+
+### rating
+value||The score (controlled). `null`: none yet.
+defaultValue|null|The score at first, when the row keeps it itself.
+onValueChange||Called with the new score, or `null` when it is taken away.
+max|5|How many stars there are.
+allowHalf|false|A press on the first half of a star gives half of it.
+clearable|true, false when required|The same star pressed again takes the score away.
+readOnly|false|Only shows the score.
+count||How many have rated: writes `4.3 (128)` after the stars.
+size|'md'|Stars of 16, 24 or 32 px.
+icon||An svg in place of the star.
+tone|'yellow'|The colour of what is full. On a light page a darker line round it keeps it in sight.
+disabled|false|Dimmed and not interactive.
+required|false|The form is not sent without a score.
+name||Submits the score with the form under this name; a GlassField's `name` does it too.
+form||The id of a form elsewhere on the page.
+valueLabel|'4 of 5 stars'|What a score is called, for each star and for a row that is only shown.
+countLabel|'128 ratings'|What a screen reader says for `count`.
+className||On the whole of it: its place, and the size of the figures.
+…||Every other native prop goes to the row: `aria-label`, `id`…
+
+### emoji-picker
+onEmojiSelect||Called with the emoji that was taken, in the chosen skin tone, and its English name.
+skinTone / defaultSkinTone / onSkinToneChange|0|The skin tone: 0 is yellow, 1 to 5 from the lightest to the darkest. Yours to control, or only at first.
+storageKey|'glass-emoji'|Where the browser keeps what was taken and the skin tone; pickers with the same one share them.
+frequent||What stands first until enough has been taken.
+labels||Every word it brings itself, for a page in another language. The names and search words of the emoji are English.
+children||What the button shows: the emoji that was chosen, say. Default a smiling face.
+asChild|false|Puts the picker on your own button. The pane then comes in as a tooltip does.
+size|'md'|The button: 32, 40 or 48 px.
+closeOnSelect|true|Closes once an emoji is taken.
+open / defaultOpen / onOpenChange||Whether the pane is open: yours to control, or only at first.
+side|'bottom'|The side of the button it opens on; it takes the other one where there is no room.
+finalFocus||Where the focus goes as it closes (an element, a selector, a function). Default the button.
+disabled|false|The button is dimmed and opens nothing.
+surface|'hybrid'|Which glass the button is made of.
+tempo||`quick`: it opens in 250 ms and shuts in 200.
+className||On the button, or on the pane of GlassEmojiPanel: its size, its corners, its place.
+GlassReactionBar value / defaultValue / onValueChange||The emoji that is chosen; the same one pressed again gives `null`.
+GlassReactionBar emojis|👍 ❤️ 😂 😮 😢 🙏|The ones it offers.
+GlassReactionBar more|true|The + at the end, which opens the picker.
+GlassReactionBar size|'lg'|32, 40 or 48 px tall, as Button Group.
+
+### calendar
+mode|'single'|How many days are chosen: one, any number, or from one to another.
+value||What is chosen, by `mode`: a day, a list of days, or the first and the last.
+defaultValue||What it starts with, when it keeps its own value.
+onValueChange||Called with the new value; a range changes once both its ends are chosen. `details.cancel()` keeps the old one.
+months|1|How many months stand side by side. On a phone they stand one under the other.
+month / defaultMonth / onMonthChange||The first month shown, `"2026-10"`. By default the chosen day's, else today's.
+min / max||The first and the last day that can be chosen. The months stop there.
+unavailable||Days that cannot be chosen: a day, `{ from, to }`, `{ weekday: [0, 6] }`, a function of the day, or a list of these.
+minDays / maxDays||How long a range may be, both ends counted.
+marks||Dots under days, three to a day at most. `label` is read out after the date.
+weekNumbers|false|The ISO number of each week, before it.
+locale||The language of the names and the order of the week. By default the page's. Where its short day names are whole words (Arabic, Persian, Thai), the days stand as letters.
+weekStartsOn||The first day of the week, 0 for Sunday. By default the language's.
+showOutsideDays|true|The days of the months before and after, at the edges.
+today / timeZone||The day with the dot, or the time zone that says which it is. By default the visitor's own.
+disabled / readOnly|false|Nothing can be chosen; read-only, the days can still be walked with the keys.
+variant|'glass'|On a pane of glass, or with nothing under it, for a surface of your own.
+previousLabel|'Previous'|The accessible name of the arrow that goes back, by a month, a year or twelve years.
+nextLabel|'Next'|The accessible name of the arrow that goes on.
+weekLabel|Week 42|The accessible name of a week's number.
+controller||From `createCalendarController()`: sets the value, turns the months and moves the focus from anywhere.
+className||On the pane: its place, and its corners if you bring a `rounded-*`.
+…||`allowUnavailable`, `deselectable`, `pageBy`, `weekdayFormat`, `onFocusedChange`, `onAnchorChange`, and the props of a `div`.
+header|true|The title and the arrows over the days. Without them something of yours turns the months.
+
+### date-picker
+value||The date, `"2026-10-16"`, or `"2026-10-16T09:00"` with `withTime`. `null` is none.
+defaultValue|null|What it starts with when it keeps its own value, and goes back to when its form resets.
+onValueChange||Called with a whole date, or `null` when there is none.
+withTime|false|Also a time, after the date and on a row under the calendar, which then stays open.
+defaultTime|'09:00'|The time a day chosen in the calendar has until another is typed.
+hourCycle||A 12 or 24 hour clock. By default the language's.
+presets||Buttons over the calendar that choose at once. `value` is a day, or a function that is given today and returns one.
+min / max||The earliest and the latest date, with a time or without. A day chosen in the calendar gets a time within them.
+unavailable||Days that cannot be chosen, as on Calendar. One that is typed is refused.
+name||The form gets the value under this name. By default the name of the Field around it.
+required / disabled / readOnly / form||As on a native input.
+size|'md'|Input's sizes: 32, 40 or 48 px tall.
+open / defaultOpen / onOpenChange||Whether the calendar is open.
+marks / weekNumbers / weekStartsOn / showOutsideDays||Calendar's, for the months inside.
+locale||The language of the names and the order of the parts. By default the page's.
+today / timeZone||Today, or the time zone that says which day it is. By default the visitor's own.
+chooseLabel|'Choose a date'|The accessible name of the calendar and, with the chosen date after it, of its button.
+todayLabel / clearLabel / timeLabel|'Today' / 'Clear' / 'Time'|The words under the calendar. `previousLabel`, `nextLabel` and `weekLabel` are Calendar's.
+surface|'hybrid'|Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+tempo||`quick` opens in 250 ms and shuts in 200. By default the page's (`setGlassTempo`).
+className||Its width (`w-full`; 18rem by default) and its place.
+…||Every other native prop goes to the element around the field: `id`, `title`, `onBlur`, `data-*`…
+
+### date-range-picker
+value||The first day and the last, both in the range. `null` is none.
+defaultValue|null|What it starts with when it keeps its own value, and goes back to when its form resets.
+onValueChange||Called once the range is whole, and with `null` when it no longer is.
+presets||Buttons over the calendar that choose at once. `value` is a range, or a function that is given today and returns one.
+minDays / maxDays||The fewest and the most days, both ends counted: two nights are 3.
+min / max||The earliest and the latest day.
+unavailable||Days that are taken, as on Calendar. No range goes over them.
+allowUnavailable|false|Lets a range go over such days; its ends still cannot be on one.
+nights|false|Counts the nights under the calendar: `4 nights`, or what your function says.
+months|2|How many months stand side by side from 640 px on.
+name||The form gets both days under this name. By default the name of the Field around it.
+startName / endName||A name for each of the two instead.
+required / disabled / readOnly / form||As on a native input.
+size|'md'|Input's sizes: 32, 40 or 48 px tall.
+open / defaultOpen / onOpenChange||Whether the calendar is open.
+startLabel / endLabel|'First day' / 'Last day'|The accessible names of the two dates.
+chooseLabel|'Choose the dates'|The name of the calendar, the title of the sheet on a phone and, with the range after it, the name of the button.
+clearLabel|'Clear'|The button that takes the range away. The calendar stays open for the next.
+className||Its width (`w-full`; 20rem by default) and its place.
+…||`marks`, `weekNumbers`, `weekStartsOn`, `showOutsideDays`, `locale`, `today`, `timeZone`, `surface`, `tempo`, `previousLabel`, `nextLabel`, `weekLabel`, and the props of a `div`.
+
+### time-picker
+value||The time, `"14:30"`, or `"14:30:15"` with `withSeconds`. `null` is none.
+defaultValue|null|What it starts with when it keeps its own value, and goes back to when its form resets.
+onValueChange||Called with a whole time, or `null` when there is none.
+variant|'list'|What opens: a list of times, or columns of hours and minutes.
+step|30, 5 in columns|The minutes from one row to the next, counted from `min` in a list.
+min / max||The earliest and the latest time, on the same day.
+withSeconds|false|Also seconds: typed, and in a column of their own, five apart.
+hourCycle||A 12 or 24 hour clock. By default the language's.
+presets||Buttons over the list that choose at once. `value` is a time, or a function that is given the time it is and returns one.
+name||The form gets the value under this name. By default the name of the Field around it.
+required / disabled / readOnly / form||As on a native input.
+size|'md'|Input's sizes: 32, 40 or 48 px tall.
+open / defaultOpen / onOpenChange||Whether the list is open.
+locale||The language whose clock it shows. By default the page's.
+chooseLabel|'Choose a time'|The accessible name of what opens and, with the chosen time after it, of its button.
+clearLabel|'Clear'|The button under the list that takes the time away. There is none where a time is `required`.
+hourLabel / minuteLabel / secondLabel / periodLabel|'Hour' / 'Minute' / 'Second' / 'AM/PM'|The accessible names of the columns.
+surface|'hybrid'|Which glass the field is, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+tempo||`quick` opens in 250 ms and shuts in 200. By default the page's (`setGlassTempo`).
+className||Its width (`w-full`; by default 11rem, 13rem at `lg` or with seconds) and its place.
+…||Every other native prop goes to the element around the field: `id`, `title`, `onBlur`, `data-*`…
+
+### date-reel
+mode|'datetime'|Which wheels: the date and the time, the date alone, or the time alone (on UI SDK's Time Input).
+value / defaultValue / onValueChange||As on UI SDK's Date Input, with the reason for each change. Left out, the wheels start at now.
+min / max||The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).
+minuteStep|1|Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.
+hourCycle||A 12 or 24 hour clock. Defaults to the locale's: 12 in American English, 24 in Turkish.
+locale||The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page's language.
+unavailable||Dates that can't be chosen, as in UI SDK's Calendar.
+intro|true|The wheels turn in one after another the first time the picker is seen.
+controller||UI SDK's controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way.
+name / form / required / disabled / readOnly||As on UI SDK's Date Input: the form submits the ISO value under `name`.
+
+### event-calendar
+events||The events, in any order, when they are yours to keep. Without a handler for changes they can only be read.
+defaultEvents||The events at first, when the calendar keeps them itself.
+onEventsChange||Called with all the events after one was moved, stretched or made.
+onEventChange||Called with the one that was moved or stretched, as it is now and as it was: for your server.
+onCreate||Lets an empty place make an event. Return it to have it added and opened.
+renderEvent||What an event opens. By default its name, when it is, and its `description`.
+event value||Its own among all the events.
+event label||Its name.
+event start||`"2026-10-14T09:00"`, or `"2026-10-14"` for whole days.
+event end||A time, or the last of its whole days. By default an hour later, or the same day. `24:00` is midnight.
+event tone|'blue'|Its colour.
+event description||A second line in its details: a place, who comes.
+event locked|false|It opens, but it cannot be moved or stretched.
+view / defaultView / onViewChange|'week'|How much shows.
+views|all|The views to choose from, in order. With one there is no choice.
+date / defaultDate / onDateChange||The day that shows, or one of the week or month that does, `"2026-10-14"`. By default today.
+from / to|'00:00' / '24:00'|The first and the last hour of a day. An event outside them makes the day longer.
+step|15|The minutes from one step to the next, for what is moved, stretched and drawn.
+weekStartsOn||The first day of the week, 0 for Sunday. By default the language's.
+hourCycle||A 12 or 24 hour clock. By default the language's.
+locale||The language of the days and the clock. By default the page's.
+now||What time it is, `"2026-10-14T10:24"`: where the red line is, and which day is today. By default the visitor's own clock, minute by minute.
+readOnly|false|Nothing can be moved or made. The events still open.
+labels||The calendar's own words, in your language: `today`, `previous`, `next`, `view`, `day`, `week`, `month`, `agenda`, `allDay`, `newEvent`, `more`, `empty`, and what a screen reader hears of a move (`help`, `lifted`, `moved`, `dropped`, `cancelled`).
+className||On the whole: its height (`h-[38rem]` by default; with `flex-1` in a column, the room there is), its width, and how tall an hour is (`[--hour:4rem]`; 3.25rem).
+…||The props of a `div`.
+
+### dropdown-menu
+tempo|'default'|On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+surface|'hybrid'|On `GlassDropdownMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.
+open / defaultOpen / onOpenChange||On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.
+over||On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button's own edge, away from it. Left out, the list swells out of the control on a neck.
+from|'top'|On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.
+GlassDropdownMenuTrigger asChild|false|Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own.
+GlassDropdownMenuContent side / align|'bottom' / 'center'|Where the list opens against the trigger: below and centred by default. It flips when there is no room.
+GlassDropdownMenuContent sideOffset|12|The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself.
+GlassDropdownMenuItem onSelect||Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.
+GlassDropdownMenuItem destructive|false|Paints the item red, for Delete.
+GlassDropdownMenuItem disabled|false|Dimmed and skipped by the keyboard.
+GlassDropdownMenuSeparator||A hairline between items.
+
+### menu
+tempo|'default'|On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+surface|'hybrid'|On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.
+open / defaultOpen / onOpenChange||On `GlassMenu`: control the menu yourself, or let it keep its own state.
+GlassMenuTrigger className||The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).
+GlassMenuTrigger asChild|false|Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu.
+GlassMenuContent side|'bottom'|Where the menu lies against its button. It flips when there is no room.
+GlassMenuContent align|'start'|How the menu lines up with the button along that side.
+GlassMenuContent sideOffset|8|The gap between the button and the menu, in px.
+GlassMenuItem onSelect||Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.
+GlassMenuItem destructive / disabled|false|`destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it.
+GlassMenuItem asChild|false|Puts the item on your own element: a link, a router's `<Link>`.
+GlassMenuItem shortcut||The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them.
+GlassMenuCheckboxItem value||Names the option (required).
+GlassMenuCheckboxItem checked / defaultChecked / onCheckedChange||The option's state, yours or its own. A check shows at its end while it is on.
+GlassMenuRadioGroup value / defaultValue / onValueChange||The one value its `GlassMenuRadioItem`s share; each item carries its own `value`.
+GlassMenuGroup / GlassMenuLabel||A set of items and its quiet heading.
+GlassMenuSeparator||A hairline between items.
+GlassMenuSub / GlassMenuSubTrigger / GlassMenuSubContent||A submenu, the row that opens it and its card. `GlassMenuSubContent` takes `side`, `align` and `sideOffset` too.
+
+### context-menu
+GlassContextMenu tempo|'default'|`quick`: it opens in 250 ms and closes in 200, the same motion played faster. Left out: the page's tempo.
+GlassContextMenu …||`open`, `onOpenChange`, `onAction`, `loop`, `delay`, `modal`, `controller`…
+GlassContextMenuTrigger asChild|false|Puts it on your own element (a row, a card, a link) instead of a `div` around it.
+GlassContextMenuTrigger disabled|false|The browser's own menu shows there instead.
+GlassContextMenuTrigger className||On the area. Its corners are the wash's too.
+GlassContextMenuContent aria-label|'Context menu'|Names the menu for a screen reader: the name of what it is about is the best one.
+GlassContextMenuContent sideOffset|4|The gap between the point and the menu, in px.
+GlassContextMenuContent className||On the menu: its width (`min-w-56`).
+GlassMenuItem …||Everything that stands in it is Menu's: see its page.
+
+### menubar
+size|'md'|32, 40 or 48 px tall, as Button Group.
+aria-label|'Main menu'|Names the bar for a screen reader.
+menuLabel|'Menu'|The word of the one menu it folds into.
+disabled|false|Stops every menu from opening. The words can still be reached.
+loop|true|Whether the arrow keys go round from the last menu to the first.
+controller||`createMenubarController()`: `focus`, `close` and `isOpen` from outside.
+tempo|'default'|`quick`: a menu opens in 250 ms and closes in 200, the same motion played faster. Left out: the page's tempo.
+surface|'hybrid'|Which glass the bar is; the menus are always frosted. Without it, the nearest `GlassSurfaceProvider` decides.
+className||On the room it stands in (`w-full` by default). The bar is as wide as its words; `justify-center` puts it in the middle.
+GlassMenubarMenu open / defaultOpen / onOpenChange||Control one menu yourself, or let it keep its own state.
+GlassMenubarTrigger disabled|false|Dims the word and keeps its menu shut.
+GlassMenubarTrigger children||The word, or an icon with an `aria-label`.
+GlassMenubarContent className||On the menu: its width (`min-w-56`).
+GlassMenuItem …||Everything that stands in a menu is Menu's: see its page.
+
+### popover
+tempo|'default'|On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+surface|'hybrid'|On `GlassPopover`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.
+open / defaultOpen / onOpenChange||On `GlassPopover`: control the popover yourself, or let it keep its own state.
+modal|false|`false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert.
+GlassPopoverTrigger className||Classes for the button: 3rem tall with Button's glass by default. Any height works: the popover follows it.
+from|'bottom'|On `GlassPopover`: which way the popover comes into place. `bottom`: the button is thrown up and the popover comes up from below. `top`: the button is thrown down and it comes down from above.
+GlassPopoverContent over|'center'|Where it lies over the button: around it, the button in its middle, or from the button's own edge.
+GlassPopoverContent side / align|'bottom' / 'center'|`side`, with `over="edge"`: which way it grows from the button (down or up); it flips when there is no room. `align`: how it lines up with the button.
+GlassPopoverContent sideOffset||Place it yourself. Left out, the popover lies over the button as `over` says.
+GlassPopoverContent className||Classes for the popover: `w-72`, `rounded-[26px]`, `p-4` by default.
+GlassPopoverTitle / GlassPopoverDescription||Name the popover and say what it is for.
+GlassPopoverClose variant|'quiet'|A soft button in the popover's own tone, or the main action. It closes the popover; `onClick` runs as it does. With `type="submit"` it submits the form around it instead, and a `<form method="dialog">` closes the popover once it is valid.
+
+### tooltip
+GlassTooltip delay|600|How long the pointer rests on the control before it opens (ms). Keyboard focus opens it at once.
+GlassTooltip type||Whether it names the control or adds to its name. By default it names one that has no name of its own.
+GlassTooltip shortcut||The keys that do the same, like `mod+k`: `GlassTooltipShortcut` shows them. It does not bind them.
+GlassTooltip toggleable|false|A press on the control opens and closes it.
+GlassTooltip …||`open`, `defaultOpen`, `onOpenChange`, `closeDelay`, `disabled`, `closeOnPress`, `controller`…
+GlassTooltipTrigger asChild|false|Puts it on your own element instead of a GlassButton.
+GlassTooltipContent side|'top'|The side it opens on.
+GlassTooltipContent align|'center'|How it lines up with the control along that side.
+GlassTooltipContent sideOffset|10|The gap to the control, in px: it clears a button that swells.
+
+### hover-card
+GlassHoverCard delay|400|How long the pointer rests on the link, or the keyboard's focus stays on it, before the card opens (ms).
+GlassHoverCard closeDelay|300|How long it waits before it closes once the pointer has left the link and the card (ms).
+GlassHoverCard disabled|false|The card does not open; the links still work.
+GlassHoverCard controller||From `createHoverCardController()`: opens and closes the card from anywhere, and connects triggers that stand outside it.
+GlassHoverCard …||`open`, `defaultOpen`, `onOpenChange`, `container`… The card stands in the page's `body` unless `container` says otherwise.
+GlassHoverCardTrigger payload||What the content is given while the card is open from this link.
+GlassHoverCardTrigger asChild|false|Puts it on your own element (a router's `<Link>`, a GlassButton) instead of a link of its own.
+GlassHoverCardTrigger …||`href`, `target`, `onClick`…
+GlassHoverCardContent children||What the card shows; a function of the `payload` where several links share it.
+GlassHoverCardContent side|'bottom'|The side it opens on. It flips when there is no room.
+GlassHoverCardContent align|'center'|How it lines up with the link along that side.
+GlassHoverCardContent sideOffset|8|The gap to the link, in px.
+GlassHoverCardContent className||On the card: its width (18rem by default) and its corners.
+
+### popconfirm
+title||The question, in a few words.
+description||What the question cannot say: what is lost, who is told.
+confirmLabel|'Confirm'|The answer that does it: a verb.
+cancelLabel|'Cancel'|The answer that leaves everything as it is.
+tone|'blue'|The colour of the answer that does it: `red` where something is destroyed.
+onConfirm||Does it. Return a promise and the question stays, busy, until it settles.
+pendingLabel|'Loading'|What a screen reader hears while the promise runs. Write it in the page's language.
+errorLabel|'That did not work. Try again.'|What the question says when the promise has failed.
+asChild|false|Puts it on the single child element, your own button; the question then opens beside it.
+size|'md'|The glass button: 32, 40 or 48 px tall, as Button.
+side|'bottom'|Which way the question opens. It turns round when there is no room.
+align|'center'|How it lines up with the button.
+open / defaultOpen / onOpenChange||Whether it is asked, when that is yours to keep, or at first; and the change.
+disabled|false|The button cannot be pressed.
+surface|'hybrid'|Which glass the button is made of. Without it, the nearest `GlassSurfaceProvider` decides.
+tempo|'default'|`quick`: it opens in 250 ms and shuts in 200. Left out: the page's tempo.
+…||`aria-label`, `id`, `className` and every other button prop go to the button.
+
+### dialog
+open / defaultOpen / onOpenChange||On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it.
+alert|false|An alert dialog: always modal, a press outside does not close it, focus starts on the first Close part, and its role is `alertdialog`. Its controller comes from `createAlertDialogController()` or `createConfirm()`.
+modal|true|`true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim.
+dismissible|true|Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried.
+controller||From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it.
+GlassDialogTrigger material / size / icon / iconPosition / tint / pull||The trigger is a GlassButton: clear glass, `md`, by default.
+GlassDialogTrigger asChild|false|Put the trigger on its single child (your own button, a `GlassButtonGroupItem`) instead of a GlassButton.
+GlassDialogTrigger shortcut||Keys that open it, as `mod+k` (Command on Apple platforms, Control elsewhere).
+GlassDialogContent dim|0.3|How dark the page goes behind the pane, 0–1. `0` leaves it as it is.
+GlassDialogContent tint / blur / optics|0.6 / 10.25|The pane's glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.
+GlassDialogContent inline|false|Keep the pane and its dim inside the positioned box around the dialog instead of over the page.
+GlassDialogContent initialFocus / finalFocus||Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was).
+GlassDialogContent className||Classes for the pane: `w-[min(28rem,calc(100%-2rem))]` (`20rem` for an alert), `rounded-[38px]`, `px-[22px] pt-[23px] pb-3.5`, `gap-4` by default.
+GlassDialogIcon||An icon over the title, at its leading edge: your app's mark or a symbol of what the pane is about.
+GlassDialogTitle / GlassDialogDescription||Name the dialog and say what it is for. A description with more words than the window has room for scrolls.
+GlassDialogFooter stack||The answers, written Cancel first. One or two share the row in one width; three, or two that do not fit, stack with the main action on top. `true` stacks them always, `false` keeps three in a row.
+GlassDialogClose variant|'quiet'|A soft button in the pane's own tone (Cancel and every other answer), the main action in Apple's blue (systemBlue), or Apple's red (systemRed) in words on the soft button for an answer that destroys what the visitor did not set out to destroy. It closes the dialog; `onClick` runs as it does.
+GlassDialogClose type / value / action||`type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles.
+
+### sheet
+GlassSheet side|'bottom'|The edge it comes from.
+GlassSheet snapPoints||Places it can rest, from its edge: a share of the screen up to 1, px, or `"content"`.
+GlassSheet open / defaultOpen / onOpenChange||As on Dialog. The reason is `swipe` when it was dragged out.
+GlassSheet dismissible|true|Whether Escape, a press outside and a throw can close it.
+GlassSheet modal|true|`false` leaves the page as it is and usable beside the sheet.
+GlassSheet driver|'pointer'|What moves it. `pointer` is the same motion on every device.
+GlassSheetContent grabber|top and bottom|The bar at the edge that says the pane can be pulled.
+GlassSheetContent grabberLabel|'Resize'|The grabber's name where it is a button (`snapPoints`). Write it in the page's language.
+GlassSheetContent dim|0.3|How dark the page goes behind it (0–1).
+GlassSheetContent tint / blur / optics|0.6 / 10.25|The pane's glass, as on Dialog.
+GlassSheetTrigger asChild|false|Puts it on your own element instead of a GlassButton.
+GlassSheetTitle / GlassSheetDescription||Name the sheet and say what it is for. A description with more words than the window has room for scrolls.
+GlassSheetClose variant|'quiet'|Dialog's buttons: Cancel, the main action, an answer that destroys something.
+GlassSheetClose type / value / action||`type="submit"` submits the form around it; a `<form method="dialog">` closes the sheet once it is valid, a GlassForm leaves that to its `onSubmit`. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the sheet open, and the button pending, until it settles.
+
+### floating-window
+title||What it is, in a word or two: it names the window and its pill.
+icon||An icon before the title.
+open / defaultOpen / onOpenChange|defaultOpen: true|Whether it is there. It is closed with its button or Escape.
+minimized / defaultMinimized / onMinimizedChange|false|Whether it is folded into its pill.
+corner|'bottom-end'|Where it stands at first.
+snap|false|Let go of, it goes to the nearest corner.
+resizable|true|Whether its edges can be pulled.
+width / height|320 / auto|Its size at first, in px. Without a height it is as tall as what it holds.
+minWidth / minHeight|220 / 140|The smallest it can be pulled, in px.
+storageKey||Remembers its place, its size and whether it is folded, in this browser, under this name.
+inline|false|Keeps it inside the positioned box around it instead of over the page.
+tint / blur / optics|0.6 / 10.25|Its glass, as on Dialog.
+moveLabel / moveHint|'Move' / 'Arrow keys move it…'|What a screen reader says for the title bar: before the title, and how to move it by keys.
+minimizeLabel / closeLabel|'Minimize' / 'Close'|The names of the two buttons, in the page's language.
+className||On the window: its layer (`z-*`; 50 and up by default, the one in use on top).
+bodyClassName||On what holds your content: its padding.
+
+### lightbox
+GlassLightbox open / defaultOpen / onOpenChange||As on Dialog. The reason is `swipe` when the picture was pulled down.
+GlassLightbox index / defaultIndex / onIndexChange|0|Which picture is open, in the order of the page.
+GlassLightbox actions||Beside the button that closes it: GlassLightboxActions.
+GlassLightbox strip|true|The row of thumbnails at the foot, where there is more than one picture.
+GlassLightbox maxZoom|4|How far it zooms in: 1 is the whole picture on the screen.
+GlassLightbox dim|0.72|How dark the page goes (0–1). White words stand on it: keep it over 0.6.
+GlassLightbox label|'Pictures'|What a screen reader says for the whole of it.
+GlassLightbox countLabel||Which one of them it is, shown at the top and read out. Default `2 of 6`.
+GlassLightbox closeLabel / previousLabel / nextLabel|'Close' / 'Previous' / 'Next'|The names of the buttons, in the page's language.
+GlassLightbox loadingLabel / errorLabel|'Loading' / 'This picture cannot be shown'|While a large picture is on its way, and in place of one that cannot be shown, on the page too.
+GlassLightbox className||On what opens over the page.
+GlassLightboxImage src||The picture, as large as you have it.
+GlassLightboxImage alt||What it shows. The thumbnail is a button of this name.
+GlassLightboxImage thumbnail|src|A smaller file for the page.
+GlassLightboxImage caption||A line or two under the open picture. A long one scrolls.
+GlassLightboxImage width / height||The large picture's own size: its shape, before it has arrived.
+GlassLightboxImage video||A `<video>` or a player that takes the picture's place. It is not zoomed.
+GlassLightboxImage children||What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it.
+GlassLightboxImage className||On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default).
+GlassLightboxAction label||Its name. The rest is GlassButton's: `onClick`, `asChild` for a link, `icon`.
+
+### tour
+steps||The steps, in order.
+GlassTourStep target||What the step is about. Left out, the card stands in the middle of the screen.
+GlassTourStep title||What it is, in a few words.
+GlassTourStep content||What it is good for, in a sentence or two.
+GlassTourStep side|'bottom'|The side of the target the card stands on. Where there is no room it goes to another.
+GlassTourStep align|'center'|How the card lines up with the target along that side.
+GlassTourStep interactive|false|The target can be used while it is shown.
+GlassTourStep padding|8|The room between the target and the edge of the window, in px.
+open / defaultOpen / onOpenChange||Whether it runs, when that is yours to keep, or once the page is there; and the change.
+step / defaultStep / onStepChange|0|Which step it is at, from 0, or the one it begins with; and the change.
+storageKey||Opens it by itself the first time, and remembers under this name, in this browser, that it was seen.
+onFinish||Runs when the last step is done, and not when the tour is skipped.
+dim|0.4|How dark the page goes around the window, 0–1. On a dark page 0.6.
+nextLabel / previousLabel / skipLabel / doneLabel|'Next' / 'Back' / 'Skip' / 'Done'|What the buttons say. Write them in the page's language.
+countLabel|'2 of 5'|What a screen reader says for the dots; past five steps it is written in their place.
+className||On the card: its width (22rem by default) and its corners.
+
+### toast
+toast(message, options) / toast(options)||Shows a toast and returns its id. `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the type; `toast.promise(promise, { loading, success, error })` follows a promise; `toast.update(id, options)` changes one and `toast.dismiss(id?)` closes one, or all.
+title / description||On a toast: the main message, and more detail under it.
+duration|5000|On a toast, or in `createToaster({ duration })`: how long it shows, in ms. `Infinity` keeps it until it is dismissed. Timers wait while the pointer or focus is in the stack, and while the page is hidden.
+action||On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link.
+cancel / dismissible / onDismiss||On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it.
+id / type / priority / data||On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering.
+GlassToaster side / align|'top' / 'end'|Where the stack stands: the top right corner by default. On either side the newest is on top and the rest show under it. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.
+GlassToaster gather|true|The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still.
+GlassToaster maxVisible / expanded|3 / false|How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less).
+GlassToaster title / labels|— / { less: 'Show less', clear: 'Clear', close: 'Close' }|The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons and the name of the cross on a toast's corner (`close`), in the page's language.
+GlassToaster offset|16|How far the stack keeps from the edges of the screen, in px.
+GlassToaster toaster||From `createToaster()`: a second queue, for a second toaster with its own toasts.
+GlassToaster shortcut / aria-label|'F6' / 'Notifications'|The key that moves focus into the stack and back (`null` turns it off), and the name of the region: set it in the page's language.
+GlassToaster tint / blur / optics|0.6 / 10.25|The toasts' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.
+GlassToaster children||Renders each toast, with `GlassToast` and its parts. Left out, a toast shows its icon, title, description, cancel button and action.
+GlassToast icon||What stands before the text, in place of the type's icon. `null`: nothing.
+GlassToast className||Classes for the pane: `rounded-[22px]` by default.
+GlassToastTitle / GlassToastDescription||The toast's title and description; the toast's own text when they have no children. A description taller than the window scrolls.
+GlassToastAction onAction / dismiss||The action's button. `onAction` runs in place of the toast's own; `dismiss={false}` keeps the toast open after it.
+GlassToastClose action||A text button that closes the toast. Its `action` runs first; a Promise from it keeps the toast open until it settles.
+
+### alert
+tone|'neutral'|What kind of news it is: good to know (blue), it worked (green), take care (orange), it failed (red). It brings the mark.
+variant|'plain'|A plate with a quiet wash of the tone, or a card of glass in it, for over a picture.
+title||The news in a few words. Give it a heading (`<h3>`) where it is one.
+children||What the title cannot say.
+actions||What can be done about it: one or two `GlassAlertAction`.
+icon||An icon of yours in place of the tone's mark; `null` for none.
+dismissible|false|Gives it a button that closes it.
+open / defaultOpen|true|Whether it is there: yours to keep, or only what it starts with.
+onOpenChange||Runs with `false` when its button is pressed.
+closeLabel|'Close'|What a screen reader says for that button. Write it in the page's language.
+className||Its width, its margins, its corners (20 px by default).
+GlassAlertAction asChild|false|Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's.
+GlassAlertAction variant / size|'quiet' / 'md'|GlassSoftButton's: `solid` for the one that is meant; 28, 32, 40 or 48 px.
+
+### banner
+children||What it says: one line.
+action||What can be done about it: one `GlassBannerAction`.
+messages||Several messages that take turns, in place of `children` and `action`. With an empty list there is no banner.
+interval|6000|How long each message is shown, in ms.
+tone||One flat colour in place of the glass.
+side|'top'|The edge it stands at and slides out by.
+sticky|true|It stays at that edge of the window as the page scrolls.
+dismissible|false|Gives it a button that closes it.
+storageKey||Remembers under this name, in this browser, that it was closed. A new name shows it again; where `open` is yours, it is remembered once you have closed it.
+open / defaultOpen|true|Whether it is there: yours to keep, or only what it starts with.
+onOpenChange||Runs with `false` when it is closed with its button. A sticky bar under it (a GlassNavbar with `top-14`) gives up its `top-14` here.
+closeLabel / pauseLabel / playLabel|'Close' / 'Pause' / 'Play'|What a screen reader says for its buttons. Write them in the page's language.
+surface|'frosted'|Which glass, as on Card. Frosted keeps the line readable over any page.
+className||Its place under a header of yours (`top-14`), its layer (`z-*`, 40 by default).
+GlassBannerAction asChild|false|Puts the button's look on your own link instead of a `<button>`. Every other prop is the button's.
+
+### empty-state
+kind|'empty'|Why there is nothing. It brings the mark, and how a screen reader hears it.
+size|'md'|In a card, a table or a list; in a part of a page; or a whole page. The disc is 40, 64 or 80 px.
+title||What there is none of, in a few words. Give it a heading (`<h2>`) where it is one.
+children||One or two lines more: why, or what will stand here.
+actions||What to do about it: one `GlassEmptyStateAction`, and a `quiet` one beside it.
+icon||An icon of yours on the disc, in place of the kind's mark.
+art||A picture of yours in place of the disc.
+className||On the whole of it: its room (`py-*`), its height.
+GlassEmptyStateAction variant|'solid'|The main one, in blue, or another way.
+GlassEmptyStateAction asChild|false|Puts the button on your own link instead of a `<button>`. Every other prop is the button's.
+
+### progress
+value|0|How far the work has come, from 0 to `max`.
+max|100|The value when it is done.
+indeterminate|false|Under way, but how far is unknown: a stretch of colour runs through the tube.
+label||Names the bar, over its start. Without one, name the bar with `ariaLabel`.
+ariaLabel||The bar's name for a screen reader where there is no `label`.
+showValue|true|The percentage over its end, on drums that roll to it.
+locale||The language of the percentage. By default the page's.
+size|'md'|Track height 6, 10 or 16 px. It is as wide as its container, up to 448 px.
+color|'#3291FF'|The filled part: a hex, `rgb()` or named colour, not a CSS variable.
+tube|true|The glass tube around the track; `false` leaves the track alone.
+fillBounce|0.15|How far the fill runs past its value before it settles (0 = not at all).
+theme||Overrides the page's theme for this one.
+
+### progress-circle
+value|0|How far the work has come, from 0 to `max`.
+max|100|The value when it is done.
+indeterminate|false|Under way, but how far is unknown: a stretch of colour runs round.
+rings||Up to four rings, one in another from the outside in, in place of `value`. By themselves they are blue, green, orange and red.
+segments|1|The ring in this many pieces, for work that goes in steps: up to ten at `xs`, twenty at `md` and `lg`. With more it is whole.
+size|'md'|20, 32, 48 or 96 px across, with the tube. From `md` on the tube is glass and the value has room in the middle.
+label||Its name: beside `xs` and `sm`, under `md` and `lg`. Without one, give it an `aria-label`.
+children||What stands in the middle in place of the value: an icon, a word.
+showValue|true|The value in the middle, on drums that roll to it (GlassCounter).
+format||How the value is written, in the middle and for a screen reader. By default as a percentage.
+locale||The language of the figure. By default the page's.
+celebrate|false|Once it is full, a check draws itself in the middle.
+color|'#3291FF'|The filled part: a hex, `rgb()` or named colour, not a CSS variable.
+tube|true|The glass tube at `md` and `lg`; `false` leaves the plain ring.
+className||On the whole of it: its place.
+
+### top-loading-bar
+controller||What starts and ends it: `createLoadingBar()`.
+loading|false|The same with a boolean: it runs for as long as this is true.
+delay|120|Work that is over sooner than this (ms) shows nothing.
+color||The colour of the line, any CSS colour; the bead takes a little of it. By default the kit's blue.
+label|'Loading'|What a screen reader calls it.
+className||Its place (`top-14`, `absolute`) and its layer (`z-*`).
+createLoadingBar() start||Something has begun. Every `start` has a `done` of its own.
+createLoadingBar() done||One of them is over; the line runs out with the last. `done(true)` ends all of them, for a router that says `start` twice and `done` once.
+createLoadingBar() set||How far it has come, from 0 to 1, where that is known.
+createLoadingBar() track||Counts a promise until it settles, either way, and gives it back.
+createLoadingBar() get / subscribe||What is under way, and being told when that changes: for a bar or a cursor of your own.
+
+### spinner
+variant|'strokes'|Eight strokes, for a line of text, a field or a row; or a droplet of glass on a ring, for one large wait.
+size|'md'|Strokes of 12, 16, 20, 24 or 32 px; the droplet's ring is 32, 48, 64, 80 or 96 px.
+label|'Loading'|What a screen reader says. An empty string leaves it out, where the words are on the page already.
+showLabel|false|Shows the label: beside the strokes, under the ring.
+delay|0|How long it waits before it shows, in ms.
+className||On the whole of it: a text colour, a text size for the label.
+
+### skeleton
+shape|'text'|Lines of text; a circle of 40 px, or your `size-*`; or a block as wide as its place and 96 px tall, or your `h-*`.
+lines|1|How many lines of text. The last of several is 60% long.
+loading|true|Whether it is still on its way.
+children||What is coming. It is rendered once `loading` is false.
+fallback||A skeleton of your own in place of the shape: other GlassSkeletons, laid out as what is coming.
+label|'Loading'|What a screen reader says while it loads. The same words are said once, however many skeletons have them; an empty string leaves them out.
+className||On the place: its size, its margins, a text size, the corners of a block (`rounded-*`).
+
+### status-dot
+tone|'neutral'|Off, under way, well, take care, down.
+label||The state in a word or two. Left out, the dot is only for the eye: for beside words that say it.
+showLabel|true|`false` keeps the label for a screen reader.
+pulse|false|It is live, or goes on right now: every two seconds a ring grows out of the dot and fades.
+shapes|false|A form for each tone besides its colour.
+count||How many are in this state, in place of the dot.
+max|99|Past this many it says so with a plus.
+size|'md'|A dot of 6, 8 or 10 px, and its words at 13, 14 or 15.
+className||On the whole of it: its place, a text size or colour.
+
+### badge
+children||The text: one short word.
+dotColor|currentColor|Separator colour between repeats.
+speed|0.4|Loops per second at rest.
+tint|0.82|Opacity of the badge colour over the backdrop.
+className||Position and colour (`bg-*`, `text-*`).
+
+### table
+density|'default'|Rows of 36, 44 or 52 px. In a `compact` table wider than its place the last one is 4 px taller, for the scroll bar.
+variant|'panel'|On a GlassPanel of its own, or with nothing under it and in the colour of the text around it, for a card or a panel of yours. Tell a `bare` table that scrolls the colour it lies on: `[--glass-table-ground:#f7f7f8]`.
+stickyHeader|false|The header stays at the top of the table's box, frosted while rows are under it. Give the box a height.
+stickyColumn|false|The first column stays at its side while the others go by under it, unless it takes more than two thirds of the table's box.
+stack|false|In a place narrower than 520 px every row is a card, and the header is only read out.
+className||On the table's box: its width (that of its place by default), its height, its corners (`rounded-*`).
+GlassTableRow selected||It is chosen: a soft fill, and a screen reader says so.
+GlassTableHead numeric|false|Over a column of figures: at its end, as they are.
+GlassTableHead scope|'col'|`row` for the first cell of a row of the body, where it names the row.
+GlassTableCell numeric|false|A figure: at the end of the column, its digits as wide as each other.
+GlassTableCell label||The name of its column, shown beside it where `stack` has made the row a card.
+GlassTableCaption, Header, Body, Footer||`<caption>` (the table's name, over it; under it with `caption-bottom`), `<thead>`, `<tbody>` and `<tfoot>` (totals, a little heavier).
+…||Every other native prop goes to the `<table>`: `aria-label`, `id`, `ref`…
+
+### data-table
+columns||The columns, in order (below). Keep the array the same between renders, outside the component or in `useMemo`.
+data||The rows.
+rowId|row.id|What tells a row from the others for good. Without an `id`, its place in `data`.
+sort / defaultSort / onSortChange||What the rows are sorted by, the first thing first.
+filterable|false|A field over the table: only rows that have every word in it, in a column that shows, stay. It looks at the values, not at what `cell` makes of them.
+filter / defaultFilter / onFilterChange||What is written in it.
+selectable|false|A checkbox before each row and one in the header. Shift takes every row from the last one pressed.
+selected / defaultSelected / onSelectedChange||The ids of the chosen rows.
+selectionActions||What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`.
+pageSize||How many rows a page holds. Without it they are all on one.
+page / defaultPage / onPageChange|1|The page that shows. A new order or filter goes back to 1.
+hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange||The ids of the columns that are hidden.
+detail||What a row opens on, under it. It gives every row a button.
+resizable|false|The columns can be made wider and narrower by their edge.
+onColumnResize||Runs when one has been, with its new width in px.
+loading|false|The rows are on their way: skeletons where there are none yet; those that are there step back.
+empty||Shown when there are no rows at all: a `GlassEmptyState` of `size="sm"`.
+manual|false|The rows come sorted, filtered and cut to one page already, by your server.
+total||With `manual`: how many rows there are on all pages.
+toolbar||Controls of your own, between the filter and the column menu. Where they leave the filter less than 160 px, it has a line of its own.
+labels||The table's own words in your language: `filter`, `clearFilter`, `columns`, `selectAll`, `select`, `selected`, `clearSelection`, `detail`, `resize`, `loading`, `empty`, `noMatch`, `summary`, `pages`, `page`, `pageOf`, `previous`, `next`.
+locale||The language whose alphabet sorts text. By default the page's.
+className||On the whole: its width and its height (`max-h-120`), in which the rows scroll.
+…||`density`, `stickyHeader`, `stickyColumn`, `stack` (the header then stays as a line that sorts), `variant`, and the native props of the `<table>`, such as `aria-label`.
+column accessor||What its cells hold. Sorting and the filter go by it.
+column header||Its name, over the column, in the menu and beside the value in a card.
+column cell||How a cell shows it. By default the value as text, a `Date` as its day in UTC.
+column sortable|false|The rows can be sorted by it, by the value or in an order of your own.
+column align|'start'|`end` is for figures: they stand digit under digit.
+column width||How wide it is at first, in px.
+column hideable|false|It can be hidden in the column menu, which is there as soon as one column can.
+column id||What `sort` and `hiddenColumns` call it. By default the accessor's name, or the header.
+
+### filters
+fields||What can be looked at (below).
+value / defaultValue / onValueChange|[]|The conditions. You are told of those that are whole, on every change.
+match / defaultMatch / onMatchChange|'all'|Whether a row must pass every condition or one of them.
+results||How many rows are left. It stands at the end of the row and is read out as it changes.
+total||Out of how many.
+size|'md'|28, 32 or 40 px tall: the button, the chips and the words.
+disabled|false|Nothing in it can be pressed.
+labels||Its own words in your language: `add`, `filters`, `clear`, `remove`, `and`, `or`, `all`, `any`, `yes`, `no`, `value`, `from`, `to`, `search`, `none`, `results`, and `operators`, one for each.
+locale||The language numbers and dates are written in. By default the page's.
+className||On the whole: its width, that of its place by default.
+field id||What a condition calls it, and the name of the row's own field it looks at.
+field label||Its name, in the menu and in the chip.
+field type|'text'|What the pane holds, and the ways to compare.
+field icon||Before the name.
+field accessor||What `applyFilters` compares, where it is not the row's field of that name. A list passes when one of its values does.
+field operators||The ways to compare: `contains`, `not-contains`, `starts-with`, `is`, `is-not`, `over`, `under`, `before`, `after`, `between`, `empty`, `not-empty`. By default all that fit the type.
+field options||With `options`: what can be chosen, one or several.
+field format / step|— / 1|With `number`: how it is written, and what an arrow key adds. What is typed is rounded to the step: give `0.01` for prices.
+field min / max||With `date`: the first and the last day that can be chosen.
+applyFilters||The rows that pass, in their order. Capitals and accents make no difference; with no condition you get the same array back.
+
+### item
+title||What it is: the name of the row.
+description||A quieter line under the title.
+media||Before the words: an icon, a GlassAvatar, a GlassFileThumb.
+meta||At the end, quiet: a time, a size, the value of a setting.
+actions||Controls at the end with a press of their own.
+href||Where the row leads: it is a link. `target` and `rel` go with it.
+onClick||Runs when the row is pressed; without `href` it is a button.
+asChild|false|Puts the press on the single child element, empty (a router's link).
+children||Under the words: a bar, a row of chips. With `asChild`, the element that is pressed.
+size|'md'|Rows of 40, 48 or 56 px, and 8 more with a description. In a group, the group's.
+selected||It is the one chosen: a soft fill, and a screen reader says so of a link or a button.
+disabled|false|It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable.
+swipeActions||What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise.
+moreLabel|'More'|What a screen reader says for the menu's button, before the title.
+className||On the row: its room (`px-*`), its ground (`bg-*`), its corners.
+GlassItemGroup variant|'panel'|On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+GlassItemGroup size|'md'|The size of its rows, where they give none.
+GlassItemAction||A small button for `actions`: a soft pill, or your own element with `asChild`.
+…||Every other native prop goes to the row, or to the list.
+
+### description-list
+columns|1|The most columns there are: two from 480 px of room, three from 720.
+layout||Where the names stand. Default: beside in one column, above in more.
+variant|'panel'|On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+size|'md'|Rows of 36, 44 or 52 px where the names stand beside; the text goes along.
+empty|'–'|What stands for a value that is not there.
+emptyLabel|'None'|What a screen reader says for it.
+className||On the list: its width (that of its place by default), its room (`px-*`), its corners (`rounded-*`).
+GlassDescriptionItem label||The name of the value.
+GlassDescriptionItem copy|false|A button that copies the value: `true` for one that is text, or the text to copy.
+GlassDescriptionItem copyLabel|'Copy'|What that button is called, before the name of the value.
+GlassDescriptionItem action||At the end of the value: a button of yours, such as Change.
+GlassDescriptionItem wide|false|It has the whole row in a list of more than one column.
+…||Every other native prop goes to the `<dl>`, or to the element around a name and its value.
+
+### timeline
+items||The events, in order: `{ id, title, time?, timeLabel?, icon?, tone?, active?, body? }`.
+GlassTimelineEvent time||When. A day alone (`2026-12-24`) has no hour.
+GlassTimelineEvent timeLabel||What stands there in place of the time in words.
+GlassTimelineEvent icon||An icon or a GlassAvatar in place of the dot.
+GlassTimelineEvent tone||The colour of the dot, or of the disc behind the icon.
+GlassTimelineEvent active|false|Where it all stands now. One at most.
+GlassTimelineEvent body||More about it, under the title.
+orientation|'vertical'|One under another, or side by side in a row that scrolls.
+reversed|false|The newest is first.
+alternate|false|The events change sides from 640 px on (down a column only).
+groupByDay|false|Under the name of their day: Today, Yesterday, the date (down a column only).
+size|'md'|Names of 13, 15 or 17 px, with discs of 24, 32 or 40.
+onLoadMore||There is more: a button under the list asks for it, and waits for a Promise with a spinner in the place of its words.
+loadMoreLabel|'Load more'|What that button says.
+locale||The language of the times. Default: the page's (`<html lang>`).
+className||On the whole of it: its width, its margins.
+…||Every other native prop. `aria-label` goes to the list.
+
+### sortable-list
+items||The rows, in order (controlled). Add fields of your own for `renderItem`.
+defaultItems||The rows at first, when the list keeps their order itself.
+onItemsChange||Called once a row is let go in a new place. `from` and `to` are `{ list, index }`, counted without the row that moved. Leave `items` as they were and it glides back.
+layout|'vertical'|How the rows run.
+handle|'end', or false|Where the handle stands: `end` in a vertical list, else `false`, and the whole row can be taken. `own`: a GlassSortableHandle stands in what you draw.
+renderItem||What is in a row, in place of its icon, name and what is at its end.
+size|'md'|Rows of 32, 40 or 48 px; with a second line 44, 52 or 60.
+variant|'panel'|On a glass panel, or with nothing under it, for a card or a panel of yours.
+empty|'Nothing here'|Shown while there is nothing in it. A row can still be put there.
+disabled|false|Nothing can be lifted or put in, and a row that is held goes back. A single row takes `disabled` in its item: it stays put, and the others pass it.
+handleLabel|'Move'|What a screen reader says for a handle, before the row's name.
+announce||What a screen reader is told: `help` is a sentence, the others are functions of `{ label, position, total, list }`. English by default.
+tilt|0|How far a lifted row leans with its speed, in degrees.
+className||On the panel: its width, its corners, its height (`max-h-80`: it scrolls then).
+listClassName / itemClassName||On the list in it (`gap-*`, `grid-cols-*`), and on each row (`rounded-*`, `bg-*`, `border`).
+name||In a GlassSortableGroup: which of its lists this is. `items`, `announce` and `tilt` are the group's then.
+…||Every other native prop goes to the list: `aria-label`, `onScroll`…
+GlassSortableGroup lists / defaultLists||The rows of each list, by its name: yours to keep, or only at first.
+GlassSortableGroup onListsChange||Called once a row is let go in a new place, with all the lists.
+GlassSortableGroup onOverChange||Called while a row is in the hand, with where it would go now; with `null` once it is let go.
+GlassSortableGroup announce / tilt||For all the lists in it.
+GlassSortableHandle||The grip, for a row you draw yourself with `handle="own"`. Children take the grip's place.
+
+### kanban
+columns||The columns, in order. `limit` is how many cards one is meant to hold.
+defaultColumns / onColumnsChange||Either lets the columns be moved: the board keeps their order, or you do.
+cards||The cards (controlled). Add fields of your own for `renderCard`.
+defaultCards||The cards at first, when the board keeps them itself.
+onCardsChange||Called with the cards after a move. Leave them as they were and the card glides back.
+onMove||Called with the one card that moved; `to` and `from` are `{ column, index }`, counted without it.
+renderCard||What is on a card, in place of its icon, name and second line. It brings its own room at the edges (`p-3.5`).
+onAdd||Gives every column a button for a new card.
+collapsed / defaultCollapsed / onCollapsedChange||The columns that are folded: yours to control, or only at first.
+empty|'No cards'|Shown in a column with no cards.
+disabled|false|Nothing can be moved.
+handleLabel / addLabel / foldLabel / unfoldLabel|'Move' / 'Add a card to' / 'Fold' / 'Unfold'|What a screen reader says for each button, before the name of the card or the column.
+countLabel|'3 of 2 cards'|What a screen reader says for a column's count.
+announce||What a screen reader is told while something is moved, as Sortable List's.
+className||On the board: its height (`h-[30rem]` by default; with `flex-1` in a column, the room there is), its width.
+listClassName||On the row of columns: the room at its two ends (`px-6`), which scrolls along, the room under it for its scroll bar (`pb-*`, 16 px by default), and its gaps.
+…||Every other native prop goes to the row of columns: `aria-label`…
+
+### chart
+data||The rows, in the order they stand along the axis.
+series||The numbers of a row to draw: the field, its name, and its colour (`tone` is one of `blue`, `orange`, `teal`, `purple`, `pink`, `gold`, or `green`, `red` and `neutral` where the colour means something; `color` is any CSS colour). By default the six in that order, then grey. Say the tone where series come and go, so that each keeps its own.
+x||What a row is of: a field, or a function of the row.
+stacked|false|Areas and bars: one series on top of the other.
+horizontal|false|Bars lie down, with room for long names.
+curve|'smooth'|Lines and areas. A smooth one never goes past a point, so it shows no peak that is not in the data.
+format||How numbers are written. With options, the scale shortens its own (`€12K`).
+xFormat||How a row's name is written. Dates are written by the language on their own.
+locale|<html lang>|The language of numbers and dates.
+min, max||The scale takes in at least these values (0 and 100 for shares). They never cut the data.
+height|240|How tall the drawing is with its axis, in px; for the ring, how large it is (200). The width is that of its place.
+legend||The names over the drawing. By default where there is more than one series, and beside a ring.
+totalLabel||What the sum of a row is called; it then stands under the values and in the table. In the ring, the word in the middle (`Total`).
+xLabel||What the rows are of (`Month`), for the table a screen reader has.
+empty|'Nothing here'|What is said when there is nothing to draw.
+active||The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. Give two charts the same one and they are read together.
+GlassChart mark||What the frame itself draws: `GlassLineChart`, `GlassAreaChart` and `GlassBarChart` are it with one of these. Without it, only your `children`.
+children||SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px.
+GlassDonutChart data||The parts, the largest first. It also takes `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` and `active`.
+GlassSparkline data||The values, one after the other.
+GlassSparkline tone, color|'blue'|Its colour, as a series has it.
+GlassSparkline area, dot|false, true|Filled down to its foot; a dot on the last value.
+GlassSparkline min, max||What its foot and its top stand for. By default its own lowest and highest value.
+className||On the whole: its width. On a sparkline its size (`h-8 w-24`).
+
+### stat
+label||What the figure is of.
+value||The figure, on drums that roll to it (GlassCounter). `null`: there is none yet.
+format||How it is written.
+change||How far it has moved: 0.12 for 12% up, -0.05 for 5% down.
+changeFormat||How the change is written, without its sign, which the arrow says. By default a percentage with one decimal at most.
+goodWhen|'up'|Which way is good news, and green.
+note||After the change, what it is on: "from last month".
+icon||Before the label.
+chart||Beside the figure, or under it where there is no room: a GlassSparkline.
+size|'md'|The figure at 20, 28 or 40 px. In a group, the group's.
+variant|'plain'|`glass`: on a GlassCard. In a group, the group's.
+locale||The language of the numbers. By default the page's.
+upLabel / downLabel / sameLabel|'Up' / 'Down' / 'No change'|What a screen reader says for the arrow.
+emptyLabel|'No data'|What it says where there is no figure.
+GlassStatGroup columns||The most that stand side by side, where there is room. By default by how many there are, so that none is left alone in a row where it can be helped.
+GlassStatGroup size / variant||For all of them; `glass` is one card.
+className||On the whole of it: its width, its place.
+
+### number-ticker
+value||The number it counts to.
+from|0|Where it begins; larger than `value`, it counts down, and gives up the room of its extra digits as it sets off.
+duration|1800|How long it takes, from the first digit setting off to the last standing still (ms); about a second at the least.
+format||How the number is written.
+compact|false|Short: 12.5K for 12,480.
+prefix / suffix||Before and after the number, and still.
+until||In place of `value`: the time it counts down to. A string without a zone is by the visitor's own clock.
+units||With `until`: which cells there are. By default all four.
+size|'md'|With `until`: cells 56, 64 or 80 px wide, and more for a long name.
+variant|'plain'|With `until`: a small plate for each cell, or all of them on one card of glass.
+onEnd||Runs once, when the drums stand still or the time has come.
+locale||The language of the number and the units. By default the page's.
+className||The size, weight and colour of the number; its place.
+
+### card
+children||The card's content.
+material|'clear'|Clear bends what is behind; tinted uses the background colour.
+surface|'frosted'|Which glass: milky `frosted`; `clear`, sharp and bent at the rim; the kit's own `liquid`; or `hybrid`, frosted with a clear rim. Without it, the nearest `GlassSurfaceProvider` decides, else `frosted`, or `liquid` where you give `tint`, `blur` or `optics`.
+tintAmount|'default'|`frosted` only: how much of the material there is, from 0 (`clear`) to 1 (`tinted`).
+tintColor||`frosted` and `clear`: colours the glass. Any CSS colour; its opacity is the strength (`#0088ff40` a little, `#0088ffb3` a lot).
+adaptive|true|`frosted` and `clear`: the glass answers what is behind it, so your text stays readable.
+tint|0.85 / 0.62|`liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.
+blur|3|`liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.
+live|false|Repaint the backdrop every frame, for content that moves behind the card.
+slack|0|For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes.
+className||Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).
+…rest||Passed to the `<div>` (`role`, `aria-label`, `onClick`…).
+GlassPanel live|false|Repaint what is behind it on every frame, for something that moves there.
+GlassPanel slack|0|For a panel that moves or folds while the page stands still: how much wider than itself, in px, it pictures the page.
+GlassPanel className||Its size, its padding, its corners (20 px by default) and its place (`sticky`, `absolute`). Every other prop goes to the `<div>`.
+
+### avatar
+name||Who or what it is: the initials, the colour behind them and what a screen reader says. Without it, a figure.
+src||The picture. Until it is there, and where it cannot be loaded, the initials stand in for it.
+size|'md'|20, 24, 32, 40, 56 or 80 px. Under 32 px there is one initial.
+shape|'circle'|A circle for a person; a square with round corners for a team, a place or an app.
+status||A dot on the edge. Each has a form of its own besides its colour: a disc, a crescent, a bar across it, a ring.
+statusLabel|'Online'…|What a screen reader says for the status. Write it in the page's language.
+badge||A small round thing on the edge: a check, the mark of an app, another picture. It takes the dot's corner, or the one above where there is a dot.
+badgeLabel||What a screen reader says for the badge.
+color||The colour behind the initials, any CSS colour that carries white. By default one of eight, picked by the name.
+variant|'plain'|`glass`: a rim of clear glass round the picture, for one large avatar, not for a list.
+imageProps||On the `<img>`: `srcSet`, `loading`, `crossOrigin`, `referrerPolicy`…
+children||In place of the initials: an icon, an emoji, letters of your own.
+className||Its place, or a size and corners of your own (`size-9`, `rounded-xl`): the dot and its notch keep their place.
+
+### avatar-group
+children||The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar's `name`, or that label.
+max||How many are shown; the rest are a number after them. By default all.
+total||How many there are in all, where you hand over only the first few.
+size|'md'|The size of them all, as Avatar's.
+shape|'circle'|The shape of them all.
+spread|true|The row spreads apart under the pointer and the keyboard.
+onMoreClick||Makes the number a button.
+moreLabel|`5 more`|What a screen reader says for the number. Write it in the page's language.
+className||On the row: its place on the page.
+
+### chip
+tone|'neutral'|The colour of a chip that marks.
+size|'md'|24, 28 or 32 px tall. In a group, the group's, unless it has its own.
+dot|false|A dot in the tone's colour before the word.
+icon||An icon before the word, or an Avatar (`xs`; `sm` in an `lg` chip).
+pressed / defaultPressed||Whether a chip that filters is on: yours to keep, or only what it starts with.
+onPressedChange||Runs with the new state when it is pressed.
+onRemove||Gives it a button that takes it away, and runs when that, Delete or Backspace is pressed.
+removeLabel|'Remove'|What a screen reader says for that button, before the chip's own words. Write it in the page's language.
+tabStop|true|Whether Tab reaches the remove button. `false` in a field with keys of its own for its chips.
+disabled|false|It cannot be pressed or taken away.
+className||Corners or a colour of your own (`rounded-lg`, `bg-*`). A chip that is on is always blue.
+GlassChipGroup size|'md'|The size of the chips in it. `gap-*` in its `className` sets the space between them, 8 px by default.
+
+### kbd
+keys||The keys, joined with `+`: `mod+shift+k`, `esc`, `up`. `mod` is ⌘ on a Mac and Ctrl elsewhere.
+children||What stands on one cap, for a key that `keys` has no name for.
+size|'md'|20 or 24 px. `sm` stands in a line of text.
+listen|false|Each cap goes down while the real key is held.
+label||What a screen reader says in place of the names of the keys. Write it in the page's language.
+className||On the row of caps: its place on the page.
+
+### separator
+children||A word or an icon in the middle of the line.
+orientation|'horizontal'|Across, between things that stand under one another; or upright, between things in a row.
+variant|'plain'|A hairline, or a 3 px rod of clear glass for over a picture.
+inset|false|Stops short of both ends: 16 px across, 8 px upright.
+decorative|false|Only for the eye: a screen reader is not told of it.
+className||Its margins, or a colour of your own (`text-*`).
+
+### typography
+GlassProse size|'md'|Text of 14, 16 or 18 px, and everything with it.
+GlassProse asChild|false|Sets the text in your own element, an `<article>`, instead of a `<div>` around it.
+GlassHeading level|2|What it is: `h1` to `h6`.
+GlassHeading size||17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on.
+GlassText size|'md'|13, 15 or 17 px.
+GlassText tone|'neutral'|The colour of the text around it, a step back from it, or a colour of the kit.
+GlassText truncate|false|One line, cut at its end.
+GlassText lines||This many lines at most.
+GlassText asChild|false|On your own element instead of a `<p>`.
+GlassBlockquote by||Who said it, or where it stands: a quiet line under it.
+GlassBlockquote cite||The address it was taken from, for machines.
+GlassMark tone|'yellow'|The colour of the pen.
+GlassLink tone|'blue'|`neutral` is the colour of the text around it.
+GlassLink asChild|false|On a router's link instead of an `<a>`.
+className||On each of them.
+…||Every other prop goes to the element itself.
+
+### code-block
+code||The code. An empty line at its start and what is empty at its end are left out.
+lang|'text'|The language: `tsx`, `ts`, `js`, `json`, `css`, `html`, `bash`, `diff`, or any that `highlight` knows.
+title||Over the code: the file's name.
+files||Several pieces with a tab each, in place of `code`.
+value||The name of the file that is shown, when it is yours to keep.
+defaultValue||The one shown at first. Default: the first.
+onValueChange||Runs with the name of the file whose tab is pressed.
+lineNumbers|false|Numbers before the lines, or the number of the first.
+marks||The lines to look at: `"2,5-7"`. They count as `lineNumbers` does.
+diff|false|Each line begins with `+`, `-` or a space.
+wrap|false|Long lines break, and do not scroll.
+maxLines||More lines than this are folded away under a button.
+copy|true|A button that copies the code.
+size|'md'|Letters of 12, 13 or 14 px.
+variant|'panel'|On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.
+highlight||Reads the code in place of the kit's own: lines of `{ text, kind?, className?, style? }`.
+label|'Code'|What a screen reader calls code that scrolls and has no title.
+filesLabel|'File'|What it calls the row of tabs.
+copyLabel|'Copy code'|What the button that copies is called.
+moreLabel||What the button under a folded block says. Default: `Show all 48 lines`.
+lessLabel|'Show less'|What it says once it is open.
+className||On the block: its width, its corners, a height it scrolls in (`max-h-*`).
+GlassInlineCode||A word of code in a sentence, as the prose has it.
+…||Every other native prop goes to the block.
+
+### qr-code
+value||What the code says: a link, or any other text, up to 2953 bytes at `L`. Without one its place is kept.
+size|'md'|128, 192 or 256 px wide. A `w-*` of yours replaces it.
+level|'M'|How much of it may be lost and it is still read: about 7, 15, 25 or 30%. It has more where that costs no squares.
+mark||Something in the middle: an icon or a small picture. The level is then always `H`.
+color|black|The colour of the code, in any CSS colour. Too pale, it is drawn darker.
+background|white|What it lies on. Too dark, it is drawn lighter.
+label|'QR code'|Its accessible name. Say what it leads to, in the page's language.
+download||The name of a file: gives it a button that saves it, as a picture, or for print where the name ends in `.svg`.
+downloadLabel|'Download'|What that button says.
+errorLabel|'Too long for a QR code'|What stands in its place when no code holds the text.
+className||Its width and its corners. By default the corners run alongside the eyes'.
+saveQrCode|—, 'qr-code.png'|Saves the code drawn in this element. In the browser only.
+
+### marquee
+children||What runs, each thing once.
+speed|40|How fast, in px a second.
+direction|'start'|Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text.
+orientation|'horizontal'|A row or a column.
+draggable|false|It can be taken by hand and thrown.
+edges|'fade'|Its two ends: they fade, or are cut.
+paused / defaultPaused|false|Whether it stands: yours to keep, or what it starts with.
+onPausedChange||Runs when its button is pressed. The pointer and the focus only hold it.
+pauseLabel / playLabel|'Pause' / 'Play'|The accessible name of the button, in the page's language. `null` leaves it out: then bring one of your own.
+className||On the box: its width, and the height of a column (20rem by default).
+contentClassName||On what runs: the gap (`gap-10` by default) and how things line up (`items-*`).
+aria-label / aria-labelledby||Names it for a screen reader: it is then a region.
+
+### accordion
+tempo|'default'|On `GlassAccordion`: `quick`: a card opens in 0.3 s and closes in 0.25 instead of 0.45, and the tiles move on a stiffer spring (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with.
+variant|'pills'|Pills that each open into a card, or a block of tiles that part to let one open.
+value / defaultValue / onValueChange||On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.
+multiple|false|Whether several items can be open at once.
+collapsible|true|Whether the open item can close. `false` keeps one open.
+disabled|false|Stops every item from opening or closing. On `GlassAccordionItem`: that item.
+bounce|true|Tiles: whether the height goes a little past its size before it settles.
+tint / blur / optics|0.6 / 10.25|The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.
+keepMounted / hiddenUntilFound|false|Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item.
+controller||From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`).
+GlassAccordionList className||Pills: the column the items stand in (`flex flex-col items-start gap-3`).
+GlassAccordionItem value||Names the item in the accordion's `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes.
+GlassAccordionItem className||Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion).
+GlassAccordionTrigger / GlassAccordionContent className||Classes for the label (a pill's: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card's: `p-7 text-base`).
+GlassAccordionPrevious / Next / Close||Pills: the kit's own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon.
+
+### collapsible
+GlassCollapsible open / defaultOpen / onOpenChange||Whether it is open, when that is yours to keep, or at first; and the change, with its reason.
+GlassCollapsible disabled|false|The row does nothing and its words are dim. It can still be reached.
+GlassCollapsible …||`onOpenChangeComplete`, and `controller` from `createCollapsibleController()`, which opens it from anywhere.
+GlassCollapsibleTrigger asChild|false|Puts it on your own element instead of the row with its chevron.
+GlassCollapsibleContent className||On the box inside: any `p-*` replaces its room, which lines its words up with the row's.
+GlassCollapsibleContent hiddenUntilFound|true|Put away, it stays in the page for the browser's find. With `false` it leaves the page.
+GlassReadMore lines|3|How many lines show before the rest is asked for.
+GlassReadMore open / defaultOpen / onOpenChange||Whether all of it shows, yours or its own.
+GlassReadMore moreLabel / lessLabel|'Read more' / 'Show less'|What its button says. Write it in the page's language.
+GlassReadMore className||On the whole of it: the size of its text, in which the lines are counted, and its width.
+
+### scroll-area
+orientation|'vertical'|Which way it scrolls. What scrolls sideways is a row.
+edges|'fade'|How a side with more to show looks.
+aria-label / aria-labelledby||Names the box for a screen reader.
+snap||It comes to rest on one of the children. For things of one size.
+arrows|false|A button at each end of a horizontal strip, in place of the thumb.
+previousLabel / nextLabel|'Previous' / 'Next'|The buttons' accessible names. Write them in the page's language.
+type|'hover'|When the thumb is seen: while it scrolls or the pointer is over the box, only while it scrolls, whenever there is more, or always.
+stickToEnd|false|Stays at the end while the content grows, as a chat does, until somebody scrolls up.
+controller||From `createScrollAreaController()`: scrolls it to its start or its end from anywhere.
+className||On the box: its size (`h-72`, `max-h-80`) and its corners.
+contentClassName||On what is scrolled: its room (`p-4`), the gap of a strip (`gap-3`).
+onScroll||Runs as it scrolls; `event.currentTarget` is what scrolls.
+
+### resizable-panels
+GlassResizablePanels orientation|'horizontal'|Side by side, or one over the other. The second needs a height.
+GlassResizablePanels storageKey||Keeps the sizes in the browser under this name, as they are left. Another key has sizes of its own.
+GlassResizablePanels layout / defaultLayout||The sizes in percent, in order: yours to keep, or those it begins with.
+GlassResizablePanels onLayoutChange / onLayoutCommit||Runs all the while the sizes change; and once, when they are left.
+GlassResizablePanels …||`disabled`, `step` and `largeStep` for the arrow keys (1% and 10%), `controller`.
+GlassResizablePanels className||On the whole of it: its size (`h-96`). It fills its place by default.
+GlassResizablePanel defaultSize / minSize / maxSize||Where it begins, its least and its most.
+GlassResizablePanel collapsible|false|It can be shut: dragged past half of its least size, or with Enter on its line.
+GlassResizablePanel collapsedSize|0|What is left of it when it is shut.
+GlassResizablePanel className||On the box inside a panel: its room (`p-4`), its colour.
+GlassResizableHandle label|'Resize'|What a screen reader says for the line. Write it in the page's language.
+GlassResizableHandle grabber|true|The capsule of glass on the line. Without it the line is taken hold of just the same.
+GlassResizableHandle disabled|false|This line stays where it is.
+
+### aspect-ratio
+GlassAspectRatio ratio|16 / 9|The width for each 1 of height: `3 / 2`, `1`, or as CSS writes it (`"4 / 5"`).
+GlassAspectRatio fit|'cover'|Cuts what is over, or shows all of it.
+GlassAspectRatio position|'center'|Which part stays in sight, as CSS writes `object-position`.
+GlassAspectRatio caption||Words at the foot, on a strip of frosted glass. The frame is then a `figure`.
+GlassAspectRatio className||Its width, its corners (`rounded-3xl` by default), or a shape for each size of the page.
+GlassImage src / alt||The picture, and what it shows. `alt` is always given; `""` for one that says nothing.
+GlassImage placeholder||What waits for it: a colour, or a tiny copy of it. Without it, a Skeleton.
+GlassImage errorLabel|'Not loaded'|What is said when it does not come. Write it in the page's language.
+GlassImage className||On its box: its size and its corners, where it stands without a frame.
+GlassImage …||`srcSet`, `sizes`, `loading`, `fetchPriority`, `onLoad` and the rest go to the `<img>`.
+
+### compare-slider
+before / after||The two versions: pictures, videos, or anything that is only looked at. `before` is on the side where the text starts, or on top.
+value / defaultValue|50|How much of `before` shows, from 0 to 100, when it is yours to keep, or at first.
+onValueChange||Called with the new value, all the while it moves.
+onValueCommit||Called once with the value it is left at.
+orientation|'horizontal'|Side by side, or one over the other.
+follow|false|The line goes with a pointer that is only over it.
+nudge|true|The small swing the first time it is seen.
+live|false|What moves under the lens moves in it too: for videos. It is then drawn on every frame.
+beforeLabel / afterLabel|'Before' / 'After'|The words in the two corners; `null` for none.
+label|'Compare'|What a screen reader says for the lens.
+disabled|false|It cannot be moved.
+className||On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).
+
+### sweep
+sweepPage(options)||Turns the page behind a wave. Returns `false` when nothing plays (reduced motion, no WebGL, no view transitions, a hidden page, or a sweep already on the screen): `change` is not called then.
+work||What the page waits on. The page stays as it is for as long as this takes, and the wave gathers and leaves when it settles. If it rejects, the page is let go and nothing turns.
+change||Turns the page. It runs inside the view transition, so what it returns is waited for, 200 ms at most: a page that takes longer is not held under a still picture, and the wave runs over it once it is there.
+from|SWEEP.from (top)|Where the wave comes from: a side of the screen, or `center`, a ring that opens from `at`, from under the control.
+colors|SWEEP.colors (null)|Four colours of your own (hex), read from the back of the wave to its front: deep, vivid, light, pale. `null` is the kit's palette.
+at||The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the wave comes from: the place on that side of the screen in line with the control, or the control's middle for `center`.
+keep||The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.
+under|keep|What a ring (`center`) comes out from under: the wave goes around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the wave).
+span||How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.
+above||A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.
+tune||Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.
+sweepFrom(control, from?)||What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control's middle, or for a slide the far end of its track, where the slide ended.
+pullPage(slider, from?)||The page leans in as a slide is pulled, before its sweep; `slider` is the element with `data-glass-value`. Returns what stops it.
+warmSweep(control?, from?)||Makes what the first sweep needs ahead of it, while the page is idle: the lean's picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.
+SWEEP||The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).
+
+### video-player
+label||What the video shows, in a few words: its name for a screen reader.
+src||The address of the file. For more than one kind of file leave it out and give `<source>` elements.
+poster||The picture that stands there until it plays.
+children||The video's own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` are shown.
+speeds|[0.5, 1, 1.25, 1.5, 2]|The speeds in the menu; an empty list takes them out.
+color||Colour of the timeline's filled part: a hex, rgb() or named colour. Default: the kit's blue.
+labels||Its words, in the page's language: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`.
+locale||The language the times are written in. Default: the page's.
+className||On the whole of it: its shape (`aspect-video` by default), its width, its corners (`rounded-[32px]` by default).
+…||Every native video prop goes to the video: `autoPlay`, `muted`, `loop`, `preload` (`metadata` by default), `crossOrigin`, `onEnded`, `ref`…
+
+### audio-player
+variant|'compact'|One row, for a chat or a list; or a song with its cover and its name.
+src||The address of the file. For more than one kind of file leave it out and give `<source>` elements as `children`.
+label||What a screen reader calls it. Default: `title`, where that is plain text.
+title / artist||`card`: its name, and whose it is.
+cover||`card`: a picture, cut to a square.
+onPrevious / onNext||`card`: each shows its button.
+peaks||How loud it is along the way, from 0 to 1, evenly spaced, as many as you like. Default: read from the file.
+duration||How long it is, in seconds, shown before the file says so itself.
+speeds|[1, 1.5, 2]|What the button of the speed goes round; an empty list takes it out.
+tone|'blue'|Colour of what has been played, and of the button.
+labels||Its words, in the page's language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`.
+locale||The language the times are written in. Default: the page's.
+className||On the whole of it: its width (20rem by default), its corners, and a ground and a text colour of your own.
+…||Every native audio prop goes to the audio: `preload` (`metadata` by default), `loop`, `crossOrigin`, `onPlay`, `onEnded`, `ref`…
+
+### voice-input
+onSend||Runs with what was recorded: the sound, its length in seconds, and with `transcribe` its words.
+mode|'press'|A press begins and a second one sends; or it listens while it is held.
+transcribe|false|Hears the words too, where the browser can.
+onTranscript||With `transcribe`: all that was heard so far, each time there is more; `final` once the browser is sure of it.
+lang||With `transcribe`: the language that is spoken, like `en-GB`. Default: the page's.
+maxDuration||It stops listening after so many seconds, and waits to be sent.
+onOpenChange||Runs as it opens and as it closes: to make way for it.
+onCancel||Runs when a recording is thrown away.
+onProblem||Runs when it cannot listen. The pill says so in words, too.
+constraints||What to ask of the microphone, as `getUserMedia` takes it: a device, no noise suppression.
+mimeType||The format to record in, where the browser can; otherwise its own.
+variant|'glass'|`soft` has no glass of its own: for inside something that is glass already, as in Prompt Input.
+sendIcon||What the button shows while it listens, instead of the arrow that sends.
+size|'md'|32, 40 or 48 px, as Button and Input.
+disabled|false|It cannot be used, and is dimmed. Turned off while it listens, it throws that away.
+labels||Its words, in the page's language: `record`, `send`, `cancel`, `recording`, `slide`, `letGo`, `denied`, `missing`, `unsupported`.
+className||On the glass: its width while it is open (`w-72` by default, `w-full`), and its place.
+
+### message-scroller
+children||The conversation, the oldest first: `GlassMessage`, `GlassMarker`, and anything of yours between them.
+aria-label / aria-labelledby||Names the conversation for a screen reader.
+onReachStart||Runs when the start comes near, to load what is older. A promise keeps the spinner turning.
+newLabel|'3 new messages'|What the button says once something new has come.
+jumpLabel|'Go to the newest'|The button's accessible name while nothing is new.
+loadingLabel|'Loading older messages'|What a screen reader hears while older ones are loaded.
+edges|'fade'|How a side with more to show looks, as on Scroll Area. With sticky days the upper one is clear, so that they do not fade.
+className||On the box: its size (`h-96`) and its corners.
+contentClassName|'p-4'|On the conversation: its room.
+
+### message
+children||What is said: text, or anything. A line break in a string is kept.
+from|'them'|Whose it is: yours at the end in blue, theirs at the start on a thin white plate.
+variant|'bubble'|A bubble, or an answer with no bubble, as wide as its place.
+name||Who says it: over the first of a run, and read out with each.
+avatar||Their picture, a `GlassAvatar`: beside the last of a run.
+time||When, written as you want it: under the last of a run, beside the others under the pointer.
+status||What became of yours.
+onRetry||Sends a failed one again; with it there is a button.
+streaming|false|It is on its way: three dots while it is empty, then its words fade in as they come.
+attachments||Files and pictures over the bubble: a `GlassAttachmentGroup`. Without `children` they are the message, and its actions stand beside them.
+reactions||The emoji it was answered with, on the bubble's edge. `label` says who.
+onReact||Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar.
+actions||What can be done with it: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`.
+joined||Whether it goes on from the one above. Default: when that is by the same author.
+labels||The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English.
+bubbleClassName||On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners.
+className||On the whole row: its margins.
+GlassMessageAction label||What the button does: its accessible name, and shown in a tooltip when the pointer rests on it.
+GlassMessageAction asChild|false|Renders it on its single child, a button of its own such as a `GlassCopyButton`, which then has its name in the same tooltip.
+
+### marker
+children||What it says: a day, a count, what happened.
+variant|'line'|The words between two hairlines, or alone.
+sticky|false|A pill that stays at the top of what scrolls while the element it stands in goes by.
+tone|'neutral'|The colour of the words, and of the lines.
+icon||A mark before the words.
+action||What can be done about it: a `GlassMarkerAction`, a word that is pressed. It takes the props of a button.
+className||On the whole of it: its margins, and for a pill how far from the top it stays (`top-*`).
+
+### attachment
+file||The file, or its name, type and size in bytes.
+src||Its picture, where it is not in the `File` itself: one on your server, the first page of a document.
+alt||For a picture: what it shows. Default: the file's name.
+caption||For a picture: a line under it when it is open.
+variant||A square, or a row with its name, kind and size. Default: a tile for a picture, a row for a file.
+size|'md'|Tiles of 48, 64 or 128 px, rows of 48, 64 or 64.
+status||Where it is. Left out, it is there.
+progress||How much of it is there, from 0 to 1. Without it the ring runs round.
+href / download||A file that is a link, and whether it is saved.
+onClick||Without `href` it is a button. A picture in a group then no longer opens by itself.
+onRemove||Takes it away: a cross on its corner; Delete and Backspace do the same.
+onRetry||Sends one that failed again.
+uploadingLabel / errorLabel / retryLabel / removeLabel|'Uploading' / 'Not uploaded' / 'Retry' / 'Remove'|The words it brings itself. Write them in the page's language.
+locale||The language of its size and its percentage. Default: the page's.
+GlassAttachmentGroup layout|'wrap'|As many lines as it takes, or one that scrolls sideways.
+GlassAttachmentGroup size|'md'|The size of what is in it, where that gives none.
+GlassAttachmentGroup lightbox|true|Whether a press on a picture opens it.
+
+### prompt-input
+onSend||Runs with what is sent; `files` are `{ file, result }`. A Promise keeps the box busy until it settles.
+running||An answer is on its way: nothing is sent, and the button is Stop. Default: while a Promise from `onSend` is.
+onStop||Runs when Stop is pressed. Without it the button only shows that it is busy.
+children||What stands in the row under the text: tools, a model, a GlassInputGroupButton of yours.
+value / defaultValue / onValueChange||The text, when it is yours to keep; the one it starts with; and each change.
+controller||From `createInputController()`: reads, writes and focuses the text from anywhere.
+accept||Which files may go with it, as on an input: `image/*,.pdf`, or `*` for any. Without it there are none.
+maxFiles / maxSize||How many files, and how large each may be, in bytes. One that is left out is named in the box, with the reason.
+upload||Sends one file as soon as it is there. What it returns is the file's `result`.
+commands||What a slash at the start offers: options with a `value`, a `label` and, if need be, a `text` to write or an `onSelect` to run.
+mentions||Who or what an @ offers, or a function that fetches them.
+voice|false|A microphone: the browser's own hearing, where it has one, or a service of yours.
+suggestions||Chips over the box while it is empty.
+storageKey||Keeps what is not sent yet in this browser, under this name.
+rows / maxRows|1 / 8|The lines it has room for while empty, and those it grows to.
+side|'top'|Where the lists open; they go over to the other side where there is no room.
+disabled|false|Nothing can be written or sent.
+surface|'hybrid'|Which glass, as on Input. Without it, the nearest `GlassSurfaceProvider` decides.
+labels||Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (from how many a list offers, what a screen reader hears), and Voice Input's under `voice`.
+className / boxClassName||On the whole of it: its width, its place; and on the glass: its corners.
+…||Every other prop goes to the native textarea: `ref`, `placeholder`, `aria-label`, `autoFocus`, `maxLength`…
+GlassPromptTool icon||Its mark. On a box under 30rem it stands alone, and the word is read out.
+GlassPromptTool pressed / defaultPressed / onPressedChange||Whether it is on. Without all three it is a button for your `onClick`.
+GlassPromptModel models||The models to choose from.
+GlassPromptModel value / defaultValue / onValueChange||The one that answers. By default it begins with the first.
+GlassPromptModel label|'Model'|What a screen reader says before its name.
+GlassPromptSuggestions suggestions / onSelect||The chips alone, and what a press on one does.
+GlassPromptSuggestions size|'lg'|Chips of 24, 28 or 32 px.
+
+### questionnaire
+questions||The questions, in order. Each has an `id`, a `title`, and what its `type` needs.
+onComplete||Runs with every answer, by the `id` of its question. A Promise keeps the button busy; if it fails, it can be pressed again.
+defaultAnswers||The answers it starts with.
+onAnswersChange||Runs with all the answers so far each time one changes: to save them half-way.
+autoAdvance|true|A press on an answer, or its number, goes on where only one can be chosen.
+summary||All the answers after the last question, before they are sent; a press on one goes back to it. Default: where there is more than one question.
+disabled|false|It cannot be answered any more, and is dimmed.
+labels||Its words, in the page's language: `next`, `back`, `skip`, `done`, `other`, `progress`, `summary`, `change`, `skipped`, `busy`, `failed`.
+className||On the card: its width (28rem at most), its corners (`rounded-*`).
+question type|'single'|One of the options, any number of them, a text, or a number on a scale.
+question title / description||The question, and why it is asked.
+question required|false|It cannot be skipped.
+question options||`single` and `multiple`: each with a `value`, a `label` and, if need be, a `description` or `disabled`.
+question other|false|One more choice, with a field in it for an answer of one's own.
+question placeholder||`text`: what stands in the empty field.
+question min / max|1 / 5|`scale`: the first and the last number, eleven of them at most.
+question minLabel / maxLabel||`scale`: what the ends of it mean.
+
+### trace
+GlassTrace steps||What was done, in order.
+GlassTrace running||It is still at work. Default: while one of the steps is.
+GlassTrace duration||How long all of it took, in ms. Left out, it is counted while it runs on the page.
+GlassTrace open / onOpenChange||Whether the steps show, when that is yours to keep; and each change, by hand or by itself.
+GlassTrace defaultOpen||Whether they show at first; it then stays so until it is pressed. Default: open while it works.
+GlassTrace locale||The language of the time. Default: the page's.
+GlassTrace labels||Its words, in the page's language: `working`, `worked(time)`, `steps(count)`, `failed`.
+step title||What it did, or is doing.
+step kind / icon||Its mark, or one of yours. Default a dot.
+step status|'done'|How it stands.
+step duration||How long it took, in ms. Left out, it is counted while it runs.
+step detail||More of it, folded under its line.
+step sources||The pages it found, as chips under its line.
+GlassCitations sources||The pages behind an answer: `title`, `url` and, if you have them, `site`, `icon`, `excerpt`. The first is number 1.
+GlassCitation n||Which of them, from 1. Before its page has come it is a number alone.
+GlassCitation label|'Source'|What a screen reader says before the number.
+GlassTraceSources sources||The pages. Default: those of the GlassCitations around it.
+GlassTraceSources max / moreLabel|6|How many show before the rest is asked for, and what the button for the rest says.
+GlassTraceSources label|'Sources'|What a screen reader calls the list.

@@ -1,0 +1,1 @@
+i=${2:-0};t=0;while :;do o=$(MODE=$1 FROM=$i timeout 175 node /home/user/liquid-glass/.work/tools/try.cjs main /home/user/liquid-glass/.work/out/hunt/r4-10/lab.cjs 2>&1);echo "$o";n=$(echo "$o"|sed -n 's/^next \([0-9]*\).*/\1/p');if [ -z "$n" ];then n=$((i+4));fi;[ $n -ge 196 ]&&break;i=$n;done;echo FIN

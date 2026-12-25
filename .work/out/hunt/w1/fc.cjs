@@ -1,0 +1,3 @@
+const {montage}=require('/home/user/liquid-glass/.work/tools/lib.cjs');const T=process.env.TAG||'a'
+const D=(process.env.D||'').split(',').map(x=>x[0]==="."?x.slice(1):`glass-${x}`)
+module.exports=async({open,ok,browser})=>{const F=[];const q=[...D];const w=async()=>{for(let d;d=q.shift();){try{const p=await open(d,{width:560,height:520,theme:process.env.THEME||'light',...(process.env.NOFC?{}:{forcedColors:'active'})});p.setDefaultTimeout(20000);const f=__dirname+`/fc-${T}-${d}.png`;await p.screenshot({path:f,animations:'disabled'});F.push([d,f]);await p.context().close()}catch(e){console.log(d,e.message.slice(0,100))}}};await Promise.all([w(),w(),w()]);F.sort();await montage(browser,__dirname+`/fc-${T}.png`,4,440,F)}

@@ -1,0 +1,4 @@
+// node theme.cjs <dist> <tag>: the controls with dark mode by media, system dark; then the system turns light while the page is open
+const L=require('../../../tools/lib.cjs');(async()=>{const [,,dist,tag]=process.argv,s=await L.serve(dist),b=await L.launch(),c=await b.newContext({viewport:{width:1000,height:1250},colorScheme:'dark'}),p=await c.newPage()
+await p.goto(`${s.url}media.html?d=checkbox,switch,radio-group,range-slider,progress,glass-stepper-basic,glass-knob-basic,glass-progress-circle-basic`);await p.waitForSelector('[data-stage]',{state:'attached',timeout:90000});await p.waitForTimeout(12000);await p.screenshot({path:`${__dirname}/media-${tag}-dark.png`})
+await p.emulateMedia({colorScheme:'light'});await p.waitForTimeout(6000);await p.screenshot({path:`${__dirname}/media-${tag}-turned-light.png`});await b.close();s.close()})()

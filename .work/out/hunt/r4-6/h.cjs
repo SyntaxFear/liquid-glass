@@ -1,0 +1,2 @@
+const D=__dirname+'/'
+module.exports=async({open})=>{const p=await open('c-img',{theme:'dark',nogl:true,height:1500});console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-k]')].map(k=>{const r=k.querySelector('img').getBoundingClientRect();return k.dataset.k+' -> '+Math.round(r.width)+'x'+Math.round(r.height)}).join('\n')));await p.screenshot({path:D+'h-img.png',fullPage:true});await p.context().close()}

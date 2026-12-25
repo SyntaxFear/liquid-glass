@@ -1,0 +1,11 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const h = await open('shop', { pg: process.env.PG || 'product' }), { click, b, key, step, p } = mk(h)
+  await p.evaluate(() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (...a) { log.push('focus(' + this.tagName + ' ' + (this.getAttribute('aria-label') ?? this.textContent).slice(0, 20) + ') ' + new Error().stack.split('\n').slice(2, 7).map((x) => x.trim().replace(/\(http.*:(\d+:\d+)\)/, '$1')).join(' < ')); return f.apply(this, a) }; const log = window.log2 = [] })
+  await step('Cart', () => click(b('Cart, 3')))
+  console.log('inert', await p.evaluate(() => [...document.querySelectorAll('[inert]')].map((e) => e.tagName + '.' + (e.dataset.slot ?? String(e.className).slice(0, 30))).join(' ')))
+  await step('more', () => click(p.getByRole('dialog').getByRole('button', { name: /^More/ }).first()))
+  await p.evaluate(() => { log2.length = 0 })
+  await step('remove', () => click(p.getByRole('menuitem', { name: 'Remove' })))
+  console.log((await p.evaluate(() => log2)).join('\n'))
+  console.log('inert', await p.evaluate(() => document.querySelectorAll('[inert]').length + ' ' + !!document.activeElement.closest('[inert]')))
+  await step('Enter', () => key('Enter')); await h.wait(1500); await step('later', () => {}); await h.shot('f1'); await h.close() }
