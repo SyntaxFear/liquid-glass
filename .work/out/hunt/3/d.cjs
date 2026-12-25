@@ -1,0 +1,9 @@
+// focus: which element shows what, by a press and by Tab; then the controls' labels
+module.exports=async({open})=>{
+ let p=await open('h3-size&nohint&filled',{nogl:true,height:1900,width:600})
+ await p.locator('[data-h=Input] input').focus();await p.keyboard.press('Shift+Tab')
+ const seen=new Set();const rows=[]
+ for(let i=0;i<60;i++){await p.keyboard.press('Tab');const r=await p.evaluate(()=>{const e=document.activeElement;const h=e.closest('[data-h]');if(!h)return null;let x=e,ring='none';for(let n=0;x&&x!==h&&n<6;n++,x=x.parentElement){const c=getComputedStyle(x);if(c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0){ring=`outline ${c.outlineWidth} off ${c.outlineOffset} ${c.outlineColor} on ${n?'parent'+n:'self'}`;break}if(/rgb\(50, 145, 255\)/.test(c.boxShadow)){ring='ring '+(c.boxShadow.match(/\dpx(?= *,|$)|rgb\(50, 145, 255\)[^,]*/g)||[]).join(' ')+' on '+(n?'parent'+n:'self');break}}return [h.dataset.h,e.tagName,(e.getAttribute('aria-label')||'').slice(0,20),ring,getComputedStyle(e).caretColor]});if(r)console.log(r.join(' | '))}
+ await p.context().close()
+ for(const s of ['','&disabled']){p=await open('h3-form'+s,{nogl:true,height:1900,width:600});console.log('## controls'+s);console.log(await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('form label, form legend, form [data-slot=field-description], form [data-slot=field-label], form label *, form [data-slot=select-label]')){if(![...e.childNodes].some(n=>n.nodeType==3&&n.data.trim()))continue;const c=getComputedStyle(e);let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;o.push([e.closest('[data-h]')?.dataset.h??'-',e.textContent.trim().slice(0,18),c.fontSize,c.fontWeight,c.color,'op '+op.toFixed(2),'x '+(e.getBoundingClientRect().left+parseFloat(c.paddingLeft)-document.querySelector('form').getBoundingClientRect().left),c.cursor].join(' | '))}return o.join('\n')}));await p.context().close()}
+}

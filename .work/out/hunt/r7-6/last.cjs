@@ -1,0 +1,6 @@
+const L=require('/home/user/liquid-glass/.work/tools/lib.cjs'),path=require('path')
+;(async()=>{for(const t of process.argv.slice(2)){const b=await L.launch(),s=await L.serve(path.join(__dirname,'lab-'+t));const c=await b.newContext({viewport:{width:860,height:640},colorScheme:'light'}),p=await c.newPage();p.setDefaultTimeout(20000);await p.goto(s.url+'index.html?theme=light');await p.waitForFunction('window.ready')
+ const S=n=>p.screenshot({path:`${__dirname}/last-${t}-${n}.png`});
+ for(let i=0;i<4;i++){await p.evaluate(()=>show('glass-button-clear'));await p.waitForTimeout(400);await p.evaluate(()=>show('glass-aspect-ratio-basic'));const l=[];for(const k of [300,1000,3000,5000]){await p.waitForTimeout(k);l.push(await p.evaluate(()=>[...document.querySelectorAll('[data-stage] img')].map(e=>[e.complete,e.naturalWidth,getComputedStyle(e).opacity,e.loading]+'').join(' ')))}console.log(t,i,l.join(' | '));if(i==3)await S('aspect')}
+ await p.evaluate(()=>show('glass-item-basic'));await p.waitForTimeout(1500);await p.locator('[data-stage] [aria-haspopup=menu]').first().click();await p.waitForTimeout(16000);await S('item')
+ await p.keyboard.press('Escape');await p.evaluate(()=>show('glass-tour-basic'));await p.waitForTimeout(1500);await p.getByText('Show me around').click();await p.waitForTimeout(9000);await S('tour');await b.close();s.close()}})()

@@ -1,0 +1,11 @@
+// the registry's files + the shown code in a plain Vite project (StrictMode, development, plain Tailwind). ROOT=…/van/dist node van.cjs <n|g> from to
+const S=require('./site.cjs'),fs=require('fs');const [,,m,from=0,to=999]=process.argv
+const src=fs.readFileSync('/home/user/liquid-glass/src/docs/content.ts','utf8');const list=[...new Set([...src.matchAll(/hero: '([^']+)'/g)].map(x=>x[1]))].filter(x=>!/carousel/.test(x))
+const PICK='glass-button-basic glass-button-clear glass-select-basic glass-dialog-basic glass-tabs-basic glass-badge-basic glass-toast-basic glass-card-basic glass-menu-basic glass-data-table-basic glass-date-picker-basic glass-input-basic glass-combobox-basic glass-message-basic glass-prompt-input-basic glass-video-player-basic glass-kanban-basic glass-sidebar-basic glass-navbar-basic glass-slide-to-confirm-basic glass-search-basic glass-toolbar-basic glass-calendar-basic glass-command-basic'.split(' ')
+const L=(m==='g'?list.filter(x=>PICK.includes(x)):list).slice(+from,+to)
+S.run(async({ctx,url})=>{fs.mkdirSync('van',{recursive:true});const c=await ctx({theme:'light',nogl:m==='n'});let bad=0
+for(const d of L){const p=await c.newPage();p.setDefaultTimeout(60000);const say=(...a)=>{bad++;console.log(d,...a)};p.on('pageerror',e=>say('PAGEERR',e.message.slice(0,300)));p.on('console',x=>/error|warning/.test(x.type())&&!/ERR_FAILED|GPU stall|WebGL/i.test(x.text())&&say(x.type(),x.text().slice(0,300)))
+try{await p.goto(url+'/?d='+d);await p.waitForSelector('#st > *',{timeout:60000});await p.waitForTimeout(m==='g'?2500:500);if(m==='g')await p.screenshot({path:`van/${d}-0.jpg`,type:'jpeg'})
+const b=await p.evaluateHandle(()=>[...document.querySelectorAll('#st [aria-haspopup],#st [role=combobox],#st button,#st input,#st [role=slider]')].find(e=>{const r=e.getBoundingClientRect();return r.width>8&&!e.disabled&&r.top>0&&r.bottom<innerHeight}));const q=b.asElement()&&await b.asElement().boundingBox()
+if(q){await p.mouse.click(q.x+q.width/2,q.y+q.height/2);await p.waitForTimeout(m==='g'?2200:700);if(m==='g')await p.screenshot({path:`van/${d}-1.jpg`,type:'jpeg'});await p.keyboard.press('Escape');await p.waitForTimeout(300)}}catch(e){say('ERR',e.message.slice(0,150))}await p.close()}
+console.log('van',m,L.length,'said',bad)})

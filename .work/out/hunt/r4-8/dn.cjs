@@ -1,0 +1,1 @@
+const P=require('./pages.json');for(const s of process.argv.slice(3)){const p=P.find(p=>p.slug==s);for(const r of p.rows)if(new RegExp(process.argv[2]).test(r.name))console.log(s,'|',r.name,'|',r.type,'|',r.def,'|',r.desc)}

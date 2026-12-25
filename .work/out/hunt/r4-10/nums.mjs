@@ -1,0 +1,6 @@
+import fs from 'fs';const R='/home/user/liquid-glass/';const D=R+'.work/trees/docs/.output/public/docs/';const K=R+'src/components/liquid-glass/'
+const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+e.name+'/'):[d+e.name]);const src=Object.fromEntries(walk(K).filter(f=>/tsx?$/.test(f)).map(f=>[f.split('/').pop(),fs.readFileSync(f,'utf8')]))
+const deps=(n,s=new Set())=>{if(s.has(n)||!src[n])return s;s.add(n);return s}
+for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.md'))){const t=fs.readFileSync(D+f,'utf8').replace(/```[\s\S]*?```/g,'');const slug=f.slice(0,-3);const n='glass-'+slug+'.tsx';if(!src[n])continue;const s=src[n];const hit=[]
+for(const m of t.matchAll(/(\d+(?:\.\d+)?)(?:(?:,? (?:or|and|to) |, )(\d+(?:\.\d+)?))*(?:,? (?:or|and|to) (\d+(?:\.\d+)?))? ?(px|ms|seconds?|s\b|%)/g)){for(const x of m[0].match(/\d+(\.\d+)?/g)){const v=+x,u=m[4];const forms=[x,String(v/4),String(v/16),String(v/100),String(v/1000),String(v*1000),String(v/2)];if(!forms.some(q=>new RegExp(`(?<![\\d.])${q.replace('.','\\.').replace(/^0/,'0?')}(?![\\d.]\\d)`).test(s)))hit.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+25).replace(/\n/g,' ')+` <${x}>`)}}
+if(hit.length)console.log('#',slug,'\n  '+[...new Set(hit)].join('\n  '))}

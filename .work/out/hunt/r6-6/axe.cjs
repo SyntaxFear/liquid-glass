@@ -1,0 +1,13 @@
+// axe-core at rest and with everything that opens opened. THEME, ALL=1 every demo
+const fs=require('fs'),{ids}=require('./run.cjs');const src=fs.readFileSync('/tmp/claude-0/s/327986534439/scratchpad/axe/package/axe.min.js','utf8')
+module.exports=async(x)=>{const theme=process.env.THEME||'light';let L=process.env.IDS?process.env.IDS.split(','):process.env.ALL?fs.readdirSync('/home/user/liquid-glass/src/docs/demos').map(f=>f.slice(0,-4)):ids;const out={}
+ const scan=async(p,id,st)=>{const r=await p.evaluate(async()=>{const r=await axe.run(document,{resultTypes:['violations','incomplete'],rules:{region:{enabled:false},'page-has-heading-one':{enabled:false},'landmark-one-main':{enabled:false},'document-title':{enabled:false},bypass:{enabled:false}}});const f=(a)=>a.map(v=>[v.id,v.impact,v.nodes.map(n=>[n.target.join(' ').slice(0,140),n.html.slice(0,170),(n.any[0]||n.all[0]||n.none[0])?.message?.slice(0,200)])]);return{v:f(r.violations),i:f(r.incomplete)}});(out[id]??={})[st]=r}
+ await x.each(L,async(id)=>{const p=await x.page(id,{theme});await p.evaluate(src);await scan(p,id,'rest')
+  const n=await p.evaluate(()=>{let k=0;const seen=new Set();for(const e of document.querySelectorAll('[data-stage] [aria-haspopup],[data-stage] [aria-expanded=false],[data-stage] [role=combobox]')){if(!e.getClientRects().length||e.closest('[inert]')||e.disabled)continue;const key=(e.dataset.slot||e.className?.toString().slice(0,60))+e.tagName;if(seen.has(key)||k>3)continue;seen.add(key);e.dataset.probe=k++}return k})
+  if(!n&&/dialog|sheet|toast|lightbox|tour|alert|command|popconfirm|tooltip|hover/.test(id)){const b=p.locator('[data-stage] button').first();if(await b.count()){await b.focus();await b.hover();await b.click();await p.waitForTimeout(700);await scan(p,id,'press')}}
+  for(let i=0;i<n;i++){const l=p.locator(`[data-probe="${i}"]`);try{await l.focus({timeout:2000});await l.click({timeout:2000,...(/context/.test(id)?{button:'right'}:{})});await p.waitForTimeout(600);await scan(p,id,'open'+i);await p.keyboard.press('Escape');await p.waitForTimeout(400)}catch(e){console.log(id,i,e.message.slice(0,80))}}
+  await p.context().close()},4)
+ fs.writeFileSync(`${__dirname}/axe-${process.env.OUT||theme}.json`,JSON.stringify(out))
+ const by={};for(const id in out)for(const st in out[id])for(const k of ['v','i'])for(const[r,imp,nodes]of out[id][st][k]){((by[k+' '+r+' '+imp]??={})[id]??=new Set());for(const n of nodes)by[k+' '+r+' '+imp][id].add(st+' '+n[1]+' :: '+n[2])}
+ for(const r in by){console.log('=====',r,Object.keys(by[r]).length);if(/i color-contrast/.test(r))continue;for(const id in by[r])console.log('  ',id,'|',[...by[r][id]].slice(0,2).join('\n      '),by[r][id].size>2?`(+${by[r][id].size-2})`:'')}
+}

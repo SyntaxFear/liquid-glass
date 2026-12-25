@@ -1,0 +1,1 @@
+const lib=require('../../tools/lib.cjs');(async()=>{const b=await lib.launch();await lib.montage(b,__dirname+'/all2.png',3,520,['R6-7.5-before','R6-7.5-after','glow-main'].map(k=>[k,`${__dirname}/${k}.png`]));await b.close()})()

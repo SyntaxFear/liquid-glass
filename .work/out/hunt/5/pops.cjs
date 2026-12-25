@@ -1,0 +1,10 @@
+// how each surface comes and goes: the CSS/WAAPI animations that run right after open and close, by mouse and by key
+const D=process.env.IDS.split(','); const W=process.env.OPT?JSON.parse(process.env.OPT):{}
+module.exports=async({open})=>{ const T=Date.now(); const q=[...D]
+ const list=(p)=>p.evaluate(()=>{const o={};for(const a of document.getAnimations()){const e=a.effect?.target;if(!e||a.playState==='finished'||e.closest('[data-stage]')&&!e.closest('[data-glass-popup]'))continue;const t=a.effect.getComputedTiming();const k=a.effect.getKeyframes();const pr=a.transitionProperty||a.animationName||Object.keys(k[0]||{}).filter(x=>!/offset|easing|composite|computed/.test(x)).join('+');if(t.iterations===Infinity)continue;const s=`${e.dataset.slot||(e.closest('[data-slot]')?.dataset.slot||'?')+'>'+e.tagName.toLowerCase()}: ${pr} ${t.duration}ms${t.delay?' +'+t.delay:''} ${(k[k.length-1]?.easing==='linear'&&k[0]?.easing!=='linear'?k[0].easing:(t.easing||'')).slice(0,34)} ${JSON.stringify(k[0]?.[a.transitionProperty]??'')}`;o[s]=(o[s]||0)+1}return Object.entries(o).map(([k,c])=>k+(c>1?' x'+c:'')).slice(0,9)})
+ const one=async(spec)=>{ const [id,sel]=spec.split('@'); const L=['### '+spec]; try{ const p=await open(id,{...W}); const b=p.locator(sel||'[data-stage] button').first(); 
+  for(const by of ['mouse','key']){ const box=await b.boundingBox(); 
+   if(by==='mouse'){await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);await p.mouse.down();await p.mouse.up()} else {await b.focus();await p.waitForTimeout(700);await p.keyboard.press('Enter')}
+   await p.waitForTimeout(40); L.push(' open '+by,...(await list(p)).map(x=>'   '+x)); await p.waitForTimeout(1300); await p.keyboard.press('Escape'); await p.waitForTimeout(30); L.push(' close(Esc) after '+by,...(await list(p)).map(x=>'   '+x)); await p.mouse.move(3,3); await p.waitForTimeout(700)}
+  await p.context().close() }catch(e){L.push('ERR '+e.message.slice(0,200))} console.log(L.join('\n')) }
+ await Promise.all([0,1].map(async()=>{while(q.length&&Date.now()-T<75000)await one(q.shift())})); if(q.length)console.log('LEFT',q.join(',')) }

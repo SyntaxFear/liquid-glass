@@ -1,0 +1,1 @@
+const lib=require('/home/user/liquid-glass/.work/tools/lib.cjs');const [out,...n]=process.argv.slice(2);(async()=>{const b=await lib.launch();await lib.montage(b,'/tmp/claude-0/s/327986534439/scratchpad/'+out+'.png',Math.min(4,n.length*2),480,n.flatMap(x=>[[x+' before',x+'-before.png'],[x+' after',x+'-after.png']]));await b.close()})()

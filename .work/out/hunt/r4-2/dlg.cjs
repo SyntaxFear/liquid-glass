@@ -1,0 +1,8 @@
+const W=(p,t)=>p.waitForTimeout(t)
+module.exports=async({open,ok})=>{let p;
+ // in a dialog: each opens, is on top, chosen, opens again; the dialog stays
+ p=await open('my-dialog',{nogl:true,theme:'dark',height:800});p.setDefaultTimeout(4000);await p.getByRole('button',{name:'Open'}).click();await W(p,600);await p.screenshot({path:__dirname+'/dialog.png'})
+ const trig=p.locator('[role=dialog] [aria-haspopup]:visible, [role=dialog] input[role=combobox]:visible');const n=await trig.count();const els=await trig.elementHandles()
+ const st=()=>p.evaluate(()=>[...document.querySelectorAll('[popover][data-open],[data-glass-popup][data-open]')].filter(e=>e.offsetWidth&&!/tooltip|dialog-(content|backdrop)/.test(e.dataset.slot||'')).map(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.x+r.width/2,r.y+Math.min(r.height/2,r.height-20));return e.dataset.slot+' '+[r.x,r.y,r.width,r.height].map(Math.round).join(',')+(e.contains(h)?'':' COVERED')}).join(';'))
+ for(const e of els){const name=await e.evaluate(e=>e.getAttribute('aria-label')||e.innerText||e.dataset.slot);const out=[];const gone=await p.evaluate(a=>a.map((e,i)=>e.isConnected?'':i).filter(x=>x!==''),els.slice?els:[]).catch(()=>'?');for(let i=0;i<2;i++){if(!(await e.evaluate(e=>e.isConnected))){out.push('DETACHED');break}await e.click();await W(p,350);out.push(await st());const c=p.locator('[role=option]:visible:not([aria-disabled=true]),[role=menuitem]:visible,[role=gridcell]:visible').nth(3);if(await c.count())await c.click();await W(p,250);if(await st())await p.keyboard.press('Escape');await W(p,350);out.push('after:'+(await st()||'-')+' dlg '+await p.locator('[role=dialog]:visible').count())}console.log(name,'|',out.join(' | '))}
+}

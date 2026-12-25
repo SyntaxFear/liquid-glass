@@ -1,0 +1,28 @@
+Postcode in 80: 63x20 over 0
+Postcode in 96: 63x20 over 0
+Postcode in 112: 63x20 over 0
+Postcode in 128: 63x20 over 0
+Quantity in 80: 57x20 over 0
+Quantity in 96: 57x20 over 0
+Quantity in 112: 57x20 over 0
+Quantity in 128: 57x20 over 0
+Currency in 80: 62x20 over 0
+Currency in 96: 62x20 over 0
+Currency in 112: 62x20 over 0
+Currency in 128: 62x20 over 0
+Country in 80: 54x20 over 0
+Country in 96: 54x20 over 0
+Country in 112: 54x20 over 0
+Country in 128: 54x20 over 0
+Security code in 80: 64x40 over 0
+Security code in 96: 80x40 over 0
+Security code in 112: 93x20 over 0
+Security code in 128: 93x20 over 0
+Department in 80: 64x40 over 0
+Department in 96: 79x20 over 0
+Department in 112: 79x20 over 0
+Department in 128: 79x20 over 0
+Apartment in 80: 64x40 over 0
+Apartment in 96: 71x20 over 0
+Apartment in 112: 71x20 over 0
+Apartment in 128: 71x20 over 0

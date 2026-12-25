@@ -1,0 +1,2 @@
+const lib = require('/home/user/liquid-glass/.work/tools/lib.cjs'), was = lib.launch
+lib.launch = async (n) => { const b = await was(n), c = b.newContext.bind(b); b.newContext = async (o) => { const x = await c(o); await x.addInitScript(() => { const P = PointerEvent.prototype, g = Object.getOwnPropertyDescriptor(P, 'pointerType').get; Object.defineProperty(P, 'pointerType', { configurable: true, get() { const t = g.call(this); return t === 'touch' ? 'pen' : t } }) }); return x }; return b }

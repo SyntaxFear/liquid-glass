@@ -1,0 +1,7 @@
+const {samp}=require('./s.cjs'); const {run,wait}=require('./pr.cjs')
+const f=(sel)=>`()=>{const e=[...document.querySelectorAll('${sel}')].filter(e=>e.checkVisibility()).pop();if(!e)return '';const s=getComputedStyle(e);return s.scale+' o'+(+s.opacity).toFixed(2)+' w'+e.getBoundingClientRect().width.toFixed(1)}`
+module.exports=async({open})=>{ for(const nogl of [true,false]) await run(open,[
+ ['glass-menu-basic',{nogl},async(p)=>{ await p.locator('[data-stage] button').first().click(); await wait(nogl?700:3000); const t=p.locator('[role=menuitem][aria-haspopup]').first(); console.log('open',await samp(p,f('[data-slot=menu-sub-content],[role=menu]'),()=>t.click(),900,20)); console.log(await p.evaluate(()=>{const e=[...document.querySelectorAll('[role=menu]')].pop(),s=getComputedStyle(e);return e.dataset.slot+' | '+s.transitionProperty+' | '+s.transitionDuration+' | '+e.getAttribute('style')})); console.log('close',await samp(p,f('[role=menu]'),()=>p.keyboard.press('ArrowLeft'),700,20)) }],
+ ...(process.env.OLD?[]:[['glass-popconfirm-rows',{nogl},async(p)=>{ const b=p.locator('[data-stage] button').first(); console.log('open',await samp(p,f('[role=dialog]'),()=>b.click(),900,14)); console.log('close',await samp(p,f('[role=dialog]'),()=>p.keyboard.press('Escape'),700,12)) }],
+ ['glass-dialog-basic',{nogl},async(p)=>{ const b=p.locator('[data-stage] button').first(); console.log('open',await samp(p,f('[role=dialog]'),()=>b.click(),900,14)); console.log('close',await samp(p,f('[role=dialog]'),()=>p.keyboard.press('Escape'),700,12)) }]]),
+ ])}

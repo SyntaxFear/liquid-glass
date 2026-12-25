@@ -1,0 +1,1 @@
+for m in desk phone; do i=0; while :; do o=$(timeout 700 node sweep.cjs $m $i); echo "$m $o"; set -- $(echo "$o"|tail -1); [ "$1" = next ] || { sleep 2; i=$(wc -l < sweep-$m.jsonl); continue; }; i=$2; [ $i -ge $3 ] && break; done; done

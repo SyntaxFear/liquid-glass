@@ -1,0 +1,105 @@
+The `nav` family is repaired in `.work/trees/nav`: all nine components are done and nothing is committed. One change to know about first: Stepper's wells lost their glass caps, as STYLE.md's "Decided" section asks.
+
+## Per component
+- **Sidebar**
+  - `plain` is a flush `GlassPanel` instead of the white `PANEL`; `glass` has corners of 26 (rows 14 + room 12).
+  - The trigger is a 40 px `GlassButton`, and the small chevron a bare `GlassSoftButton`.
+  - Rows are 40 px (were 36), 15 px type, corners 14, `current/10`, `data-glass-item`. Quiet words use `QUIET`.
+  - A badge given a number rolls (`GlassCounter`). The folding sums are untouched.
+- **Navbar**: actions, menu button and cross have `GlassSoftButton`'s look at 40 px. Sheet rows are `/10`. Links in the bar have no hover fill, as in Tabs.
+- **Navigation Menu**: rows are `/10`, the card `/10 → /15`. The no-script panel is a frost, not white.
+- **Breadcrumb**: the dots on glass are a `GlassSoftButton`. Colours are `INK`/`QUIET`, chevrons 60%.
+- **Pagination**: the summary is `INK`, the gap dots 60%.
+- **Stepper**: wells are `PLATE` with a fill that lands on `SPRING`, so there is no canvas per step. The default blue is `#1e6ef4` for wells and tube, so the white number reads. Pressing is 0.97.
+- **Table of Contents**: corners 14, quiet words follow the glass, rows in the pill light up.
+- **Toolbar**: tools are `/10`, pressed `/15`, with the kit's 0.97 press.
+- **Action Bar**: no code change; it takes Toolbar's.
+- **Demos**: the pagination list, breadcrumb fold, long contents and action-bar changes rest on `GlassPanel`.
+
+## `kit-ok`
+- **Navbar:** `softButton` classes, because they go on the user's element or ours.
+- **Sidebar:** the group label and a row without `href` are rows; the rail is an edge one drags.
+- **Pagination:** Tabs' own white highlight for `liquid`.
+- **Stepper:** the kit's own check timing, as a transition.
+- **Demos:** pages, a window or a board under glass (navbar ×3, navigation-menu-navbar, contents basic and pill, toolbar ×3, action-bar basic and photos); a picture that is pressed.
+
+## Tests
+- `consistent.cjs`: CONSISTENT. `tsc`: only the two known errors.
+- `check.cjs`: CHECK PASS with `CHECKER=1`. Without it, it fails Stepper with "no demo", because no Stepper demo changed.
+- `shoot.cjs`: all 24 demos pass in light, dark, phone and no WebGL.
+- Behaviour: 54 of 54 pass (21 + 14 + 19). They cover click, keys, focus return, folding, dragging, the phone sheets, and reduced motion on Stepper and Toolbar. Scripts are in `.work/out/nav/scripts/`.
+- My one mislabelled `eye.cjs` sheet was retaken; its captions now match.
+
+**Not verified:**
+- the cost of the `plain` sidebar's glass while a long page scrolls or it folds
+- Firefox, Safari and RTL
+- anything of these inside a `GlassDialog`
+- a badge count rolling, and the no-script panel
+
+**To judge:** the current row and a hovered one are the same grey, as the rulebook says. In dark, the `plain` sidebar is near black, which is `GlassPanel`'s own look.
+
+## `content.ts`, old → new
+- **Sidebar text**
+  - EN `It is plain by default, since it is read all day.` → `By default it is a GlassPanel along the edge of the page, since it is read all day.`
+  - TR `Varsayılan hâli düzdür, çünkü bütün gün okunur.` → `Varsayılan hâli sayfanın kenarı boyunca bir GlassPanel'dir, çünkü bütün gün okunur.`
+- **Sidebar `variant`**
+  - EN `A panel of the page, or a pane that floats 12 px from the edges.` → `A panel along the edge of the page, or a card that floats 12 px from the edges.`
+  - TR `Sayfanın bir paneli ya da kenarlardan 12 px uzakta yüzen bir cam.` → `Sayfanın kenarı boyunca bir panel ya da kenarlardan 12 px uzakta yüzen bir kart.`
+- **`GlassSidebarMenuButton size`**: EN `36 px, or 48` → `40 px, or 48`; TR `36 px ya da avatar` → `40 px ya da avatar`
+- **`GlassSidebarMenuBadge`**
+  - EN `A count at the end of the row;` → `A count at the end of the row, which rolls when it is given as a number;`
+  - TR `Satırın sonunda bir sayı;` → `Satırın sonunda bir sayı, sayı olarak verilince yuvarlanarak değişir;`
+- **`GlassSidebarTrigger`**
+  - EN `The button that folds it and brings the sheet; or your own, a GlassButton: its class` → `The GlassButton that folds it and brings the sheet; or your own, a GlassSoftButton where it stands on glass: its class`
+  - TR `Onu katlayan ve paneli getiren düğme; ya da kendi düğmen, bir GlassButton: sınıfı` → `Onu katlayan ve paneli getiren GlassButton; ya da kendi düğmen, camın üstünde duruyorsa bir GlassSoftButton: sınıfı`
+- **Stepper signature**
+  - EN `Radio Group's wells joined by Progress' tube:` → `Round plates joined by Progress' tube:`
+  - TR `Progress'in tüpüyle birleşen Radio Group yuvaları:` → `Progress'in tüpüyle birleşen yuvarlak plakalar:`
+- **Stepper `color` default**: `#3291FF` → `#1e6ef4`
+- **Stepper accessibility**
+  - EN `Without WebGL2 the wells and the tube are plain CSS.` → `Without WebGL2 the tube is plain CSS.`
+  - TR `WebGL2 yoksa yuvalar ve tüp düz CSS'tir.` → `WebGL2 yoksa tüp düz CSS'tir.`
+
+## `AGENTS.md`
+- **Stepper:** `on the controls/ renderer: the wells are Checkbox's cap (useGlassCap) with the number and the check as plain DOM over it, the tube is` → `the wells are PLATE with a fill, plain DOM and no canvas; on the controls/ renderer the tube is`
+- **Sidebar:** `hand-written and plain, with no host but the GlassCard of variant="glass"` → `hand-written, on one host: a GlassPanel, or the GlassCard of variant="glass"`
+
+## Shared files
+- `glass-panel.tsx`: please add `slack?: GlassLayerProps['slack']` and pass it to its `GlassLayer`. Sidebar would give it `SLACK`, as its glass variant already does, to save pictures of the page while it folds.
+- `glass-menubar.tsx` (another family) still has `hover:bg-current/6`. Navigation Menu's words are now `/10`, so the two should match.
+
+===== LATER REPORT (wins over the one above) =====
+
+Stepper's glass wells are back and all the judge's repairs are in, in `.work/trees/nav`. Types show only the two known errors, `consistent.cjs` says CONSISTENT and `check.cjs` passes.
+
+**Stepper**
+- The wells are `useGlassCap` again and sit next to Checkbox and Radio Group as one family in light, dark and phone.
+- I kept the `#1e6ef4` blue, the 0.97 press and the word colours. The fill now runs on the cap's own spring; my `SPRING` fill went with the plate.
+- In the vertical stepper, a press pulled the well about 2 px off its tube, so the row now shrinks towards the well.
+- Behaviour 10 of 10; all three demos passed `shoot.cjs`, before that last small fix.
+
+**Judge's repairs**
+
+| Where | Change | Measured |
+| --- | --- | --- |
+| Sidebar, glass | `tintAmount="tinted"` | group name 4.55:1 in dark, 6.01:1 in light |
+| Sidebar, folded group | hairline instead of the chevron, comment corrected | still a named button, folds with Enter, width 64 |
+| Sidebar, plain | `SLACK` passed to `GlassPanel` | see "Not tried" |
+| Sidebar demo, dark | `dark:border-transparent` on the frame | one line in the picture |
+| Table of Contents, open pill | blue on the words only | wash is grey in both themes |
+| Toolbar, red in dark | `red-300`, tone pair too | Delete 5.07:1 in Toolbar; 3.09:1 at worst over Action Bar's photos, at four scroll positions |
+| Action Bar | count at full strength | 6.03:1 at worst in dark |
+
+Navigation Menu's words already hover at `current/10` in its own bar. In a Navbar they have no hover fill, like the links beside them.
+
+Two margins are thin: the 4.55 and the 3.09 were measured only over the demos' colours, so a brighter background could fall below the limit.
+
+**Stepper docs corrections**
+- **Still stands in `content.ts`:** `color` default `#3291FF` → `#1e6ef4`.
+- **Dropped:** the signature and the "Without WebGL2" line (EN and TR), and the Stepper line for `AGENTS.md`. The current texts are right again.
+- My Sidebar corrections all stand.
+
+**Not tried**
+- What `SLACK` saves while the plain sidebar folds or the page scrolls.
+- The well's position in the vertical stepper under RTL.
+- Firefox and Safari.

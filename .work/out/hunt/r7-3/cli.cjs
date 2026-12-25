@@ -1,0 +1,5 @@
+// node cli.cjs <dist> <tag>: parts that hold an asChild of ours, as the CLI wrote them
+const L=require('../../../tools/lib.cjs');(async()=>{const [,,dist,tag]=process.argv,s=await L.serve(dist),b=await L.launch(),c=await b.newContext({viewport:{width:1100,height:1900}}),p=await c.newPage(),errs=new Set()
+p.on('console',m=>/error/.test(m.type())&&errs.add(m.text().slice(0,250)));p.on('pageerror',e=>errs.add(e.message.slice(0,250)))
+await p.goto(`${s.url}shadcn.html?theme=light&d=glass-pagination-basic,glass-split-button-basic,glass-navbar-basic,glass-navigation-menu-basic,glass-breadcrumb-fold,glass-toolbar-basic,glass-item-basic,glass-message-basic,glass-trace-basic,glass-prompt-input-basic`);await p.waitForSelector('[data-stage]',{state:'attached',timeout:90000});await p.waitForTimeout(12000);await p.screenshot({path:`${__dirname}/cli-${tag}.png`,fullPage:true})
+console.log(tag,await p.evaluate(()=>[...document.querySelectorAll('[data-stage]')].map(x=>x.dataset.stage+': a='+x.querySelectorAll('a').length+' button='+x.querySelectorAll('button').length+' h='+Math.round(x.offsetHeight)).join('\n')),[...errs].join('\n'));await b.close();s.close()})()
