@@ -51,7 +51,7 @@ export default function Demo() {
 - Views that can be looked at in any order: use Tabs.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/stepper.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/stepper.json
 ```
 
 ## Usage
@@ -141,7 +141,7 @@ export default function Demo() {
 This example also uses Input:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/input.json
 ```
 
 With `orientation="vertical"` each `GlassStepperPanel`, a direct child of the stepper, opens under its own step, and the tube beside it grows with it. The panels stay in the page while they are shut, so what was written in them is still there; `keepMounted={false}` takes them out.
@@ -209,4 +209,4 @@ With a `value` and no `onValueChange` nothing can be pressed: it shows how far a
 - In a container under 480 px a horizontal stepper shows only the current name; a screen reader still reads them all.
 - With reduced motion the check, the fill and the panels are there at once. Without WebGL2 the wells and the tube are plain CSS.
 
-Source: https://liquidglass.onemorethink.dev/docs/stepper
+Source: https://liquidglasskit.vercel.app/docs/stepper

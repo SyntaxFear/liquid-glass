@@ -48,13 +48,13 @@ export default function Demo() {
 - A word that should catch the eye, like "New": use Badge.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/status-dot.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/status-dot.json
 ```
 
 The code on this page also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 ## Usage
@@ -144,7 +144,7 @@ export default function Demo() {
 This example also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 `count` puts a number in place of the dot, on drums that roll; past `max` it says 99+.
@@ -169,4 +169,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 - It does not announce a change. Where someone waits for one, put it in an element with `role="status"`.
 - With reduced motion the ring of `pulse` stands still round the dot.
 
-Source: https://liquidglass.onemorethink.dev/docs/status-dot
+Source: https://liquidglasskit.vercel.app/docs/status-dot

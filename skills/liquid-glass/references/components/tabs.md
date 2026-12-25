@@ -64,7 +64,7 @@ export default function Demo() {
 - Long lists of options: use a select.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 > The behaviour (one tab stop, arrow keys, a hidden radio per option for forms) comes from UI SDK's segmented control, so Tabs needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -241,4 +241,4 @@ Where the page has text behind the track, the track covers it and the labels tur
 - Icon-only options take an `aria-label` each.
 - With reduced motion the pill simply jumps.
 
-Source: https://liquidglass.onemorethink.dev/docs/tabs
+Source: https://liquidglasskit.vercel.app/docs/tabs

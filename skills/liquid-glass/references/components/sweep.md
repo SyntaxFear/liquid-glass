@@ -102,14 +102,14 @@ export default function Demo() {
 - News nobody asked for: that is Toast. Its page leans in the same way, and stays the same page.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sweep.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/sweep.json
 ```
 
 The code on this page also uses Action Button, Button, Slide to Confirm, Tabs and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/slide-to-confirm.json https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/action-button.json https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/slide-to-confirm.json https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 > Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.
@@ -354,4 +354,4 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
 | `warmSweep(control?, from?)` | `(Element?, from?) => () => void` | — | Makes what the first sweep needs ahead of it, while the page is idle: the lean's picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it. |
 | `SWEEP` | `object` | — | The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above). |
 
-Source: https://liquidglass.onemorethink.dev/docs/sweep
+Source: https://liquidglasskit.vercel.app/docs/sweep
