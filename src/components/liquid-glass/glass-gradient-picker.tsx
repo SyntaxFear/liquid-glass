@@ -16,11 +16,12 @@
 // GlassGradientPanel is the same pane, always open, in the page.
 //
 // The value is a CSS gradient, going in and coming out: `linear-gradient(90deg, #ff2d55 0%, #6155f5 100%)`,
-// ready for `style={{ background: value }}`. Going in it may be written any way CSS allows (`to right`, turns, names
-// of colours, colours without a place); `parseGradient` and `formatGradient` do the same for you. It is one gradient,
-// not a stack of them, and does not repeat.
-// The colours are chosen in GlassColorPicker's own mixer, so everything it takes for its field, its pipette and its
-// words is taken here too. UI SDK owns that and the pane's popover; the bar with its drops is the controls' own
+// ready for `style={{ background: value }}`. Going in it may have sides and turns (`to right`), names of colours, and
+// places in percent, as angles or none; `parseGradient` and `formatGradient` do the same for you. It is one gradient,
+// not a stack of them, and does not repeat; places go from 0 to 100 %. What cannot be read (places in px, `calc()`,
+// `currentColor`) is shown as the default, and `parseGradient` gives `undefined` for it.
+// The colours are chosen in GlassColorPicker's own mixer, so its `swatches`, its field, its pipette and its words are
+// taken here too. UI SDK owns that and the pane's popover; the bar with its drops is the controls' own
 // renderer (controls/glass), the pane the kit's engine. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 the drops are plain rings and the pane is frosted.
 // COPY VERBATIM. MIT, see LICENSE.
@@ -195,7 +196,7 @@ export function parseGradient(text: string | undefined): GlassGradient | undefin
 
 /** A gradient written as CSS, with its colours in hex and in the order they stand. */
 export function formatGradient({ type, angle, rest = '', stops }: GlassGradient) {
-  const how = type === 'radial' ? rest || 'circle' : `${type === 'conic' ? 'from ' : ''}${round(angle)}deg${rest && ` ${rest}`}`
+  const how = type === 'radial' ? rest || 'circle' : `${type === 'conic' ? `from ${round(angle)}` : round(angle)}deg${rest && ` ${rest}`}`
   const list = stops.map(({ color, at }) => ({ color, at: placed(at) })).sort((a, b) => a.at - b.at)
   return `${type}-gradient(${how}, ${list.map(({ color, at }) => `${color} ${+(at * 100).toFixed(2)}%`).join(', ')})`
 }

@@ -63,7 +63,7 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
       },
       {
         type: 'p',
-        text: 'The value is a CSS gradient. Going in it may be written any way CSS allows; coming out it has hex colours and a percentage for each. `parseGradient` takes one apart into its kind, its angle and its stops, and `formatGradient` writes it again.',
+        text: 'The value is a CSS gradient. Going in it may have sides, turns and names of colours, with places in percent, as angles or none, from 0 to 100 %; coming out it has hex colours and a percentage for each. `parseGradient` takes one apart into its kind, its angle and its stops, and `formatGradient` writes it again. What cannot be read, such as a place in px or `currentColor`, is shown as the default, and `parseGradient` gives `undefined` for it.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-gradient-picker-panel', title: 'In the page' },

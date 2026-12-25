@@ -1,6 +1,7 @@
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassGradientPicker } from '@/components/liquid-glass/glass-gradient-picker'
 
+// gradient-ok: a gradient is what is chosen here.
 const presets = [
   { value: 'linear-gradient(90deg, #ff2d55, #6155f5)', label: 'Evening' },
   { value: 'linear-gradient(135deg, #00c3d0, #0088ff, #6155f5)', label: 'Lagoon' },

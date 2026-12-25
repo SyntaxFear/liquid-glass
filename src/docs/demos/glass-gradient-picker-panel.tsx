@@ -4,6 +4,7 @@ import { GlassGradientPanel } from '@/components/liquid-glass/glass-gradient-pic
 
 // GlassGradientPanel is the pane alone, always open. Its value is CSS, so the poster takes it as it is, all the
 // while a drop moves. `alpha={false}` leaves out how opaque a colour is.
+// gradient-ok: a gradient is what is chosen here.
 export default function Demo() {
   const [sky, setSky] = useState('linear-gradient(200deg, #1d2b64 0%, #8a3f8f 45%, #ff8d6b 80%, #ffd8a8 100%)')
   return (
