@@ -54,13 +54,13 @@ export default function Demo() {
 - Text that only looks secret, such as an API key to be copied: use Input Group with a Copy button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/password-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/password-input.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the native field, the caret that stays in its place, Caps Lock, hiding the password again as the form is sent) comes from UI SDK's Password Input, so Password Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -126,7 +126,7 @@ export default function Demo() {
 This example also uses Form:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 Each of the `rules` is ticked as it is met. A password that breaks one is not sent: the field shakes, and the rules that are left turn red. Ask for length before anything else.
@@ -166,4 +166,4 @@ Each of the `rules` is ticked as it is met. A password that breaks one is not se
 - Colour is never the only sign: the meter has a word, a rule its tick.
 - With reduced motion the letters are simply there; without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/password-input
+Source: https://liquidglasskit.vercel.app/docs/password-input

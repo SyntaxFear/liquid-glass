@@ -41,13 +41,13 @@ export default function Demo() {
 - More than a few on one page: they stop being looked at.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-ticker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/number-ticker.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 ## Usage
@@ -180,4 +180,4 @@ export default function Demo() {
 - With reduced motion the number is simply there. Without WebGL2 the card is a plain frosted panel.
 - Digits that are not 0 to 9 (Persian, Bengali) are written as they are, without the drums.
 
-Source: https://liquidglass.onemorethink.dev/docs/number-ticker
+Source: https://liquidglasskit.vercel.app/docs/number-ticker

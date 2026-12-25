@@ -113,7 +113,7 @@ export default function Demo() {
 - An app one works in all day: use Sidebar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/navigation-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/navigation-menu.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -269,4 +269,4 @@ In a GlassNavbar it stands in place of `GlassNavbarLinks` and has no glass of it
 - The pointer may go straight from a word to a link in its panel, across other words, and the panel stays. A press keeps it open until the next one; on a touch screen a press is all it takes.
 - With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.
 
-Source: https://liquidglass.onemorethink.dev/docs/navigation-menu
+Source: https://liquidglasskit.vercel.app/docs/navigation-menu

@@ -64,7 +64,7 @@ export default function Demo() {
 - Anything of no fixed length, or longer than eight: use Input.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/otp-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/otp-input.json
 ```
 
 > The behaviour (the one input under the cells, the caret between them, the keys, the paste, the form) comes from UI SDK's OTP Input, so OTP Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -129,7 +129,7 @@ export default function Demo() {
 This example also uses Form:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
 `pattern` says which characters are taken: `digits`, `letters`, `alphanumeric` or an expression for one of them. `groups` puts a dash between the cells that stand apart. In a form a code that is not whole holds it back, and a GlassField's error turns the cells red as `invalid` does. For anything that is not sent in a message, turn the autofill off with `autoComplete="off"`.
@@ -165,4 +165,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/form.json
 - A code reads from the left in every language, also where the page reads from the right.
 - With reduced motion digits and the lit rim are there at once, and no light runs; without WebGL2 the cells are plain frosted ones.
 
-Source: https://liquidglass.onemorethink.dev/docs/otp-input
+Source: https://liquidglasskit.vercel.app/docs/otp-input

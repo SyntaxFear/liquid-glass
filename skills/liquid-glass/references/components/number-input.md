@@ -55,13 +55,13 @@ export default function Demo() {
 - A date or a time: use Date Picker or Time Picker.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/number-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/number-input.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (reading and writing numbers in the page's language, the steps, the holding, the keys, the wheel and what the form gets) comes from UI SDK's Number Input, so Number Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -148,4 +148,4 @@ export default function Demo() {
 - The drums are a picture of the number, hidden from screen readers; the field holds the number itself.
 - With reduced motion the new number is simply there and the field does not nudge; without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/number-input
+Source: https://liquidglasskit.vercel.app/docs/number-input
