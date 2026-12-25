@@ -1,21 +1,23 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
 import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
 import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-confirm'
-import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassTrace, type GlassTraceStep } from '@/components/liquid-glass/glass-trace'
-import { HARNESSES, MCP } from '@/docs/agents'
+import { HARNESSES } from '@/docs/agents'
 import { cn } from '@/lib/utils'
 
 import { Inline } from '../chrome'
 import { SITE_ORIGIN } from '../config'
 import { LANDING } from './copy'
-import { Heading, page, useNear } from './parts'
-import { Pick } from './sections'
+import { Liquid, LiquidHome, still } from './liquid.tsx'
+import { Heading, LiveDemo, page, useNear } from './parts'
 
 /** The tools of the MCP server the example calls, and how long each is at it (ms). */
 const CALLS = [
@@ -24,58 +26,71 @@ const CALLS = [
   ['get_install', 800],
   ['check_code', 1200],
 ] as const
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** An agent at work, played once it is seen: what is asked, what it calls, and what comes of it. */
-function Example() {
+/** An agent at work: what is asked, what it calls, and the piece that comes of it. It plays once it is seen, and for whatever is asked of it. */
+function Example({ busy }: { busy: { current: boolean } }) {
   const t = LANDING.agents
-  const [ref, near] = useNear<HTMLDivElement>('-25% 0px')
-  const [turn, setTurn] = useState(0)
+  const [ref, near] = useNear<HTMLDivElement>('-20% 0px')
+  const [{ which, turn }, setAsk] = useState({ which: 0, turn: 0 })
   /** 0: nothing yet. 1 to 4: at that call. 5: done, and the answer. */
   const [at, setAt] = useState(0)
+  const ask = t.asks[which]
   const done = at > CALLS.length
   useEffect(() => {
     if (!near) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setAt(CALLS.length + 1)
+    if (still()) return setAt(CALLS.length + 1)
     setAt(0)
-    let ms = 700
+    busy.current = true
+    let ms = 500
     const timers = [setTimeout(() => setAt(1), ms)]
-    CALLS.forEach(([, takes], i) => timers.push(setTimeout(() => setAt(i + 2), (ms += takes))))
-    return () => timers.forEach(clearTimeout)
+    CALLS.forEach(([, takes], i) =>
+      timers.push(
+        setTimeout(
+          () => {
+            setAt(i + 2)
+            if (i === CALLS.length - 1) busy.current = false
+          },
+          (ms += takes),
+        ),
+      ),
+    )
+    return () => {
+      timers.forEach(clearTimeout)
+      busy.current = false
+    }
   }, [near, turn])
   const steps: GlassTraceStep[] = CALLS.slice(0, at).map(([tool, duration], i) => ({
     id: tool,
     kind: 'tool',
-    title: (
-      <>
-        <span className="font-mono text-[13px]">{tool}</span> <span className="opacity-70">{t.steps[i]}</span>
-      </>
-    ),
+    title: t.steps[i],
     ...(i < at - 1 || done ? { duration } : { status: 'running' as const }),
   }))
   return (
-    <div ref={ref} className={cn(page, 'mt-14 grid gap-4 sm:mt-20 sm:gap-5 lg:grid-cols-2')}>
-      <div className="flex min-h-[460px] flex-col rounded-[28px] bg-stage p-6 text-[16px] leading-6 text-foreground sm:rounded-[36px] sm:p-9">
-        <div className="mb-7 flex items-center justify-between text-[13px] text-muted-foreground">
-          <span>{t.example}</span>
-          <GlassSoftButton size="sm" variant="bare" disabled={!done} onClick={() => setTurn((n) => n + 1)}>
-            <HugeiconsIcon icon={RotateCcwIcon} aria-hidden className="size-3.5" />
-            {t.again}
-          </GlassSoftButton>
-        </div>
-        <GlassMessage from="me">{t.ask}</GlassMessage>
-        <div className="mt-6">{at > 0 && <GlassTrace key={turn} open steps={steps} running={!done} labels={{ working: t.working, worked: t.worked }} {...(done ? { duration: CALLS.reduce((all, [, ms]) => all + ms, 0) } : {})} />}</div>
-        {done && <p className="arrive mt-6 max-w-[42ch]">{t.answer}</p>}
+    <div ref={ref} className={cn(page, 'mt-12 flex flex-col items-center')}>
+      <div role="group" aria-label={t.label} className="flex flex-wrap justify-center gap-3">
+        {t.asks.map((a, i) => (
+          <GlassButton key={a.slug} size="lg" aria-pressed={i === which} onClick={() => setAsk({ which: i, turn: turn + 1 })} {...(i === which ? { material: 'tinted' as const, className: 'bg-foreground text-background' } : {})}>
+            {a.short}
+          </GlassButton>
+        ))}
       </div>
-      <div className="flex min-h-[320px] flex-col rounded-[28px] bg-stage p-6 sm:rounded-[36px] sm:p-9">
-        <p className="text-[13px] leading-7 text-muted-foreground">{t.result}</p>
-        <div className="flex flex-1 items-center justify-center">
-          {done && (
-            <div className="arrive w-full max-w-sm">
-              <GlassSlideToConfirm size="xl" pendingLabel={t.paying} successLabel={t.paid} resetAfter={2600} onConfirm={() => wait(1200)}>
-                {t.slide}
-              </GlassSlideToConfirm>
-            </div>
+      <div className="mt-14 grid w-full max-w-[1040px] items-center gap-10 text-[17px] leading-7 text-foreground lg:min-h-[440px] lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        <div className="min-h-[290px]">
+          <GlassMessage from="me">{ask.ask}</GlassMessage>
+          <div className="mt-6">{at > 0 && <GlassTrace key={turn} open steps={steps} running={!done} labels={{ working: t.working, worked: t.worked }} {...(done ? { duration: CALLS.reduce((all, [, ms]) => all + ms, 0) } : {})} />}</div>
+          {done && <p className="arrive mt-6 max-w-[42ch]">{ask.answer}</p>}
+        </div>
+        <div data-result={done ? ask.slug : undefined} className="flex min-h-[380px] min-w-0 items-center justify-center">
+          {ask.slug !== 'slide-to-confirm' ? (
+            <LiveDemo key={turn} slug={ask.slug} on={done} />
+          ) : (
+            done && (
+              <div className="arrive w-full max-w-sm">
+                <GlassSlideToConfirm size="xl" pendingLabel={t.paying} successLabel={t.paid} resetAfter={2600} onConfirm={() => new Promise((paid) => setTimeout(paid, 1200))}>
+                  {t.slide}
+                </GlassSlideToConfirm>
+              </div>
+            )
           )}
         </div>
       </div>
@@ -88,16 +103,31 @@ export function Agents() {
   const t = LANDING.agents
   const [id, setId] = useState(HARNESSES[0].id)
   const harness = HARNESSES.find((h) => h.id === id)!
+  // (The name before a bracket is enough on a tab: the older name is in the questions.)
+  const tools = HARNESSES.map((h) => ({ value: h.id, label: h.name.replace(/ \(.*/, '') }))
+  // While the agent works, the liquid does.
+  const busy = useRef(false)
+  const drive = () => ({ wild: busy.current ? 0.6 : 0, size: busy.current ? 1.1 : 1 })
   const card = 'group flex flex-col gap-1 rounded-[24px] bg-stage p-6 transition-colors duration-150 hover:bg-muted sm:p-7'
   return (
-    <section id="agents" data-theme="dark" data-landing-dark="" className="-scroll-mt-20 bg-black py-28 text-foreground [--background:#000] [--stage:#161618] sm:py-40">
-      <Heading title={t.title} text={t.lead} />
-      <Example />
+    <section id="agents" data-theme="dark" data-landing-dark="" className="relative isolate overflow-x-clip bg-black pt-20 pb-28 text-foreground [--background:#000] [--stage:#161618] sm:pt-28 sm:pb-40">
+      <Liquid dark drive={drive} className="-z-10 h-[max(480px,70svh)]" />
+      <LiquidHome shape="one" className="mx-auto h-[clamp(200px,34svh,320px)] w-full" />
+      <Heading title={t.title} text={t.lead} className="mt-6" />
+      <Example busy={busy} />
 
       <Heading title={t.setup} text={t.setupLead} className="mt-28 sm:mt-40 [&_h2]:text-[clamp(30px,3.6vw,48px)]" />
       <div className={cn(page, 'mt-10 flex max-w-[1040px] flex-col items-center gap-8')}>
-        {/* (The name before a bracket is enough on a tab: the older name is in the questions.) */}
-        <Pick label={t.tool} value={id} onChange={setId} options={HARNESSES.map((h) => ({ value: h.id, label: h.name.replace(/ \(.*/, '') }))} className="lg:hidden" wide="max-lg:hidden" />
+        <div className="max-lg:hidden">
+          <GlassTabs aria-label={t.tool} size="lg" value={id} onValueChange={setId} options={tools} />
+        </div>
+        <GlassNativeSelect aria-label={t.tool} value={id} onChange={(event) => setId(event.currentTarget.value)} className="w-full max-w-xs lg:hidden">
+          {tools.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </GlassNativeSelect>
         <ol className="grid w-full gap-8 lg:grid-cols-2 lg:gap-5">
           {harness.setup.map((step, i) => (
             <li key={`${id}${i}`} className="arrive flex min-w-0 flex-col gap-4">
@@ -113,17 +143,8 @@ export function Agents() {
         </p>
       </div>
 
-      <div className={cn(page, 'mt-28 sm:mt-36')}>
-        <h3 className="text-[24px] font-semibold tracking-[-0.03em] sm:text-[28px]">{t.tools}</h3>
-        <dl className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {MCP.tools.map((tool) => (
-            <div key={tool.name} className="border-t border-border-strong pt-4">
-              <dt className="font-mono text-[15px]">{tool.name}</dt>
-              <dd className="mt-1.5 text-[15px] leading-relaxed text-pretty text-muted-foreground">{tool.what}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-16 grid gap-4 sm:gap-5 md:grid-cols-3">
+      <div className={cn(page, 'mt-24 sm:mt-32')}>
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
           {t.files.map(([title, to, text]) => {
             const inside = (
               <>

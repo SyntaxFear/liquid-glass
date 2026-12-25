@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type ComponentType } from 'react'
 import { tiles } from 'virtual:docs/tiles'
 
 import { cn } from '@/lib/utils'
@@ -6,16 +6,19 @@ import { cn } from '@/lib/utils'
 // What the sections of the landing page share: the page's width, its headings, and a component
 // that comes to life as it comes near.
 
+export const section = '-scroll-mt-10 py-28 sm:py-44'
+export const more = 'inline-flex items-center gap-1 text-[17px] font-medium text-[#0066cc] underline-offset-4 hover:underline dark:text-[#4da3ff]'
+
 /** The page's own width: wider than the docs' column, with no rails. */
 export const page = 'mx-auto w-full max-w-[1240px] px-5 sm:px-8'
-export const h2 = 'text-[clamp(38px,5.4vw,72px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance text-foreground'
+export const h2 = 'text-[clamp(40px,5.8vw,80px)] leading-[1] font-semibold tracking-[-0.05em] text-balance text-foreground'
 export const lead = 'text-[17px] leading-[1.5] tracking-[-0.01em] text-pretty text-muted-foreground sm:text-[21px]'
 
 export function Heading({ title, text, className }: { title: string; text?: string; className?: string }) {
   return (
     <div className={cn('rise mx-auto flex max-w-[48rem] flex-col items-center gap-5 px-5 text-center', className)}>
       <h2 className={h2}>{title}</h2>
-      {text && <p className={cn(lead, 'max-w-[38rem]')}>{text}</p>}
+      {text && <p className={cn(lead, 'max-w-[38rem] text-balance')}>{text}</p>}
     </div>
   )
 }
@@ -59,8 +62,3 @@ export const LiveDemo = memo(function LiveDemo({ slug, on }: { slug: string; on:
   // (Fades in with opacity alone: glass is measured where it stands.)
   return Demo && <div className="arrive flex w-full min-w-0 items-center justify-center"><Demo /></div>
 })
-
-/** A stage a component stands on. */
-export const Stage = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('relative overflow-hidden rounded-[28px] bg-stage sm:rounded-[36px]', className)}>{children}</div>
-)
