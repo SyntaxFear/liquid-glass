@@ -61,7 +61,7 @@ Open, and decided: it is thrown each time `active` turns true, so it hangs on wh
       { type: 'demo', id: 'glass-confetti-throw', title: 'From your own code' },
       {
         type: 'p',
-        text: '`throwConfetti(from, { count, spread, colors })` takes an element or a point of the window, `{ x, y }`; without either it comes from the corners. It returns a promise that settles when the last piece is gone.',
+        text: '`throwConfetti(from, { count, spread, colors })` takes an element or a point of the window, `{ x, y }`; without either it comes from the corners. It returns a promise that settles when the last piece is gone. In the `onClick` of a button put `void` before it, or the button waits for it.',
       },
       h('API reference'),
       {
@@ -114,7 +114,7 @@ Nothing changed.
 ## edges
 - The value: a count of nothing, less than nothing, no number, a million; a spread and colours that are none; true from the start, off and on again, a parent that renders again.
 - Data, forms: do not apply.
-- Pointer, keyboard: a press goes through it; focus stays where it was; Escape closes the dialog alone.
+- Pointer, keyboard: a button that throws can be pressed again while it flies; a press goes through it; focus stays where it was; Escape closes the dialog alone.
 - Where it stands: by machine in nine places; in a dialog, over it; out of something hidden; the window made smaller while it flies; the page gets no larger.
 - Glass and theme: no glass; seen on light and dark.
 - Motion: thirty throws at once; reduced: nothing moves; it rests after the last piece.

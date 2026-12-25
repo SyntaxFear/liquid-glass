@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassConfetti, throwConfetti, type GlassConfettiProps } from '@/components/liquid-glass/glass-confetti'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import Thrown from '@/docs/demos/glass-confetti-throw'
 
 const W = () => window as Window & Record<string, unknown>
 
@@ -76,3 +77,5 @@ export function InDialog() {
     </GlassDialog>
   )
 }
+/** The demo as it is, for who copies it. */
+export const Demo = () => <Thrown />
