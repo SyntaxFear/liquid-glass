@@ -76,7 +76,7 @@ export default function Demo() {
 - Text that folds away under its heading: use Accordion.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tree-view.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tree-view.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -297,4 +297,4 @@ export default function Demo() {
 - A touch screen has no F2, and not everyone can drag: offer both in a menu too, with `renaming` and `moveTreeItem`.
 - With reduced motion folders open at once and no row or highlight travels. Without WebGL2 the glass is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/tree-view
+Source: https://liquidglasskit.vercel.app/docs/tree-view

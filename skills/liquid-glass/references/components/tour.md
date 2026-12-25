@@ -84,14 +84,14 @@ export default function Demo() {
 - Explaining what a clearer label would say by itself: change the label.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tour.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tour.json
 ```
 
 The code on this page also uses Avatar, Chip, Item, Scroll Area and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/chip.json https://liquidglass.onemorethink.dev/r/item.json https://liquidglass.onemorethink.dev/r/scroll-area.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/chip.json https://liquidglasskit.vercel.app/r/item.json https://liquidglasskit.vercel.app/r/scroll-area.json
 ```
 
 > The card's behaviour (the top layer, the focus, Escape and the ARIA) comes from UI SDK's Dialog, so Tour needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -198,7 +198,7 @@ export default function Demo() {
 This example also uses Toggle Group:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toggle-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toggle-group.json
 ```
 
 With `interactive` the target works while it is shown, under the pointer and with Tab, and nothing else does. Keep `step` yourself and the tour goes on when the thing itself was pressed. What only then comes onto the page is a step from then on.
@@ -231,4 +231,4 @@ With `interactive` the target works while it is shown, under the pointer and wit
 - On an `interactive` step Tab goes from the card into the target and back.
 - With reduced motion, and without WebGL2, nothing travels: each step is there at once, scrolled into view.
 
-Source: https://liquidglass.onemorethink.dev/docs/tour
+Source: https://liquidglasskit.vercel.app/docs/tour

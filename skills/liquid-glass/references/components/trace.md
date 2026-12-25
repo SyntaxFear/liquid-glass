@@ -87,13 +87,13 @@ export default function Demo() {
 - A wait with nothing to tell about it: use Spinner, or the dots of Message.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/trace.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/trace.json
 ```
 
 The code on this page also uses Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 > The folding is Collapsible's and the card Hover Card's, which stand on UI SDK, so Trace needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -183,7 +183,7 @@ export default function Demo() {
 This example also uses Code Block:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/code-block.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/code-block.json
 ```
 
 `detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.
@@ -219,4 +219,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/code-block.json
 - A citation is a link named "Source 2: …". Its card opens for the keyboard too; on a touch screen the link just works, and the list under the answer has the same pages.
 - With reduced motion no light runs, and what opens is there at once.
 
-Source: https://liquidglass.onemorethink.dev/docs/trace
+Source: https://liquidglasskit.vercel.app/docs/trace

@@ -53,13 +53,13 @@ export default function Demo() {
 - The only way to say something: keep a field beside it, for whoever cannot speak now.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/voice-input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/voice-input.json
 ```
 
 The code on this page also uses Audio Player, Input and Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/audio-player.json https://liquidglass.onemorethink.dev/r/input.json https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/audio-player.json https://liquidglasskit.vercel.app/r/input.json https://liquidglasskit.vercel.app/r/message.json
 ```
 
 > The recording is the browser's own and needs no library, but its glass shares Button's file, so Voice Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -140,7 +140,7 @@ export default function Demo() {
 This example also uses Textarea:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/textarea.json
 ```
 
 `transcribe` hears the words too: `onTranscript` has all of them so far, and `onSend` the last of them as `text`. It is the browser's own speech recognition. Chrome and Safari have it, and may send the sound to a service of theirs for it: say so where that matters. Firefox has none; there `text` is empty and the sound is all you have. For words you can rely on, send the recording to a service of your own.
@@ -174,4 +174,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
 - Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.
 - With reduced motion it is open at once, and the level is shown by how many of the bars are lit. Without WebGL2 it is a frosted pill.
 
-Source: https://liquidglass.onemorethink.dev/docs/voice-input
+Source: https://liquidglasskit.vercel.app/docs/voice-input

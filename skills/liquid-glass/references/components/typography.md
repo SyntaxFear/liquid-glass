@@ -41,7 +41,7 @@ export default function Demo() {
 - A table to sort or scroll under its header: use Table.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/typography.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/typography.json
 ```
 
 ## Usage
@@ -210,4 +210,4 @@ A heading's `level` says what it is on the page and `size` how large it is. `lin
 - Few screen readers say that a text is marked. What must not be missed belongs in the words.
 - With reduced motion the stroke and the line are simply there. No WebGL2 is needed, and without a script the marks are drawn from the start.
 
-Source: https://liquidglass.onemorethink.dev/docs/typography
+Source: https://liquidglasskit.vercel.app/docs/typography

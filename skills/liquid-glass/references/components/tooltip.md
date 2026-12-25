@@ -73,7 +73,7 @@ export default function Demo() {
 - What has to be known: write it on the page. A touch screen has no pointer to rest.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tooltip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tooltip.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -149,4 +149,4 @@ export default function Demo() {
 - It names or describes its control for a screen reader; give an icon button an `aria-label` as well.
 - With reduced motion it only fades, and without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/tooltip
+Source: https://liquidglasskit.vercel.app/docs/tooltip
