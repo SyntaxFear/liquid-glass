@@ -1,0 +1,4 @@
+module.exports = async ({ open }) => { let h = await open('stay', {pg:'home'}); console.log(await h.p.evaluate(()=>[...document.querySelectorAll('table td')].slice(8,12).map(e=>e.outerHTML.slice(0,300)).join('\n')),h.errs)
+ for (const x of ['Next','Next','Previous']){await h.p.getByRole('button',{name:x}).last().click();await h.wait(700);console.log(x,h.errs.splice(0), await h.p.evaluate(()=>[...document.querySelectorAll('td[tabindex="0"]')].map(e=>e.getAttribute('aria-label')??e.textContent)))}
+ await h.close()
+ h = await open('glass-calendar-range', {}).catch(()=>null)??await open('glass-calendar-basic', {}); for (const x of ['Next','Next','Previous']){await h.p.getByRole('button',{name:new RegExp(x)}).last().click();await h.wait(700);console.log('demo',x,h.errs.splice(0))} await h.close() }

@@ -1,0 +1,5 @@
+// a tap by finger, by pen (Android, iPad: scrolls) and by pen as Windows sends it; what opened, what was run
+module.exports = async ({ open, wait }) => { for (const gl of (process.env.GL||'0,1').split(',').map(Number)) for (const d of (process.env.D||'over,under').split(',')) for (const how of (process.env.HOW||'finger,pen,winpen').split(',')) { const h = await open(d, { width: 820, height: 1180, ...(how === 'winpen' ? {} : { touch: true }), pen: how === 'pen', gl }), b = h.p.locator('[aria-haspopup]').first(), out = []
+  const press = async (l) => { const q = await h.mid(l); if (how !== 'winpen') return h.hold(q, 80); await h.penMove(q); await h.penDown(q); await wait(80); await h.penUp(q) }
+  for (let i = 0; i < 2; i++) { await press(b); await wait(gl ? 2500 : 700); out.push(JSON.stringify(await h.menus()) + ' ran ' + JSON.stringify(await h.log())) ; if ((await h.menus()).length) { await press(h.p.getByRole('menuitem', { name: 'Archive' })); await wait(gl ? 1500 : 600); out.push('Archive: ran ' + JSON.stringify(await h.log())) } }
+  console.log(gl ? 'GL' : 'noGL', d, how, out.join(' | '), h.errs.join()); await h.close() } }

@@ -1,0 +1,22 @@
+### tooltip
+NOEFFECT GlassTooltip.delay | number |  
+NOEFFECT GlassTooltip.type | 'label' | 'description' |  
+same GlassTooltip.shortcut | string | ok(glass-tooltip-basic) effect 11 
+NOEFFECT GlassTooltip.toggleable | boolean |  
+skip GlassTooltip.… | UI SDK Tooltip
+same GlassTooltipTrigger.asChild | boolean | ok(glass-tooltip-basic) effect 01 
+   ERR In HTML, %s cannot be a descendant of <%s>.
+This will cause a hydration error.%s <button> button 
+
+  ...
+    <div className="relative i...">
+      <div>
+      <GlassTooltip shortcut="e" type="label">
+        <Tooltip shortcut="e" type="label" controller={{}}>
+          <HandleScope handle={{...}}>
+  || <%s> cannot contain a nested %s.
+See this log for the ancestor stack trace. button <button>
+NOEFFECT GlassTooltipContent.side | 'top' | 'right' | 'bottom' | 'left' |  
+NOEFFECT GlassTooltipContent.align | 'start' | 'center' | 'end' |  
+NOEFFECT GlassTooltipContent.sideOffset | number |  
+time 20s

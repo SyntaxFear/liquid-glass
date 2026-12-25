@@ -1,0 +1,23 @@
+### toggle-group
+NOEFFECT GlassToggleGroup.multiple | boolean |  
+skip GlassToggleGroup.value | V | null, V[]
+skip GlassToggleGroup.defaultValue | V | null, V[]
+skip GlassToggleGroup.onValueChange | (value) => void
+NOEFFECT GlassToggleGroup.deselectable | boolean |  
+same GlassToggleGroup.tone | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | ok(glass-toggle-group-basic) effect 01111 
+same GlassToggleGroup.size | 'sm' | 'md' | 'lg' | ok(glass-toggle-group-basic) effect 110 
+same GlassToggleGroup.orientation | 'horizontal' | 'vertical' | ok(glass-toggle-group-basic) effect 01 
+same GlassToggleGroup.disabled | boolean | ok(glass-toggle-group-basic) effect 10 
+NOEFFECT GlassToggleGroup.loop | boolean |  
+NOEFFECT GlassToggleGroup.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassToggleGroup.tint | number |  
+NOEFFECT GlassToggleGroup.tempo | 'default' | 'quick' |  
+skip GlassToggleGroup.controller | ToggleGroupController
+same GlassToggleGroup.className | string | ok(glass-toggle-group-basic) effect 10 
+same GlassToggleGroupItem.value | string | ok(glass-toggle-group-basic) effect 11 
+same GlassToggleGroupItem.icon | ReactNode | ok(glass-toggle-group-basic) effect 11 
+same GlassToggleGroupItem.pressedIcon | ReactNode | ok(glass-toggle-group-basic) effect 10 
+same GlassToggleGroupItem.disabled | boolean | ok(glass-toggle-group-basic) effect 10 
+same GlassToggleGroup.bare | boolean | ok(glass-toggle-group-basic) effect 10 
+NOEFFECT GlassToggleGroupItem.pressed | boolean |  
+time 42s

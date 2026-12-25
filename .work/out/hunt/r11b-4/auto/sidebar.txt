@@ -1,0 +1,34 @@
+### sidebar
+same GlassSidebarProvider.open | boolean | ok(glass-sidebar-basic) effect 01 
+same GlassSidebarProvider.defaultOpen | boolean | ok(glass-sidebar-basic) effect 01 
+skip GlassSidebarProvider.onOpenChange | (open: boolean) => void
+skip GlassSidebarProvider.storageKey | string | null
+NOEFFECT GlassSidebarProvider.shortcut | string | null |  
+same GlassSidebar.side | 'start' | 'end' | ok(glass-sidebar-basic) effect 01 
+same GlassSidebar.variant | 'plain' | 'glass' | ok(glass-sidebar-basic) effect 01 
+NOEFFECT GlassSidebar.label | string |  
+same GlassSidebar.className | string | ok(glass-sidebar-basic) effect 11 
+skip GlassSidebarHeader./ Content | div props
+skip GlassSidebarHeader.Footer | div props
+skip GlassSidebar.GlassSidebarInset | main props
+NOEFFECT GlassSidebarGroup./ MenuItem collapsible | boolean |  
+NOEFFECT GlassSidebarGroup./ MenuItem open | boolean |  
+same GlassSidebarGroup.defaultOpen | boolean | ok(glass-sidebar-basic) effect 01 
+skip GlassSidebarGroup.onOpenChange | (open: boolean) => void
+same GlassSidebarMenuButton.href | string | ok(glass-sidebar-basic) effect 11 
+same GlassSidebarMenuButton.current | boolean | ok(glass-sidebar-basic) effect 11 
+same GlassSidebarMenuButton.size | 'md' | 'lg' | ok(glass-sidebar-basic) effect 11 
+same GlassSidebarMenuButton.disabled | boolean | ok(glass-sidebar-basic) effect 10 
+skip GlassSidebarMenuButton.target | string
+NOEFFECT GlassSidebarMenuButton.rel | string |  
+NOEFFECT GlassSidebarMenuButton.tooltip | string |  
+same GlassSidebarMenuButton.toggleLabel | string | ok(glass-sidebar-basic) effect 10 
+NOEFFECT GlassSidebarMenuButton./ MenuSubButton asChild | boolean |  
+skip GlassSidebar.GlassSidebarMenuBadge | span props
+skip GlassSidebarMenuSub./ MenuSubItem | ul
+skip GlassSidebarMenuSub.MenuSubButton | li
+same GlassSidebarTrigger.label | string | ok(glass-sidebar-basic) effect 10 
+same GlassSidebarTrigger.asChild | boolean | ok(glass-sidebar-basic) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassSidebarRail.label | string | ok(glass-sidebar-basic) effect 10 
+time 10s

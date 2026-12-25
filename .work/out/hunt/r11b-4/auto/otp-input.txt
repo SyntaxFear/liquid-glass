@@ -1,0 +1,29 @@
+### otp-input
+same GlassOtpInput.length | number | ok(glass-otp-input-basic) effect 111 
+same GlassOtpInput.groups | number[] | ok(glass-otp-input-basic) effect 111 
+   ERR PAGE groups?.reduce is not a function
+skip GlassOtpInput.onComplete | (code: string) => void
+same GlassOtpInput.invalid | boolean | ok(glass-otp-input-basic) effect 10 
+NOEFFECT GlassOtpInput.success | boolean |  
+same GlassOtpInput.mask | boolean | ok(glass-otp-input-kinds) effect 10 
+same GlassOtpInput.pattern | 'digits' | 'letters' | 'alphanumeric' | RegExp | ok(glass-otp-input-basic) effect 011 
+NOEFFECT GlassOtpInput.value | string |  
+same GlassOtpInput.defaultValue | string | ok(glass-otp-input-kinds) effect 11 
+skip GlassOtpInput.onValueChange | string
+same GlassOtpInput.size | 'sm' | 'md' | 'lg' | ok(glass-otp-input-basic) effect 101 
+same GlassOtpInput.autoComplete | string | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.inputMode | string | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.disabled | boolean | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.readOnly | boolean | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.required | boolean | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.name | string | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.form | string | ok(glass-otp-input-basic) effect 10 
+skip GlassOtpInput.controller | OTPInputController
+NOEFFECT GlassOtpInput.shake | boolean |  
+NOEFFECT GlassOtpInput.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassOtpInput.className | string | ok(glass-otp-input-basic) effect 10 
+same GlassOtpInput.cellClassName | string | ok(glass-otp-input-basic) effect 10 
+skip GlassOtpInput.id | input props
+skip GlassOtpInput.autoFocus | input props
+skip GlassOtpInput.aria-* | input props
+time 48s

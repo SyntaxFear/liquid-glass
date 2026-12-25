@@ -1,0 +1,6 @@
+glass-action-button-basic	BUTTON Deploy to prod	idle 0/42	pictures 2	42 ms	longest 27	draws 79	up 7	frames 66	longest 887	dom 18	draw 13
+glass-otp-input-basic	INPUT Code from the 	idle 0/0	pictures 71	661 ms	longest 22	draws 169	up 71	frames 58	longest 267	dom 53	draw 93
+glass-image-cropper-basic	slider Crop	idle 0/0	pictures 5	12 ms	longest 4	draws 62	up 13	frames 113	longest 121	dom 22	draw 25
+glass-navbar-basic	group The page	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 22	dom -1	draw -1
+glass-accordion-basic	BUTTON Previous pilla	idle 0/72	pictures 11	259 ms	longest 92	draws 42	up 11	frames 123	longest 152	dom -1	draw 31
+glass-number-ticker-basic	BUTTON Count again	idle 0/0	pictures 17	48 ms	longest 17	draws 67	up 17	frames 114	longest 67	dom 35	draw 14

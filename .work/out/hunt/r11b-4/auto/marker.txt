@@ -1,0 +1,9 @@
+### marker
+skip GlassMarker.children | ReactNode
+same GlassMarker.variant | 'line' | 'plain' | ok(glass-marker-basic) effect 11 
+same GlassMarker.sticky | boolean | ok(glass-marker-basic) effect 10 
+same GlassMarker.tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | ok(glass-marker-basic) effect 11111 
+same GlassMarker.icon | ReactNode | ok(glass-marker-basic) effect 10 
+same GlassMarker.action | ReactNode | ok(glass-marker-basic) effect 111 
+same GlassMarker.className | string | ok(glass-marker-sticky) effect 11 
+time 17s

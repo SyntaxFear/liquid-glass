@@ -1,0 +1,30 @@
+### number-input
+same GlassNumberInput.value | number | null | ok(glass-number-input-basic) effect 111 
+same GlassNumberInput.defaultValue | number | null | ok(glass-number-input-basic) effect 111 
+skip GlassNumberInput.onValueChange | number | null
+skip GlassNumberInput.onValueCommit | (value, details) => void
+same GlassNumberInput.min | number | ok(glass-number-input-basic) effect 001 
+same GlassNumberInput.max | number | ok(glass-number-input-basic) effect 110 
+same GlassNumberInput.step | number | ok(glass-number-input-formats) effect 11 
+NOEFFECT GlassNumberInput.largeStep | number |  
+NOEFFECT GlassNumberInput.smallStep | number |  
+same GlassNumberInput.format | Intl.NumberFormatOptions | ok(glass-number-input-basic) effect 11 
+same GlassNumberInput.locale | string | ok(glass-number-input-basic) effect 0010 
+NOEFFECT GlassNumberInput.wheel | boolean |  
+same GlassNumberInput.layout | 'split' | 'stacked' | ok(glass-number-input-basic) effect 01 
+same GlassNumberInput.size | 'sm' | 'md' | 'lg' | ok(glass-number-input-basic) effect 110 
+same GlassNumberInput.decrementLabel | string | ok(glass-number-input-basic) effect 11 
+same GlassNumberInput.incrementLabel | string | ok(glass-number-input-basic) effect 11 
+NOEFFECT GlassNumberInput.name | string |  
+NOEFFECT GlassNumberInput.form | string |  
+same GlassNumberInput.disabled | boolean | ok(glass-number-input-basic) effect 10 
+same GlassNumberInput.readOnly | boolean | ok(glass-number-input-basic) effect 10 
+same GlassNumberInput.required | boolean | ok(glass-number-input-basic) effect 10 
+skip GlassNumberInput.controller | NumberInputController
+skip GlassNumberInput.material | GlassInputGroup props
+skip GlassNumberInput.surface | GlassInputGroup props
+skip GlassNumberInput.shake | GlassInputGroup props
+same GlassNumberInput.className | string | ok(glass-number-input-basic) effect 10 
+NOEFFECT GlassNumberInput.inputClassName | string |  
+skip GlassNumberInput.… | input props
+time 54s

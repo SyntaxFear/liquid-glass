@@ -1,0 +1,17 @@
+### card
+skip GlassCard.children | ReactNode
+same GlassCard.material | 'clear' | 'tinted' | ok(glass-card-basic) effect 01 
+NOEFFECT GlassCard.surface | 'frosted' | 'clear' | 'liquid' | 'hybrid' |  
+NOEFFECT GlassCard.tintAmount | 'clear' | 'default' | 'tinted' | number |  
+NOEFFECT GlassCard.tintColor | string |  
+NOEFFECT GlassCard.adaptive | boolean |  
+same GlassCard.tint | number | ok(glass-card-basic) effect 111 
+NOEFFECT GlassCard.blur | number |  
+NOEFFECT GlassCard.live | boolean |  
+NOEFFECT GlassCard.slack | number | { x?, y?, fixedWidth? } |  
+same GlassCard.className | string | ok(glass-card-basic) effect 11 
+skip GlassCard.…rest | div attributes
+NOEFFECT GlassPanel.live | boolean |  
+NOEFFECT GlassPanel.slack | number | { x?, y?, fixedWidth? } |  
+same GlassPanel.className | string | ok(glass-action-bar-changes) effect 10 
+time 30s

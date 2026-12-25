@@ -1,0 +1,23 @@
+### navigation-menu
+same GlassNavigationMenu.size | 'sm' | 'md' | 'lg' | ok(glass-navigation-menu-basic) effect 101 
+same GlassNavigationMenu.aria-label | string | ok(glass-navigation-menu-basic) effect 11 
+NOEFFECT GlassNavigationMenu.value | string | null |  
+NOEFFECT GlassNavigationMenu.defaultValue | string | null |  
+skip GlassNavigationMenu.onValueChange | (value: string | null, details) => void
+NOEFFECT GlassNavigationMenu.delay | number |  
+NOEFFECT GlassNavigationMenu.closeDelay | number |  
+NOEFFECT GlassNavigationMenu.openOnHover | boolean |  
+skip GlassNavigationMenu.controller | NavigationMenuController
+NOEFFECT GlassNavigationMenu.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassNavigationMenu.menuLabel | string |  
+NOEFFECT GlassNavigationMenu.closeLabel | string |  
+NOEFFECT GlassNavigationMenuItem.value | string |  
+same GlassNavigationMenuTrigger.disabled | boolean | ok(glass-navigation-menu-basic) effect 10 
+NOEFFECT GlassNavigationMenuContent.className | string |  
+NOEFFECT GlassNavigationMenuContent.align | 'start' | 'center' | 'end' |  
+NOEFFECT GlassNavigationMenuLink.icon | ReactNode |  
+NOEFFECT GlassNavigationMenuLink.description | ReactNode |  
+same GlassNavigationMenuLink.current | boolean | ok(glass-navigation-menu-basic) effect 10 
+NOEFFECT GlassNavigationMenuCard.media | ReactNode |  
+NOEFFECT GlassNavigationMenuLink./ Card asChild | boolean |  
+time 104s

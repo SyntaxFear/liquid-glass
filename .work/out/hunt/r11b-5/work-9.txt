@@ -1,0 +1,6 @@
+glass-input-basic	INPUT 	idle 0/0	pictures 7	135 ms	longest 40	draws 38	up 7	frames 121	longest 96	dom 20	draw 42
+glass-calendar-basic	BUTTON Previous	idle 0/0	pictures 9	237 ms	longest 38	draws 9	up 9	frames 9	longest 528	dom 500	draw 46
+glass-dropdown-menu-basic	BUTTON OptionsOptions	idle 0/0	pictures 5	73 ms	longest 21	draws 27	up 5	frames 26	longest 431	dom 50	draw 35
+glass-table-of-contents-basic	A Getting there	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 158	longest 35	dom 107	draw -1
+glass-chip-basic	BUTTON By the water	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 45	dom 112	draw -1
+glass-compare-slider-basic	no control	idle 78/39

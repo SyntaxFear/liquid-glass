@@ -1,0 +1,33 @@
+ok   glass-toggle-group-basic 1  
+ok   glass-action-button-basic 2  
+ok   glass-input-basic 2  
+ok   switch 1  
+ok   glass-otp-input-basic 1  
+ok   glass-input-group-basic 2  
+ok   glass-calendar-basic 2  
+ok   glass-knob-basic 0  
+ok   glass-combobox-basic 3  
+ok   glass-time-picker-basic 2  
+ok   glass-dialog-basic 1  
+ok   glass-dropdown-menu-basic 1  
+ok   glass-command-dialog 1  
+LOOK glass-image-cropper-basic 3 
+   slider Crop: ring after finger over mouse: slider "Crop" - 
+ok   glass-pagination-basic 2  
+ok   glass-table-of-contents-basic 1  
+LOOK glass-tour-basic 4 
+   BUTTON Show me around: still open after tap beside 1 
+ok   glass-navbar-basic 4  
+ok   progress 1  
+ok   glass-skeleton-basic 1  
+ok   glass-scroll-area-basic 1  
+ok   glass-accordion-basic 2  
+ok   glass-chip-basic 1  
+ok   glass-table-basic 1  
+ok   glass-kanban-basic 1  
+ok   glass-number-ticker-basic 1  
+ok   glass-compare-slider-basic 0  
+ok   glass-code-block-basic 1  
+ok   glass-message-scroller-basic 2  
+ok   glass-voice-input-basic 3  
+ALL PASS

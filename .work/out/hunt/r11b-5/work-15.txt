@@ -1,0 +1,6 @@
+glass-field-basic	INPUT 	idle 0/0	pictures 27	392 ms	longest 36	draws 88	up 27	frames 57	longest 153	dom 14	draw 32
+glass-color-picker-basic	BUTTON Choose a color	idle 0/0	pictures 15	311 ms	longest 37	draws 27	up 27	frames 12	longest 609	dom 20	draw 32
+glass-popconfirm-basic	BUTTON Send the lette	idle 0/0	pictures 10	183 ms	longest 40	draws 27	up 10	frames 26	longest 392	dom 38	draw 19
+glass-top-loading-bar-basic	BUTTON Trips	idle 0/0	pictures 3	12 ms	longest 4	draws 104	up 105	frames 156	longest 45	dom 237	draw 290
+glass-tree-view-basic	treeitem LisbonTicketsO	idle 0/0	pictures 13	24 ms	longest 3	draws 13	up 13	frames 13	longest 316	dom 17	draw 33
+glass-attachment-basic	BUTTON A harbour in t	idle 0/0	pictures 23	130 ms	longest 36	draws 110	up 23	frames 68	longest 9772	dom 24	draw 112

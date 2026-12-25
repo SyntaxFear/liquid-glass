@@ -1,0 +1,6 @@
+glass-form-basic	INPUT 	idle 0/0	pictures 20	270 ms	longest 28	draws 57	up 20	frames 100	longest 147	dom 26	draw 71
+glass-rating-basic	radio 1 of 5 stars	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 158	longest 52	dom 123	draw -1
+glass-lightbox-basic	BUTTON 	idle 0/0	pictures 6	21 ms	longest 14	draws 3	up 8	frames 10	longest 301	dom 356	draw 606
+glass-spinner-basic	BUTTON Send again	idle 0/11	pictures 41	81 ms	longest 7	draws 43	up 41	frames 23	longest 196	dom 129	draw 18
+glass-sortable-list-basic	BUTTON Move Café on t	idle 0/0	pictures 1	52 ms	longest 52	draws 4	up 1	frames 4	longest 11188	dom 56	draw 100
+glass-prompt-input-basic	BUTTON Model: Fast	idle 0/0	pictures 20	428 ms	longest 45	draws 37	up 20	frames 19	longest 483	dom 188	draw 232

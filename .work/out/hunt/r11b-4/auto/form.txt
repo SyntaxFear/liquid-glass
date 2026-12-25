@@ -1,0 +1,15 @@
+### form
+skip GlassForm.onSubmit | (values, event) => void | { name: message } | Promise
+skip GlassForm.onSubmitError | (error: unknown) => void
+NOEFFECT GlassForm.summary | ReactNode |  
+skip GlassForm.… | form props
+skip GlassFormSubmit.children | string
+same GlassFormSubmit.pendingLabel | string | ok(glass-form-basic) effect 11 
+NOEFFECT GlassFormSubmit.successLabel | string |  
+skip GlassFormSubmit.… | GlassButton props
+skip GlassForm.GlassFormReset | GlassButton props
+NOEFFECT GlassFormMessage.sent | ReactNode |  
+NOEFFECT GlassFormMessage.failed | ReactNode |  
+skip GlassFormMessage.children | ReactNode
+NOEFFECT GlassFormMessage.tone | 'red' | 'green' |  
+time 17s

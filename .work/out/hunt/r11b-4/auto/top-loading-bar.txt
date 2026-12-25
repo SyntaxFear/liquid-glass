@@ -1,0 +1,62 @@
+### top-loading-bar
+skip GlassTopLoadingBar.controller | GlassLoadingBarController
+DIFF GlassTopLoadingBar.loading | boolean | ok(glass-top-loading-bar-basic) effect 11
+   LATER true: +1 -1
+      now   span  {227,57,446,3 0.465288 rgb(255, 255, 255) rgb(0, 136, 255) }
+      fresh span  {227,57,446,3 0.916042 rgb(255, 255, 255) rgb(0, 136, 255) }
+   LATER false: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTopLoadingBar.delay | number | ok(glass-top-loading-bar-basic) effect 111
+   LATER 60: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 240: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 1: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTopLoadingBar.color | string | ok(glass-top-loading-bar-basic) effect 11
+   LATER "#ff0000": +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "rgb(0 200 0)": +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTopLoadingBar.label | string | ok(glass-top-loading-bar-basic) effect 11
+   LATER "Zebra": +0 -2
+      now   -
+      fresh div aria-label=Zebra role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTopLoadingBar.className | string | ok(glass-top-loading-bar-basic) effect 11
+   LATER "opacity-50 w-[210px] bg-pink-500": +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {0,0,900,3 0.5 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {0,0,900,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -2
+      now   -
+      fresh div aria-label=Loading role=progressbar {227,57,446,3 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassTopLoadingBar.createLoadingBar() start | () => void
+skip GlassTopLoadingBar.createLoadingBar() done | (all?: boolean) => void
+skip GlassTopLoadingBar.createLoadingBar() set | (progress: number) => void
+skip GlassTopLoadingBar.createLoadingBar() track | (promise) => promise
+skip GlassTopLoadingBar.createLoadingBar() get | () => { busy, progress }
+skip GlassTopLoadingBar.subscribe | (change) => () => void
+time 61s

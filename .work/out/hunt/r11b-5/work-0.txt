@@ -1,0 +1,6 @@
+glass-button-clear	BUTTON Play	idle 0/0	pictures 17	153 ms	longest 14	draws 95	up 17	frames 148	longest 64	dom 23	draw 17
+glass-phone-input-basic	combobox Country: Türki	idle 0/0	pictures 5	151 ms	longest 53	draws 18	up 5	frames 10	longest 1638	dom 21	draw 80
+glass-file-upload-basic	BUTTON Drop files her	idle 0/36	pictures 0	0 ms	longest 0	draws 67	up 90	frames 25	longest 200	dom 100	draw 11
+glass-tab-bar-basic	tab Library	idle 0/0	pictures 3	91 ms	longest 44	draws 33	up 42	frames 102	longest 290	dom 9	draw 148
+glass-card-basic	no control	idle 15/24
+glass-stat-basic	radio Week	idle 0/0	pictures 4	30 ms	longest 21	draws 7	up 5	frames 6	longest 4473	dom 207	draw 12

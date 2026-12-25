@@ -1,0 +1,4 @@
+### table-of-contents
+same GlassTableOfContents.from | string | RefObject<HTMLElement> | ok(glass-table-of-contents-basic) effect 10 
+same GlassTableOfContents.items | { id: string; label: string; level?: number }[] | ok(glass-table-of-contents-basic) effect 0000001 
+time 9s

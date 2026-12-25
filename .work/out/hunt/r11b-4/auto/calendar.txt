@@ -1,0 +1,34 @@
+### calendar
+same GlassCalendar.mode | 'single' | 'multiple' | 'range' | ok(glass-calendar-basic) effect 011 
+same GlassCalendar.value | string | string[] | [string, string] | null | ok(glass-calendar-basic) effect 11 
+skip GlassCalendar.defaultValue | as value
+skip GlassCalendar.onValueChange | (value, details) => void
+same GlassCalendar.months | number | ok(glass-calendar-basic) effect 110 
+NOEFFECT GlassCalendar.month | string |  
+NOEFFECT GlassCalendar.defaultMonth | string |  
+skip GlassCalendar.onMonthChange | string
+NOEFFECT GlassCalendar.min | string |  
+same GlassCalendar.max | string | ok(glass-calendar-basic) effect 10 
+   ERR PAGE "Zebra-01" is not an ISO date (YYYY-MM-DD).
+skip GlassCalendar.unavailable | DateMatchers
+NOEFFECT GlassCalendar.minDays | number |  
+NOEFFECT GlassCalendar.maxDays | number |  
+same GlassCalendar.marks | { date, tone?, label? }[] | ok(glass-calendar-marks) effect 1111111 
+same GlassCalendar.weekNumbers | boolean | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.locale | string | ok(glass-calendar-basic) effect 1111 
+same GlassCalendar.weekStartsOn | number | ok(glass-calendar-basic) effect 111 
+same GlassCalendar.showOutsideDays | boolean | ok(glass-calendar-basic) effect 01 
+same GlassCalendar.today | string | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.timeZone | string | ok(glass-calendar-basic) effect 10 
+   ERR PAGE Invalid time zone specified: Zebra
+same GlassCalendar.disabled | boolean | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.readOnly | boolean | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.variant | 'glass' | 'plain' | ok(glass-calendar-basic) effect 01 
+same GlassCalendar.previousLabel | string | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.nextLabel | string | ok(glass-calendar-basic) effect 10 
+same GlassCalendar.weekLabel | (week: number) => string | ok(glass-calendar-marks) effect 1 
+skip GlassCalendar.controller | CalendarController
+same GlassCalendar.className | string | ok(glass-calendar-basic) effect 10 
+skip GlassCalendar.… | UI SDK Calendar
+same GlassCalendar.header | boolean | ok(glass-calendar-basic) effect 01 
+time 38s

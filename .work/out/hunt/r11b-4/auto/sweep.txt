@@ -1,0 +1,17 @@
+### sweep
+skip sweepPage.sweepPage(options) | (options) => boolean
+skip sweepPage.work | Promise<unknown>
+skip sweepPage.change | () => unknown
+nodemo sweepPage.from |
+nodemo sweepPage.colors |
+skip sweepPage.at | { x: number; y: number }
+skip sweepPage.keep | Element
+skip sweepPage.under | Element | null
+nodemo sweepPage.span |
+nodemo sweepPage.above |
+skip sweepPage.tune | Partial<typeof SWEEP>
+skip sweepPage.sweepFrom(control, from?) | (Element, from?) => { at, keep, under, span, above, from }
+skip sweepPage.pullPage(slider, from?) | (Element, from?) => () => void
+skip sweepPage.warmSweep(control?, from?) | (Element?, from?) => () => void
+skip sweepPage.SWEEP | object
+time 1s

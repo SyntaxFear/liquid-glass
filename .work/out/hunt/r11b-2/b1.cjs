@@ -1,0 +1,15 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const h = await open('club', {}), { click, b, key, step, p } = mk(h); const box=p.getByLabel('Write a post'), val=()=>box.inputValue()
+  const f=(n,s=3000)=>({name:n,mimeType:/png/.test(n)?'image/png':'application/pdf',buffer:Buffer.alloc(s,1)})
+  await step('type', async()=>{await click(box);await p.keyboard.type('Hello neighbours')}); await step('caret back 11, emoji open', async()=>{for(let i=0;i<11;i++)await key('ArrowLeft');await click(b('Emoji'))}); await h.shot('b1-emoji')
+  await step('search', ()=>p.keyboard.type('heart')); await h.shot('b1-emoji2'); await step('enter',()=>key('Enter')); console.log(JSON.stringify(await val())); await step('type on',()=>p.keyboard.type('X')); console.log(JSON.stringify(await val()))
+  await step('esc if open',()=>key('Escape'));
+  await step('files',()=>p.locator('[data-t=file]').setInputFiles([f('a very long name of a file from the holidays.pdf'),f('two.png'),f('three.pdf'),f('four.pdf'),f('five.pdf')])); await h.shot('b1-files'); await h.wait(700); await h.shot('b1-files2'); console.log(JSON.stringify(await val()))
+  await step('remove two',()=>click(p.getByRole('button',{name:/remove.*two/i}).first())); await step('remove again',()=>key('Enter')); await h.shot('b1-files3')
+  await step('long text',async()=>{await click(box);await key('Control+End');for(let i=0;i<10;i++)await p.keyboard.type('\nline '+i)}); await h.shot('b1-long')
+  await step('select',()=>p.getByLabel('Who sees it').selectOption('near'))
+  await step('post',()=>click(b('Post'))); await h.shot('b1-posted'); console.log(JSON.stringify(await val()))
+  await step('fresh',async()=>{await p.mouse.wheel(0,900);await h.wait(900);console.log('y',await p.evaluate(()=>scrollY)); await click(p.getByRole('button',{name:'3 new'}))}); await h.wait(500); console.log('y',await p.evaluate(()=>scrollY)); await h.shot('b1-fresh')
+  await step('menu',()=>click(p.getByRole('button',{name:/^More of post0/}))); await step('delete',()=>click(p.getByRole('menuitem',{name:'Delete'}))); await h.shot('b1-del'); await step('undo',()=>click(b('Undo'))); await h.shot('b1-undo')
+  await step('react',()=>click(p.getByRole('button',{name:'React'}).nth(3))); await h.shot('b1-react'); await step('pick',()=>click(p.getByRole('dialog').getByRole('button').nth(2).or(p.getByRole('dialog').getByRole('radio').nth(2)).first())); await h.shot('b1-react2'); await step('esc',()=>key('Escape'))
+  console.log(h.errs.join('|')); await h.close() }

@@ -1,0 +1,40 @@
+### multi-select
+DIFF GlassMultiSelect.options | { value; label; description?; icon?; group?; keywords?; disa | ok(glass-multi-select-basic) effect 1000111
+   LATER {"$":"dropfirst"}: +8 -8
+      now   span  {296,122,94,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span  {296,122,93,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER {"$":"one"}: +7 -7
+      now   span  {394,122,81,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span  {394,122,78,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER []: +12 -12
+      now   span  {296,122,94,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+      fresh span  {296,122,93,28 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) } 
+NOEFFECT GlassMultiSelect.loadOptions | (query: string, signal: AbortSignal) => Promise<Option[]> |  
+same GlassMultiSelect.value | string[] | ok(glass-multi-select-basic) effect 11 
+same GlassMultiSelect.defaultValue | string[] | ok(glass-multi-select-basic) effect 11 
+skip GlassMultiSelect.onValueChange | (value: string[]) => void
+same GlassMultiSelect.selectAll | boolean | ok(glass-multi-select-basic pressed) effect 01 
+same GlassMultiSelect.selectAllLabel | string | ok(glass-multi-select-basic pressed) effect 10 
+same GlassMultiSelect.max | number | ok(glass-multi-select-basic) effect 100 
+NOEFFECT GlassMultiSelect.maxLabel | (max: number) => string |  
+same GlassMultiSelect.summary | boolean | ((count: number) => string) | ok(glass-multi-select-basic) effect 10 
+same GlassMultiSelect.removeLabel | string | ok(glass-multi-select-basic) effect 10 
+NOEFFECT GlassMultiSelect.empty | ReactNode |  
+NOEFFECT GlassMultiSelect.loadingLabel | string |  
+NOEFFECT GlassMultiSelect.errorLabel | string |  
+NOEFFECT GlassMultiSelect.retryLabel | string |  
+NOEFFECT GlassMultiSelect.announcement | (change) => string | null |  
+NOEFFECT GlassMultiSelect.placeholder | string |  
+same GlassMultiSelect.size | 'sm' | 'md' | 'lg' | ok(glass-multi-select-basic) effect 101 
+same GlassMultiSelect.disabled | boolean | ok(glass-multi-select-basic) effect 10 
+same GlassMultiSelect.readOnly | boolean | ok(glass-multi-select-basic) effect 10 
+same GlassMultiSelect.required | boolean | ok(glass-multi-select-basic) effect 10 
+NOEFFECT GlassMultiSelect.name | string |  
+NOEFFECT GlassMultiSelect.form | string |  
+NOEFFECT GlassMultiSelect.shake | boolean |  
+NOEFFECT GlassMultiSelect.tempo | 'default' | 'quick' |  
+NOEFFECT GlassMultiSelect.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassMultiSelect.className | string | ok(glass-multi-select-basic) effect 11 
+NOEFFECT GlassMultiSelect.inputClassName | string |  
+skip GlassMultiSelect.… | input props
+time 87s

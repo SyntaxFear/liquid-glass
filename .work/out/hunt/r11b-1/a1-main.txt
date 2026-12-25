@@ -1,0 +1,61 @@
+LONG
+switch block140 Benachri +61
+switch between Benachri +40
+check block140 Benachri +19
+checkDesc block140 Benachri +8
+radio block140 Benachri +19
+radio grid2 Benachri +25
+radio flexcol Benachri +19
+switch block140 Datensch +97
+switch between Datensch +76
+check block140 Datensch +56
+check between Datensch +34
+checkDesc block140 Datensch +41
+checkDesc between Datensch +19
+radio block140 Datensch +56
+radio grid2 Datensch +62
+radio flexcol Datensch +56
+radio between Datensch +34
+switch block140 Geschwin +121
+switch between Geschwin +100
+check block140 Geschwin +79
+check between Geschwin +58
+checkDesc block140 Geschwin +62
+checkDesc between Geschwin +41
+radio block140 Geschwin +79
+radio grid2 Geschwin +85
+radio flexcol Geschwin +79
+radio between Geschwin +58
+switch block140 შეტყობინ +66
+switch between შეტყობინ +45
+check block140 შეტყობინ +24
+check between შეტყობინ +3
+checkDesc block140 შეტყობინ +14
+radio block140 შეტყობინ +24
+radio grid2 შეტყობინ +30
+radio flexcol შეტყობინ +24
+radio between შეტყობინ +3
+switch block140 mina.van +193
+switch between mina.van +172
+check block140 mina.van +151
+check between mina.van +130
+checkDesc block140 mina.van +127
+checkDesc between mina.van +106
+radio block140 mina.van +151
+radio grid2 mina.van +157
+radio flexcol mina.van +151
+radio between mina.van +130
+SCROLL page 2420,800
+ROWS
+space-x end: right 12 bottom 0 left 156
+space-y: right 167 bottom 17 left 1
+gap: right 0 bottom 0 left 168
+between: right 0 bottom 0 left 168
+grid: right 146 bottom 0 left 0
+divide: right 168 bottom 0 left 0
+card: right 17 bottom 17 left 17
+AROUND BUTTON 1 ui-sdk-_r_0_-content,button
+status [ '', '' ]
+popover true null
+FOOT 431,339,204,48 | 645,339,204,48 | 431,471,418,48 | 431,413,418,48
+ALL PASS

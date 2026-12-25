@@ -1,0 +1,40 @@
+### prompt-input
+skip GlassPromptInput.onSend | ({ text, files, mentions }) => unknown
+same GlassPromptInput.running | boolean | ok(glass-prompt-input-basic) effect 10 
+skip GlassPromptInput.onStop | () => void
+skip GlassPromptInput.children | ReactNode
+NOEFFECT GlassPromptInput.value | string |  
+NOEFFECT GlassPromptInput.defaultValue | string |  
+skip GlassPromptInput.onValueChange | (text) => void
+skip GlassPromptInput.controller | InputController
+same GlassPromptInput.accept | string | ok(glass-prompt-input-basic) effect 01 
+NOEFFECT GlassPromptInput.maxFiles | number |  
+NOEFFECT GlassPromptInput.maxSize | number |  
+skip GlassPromptInput.upload | (file, { signal, onProgress }) => Promise<Result>
+same GlassPromptInput.commands | GlassPromptCommand[] | ok(glass-prompt-input-basic) effect 0000001 
+same GlassPromptInput.mentions | GlassFieldOption[] | (query, signal) => Promise | ok(glass-prompt-input-basic) effect 0000001 
+same GlassPromptInput.voice | boolean | (recording) => string | Promise<string> | ok(glass-prompt-input-basic) effect 01 
+same GlassPromptInput.suggestions | (string | { label, text, icon })[] | ok(glass-prompt-input-basic) effect 0000001 
+skip GlassPromptInput.storageKey | string
+same GlassPromptInput.rows | number | ok(glass-prompt-input-basic) effect 110 
+NOEFFECT GlassPromptInput.maxRows | number |  
+NOEFFECT GlassPromptInput.side | 'top' | 'bottom' |  
+same GlassPromptInput.disabled | boolean | ok(glass-prompt-input-basic) effect 10 
+NOEFFECT GlassPromptInput.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassPromptInput.labels | Partial<GlassPromptInputLabels> | ok(glass-prompt-input-basic) effect 1 
+same GlassPromptInput.className | string | ok(glass-prompt-input-suggestions) effect 10 
+same GlassPromptInput.boxClassName | string | ok(glass-prompt-input-basic) effect 10 
+skip GlassPromptInput.… | textarea props
+same GlassPromptTool.icon | ReactNode | ok(glass-prompt-input-basic) effect 11 
+same GlassPromptTool.pressed | boolean | ok(glass-prompt-input-basic) effect 11 
+same GlassPromptTool.defaultPressed | boolean | ok(glass-prompt-input-basic) effect 10 
+skip GlassPromptTool.onPressedChange | (pressed) => void
+same GlassPromptModel.models | { value, label, description, disabled }[] | ok(glass-prompt-input-basic) effect 1010101 
+NOEFFECT GlassPromptModel.value | string |  
+NOEFFECT GlassPromptModel.defaultValue | string |  
+skip GlassPromptModel.onValueChange | string
+same GlassPromptModel.label | string | ok(glass-prompt-input-basic) effect 10 
+skip GlassPromptSuggestions.suggestions | as above
+skip GlassPromptSuggestions.onSelect | (text) => void
+nodemo GlassPromptSuggestions.size |
+time 18s

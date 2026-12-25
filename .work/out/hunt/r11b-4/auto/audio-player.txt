@@ -1,0 +1,21 @@
+### audio-player
+same GlassAudioPlayer.variant | 'compact' | 'card' | ok(glass-audio-player-basic) effect 01 
+DIFF GlassAudioPlayer.src | string | ok(glass-audio-player-basic) effect 11
+   LATER {"$":"undef"}: +5 -67
+      now   button aria-label=Play disabled= type=button {234,148,40,40 0.4 rgb(255, 255, 255) rgb(0, 136, 255) } v=
+      fresh button aria-label=Play type=button {234,148,40,40 1 rgb(255, 255, 255) rgb(0, 136, 255) } v= 
+same GlassAudioPlayer.label | string | ok(glass-audio-player-basic) effect 11 
+same GlassAudioPlayer.title | ReactNode | ok(glass-audio-player-card) effect 111 
+same GlassAudioPlayer.artist | ReactNode | ok(glass-audio-player-card) effect 111 
+same GlassAudioPlayer.cover | ReactNode | ok(glass-audio-player-card) effect 11 
+skip GlassAudioPlayer.onPrevious | () => void
+skip GlassAudioPlayer.onNext | () => void
+same GlassAudioPlayer.peaks | number[] | ok(glass-audio-player-basic) effect 111 
+NOEFFECT GlassAudioPlayer.duration | number |  
+same GlassAudioPlayer.speeds | number[] | ok(glass-audio-player-basic) effect 111 
+same GlassAudioPlayer.tone | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | 'current' | ok(glass-audio-player-basic) effect 111111 
+same GlassAudioPlayer.labels | Partial<GlassAudioPlayerLabels> | ok(glass-audio-player-basic) effect 1 
+same GlassAudioPlayer.locale | string | ok(glass-audio-player-basic) effect 1011 
+same GlassAudioPlayer.className | string | ok(glass-audio-player-basic) effect 11 
+skip GlassAudioPlayer.… | audio props
+time 41s

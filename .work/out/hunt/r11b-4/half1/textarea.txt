@@ -1,0 +1,6 @@
+### textarea
+DIFF GlassTextarea.size | 'sm' | 'md' | 'lg' | ok(glass-textarea-basic) effect 101
+   LATER "sm": +5 -5
+      now   div data-orientation=vertical {290,168,320,108 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh div data-orientation=vertical {290,172,320,100 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) } 
+time 5s

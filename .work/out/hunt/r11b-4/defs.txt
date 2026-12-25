@@ -1,0 +1,649 @@
+button | GlassButton.tempo | docs 'default' | source -
+button | GlassButton.surface | docs 'hybrid' | source -
+button | GlassButton.tint | docs 0.6 | source -
+action-button | GlassActionButton.pendingLabel | docs children | source -
+action-button | GlassActionButton.successLabel | docs children | source -
+action-button | GlassActionButton.errorLabel | docs children | source -
+action-button | GlassActionButton.icon | docs arrow | source -
+action-button | GlassActionButton.surface | docs 'hybrid' | source -
+slide-to-confirm | GlassSlideToConfirm.icon | docs chevron | source -
+slide-to-confirm | GlassSlideToConfirm.className | docs - | source ''
+button-group | GlassButtonGroup.tempo | docs 'default' | source -
+button-group | GlassButtonGroup.material | docs 'clear' | source ownMaterial ?? (coloured ? 'tinted' : 'clear')
+button-group | GlassButtonGroup.surface | docs 'hybrid' | source -
+button-group | GlassButtonGroup.tint | docs 0.6 | source -
+button-group | GlassButtonGroup.disabled | docs false | source -
+button-group | GlassButtonGroup.loop | docs true | source -
+toggle | GlassToggle.defaultPressed | docs false | source -
+toggle | GlassToggle.pressedIcon | docs icon | source -
+toggle | GlassToggle.disabled | docs false | source -
+toggle | GlassToggle.surface | docs 'hybrid' | source -
+toggle | GlassToggle.pull | docs true | source -
+toggle | GlassToggle.tempo | docs 'default' | source -
+toggle | GlassToggle.className | docs - | source ''
+toggle-group | GlassToggleGroup.multiple | docs false | source -
+toggle-group | GlassToggleGroup.deselectable | docs true | source -
+toggle-group | GlassToggleGroup.disabled | docs false | source -
+toggle-group | GlassToggleGroup.loop | docs true | source -
+toggle-group | GlassToggleGroup.surface | docs 'hybrid' | source -
+toggle-group | GlassToggleGroup.tempo | docs 'default' | source -
+toggle-group | GlassToggleGroup.className | docs - | source ''
+toggle-group | GlassToggleGroupItem.pressedIcon | docs icon | source -
+toggle-group | GlassToggleGroupItem.disabled | docs false | source -
+split-button | GlassSplitButton.defaultValue | docs actions[0].value | source -
+split-button | GlassSplitButton.material | docs 'clear' | source -
+split-button | GlassSplitButton.surface | docs 'hybrid' | source -
+split-button | GlassSplitButton.side | docs 'bottom' | source -
+split-button | GlassSplitButton.align | docs 'center' | source -
+split-button | GlassSplitButton.tempo | docs 'default' | source -
+split-button | GlassSplitButton.className | docs - | source ''
+copy-button | GlassCopyButton.material | docs 'clear' | source -
+copy-button | GlassCopyButton.surface | docs 'hybrid' | source -
+copy-button | GlassCopyButton.pull | docs true | source -
+copy-button | GlassCopyButton.tempo | docs 'default' | source -
+copy-button | GlassCopyButton.className | docs - | source ''
+floating-action-button | GlassFloatingActionButton.open | docs - | source dial && asked && !disabled
+floating-action-button | GlassFloatingActionButton.material | docs 'clear' | source -
+floating-action-button | GlassFloatingActionButton.surface | docs 'hybrid' | source -
+floating-action-button | GlassFloatingActionButton.pull | docs true | source -
+floating-action-button | GlassFloatingActionButton.tempo | docs 'default' | source -
+floating-action-button | GlassFloatingActionButton.disabled | docs false | source -
+floating-action-button | GlassFloatingActionButton.className | docs - | source ''
+floating-action-button | GlassFloatingActionButton.buttonClassName | docs - | source ''
+toolbar | GlassToolbar.aria-label | docs 'Tools' | source -
+toolbar | GlassToolbar.loop | docs true | source -
+toolbar | GlassToolbar.slack | docs 0 | source -
+toolbar | GlassToolbar.tempo | docs 'default' | source -
+toolbar | GlassToolbar.surface | docs 'hybrid' | source -
+toolbar | GlassToolbar.className | docs - | source ''
+toolbar | GlassToolbar.priority | docs 0 | source -
+toolbar | GlassToolbarGroup.disabled | docs false | source -
+toolbar | GlassToolbarButton.showLabel | docs - | source !icon
+toolbar | GlassToolbarToggle.defaultPressed | docs - | source false
+toolbar | GlassToolbarToggleGroup.multiple | docs false | source -
+toolbar | GlassToolbarSelect.defaultValue | docs - | source null
+action-bar | GlassActionBar.open | docs - | source count > 0
+action-bar | GlassActionBar.selectedLabel | docs '3 selected' | source (n) => `${n
+action-bar | GlassActionBar.disabled | docs false | source -
+action-bar | GlassActionBar.tone | docs 'blue' | source -
+action-bar | GlassActionBar.tempo | docs 'default' | source -
+action-bar | GlassActionBar.surface | docs 'hybrid' | source -
+action-bar | GlassActionBar.className | docs - | source ''
+navbar | GlassNavbar.surface | docs 'frosted' | source -
+navbar | GlassNavbar.className | docs - | source ''
+navbar | GlassNavbarBrand.href | docs '/' | source -
+navbar | GlassNavbarLinks.aria-label | docs 'Main' | source -
+navbar | GlassNavbarLinks.menuLabel | docs 'Menu' | source -
+navigation-menu | GlassNavigationMenu.aria-label | docs 'Main' | source -
+navigation-menu | GlassNavigationMenu.delay | docs 50 | source -
+navigation-menu | GlassNavigationMenu.closeDelay | docs 50 | source -
+navigation-menu | GlassNavigationMenu.openOnHover | docs true | source -
+navigation-menu | GlassNavigationMenu.surface | docs 'hybrid' | source -
+navigation-menu | GlassNavigationMenu.menuLabel | docs 'Menu' | source -
+navigation-menu | GlassNavigationMenu.closeLabel | docs 'Close' | source -
+navigation-menu | GlassNavigationMenuTrigger.disabled | docs false | source -
+navigation-menu | GlassNavigationMenuContent.className | docs - | source ''
+navigation-menu | GlassNavigationMenuContent.align | docs 'start' | source -
+sidebar | GlassSidebarProvider.open | docs true | source given ?? (own?.key === storageKey ? own.open : kept ? kept === 'open' : defaultOpen)
+sidebar | GlassSidebar.className | docs - | source ''
+sidebar | GlassSidebarGroup.collapsible | docs false | source -
+sidebar | GlassSidebarGroup.open | docs true | source -
+sidebar | GlassSidebarGroup.defaultOpen | docs false | source -
+sidebar | GlassSidebarMenuButton.current | docs false | source -
+sidebar | GlassSidebarMenuButton.disabled | docs false | source -
+sidebar | GlassSidebarMenuButton.asChild | docs false | source -
+tab-bar | GlassTabBar.defaultValue | docs items[0].value | source -
+tab-bar | GlassTabBar.surface | docs 'hybrid' | source -
+tab-bar | GlassTabBar.tint | docs 0.6 | source -
+tab-bar | GlassTabBar.blur | docs 0 | source -
+tab-bar | GlassTabBar.live | docs false | source -
+tab-bar | GlassTabBar.className | docs - | source ''
+tabs | GlassTabs.surface | docs 'hybrid' | source -
+tabs | GlassTabs.highlightClassName | docs 'bg-white dark:bg-neutral-700' | source -
+breadcrumb | GlassBreadcrumb.surface | docs 'hybrid' | source -
+breadcrumb | GlassBreadcrumb.className | docs - | source ''
+table-of-contents | GlassTableOfContents.levels | docs [2, 3] | source LEVELS
+table-of-contents | GlassTableOfContents.items | docs - | source found ?? NONE
+table-of-contents | GlassTableOfContents.progress | docs - | source variant === 'pill'
+table-of-contents | GlassTableOfContents.surface | docs 'hybrid' | source -
+table-of-contents | GlassTableOfContents.className | docs - | source ''
+pagination | GlassPagination.pageSize | docs 10 | source -
+pagination | GlassPagination.defaultPage | docs 1 | source -
+pagination | GlassPagination.siblings | docs 1 | source -
+pagination | GlassPagination.disabled | docs false | source -
+pagination | GlassPagination.surface | docs 'hybrid' | source useGlassSurface(ownSurface
+pagination | GlassPagination.summary | docs 4 of 12 | source (page
+pagination | GlassPagination.pageLabel | docs Page 4 | source (page) => `Page ${page
+pagination | GlassPagination.className | docs - | source ''
+stepper | GlassStepper.color | docs '#1e6ef4' | source -
+command | GlassCommand.items | docs - | source NONE
+NOSRC command GlassCommandItem disabled false
+command | GlassCommand.recentLabel | docs 'Recent' | source -
+command | GlassCommand.placeholder | docs 'Search commands' | source -
+command | GlassCommand.pages | docs - | source defaultPages) => {
+command | GlassCommand.defaultPages | docs - | source NONE
+command | GlassCommand.empty | docs 'No results' | source -
+command | GlassCommand.loadingLabel | docs 'Loading' | source -
+command | GlassCommand.errorLabel | docs 'Could not load' | source -
+command | GlassCommand.retryLabel | docs 'Retry' | source -
+command | GlassCommand.className | docs - | source ''
+command | GlassCommandDialog.open | docs - | source useOpenAlong(shown
+command | GlassCommandDialog.defaultOpen | docs - | source false
+command | GlassCommandDialog.dim | docs 0.3 | source PANE_GLASS.dim
+search | GlassSearch.tempo | docs 'default' | source -
+search | GlassSearch.surface | docs 'hybrid' | source -
+search | GlassSearch.tint | docs 0.74 | source ownTint ?? 0.74
+search | GlassSearch.blur | docs 3.5 | source ownBlur ?? 3.5
+search | GlassSearch.className | docs - | source ''
+field | GlassField.disabled | docs false | source -
+field | GlassFieldset.disabled | docs false | source -
+field | GlassField.className | docs - | source ''
+input | GlassInput.surface | docs 'hybrid' | source -
+input | GlassInput.tint | docs 0.74 | source ownTint ?? INPUT_GLASS.tint
+input | GlassInput.blur | docs 3.5 | source ownBlur ?? INPUT_GLASS.blur
+input | GlassInput.className | docs - | source ''
+input | GlassInput.inputClassName | docs - | source ''
+input | GlassInputError.hideAfter | docs 2000 | source INPUT_ERROR.hideAfter
+input | GlassInputError.onShownChange | docs — | source -
+input-group | GlassInputGroup.surface | docs 'hybrid' | source -
+input-group | GlassInputGroup.className | docs - | source ''
+input-group | GlassInputGroupButton.className | docs - | source ''
+textarea | GlassTextarea.surface | docs 'hybrid' | source -
+textarea | GlassTextarea.tint | docs 0.74 | source -
+textarea | GlassTextarea.blur | docs 3.5 | source -
+textarea | GlassTextarea.className | docs - | source ''
+textarea | GlassTextarea.inputClassName | docs - | source ''
+number-input | GlassNumberInput.step | docs 1 | source reason === 'increment-press' || reason === 'decrement-press' || reason === 'step-key' || reason === 'wheel'
+number-input | GlassNumberInput.largeStep | docs 10 steps | source -
+number-input | GlassNumberInput.smallStep | docs a tenth of a step | source -
+number-input | GlassNumberInput.disabled | docs false | source -
+number-input | GlassNumberInput.readOnly | docs false | source -
+number-input | GlassNumberInput.required | docs false | source -
+number-input | GlassNumberInput.className | docs - | source ''
+number-input | GlassNumberInput.inputClassName | docs - | source ''
+password-input | GlassPasswordInput.strengthLabels | docs ['Weak', 'Fair', 'Good', 'Strong'] | source WORDS
+password-input | GlassPasswordInput.value | docs - | source given === null ? '' : given
+password-input | GlassPasswordInput.autoComplete | docs 'current-password' | source strength || rules ? 'new-password' : undefined
+password-input | GlassPasswordInput.shake | docs true | source -
+password-input | GlassPasswordInput.surface | docs 'hybrid' | source -
+password-input | GlassPasswordInput.disabled | docs false | source -
+password-input | GlassPasswordInput.readOnly | docs false | source -
+password-input | GlassPasswordInput.required | docs false | source -
+password-input | GlassPasswordInput.className | docs - | source ''
+password-input | GlassPasswordInput.inputClassName | docs - | source ''
+phone-input | GlassPhoneInput.value | docs - | source given === null ? '' : given
+phone-input | GlassPhoneInput.defaultCountry | docs 'US' | source countries?.length && !countries.includes('US') ? countries[0] : 'US'
+phone-input | GlassPhoneInput.empty | docs 'No results' | source -
+phone-input | GlassPhoneInput.required | docs false | source -
+phone-input | GlassPhoneInput.shake | docs true | source -
+phone-input | GlassPhoneInput.tempo | docs 'default' | source -
+phone-input | GlassPhoneInput.surface | docs 'hybrid' | source -
+phone-input | GlassPhoneInput.className | docs - | source ''
+phone-input | GlassPhoneInput.inputClassName | docs - | source ''
+otp-input | GlassOtpInput.length | docs 6 | source groups?.reduce((sum
+otp-input | GlassOtpInput.pattern | docs 'digits' | source -
+otp-input | GlassOtpInput.value | docs - | source given === null ? '' : given
+otp-input | GlassOtpInput.autoComplete | docs 'one-time-code' | source -
+otp-input | GlassOtpInput.disabled | docs false | source -
+otp-input | GlassOtpInput.readOnly | docs false | source -
+otp-input | GlassOtpInput.required | docs false | source -
+otp-input | GlassOtpInput.surface | docs 'hybrid' | source -
+otp-input | GlassOtpInput.className | docs - | source ''
+otp-input | GlassOtpInput.cellClassName | docs - | source ''
+tags-input | GlassTagsInput.maxLabel | docs 'No more than …' | source (most) => `No more than ${most
+tags-input | GlassTagsInput.duplicateLabel | docs '… is already there' | source (tag) => `${tag
+tags-input | GlassTagsInput.removeLabel | docs 'Remove' | source -
+tags-input | GlassTagsInput.required | docs false | source -
+tags-input | GlassTagsInput.shake | docs true | source -
+tags-input | GlassTagsInput.tempo | docs 'default' | source -
+tags-input | GlassTagsInput.surface | docs 'hybrid' | source -
+tags-input | GlassTagsInput.className | docs - | source ''
+tags-input | GlassTagsInput.inputClassName | docs - | source ''
+editable-text | GlassEditableText.value | docs '' | source -
+editable-text | GlassEditableText.onValueChange | docs '' | source -
+editable-text | GlassEditableText.editing | docs false | source asked && !disabled && pending === null
+editable-text | GlassEditableText.onEditingChange | docs false | source -
+editable-text | GlassEditableText.className | docs - | source ''
+rich-text-editor | GlassRichTextEditor.value | docs - | source given === null ? '' : given
+rich-text-editor | GlassRichTextEditor.maxRows | docs 14 | source variant === 'glass' ? 14 : undefined
+rich-text-editor | GlassRichTextEditor.surface | docs 'hybrid' | source -
+rich-text-editor | GlassRichTextEditor.labels | docs - | source useMemo(() => ({ ...LABELS
+rich-text-editor | GlassRichTextEditor.className | docs - | source ''
+file-upload | GlassFileUpload.accept | docs - | source variant === 'avatar' ? 'image/*' : undefined
+file-upload | GlassFileUpload.value | docs - | source given === null ? NONE : given
+file-upload | GlassFileUpload.name | docs - | source cutFileName(file.name)
+file-upload | GlassFileUpload.children | docs 'Drop files here, or choose them' | source -
+file-upload | GlassFileUpload.dropTarget | docs 'element' | source -
+file-upload | GlassFileUpload.surface | docs 'hybrid' | source -
+file-upload | GlassFileUpload.locale | docs - | source usePageLocale(ownLocale)
+file-upload | GlassFileUpload.rejectedLabel | docs '3 files were left out' | source (count) => `${count
+file-upload | GlassFileUpload.className | docs - | source ''
+file-upload | GlassFileUpload.wellClassName | docs - | source ''
+image-cropper | GlassImageCropper.alt | docs - | source ''
+image-cropper | GlassImageCropper.crop | docs - | source control.getCrop()
+image-cropper | GlassImageCropper.edgeLabel | docs - | source (edge) => EDGE_NAME[edge]
+image-cropper | GlassImageCropper.className | docs - | source ''
+image-cropper | GlassImageCropper.stageClassName | docs - | source ''
+signature-pad | GlassSignaturePad.value | docs null | source -
+signature-pad | GlassSignaturePad.onValueChange | docs null | source -
+signature-pad | GlassSignaturePad.surface | docs 'hybrid' | source -
+signature-pad | GlassSignaturePad.labels | docs - | source { ...LABELS
+signature-pad | GlassSignaturePad.className | docs - | source ''
+signature-pad | GlassSignaturePad.signatureToPng | docs 2, #000000, — | source -
+signature-pad | GlassSignaturePad.signatureToSvg | docs #000000 | source -
+switch | Switch.checked | docs false | source -
+switch | Switch.required | docs false | source -
+switch | Switch.color | docs '#3291FF' | source -
+checkbox | Checkbox.checked | docs true | source -
+checkbox | Checkbox.required | docs false | source -
+checkbox | Checkbox.color | docs '#3291FF' | source -
+radio-group | RadioGroup.value | docs the first option | source -
+radio-group | RadioGroup.label | docs - | source ''
+radio-group | RadioGroup.color | docs '#3291FF' | source -
+radio-group | RadioGroup.required | docs false | source -
+choice-card | GlassChoiceCardGroup.multiple | docs false | source -
+choice-card | GlassChoiceCardGroup.disabled | docs false | source -
+choice-card | GlassChoiceCardGroup.readOnly | docs false | source -
+choice-card | GlassChoiceCardGroup.required | docs false | source -
+choice-card | GlassChoiceCardGroup.className | docs - | source ''
+choice-card | GlassChoiceCard.disabled | docs false | source -
+choice-card | GlassChoiceCard.className | docs - | source ''
+select | GlassSelect.tempo | docs 'default' | source -
+select | GlassSelect.surface | docs 'hybrid' | source -
+select | GlassSelect.required | docs false | source -
+select | GlassSelect.disabled | docs false | source -
+select | GlassSelect.className | docs - | source ''
+select | GlassSelect.useGlassPopup({ matchWidth }) | docs false | source -
+native-select | GlassNativeSelect.options | docs - | source el ? [...el.options] : []
+native-select | GlassNativeSelect.surface | docs 'hybrid' | source -
+native-select | GlassNativeSelect.className | docs - | source ''
+combobox | GlassCombobox.customLabel | docs 'Add “…”' | source (text) => `Add “${text
+combobox | GlassCombobox.loadingLabel | docs 'Loading' | source -
+combobox | GlassCombobox.errorLabel | docs 'Could not load' | source -
+combobox | GlassCombobox.retryLabel | docs 'Retry' | source -
+combobox | GlassCombobox.required | docs false | source -
+combobox | GlassCombobox.shake | docs true | source -
+combobox | GlassCombobox.tempo | docs 'default' | source -
+combobox | GlassCombobox.surface | docs 'hybrid' | source -
+combobox | GlassCombobox.className | docs - | source ''
+combobox | GlassCombobox.inputClassName | docs - | source ''
+multi-select | GlassMultiSelect.maxLabel | docs 'No more than …' | source (most) => `No more than ${most
+multi-select | GlassMultiSelect.removeLabel | docs 'Remove' | source -
+multi-select | GlassMultiSelect.empty | docs 'No results' | source -
+multi-select | GlassMultiSelect.loadingLabel | docs 'Loading' | source -
+multi-select | GlassMultiSelect.errorLabel | docs 'Could not load' | source -
+multi-select | GlassMultiSelect.retryLabel | docs 'Retry' | source -
+multi-select | GlassMultiSelect.required | docs false | source -
+multi-select | GlassMultiSelect.shake | docs true | source -
+multi-select | GlassMultiSelect.tempo | docs 'default' | source -
+multi-select | GlassMultiSelect.surface | docs 'hybrid' | source -
+multi-select | GlassMultiSelect.className | docs - | source ''
+multi-select | GlassMultiSelect.inputClassName | docs - | source ''
+listbox | GlassListbox.multiple | docs false | source -
+listbox | GlassListbox.disabled | docs false | source -
+listbox | GlassListbox.readOnly | docs false | source -
+listbox | GlassListbox.required | docs false | source -
+listbox | GlassListbox.className | docs - | source ''
+tree-view | GlassTreeView.items | docs - | source useMemo(() => {
+tree-view | GlassTreeView.multiple | docs false | source -
+tree-view | GlassTreeView.moveLabel | docs 'Storm, 2 of 5 in The crossing' | source (label
+tree-view | GlassTreeView.className | docs - | source ''
+slider | RangeSlider.value | docs 50 | source given === undefined ? 50 : given
+slider | RangeSlider.color | docs '#3291FF' | source -
+slider | RangeSlider.pressSpeed | docs 16 | source PRESS.omega
+slider | RangeSlider.pressBounce | docs 0.4 | source 1 - PRESS.zeta
+slider | RangeSlider.locale | docs - | source usePageLocale(ownLocale)
+knob | GlassKnob.defaultValue | docs min | source -
+knob | GlassKnob.marks | docs - | source []
+knob | GlassKnob.locale | docs - | source usePageLocale(ownLocale)
+knob | GlassKnob.color | docs '#3291FF' | source -
+knob | GlassKnob.className | docs - | source ''
+color-picker | GlassColorPicker.defaultValue | docs '#0088ff' | source -
+color-picker | GlassColorPicker.alpha | docs true | source -
+color-picker | GlassColorPicker.format | docs 'hex' | source -
+color-picker | GlassColorPicker.disabled | docs false | source -
+color-picker | GlassColorPicker.readOnly | docs false | source -
+color-picker | GlassColorPicker.name | docs - | source label ?? chooseLabel
+color-picker | GlassColorPicker.areaLabel | docs 'Saturation and brightness' | source -
+color-picker | GlassColorPicker.hueLabel | docs 'Hue' | source -
+color-picker | GlassColorPicker.alphaLabel | docs 'Opacity' | source -
+color-picker | GlassColorPicker.valueLabel | docs 'Color' | source -
+color-picker | GlassColorPicker.formatLabel | docs 'Format' | source -
+color-picker | GlassColorPicker.pickLabel | docs 'Pick from the screen' | source -
+color-picker | GlassColorPicker.swatchesLabel | docs 'Swatches' | source -
+color-picker | GlassColorPicker.surface | docs 'hybrid' | source -
+color-picker | GlassColorPicker.className | docs - | source ''
+rating | GlassRating.clearable | docs true, false when required | source !required
+rating | GlassRating.icon | docs - | source STAR
+rating | GlassRating.disabled | docs false | source -
+rating | GlassRating.valueLabel | docs '4 of 5 stars' | source (score
+rating | GlassRating.countLabel | docs '128 ratings' | source (ratings) => `${ratings
+rating | GlassRating.className | docs - | source ''
+emoji-picker | GlassEmojiPicker.skinTone | docs 0 | source -
+emoji-picker | GlassEmojiPicker.defaultSkinTone | docs 0 | source -
+emoji-picker | GlassEmojiPicker.onSkinToneChange | docs 0 | source -
+emoji-picker | GlassEmojiPicker.storageKey | docs 'glass-emoji' | source -
+emoji-picker | GlassEmojiPicker.open | docs - | source useOpenAlong(shown
+emoji-picker | GlassEmojiPicker.defaultOpen | docs - | source false
+emoji-picker | GlassEmojiPicker.disabled | docs false | source -
+emoji-picker | GlassEmojiPicker.surface | docs 'hybrid' | source -
+emoji-picker | GlassEmojiPicker.className | docs - | source ''
+emoji-picker | GlassReactionBar.defaultValue | docs - | source null
+emoji-picker | GlassReactionBar.emojis | docs 👍 ❤️ 😂 😮 😢 🙏 | source REACTIONS
+calendar | GlassCalendar.mode | docs 'single' | source -
+calendar | GlassCalendar.weekNumbers | docs false | source -
+calendar | GlassCalendar.locale | docs - | source usePageLocale(ownLocale)
+calendar | GlassCalendar.showOutsideDays | docs true | source -
+calendar | GlassCalendar.today | docs - | source ownToday ?? now ?? undefined
+calendar | GlassCalendar.disabled | docs false | source -
+calendar | GlassCalendar.readOnly | docs false | source -
+calendar | GlassCalendar.previousLabel | docs 'Previous' | source -
+calendar | GlassCalendar.nextLabel | docs 'Next' | source -
+calendar | GlassCalendar.weekLabel | docs Week 42 | source -
+calendar | GlassCalendar.className | docs - | source ''
+calendar | GlassCalendar.header | docs true | source -
+date-picker | GlassDatePicker.defaultValue | docs null | source -
+date-picker | GlassDatePicker.locale | docs - | source usePageLocale(ownLocale)
+date-picker | GlassDatePicker.surface | docs 'hybrid' | source -
+date-picker | GlassDatePicker.className | docs - | source ''
+date-range-picker | GlassDateRangePicker.defaultValue | docs null | source -
+date-range-picker | GlassDateRangePicker.allowUnavailable | docs false | source -
+date-range-picker | GlassDateRangePicker.open | docs - | source useOpenAlong(asked
+date-range-picker | GlassDateRangePicker.defaultOpen | docs - | source false
+date-range-picker | GlassDateRangePicker.className | docs - | source ''
+time-picker | GlassTimePicker.defaultValue | docs null | source -
+time-picker | GlassTimePicker.step | docs 30, 5 in columns | source variant === 'list' ? 30 : 5
+time-picker | GlassTimePicker.locale | docs - | source usePageLocale(ownLocale)
+time-picker | GlassTimePicker.surface | docs 'hybrid' | source -
+time-picker | GlassTimePicker.className | docs - | source ''
+event-calendar | GlassEventCalendar.event tone | docs 'blue' | source -
+event-calendar | GlassEventCalendar.event locked | docs false | source -
+event-calendar | GlassEventCalendar.view | docs 'week' | source -
+event-calendar | GlassEventCalendar.onViewChange | docs 'week' | source -
+event-calendar | GlassEventCalendar.views | docs all | source VIEWS
+event-calendar | GlassEventCalendar.date | docs - | source isISODate(chosen) ? chosen : (dayOf(now) ?? '2026-01-01')
+event-calendar | GlassEventCalendar.defaultDate | docs - | source ''
+event-calendar | GlassEventCalendar.from | docs '00:00' | source -
+event-calendar | GlassEventCalendar.to | docs '24:00' | source -
+event-calendar | GlassEventCalendar.weekStartsOn | docs - | source ownStart ?? firstDayOfWeek(locale)
+event-calendar | GlassEventCalendar.locale | docs - | source usePageLocale(ownLocale)
+event-calendar | GlassEventCalendar.now | docs - | source useNow(isISODate(dayOf(ownNow)) ? ownNow : undefined)
+event-calendar | GlassEventCalendar.labels | docs - | source { ...LABELS
+event-calendar | GlassEventCalendar.className | docs - | source ''
+dropdown-menu | GlassDropdownMenu.tempo | docs 'default' | source -
+dropdown-menu | GlassDropdownMenu.surface | docs 'hybrid' | source -
+dropdown-menu | GlassDropdownMenu.over | docs - | source useContext(OverContext)
+dropdown-menu | GlassDropdownMenuContent.side | docs 'bottom' | source -
+dropdown-menu | GlassDropdownMenuContent.sideOffset | docs 12 | source -
+dropdown-menu | GlassDropdownMenuItem.destructive | docs false | source -
+dropdown-menu | GlassDropdownMenuItem.disabled | docs false | source -
+menu | GlassMenu.tempo | docs 'default' | source -
+menu | GlassMenu.surface | docs 'hybrid' | source -
+menu | GlassMenuTrigger.className | docs - | source ''
+menu | GlassMenuItem.destructive | docs false | source -
+menu | GlassMenuItem.disabled | docs false | source -
+context-menu | GlassContextMenu.tempo | docs 'default' | source -
+context-menu | GlassContextMenuTrigger.disabled | docs false | source -
+context-menu | GlassContextMenuTrigger.className | docs - | source ''
+context-menu | GlassContextMenuContent.aria-label | docs 'Context menu' | source -
+context-menu | GlassContextMenuContent.className | docs - | source ''
+menubar | GlassMenubar.aria-label | docs 'Main menu' | source -
+menubar | GlassMenubar.loop | docs true | source -
+menubar | GlassMenubar.tempo | docs 'default' | source -
+menubar | GlassMenubar.surface | docs 'hybrid' | source -
+menubar | GlassMenubar.className | docs - | source ''
+menubar | GlassMenubarTrigger.disabled | docs false | source -
+menubar | GlassMenubarContent.className | docs - | source ''
+popover | GlassPopover.tempo | docs 'default' | source -
+popover | GlassPopover.surface | docs 'hybrid' | source -
+popover | GlassPopover.modal | docs false | source -
+popover | GlassPopoverTrigger.className | docs - | source ''
+popover | GlassPopoverContent.className | docs - | source ''
+tooltip | GlassTooltip.delay | docs 600 | source -
+tooltip | GlassTooltip.toggleable | docs false | source -
+tooltip | GlassTooltipContent.side | docs 'top' | source -
+tooltip | GlassTooltipContent.align | docs 'center' | source -
+hover-card | GlassHoverCard.closeDelay | docs 300 | source -
+hover-card | GlassHoverCardContent.side | docs 'bottom' | source -
+hover-card | GlassHoverCardContent.align | docs 'center' | source -
+hover-card | GlassHoverCardContent.className | docs - | source ''
+popconfirm | GlassPopconfirm.open | docs - | source useOpenAlong(asks
+popconfirm | GlassPopconfirm.defaultOpen | docs - | source false
+popconfirm | GlassPopconfirm.disabled | docs false | source -
+popconfirm | GlassPopconfirm.surface | docs 'hybrid' | source -
+popconfirm | GlassPopconfirm.tempo | docs 'default' | source -
+dialog | GlassDialog.alert | docs false | source -
+dialog | GlassDialog.dismissible | docs true | source -
+dialog | GlassDialogTrigger.tint | docs - | source TINT
+dialog | GlassDialogContent.dim | docs 0.3 | source DIM
+dialog | GlassDialogContent.tint | docs 0.6 | source TINT
+dialog | GlassDialogContent.blur | docs 10.25 | source BLUR
+dialog | GlassDialogContent.className | docs - | source ''
+sheet | GlassSheet.dismissible | docs true | source -
+sheet | GlassSheetContent.grabber | docs top and bottom | source -
+sheet | GlassSheetContent.dim | docs 0.3 | source PANE_GLASS.dim
+sheet | GlassSheetContent.tint | docs 0.6 | source PANE_GLASS.tint
+sheet | GlassSheetContent.blur | docs 10.25 | source PANE_GLASS.blur
+floating-window | GlassFloatingWindow.open | docs defaultOpen: true | source useOpenAlong(shown
+floating-window | GlassFloatingWindow.defaultOpen | docs defaultOpen: true | source true
+floating-window | GlassFloatingWindow.onOpenChange | docs defaultOpen: true | source -
+floating-window | GlassFloatingWindow.minimized | docs false | source -
+floating-window | GlassFloatingWindow.defaultMinimized | docs false | source -
+floating-window | GlassFloatingWindow.onMinimizedChange | docs false | source -
+floating-window | GlassFloatingWindow.corner | docs 'bottom-end' | source -
+floating-window | GlassFloatingWindow.snap | docs false | source -
+floating-window | GlassFloatingWindow.resizable | docs true | source -
+floating-window | GlassFloatingWindow.width | docs 320 | source -
+floating-window | GlassFloatingWindow.height | docs auto | source -
+floating-window | GlassFloatingWindow.minWidth | docs 220 | source -
+floating-window | GlassFloatingWindow.minHeight | docs 140 | source -
+floating-window | GlassFloatingWindow.inline | docs false | source -
+floating-window | GlassFloatingWindow.tint | docs 0.6 | source -
+floating-window | GlassFloatingWindow.blur | docs 10.25 | source -
+floating-window | GlassFloatingWindow.moveLabel | docs 'Move' | source -
+floating-window | GlassFloatingWindow.moveHint | docs 'Arrow keys move it…' | source -
+floating-window | GlassFloatingWindow.minimizeLabel | docs 'Minimize' | source -
+floating-window | GlassFloatingWindow.closeLabel | docs 'Close' | source -
+lightbox | GlassLightbox.index | docs 0 | source clamp(Math.round(asked) || 0
+lightbox | GlassLightbox.onIndexChange | docs 0 | source -
+lightbox | GlassLightbox.countLabel | docs - | source (position
+lightbox | GlassLightbox.className | docs - | source ''
+lightbox | GlassLightboxImage.thumbnail | docs src | source -
+lightbox | GlassLightboxImage.className | docs - | source ''
+NOSRC tour GlassTourStep side 'bottom'
+NOSRC tour GlassTourStep align 'center'
+NOSRC tour GlassTourStep interactive false
+NOSRC tour GlassTourStep padding 8
+tour | GlassTour.defaultOpen | docs - | source false
+tour | GlassTour.step | docs 0 | source steps[at]
+tour | GlassTour.onStepChange | docs 0 | source -
+tour | GlassTour.dim | docs 0.4 | source -
+tour | GlassTour.countLabel | docs '2 of 5' | source (step
+tour | GlassTour.className | docs - | source ''
+toast | GlassToaster.duration | docs 5000 | source -
+toast | GlassToaster.maxVisible | docs 3 | source -
+toast | GlassToaster.title | docs — | source -
+toast | GlassToaster.labels | docs { less: 'Show less', clear: 'Clear', close: 'Close' } | source -
+toast | GlassToaster.shortcut | docs 'F6' | source -
+toast | GlassToaster.aria-label | docs 'Notifications' | source -
+toast | GlassToaster.tint | docs 0.6 | source TINT
+toast | GlassToaster.blur | docs 10.25 | source BLUR
+toast | GlassToast.className | docs - | source ''
+alert | GlassAlert.open | docs true | source -
+alert | GlassAlert.className | docs - | source ''
+alert | GlassAlertAction.asChild | docs false | source -
+alert | GlassAlertAction.variant | docs 'quiet' | source -
+alert | GlassAlertAction.size | docs 'md' | source -
+banner | GlassBanner.open | docs true | source openNow ?? (own.key === storageKey ? own.open : defaultOpen)
+banner | GlassBanner.surface | docs 'frosted' | source -
+banner | GlassBanner.className | docs - | source ''
+banner | GlassBannerAction.asChild | docs false | source -
+empty-state | GlassEmptyState.className | docs - | source ''
+empty-state | GlassEmptyStateAction.asChild | docs false | source -
+progress | Progress.label | docs - | source ''
+progress | Progress.locale | docs - | source usePageLocale(ownLocale)
+progress | Progress.color | docs '#3291FF' | source -
+progress-circle | GlassProgressCircle.locale | docs - | source usePageLocale(ownLocale)
+progress-circle | GlassProgressCircle.color | docs '#3291FF' | source -
+progress-circle | GlassProgressCircle.className | docs - | source ''
+top-loading-bar | GlassTopLoadingBar.className | docs - | source ''
+spinner | GlassSpinner.className | docs - | source ''
+skeleton | GlassSkeleton.className | docs - | source ''
+status-dot | GlassStatusDot.className | docs - | source ''
+badge | GlassBadge.dotColor | docs currentColor | source -
+badge | GlassBadge.className | docs - | source ''
+table | GlassTable.className | docs - | source ''
+data-table | GlassDataTable.rowId | docs row.id | source -
+data-table | GlassDataTable.defaultFilter | docs - | source ''
+data-table | GlassDataTable.page | docs 1 | source -
+data-table | GlassDataTable.onPageChange | docs 1 | source -
+data-table | GlassDataTable.total | docs - | source manual ? (givenTotal ?? data.length) : inOrder.length
+data-table | GlassDataTable.labels | docs - | source useMemo(() => ({ ...LABELS
+data-table | GlassDataTable.locale | docs - | source usePageLocale(ownLocale)
+data-table | GlassDataTable.className | docs - | source ''
+data-table | GlassDataTable.column sortable | docs false | source -
+data-table | GlassDataTable.column align | docs 'start' | source -
+data-table | GlassDataTable.column hideable | docs false | source -
+filters | GlassFilters.value | docs [] | source ahead?.list ?? held
+filters | GlassFilters.defaultValue | docs [] | source NONE
+filters | GlassFilters.onValueChange | docs [] | source -
+filters | GlassFilters.match | docs 'all' | source -
+filters | GlassFilters.onMatchChange | docs 'all' | source -
+filters | GlassFilters.labels | docs - | source { ...LABELS
+filters | GlassFilters.locale | docs - | source usePageLocale(ownLocale)
+filters | GlassFilters.className | docs - | source ''
+filters | GlassFilters.field type | docs 'text' | source -
+filters | GlassFilters.field format | docs — | source -
+filters | GlassFilters.step | docs 1 | source -
+item | GlassItem.size | docs 'md' | source -
+item | GlassItem.className | docs - | source ''
+description-list | GlassDescriptionList.layout | docs - | source columns === 1 ? 'beside' : 'above'
+description-list | GlassDescriptionList.className | docs - | source ''
+NOSRC timeline GlassTimelineEvent active false
+timeline | GlassTimeline.locale | docs - | source usePageLocale(ownLocale)
+timeline | GlassTimeline.className | docs - | source ''
+sortable-list | GlassSortableList.layout | docs 'vertical' | source -
+sortable-list | GlassSortableList.handle | docs 'end', or false | source -
+sortable-list | GlassSortableList.size | docs 'md' | source -
+sortable-list | GlassSortableList.variant | docs 'panel' | source -
+sortable-list | GlassSortableList.empty | docs 'Nothing here' | source -
+sortable-list | GlassSortableList.disabled | docs false | source -
+sortable-list | GlassSortableList.handleLabel | docs 'Move' | source -
+sortable-list | GlassSortableList.tilt | docs 0 | source -
+kanban | GlassKanban.countLabel | docs '3 of 2 cards' | source (count
+kanban | GlassKanban.className | docs - | source ''
+kanban | GlassKanban.listClassName | docs - | source ''
+chart | GlassChart.locale | docs <html lang> | source usePageLocale(ownLocale)
+chart | GlassChart.legend | docs - | source series.length > 1
+chart | GlassSparkline.tone, color | docs 'blue' | source -
+chart | GlassSparkline.area, dot | docs false, true | source -
+chart | GlassChart.className | docs - | source ''
+stat | GlassStat.changeFormat | docs - | source { style: 'percent'
+stat | GlassStat.size | docs 'md' | source -
+stat | GlassStat.locale | docs - | source usePageLocale(ownLocale)
+stat | GlassStatGroup.size | docs - | source 'md'
+stat | GlassStatGroup.variant | docs - | source 'plain'
+stat | GlassStat.className | docs - | source ''
+number-ticker | GlassNumberTicker.size | docs 'md' | source -
+number-ticker | GlassNumberTicker.variant | docs 'plain' | source -
+number-ticker | GlassNumberTicker.locale | docs - | source usePageLocale(ownLocale)
+number-ticker | GlassNumberTicker.className | docs - | source ''
+card | GlassCard.surface | docs 'frosted' | source ownSurface === 'clear' ? ownSurface : around
+card | GlassCard.tint | docs 0.85 / 0.62 | source -
+card | GlassCard.blur | docs 3 | source ownBlur ?? BLUR
+card | GlassCard.slack | docs 0 | source -
+card | GlassCard.className | docs - | source ''
+card | GlassPanel.slack | docs 0 | source -
+card | GlassPanel.className | docs - | source ''
+avatar | GlassAvatar.name | docs - | source ''
+avatar | GlassAvatar.statusLabel | docs 'Online'… | source status && STATUS[status].word
+avatar | GlassAvatar.className | docs - | source ''
+avatar-group | GlassAvatarGroup.max | docs - | source Infinity
+avatar-group | GlassAvatarGroup.moreLabel | docs `5 more` | source (count) => `${count
+avatar-group | GlassAvatarGroup.className | docs - | source ''
+chip | GlassChip.size | docs 'md' | source around
+chip | GlassChip.defaultPressed | docs - | source false
+chip | GlassChip.className | docs - | source ''
+kbd | GlassKbd.keys | docs - | source ''
+kbd | GlassKbd.className | docs - | source ''
+separator | GlassSeparator.className | docs - | source ''
+typography | GlassHeading.size | docs - | source BY_LEVEL[level - 1]
+typography | GlassTypography.className | docs - | source ''
+code-block | GlassCodeBlock.code | docs - | source ''
+code-block | GlassCodeBlock.moreLabel | docs - | source (lines) => `Show all ${lines
+code-block | GlassCodeBlock.className | docs - | source ''
+qr-code | GlassQrCode.color | docs black | source -
+qr-code | GlassQrCode.background | docs white | source -
+qr-code | GlassQrCode.className | docs - | source ''
+qr-code | GlassQrCode.saveQrCode | docs —, 'qr-code.png' | source -
+marquee | GlassMarquee.paused | docs false | source -
+marquee | GlassMarquee.className | docs - | source ''
+marquee | GlassMarquee.contentClassName | docs - | source ''
+accordion | GlassAccordion.tempo | docs 'default' | source -
+accordion | GlassAccordion.multiple | docs false | source -
+accordion | GlassAccordion.collapsible | docs true | source -
+accordion | GlassAccordion.disabled | docs false | source -
+accordion | GlassAccordion.tint | docs 0.6 | source TINT
+accordion | GlassAccordion.blur | docs 10.25 | source BLUR
+accordion | GlassAccordion.keepMounted | docs false | source -
+accordion | GlassAccordion.hiddenUntilFound | docs false | source -
+accordion | GlassAccordion.controller | docs - | source given ?? own
+accordion | GlassAccordionList.className | docs - | source ''
+accordion | GlassAccordionItem.className | docs - | source ''
+accordion | GlassAccordionTrigger.className | docs - | source ''
+collapsible | GlassCollapsible.defaultOpen | docs - | source false
+collapsible | GlassCollapsible.disabled | docs false | source -
+collapsible | GlassCollapsibleContent.className | docs - | source ''
+collapsible | GlassReadMore.defaultOpen | docs - | source false
+collapsible | GlassReadMore.className | docs - | source ''
+scroll-area | GlassScrollArea.type | docs 'hover' | source -
+scroll-area | GlassScrollArea.stickToEnd | docs false | source -
+scroll-area | GlassScrollArea.className | docs - | source ''
+scroll-area | GlassScrollArea.contentClassName | docs - | source ''
+resizable-panels | GlassResizablePanels.orientation | docs 'horizontal' | source -
+resizable-panels | GlassResizablePanels.className | docs - | source ''
+resizable-panels | GlassResizablePanel.collapsible | docs false | source -
+resizable-panels | GlassResizablePanel.className | docs - | source ''
+resizable-panels | GlassResizableHandle.disabled | docs false | source -
+aspect-ratio | GlassAspectRatio.className | docs - | source ''
+aspect-ratio | GlassImage.className | docs - | source ''
+compare-slider | GlassCompareSlider.value | docs 50 | source -
+compare-slider | GlassCompareSlider.className | docs - | source ''
+sweep | sweepPage.from | docs SWEEP.from (top) | source own.from ?? S.from
+sweep | sweepPage.colors | docs SWEEP.colors (null) | source given?.length ? given : null
+video-player | GlassVideoPlayer.speeds | docs [0.5, 1, 1.25, 1.5, 2] | source [0.5
+video-player | GlassVideoPlayer.className | docs - | source ''
+audio-player | GlassAudioPlayer.peaks | docs - | source usePeaks(audio
+audio-player | GlassAudioPlayer.duration | docs - | source 0
+audio-player | GlassAudioPlayer.speeds | docs [1, 1.5, 2] | source [1
+audio-player | GlassAudioPlayer.className | docs - | source ''
+voice-input | GlassVoiceInput.className | docs - | source ''
+message-scroller | GlassMessageScroller.newLabel | docs '3 new messages' | source (count) => (count === 1 ? '1 new message' : `${count
+message-scroller | GlassMessageScroller.className | docs - | source ''
+message-scroller | GlassMessageScroller.contentClassName | docs 'p-4' | source ''
+message | GlassMessage.bubbleClassName | docs - | source ''
+message | GlassMessage.className | docs - | source ''
+marker | GlassMarker.className | docs - | source ''
+attachment | GlassAttachment.alt | docs - | source file.name
+attachment | GlassAttachment.size | docs 'md' | source -
+attachment | GlassAttachment.locale | docs - | source usePageLocale(given)
+prompt-input | GlassPromptInput.value | docs - | source yours === null ? '' : yours
+prompt-input | GlassPromptInput.surface | docs 'hybrid' | source -
+prompt-input | GlassPromptInput.labels | docs - | source { ...LABELS
+prompt-input | GlassPromptInput.className | docs - | source ''
+prompt-input | GlassPromptInput.boxClassName | docs - | source ''
+questionnaire | GlassQuestionnaire.summary | docs - | source questions.length > 1
+questionnaire | GlassQuestionnaire.labels | docs - | source { ...LABELS
+questionnaire | GlassQuestionnaire.className | docs - | source ''
+questionnaire | GlassQuestionnaire.question type | docs 'single' | source -
+questionnaire | GlassQuestionnaire.question required | docs false | source -
+questionnaire | GlassQuestionnaire.question other | docs false | source -
+questionnaire | GlassQuestionnaire.question min | docs 1 | source -
+questionnaire | GlassQuestionnaire.max | docs 5 | source -
+trace | GlassTrace.running | docs - | source given ?? !!now
+trace | GlassTrace.locale | docs - | source usePageLocale(own)
+trace | GlassTrace.labels | docs - | source { ...LABELS
+trace | GlassTrace.step status | docs 'done' | source -
+trace | GlassTraceSources.sources | docs - | source own ?? cited ?? []
+trace | GlassTraceSources.moreLabel | docs 6 | source (count) => `${count
+1273

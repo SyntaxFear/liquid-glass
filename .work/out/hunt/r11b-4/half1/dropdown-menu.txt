@@ -1,0 +1,3 @@
+### dropdown-menu
+same GlassDropdownMenu.open | boolean | ok(glass-dropdown-menu-basic open) effect 01 
+time 5s

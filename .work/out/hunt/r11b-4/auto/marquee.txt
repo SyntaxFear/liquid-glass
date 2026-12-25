@@ -1,0 +1,17 @@
+### marquee
+skip GlassMarquee.children | ReactNode
+NOEFFECT GlassMarquee.speed | number |  
+NOEFFECT GlassMarquee.direction | 'start' | 'end' |  
+same GlassMarquee.orientation | 'horizontal' | 'vertical' | ok(glass-marquee-basic) effect 01 
+NOEFFECT GlassMarquee.draggable | boolean |  
+NOEFFECT GlassMarquee.edges | 'fade' | 'none' |  
+NOEFFECT GlassMarquee.paused | boolean |  
+NOEFFECT GlassMarquee.defaultPaused | boolean |  
+skip GlassMarquee.onPausedChange | (paused: boolean) => void
+NOEFFECT GlassMarquee.pauseLabel | string | null |  
+NOEFFECT GlassMarquee.playLabel | string |  
+same GlassMarquee.className | string | ok(glass-marquee-basic) effect 11 
+same GlassMarquee.contentClassName | string | ok(glass-marquee-quotes) effect 11 
+same GlassMarquee.aria-label | string | ok(glass-marquee-basic) effect 11 
+NOEFFECT GlassMarquee.aria-labelledby | string |  
+time 35s

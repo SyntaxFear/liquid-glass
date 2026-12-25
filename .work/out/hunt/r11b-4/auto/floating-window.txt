@@ -1,0 +1,61 @@
+### floating-window
+same GlassFloatingWindow.title | ReactNode | ok(glass-floating-window-basic open) effect 111 
+same GlassFloatingWindow.icon | ReactNode | ok(glass-floating-window-basic open) effect 10 
+same GlassFloatingWindow.open | boolean | ok(glass-floating-window-basic open) effect 01 
+same GlassFloatingWindow.defaultOpen | boolean | ok(glass-floating-window-basic open) effect 01 
+skip GlassFloatingWindow.onOpenChange | (open: boolean) => void
+same GlassFloatingWindow.minimized | boolean | ok(glass-floating-window-basic open) effect 10 
+same GlassFloatingWindow.defaultMinimized | boolean | ok(glass-floating-window-basic open) effect 10 
+skip GlassFloatingWindow.onMinimizedChange | (minimized: boolean) => void
+DIFF GlassFloatingWindow.corner | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | ok(glass-floating-window-basic open) effect 1011
+   LATER "top-start": +34 -34
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {131,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER "bottom-start": +34 -34
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {131,292,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER "bottom-end": +34 -34
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {509,292,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+NOEFFECT GlassFloatingWindow.snap | boolean |  
+NOEFFECT GlassFloatingWindow.resizable | boolean |  
+DIFF GlassFloatingWindow.width | number | ok(glass-floating-window-basic open) effect 111
+   LATER 160: +26 -26
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {549,73,220,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER 640: +28 -28
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {131,73,638,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER 1: +26 -26
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {549,73,220,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+DIFF GlassFloatingWindow.height | number | ok(glass-floating-window-basic open) effect 111
+   LATER 1: +1 -1
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {509,73,260,2 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER 3: +1 -1
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {509,73,260,3 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER 200: +1 -1
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {509,73,260,200 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+DIFF GlassFloatingWindow.minWidth | number | ok(glass-floating-window-basic open) effect 010
+   LATER 440: +26 -26
+      now   div role=dialog {509,73,260,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div role=dialog {329,73,440,227 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+NOEFFECT GlassFloatingWindow.minHeight | number |  
+skip GlassFloatingWindow.storageKey | string
+same GlassFloatingWindow.inline | boolean | ok(glass-floating-window-basic open) effect 01 
+same GlassFloatingWindow.tint | number | ok(glass-floating-window-basic open) effect 111 
+NOEFFECT GlassFloatingWindow.blur | number |  
+skip GlassFloatingWindow.optics | GlassOptics
+same GlassFloatingWindow.moveLabel | string | ok(glass-floating-window-basic open) effect 10 
+NOEFFECT GlassFloatingWindow.moveHint | string |  
+same GlassFloatingWindow.minimizeLabel | string | ok(glass-floating-window-basic open) effect 10 
+same GlassFloatingWindow.closeLabel | string | ok(glass-floating-window-basic open) effect 10 
+same GlassFloatingWindow.className | string | ok(glass-floating-window-basic open) effect 10 
+DIFF GlassFloatingWindow.bodyClassName | string | ok(glass-floating-window-several) effect 11
+   LATER back: +24 -0
+      now   div role=dialog {130,72,200,174 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh - 
+time 20s

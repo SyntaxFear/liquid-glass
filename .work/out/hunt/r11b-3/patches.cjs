@@ -1,0 +1,18 @@
+module.exports = [
+  ['engine.ts', 'if (isVisibleColor(color)) {', "if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !/(rgba\\(.*,|\\/)\\s*0?\\.[0-4]\\d*\\)$/.test(color))) {"],
+  ['glass-pagination.tsx', 'group/pages @container flex', 'group/pages @container [contain-intrinsic-inline-size:9rem] flex'],
+  ['glass-rich-text-editor.tsx', "if (event.key === 'Escape' && !event.defaultPrevented) editor.focus()", "if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); editor.focus() }"],
+  ['glass-sheet.tsx', '-mx-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px]', '-mx-[22px] -my-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] py-1.5'],
+  ["controls/RangeSlider.tsx", "          onPointerDown={onPointerDown}", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={onPointerDown}"],
+  ["controls/Switch.tsx", "      onPointerDown={onPointerDown}", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={onPointerDown}"],
+  ["glass-knob.tsx", "          onPointerDown={onPointerDown}", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={onPointerDown}"],
+  ["glass-slide-to-confirm.tsx", "      data-glass-value=\"0\"", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" data-glass-value=\"0\""],
+  ["glass-compare-slider.tsx", "        onPointerDown={onPointerDown}", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={onPointerDown}"],
+  ["glass-signature-pad.tsx", "        onPointerDown={down}", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={down}"],
+  ["glass-audio-player.tsx", "        ref={pad}\n        onPointerDown", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" ref={pad}\n        onPointerDown"],
+  ["glass-image-cropper.tsx", "        onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {"],
+  ["glass-sortable-list.tsx", "      data-sortable-handle=\"\"", "data-carousel-no-drag=\"\" data-drawer-no-drag=\"\" data-sortable-handle=\"\""],
+  ["glass-tabs.tsx", "<SegmentedControl<T>", "<SegmentedControl<T>\n data-carousel-no-drag=\"\" data-drawer-no-drag=\"\""],
+  ["glass-accordion.tsx", "group/panel overflow-hidden transition-[visibility]", "group/panel -mx-3 overflow-hidden transition-[visibility]"],
+  ["glass-accordion.tsx", "`pb-2.5 text-base leading-relaxed text-current/70 ${ANSWER}", "`px-3 pb-2.5 text-base leading-relaxed text-current/70 ${ANSWER}"],
+]

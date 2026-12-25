@@ -1,0 +1,6 @@
+checkbox	checkbox 	idle 0/0	pictures 0	0 ms	longest 0	draws 67	up 108	frames 157	longest 49	dom 120	draw 8
+glass-date-range-picker-basic	BUTTON Choose the dat	idle 0/0	pictures 5	129 ms	longest 37	draws 18	up 5	frames 10	longest 893	dom 35	draw 60
+glass-context-menu-basic	group Kazbegi, day 3	idle 0/0	pictures 0	0 ms	longest 0	draws 0	up 0	frames 157	longest 22	dom -1	draw -1
+glass-alert-basic	BUTTON Move to 9:55	idle 0/0	pictures 12	21 ms	longest 4	draws 12	up 12	frames 91	longest 159	dom 183	draw 20
+glass-avatar-group-basic	img Ana Beridze	idle 0/0	pictures 1	63 ms	longest 63	draws 1	up 1	frames 153	longest 9916	dom 18	draw 138
+glass-audio-player-basic	BUTTON Play	idle 0/0	pictures 0	0 ms	longest 0	draws 118	up 186	frames 104	longest 79	dom 156	draw 15

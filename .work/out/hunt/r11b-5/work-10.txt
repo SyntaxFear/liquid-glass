@@ -1,0 +1,6 @@
+glass-textarea-basic	TEXTAREA 	idle 0/0	pictures 10	229 ms	longest 42	draws 43	up 10	frames 101	longest 103	dom 17	draw 53
+glass-date-picker-basic	BUTTON Choose a date	idle 0/0	pictures 5	116 ms	longest 32	draws 23	up 5	frames 13	longest 720	dom 29	draw 53
+glass-menu-basic	BUTTON More	idle 0/0	pictures 12	158 ms	longest 27	draws 31	up 12	frames 26	longest 346	dom 38	draw 30
+glass-toast-basic	BUTTON Notify	idle 0/0	pictures 20	277 ms	longest 73	draws 77	up 22	frames 61	longest 311	dom 24	draw 14
+glass-avatar-basic	no control	idle 0/0
+glass-video-player-basic	BUTTON Options, 1×	idle 0/0	pictures 19	134 ms	longest 14	draws 69	up 23	frames 13	longest 753	dom 313	draw 352

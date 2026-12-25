@@ -1,0 +1,17 @@
+### button-group
+same GlassButtonGroup.bare | boolean | ok(glass-button-group-basic) effect 10 
+NOEFFECT GlassButtonGroup.backdrop | string |  
+NOEFFECT GlassButtonGroup.tempo | 'default' | 'quick' |  
+same GlassButtonGroup.orientation | 'horizontal' | 'vertical' | ok(glass-button-group-basic) effect 01 
+same GlassButtonGroup.size | 'sm' | 'md' | 'lg' | ok(glass-button-group-basic) effect 101 
+same GlassButtonGroup.material | 'clear' | 'tinted' | ok(glass-button-group-basic) effect 01 
+NOEFFECT GlassButtonGroup.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassButtonGroup.tint | number |  
+same GlassButtonGroup.disabled | boolean | ok(glass-button-group-basic) effect 10 
+NOEFFECT GlassButtonGroup.loop | boolean |  
+skip GlassButtonGroup.…rest | div attributes
+same GlassButtonGroupItem.asChild | boolean | ok(glass-button-group-basic) effect 10 
+same GlassButtonGroupItem.reveal | string | ok(glass-button-group-basic) effect 11 
+skip GlassButtonGroup.GlassButtonGroupSeparator | className
+skip GlassButtonGroup.GlassButtonGroupText | span attributes
+time 66s

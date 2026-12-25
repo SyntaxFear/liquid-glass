@@ -1,0 +1,13 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { let h = await open('club', {theme:'dark'}), { click, b, key, step, p } = mk(h); const Y=()=>p.evaluate(()=>Math.round(scrollY))
+  await step('answers',()=>click(p.locator('[data-post=post0]').getByRole('button',{name:'2 answers'}))); 
+  const inp=()=>p.locator('[data-post=post0]').getByLabel('Answer',{exact:true});
+  await step('reply',async()=>{await click(inp());await p.keyboard.type('Me too 🙂')}); await step('Enter',()=>key('Enter')); console.log('val',JSON.stringify(await inp().inputValue())); await step('again',async()=>{await p.keyboard.type('and a rope');await key('Enter')}); await h.shot('c1-reply')
+  await step('send by mouse',async()=>{await p.keyboard.type('third');await click(p.locator('[data-post=post0]').getByRole('button',{name:'Send'}))}); await h.shot('c1-reply2')
+  await step('half typed, more posts come',async()=>{await click(inp());await p.keyboard.type('half ');for(let i=0;i<6;i++){await p.mouse.wheel(0,900);await h.wait(350)};console.log('y',await Y(),'posts',await p.locator('[data-post]').count());await p.keyboard.type('typed')}); console.log('val',await inp().inputValue(),await Y())
+  await step('hover card',async()=>{const q=await h.mid(p.locator('[data-post=post6] a').first()).catch(()=>null)??await h.mid(p.locator('[data-post=post0] a').first()); await p.locator('[data-post=post6] a').first().scrollIntoViewIfNeeded(); const r=await h.mid(p.locator('[data-post=post6] a').first()); await p.mouse.move(r.x+100,r.y+60);await p.mouse.move(r.x,r.y,{steps:5});await h.wait(900)}); await h.shot('c1-hc')
+  await step('follow in it',async()=>{const q=await h.mid(b('Follow'));await p.mouse.move(q.x,q.y,{steps:12});await h.wait(200);await p.mouse.click(q.x,q.y)}); await h.shot('c1-hc2'); await step('away',()=>p.mouse.move(20,500,{steps:6}))
+  await step('read tab order',async()=>{for(let i=0;i<3;i++)await key('Tab')})
+  await step('bell',()=>click(p.getByRole('button',{name:'Notifications'}))); await h.shot('c1-bell'); await step('note',()=>click(p.getByRole('dialog').getByRole('button',{name:/Ana Beridze/}))); await step('all read',()=>click(b('All read'))); await h.shot('c1-bell2'); await step('menu key delete',async()=>{await p.getByRole('dialog').getByRole('button',{name:/Kwame/}).first().focus();await key('Delete')}); await h.shot('c1-bell3'); await step('esc',()=>key('Escape'))
+  await step('lightbox',()=>click(p.locator('[data-post=post3] button:has(img)').first())); await h.shot('c1-lb'); await step('right',()=>key('ArrowRight')); await step('esc',()=>key('Escape')); await h.wait(500); await h.shot('c1-lb2')
+  console.log(h.errs.join('|')); await h.close() }

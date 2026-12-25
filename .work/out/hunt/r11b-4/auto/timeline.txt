@@ -1,0 +1,25 @@
+### timeline
+DIFF GlassTimeline.items | GlassTimelineEvent[] | ok(glass-timeline-basic) effect 1111111
+   LATER {"$":"droplast"}: +1 -1
+      now   span  {273,112,2,74 1 oklch(0.205 0 none) rgb(0, 136, 255) }
+      fresh span  {273,112,2,130 1 oklch(0.205 0 none) rgb(0, 136, 255) } 
+nodemo GlassTimelineEvent.time |
+nodemo GlassTimelineEvent.timeLabel |
+nodemo GlassTimelineEvent.icon |
+nodemo GlassTimelineEvent.tone |
+nodemo GlassTimelineEvent.active |
+nodemo GlassTimelineEvent.body |
+same GlassTimeline.orientation | 'vertical' | 'horizontal' | ok(glass-timeline-basic) effect 01 
+same GlassTimeline.reversed | boolean | ok(glass-timeline-basic) effect 10 
+same GlassTimeline.alternate | boolean | ok(glass-timeline-sides) effect 01 
+DIFF GlassTimeline.groupByDay | boolean | ok(glass-timeline-basic) effect 10
+   LATER true: +1 -1
+      now   span  {273,72,2,183 1 oklch(0.205 0 none) rgb(0, 136, 255) }
+      fresh span  {273,104,2,194 1 oklch(0.205 0 none) rgb(0, 136, 255) } 
+same GlassTimeline.size | 'sm' | 'md' | 'lg' | ok(glass-timeline-basic) effect 101 
+skip GlassTimeline.onLoadMore | () => unknown
+same GlassTimeline.loadMoreLabel | string | ok(glass-timeline-days) effect 10 
+same GlassTimeline.locale | string | ok(glass-timeline-basic) effect 1011 
+same GlassTimeline.className | string | ok(glass-timeline-basic) effect 11 
+skip GlassTimeline.… | div props
+time 36s

@@ -1,0 +1,21 @@
+### toggle
+DIFF GlassToggle.pressed | boolean | ok(glass-toggle-basic) effect 11
+   LATER back: +5 -6
+      now   button aria-pressed=false type=button {308,176,99,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v=
+      fresh button aria-pressed=true type=button {308,176,99,48 1 rgb(255, 255, 255) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } v= 
+same GlassToggle.defaultPressed | boolean | ok(glass-toggle-basic) effect 11 
+skip GlassToggle.onPressedChange | (pressed, details) => void
+same GlassToggle.icon | ReactNode | ok(glass-toggle-basic) effect 11 
+same GlassToggle.pressedIcon | ReactNode | ok(glass-toggle-basic) effect 10 
+same GlassToggle.iconPosition | 'start' | 'end' | ok(glass-toggle-basic) effect 01 
+same GlassToggle.tone | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | ok(glass-toggle-basic) effect 01111 
+same GlassToggle.size | 'sm' | 'md' | 'lg' | 'xl' | ok(glass-toggle-basic) effect 1101 
+same GlassToggle.disabled | boolean | ok(glass-toggle-basic) effect 10 
+NOEFFECT GlassToggle.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassToggle.tint | number |  
+NOEFFECT GlassToggle.pull | boolean |  
+NOEFFECT GlassToggle.tempo | 'default' | 'quick' |  
+skip GlassToggle.controller | ToggleController
+same GlassToggle.className | string | ok(glass-toggle-basic) effect 10 
+skip GlassToggle.… | button props
+time 33s

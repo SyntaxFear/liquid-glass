@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for(const v of ['x','c','cr']){ const h = await open('cal', {pg:v}); const o=[]; for (const x of ['Next','Next','Previous']){await h.p.getByRole('button',{name:x}).last().click();await h.wait(500);o.push(h.errs.splice(0).length)} console.log(v,o.join(' '));await h.close() } }

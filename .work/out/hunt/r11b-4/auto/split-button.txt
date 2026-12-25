@@ -1,0 +1,37 @@
+### split-button
+DIFF GlassSplitButton.actions | { value; label; icon?; description?; destructive?; disabled? | ok(glass-split-button-basic) effect 1010111
+   LATER {"$":"dropfirst"}: +2 -1
+      now   span aria-hidden=true {355,133,167,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Sendtomorrowat9:00
+   LATER {"$":"droplast"}: +2 -1
+      now   span aria-hidden=true {419,133,37,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Send
+   LATER {"$":"reverse"}: +6 -5
+      now   div aria-label=Send aria-orientation=horizontal data-orientation=horizontal role=toolbar {293,120,315,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=Send aria-orientation=horizontal data-orientation=horizontal role=toolbar {293,120,314,48 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+   LATER {"$":"grow"}: +2 -1
+      now   span aria-hidden=true {419,133,37,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Send
+   LATER {"$":"relabel"}: +2 -1
+      now   span aria-hidden=true {412,133,52,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Zebra0
+   LATER {"$":"one"}: +2 -1
+      now   span aria-hidden=true {444,133,37,23 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh TEXT Send 
+skip GlassSplitButton.onAction | (value) => unknown
+same GlassSplitButton.remember | boolean | ok(glass-split-button-basic pressed) effect 10 
+skip GlassSplitButton.value | V
+skip GlassSplitButton.defaultValue | V
+skip GlassSplitButton.onValueChange | (value) => void
+NOEFFECT GlassSplitButton.pendingLabel | string |  
+same GlassSplitButton.menuLabel | string | ok(glass-split-button-basic) effect 11 
+same GlassSplitButton.size | 'sm' | 'md' | 'lg' | ok(glass-split-button-basic) effect 110 
+same GlassSplitButton.material | 'clear' | 'tinted' | ok(glass-split-button-basic) effect 01 
+NOEFFECT GlassSplitButton.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassSplitButton.tint | number |  
+same GlassSplitButton.disabled | boolean | ok(glass-split-button-basic) effect 10 
+same GlassSplitButton.side | 'top' | 'right' | 'bottom' | 'left' | ok(glass-split-button-basic pressed) effect 0101 
+same GlassSplitButton.align | 'start' | 'center' | 'end' | ok(glass-split-button-basic pressed) effect 101 
+NOEFFECT GlassSplitButton.tempo | 'default' | 'quick' |  
+same GlassSplitButton.className | string | ok(glass-split-button-basic) effect 11 
+time 86s

@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for (const theme of ['light', 'dark']) { const p = await open('Prosed', { width: 500, height: 700, theme, wait: 6000 }); await p.screenshot({ path: `prosed-${theme}.png` }); await p.context().close() } }

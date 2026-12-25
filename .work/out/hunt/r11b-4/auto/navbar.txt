@@ -1,0 +1,23 @@
+### navbar
+same GlassNavbar.variant | 'pill' | 'bar' | ok(glass-navbar-basic) effect 01 
+NOEFFECT GlassNavbar.hideOnScroll | boolean |  
+same GlassNavbar.skipTo | string | null | ok(glass-navbar-basic) effect 11 
+same GlassNavbar.skipLabel | string | ok(glass-navbar-basic) effect 10 
+same GlassNavbar.surface | 'frosted' | 'clear' | 'liquid' | 'hybrid' | ok(glass-navbar-basic) effect 0010 
+NOEFFECT GlassNavbar.className | string |  
+same GlassNavbarBrand.href | string | ok(glass-navbar-basic) effect 11 
+same GlassNavbarLinks.aria-label | string | ok(glass-navbar-basic) effect 11 
+same GlassNavbarLinks.menuLabel | string | ok(glass-navbar-fold) effect 10 
+DIFF GlassNavbarLinks.closeLabel | string | ok(glass-navbar-fold pressed) effect 10
+   LATER {"$":"undef"}: +0 -1
+      now   -
+      fresh div aria-hidden=true {615,57,14,352 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +0 -1
+      now   -
+      fresh div aria-hidden=true {615,57,14,352 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassNavbarLink.current | boolean | ok(glass-navbar-basic) effect 11 
+same GlassNavbarAction.variant | 'quiet' | 'solid' | ok(glass-navbar-basic) effect 10 
+NOEFFECT GlassNavbarBrand./ Link | boolean |  
+NOEFFECT GlassNavbarBrand.Action asChild | boolean |  
+skip GlassNavbarActions.… | div props
+time 20s

@@ -1,0 +1,59 @@
+### command
+DIFF GlassCommand.items | GlassCommandItem[] | ok(glass-command-basic open) effect 1111111
+   LATER {"$":"droplast"}: +2 -2
+      now   div aria-keyshortcuts=Control+Shift+L aria-selected=false role=option {235,150,430,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-keyshortcuts=Control+Shift+L aria-selected=true role=option {235,150,430,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER {"$":"reverse"}: +2 -2
+      now   div aria-selected=false role=option {235,150,430,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=true role=option {235,150,430,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER {"$":"grow"}: +2 -2
+      now   div aria-keyshortcuts=Control+Shift+L aria-selected=false role=option {235,150,430,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-keyshortcuts=Control+Shift+L aria-selected=true role=option {235,150,430,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) }
+   LATER {"$":"relabel"}: +2 -2
+      now   div aria-keyshortcuts=Control+Shift+L aria-selected=false role=option {235,150,430,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-keyshortcuts=Control+Shift+L aria-selected=true role=option {235,150,430,40 1 oklch(0.205 0 none) oklab(0.205 0 0 / 0.1) } 
+   ERR React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. defaultOpen defaultopen
+nodemo GlassCommandItem.value |
+nodemo GlassCommandItem.label |
+nodemo GlassCommandItem.description |
+nodemo GlassCommandItem.icon |
+nodemo GlassCommandItem.keywords |
+nodemo GlassCommandItem.group |
+nodemo GlassCommandItem.shortcut |
+skip GlassCommandItem.onSelect | () => unknown
+nodemo GlassCommandItem.items |
+nodemo GlassCommandItem.loadItems |
+nodemo GlassCommandItem.placeholder |
+nodemo GlassCommandItem.disabled |
+NOEFFECT GlassCommand.loadItems | (query: string, signal: AbortSignal) => Promise<GlassCommand |  
+NOEFFECT GlassCommand.recent | string[] |  
+NOEFFECT GlassCommand.recentLabel | string |  
+skip GlassCommand.onAction | (item: GlassCommandItem) => unknown
+DIFF GlassCommand.label | string | ok(glass-command-basic open) effect 10
+   LATER "Zebra": +1 -1
+      now   div aria-label=Commands role=listbox tabindex=-1 {227,114,446,352 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-label=Zebra role=listbox tabindex=-1 {227,114,446,352 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassCommand.placeholder | string | ok(glass-command-basic open) effect 10 
+same GlassCommand.query | string | ok(glass-command-basic open) effect 10 
+same GlassCommand.defaultQuery | string | ok(glass-command-basic open) effect 11 
+skip GlassCommand.onQueryChange | (query: string) => void
+same GlassCommand.pages | string[] | ok(glass-command-fetched open) effect 0000001 
+same GlassCommand.defaultPages | string[] | ok(glass-command-basic open) effect 10 
+skip GlassCommand.onPagesChange | (pages: string[]) => void
+NOEFFECT GlassCommand.empty | ReactNode |  
+NOEFFECT GlassCommand.announcement | (change) => string | null |  
+NOEFFECT GlassCommand.loadingLabel | string |  
+NOEFFECT GlassCommand.errorLabel | string |  
+NOEFFECT GlassCommand.retryLabel | string |  
+same GlassCommand.footer | ReactNode | ok(glass-command-basic open) effect 110 
+skip GlassCommand.keyLabels | { move?; run?; back?; close? }
+skip GlassCommand.controller | CommandController
+same GlassCommand.className | string | ok(glass-command-basic open) effect 11 
+NOEFFECT GlassCommandDialog.shortcut | string | null |  
+skip GlassCommandDialog.children | ReactNode
+same GlassCommandDialog.open | boolean | ok(glass-command-dialog open) effect 10 
+same GlassCommandDialog.defaultOpen | boolean | ok(glass-command-dialog open) effect 10 
+skip GlassCommandDialog.onOpenChange | (open: boolean) => void
+same GlassCommandDialog.dim | number | ok(glass-command-dialog pressed) effect 111 
+skip GlassCommand.… | div props
+time 91s

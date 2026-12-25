@@ -1,0 +1,15 @@
+### radio-group
+same RadioGroup.options | { value, label, description?, disabled? }[] | ok(radio-group) effect 1111111 
+same RadioGroup.value | string | ok(radio-group) effect 01 
+skip RadioGroup.onChange | (value: string) => void
+same RadioGroup.label | string | ok(radio-group) effect 11 
+NOEFFECT RadioGroup.ariaLabel | string |  
+same RadioGroup.direction | 'vertical' | 'horizontal' | ok(radio-group) effect 01 
+same RadioGroup.size | 'sm' | 'md' | 'lg' | ok(radio-group) effect 101 
+same RadioGroup.color | string | ok(radio-group) effect 11 
+same RadioGroup.name | string | ok(radio-group) effect 10 
+same RadioGroup.required | boolean | ok(radio-group) effect 10 
+same RadioGroup.disabled | boolean | ok(radio-group) effect 10 
+NOEFFECT RadioGroup.swell | number |  
+same RadioGroup.theme | 'light' | 'dark' | ok(radio-group) effect 01 
+time 29s

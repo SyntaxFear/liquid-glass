@@ -1,0 +1,12 @@
+const { mk } = require('./u.cjs')
+module.exports = async ({ open }) => { const T=!!process.env.T,n=T?'f1p':'f1'; let h = await open('shop', {theme:process.env.L?'light':'dark',touch:T,pg:'checkout'}), { b, click, key, step, p } = mk(h); const tap=T?async(l)=>{await l.scrollIntoViewIfNeeded().catch(()=>{});await h.wait(250);await h.tap(l)}:click
+ const f=(x)=>p.getByLabel(x,{exact:true}).last(), put=async(x,t)=>{await tap(f(x));await p.keyboard.type(t)}
+ await step('go with none',()=>tap(b('Go on'))); await h.shot(n+'-1')
+ await step('names',async()=>{await put('First name','Ana');await key('Tab');await p.keyboard.type('Too');await key('Tab');await p.keyboard.type('ana@')}); await step('phone',async()=>{await key('Tab');await h.wait(100);console.log(await h.focus());await tap(p.locator('input[type=tel]').last());await p.keyboard.type('555123456')}); await h.shot(n+'-2')
+ await step('city',async()=>{await tap(p.getByRole('combobox',{name:'City'}));await p.keyboard.type('bat')}); await h.shot(n+'-3'); await step('enter',()=>key('Enter')); await step('enter again = submit',()=>key('Enter')); await h.shot(n+'-4')
+ await step('mail right',async()=>{await tap(p.locator('input[type=email]'));await key('Control+a');await p.keyboard.type('old@x.com');await key('Enter')}); await h.wait(500); await h.shot(n+'-5')
+ await step('mail',async()=>{await key('Control+a');await p.keyboard.type('ana@x.com');await tap(p.locator('form').getByRole('button').last())}); await h.wait(700); await h.shot(n+'-6'); console.log('y',await p.evaluate(()=>scrollY))
+ await step('go without day',()=>tap(b('Go on'))); await h.shot(n+'-7'); await step('open day',()=>tap(p.getByRole('button',{name:/date/i}).last())); await h.shot(n+'-8'); await step('29',()=>tap(p.getByRole('dialog').locator('td[aria-label*="December 29,"]').first()))
+ await step('hour',()=>tap(p.getByRole('button',{name:/time/i}).last())); await h.shot(n+'-9'); await step('pick',()=>tap(p.getByRole('option').nth(15))); await step('note',async()=>{await tap(p.locator('textarea').last());await p.keyboard.type('Ring twice\nthe dog barks')}); await h.shot(n+'-10')
+ await step('back',()=>tap(b('Back'))); console.log(await p.locator('input').evaluateAll(l=>l.map(e=>e.value).join(','))); await h.shot(n+'-11'); await step('forward',async()=>{await tap(b('Go on'));await h.wait(1200)}); await h.shot(n+'-12'); await step('go on',()=>tap(b('Go on'))); await h.shot(n+'-13')
+ console.log(h.errs.join('|')); await h.close() }

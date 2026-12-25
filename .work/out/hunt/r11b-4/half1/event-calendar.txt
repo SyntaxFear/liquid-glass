@@ -1,0 +1,39 @@
+### event-calendar
+same GlassEventCalendar.events | GlassEventCalendarEvent[] | ok(glass-event-calendar-basic) effect 1101111 
+DIFF GlassEventCalendar.renderEvent | (event) => ReactNode | ok(glass-event-calendar-basic pressed) effect 110
+   LATER {"$":"node"}: +118 -1
+      now   section  {36,16,828,688 1 rgb(11, 11, 12) rgb(236, 236, 238) }
+      fresh TEXT 
+   LATER {"$":"undef"}: +68 -72
+      now   button aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day tabindex=-1 type=button {326,173,297,22 1 oklch(0.205 0 none) oklab(0.976701 0.000745118 -0.0025394 / 0.85) } v=
+      fresh button aria-expanded=true aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day data-open= tabindex=0 type=button {326,173,297,22 1 oklch(0.205 0 none) oklab(0.976701 0.000745118 -0.0025394 / 0.85) } v=
+   LATER back: +68 -72
+      now   button aria-expanded=false aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day tabindex=-1 type=button {326,173,297,22 1 oklch(0.205 0 none) oklab(0.976701 0.000745118 -0.0025394 / 0.85) } v=
+      fresh button aria-expanded=true aria-haspopup=dialog aria-label=Mei is in Porto, Wed, October 14 – Fri, October 16, All day data-open= tabindex=0 type=button {326,173,297,22 1 oklch(0.205 0 none) oklab(0.976701 0.000745118 -0.0025394 / 0.85) } v= 
+   ERR PAGE renderEvent is not a function
+same GlassEventCalendar.view | 'day' | 'week' | 'month' | 'agenda' | ok(glass-event-calendar-basic) effect 1011 
+same GlassEventCalendar.views | GlassEventCalendarView[] | ok(glass-event-calendar-basic) effect 0000001 
+DIFF GlassEventCalendar.from | string | ok(glass-event-calendar-details) effect 11
+   LATER "Zebra": +20 -20
+      now   div role=row {163,202,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div role=row {163,-204,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +20 -20
+      now   div role=row {163,202,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div role=row {163,-204,574,936 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassEventCalendar.weekStartsOn | number | ok(glass-event-calendar-basic) effect 011
+   LATER 200: +32 -32
+      now   div role=row {69,-256,762,1248 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div role=row {69,-204,762,1248 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassEventCalendar.hourCycle | 12 | 24 | ok(glass-event-calendar-basic) effect 10 
+same GlassEventCalendar.locale | string | ok(glass-event-calendar-basic) effect 1011 
+DIFF GlassEventCalendar.now | string | ok(glass-event-calendar-basic) effect 11
+   LATER "Zebra": +11 -11
+      now   h2 aria-live=polite {68,56,158,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh h2 aria-live=polite {68,56,157,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +11 -11
+      now   h2 aria-live=polite {68,56,158,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh h2 aria-live=polite {68,56,157,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassEventCalendar.readOnly | boolean | ok(glass-event-calendar-basic) effect 10 
+same GlassEventCalendar.labels | Partial<GlassEventCalendarLabels> | ok(glass-event-calendar-basic) effect 1 
+same GlassEventCalendar.className | string | ok(glass-event-calendar-basic) effect 10 
+time 59s

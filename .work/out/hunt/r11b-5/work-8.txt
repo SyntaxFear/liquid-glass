@@ -1,0 +1,6 @@
+glass-copy-button-basic	BUTTON Copy link	idle 0/0	pictures 26	273 ms	longest 33	draws 95	up 26	frames 95	longest 205	dom 34	draw 16
+glass-search-basic	combobox Search	idle 0/0	pictures 17	249 ms	longest 25	draws 44	up 17	frames 70	longest 102	dom 24	draw 60
+glass-tooltip-basic	BUTTON Archive	idle 0/89	pictures 31	344 ms	longest 27	draws 133	up 31	frames 95	longest 162	dom 120	draw 41
+glass-action-bar-basic	BUTTON Move	idle 0/0	pictures 3	25 ms	longest 13	draws 56	up 3	frames 27	longest 371	dom 133	draw 173
+glass-badge-basic	no control	idle 2/43
+glass-marquee-basic	BUTTON Pause	idle 0/41	pictures 18	201 ms	longest 29	draws 184	up 18	frames 146	longest 66	dom 26	draw 19

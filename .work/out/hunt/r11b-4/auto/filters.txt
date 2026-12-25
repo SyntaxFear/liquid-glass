@@ -1,0 +1,28 @@
+### filters
+same GlassFilters.fields | GlassFilterField<Row>[] | ok(glass-filters-basic) effect 0000111 
+skip GlassFilters.value | { field, operator, value }[]
+skip GlassFilters.defaultValue | { field, operator, value }[]
+skip GlassFilters.onValueChange | { field, operator, value }[]
+same GlassFilters.match | 'all' | 'any' | ok(glass-filters-basic) effect 01 
+same GlassFilters.defaultMatch | 'all' | 'any' | ok(glass-filters-views) effect 01 
+skip GlassFilters.onMatchChange | 'all' | 'any'
+same GlassFilters.results | number | ok(glass-filters-basic) effect 111 
+same GlassFilters.total | number | ok(glass-filters-basic) effect 111 
+same GlassFilters.size | 'sm' | 'md' | 'lg' | ok(glass-filters-basic) effect 101 
+same GlassFilters.disabled | boolean | ok(glass-filters-basic) effect 10 
+same GlassFilters.labels | Partial<GlassFiltersLabels> | ok(glass-filters-basic) effect 1 
+same GlassFilters.locale | string | ok(glass-filters-fields) effect 1011 
+same GlassFilters.className | string | ok(glass-filters-views) effect 10 
+NOEFFECT GlassFilters.field id | string |  
+NOEFFECT GlassFilters.field label | string |  
+NOEFFECT GlassFilters.field type | 'text' | 'number' | 'options' | 'date' | 'boolean' |  
+NOEFFECT GlassFilters.field icon | ReactNode |  
+skip GlassFilters.field accessor | (row) => unknown
+NOEFFECT GlassFilters.field operators | GlassFilterOperator[] |  
+NOEFFECT GlassFilters.field options | GlassListboxOption[] |  
+NOEFFECT GlassFilters.field format | Intl.NumberFormatOptions |  
+same GlassFilters.step | number | ok(glass-filters-basic) effect 11 
+NOEFFECT GlassFilters.field min | string |  
+same GlassFilters.max | string | ok(glass-filters-basic) effect 10 
+skip GlassFilters.applyFilters | (rows, value, fields, match?) => rows
+time 143s

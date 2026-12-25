@@ -1,0 +1,9 @@
+### skeleton
+same GlassSkeleton.shape | 'text' | 'circle' | 'block' | ok(glass-skeleton-basic) effect 111 
+same GlassSkeleton.lines | number | ok(glass-skeleton-basic) effect 111 
+same GlassSkeleton.loading | boolean | ok(glass-skeleton-basic) effect 01 
+skip GlassSkeleton.children | ReactNode
+same GlassSkeleton.fallback | ReactNode | ok(glass-skeleton-basic) effect 111 
+same GlassSkeleton.label | string | ok(glass-skeleton-basic) effect 11 
+same GlassSkeleton.className | string | ok(glass-skeleton-basic) effect 11 
+time 16s

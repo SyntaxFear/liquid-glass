@@ -1,0 +1,29 @@
+### sheet
+same GlassSheet.side | 'bottom' | 'top' | 'left' | 'right' | 'start' | 'end' | ok(glass-sheet-basic open) effect 011111 
+DIFF GlassSheet.snapPoints | (number | string)[] | ok(glass-sheet-sides open) effect 1110011
+   LATER {"$":"reverse"}: +17 -17
+      now   div aria-modal=true data-open= data-side=bottom role=dialog tabindex=-1 {194,652,512,1080 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-modal=true data-open= data-side=bottom role=dialog tabindex=-1 {194,112,512,1080 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+skip GlassSheet.open | UI SDK Drawer
+skip GlassSheet.defaultOpen | UI SDK Drawer
+skip GlassSheet.onOpenChange | UI SDK Drawer
+NOEFFECT GlassSheet.dismissible | boolean |  
+DIFF GlassSheet.modal | boolean | 'trap-focus' | ok(glass-sheet-basic open) effect 01
+   LATER back: +0 -0
+      now   -
+      fresh - 
+same GlassSheet.driver | 'pointer' | 'scroll-snap' | 'auto' | ok(glass-sheet-basic open) effect 010 
+same GlassSheetContent.grabber | boolean | ok(glass-sheet-basic open) effect 01 
+same GlassSheetContent.grabberLabel | string | ok(glass-sheet-sides open) effect 10 
+same GlassSheetContent.dim | number | ok(glass-sheet-basic open) effect 111 
+same GlassSheetContent.tint | number | ok(glass-sheet-basic open) effect 111 
+NOEFFECT GlassSheetContent.blur | number |  
+skip GlassSheetContent.optics | GlassOptics
+same GlassSheetTrigger.asChild | boolean | ok(glass-sheet-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+skip GlassSheetTitle./ GlassSheetDescription | className
+same GlassSheetClose.variant | 'quiet' | 'solid' | 'destructive' | ok(glass-sheet-basic open) effect 111 
+skip GlassSheetClose.type | 'submit'
+NOEFFECT GlassSheetClose.value | string |  
+skip GlassSheetClose.action | () => unknown
+time 73s

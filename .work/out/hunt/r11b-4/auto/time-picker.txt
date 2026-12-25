@@ -1,0 +1,53 @@
+### time-picker
+DIFF GlassTimePicker.value | string | null | ok(glass-time-picker-columns open) effect 001
+   LATER null: +3 -3
+      now   div aria-selected=false role=option tabindex=-1 {207,29,56,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=-1 {207,229,56,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTimePicker.defaultValue | string | null | ok(glass-time-picker-columns open) effect 111 
+skip GlassTimePicker.onValueChange | (value: string | null) => void
+same GlassTimePicker.variant | 'list' | 'columns' | ok(glass-time-picker-basic open) effect 01 
+DIFF GlassTimePicker.step | number | ok(glass-time-picker-basic open) effect 11
+   LATER 2: +502 -502
+      now   div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-21129,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER 3: +323 -323
+      now   div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-13969,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTimePicker.min | string | ok(glass-time-picker-basic open) effect 10
+   LATER {"$":"undef"}: +34 -34
+      now   div aria-selected=false role=option tabindex=0 {353,231,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -34
+      now   div aria-selected=false role=option tabindex=0 {353,231,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassTimePicker.max | string | ok(glass-time-picker-basic open) effect 10
+   LATER {"$":"undef"}: +34 -34
+      now   div aria-selected=false role=option tabindex=0 {353,231,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +34 -34
+      now   div aria-selected=false role=option tabindex=0 {353,231,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-selected=false role=option tabindex=0 {353,-1089,194,40 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTimePicker.withSeconds | boolean | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.hourCycle | 12 | 24 | ok(glass-time-picker-basic open) effect 01 
+same GlassTimePicker.presets | { label, value }[] | ok(glass-time-picker-basic open) effect 0000001 
+NOEFFECT GlassTimePicker.name | string |  
+same GlassTimePicker.required | boolean | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.disabled | string | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.readOnly | boolean | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.form | boolean | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.size | 'sm' | 'md' | 'lg' | ok(glass-time-picker-basic open) effect 110 
+same GlassTimePicker.open | boolean | ok(glass-time-picker-basic open) effect 01 
+same GlassTimePicker.defaultOpen | boolean | ok(glass-time-picker-basic open) effect 01 
+skip GlassTimePicker.onOpenChange | boolean
+same GlassTimePicker.locale | string | ok(glass-time-picker-basic open) effect 1011 
+same GlassTimePicker.chooseLabel | string | ok(glass-time-picker-basic open) effect 10 
+same GlassTimePicker.clearLabel | ReactNode | ok(glass-time-picker-basic open) effect 110 
+same GlassTimePicker.hourLabel | string | ok(glass-time-picker-columns open) effect 10 
+same GlassTimePicker.minuteLabel | string | ok(glass-time-picker-columns open) effect 10 
+same GlassTimePicker.secondLabel | string | ok(glass-time-picker-columns open) effect 10 
+same GlassTimePicker.periodLabel | string | ok(glass-time-picker-columns open) effect 10 
+NOEFFECT GlassTimePicker.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassTimePicker.tempo | 'default' | 'quick' |  
+same GlassTimePicker.className | string | ok(glass-time-picker-columns open) effect 01 
+skip GlassTimePicker.… | div props
+time 40s

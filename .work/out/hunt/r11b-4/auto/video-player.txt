@@ -1,0 +1,24 @@
+### video-player
+same GlassVideoPlayer.label | string | ok(glass-video-player-basic) effect 11 
+DIFF GlassVideoPlayer.src | string | ok(glass-video-player-basic) effect 11
+   LATER {"$":"undef"}: +6 -34
+      now   div  {114,56,672,378 1 rgb(255, 255, 255) oklab(0 0 0 / 0.65) }
+      fresh span  {410,205,80,80 1 rgb(255, 255, 255) oklab(0 0 0 / 0.45) } 
+same GlassVideoPlayer.poster | string | ok(glass-video-player-basic) effect 11 
+skip GlassVideoPlayer.children | ReactNode
+same GlassVideoPlayer.speeds | number[] | ok(glass-video-player-basic) effect 111 
+DIFF GlassVideoPlayer.color | string | ok(glass-video-player-live) effect 11
+   LATER "#ff0000": +1 -1
+      now   img alt= src=data:image/webp;base64,UklGRkwVAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh img alt= src=data:image/webp;base64,UklGRjIUAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+   LATER "rgb(0 200 0)": +1 -1
+      now   img alt= src=data:image/webp;base64,UklGRkwVAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh img alt= src=data:image/webp;base64,UklGRqYUAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   img alt= src=data:image/webp;base64,UklGRkwVAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) }
+      fresh img alt= src=data:image/webp;base64,UklGRo4UAABXRUJQVlA4WAoAAAAgAAAAfwIAZwEASUNDUMgBAAAAAAHIAAAAAAQwAAB {226,60,448,252 1 rgb(255, 255, 255) rgba(0, 0, 0, 0) } 
+same GlassVideoPlayer.labels | Partial<GlassVideoPlayerLabels> | ok(glass-video-player-basic) effect 1 
+same GlassVideoPlayer.locale | string | ok(glass-video-player-basic) effect 1011 
+same GlassVideoPlayer.className | string | ok(glass-video-player-basic) effect 11 
+skip GlassVideoPlayer.… | video props
+time 26s

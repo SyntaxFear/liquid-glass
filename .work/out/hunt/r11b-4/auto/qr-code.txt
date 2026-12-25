@@ -1,0 +1,18 @@
+### qr-code
+same GlassQrCode.value | string | ok(glass-qr-code-basic) effect 11 
+   ERR PAGE Cannot read properties of undefined (reading 'length')
+same GlassQrCode.size | 'sm' | 'md' | 'lg' | ok(glass-qr-code-save) effect 101 
+same GlassQrCode.level | 'L' | 'M' | 'Q' | 'H' | ok(glass-qr-code-basic) effect 0011 
+same GlassQrCode.mark | ReactNode | ok(glass-qr-code-basic) effect 10 
+same GlassQrCode.color | string | ok(glass-qr-code-mark) effect 11 
+DIFF GlassQrCode.background | string | ok(glass-qr-code-mark) effect 11
+   LATER "Zebra": +1 -1
+      now   span aria-label=QR code for Morning Room role=img {186,90,160,160 1 rgb(0, 0, 0) color(xyz-d65 0.835362 0.866307 0.752631) }
+      fresh span aria-label=QR code for Morning Room role=img {186,90,160,160 1 rgb(0, 0, 0) rgb(255, 255, 255) } 
+same GlassQrCode.label | string | ok(glass-qr-code-basic) effect 11 
+same GlassQrCode.download | string | ok(glass-qr-code-basic) effect 10 
+NOEFFECT GlassQrCode.downloadLabel | string |  
+NOEFFECT GlassQrCode.errorLabel | string |  
+same GlassQrCode.className | string | ok(glass-qr-code-basic) effect 01 
+skip GlassQrCode.saveQrCode | (element, file?) => Promise<void>
+time 42s

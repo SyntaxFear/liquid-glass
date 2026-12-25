@@ -1,0 +1,101 @@
+### attachment
+skip GlassAttachment.file | File | { name, type?, size? }
+DIFF GlassAttachment.src | string | ok(glass-attachment-basic) effect 11
+   LATER back: +2 -2
+      now   button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=-1 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=0 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassAttachment.alt | string | ok(glass-attachment-basic) effect 11 
+DIFF GlassAttachment.caption | ReactNode | ok(glass-attachment-states) effect 111
+   LATER "Zebra": +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.981588 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952035 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"node"}: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.803255 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.963535 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.479113 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952041 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.350001 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.924173 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassAttachment.variant | 'tile' | 'row' | ok(glass-attachment-basic) effect 11
+   LATER back: +2 -2
+      now   button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=-1 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=0 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+same GlassAttachment.size | 'sm' | 'md' | 'lg' | ok(glass-attachment-basic) effect 101 
+DIFF GlassAttachment.status | 'uploading' | 'failed' | ok(glass-attachment-basic) effect 11
+   LATER "uploading": +3 -3
+      now   svg aria-hidden=true {274,170,32,32 0.826899 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {274,170,32,32 0.96354 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +2 -2
+      now   button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=-1 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=0 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+DIFF GlassAttachment.progress | number | ok(glass-attachment-states) effect 111
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.849233 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952074 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassAttachment.href | string | ok(glass-attachment-basic) effect 10 
+DIFF GlassAttachment.download | boolean | string | ok(glass-attachment-states) effect 11
+   LATER true: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.993479 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.924079 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER false: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.889342 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952044 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.647485 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.938867 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+skip GlassAttachment.onClick | (event) => void
+skip GlassAttachment.onRemove | () => void
+skip GlassAttachment.onRetry | () => void
+DIFF GlassAttachment.uploadingLabel | string | ok(glass-attachment-states) effect 11
+   LATER "Zebra": +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.993498 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.963534 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.778756 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952015 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.522118 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952041 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassAttachment.errorLabel | string | ok(glass-attachment-states) effect 11
+   LATER "Zebra": +0 -1
+      now   -
+      fresh svg aria-hidden=true {398,134,32,32 0.924036 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.907203 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.92407 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.621048 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.924072 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassAttachment.retryLabel | string | ok(glass-attachment-states) effect 11
+   LATER "Zebra": +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.981625 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952052 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER {"$":"undef"}: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.778678 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.938845 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.459679 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.95208 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassAttachment.removeLabel | string | ok(glass-attachment-basic) effect 10 
+same GlassAttachment.locale | string | ok(glass-attachment-basic) effect 0011 
+DIFF GlassAttachmentGroup.layout | 'wrap' | 'strip' | ok(glass-attachment-states) effect 11
+   LATER "wrap": +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.997102 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952035 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER "strip": +1 -1
+      now   svg aria-hidden=true {294,170,32,32 0.889524 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {294,170,32,32 0.951964 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+   LATER back: +1 -1
+      now   svg aria-hidden=true {398,134,32,32 0.849145 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {398,134,32,32 0.952041 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassAttachmentGroup.size | 'sm' | 'md' | 'lg' | ok(glass-attachment-basic) effect 101 
+DIFF GlassAttachmentGroup.lightbox | boolean | ok(glass-attachment-basic) effect 01
+   LATER false: +3 -3
+      now   button aria-label=Remove Harbour in the evening.jpg type=button {306,148,22,22 1 oklch(0.439 0 none) rgb(255, 255, 255) } v=
+      fresh button aria-label=Remove Harbour in the evening.jpg tabindex=0 type=button {306,148,22,22 1 oklch(0.439 0 none) rgb(255, 255, 255) } v=
+   LATER back: +5 -5
+      now   button aria-haspopup=dialog aria-label=A harbour in the evening type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh button aria-haspopup=dialog aria-label=A harbour in the evening tabindex=0 type=button {258,154,64,64 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+time 34s

@@ -1,0 +1,3 @@
+### rich-text-editor
+same GlassRichTextEditor.maxRows | number | ok(glass-rich-text-editor-basic) effect 101 
+time 5s

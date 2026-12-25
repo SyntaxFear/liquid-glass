@@ -1,0 +1,26 @@
+### questionnaire
+DIFF GlassQuestionnaire.questions | GlassQuestion[] | ok(glass-questionnaire-basic) effect 1111111
+   LATER {"$":"reverse"}: +29 -9
+      now   div aria-label=About your trip role=group {226,56,448,386 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) }
+      fresh div aria-label=About your trip role=group {226,56,448,260 1 oklch(0.205 0 none) oklab(0.999994 0.0000455677 0.0000200868 / 0.6) } 
+skip GlassQuestionnaire.onComplete | (answers) => unknown
+skip GlassQuestionnaire.defaultAnswers | GlassAnswers
+skip GlassQuestionnaire.onAnswersChange | (answers) => void
+NOEFFECT GlassQuestionnaire.autoAdvance | boolean |  
+same GlassQuestionnaire.summary | boolean | ok(glass-questionnaire-single) effect 10 
+same GlassQuestionnaire.disabled | boolean | ok(glass-questionnaire-basic) effect 10 
+same GlassQuestionnaire.labels | Partial<GlassQuestionnaireLabels> | ok(glass-questionnaire-basic) effect 1 
+same GlassQuestionnaire.className | string | ok(glass-questionnaire-basic) effect 10 
+NOEFFECT GlassQuestionnaire.question type | 'single' | 'multiple' | 'text' | 'scale' |  
+NOEFFECT GlassQuestionnaire.question title | ReactNode |  
+NOEFFECT GlassQuestionnaire.description | ReactNode |  
+NOEFFECT GlassQuestionnaire.question required | boolean |  
+NOEFFECT GlassQuestionnaire.question options | GlassQuestionOption[] |  
+NOEFFECT GlassQuestionnaire.question other | boolean |  
+NOEFFECT GlassQuestionnaire.question placeholder | string |  
+NOEFFECT GlassQuestionnaire.question min | number |  
+same GlassQuestionnaire.max | number | ok(glass-questionnaire-basic) effect 111 
+NOEFFECT GlassQuestionnaire.question minLabel | string |  
+same GlassQuestionnaire.maxLabel | string | ok(glass-questionnaire-basic) effect 10 
+   ERR React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. maxLabel maxlabel
+time 46s

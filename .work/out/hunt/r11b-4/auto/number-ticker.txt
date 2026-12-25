@@ -1,0 +1,40 @@
+### number-ticker
+same GlassNumberTicker.value | number | ok(glass-number-ticker-basic) effect 11 
+NOEFFECT GlassNumberTicker.from | number |  
+NOEFFECT GlassNumberTicker.duration | number |  
+same GlassNumberTicker.format | NumberFormatOptions | (value) => string | ok(glass-number-ticker-basic) effect 11 
+same GlassNumberTicker.compact | boolean | ok(glass-number-ticker-basic) effect 10 
+same GlassNumberTicker.prefix | ReactNode | ok(glass-number-ticker-basic) effect 110 
+same GlassNumberTicker.suffix | ReactNode | ok(glass-number-ticker-basic) effect 111 
+skip GlassNumberTicker.until | Date | number | string
+DIFF GlassNumberTicker.units | ('days' | 'hours' | 'minutes' | 'seconds')[] | ok(glass-number-ticker-until) effect 1100011
+   LATER {"$":"reverse"}: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,28secondsTenseconds4hours,1minute,28seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds
+   LATER {"$":"grow"}: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,27secondsTenseconds4hours,1minute,27seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds
+   LATER {"$":"relabel"}: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,25secondsTenseconds4hours,1minute,25seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds
+   LATER {"$":"one"}: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,24secondsTenseconds4hours
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours
+   LATER back: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,22secondsTenseconds4hours,1minute,22seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds 
+DIFF GlassNumberTicker.size | 'sm' | 'md' | 'lg' | ok(glass-number-ticker-until) effect 101
+   LATER "lg": +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,28secondsTenseconds4hours,1minute,28seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds
+   LATER back: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,27secondsTenseconds4hours,1minute,27seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds 
+DIFF GlassNumberTicker.variant | 'plain' | 'glass' | ok(glass-number-ticker-until) effect 11
+   LATER back: +1 -1
+      now   TEXT Bookingforthesummeropensin12days,5hours,2minutes,28secondsTenseconds4hours,1minute,28seconds
+      fresh TEXT Bookingforthesummeropensin12days,5hours,2minutes,30secondsTenseconds4hours,1minute,30seconds 
+skip GlassNumberTicker.onEnd | () => void
+same GlassNumberTicker.locale | string | ok(glass-number-ticker-basic) effect 1010 
+same GlassNumberTicker.className | string | ok(glass-number-ticker-basic) effect 11 
+time 43s

@@ -1,0 +1,147 @@
+installation | p19 | SENT 4 7
+layout | p3 | SENT 17 20
+layout | p6 | SENT 5 7
+ai | list1.2 | code | en only: `/docs/<page>.md` | tr only: `/docs/<sayfa>.md`
+ai | list1.3 | code | en only: `/r/<item>.json` | tr only: `/r/<öğe>.json`
+button | note2 | keys | en only:  | tr only: Alt
+button | p18 | SENT 6 8
+action-button | p13 | SENT 8 10
+slide-to-confirm | list6.1 | SENT 5 8
+slide-to-confirm | p9 | SENT 6 8
+button-group | note2 | keys | en only:  | tr only: Tab
+button-group | p5 | code | en only:  | tr only: `clear`
+button-group | p10 | code | en only:  | tr only: `keep`
+button-group | p10 | SENT 14 17
+button-group | disabled | keys | en only:  | tr only: Tab
+floating-action-button | position | keys | en only:  | tr only: Alt
+toolbar | p5 | keys | en only:  | tr only: Alt
+sidebar | p9 | SENT 3 5
+sidebar | GlassSidebarMenuButton current | keys | en only:  | tr only: Alt
+sidebar | GlassSidebarMenuButton disabled | keys | en only:  | tr only: Alt
+sidebar | list15.1 | keys | en only:  | tr only: Alt
+tab-bar | when.use0 | keys | en only: Home | tr only: 
+tab-bar | list13.0 | SENT 2 4
+stepper | p4 | code | en only:  | tr only: `onClick`
+command | p8 | SENT 6 8
+command | GlassCommandItem group | keys | en only:  | tr only: Alt
+search | p5 | SENT 9 12
+form | p5 | code | en only: `{ name: message }` | tr only: `{ ad: mesaj }`
+form | p5 | SENT 10 12
+form | GlassForm onSubmitError | code | en only: `{ name: message }` | tr only: `{ ad: mesaj }`
+input | p5 | SENT 7 9
+input | p7 | SENT 10 13
+textarea | p5 | SENT 4 6
+number-input | p5 | SENT 6 9
+password-input | p9 | SENT 6 8
+otp-input | p5 | SENT 7 9
+tags-input | p8 | SENT 4 7
+editable-text | p5 | SENT 4 6
+editable-text | label | code | en only: `Board name` | tr only: `Pano adı`
+editable-text | list15.1 | SENT 1 3
+rich-text-editor | note2 | SENT 4 6
+rich-text-editor | p6 | code | en only: `**bold**` `[words](address)` `_italic_` `~~struck out~~` | tr only: `**kalın**` `[sözcükler](adres)` `_italik_` `~~üstü çizili~~`
+file-upload | hint | keys | en only:  | tr only: Alt
+image-cropper | sig | keys | en only:  | tr only: Alt
+image-cropper | p10 | SENT 4 6
+radio-group | direction | keys | en only:  | tr only: Alt
+choice-card | desc | SENT 2 4
+choice-card | p5 | SENT 3 5
+select | label | code | en only: `label={<span className="ps-4">Role</span>}` | tr only: `label={<span className="ps-4">Rol</span>}`
+combobox | p5 | SENT 8 11
+combobox | p8 | SENT 6 8
+multi-select | p5 | SENT 8 10
+knob | label | keys | en only:  | tr only: Alt
+emoji-picker | desc | keys | en only:  | tr only: Alt
+emoji-picker | p8 | keys | en only:  | tr only: Alt
+calendar | p5 | SENT 3 5
+time-picker | p8 | SENT 3 5
+time-picker | p10 | SENT 3 5
+date-reel | note2 | num | en only:  | tr only: 12
+date-reel | p6 | SENT 10 12
+dropdown-menu | when.use0 | keys | en only: Delete | tr only: 
+dropdown-menu | p5 | SENT 6 8
+dropdown-menu | GlassDropdownMenuItem destructive | keys | en only: Delete | tr only: 
+menu | desc | keys | en only:  | tr only: Alt
+menu | p5 | SENT 9 12
+menu | p10 | SENT 5 8
+menu | h12 | keys | en only:  | tr only: Alt
+menu | GlassMenuItem destructive / disabled | keys | en only: Delete | tr only: 
+menubar | p5 | SENT 6 8
+popover | p5 | SENT 11 14
+tooltip | p5 | SENT 3 6
+hover-card | p5 | SENT 6 8
+popconfirm | desc | keys | en only: Delete | tr only: 
+popconfirm | p8 | SENT 3 5
+dialog | p5 | SENT 11 13
+dialog | p7 | SENT 13 17
+dialog | list8.2 | SENT 2 4
+dialog | p18 | SENT 7 9
+lightbox | p5 | SENT 6 9
+tour | p5 | SENT 5 7
+toast | p5 | SENT 8 10
+toast | p6 | SENT 21 28
+toast | p11 | SENT 6 9
+toast | p17 | SENT 9 13
+alert | p4 | SENT 8 10
+banner | onOpenChange | keys | en only:  | tr only: Alt
+skeleton | p4 | SENT 6 8
+status-dot | p4 | SENT 4 6
+data-table | p5 | SENT 5 7
+data-table | p11 | SENT 3 5
+item | p5 | SENT 4 6
+item | list16.1 | keys | en only:  | tr only: Tab
+timeline | note2 | keys | en only:  | tr only: Tab
+timeline | p6 | code | en only:  | tr only: `active`
+timeline | orientation | keys | en only:  | tr only: Alt
+sortable-list | p4 | SENT 6 8
+sortable-list | p9 | SENT 5 7
+sortable-list | list13.1 | SENT 3 5
+chart | p12 | SENT 4 6
+chart | series | SENT 5 7
+chart | xLabel | code | en only: `Month` | tr only: `Ay`
+chart | list16.3 | keys | en only:  | tr only: Alt
+stat | p4 | SENT 7 9
+stat | p9 | SENT 2 4
+number-ticker | p4 | SENT 7 9
+number-ticker | p7 | SENT 5 7
+card | p9 | SENT 17 20
+avatar | p5 | SENT 5 7
+avatar-group | list12.1 | keys | en only:  | tr only: Tab
+chip | p4 | SENT 3 5
+chip | list13.1 | keys | en only:  | tr only: Tab
+separator | p10 | SENT 3 5
+separator | orientation | keys | en only:  | tr only: Alt
+code-block | p5 | SENT 7 10
+qr-code | p4 | SENT 6 9
+qr-code | p7 | SENT 4 6
+marquee | p4 | SENT 9 11
+accordion | p5 | SENT 7 10
+accordion | p6 | SENT 7 9
+accordion | p7 | SENT 5 7
+accordion | p10 | SENT 9 12
+accordion | p16 | SENT 4 6
+collapsible | sig | keys | en only:  | tr only: Alt
+collapsible | p5 | SENT 5 7
+scroll-area | p5 | SENT 7 9
+aspect-ratio | desc | keys | en only:  | tr only: Alt
+aspect-ratio | GlassAspectRatio caption | keys | en only:  | tr only: Alt
+compare-slider | p10 | SENT 3 5
+sweep | note2 | SENT 6 8
+sweep | p5 | SENT 10 15
+sweep | p11 | SENT 8 11
+sweep | p14 | SENT 16 20
+sweep | p16 | SENT 13 15
+video-player | p5 | SENT 5 7
+video-player | list13.1 | keys | en only:  | tr only: Tab
+video-player | list13.2 | keys | en only:  | tr only: Alt
+voice-input | lang | code | en only: `en-GB` | tr only: `tr-TR`
+message-scroller | list7.0 | code | en only:  | tr only: `key`
+message-scroller | list7.1 | code | en only:  | tr only: `key`
+message | p6 | SENT 7 9
+message | GlassMessageAction asChild | SENT 1 3
+marker | p8 | SENT 4 6
+prompt-input | note2 | SENT 3 7
+trace | sig | SENT 1 3
+trace | note2 | SENT 3 5
+trace | p8 | SENT 4 6
+4402

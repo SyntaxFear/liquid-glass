@@ -1,0 +1,29 @@
+### menu
+NOEFFECT GlassMenu.tempo | 'default' | 'quick' |  
+NOEFFECT GlassMenu.surface | 'hybrid' | 'liquid' | 'frosted' |  
+same GlassMenu.open | boolean | ok(glass-menu-basic open) effect 01 
+same GlassMenu.defaultOpen | boolean | ok(glass-menu-basic open) effect 01 
+skip GlassMenu.onOpenChange | (open: boolean) => void
+same GlassMenuTrigger.className | string | ok(glass-menu-basic open) effect 11 
+same GlassMenuTrigger.asChild | boolean | ok(glass-menu-basic open) effect 10 
+same GlassMenuContent.side | 'bottom' | 'top' | 'left' | 'right' | ok(glass-menu-basic open) effect 0111 
+same GlassMenuContent.align | 'start' | 'center' | 'end' | ok(glass-menu-basic open) effect 101 
+same GlassMenuContent.sideOffset | number | ok(glass-menu-basic open) effect 111 
+skip GlassMenuItem.onSelect | (event) => unknown
+same GlassMenuItem.destructive | boolean | ok(glass-menu-basic open) effect 11 
+same GlassMenuItem.disabled | boolean | ok(glass-menu-basic open) effect 10 
+same GlassMenuItem.asChild | boolean | ok(glass-menu-basic open) effect 10 
+   ERR PAGE React.Children.only expected to receive a single React element child.
+same GlassMenuItem.shortcut | string | ok(glass-menu-basic open) effect 10 
+same GlassMenuCheckboxItem.value | string | ok(glass-menu-options open) effect 11 
+same GlassMenuCheckboxItem.checked | boolean | ok(glass-menu-options open) effect 11 
+NOEFFECT GlassMenuCheckboxItem.defaultChecked | boolean |  
+skip GlassMenuCheckboxItem.onCheckedChange | (checked: boolean) => void
+same GlassMenuRadioGroup.value | string | ok(glass-menu-options open) effect 11 
+NOEFFECT GlassMenuRadioGroup.defaultValue | string |  
+skip GlassMenuRadioGroup.onValueChange | (value: string) => void
+skip GlassMenuGroup./ GlassMenuLabel | children
+skip GlassMenu.GlassMenuSeparator | className
+skip GlassMenuSub./ GlassMenuSubTrigger | children
+skip GlassMenuSub.GlassMenuSubContent | children
+time 35s

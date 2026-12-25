@@ -1,0 +1,31 @@
+### tree-view
+same GlassTreeView.items | { value; label; icon?; openIcon?; trailing?; children?; disa | ok(glass-tree-view-basic) effect 1111111 
+same GlassTreeView.multiple | boolean | ok(glass-tree-view-basic) effect 10 
+DIFF GlassTreeView.checkboxes | boolean | ok(glass-tree-view-checkboxes) effect 01
+   LATER back: +4 -2
+      now   div aria-checked=mixed aria-expanded=true aria-level=1 aria-posinset=1 aria-setsize=3 data-value=kitchen role=treeitem tabindex=-1 {312,62,276,128 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div aria-checked=mixed aria-expanded=true aria-level=1 aria-posinset=1 aria-setsize=3 data-value=kitchen role=treeitem tabindex=0 {312,62,276,128 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassTreeView.value | string | null, or string[] | ok(glass-tree-view-basic) effect 111 
+same GlassTreeView.defaultValue | string | null, or string[] | ok(glass-tree-view-basic) effect 111 
+skip GlassTreeView.onValueChange | (value) => void
+NOEFFECT GlassTreeView.activation | 'automatic' | 'manual' |  
+same GlassTreeView.expanded | string[] | ok(glass-tree-view-basic) effect 11 
+same GlassTreeView.defaultExpanded | string[] | ok(glass-tree-view-basic) effect 11 
+skip GlassTreeView.onExpandedChange | (expanded) => void
+skip GlassTreeView.loadChildren | (value, { signal }) => Promise<items | void>
+skip GlassTreeView.onMove | (value, { parent, index }) => void
+skip GlassTreeView.onRename | (value, label) => void
+NOEFFECT GlassTreeView.renaming | string | null |  
+skip GlassTreeView.onRenamingChange | (value) => void
+same GlassTreeView.size | 'sm' | 'md' | 'lg' | ok(glass-tree-view-basic) effect 011 
+same GlassTreeView.variant | 'plain' | 'glass' | ok(glass-tree-view-basic) effect 01 
+NOEFFECT GlassTreeView.empty | ReactNode |  
+same GlassTreeView.disabled | boolean | ok(glass-tree-view-basic) effect 10 
+skip GlassTreeView.controller | TreeController
+NOEFFECT GlassTreeView.renameLabel | string |  
+NOEFFECT GlassTreeView.errorLabel | string |  
+NOEFFECT GlassTreeView.moveLabel | (label, { parent, position, total }) => string |  
+NOEFFECT GlassTreeView.announcement | ({ type, value, label }) => string | null |  
+same GlassTreeView.className | string | ok(glass-tree-view-basic) effect 11 
+skip GlassTreeView.… | div props
+time 62s

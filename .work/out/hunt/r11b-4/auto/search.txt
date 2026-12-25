@@ -1,0 +1,25 @@
+### search
+NOEFFECT GlassSearch.tempo | 'default' | 'quick' |  
+NOEFFECT GlassSearch.layers | GlassSearchLayer[] |  
+NOEFFECT GlassSearch.layers[].items | { value: string; label: string; description?: string; icon?: |  
+NOEFFECT GlassSearch.layers[].search | (query: string, signal: AbortSignal) => Promise<GlassSearchI |  
+same GlassSearch.label | string | ok(glass-search-basic) effect 11 
+same GlassSearch.placeholder | string | ok(glass-search-basic) effect 11 
+skip GlassSearch.onAction | (item, layer) => unknown
+skip GlassSearch.onQueryChange | (query: string) => void
+NOEFFECT GlassSearch.defaultLayer | string | null |  
+skip GlassSearch.onLayerChange | (layer: string | null) => void
+DIFF GlassSearch.layersAfter | number | ok(glass-search-basic pressed) effect 001
+   LATER back: +25 -2
+      now   input aria-autocomplete=list aria-expanded=false aria-label=Search autocomplete=off placeholder=Search role=combobox type=text value= {271,273,170,48  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=
+      fresh input aria-autocomplete=list aria-expanded=false aria-label=Search autocomplete=off placeholder=Search role=combobox type=text value= {271,273,388,48  oklch(0.205 0 none) rgba(0, 0, 0, 0) } v= 
+NOEFFECT GlassSearch.arrive | boolean |  
+NOEFFECT GlassSearch.empty | ReactNode |  
+NOEFFECT GlassSearch.announcement | (change) => string | null |  
+NOEFFECT GlassSearch.limit | number |  
+same GlassSearch.material | 'clear' | 'tinted' | ok(glass-search-basic) effect 01 
+NOEFFECT GlassSearch.surface | 'hybrid' | 'liquid' | 'frosted' |  
+NOEFFECT GlassSearch.tint | number |  
+NOEFFECT GlassSearch.blur | number |  
+same GlassSearch.className | string | ok(glass-search-basic) effect 11 
+time 72s

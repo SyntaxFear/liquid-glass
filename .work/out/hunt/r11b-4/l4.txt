@@ -1,0 +1,207 @@
+### sweep sweepPage
+A page that turns behind a wave of colour: when the work is done the page is drawn a little towards where the wave will leave from, the wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
+note: Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.
+p: `sweepFrom(control)` gives the sweep what it needs from the control that was pressed: the point the wave will come from (the place on that side of the screen in line with the control, or the control itself for a ring), and the control itself, which is left as it is, live. `work` is a promise the page waits on, as it is: nothing moves until it settles. Then `change` runs, inside a view transition: whatever it does (a navigation, a state update flushed with `flushSync`), the new page has to be there when it returns or resolves. The wave gathers for a moment, drawing the page a little towards where it leaves from, and crosses, with the old page still ahead of it and the new one behind. The new page takes presses as soon as the wave's front has left the screen, and a press, a scroll or a key ends the turn at once. One sweep plays at a time, and what was pressed takes no second press until the turn is over (it is `inert` for that long). A `work` that fails lets the page go without turning it.
+## Where it comes from, and its colours
+p: `from` is where the wave comes from: `top` (the default), `bottom`, `left` or `right` send a front across the screen from that side; `center` opens a ring from under the control instead: the wave goes around the control, never over it, and the control stays in front until the ring has left it behind. Before it leaves, the wave draws the page a little towards that same place. `colors` is four colours of your own, as hex; `null` is the kit's own palette (cyan, blue, indigo, purple). The wave runs through the four, read from its back to its front: deep, vivid, light, pale. The pale one rides ahead of the front, and the deep one trails it. Give them to one call, or set them once for the whole app on `SWEEP`, the object every sweep reads its defaults from. Choose below and play it: a set fills the four colours, and each of the four can be changed. What you see is what the call under the button gives you.
+## After a slide
+p: A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide's `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `data-glass-value`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb's shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box's padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.
+## The numbers
+p: What crosses the screen is a wave (`SWEEP.look`, `'wave'`): it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is the page itself right behind it. It is Jakub Antalik's Distortion Waves (libraries.dev/waves, MIT), its two files taken whole into the kit (`glass-wave-model.ts`, `glass-wave-renderer.ts`); its own numbers go in `SWEEP.wave`, over the defaults of its type, and `SWEEP.letGo` is how long the page takes to let go as it leaves. On a light page it takes the package's look for a light surface (fainter colour, a lighter blur, a near-black line and particles), decided by the page's own colour as the wave leaves. A wave from an edge of the screen gathers on that edge first (the page drawn towards it, light and particles running in) and the page is not leaned in before it; a ring from under a control keeps the lean and the blow and leaves at once. Where there is no WebGL2 the band that came before it plays in its place. Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette's, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.
+## A turn of its own
+p: One turn in an app can differ from the rest without touching `SWEEP`: `tune` takes any of its numbers for that call alone. This site's theme switch is such a turn. It is glimm's "Toggle the theme" (glimm.dev/demos/theme, MIT), with that demo's numbers: the page leans in all the way in 620 ms with nothing to wait on, the theme changes, and a narrower band takes 2.7 s to come down, with the new theme behind it. A `hold` that is no less than `strike` leaves nothing for a blow: the page then softens and the band comes up to strength with the lean itself. Two numbers exist for a turn like this one, and are off by default. `soft` lets the old page run into the new one under the band (in half-widths of the band, either side of its crest; 0 cuts the old page along the crest), which a turn between a light page and a dark one needs: a cut shows as a line there. `dusk` darkens the rest of the page a little while it leans in. `palette` is the cosine palette the band reads when `colors` is `null`.
+  sweepPage(options) | (options) => boolean |  | Turns the page behind a wave. Returns `false` when nothing plays (reduced motion, no WebGL, no view transitions, a hidden page, or a sweep already on the screen): `change` is not called then.
+  work | Promise<unknown> |  | What the page waits on. The page stays as it is for as long as this takes, and the wave gathers and leaves when it settles. If it rejects, the page is let go and nothing turns.
+  change | () => unknown |  | Turns the page. It runs inside the view transition, so what it returns is waited for, 200 ms at most: a page that takes longer is not held under a still picture, and the wave runs over it once it is there.
+  from | 'top' | 'bottom' | 'left' | 'right' | 'center' | SWEEP.from (top) | Where the wave comes from: a side of the screen, or `center`, a ring that opens from `at`, from under the control.
+  colors | string[] | null | SWEEP.colors (null) | Four colours of your own (hex), read from the back of the wave to its front: deep, vivid, light, pale. `null` is the kit's palette.
+  at | { x: number; y: number } |  | The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the wave comes from: the place on that side of the screen in line with the control, or the control's middle for `center`.
+  keep | Element |  | The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.
+  under | Element | null | keep | What a ring (`center`) comes out from under: the wave goes around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the wave).
+  span | number |  | How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.
+  above | number |  | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.
+  tune | Partial<typeof SWEEP> |  | Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.
+  sweepFrom(control, from?) | (Element, from?) => { at, keep, under, span, above, from } |  | What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control's middle, or for a slide the far end of its track, where the slide ended.
+  pullPage(slider, from?) | (Element, from?) => () => void |  | The page leans in as a slide is pulled, before its sweep; `slider` is the element with `data-glass-value`. Returns what stops it.
+  warmSweep(control?, from?) | (Element?, from?) => () => void |  | Makes what the first sweep needs ahead of it, while the page is idle: the lean's picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.
+  SWEEP | object |  | The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).
+### video-player GlassVideoPlayer
+A video with its controls in one pill of clear glass, which bends the picture as it moves by behind it. The large lens in the middle melts into the picture as it begins to play.
+note: The timeline, the menu and the tooltips are Slider, Menu and Tooltip, whose behaviour comes from UI SDK, so Video Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: It is a native `<video>` with your `<source>` and `<track>` elements, and every prop of one goes to it. The timeline shows what is there already and the time under the pointer. While it plays, the controls go after two and a half seconds in which nothing moves. Where the player is narrow, what has no room moves into the menu. On a page one player is heard at a time, an Audio Player among them.
+p: The glass can only read a file the page may read. For a video from another address add `crossOrigin="anonymous"`, and let that server allow it (CORS). Without that the video plays all the same, and the controls keep their plain, frosted look.
+p: A `ref` is the `<video>` itself: give it a stream (`srcObject`) or hand it to the library that plays your broadcast. `speeds={[]}` takes the speeds out of the menu.
+  label | string |  | What the video shows, in a few words: its name for a screen reader.
+  src | string |  | The address of the file. For more than one kind of file leave it out and give `<source>` elements.
+  poster | string |  | The picture that stands there until it plays.
+  children | ReactNode |  | The video's own `<source>` and `<track>` elements. Tracks of the kinds `captions` and `subtitles` are shown.
+  speeds | number[] | [0.5, 1, 1.25, 1.5, 2] | The speeds in the menu; an empty list takes them out.
+  color | string |  | Colour of the timeline's filled part: a hex, rgb() or named colour. Default: the kit's blue.
+  labels | Partial<GlassVideoPlayerLabels> |  | Its words, in the page's language: `play`, `pause`, `replay`, `timeline`, `mute`, `unmute`, `volume`, `captions`, `captionsOff`, `options`, `speed`, `pictureInPicture`, `fullscreen`, `exitFullscreen`, `live`, `loading`, `error`.
+  locale | string |  | The language the times are written in. Default: the page's.
+--a11y
+ * From the keyboard, anywhere in the player: k or the space bar plays and pauses, the left and right arrows go five seconds, j and l ten, up and down are the sound, m silence, c captions, f the whole screen. The tooltips say so.
+ * Every button is a tab stop of its own, with a name. The timeline is a slider that says its time in words. The controls stay while the keyboard is on them or their menu is open.
+ * Captions are text over the picture, on a dark ground, and step up when the pill comes. Give them for whatever is said: a video without them is closed to whoever cannot hear it.
+ * A finger brings the controls with a tap and goes ten seconds with a double tap on either side. Time runs from the left in every language.
+### audio-player GlassAudioPlayer
+A voice note or a song: a button, and the sound itself drawn as a row of bars. A drop marks the place, and swells into a lens while it is dragged along them.
+note: The keys and the ARIA of the bars come from UI SDK's Slider, so Audio Player needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: Press anywhere on the bars or drag along them. The sound plays on under the hand and goes to where it is let go. The bars are read from the file once it is in sight, which fetches all of it; for a long file (over twenty minutes none are read), or one from an address that does not allow it (CORS), give them yourself with `peaks`. On a page one player is heard at a time.
+p: `tone="current"` is for a bubble that has a colour of its own: the bars take the colour of its text, and the button is a soft fill of it.
+p: The list is yours: `onNext` and `onPrevious` change the `src`, and a new one goes on playing if the one before it did. Later than three seconds in, Previous goes back to the beginning of the song first.
+  variant | 'compact' | 'card' | 'compact' | One row, for a chat or a list; or a song with its cover and its name.
+  src | string |  | The address of the file. For more than one kind of file leave it out and give `<source>` elements as `children`.
+  label | string |  | What a screen reader calls it. Default: `title`, where that is plain text.
+  title / artist | ReactNode |  | `card`: its name, and whose it is.
+  cover | ReactNode |  | `card`: a picture, cut to a square.
+  onPrevious / onNext | () => void |  | `card`: each shows its button.
+  peaks | number[] |  | How loud it is along the way, from 0 to 1, evenly spaced, as many as you like. Default: read from the file.
+  duration | number |  | How long it is, in seconds, shown before the file says so itself.
+  speeds | number[] | [1, 1.5, 2] | What the button of the speed goes round; an empty list takes it out.
+  tone | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | 'current' | 'blue' | Colour of what has been played, and of the button.
+  labels | Partial<GlassAudioPlayerLabels> |  | Its words, in the page's language: `play`, `pause`, `timeline`, `speed`, `previous`, `next`, `error`.
+  locale | string |  | The language the times are written in. Default: the page's.
+--a11y
+ * The bars are a slider that says its time in words. The arrow keys go one second, and Page Up, Page Down and Shift with an arrow five; in a file over a minute five and thirty. Home and End go to the ends.
+ * The space bar plays and pauses from the bars, and k from every control. Every button has a name, and the one of the speed says the speed.
+ * A file that does not come says so in words. For a recording of speech, give its text beside it.
+ * On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.
+ * With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song's panel a frosted one.
+### marker GlassMarker
+A line in a conversation or a list that is not one of its items: a new day, where the unread ones begin, somebody who has joined.
+note: The lines are GlassSeparator, so Marker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: Between hairlines it divides: what is under it is another day, or not read yet. As words alone (`variant="plain"`) it only tells what happened. `tone` colours the words and the lines. It keeps 16 px of room over and under it; a margin of yours takes their place.
+p: With `sticky` it is a pill that stays 8 px from the top of what scrolls (`top-*` says otherwise) for as long as the element it stands in is there: put each day in a `<section>` of its own. In a Message Scroller they may stand in one flat list with the messages, and each pushes the one before it out. The pill is frosted by CSS and runs no script.
+  children | ReactNode |  | What it says: a day, a count, what happened.
+  variant | 'line' | 'plain' | 'line' | The words between two hairlines, or alone.
+  sticky | boolean | false | A pill that stays at the top of what scrolls while the element it stands in goes by.
+  tone | 'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'neutral' | The colour of the words, and of the lines.
+  icon | ReactNode |  | A mark before the words.
+  action | ReactNode |  | What can be done about it: a `GlassMarkerAction`, a word that is pressed. It takes the props of a button.
+--a11y
+ * Between lines it is a `separator` with the words beside it as text: words written inside a separator are never read out.
+ * The words are 4.5:1 in every tone, and say what the colour means.
+ * In a Message Scroller one that comes while the conversation is open is read out, like a message.
+### attachment GlassAttachment
+A file or a picture that goes with a message or a question: a tile or a row, with a ring while it is on its way. In a group a picture opens in a Lightbox.
+note: The ring is GlassProgressCircle and the pictures open in a GlassLightbox, so Attachment needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no such part. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: `file` is a `File` of the browser's, or what your server knows of one: `{ name, type, size }`, with `src` for its picture. A picture is a tile and everything else a row, both 64 px tall, so they stand in one line. It has no glass: on the page a file lies on a thin white plate, on glass on a soft fill of the text's colour. So it is right on the page, in a card of glass and in a field.
+p: A group with `layout="strip"` is one line that scrolls sideways and fades where there is more, for over a field: what is added comes into sight. With `onRemove` a cross stands on the corner; what is taken away goes softly, the rest closes up, and the focus is on what stands there now.
+p: `progress` goes from 0 to 1; without one the ring runs round. When `status` is taken away the ring closes and its veil goes. A failed one has a button where there is an `onRetry`; `errorLabel` can say why, and the tooltip says all of it where a row has to cut it. Pressed, the button goes and the focus stays on its file.
+p: A group goes into a message's `attachments`. It brings a Lightbox for its own pictures. Put one `GlassLightbox` around the whole conversation, and the arrow keys go through all of them. A size of yours (`className="h-36 w-48"`) takes the place of the tile's.
+  file | File | { name, type?, size? } |  | The file, or its name, type and size in bytes.
+  src | string |  | Its picture, where it is not in the `File` itself: one on your server, the first page of a document.
+  alt | string |  | For a picture: what it shows. Default: the file's name.
+  caption | ReactNode |  | For a picture: a line under it when it is open.
+  variant | 'tile' | 'row' |  | A square, or a row with its name, kind and size. Default: a tile for a picture, a row for a file.
+  size | 'sm' | 'md' | 'lg' | 'md' | Tiles of 48, 64 or 128 px, rows of 48, 64 or 64.
+  status | 'uploading' | 'failed' |  | Where it is. Left out, it is there.
+  progress | number |  | How much of it is there, from 0 to 1. Without it the ring runs round.
+  href / download | string / boolean | string |  | A file that is a link, and whether it is saved.
+  onClick | (event) => void |  | Without `href` it is a button. A picture in a group then no longer opens by itself.
+  onRemove | () => void |  | Takes it away: a cross on its corner; Delete and Backspace do the same.
+  onRetry | () => void |  | Sends one that failed again.
+  uploadingLabel / errorLabel / retryLabel / removeLabel | string | 'Uploading' / 'Not uploaded' / 'Retry' / 'Remove' | The words it brings itself. Write them in the page's language.
+  locale | string |  | The language of its size and its percentage. Default: the page's.
+  GlassAttachmentGroup layout | 'wrap' | 'strip' | 'wrap' | As many lines as it takes, or one that scrolls sideways.
+  GlassAttachmentGroup size | 'sm' | 'md' | 'lg' | 'md' | The size of what is in it, where that gives none.
+  GlassAttachmentGroup lightbox | boolean | true | Whether a press on a picture opens it.
+--a11y
+ * A group is a list, and one tab stop: the arrow keys, Home and End go from one control in it to the next. Name it with `aria-label`.
+ * The whole name of a file is read out, also where it is cut. The ring is a `progressbar` with the file's name, and a failure is said once.
+ * When the last one is taken away, put the focus where it belongs, in the field under them: the group is gone.
+ * With reduced motion things only fade. There is no glass in it but the tooltip's with a file's name, so it looks the same without WebGL2.
+### prompt-input GlassPromptInput
+The box one talks to an assistant from: one body of glass that grows with what is written and with the files that go with it. Its tools stand under the text, and its send button is Stop while an answer comes.
+p: Enter sends and Shift+Enter begins a line. A touch keyboard has no Shift+Enter, so there Enter is a line and the button sends. What is sent leaves the box at once; return a Promise from `onSend` and the box is busy until it settles, and if it fails, the text and the files come back. One can go on writing meanwhile.
+p: `accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload's, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser's own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.
+p: `suggestions` are chips over the box while it is empty. A press writes their text into it, so that it can still be changed. `GlassPromptSuggestions` is the same row alone, for a place of its own.
+p: A slash at the very start opens the `commands`, an @ after a space the `mentions`. A command is written into the text, or does something at once with `onSelect`. Mentions can be a function that fetches them; `onSend` has the `value` of everyone who is still in the text.
+p: With `storageKey` what is not sent yet is kept in this browser. Another key is another draft. Files are not kept.
+  onSend | ({ text, files, mentions }) => unknown |  | Runs with what is sent; `files` are `{ file, result }`. A Promise keeps the box busy until it settles.
+  running | boolean |  | An answer is on its way: nothing is sent, and the button is Stop. Default: while a Promise from `onSend` is.
+  onStop | () => void |  | Runs when Stop is pressed. Without it the button only shows that it is busy.
+  children | ReactNode |  | What stands in the row under the text: tools, a model, a GlassInputGroupButton of yours.
+  value / defaultValue / onValueChange | string / string / (text) => void |  | The text, when it is yours to keep; the one it starts with; and each change.
+  accept | string |  | Which files may go with it, as on an input: `image/*,.pdf`, or `*` for any. Without it there are none.
+  maxFiles / maxSize | number |  | How many files, and how large each may be, in bytes. One that is left out is named in the box, with the reason.
+  upload | (file, { signal, onProgress }) => Promise<Result> |  | Sends one file as soon as it is there. What it returns is the file's `result`.
+  commands | GlassPromptCommand[] |  | What a slash at the start offers: options with a `value`, a `label` and, if need be, a `text` to write or an `onSelect` to run.
+  mentions | GlassFieldOption[] | (query, signal) => Promise |  | Who or what an @ offers, or a function that fetches them.
+  voice | boolean | (recording) => string | Promise<string> | false | A microphone: the browser's own hearing, where it has one, or a service of yours.
+  suggestions | (string | { label, text, icon })[] |  | Chips over the box while it is empty.
+  storageKey | string |  | Keeps what is not sent yet in this browser, under this name.
+  rows / maxRows | number | 1 / 8 | The lines it has room for while empty, and those it grows to.
+  side | 'top' | 'bottom' | 'top' | Where the lists open; they go over to the other side where there is no room.
+  disabled | boolean | false | Nothing can be written or sent.
+  labels | Partial<GlassPromptInputLabels> |  | Its words, in the page's language: `message`, `attach`, `send`, `stop`, `drop`, `uploading`, `failed`, `retry`, `remove`, `rejected`, `loading`, `loadingFailed`, `suggestions` (from how many a list offers, what a screen reader hears), and Voice Input's under `voice`.
+  className / boxClassName | string |  | On the whole of it: its width, its place; and on the glass: its corners.
+  GlassPromptTool icon | ReactNode |  | Its mark. On a box under 30rem it stands alone, and the word is read out.
+  GlassPromptTool pressed / defaultPressed / onPressedChange | boolean / boolean / (pressed) => void |  | Whether it is on. Without all three it is a button for your `onClick`.
+  GlassPromptModel models | { value, label, description, disabled }[] |  | The models to choose from.
+  GlassPromptModel value / defaultValue / onValueChange | string |  | The one that answers. By default it begins with the first.
+  GlassPromptModel label | string | 'Model' | What a screen reader says before its name.
+  GlassPromptSuggestions suggestions / onSelect | as above / (text) => void |  | The chips alone, and what a press on one does.
+  GlassPromptSuggestions size | 'sm' | 'md' | 'lg' | 'lg' | Chips of 24, 28 or 32 px.
+--a11y
+ * A native `<textarea>`, named by its `aria-label` or its placeholder. The Enter that ends a word in Japanese, Chinese or Korean belongs to the word.
+ * In an open list the arrow keys choose, Enter or Tab takes, and Escape shuts it and leaves what was written. With nothing that matches it shuts, and Enter sends.
+ * Every control in the row is reached with Tab. Send and Stop are one button, so it keeps the focus as it changes.
+ * A file that was left out and a list that did not come are said aloud, once.
+ * With reduced motion the box takes its new size at once; without WebGL2 it is a plain frosted one.
+### questionnaire GlassQuestionnaire
+A few questions, one at a time, on one card of glass. Press an answer or its number, and the next question slides in while the glass takes its size.
+p: The answers are an object with one entry for each question, by its `id`: the option's value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.
+p: With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.
+  questions | GlassQuestion[] |  | The questions, in order. Each has an `id`, a `title`, and what its `type` needs.
+  onComplete | (answers) => unknown |  | Runs with every answer, by the `id` of its question. A Promise keeps the button busy; if it fails, it can be pressed again.
+  defaultAnswers | GlassAnswers |  | The answers it starts with.
+  onAnswersChange | (answers) => void |  | Runs with all the answers so far each time one changes: to save them half-way.
+  autoAdvance | boolean | true | A press on an answer, or its number, goes on where only one can be chosen.
+  summary | boolean |  | All the answers after the last question, before they are sent; a press on one goes back to it. Default: where there is more than one question.
+  disabled | boolean | false | It cannot be answered any more, and is dimmed.
+  labels | Partial<GlassQuestionnaireLabels> |  | Its words, in the page's language: `next`, `back`, `skip`, `done`, `other`, `progress`, `summary`, `change`, `skipped`, `busy`, `failed`.
+  question type | 'single' | 'multiple' | 'text' | 'scale' | 'single' | One of the options, any number of them, a text, or a number on a scale.
+  question title / description | ReactNode |  | The question, and why it is asked.
+  question required | boolean | false | It cannot be skipped.
+  question options | GlassQuestionOption[] |  | `single` and `multiple`: each with a `value`, a `label` and, if need be, a `description` or `disabled`.
+  question other | boolean | false | One more choice, with a field in it for an answer of one's own.
+  question placeholder | string |  | `text`: what stands in the empty field.
+  question min / max | number | 1 / 5 | `scale`: the first and the last number, eleven of them at most.
+  question minLabel / maxLabel | string |  | `scale`: what the ends of it mean.
+--a11y
+ * While the focus is in the card, 1 to 9 choose (on a scale 0 is its 0, or its 10 where it has none), and Enter goes on. In a text, Enter goes on and Shift+Enter begins a line.
+ * The arrow keys, and a press from a screen reader, choose and stay: nothing goes on that was not asked to. On Other, one can write at once: the first letter goes into its field.
+ * The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
+ * With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.
+### trace GlassTrace
+What an assistant did on the way to its answer: what it thought, looked for, read and ran. It is open while it works, and folds into one line when it is done.
+note: The folding is Collapsible's and the card Hover Card's, which stand on UI SDK, so Trace needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+p: A light runs over the step that is at work, and its `detail` is open: thoughts can be read as they are written, the last nine lines of them. When the step is done its detail folds, and when all of it is done so does the whole. Whatever somebody has touched stays as they left it. The time is counted by itself while it runs on the page; for an answer from before, give it the `duration` in milliseconds. Write the `title` for the state it is in: Searching, then Searched.
+p: Put `GlassCitations` around the answer with the pages it stands on. `GlassCitation n={1}` is a number in the text, a link that opens a card first, and all of them share that card. `GlassTraceSources` without `sources` lists the same pages with their numbers. `icon` is the place for a favicon.
+p: `detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.
+  GlassTrace steps | GlassTraceStep[] |  | What was done, in order.
+  GlassTrace running | boolean |  | It is still at work. Default: while one of the steps is.
+  GlassTrace duration | number |  | How long all of it took, in ms. Left out, it is counted while it runs on the page.
+  GlassTrace open / onOpenChange | boolean / (open) => void |  | Whether the steps show, when that is yours to keep; and each change, by hand or by itself.
+  GlassTrace defaultOpen | boolean |  | Whether they show at first; it then stays so until it is pressed. Default: open while it works.
+  GlassTrace locale | string |  | The language of the time. Default: the page's.
+  GlassTrace labels | Partial<GlassTraceLabels> |  | Its words, in the page's language: `working`, `worked(time)`, `steps(count)`, `failed`.
+  step title | ReactNode |  | What it did, or is doing.
+  step kind / icon | 'think' | 'search' | 'read' | 'tool' / ReactNode |  | Its mark, or one of yours. Default a dot.
+  step status | 'running' | 'done' | 'failed' | 'done' | How it stands.
+  step duration | number |  | How long it took, in ms. Left out, it is counted while it runs.
+  step detail | ReactNode |  | More of it, folded under its line.
+  step sources | GlassSource[] |  | The pages it found, as chips under its line.
+  GlassCitations sources | GlassSource[] |  | The pages behind an answer: `title`, `url` and, if you have them, `site`, `icon`, `excerpt`. The first is number 1.
+  GlassCitation n | number |  | Which of them, from 1. Before its page has come it is a number alone.
+  GlassCitation label | string | 'Source' | What a screen reader says before the number.
+  GlassTraceSources sources | GlassSource[] |  | The pages. Default: those of the GlassCitations around it.
+  GlassTraceSources max / moreLabel | number / (count) => string | 6 | How many show before the rest is asked for, and what the button for the rest says.
+  GlassTraceSources label | string | 'Sources' | What a screen reader calls the list.
+--a11y
+ * Each line that opens is a button that says whether it is open. The steps are an ordered list, and one that failed says so in a word, not by its colour alone.
+ * A screen reader is told what the assistant is at, step by step, and not the seconds.
+ * A citation is a link named "Source 2: …". Its card opens for the keyboard too; on a touch screen the link just works, and the list under the answer has the same pages.
+ * With reduced motion no light runs, and what opens is there at once.

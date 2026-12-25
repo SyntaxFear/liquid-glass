@@ -1,0 +1,18 @@
+### avatar
+same GlassAvatar.name | string | ok(glass-avatar-basic) effect 11 
+DIFF GlassAvatar.src | string | ok(glass-avatar-basic) effect 11
+   LATER "Zebra": +4 -0
+      now   span  {226,136,40,40 1 rgb(255, 255, 255) rgb(151, 106, 19) }
+      fresh - 
+same GlassAvatar.size | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | ok(glass-avatar-basic) effect 111011 
+same GlassAvatar.shape | 'circle' | 'rounded' | ok(glass-avatar-basic) effect 01 
+same GlassAvatar.status | 'online' | 'away' | 'busy' | 'offline' | ok(glass-avatar-basic) effect 1111 
+same GlassAvatar.statusLabel | string | ok(glass-avatar-basic) effect 10 
+same GlassAvatar.badge | ReactNode | ok(glass-avatar-basic) effect 110 
+same GlassAvatar.badgeLabel | string | ok(glass-avatar-basic) effect 10 
+same GlassAvatar.color | string | ok(glass-avatar-basic) effect 11 
+same GlassAvatar.variant | 'plain' | 'glass' | ok(glass-avatar-basic) effect 01 
+skip GlassAvatar.imageProps | img props
+skip GlassAvatar.children | ReactNode
+same GlassAvatar.className | string | ok(glass-avatar-basic) effect 10 
+time 30s

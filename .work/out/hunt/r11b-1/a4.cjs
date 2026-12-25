@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('Tip', { nogl: true }); for (const n of [0, 1]) { await p.getByRole('button', { name: 'Pay' + n }).click(); await p.waitForTimeout(200) } console.log('RAN', await p.evaluate(() => JSON.stringify(window.ran))); await p.context().close() }

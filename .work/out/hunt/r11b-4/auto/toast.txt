@@ -1,0 +1,36 @@
+### toast
+NOEFFECT GlassToaster.toast(message, options) | (…) => string |  
+NOEFFECT GlassToaster.toast(options) | (…) => string |  
+NOEFFECT GlassToaster.title | ReactNode |  
+NOEFFECT GlassToaster.description | ReactNode |  
+NOEFFECT GlassToaster.duration | number |  
+skip GlassToaster.action | { label, onAction?, href?, dismiss? }
+skip GlassToaster.cancel | { label, onCancel? }
+NOEFFECT GlassToaster.dismissible | boolean |  
+skip GlassToaster.onDismiss | (details) => void
+NOEFFECT GlassToaster.id | string |  
+skip GlassToaster.type | ToastType
+NOEFFECT GlassToaster.priority | 'polite' | 'assertive' |  
+skip GlassToaster.data | unknown
+NOEFFECT GlassToaster.side | 'top' | 'bottom' |  
+NOEFFECT GlassToaster.align | 'start' | 'center' | 'end' |  
+NOEFFECT GlassToaster.gather | boolean |  
+NOEFFECT GlassToaster.maxVisible | number |  
+NOEFFECT GlassToaster.expanded | boolean |  
+NOEFFECT GlassToaster.title | ReactNode |  
+skip GlassToaster.labels | { less?: string; clear?: string; close?: string }
+NOEFFECT GlassToaster.offset | number |  
+skip GlassToaster.toaster | Toaster
+NOEFFECT GlassToaster.shortcut | string | null |  
+NOEFFECT GlassToaster.aria-label | string |  
+NOEFFECT GlassToaster.tint | number |  
+NOEFFECT GlassToaster.blur | number |  
+skip GlassToaster.optics | GlassOptics
+skip GlassToaster.children | (toast, item) => ReactNode
+nodemo GlassToast.icon |
+nodemo GlassToast.className |
+skip GlassToastTitle./ GlassToastDescription | children, className
+skip GlassToastAction.onAction | (event, details) => unknown
+nodemo GlassToastAction.dismiss |
+skip GlassToastClose.action | () => unknown
+time 62s

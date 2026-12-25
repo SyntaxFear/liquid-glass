@@ -1,0 +1,22 @@
+### resizable-panels
+DIFF GlassResizablePanels.orientation | 'horizontal' | 'vertical' | ok(glass-resizable-panels-basic) effect 01
+   LATER "vertical": +9 -9
+      now   div data-orientation=vertical {114,56,672,128 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-orientation=vertical {114,56,672,160 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+NOEFFECT GlassResizablePanels.layout | number[] |  
+same GlassResizablePanels.className | string | ok(glass-resizable-panels-basic) effect 10 
+DIFF GlassResizablePanel.minSize | number | '240px' | '16rem' | ok(glass-resizable-panels-nested) effect 11
+   LATER back: +33 -33
+      now   div data-orientation=horizontal {114,56,256,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-orientation=horizontal {114,56,228,384 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+DIFF GlassResizablePanel.maxSize | number | '240px' | '16rem' | ok(glass-resizable-panels-basic) effect 11
+   LATER back: +17 -17
+      now   div data-orientation=horizontal {114,56,256,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) }
+      fresh div data-orientation=horizontal {114,56,268,320 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } 
+same GlassResizablePanel.collapsible | boolean | ok(glass-resizable-panels-basic) effect 01 
+same GlassResizablePanel.collapsedSize | number | '56px' | ok(glass-resizable-panels-basic) effect 011 
+same GlassResizablePanel.className | string | ok(glass-resizable-panels-nested) effect 11 
+same GlassResizableHandle.label | string | ok(glass-resizable-panels-basic) effect 11 
+same GlassResizableHandle.grabber | boolean | ok(glass-resizable-panels-basic) effect 01 
+same GlassResizableHandle.disabled | boolean | ok(glass-resizable-panels-basic) effect 10 
+time 32s

@@ -1,0 +1,11 @@
+### scroll-area
+same GlassScrollArea.type | 'hover' | 'scroll' | 'auto' | 'always' | ok(glass-scroll-area-basic) effect 0011 
+DIFF GlassScrollArea.stickToEnd | boolean | ok(glass-scroll-area-basic) effect 10
+   LATER false: +40 -40
+      now   li  {278,-180,344,56 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=0
+      fresh li  {278,104,344,56 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=0
+   LATER back: +40 -40
+      now   li  {278,-180,344,56 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=0
+      fresh li  {278,104,344,56 1 oklch(0.205 0 none) rgba(0, 0, 0, 0) } v=0 
+same GlassScrollArea.className | string | ok(glass-scroll-area-basic) effect 11 
+time 13s

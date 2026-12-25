@@ -1,0 +1,12 @@
+### chart
+DIFF GlassDonutChart.data | { label, value, tone?, color? }[] | ok(glass-chart-parts) effect 1111111
+   LATER {"$":"dropfirst"}: +5 -5
+      now   svg aria-hidden=true {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) }
+   LATER {"$":"reverse"}: +6 -6
+      now   svg aria-hidden=true {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) }
+   LATER {"$":"relabel"}: +6 -6
+      now   svg aria-hidden=true {198,56,200,200 1 rgb(11, 11, 12) rgba(0, 0, 0, 0) }
+      fresh svg aria-hidden=true {198,56,200,200 1 color(srgb 0.0431373 0.0431373 0.0470588 / 0.999) rgba(0, 0, 0, 0) } 
+time 12s

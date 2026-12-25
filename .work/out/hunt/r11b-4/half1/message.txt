@@ -1,0 +1,85 @@
+### message
+DIFF GlassMessage.from | 'me' | 'them' | ok(glass-message-basic) effect 11
+   LATER "me": +3 -3
+      now   span  {588,414,8,8 0.35 rgb(255, 255, 255) rgb(255, 255, 255) }
+      fresh span  {588,414,8,8 0.894071 rgb(255, 255, 255) rgb(255, 255, 255) }
+   LATER "them": +3 -3
+      now   span  {280,484,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,484,8,8 0.894114 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894112 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.variant | 'bubble' | 'plain' | ok(glass-message-basic) effect 11
+   LATER "bubble": +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.899177 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.89918 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.name | string | ok(glass-message-basic) effect 11
+   LATER "zz": +3 -3
+      now   span  {280,482,8,8 0.352207 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.89411 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   span  {280,416,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,416,8,8 0.899182 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.89917 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.avatar | ReactNode | ok(glass-message-basic) effect 11
+   LATER {"$":"svg"}: +3 -3
+      now   span  {272,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {272,482,8,8 0.894081 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.89918 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.time | ReactNode | ok(glass-message-basic) effect 111
+   LATER "Zebra": +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894094 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"node"}: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894092 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   span  {280,442,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,442,8,8 0.899186 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.89918 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.status | 'sending' | 'sent' | 'read' | 'failed' | ok(glass-message-basic) effect 1111
+   LATER "sending": +3 -3
+      now   span  {280,482,8,8 0.352198 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894086 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER "sent": +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894084 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER "read": +2 -2
+      now   span  {280,482,8,8 0.352145 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.884162 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER "failed": +3 -3
+      now   span  {280,522,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,522,8,8 0.899177 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894063 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.streaming | boolean | ok(glass-message-basic) effect 11
+   LATER true: +2 -2
+      now   span  {280,422,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,422,8,8 0.884107 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +3 -3
+      now   span  {280,482,8,8 0.899162 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894098 oklch(0.205 0 none) oklch(0.205 0 none) } 
+DIFF GlassMessage.attachments | ReactNode | ok(glass-message-basic) effect 111
+   LATER "Zebra": +3 -3
+      now   span  {280,626,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,626,8,8 0.89408 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"node"}: +3 -3
+      now   span  {280,626,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,626,8,8 0.894078 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER {"$":"undef"}: +3 -3
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.894076 oklch(0.205 0 none) oklch(0.205 0 none) }
+   LATER back: +2 -2
+      now   span  {280,482,8,8 0.35 oklch(0.205 0 none) oklch(0.205 0 none) }
+      fresh span  {280,482,8,8 0.884123 oklch(0.205 0 none) oklch(0.205 0 none) } 
+time 128s
