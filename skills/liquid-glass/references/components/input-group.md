@@ -67,7 +67,7 @@ export default function Demo() {
 - Buttons with no field among them: use Button Group.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/input-group.json
 ```
 
 > The behaviour (the native field, a press on a text that goes to it, the form and UI SDK's Field) comes from UI SDK's Input, so Input Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -147,7 +147,7 @@ This example also uses Dropdown Menu, Field, Menu and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json https://liquidglass.onemorethink.dev/r/field.json https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json https://liquidglasskit.vercel.app/r/field.json https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 Put a `GlassDropdownMenu` around the group and its trigger on a button in it, as with a Button Group: the list swells out of the whole field, which holds still under the pointer.
@@ -223,4 +223,4 @@ With `GlassInputGroupTextarea` in place of the input, what comes after it stands
 - A failed check marks the input `aria-invalid` and moves the focus to it.
 - With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/input-group
+Source: https://liquidglasskit.vercel.app/docs/input-group

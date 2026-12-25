@@ -73,7 +73,7 @@ export default function Demo() {
 - Words, a form or a question over the page: use Dialog.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/lightbox.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/lightbox.json
 ```
 
 > The top layer, the inert page, the focus and Escape come from UI SDK's Dialog, so Lightbox needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -263,4 +263,4 @@ export default function Demo() {
 - The controls never go from under the keyboard or the pointer, and a tap brings them back.
 - With reduced motion pictures fade in and out where they stand. Without WebGL2 the buttons are frosted and CSS moves the picture.
 
-Source: https://liquidglass.onemorethink.dev/docs/lightbox
+Source: https://liquidglasskit.vercel.app/docs/lightbox
