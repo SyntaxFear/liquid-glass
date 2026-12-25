@@ -1,5 +1,0 @@
-// what is off by what is around it: does its menu open under a mouse?
-module.exports = async ({ open }) => { for (const d of (process.env.D ?? 'OffGroup,OffField,OffSet,OffNative,OnAll').split(',')) { const p = await open(d); await p.waitForTimeout(400)
-  await p.screenshot({ path: `${__dirname}/${d}.png` })
-  for (const b of await p.locator('button').all()) { const r = await b.boundingBox().catch(() => null); if (!r) continue; const name = await b.evaluate((e) => (e.innerText || e.getAttribute('aria-label') || '?') + (e.matches(':disabled') ? ' [:disabled]' : ' [enabled]') + ' aria=' + e.getAttribute('aria-disabled')); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(700); const it = p.getByRole('menuitem'); const n = await it.count(); let did = ''; if (n) { await it.last().click(); await p.waitForTimeout(500); did = 'chose: ' + await p.evaluate(() => window.unit) } console.log(d, JSON.stringify(name), '->', n ? 'OPENS ' + did : 'shut'); await p.keyboard.press('Escape'); await p.waitForTimeout(300) }
-  await p.context().close() } }

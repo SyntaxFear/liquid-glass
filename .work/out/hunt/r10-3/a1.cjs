@@ -1,1 +1,0 @@
-module.exports = async ({ open }) => { for (const d of (process.env.D||'mail,back,plan').split(',')) for (const theme of ['light', 'dark']) { const h = await open(d, { gl: true, theme }).catch((e) => console.log(d, e.message)); if (!h) continue; await h.wait(2500); await h.shot(`a-${d}-${theme}`); console.log(d, theme, [...new Set(h.errs)].join('\n  ')); await h.close() } }

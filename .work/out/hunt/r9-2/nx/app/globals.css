@@ -1,3 +1,0 @@
-@import 'tailwindcss';
-@custom-variant dark (&:where(.dark, .dark *));
-body { background: #fff; color: #111 } .dark body { background: #08090a; color: #eee }

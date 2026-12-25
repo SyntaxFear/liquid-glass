@@ -1,2 +1,0 @@
-module.exports = async ({ open }) => { const S = __dirname + '/a-'
-  for (const [app, at] of [['shop','orders'],['shop','product'],['shop','stock'],['shop','coupons'],['shop','settings'],['learn',''],['learn','today'],['learn','plan'],['learn','learn'],['learn','me'],['assist','ferry'],['assist','new'],['assist','compare']]) { const p = await open(app, { at: at || undefined, nogl: true, width: 1280, height: 900, wait: 2600 }); await p.screenshot({ path: S + app + '-' + at + '.png', fullPage: true }); await p.context().close() } }

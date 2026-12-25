@@ -1,6 +1,0 @@
-// every main demo: what can take the focus and holds a live region (UI SDK leaves it alive behind a modal)
-const fs = require('fs')
-module.exports = async ({ browser, open }) => { const ids = fs.readdirSync('/home/user/liquid-glass/src/docs/demos').map((f) => f.slice(0, -4)).filter((f) => !/hidden/.test(f)); const h = await open(ids[0], {}); const base = h.p.url(); const seen = {}
-  for (const d of ids) { try { await h.p.goto(base.replace(/d=[^&]*/, 'd=' + d)); await h.p.waitForSelector('[data-stage] > *', { state: 'attached', timeout: 8000 }); await h.wait(250)
-    const r = await h.p.evaluate(() => { const L = '[aria-live]:not([aria-live="off"]):not([data-slot="carousel-content"]),[role="status"],[role="alert"],[role="log"],output'; const o = []; for (const e of document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')) if (e.matches(L) || e.querySelector(L)) o.push(e.tagName + '.' + (e.getAttribute('role') ?? '') + '.' + (e.dataset.slot ?? '') + ' ti=' + e.tabIndex + ' ' + (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24)); return [...new Set(o)].slice(0, 3) }); if (r.length) console.log(d, r.join(' ; ')) } catch (e) { console.log(d, '!!', e.message.split('\n')[0]) } }
-  await h.close() }

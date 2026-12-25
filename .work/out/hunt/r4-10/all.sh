@@ -1,1 +1,0 @@
-i=${2:-0}; t=0; while :; do o=$(timeout 180 node walk.cjs $1 $i 2>&1); echo "$o"; n=$(echo "$o"|sed -n 's/^next \([0-9]*\).*/\1/p'); if [ -z "$n" ]; then n=$i; t=$((t+1)); [ $t -ge 3 ] && n=$((i+1)) && t=0; fi; [ $n -ge 120 ] && break; i=$n; done; echo FIN

@@ -1,1 +1,0 @@
-module.exports=async({open})=>{const p=await open('s:5:asks',{nogl:true,width:800,height:600});await p.locator('[data-glass-item-more]').nth(1).click();await p.waitForTimeout(500);await p.getByRole('menuitem',{name:'Delete'}).click();await p.waitForTimeout(900);console.log('ask first: row back',await p.locator('[data-glass-item-row]:not([data-folded])').count())}

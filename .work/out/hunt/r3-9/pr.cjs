@@ -1,4 +1,0 @@
-const fs=require('fs'),probe=fs.readFileSync(__dirname+'/probe2.js','utf8')
-exports.wait=(ms)=>new Promise(r=>setTimeout(r,ms))
-exports.P=async(p,label,act,ms=800,red=false,only)=>{ if(!await p.evaluate(()=>!!window.__rec)) await p.evaluate(probe); await p.evaluate(()=>__rec()); let err=''; try{await act()}catch(e){err=e.message.split('\n')[0].slice(0,120)} await p.waitForTimeout(ms); const r=await p.evaluate((x)=>__end(x),red); const res=only?r.res.filter(x=>only.test(x)):r.res; console.log(`[${label}] n=${r.n} gap=${r.gap} ${r.extra} ${err}`); for(const x of res) console.log('    '+x.slice(0,170)) }
-exports.run=async(open,list)=>{ for(const [id,o,f] of list){ let p; try{ p=await open(id,{theme:'dark',nogl:true,...o}); p.setDefaultTimeout(4000); console.log('### '+id,JSON.stringify(o)); await f(p,(l,a,ms,only)=>exports.P(p,l,a,ms,!!o.reduced,only)) }catch(e){console.log('ERR',id,e.message.slice(0,200))} await p?.context().close() } }

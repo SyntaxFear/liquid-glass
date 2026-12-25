@@ -1,6 +1,0 @@
-const S=require('./site.cjs');S.run(async({ctx,url})=>{for(const [n,o] of [['gl20',{}],['nogl20',{nogl:true}]]){const c=await ctx({theme:'light',...o});const p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>console.log(n,'PAGEERR',e.stack.slice(0,900)));p.on('console',async x=>{if(/error|warning/.test(x.type())&&!/ERR_FAILED|GPU stall/i.test(x.text()))console.log(n,Date.now()%1e6,x.type(),x.text().slice(0,1500),JSON.stringify(x.stackTrace?.()??x.location()).slice(0,500))})
-await c.addInitScript(()=>{const e=console.error;console.error=function(...a){e.call(this,...a,new Error('at').stack)}})
-const k=await c.newCDPSession(p);await k.send('Emulation.setCPUThrottlingRate',{rate:12});await p.goto(url+'/?d=glass-video-player-basic');await p.waitForSelector('#st button');console.log(n,Date.now()%1e6,'ready');await p.waitForTimeout(3000);
-const L=await p.locator('#st button').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')));console.log(L.join());
-await p.locator('#st button').first().click({force:true});console.log(Date.now()%1e6,'click');for(let i=0;i<10;i++){await p.waitForTimeout(1500);console.log(await p.evaluate(()=>{const v=document.querySelector('video');return [v.currentTime,v.paused,v.readyState,v.duration,v.buffered.length].join()}))}
-await c.close()}})

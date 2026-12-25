@@ -1,2 +1,0 @@
-const wait=ms=>new Promise(r=>setTimeout(r,ms))
-module.exports=async({open})=>{ const p=await open('glass-multi-select-basic',{theme:'dark',dir:'rtl',width:700,height:360,deviceScaleFactor:2}); const c={x:150,y:80,width:400,height:90}; await p.screenshot({path:`ms-${process.env.TAG}-0.png`,clip:c}); const b=p.getByRole('button',{name:/^Remove/}); while(await b.count()){await b.first().dispatchEvent('click');await wait(900)} await wait(900); await p.screenshot({path:`ms-${process.env.TAG}-1.png`,clip:c}) }

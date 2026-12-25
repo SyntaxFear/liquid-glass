@@ -1,7 +1,0 @@
-module.exports=async({open})=>{let p=await open('s:2:empty',{nogl:true,theme:'dark',width:900,height:760});console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-c]')].map(c=>c.dataset.c+': '+[...c.querySelectorAll('[data-glass-panel]')].map(e=>e.offsetHeight)).join(' | ')));await p.context().close()
- for(const nogl of [false,true]){const T=nogl?'n':'g';p=await open('s:1:pic',{theme:'light',width:900,height:800,nogl});await p.waitForTimeout(1200)
- const b=await p.locator('[data-event-value=x]').first().boundingBox();const x=b.x+40,y=b.y+5
- await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y+6);await p.mouse.move(x,y+80,{steps:8});await p.waitForTimeout(400);await p.mouse.up();const t=Date.now()
- await p.waitForTimeout(nogl?120:700);await p.mouse.wheel(0,200);await p.waitForTimeout(nogl?80:400);const c=await p.locator('[data-event-scroll]').boundingBox()
- await p.screenshot({path:`${__dirname}/patch${process.env.PATCH||0}-${T}.png`,clip:{x:c.x,y:c.y,width:c.width,height:130}});console.log(T,Date.now()-t,await p.evaluate(()=>{const q=document.querySelector(':popover-open');return [!!q,q?.style.clipPath]}))
- const w=await p.evaluate(()=>new Promise(r=>{const t=performance.now();const f=()=>document.querySelector(':popover-open')?setTimeout(f,20):r(Math.round(performance.now()-t));f()}));console.log('landed after another',w);await p.context().close()}}

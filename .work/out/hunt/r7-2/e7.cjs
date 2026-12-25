@@ -1,6 +1,0 @@
-module.exports = async ({ open }) => { for (const how of ['model', 'title', 'trace', 'model+wait']) { const p = await open('assist', { nogl: true, width: 1280, height: 800, wait: 2500 }); p.setDefaultTimeout(5000); const c = () => p.locator('[aria-label="Canvas"][role=toolbar]').count()
-  if (how.startsWith('model')) { await p.getByRole('button', { name: /Deep 2/ }).last().click(); await p.waitForTimeout(800); await p.getByRole('menuitemradio', { name: /Fast 2/ }).click(); await p.waitForTimeout(how === 'model' ? 600 : 9000) }
-  if (how === 'title') { await p.getByRole('heading', { level: 1 }).click(); await p.waitForTimeout(400); await p.keyboard.type('x'); await p.keyboard.press('Enter'); await p.waitForTimeout(1000) }
-  if (how === 'trace') { await p.getByRole('button', { name: /Worked/ }).click(); await p.waitForTimeout(900) }
-  await p.evaluate(() => { for (const t of ['pointerdown', 'pointerup', 'click']) addEventListener(t, (e) => (window.L ??= []).push(t + ':' + (e.target.closest('button')?.getAttribute('aria-label') ?? e.target.tagName)), true) })
-  await p.getByRole('button', { name: 'Open the canvas', exact: true }).click(); await p.waitForTimeout(1000); console.log(how, await c(), await p.evaluate(() => L.join(' '))); await p.context().close() } }

@@ -1,4 +1,0 @@
-for(const n of ['wide','phone'])for(let a=0;a<4;a++){const A=require(`./demos-e7-${n}-${a}.json`),B=require(`./demos-main-${n}-${a}.json`)
-for(const d in B){const x=A[d],y=B[d];const key=e=>e[0].split('.').slice(0,2).join('.');const same=x.length===y.length&&x.every((e,i)=>key(e)===key(y[i]));
-if(same){const bad=x.map((e,i)=>[e,y[i]]).filter(([e,f])=>Math.abs(e[3]-f[3])>1||Math.abs(e[4]-f[4])>1);if(bad.length)console.log(n,d,bad.length,'size:',JSON.stringify(bad[0][0]),'->',JSON.stringify(bad[0][1].slice(1)))}
-else{const s=l=>{const m={};for(const e of l){const k=key(e)+' '+Math.round(e[3])+'x'+Math.round(e[4]);m[k]=(m[k]||0)+1}return m};const p=s(x),q=s(y);const o=[];for(const k of new Set([...Object.keys(p),...Object.keys(q)]))if(p[k]!==q[k])o.push(`${k}:${p[k]||0}>${q[k]||0}`);console.log(n,d,'DOM',x.length,y.length,o.slice(0,7).join(' | '))}}}

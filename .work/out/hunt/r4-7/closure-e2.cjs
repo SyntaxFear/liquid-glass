@@ -1,6 +1,0 @@
-const fs=require('fs'),path=require('path')
-const L='src/components/liquid-glass', roots={main:'/home/user/liquid-glass',before:'/home/user/liquid-glass/.work/out/hunt/r4-7/e2',e2:'E2'}
-const cl=(root,f)=>{const seen=new Set(),pk=new Set();const go=(p)=>{if(seen.has(p))return;seen.add(p);const s=fs.readFileSync(p,'utf8');for(const m of s.matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'";]*?from\s+)?'([^']+)'/gm)){if(m[1][0]!=='.'){pk.add(m[1]);continue}const b=path.resolve(path.dirname(p),m[1]);const q=[b,b+'.ts',b+'.tsx'].find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(q)go(q);else console.log('??',p,m[1])}};go(path.join(root,L,f));let n=0;for(const p of seen)n+=fs.statSync(p).size;return{n,files:[...seen].map(x=>path.basename(x)),pk}}
-const all=fs.readdirSync(path.join(roots.main,L)).filter(f=>/^glass-.*tsx?$/.test(f))
-for(const f of all){if(!fs.existsSync(path.join(roots.before,L,f))){console.log('new',f);continue}const a=cl(roots.main,f),b=cl(roots.before,f);const add=a.files.filter(x=>!b.files.includes(x)),pk=[...a.pk].filter(x=>!b.pk.has(x));if(add.length||pk.length||a.n>b.n*1.03)console.log(f,(b.n/1000)|0,'->',(a.n/1000)|0,add.join(' '),'| pk',pk.join(' '))}
-module.exports=cl

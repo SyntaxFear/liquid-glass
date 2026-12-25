@@ -1,4 +1,0 @@
-process.env.BARS='1'
-module.exports=async({open})=>{const O={theme:'dark',width:560,height:560}
- for(const d of process.env.D.split(',')){try{const t0=Date.now();const p=await open(d,O);const t=/combobox|multi/.test(d)?p.locator('[data-stage] input[role=combobox]').first():d.includes('views')?p.locator('[data-stage] button',{hasText:'No'}).last():p.locator('[data-stage] button').first();if(!process.env.REST){await t.click({noWaitAfter:true});await p.waitForTimeout(3500)}await p.screenshot({path:`${__dirname}/f-${d}-1dark.png`});await p.evaluate(()=>{document.documentElement.dataset.theme='light'});await p.waitForTimeout(3000);await p.screenshot({path:`${__dirname}/f-${d}-2light.png`});if(!process.env.REST){await p.keyboard.press('Escape');await p.waitForTimeout(2500);await p.screenshot({path:`${__dirname}/f-${d}-3shut.png`})}await p.context().close();console.log(d,Date.now()-t0)}catch(e){console.log(d,e.message.slice(0,200))}}
-}

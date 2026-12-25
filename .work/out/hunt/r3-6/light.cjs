@@ -1,5 +1,0 @@
-process.env.BARS='1'
-const D=__dirname+'/'
-module.exports=async({open})=>{const p=await open('glass-questionnaire-basic',{theme:'light'});p.setDefaultTimeout(40000);await p.getByText('Two of us').click();await p.waitForTimeout(1500);await p.screenshot({path:D+'g-q-light0.png'});await p.context().close()
- // phone shots
- for(const d of ['glass-message-answer','glass-prompt-input-suggestions','glass-rich-text-editor-page','glass-file-upload-form','glass-image-cropper-aspects','glass-attachment-message','glass-trace-citations','glass-choice-card-glass','glass-signature-pad-kept','glass-emoji-picker-panel','glass-audio-player-card','glass-code-block-diff','glass-typography-parts','glass-knob-row','glass-rating-form','glass-voice-input-hold']){const q=await open(d,{theme:'dark',phone:true,nogl:true});await q.waitForTimeout(500);const w=await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth);console.log(d,'wider',w);await q.screenshot({path:D+'ph-'+d+'.png'});await q.context().close()}}

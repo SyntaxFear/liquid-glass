@@ -1,6 +1,0 @@
-import fs from 'fs';const R='/home/user/liquid-glass/';const D=R+'.work/trees/docs/.output/public/docs/';const K=R+'src/components/liquid-glass/'
-const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+e.name+'/'):[d+e.name]);const src=walk(K).filter(f=>/tsx?$/.test(f)).map(f=>[f,fs.readFileSync(f,'utf8')]);const all=src.map(x=>x[1]).join('\n');const ui=walk(R+'node_modules/@ui-sdk/react/').filter(f=>f.endsWith('.d.ts')).map(f=>fs.readFileSync(f,'utf8')).join('\n')
-for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.md'))){const t=fs.readFileSync(D+f,'utf8');const slug=f.slice(0,-3);const own=src.find(([n])=>n.toLowerCase().endsWith('/glass-'+slug+'.tsx')||n.toLowerCase().endsWith('/'+slug.replace(/-/g,'')+'.tsx'));const miss=[];
-const prose=t.replace(/```[\s\S]*?```/g,'');for(const m of prose.matchAll(/`([^`\n]+)`/g)){const w=m[1];for(const id of w.match(/[A-Za-z_-][\w-]{3,}/g)??[]){if(!all.includes(id)&&!ui.includes(id))miss.push(id)}}
-if(own){for(const r of prose.matchAll(/^\| `?(?:(Glass\w+|\w+) )?([a-z]\w+)`? \|/gm)){if(!own[1].includes(r[2]))miss.push('PROP '+(r[1]??'')+' '+r[2])}}else if(slug!=='x')miss.push('(no file)')
-if(miss.length)console.log(slug,[...new Set(miss)].join(', '))}

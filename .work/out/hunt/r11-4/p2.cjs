@@ -1,3 +1,0 @@
-module.exports = async ({ open }) => { for (const motion of [false, true]) { const p = await open('glass-select-search', { motion }); const S = async (t) => console.log(motion, t, await p.evaluate(() => [...document.querySelectorAll('[data-slot=select-value]')].map((e) => e.outerHTML.slice(0, 700) + e.getBoundingClientRect().width).join('\n'))); 
- const c = (k) => p.evaluate((o) => change(o), { GlassSelect: { options: { $: k } } })
- await c('relabel'); await p.waitForTimeout(1500); await S('relabel'); await c('one'); await p.waitForTimeout(200); await S('one .2s'); await p.waitForTimeout(2500); await S('one 2.7s'); await p.evaluate(() => change(null)); await p.waitForTimeout(1500); await S('back') } }

@@ -1,2 +1,0 @@
-module.exports = async ({ open }) => { const p = await open('Settings', { nogl: true, at: 'full' })
- console.log(await p.evaluate(() => ['density', 'gain', 'colour'].map((n) => { const f = document.querySelector(`[data-name=${n}]`); return n + ' ' + f.querySelector('label').outerHTML.slice(0, 200) + '\n' + [...f.querySelectorAll('[role],[aria-labelledby],[id]')].map((e) => e.outerHTML.slice(0, 260)).join('\n') }).join('\n\n'))) }

@@ -1,7 +1,0 @@
-const W=(p,t)=>p.waitForTimeout(t)
-const st=p=>p.evaluate(()=>[...document.querySelectorAll('[data-glass-popup][data-open]')].filter(e=>e.offsetWidth).map(e=>e.dataset.slot+(e.hasAttribute('data-glass-arrived')?' arrived':'')+' out '+e.style.getPropertyValue('--glass-out')).join(';')||'shut')
-module.exports=async({open,ok})=>{for(const id of ['glass-menu-basic','glass-dropdown-menu-basic','glass-select-basic','glass-popover-basic','glass-popconfirm-basic','glass-split-button-basic','glass-color-picker-basic']){try{const p=await open(id,{theme:'dark',width:640,height:560});p.setDefaultTimeout(15000)
- const t=p.locator('[data-stage] [aria-haspopup]').first();const b=await t.boundingBox();const x=b.x+b.width/2,y=b.y+b.height/2
- await p.mouse.dblclick(x,y,{delay:20});await W(p,2500);const a=await st(p);await p.keyboard.press('Escape');await W(p,900);if(/open|out/.test(await st(p))){await p.mouse.click(4,4);await W(p,900)}
- await p.mouse.click(x,y);await W(p,2200);const c=p.locator('[data-glass-popup] :is([role=menuitem],[role=option]:not([aria-disabled=true]),button)').last();const r=await c.boundingBox();await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await W(p,60);await p.mouse.click(x,y);await W(p,2500);const d=await st(p);await p.screenshot({path:__dirname+`/again-${id}.png`})
- console.log(id,'| double click:',a,'| chosen, pressed again at once:',d);await p.context().close()}catch(e){console.log(id,'ERR',e.message.slice(0,150))}}}

@@ -1,6 +1,0 @@
-// node rest.cjs <tree>: where everything in every demo stands, wide and on a phone, at rest
-const lib = require('../../tools/lib.cjs'), fs = require('fs'), t = process.argv[2]
-const ids = fs.readdirSync(lib.tree(t) + '/src/docs/demos').filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)), out = {}
-lib.run(t, async ({ open }) => { await Promise.all([['wide', { width: 1000 }], ['phone', { phone: true }]].map(async ([n, o]) => { for (let i = 0; i < ids.length; i += 10) { const part = ids.slice(i, i + 10), p = await open(part.join(','), { nogl: true, reduced: true, ...o }); await p.waitForTimeout(500)
-  const r = await p.evaluate(() => [...document.querySelectorAll('[data-stage]')].map((s) => { const b = s.getBoundingClientRect(); return [...s.querySelectorAll('*')].filter((e) => !e.closest('svg,canvas,video,[inert]') && e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return e.tagName + ' ' + [r.x - b.x, r.y - b.y, r.width, r.height].map(Math.round).join() }) }))
-  if (r.length === part.length) part.forEach((d, k) => (out[n + ' ' + d] = r[k])); else out[n + ' ' + part.join()] = r.flat(); await p.context().close() } })); fs.writeFileSync(`rest-${t}.json`, JSON.stringify(out)); console.log(Object.keys(out).length) })

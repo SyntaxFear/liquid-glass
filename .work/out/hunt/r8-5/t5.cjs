@@ -1,7 +1,0 @@
-// A code block is read sideways while it is written.
-module.exports = async ({ page, ok }) => { for (const phone of [false, true]) { const p = await page({ phone }); const cdp = await p.context().newCDPSession(p)
-  await p.evaluate(() => { mount({ how: 'md', n: 0 }) }); await p.waitForSelector('nav'); await p.evaluate(() => { A.send('Code, please', [], { rate: 120, burst: 12, text: '```ts\n' + Array.from({ length: 30 }, (_, i) => `const step${i} = await walk({ from: ${i}, to: ${i + 1}, load: 'light', and: 'on and on, further than the line is wide by far' })`).join('\n') + '\n```' }) }); await p.waitForTimeout(2600)
-  const at = await p.evaluate(() => { const r = document.querySelector('pre').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 30 } })
-  if (phone) { let x = at.x + 80; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: at.y }] }); for (let i = 0; i < 10; i++) { x -= 16; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: at.y }] }); await p.waitForTimeout(16) } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) } else { await p.mouse.move(at.x, at.y); await p.mouse.wheel(160, 0) }
-  const l = await p.evaluate(async () => { const l = []; for (let i = 0; i < 14; i++) { l.push(Math.round(document.querySelector('pre').scrollLeft)); await w(100) } return l })
-  ok(`${phone ? 'phone' : 'desktop'}: read sideways ::`, l.at(-1) > 60, l.join(' ')) } }

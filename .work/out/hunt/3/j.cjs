@@ -1,5 +1,0 @@
-const L=require('/home/user/liquid-glass/.work/tools/lib.cjs')
-module.exports=async({open,browser})=>{
- const p=await open('h3-off',{width:1100,height:760,deviceScaleFactor:2});await p.addStyleTag({content:'main{max-width:none!important}'});await p.waitForTimeout(3000);await p.screenshot({path:__dirname+'/off.png'});await p.context().close()
- for(const d of ['h3-size','glass-questionnaire-basic','glass-search-basic','glass-emoji-picker-panel','glass-editable-text-basic','glass-signature-pad-basic','glass-command-basic','glass-prompt-input-basic','glass-tree-view-basic','glass-data-table-basic']){const q=await open(d,{phone:true,nogl:true});console.log(d,JSON.stringify(await q.evaluate(()=>[...document.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=radio]):not([type=checkbox]),textarea,select,[contenteditable]')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<16&&e.getBoundingClientRect().width>2).map(e=>[(e.closest('[data-h]')?.dataset.h??''),e.tagName,e.type,e.name,getComputedStyle(e).fontSize]))));await q.context().close()}
-}

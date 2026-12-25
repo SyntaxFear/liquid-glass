@@ -1,6 +1,0 @@
-const S=__dirname+'/',B='table >> xpath=../..'
-module.exports=async({open,browser})=>{const L=require('../../tools/lib.cjs'),pics=[]
- for(const [n,o] of [['w760',{width:760,deviceScaleFactor:2}],['phone',{phone:true}]]){const p=await open('glass-table-basic',o);await p.locator(B).evaluate(e=>e.scrollTo(0,75));for(const t of [500,3000]){await p.waitForTimeout(t);for(const how of ['page','main']){const f=S+`h-${n}-${t}-${how}.png`;await(how=='page'?p.screenshot({path:f}):p.locator('main').screenshot({path:f}));pics.push([f.slice(-22),f])}}await p.context().close()}
- await L.montage(browser,S+'H.png',4,560,pics)
- for(const reduced of [false,true]){const p=await open('glass-data-table-long',{reduced});await p.locator('thead button').first().scrollIntoViewIfNeeded();console.log('sort',reduced,await p.evaluate(()=>new Promise(r=>{const o=[];document.querySelectorAll('thead button')[1].click();const t0=performance.now();const k=()=>{const t=performance.now()-t0;o.push(Math.round(t)+':'+[...document.querySelectorAll('tbody tr')].map(e=>Math.round(new DOMMatrix(getComputedStyle(e).transform).m42)).filter(Boolean).slice(0,3).join());t<900?requestAnimationFrame(k):r(o.join(' '))};k()})));await p.context().close()}
-}

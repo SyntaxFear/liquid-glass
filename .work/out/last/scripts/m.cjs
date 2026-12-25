@@ -1,1 +1,0 @@
-const L = require('/home/user/liquid-glass/.work/tools/lib.cjs'), O = '/home/user/liquid-glass/.work/out/last/'; (async () => { const b = await L.launch(); await L.montage(b, O + 'sheet.png', 3, 700, ['msg-0', 'msg-2', 'upload', 'rating-0', 'filters', 'pill', 'emoji', 'phone', 'select'].map((n) => [n, O + n + '.png'])); await b.close() })()

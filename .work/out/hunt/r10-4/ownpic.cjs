@@ -1,4 +1,0 @@
-module.exports=async({open})=>{const p=await open('Own',{width:480,height:680,wait:4000});const w=n=>p.waitForTimeout(n)
- await p.getByRole('switch').click();await w(1500);await p.getByRole('button',{name:'Keep it on'}).click();await w(1300);await p.locator('[data-c=boxes]').getByText('Wed').click();await p.locator('[data-c=cards]').getByText('Wed').click()
- const s=await p.locator('[data-c=slider] input,[data-c=slider] [role=slider]').first();await s.focus();await p.keyboard.press('End');await w(300);await p.locator('[data-c=radio]').getByText('Pro').click();await p.mouse.move(2,2);await p.evaluate(()=>document.activeElement.blur());await w(2500)
- console.log(JSON.stringify(await p.evaluate(()=>window.state)));await p.screenshot({path:`${__dirname}/own-${process.env.PATCH?'fixed':process.argv[2]}.png`})}

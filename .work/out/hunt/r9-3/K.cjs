@@ -1,7 +1,0 @@
-const kb = require('../r8-4/kb.cjs')
-exports.init = kb.init
-exports.up = async (h, k, name) => { await h.p.evaluate((k) => kb_(k), k).catch(() => {}); await h.p.evaluate((k) => window.kb(k), k); await h.wait(900); const s = await h.p.evaluate(kb.said, k); console.log('  kb:', s); if (name) { await h.p.evaluate(kb.show, k); await h.shot(name); await h.p.evaluate(() => document.getElementById('KB')?.remove()) } }
-exports.down = async (h) => { await h.p.evaluate(() => window.kb(0)); await h.wait(500) }
-exports.state = (h) => h.p.evaluate(() => JSON.stringify({ y: Math.round(scrollY), hash: location.hash, over: getComputedStyle(document.documentElement).overflow + '/' + getComputedStyle(document.body).overflow, inert: document.querySelectorAll('[inert]').length, open: [...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[role=listbox]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => { const b = e.getBoundingClientRect(); return (e.getAttribute('aria-label') ?? e.innerText.slice(0, 18).replace(/\n/g, '|')) + ` ${Math.round(b.top)}-${Math.round(b.bottom)}` }), kb: getComputedStyle(document.documentElement).getPropertyValue('--keyboard-inset') }))
-exports.scrolls = async (h, dy = -200) => { const a = await h.p.evaluate(() => scrollY); await h.flick({ x: 180, y: 420 }, 0, dy, 10, 16); await h.wait(700); return `scroll ${a}>${await h.p.evaluate(() => scrollY)}` }
-exports.KB = kb.KB

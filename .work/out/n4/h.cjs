@@ -1,3 +1,0 @@
-const T=process.argv[2],D=__dirname
-module.exports=async({open})=>{for(const theme of ['light','dark']){const p=await open('faq&bg=1',{phone:true,theme,deviceScaleFactor:1});await p.waitForTimeout(700);const c={x:0,y:40,width:390,height:300};let k=0;const S=()=>p.screenshot({path:`${D}/px/bg-${theme}-${k++}.png`,clip:c})
- await S();for(let r=0;r<4;r++){const at=60+r*70;p.locator('h3 button').nth(1).click({noWaitAfter:true}).catch(()=>{});await p.waitForTimeout(at);await S();await p.waitForTimeout(900);if(!r)await S();await p.keyboard.press('Escape');await p.waitForTimeout(at/2);await S();await p.waitForTimeout(1100)}await S();await p.context().close()}}

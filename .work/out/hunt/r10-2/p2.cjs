@@ -1,5 +1,0 @@
-// pictures with the glass: Role opened in main as shadcn writes it, and with container; toast; twice
-module.exports = async ({ open }) => { for (const s of ['Plain', 'Into', 'PlainSheet']) { const p = await open(s, { theme: 'light', width: 760, height: 600 }); await p.getByRole('button', { name: 'Invite' }).click(); await p.waitForTimeout(2500)
- if (s === 'PlainSheet' ) { await p.getByRole('button', { name: 'More' }).click(); await p.waitForTimeout(1200); await p.screenshot({ path: 'p2-sheet.png' }); await p.context().close(); continue }
- await p.getByRole('combobox', { name: 'Role' }).click(); await p.waitForTimeout(1500); await p.screenshot({ path: `p2-${s}.png` }); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(800); console.log(s, 'by keys', await p.evaluate(() => window.role))
- if (s === 'Plain') { await p.getByRole('button', { name: 'Copy' }).click(); await p.waitForTimeout(1500); await p.screenshot({ path: 'p2-toast.png' }) } await p.context().close() } }

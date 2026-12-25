@@ -1,2 +1,0 @@
-module.exports=async({open,ok})=>{for(const [d,sel] of [['s:2:reels','data-r']]){const p=await open(d,{nogl:true,theme:'dark',height:1300})
- for(const id of ['s1','s5','s15','h24'])for(const t of ['0930','0917','1258','0302','745'].concat(id==='h24'?['2359']:['0917p','1130a'])){const r=p.locator(`[data-r=${id}]`);await r.locator('input[data-type=hour]').focus();await p.keyboard.type(t,{delay:+process.env.D||0});await p.keyboard.press('Tab');await p.waitForTimeout(250);console.log(id,t,await r.locator('output').textContent())}}}

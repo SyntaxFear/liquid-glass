@@ -1,4 +1,0 @@
-module.exports = async ({ open }) => {
- const p = await open('ProfileForm', { theme: 'dark' }); await p.locator('[name=name]').click(); await p.keyboard.type(' K'); const b = p.locator('button[type=submit]'); await b.click(); await p.waitForTimeout(400); console.log('0.4 s after the press:', JSON.stringify(await b.innerText()), 'disabled', await b.isDisabled()); await p.screenshot({ path: `a12${process.env.PATCH ? '-patched' : ''}.png`, clip: { x: 0, y: 0, width: 380, height: 200 } }); await b.click({ timeout: 700 }).catch(() => console.log('second press refused')); await p.waitForTimeout(4500); console.log('ran', await p.evaluate(() => window.calls)); await p.context().close()
- const q = await open('Hint', { nogl: true }); console.log(await q.evaluate(() => [...document.querySelectorAll('input')].map((i) => Math.round(i.getBoundingClientRect().top)).join(' vs ')))
-}

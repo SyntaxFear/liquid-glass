@@ -1,8 +1,0 @@
-// Every opener on a dark page that does not set color-scheme: is any word black (CanvasText) on it?
-const L = require('/home/user/liquid-glass/.work/tools/lib.cjs'), fs = require('fs')
-const [, , part] = process.argv, [i, n] = part.split('/').map(Number)
-const ids = fs.readFileSync('/home/user/liquid-glass/.work/ids.txt', 'utf8').split(/\s+/).filter(Boolean).filter((_, k) => k % n === i)
-const look = () => { const out = new Set(); for (const e of document.querySelectorAll('body *')) { if (e.closest('canvas,svg,option,select,script,style,noscript') || !e.getClientRects().length) continue; const own = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()); if (!own) continue; if (getComputedStyle(e).color === 'rgb(0, 0, 0)' && +getComputedStyle(e).opacity) out.add(`${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 24)}" in ${e.closest('[popover],dialog') ? 'popover' : 'page'}`) } return [...out].slice(0, 4) }
-L.run('main', async ({ open, ok }) => { for (const d of ids) { let p; try { p = await open(d, { theme: 'dark', nogl: true, reduced: true, width: 760, height: 640 }); await p.addStyleTag({ content: ':root{color-scheme:light!important}' }); const bad = new Set(await p.evaluate(look))
-  const t = p.locator('[data-stage] :is(button,[aria-haspopup],[role=combobox])'), c = Math.min(await t.count(), 3); for (let k = 0; k < c; k++) try { await t.nth(k).click({ timeout: 1200 }); await p.waitForTimeout(350); for (const b of await p.evaluate(look)) bad.add(b); await p.keyboard.press('Escape'); await p.waitForTimeout(120) } catch {}
-  if (bad.size) ok(d, false, [...bad].join(' | ')) } catch (e) { console.log('SKIP', d) } finally { await p?.context().close() } } })

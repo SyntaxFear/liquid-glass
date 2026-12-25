@@ -1,2 +1,0 @@
-module.exports=async({open,tree})=>{const {argv}=process;for(const [n,k] of [['glass-emoji-picker-basic','Tab Enter ArrowDown ArrowRight'],['glass-data-table-detail','Tab Tab'],['glass-date-picker-basic','Tab Tab']]){
- const p=await open(n,{viewport:{width:900,height:600},theme:'dark',nogl:true,forcedColors:'active',reducedMotion:'reduce'});await p.waitForTimeout(700);for(const x of k.split(' ')){await p.keyboard.press(x);await p.waitForTimeout(500)}await p.screenshot({path:__dirname+`/ff-${tree}-${n}.png`});await p.context().close()}}
