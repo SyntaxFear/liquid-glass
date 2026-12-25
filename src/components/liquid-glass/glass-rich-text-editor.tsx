@@ -761,7 +761,10 @@ export function GlassRichTextEditor({
             // (Off, it dims as one, as the field does: the glass with the tools, and those not twice.)
             className={`[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[data-disabled],[aria-disabled=true])]:opacity-100! ${glass ? '' : 'sticky top-2 z-10 [&_[data-glass-host]]:backdrop-blur-lg'}`}
             onKeyDown={(event) => {
-              if (event.key === 'Escape' && !event.defaultPrevented) editor.focus()
+              if (event.key !== 'Escape' || event.defaultPrevented) return
+              // (It is answered: the dialog around the editor stays.)
+              event.preventDefault()
+              editor.focus()
             }}
           >
             <Tips>{toolbar ?? <Tools />}</Tips>

@@ -181,6 +181,9 @@ export function GlassNavigationMenu({ children, size = 'md', surface, menuLabel,
     else panels.journey.clear()
     taken.current = goes && panels.journey.enter(to)
     // (As a panel goes UI SDK puts the focus on its word. Where nothing had it, nothing is to have it.)
+    const word = document.activeElement as HTMLElement | null
+    // (A word that was pressed or reached with the keys while another's panel is open keeps it.)
+    if (from && to && from !== to && word?.closest('[data-slot=navigation-menu-trigger]')) queueMicrotask(() => word.focus({ preventScroll: true }))
     if (goes && document.activeElement === document.body) queueMicrotask(() => (document.activeElement as HTMLElement | null)?.blur())
   })
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
