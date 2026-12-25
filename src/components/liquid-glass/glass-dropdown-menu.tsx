@@ -107,7 +107,7 @@ export function GlassDropdownMenuTrigger({ children, asChild = false, className 
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
       rest.onPointerDown?.(event)
       // (Also one that is off by what is around it: an Input Group, a Field, a fieldset.)
-      if (event.currentTarget.matches(':disabled')) event.preventDefault()
+      if (event.currentTarget.matches(':disabled') || (over && event.pointerType === 'pen')) event.preventDefault()
       else if (over) keepPress(event)
     },
   }
