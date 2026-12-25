@@ -109,7 +109,7 @@ Short answers stand side by side with `direction="horizontal"`. `color` is the c
 | --- | --- | --- | --- |
 | `options` | `{ value, label, description?, disabled? }[]` | — | The answers, in reading order. |
 | `value` | `string` | `the first option` | The value of the chosen answer; one that no answer has (`""`) chooses none. |
-| `onChange` | `(value: string) => void` | — | Called with the new value. |
+| `onChange` | `(value: string) => void` | — | Called with the new value. Keep it and hand it back: what you do not take is not shown. |
 | `label` | `string` | — | Names the group, over its answers. Without one, name the group with `ariaLabel`. |
 | `ariaLabel` | `string` | — | The group's name for a screen reader where there is no `label`. |
 | `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | One under the other, or side by side. |
